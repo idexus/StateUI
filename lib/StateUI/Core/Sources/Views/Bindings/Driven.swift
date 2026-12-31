@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The properties the host writes from a state that are not a value modifier's
-// twin: the words a label or a button shows, and the feeds the platform
-// reports into a state.
+// twin: the words a label or a button shows.
 // Design: docs/design/views/bindings.md#driven-text
 
 extension Text {
@@ -21,42 +20,10 @@ extension Button {
     }
 }
 
-extension CheckBox {
-    /// What the check box says beside its box, carried from a state - what `CheckBox(_:isOn:)` of a state writes.
-    func text(_ state: Binding<String>) -> CheckBox {
+extension Toggle {
+    /// What the toggle says beside it, carried from a state - what `Toggle(_:isOn:)` of a state writes.
+    func text(_ state: Binding<String>) -> Toggle {
         setValue(TextElementContract.text, on: state, as: .oneWay)
     }
 }
 
-extension Switch {
-    /// What the switch says beside it, carried from a state - what `Switch(_:isOn:)` of a state writes.
-    func text(_ state: Binding<String>) -> Switch {
-        setValue(TextElementContract.text, on: state, as: .oneWay)
-    }
-}
-
-// MARK: - The feeds
-
-extension VisualElement {
-    /// The frame the platform gave the view - where it sits in its parent and
-    /// how big it is - written into a state as it changes, with no view rebuilt.
-    ///
-    ///     @State private var room = Rect.zero
-    ///     @State private var columns = 1.0
-    ///
-    ///     Grid { tiles }
-    ///         .frame(into: $room)
-    ///         .engine(following: $room) { _ in columns = max((room.width / 240).rounded(.down), 1) }
-    ///
-    /// For arithmetic that lays views out; `GeometryReader` is for content built
-    /// from the frame. Writing the state moves nothing: the frame is the
-    /// layout's answer. A layout whose frame, or a frame under it, is read
-    /// places every child at once, size and place alike, and a size worked out
-    /// from the frame elsewhere wants `.motion(.none)`.
-    ///
-    /// - Parameter state: the state the frame is written into.
-    /// - Returns: the element, reporting its frame there.
-    public func frame(into state: Binding<Rect>) -> Modified {
-        setValue(VisualElementContract.frame, on: state, as: .feed)
-    }
-}

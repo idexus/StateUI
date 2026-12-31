@@ -1,900 +1,216 @@
 # Controls and input
 
-StateUI exposes a cross-platform semantic control vocabulary. A host maps each
-accepted control to native behavior; it does not make the platform class part
-of application code. The complete member inventory and verified coverage are
-in [Platform contract](../platform-contract.md).
-
-## API shape
-
-The value that gives a control its purpose belongs in its initializer:
-
-```swift
-Text("Account")
-Button("Save")
-Image("avatar.png")
-```
-
-Optional capabilities are modifiers:
-
-```swift
-Button("Save")
-    .isEnabled(true)
-    .padding(horizontal: 18, vertical: 10)
-    .shape(.roundedRectangle(8))
-    .onClicked { }
-```
-
-This keeps one spelling for a property whether it is authored inline, driven
-by a binding, supplied by a style, or animated by the host. A control-specific
-modifier appears only on controls for which the semantic capability is honest.
-
-Common view modifiers are grouped by meaning:
-
-- identity and aiming;
-- visibility, enabled state, opacity, and hit testing;
-- size, margin, alignment, clipping, and drawing order;
-- planar transform;
-- accessibility and automation;
-- gestures, frame feeds, focus feeds, and motion.
-
-The matrix is authoritative for the exact members and host evidence.
-
-## Enabled state and hit testing
-
-`isEnabled(false)` keeps a view in layout and in the hit-test path, but the
-view does not perform its action. On a container it disables interaction in
-the contained branch, the bar's actions and menu items declared in it
-included.
-
-`ignoresInput(true)` instead takes the view and everything in it out of hit
-testing, so input reaches what is behind it. A layout's `letsInputThrough(true)`
-takes only its own empty area out: input passes through an overlay's background
-while the controls placed inside it still answer. These are distinct
-accessibility and interaction semantics; consult the platform matrix before
-relying on their native mapping.
-
-## Described and carried values
-
-A plain value is described when the body builds:
-
-```swift
-@State var enabled = true
-
-Button(enabled ? "Enabled" : "Disabled")
-    .isEnabled(enabled)
-```
-
-The two reads make this description depend on `enabled`. A binding overload
-hands the state channel to the host instead:
-
-```swift
-@State var volume = 0.5
-
-Slider($volume)
-Rectangle()
-    .fill(.cornflowerBlue)
-    .scaleX($volume)
-```
-
-Passing `$volume` does not make the body a reader. Native input and program
-writes update the attached controls through the host-carried path. Read
-`volume` elsewhere only when the tree actually needs its discrete destination.
-
-A `Binding` always comes from a `@State` - there is no binding made from
-closures - so every binding a control is handed is a storage the host
-carries. A part of a state, `$record.field`, reaches no control
-([Two words and a part](../concepts/why.md#two-words-and-a-part-state-binding-statepart)).
-
-A state only the platform writes is handed with `into:`: the frame a layout
-settled on, `.frame(into: $room)`; whether a control has the focus,
-`.isFocused(into: $focused)`; whether a web view can go back or forward,
-`.canGoBack(into: $back)`; whether a sidebar lies over the page,
-`.sidebarOverlays(into: $over)`. The label gives the direction: writing such
-a state moves nothing on screen, and the platform's next report replaces it.
-
-## Two-way input and event ordering
-
-Controls with an editable purpose value that crosses to the host as it is
-accept either a value or a binding: `TextField`, `TextEditor`, `SearchField`,
-`Switch`, `CheckBox`, `Slider`, `Stepper`, `DatePicker`, `TimePicker` and
-`ColorPicker`. A choice the library translates for the host - a picker's
-place in its list, a list's chosen items, a tab - takes the state alone
-([Editing a record: two ways](../concepts/state-and-reactivity.md#editing-a-record-two-ways)).
-Every property is one modifier named for it, which takes the value itself
-or, where the host can carry the value, a state, `$x`
-([A property is one modifier](../concepts/why.md#a-property-is-one-modifier-a-value-or-a-state)).
-
-```swift
-@State var enabled = false
-
-Switch($enabled)
-    .onToggled { value in
-        // `enabled` already equals `value` here.
-    }
-```
-
-For native input, the host commits the new value to the binding before it
-dispatches the handler. An application write updates the control but does not
-raise a user event. Same-value guards on both sides prevent native echoes from
-forming a render loop.
-
-Use a binding for state synchronization and a handler for the additional act
-caused by the user. Do not duplicate the assignment in the handler.
-
-## Text display
-
-`Text` displays either one text value or a formatted sequence of runs:
-
-```swift
-Text()
-    .spans {
-        TextSpan("let ").textColor(.purple)
-        TextSpan("count").fontWeight(.bold)
-        TextSpan(" = 0")
-    }
-```
-
-A label's runs are written as statements, which a `TextSpanBuilder` collects.
-`TextSpan` is structural text content, not a `View`: it stands among a label's
-runs and nowhere else. It can carry text, font, decoration, line-height,
-foreground, and run background properties, but it has no independent frame,
-margin, or gesture surface. Runs made from a list go in as an array, each
-matched by where it sits:
-
-```swift
-struct Token {
-    let text: String
-    let color: Color
-}
-
-let tokens = [Token(text: "let ", color: .purple), Token(text: "total", color: .black)]
-
-Text().spans {
-    tokens.map { TextSpan($0.text).textColor($0.color) }
-}
-```
-
-Plain text and formatted text are mutually exclusive descriptions of one
-label. A label given both a `text` and runs shows the runs.
-
-Text properties distinguish their semantic tier; [Text](../controls/Text.md)
-and the tier pages it links list each with its mark per host:
-
-- text-bearing controls - a label, a button, a check box, a switch, the
-  fields, a span - take `textCase`, which draws the words `.uppercase` or `.lowercase`
-  while the text stays as written; a field turns what is typed into the case
-  and reports it so;
-- text-styled controls take `textColor`; a label, a button and a span take
-  `tracking`, the space between letters, too; those in a font take
-  `textStyle` - `.display`, `.title`, `.subtitle`, `.headline`, `.body` or
-  `.caption`, each the platform's own size and weight - `fontSize` and
-  `fontWeight` - `.regular`, `.medium`, `.semibold` or `.bold` - which stand
-  over the style's, `fontFamily` - the name the application registered the
-  font under - `fontAttributes`: `.italic`, `.monospacedDigits` - every
-  digit as wide as the others, so a countdown keeps its width - both, or
-  `.none` - and
-  `isFontAutoScalingEnabled`,
-  on unless said, which makes the text follow the user's text-size setting -
-  iOS's text size, Android's font size, Windows' text size, GNOME's text
-  scaling and the browser's font size; a Mac has none to follow;
-- aligned controls take `horizontalTextAlignment`, and a label
-  `verticalTextAlignment` too: `.start`, `.center` or `.end`;
-- a label and a span take `textDecorations` - `.underline`, `.strikethrough`,
-  or both - and a label `lineHeight`, a multiple of the font's own;
-- a label's own properties control wrapping and maximum lines. `lineBreak` is
-  `.wordWrap`, the default, `.characterWrap`, which breaks inside a word, or
-  `.noWrap`; `.headTruncation`, `.tailTruncation` and `.middleTruncation` keep
-  one line and cut it with an ellipsis at that place, which shows only where
-  the label's width is bounded. `maximumLines` caps a wrapping label, `-1`,
-  the default, meaning no limit. A button's caption takes `lineBreak` too.
-
-```swift
-VStack {
-    Text("Underlined and struck through")
-        .textDecorations([.underline, .strikethrough])
-
-    Text("A long line that has nowhere left to go, so it is cut short with an ellipsis")
-        .lineBreak(.tailTruncation)
-        .maximumLines(1)
-
-    Text("Letters spaced out")
-        .tracking(3)
-
-    Text("59 s left")
-        .fontAttributes(.monospacedDigits)
-
-    Text("Two lines,\nlineHeight 2")
-        .lineHeight(2)
-
-    Text("One string, drawn in Two Ways")
-        .textCase(.uppercase)
-
-    Text("Stays at 16 whatever the system says")
-        .fontSize(16)
-        .isFontAutoScalingEnabled(false)
-}
-```
-
-### A text style and a weight
-
-A text style says what the words are - a page's title, a section's, running
-text, a note under it - and each platform says how large and heavy that is on
-its own type ramp, growing it with the user's text size where the words
-scale. There are six, from the largest: `.display`, `.title`, `.subtitle`,
-`.headline` - the body's size, heavier - `.body`, and `.caption`. A weight is
-`.regular`, `.medium`, `.semibold` or `.bold`, the font's weights 400 to 700.
-A size or a weight the words give stand over their style's:
-
-```swift
-VStack {
-    Text("Inbox").textStyle(.title)
-    Text("Today").textStyle(.subtitle)
-    Text("3 unread").textStyle(.headline)
-    Text("The words of a message, as the platform sets running text.")
-    Text("Sent from the Mac").textStyle(.caption)
-    Text("A quieter title").textStyle(.title).fontWeight(.regular)
-}
-```
-
-A style is a member like any other: a run takes its own, a field and a
-button take theirs, and `.textStyle($style)` hands one over from a state.
-
-### Words the user selects
-
-A label's words are read, not selected - unless they are something the user
-will copy: an address, a code, an error to report. `isSelectable(true)` lets
-them select and copy the words with the platform's own selection:
-
-```swift
-VStack {
-    Text("221B Baker Street, London NW1 6XE").isSelectable(true)
-    Text("Order 7F3K-92QX-L0MA").isSelectable(true)
-}
-```
-
-A platform may show selectable words in another control than a label, so
-another value makes the text anew rather than changing it in place.
-
-## Text entry, caret, and selection
-
-`TextField` is single-line, `TextEditor` is multiline, and `SearchField`
-expresses search intent. All three share two-way text and `onTextChanged`. A
-`TextField` and a `SearchField` report the return key as `onSubmitted`; a
-`TextEditor` takes a Return as text, and `isFocused` says when its editing
-ends.
-
-```swift
-@State var query = ""
-
-SearchField($query)
-    .placeholder("Search notes")
-    .onSubmitted {
-        if query.isEmpty { query = "All notes" }
-    }
-```
-
-A one-line field nothing sizes - a `TextField` or a `SearchField` in a row -
-stands at least as wide as twenty digits and as its placeholder, in its own
-font, on every platform; a width, a `.fill` column or an area given to it
-stands instead.
-
-`cursorPosition` and `selectionLength` place the native caret and selection;
-the host does not report them back. The host remains responsible for valid
-positions after native text normalization. `maximumLength` limits accepted
-content; the other choices are separate semantic capabilities, each a property
-of its own:
-
-| Modifier | On | Meaning |
-| --- | --- | --- |
-| `placeholder`, `placeholderColor` | every field | what an empty field says, and its color |
-| `inputPurpose` | every field | what the text is for - `.plain`, `.text`, `.chat`, `.email`, `.numeric`, `.telephone`, `.url`, and for signing in `.username`, `.newPassword`, `.oneTimeCode` - which picks the keyboard the platform offers and what it fills the field in with |
-| `isReadOnly` | every field | the text can be selected and copied but not changed, which is not the same as disabled |
-| `isSpellCheckEnabled` | every field | whether the platform marks what it takes to be misspelled |
-| `isTextPredictionEnabled` | every field | whether the platform offers the next word |
-| `isPassword` | `TextField` | what is typed hides behind the platform's secure-entry marks |
-| `submitLabel` | `TextField`, `SearchField` | the return key's caption - `.done`, `.go`, `.next`, `.search`, `.send`; what the key does is `.onSubmitted`, whatever it says, and `.next` hands the keyboard on to the next field |
-| `showsClearButton` | `TextField` | whether the native button that empties the field shows, where the platform's field has one; it does unless told otherwise |
-| `stroke`, `lineWidth`, `shape` | every field | an outline of the application's own and the shape the field's ground and outline follow, in place of the platform's frame - as a button's box; AppKit's search field keeps its own |
-
-```swift
-@State var code = ""
-@State var password = ""
-@State var email = ""
-@State var hidden = true
-@State var done = 0
-
-VStack {
-    TextField($code)
-        .placeholder("a serial number")
-        .textCase(.uppercase)
-        .isSpellCheckEnabled(false)
-        .isTextPredictionEnabled(false)
-
-    TextField($password)
-        .placeholder("a password")
-        .isPassword(hidden)
-        .submitLabel(.done)
-
-    TextField($email)
-        .placeholder("an address, capped at 20")
-        .inputPurpose(.email)
-        .maximumLength(20)
-        .onSubmitted { done += 1 }
-}
-```
-
-A field whose return key says Next hands the keyboard on as it is submitted,
-to the next field its page reads: in the order the page is written, across a
-row and then down, past a field hidden or disabled. After the last field the
-keyboard stays where it is. A desktop keyboard's Return does the same, though
-it shows no caption:
-
-```swift
-@State var name = ""
-@State var street = ""
-@State var city = ""
-
-VStack {
-    TextField($name).placeholder("Name").submitLabel(.next)
-    TextField($street).placeholder("Street").submitLabel(.next)
-    TextField($city).placeholder("City").submitLabel(.done)
-}
-```
-
-A sign-in form says what each field holds, and the platform fills it in: a
-name it keeps, a strong password it makes and keeps for a new account, a code
-it received by message. GNOME and WinUI keep nothing to fill a field in from;
-there the fields take their keys and checking alone.
-
-```swift
-@State var name = ""
-@State var password = ""
-@State var code = ""
-
-VStack {
-    TextField($name).placeholder("Name").inputPurpose(.username)
-    TextField($password).placeholder("New password").isPassword(true).inputPurpose(.newPassword)
-    TextField($code).placeholder("Code").inputPurpose(.oneTimeCode)
-}
-```
-
-Focus is not a Boolean command hidden in the description. When state needs to
-observe it, use the `isFocused` feed. When an action needs to move it, use an
-`@Aim`; see [Interaction and actions](interaction-and-actions.md). Where the
-field holding the keyboard is not known - a Done button above a form of
-several fields - `window.hideOnScreenKeyboard()` takes the focus off whatever
-has it in the window. It answers a `Bool`: `true` when something was focused
-and is not any more, `false` when the keyboard was already down, which is an
-answer and not a failure:
-
-```swift
-@Environment(\.window) var window
-@State var said = ""
-
-Button("Close keyboard")
-    .onClicked(policy: .ignoreWhileRunning) {
-        said = try await window.hideOnScreenKeyboard()
-            ? "Focus released"
-            : "Nothing was focused"
-    }
-```
-
-## Choices and ranges
-
-A picker requires its choices and selection when it is created. Its style
-is written as `Style<Picker>()` without constructing a picker.
-
-Choice controls follow the same binding rule:
-
-```swift
-@State var accepted = false
-@State var level = 0.25
-@State var size = "Medium"
-
-VStack {
-    CheckBox("I accept the terms", isOn: $accepted)
-
-    Slider($level)
-        .minimum(0)
-        .maximum(1)
-
-    Picker(["Small", "Medium", "Large"], selection: $size)
-}
-```
-
-A check box and a switch say the words they stand for in their initializer -
-`Switch("Wi-Fi", isOn: $wifi)`, or `Switch($label, isOn: $wifi)` where the
-words come from a state - and the words belong to the control: a tap on them
-turns it, and assistive technology calls the control by them. A control's
-caption, a button's too, is said there and nowhere else. A check box's words stand after its box; a
-switch's stand at its start and the switch at its end, mirrored right to left.
-
-A picker chooses a value, not a place in its list: the state holds one of
-the values - an application's own enum, a model - and each shows by its
-caption, its description unless the picker is given one. The list can change
-its order and the choice stays the value it was; a state that may hold
-nothing is optional, and the placeholder shows while it is nil. A picker
-offers its values as the platform's menu unless it says otherwise -
-`.segmented`, a row of segments for a few short values, or `.radio`, a radio
-button for each:
-
-```swift
-enum Span: CaseIterable, Equatable { case day, week, month }
-
-@State var span = Span.week
-@State var plan: String? = nil
-
-VStack {
-    Picker(Span.allCases, selection: $span) { "\($0)".capitalized }
-        .presentation(.segmented)
-
-    Picker(["Free", "Team", "Business"], selection: $plan)
-        .placeholder("Choose a plan")
-        .presentation(.radio)
-}
-```
-
-The application owns the selected value: one choice of several is a picker,
-offered as radio buttons where `.radio` says so, and the one state holding its
-selection. `.onSelectionChanged` hears the user's choice after the state's
-write, and its handler reads the value from the state. Range bounds are semantic constraints and are not
-animated presentation values.
-
-## Activity and progress
-
-`Spinner` turns while work with no measurable length runs; `ProgressBar`
-says how far along measurable work is:
-
-```swift
-@State var loading = true
-@State var done = 3.0
-
-VStack {
-    Spinner($loading)
-        .height(48)
-
-    Switch("Working", isOn: $loading)
-
-    ProgressBar(done / 5)
-        .height(8)
-
-    Stepper($done)
-        .minimum(0)
-        .maximum(5)
-        .step(1)
-}
-```
-
-`isAnimating`, the spinner's one property, says whether it turns. A still
-spinner is invisible on most platforms, so `Spinner($loading)` shows it only
-while the work runs. `progress` is a fraction from 0 to 1, not a
-percentage or a count: work counted in steps divides by their total itself, and
-the host clamps a value outside that range. The initializer's argument is the
-same property as the modifier: `ProgressBar(0.4)` sets what
-`ProgressBar(0.4)` sets, `ProgressBar($done)` carries a state the host animates
-to each new value, and `Spinner($loading)` one it sets as it stands. Both
-take `.tint`. Nothing about either is the user's to change, so neither reports
-anything back.
-
-A stepper shows only its steps. A state sent far - `$done.journey.move(to: 5)`
-- travels smoothly underneath, and the stepper shows each step of where it is
-headed on the way, never a number between two; at rest it shows the value
-itself.
-
-## Dates and times
-
-Date and time controls use StateUI value types rather than Foundation types:
-
-```swift
-@State var date = CalendarDate(year: 2026, month: 9, day: 13)
-@State var time = ClockTime(hour: 9, minute: 30)
-
-VStack {
-    DatePicker($date)
-    TimePicker($time)
-}
-```
-
-`CalendarDate` is a calendar day and `ClockTime` is a wall-clock time. Neither
-pretends to be an instant. Conversion to Foundation or another date library
-belongs in the application boundary; see [Environment](../concepts/environment.md).
-
-## Colors
-
-A `ColorPicker` is a well showing a color, which the user opens to choose
-another in the platform's own picker:
-
-```swift
-@State var tint = Color.steelBlue
-
-VStack {
-    ColorPicker($tint)
-        .choosesOpacity(true)
-        .onColorChanged { print("Chose \($0)") }
-    Rectangle()
-        .fill($tint)
-        .height(80)
-}
-```
-
-The host carries the color as a journey, as it carries a fill or a
-background, so one state takes what the user chooses and paints whatever
-wears it, with no render. Every change the user makes in the picker is heard,
-as a slider's drag is; a color the program writes moves the well and is heard
-by nobody. The color is opaque unless `choosesOpacity` is true, and then only
-where the platform's picker offers opacity - a browser's color input offers
-none. Android has no color picker of its own, so the element is not planned
-there: an application for Android offers its own choice, a `Picker` of named
-colors, say.
-
-## Images and media providers
-
-`ImageSource` is one of three pictures: an application resource, which can
-choose light and dark variants; one of the platform's own icons; or a picture's
-encoded bytes. `Image` and a button's `icon` consume it without exposing a
-platform image type.
-
-An icon is chosen by its meaning from a closed set, `Icon`, and each host draws
-it as its platform draws its own - an SF Symbol, a Material Symbol on Android,
-a Segoe Fluent Icons glyph, the GTK theme's symbolic icon - in the color of
-what holds it, at the platform's icon size where nothing gives it room. Bytes
-are a picture encoded whole - a PNG or a JPEG the application downloaded or
-made - shown at one pixel a point:
-
-```swift
-let downloaded: [UInt8] = []
-
-Image(.icon(.star))
-    .width(24)
-    .height(24)
-
-Button("Share")
-    .icon(.icon(.share))
-
-Image(ImageSource(bytes: downloaded))
-```
-
-A button's picture is its `icon`, beside its words, placed by `iconPosition` and
-set apart by `iconSpacing`. A button standing for its picture alone keeps its
-words and leaves them out of sight with `showsText(false)` - they still name it
-to a screen reader:
-
-```swift
-Button("Delete")
-    .icon("trash.png")
-    .showsText(false)
-
-Button("Surprise me")
-    .icon("nav_surprise.png")
-    .iconPosition(.start)
-    .iconSpacing(8)
-```
-
-`.start`, the default, is the side a line of text starts from, so the icon
-follows the layout direction. A button showing its picture alone is the same
-control as one with words beside it - the same outline, shape and pressed
-state - with `contentMode` for how its picture fills it. `showsText` takes a
-state too, `.showsText($wordsShown)`.
-
-## A place in a sequence
-
-`PositionDots` is a row of dots saying how many there are and which one
-is current - the dots under a run of cards, the steps of a short sequence:
-
-```swift
-@State var step = 0
-
-VStack {
-    PositionDots()
-        .count(4)
-        .position(step)
-        .currentDotColor(.cornflowerBlue)
-
-    Button("Next")
-        .onClicked { step = (step + 1) % 4 }
-}
-```
-
-StateUI composes it of rectangles in a row, so it looks and behaves the same
-on every platform. `maximumVisible` caps the dots, the current one kept among
-them; one lone dot is hidden unless `hidesForSinglePage(false)` asks for it;
-`dotShape(.square)` draws squares - a `DotShape`, `.circle` unless said. Given items,
-`PositionDots(items) { … }` shows each item's own mark, the current one
-whole and the others faded. Its look is written on it: being StateUI's own
-composition, it takes no `Style`.
-
-## Links
-
-A link requires its words and address when it is created. Its style is
-written as `Style<Link>()` without constructing a link.
-
-A `Link` is words that open an address - a page, a mail, a call - in the
-application the system gives it, as `application.launch` does:
-
-```swift
-@State var help = "https://www.swift.org"
-
-VStack {
-    Link("Terms of use", address: "https://www.swift.org/legal")
-    Link("Write to us", address: "mailto:hello@example.com")
-    Link("Help", address: $help)
-        .onClicked { print("Help opened") }
-}
-```
-
-It stands as the platform's own link where it has one, and as a button drawn
-as a link elsewhere: in the platform's link color unless `textColor` gives
-another, named to a screen reader by its words, and called a link where the
-platform's accessibility has the role - Android's has none. StateUI
-opens the address as the user chooses the link, before its `onClicked`
-handlers run, so a handler only does what else the click means; an address
-the platform will not open opens nothing. Given a binding, the link takes the
-address from the state as it changes, with no render. A link stands at its
-words' size at the start of its slot - read and clicked on its words, as
-every platform's own link is - where another view fills it; it fills or
-centers as any view does when told, `.horizontalAlignment(.center)`.
-
-## Web content
-
-`WebView` puts a page of the web in the tree: one fetched from an address, or
-a document written in place:
-
-```swift
-WebView("https://example.com")
-```
-
-A document written in place shows without the network. Its relative links
-resolve against the address given beside it, where one is:
-
-```swift
-WebView(html: "<h1>Offline</h1><p>Written in place.</p>")
-```
-
-A document given no address travels as an address of its own, which on
-Android holds at most 2 MB: give a larger document an address beside it.
-
-The web content scrolls itself, so give it room of its own - a Grid row, or a
-page without a scroller - rather than a place inside a ScrollView.
-
-What the view is told to do is an act called through its aim; whether there
-is a page behind and ahead arrives in a binding:
-
-```swift
-@Aim(WebView.self) var browser
-@State var canGoBack = false
-@State var title = ""
-
-Grid {
-    HStack {
-        Button("Back")
-            .isEnabled(canGoBack)
-            .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
-        Button("Reload")
-            .onClicked(policy: .ignoreWhileRunning) { try await browser.reload() }
-        Button("Title?")
-            .onClicked(policy: .ignoreWhileRunning) { title = try await browser.evaluateJavaScript("document.title") }
-    }
-    WebView("https://example.com")
-        .canGoBack(into: $canGoBack)
-        .aim(browser)
-        .gridRow(1)
-}
-.rows(.automatic, .fill)
-```
-
-A script answers what it evaluated to as text: words as they are, a number as
-it is written, anything else as JSON, and an empty string for no value. A
-navigation is heard as it starts, a `WebNavigation` with why - a new page, back, forward, the
-page again - and as it ends, a `WebNavigated` with how; the web process ending under the view
-is heard too, and `reload()` brings the page back:
-
-```swift
-@State var status = "nothing has loaded yet"
-
-WebView("https://example.com")
-    .onNavigating { navigation in status = "going to \(navigation.address)" }
-    .onNavigated { navigated in status = "\(navigated.result): \(navigated.address)" }
-    .onProcessTerminated { status = "the page's process ended" }
-```
-
-| Host | The web view |
+Find the control by what the user does with it. Its page has its forms,
+events, look and platforms. This chapter has what all of them share: how a
+control is written, how it is given its value, and who hears the user change
+it.
+
+| You want | Write |
 | --- | --- |
-| AppKit | WebKit's `WKWebView` |
-| UIKit | WebKit's `WKWebView` |
-| Android Views | Android's `WebView` |
-| WinUI 3 | WinUI's `WebView2`, over the system's WebView2 runtime - a backend |
-| GTK 4 | WebKitGTK 6.0's `WebKitWebView` - a backend |
-| Web | the browser's own `<iframe>`, which cannot observe a cross-origin page's navigation or set a user agent |
+| words | [`Text`](../controls/Text.md) |
+| words with a picture | [`Label`](../controls/Label.md) |
+| a picture or an icon | [`Image`](../controls/Image.md) |
+| an action | [`Button`](../controls/Button.md) |
+| several actions behind one button | [`Menu`](../controls/ButtonMenu.md) |
+| an address opened | [`Link`](../controls/Link.md) |
+| a setting, on or off | [`Toggle`](../controls/Toggle.md) |
+| one of several values | [`Picker`](../controls/Picker.md) |
+| a number, roughly, between two ends | [`Slider`](../controls/Slider.md) |
+| a small number, by steps | [`Stepper`](../controls/Stepper.md) |
+| one line typed | [`TextField`](../controls/TextField.md) |
+| several lines typed | [`TextEditor`](../controls/TextEditor.md) |
+| words to look for | [`SearchField`](../controls/SearchField.md) |
+| a day, a time of day | [`DatePicker`](../controls/DatePicker.md), [`TimePicker`](../controls/TimePicker.md) |
+| a color | [`ColorPicker`](../controls/ColorPicker.md) |
+| work of unknown length, of known length | [`Spinner`](../controls/Spinner.md), [`ProgressBar`](../controls/ProgressBar.md) |
+| a place in a short sequence | [`PositionDots`](../controls/PositionDots.md) |
+| many rows | [`ItemsView`](../controls/ItemsView.md) |
+| cards swiped one by one | [`CarouselView`](../controls/CarouselView.md) |
+| a web page, a map | [`WebView`](../controls/WebView.md), [`Map`](../controls/Map.md) |
 
-Where the web engine is a library the platform does not ship with its
-toolkit - WebKitGTK, WebView2's runtime - the web view's realization is a
-backend, a package of its own in `lib/Backends`, so an application that
-shows no web page links no engine. An application showing one depends on it
-from that head and registers it before the host runs. A package reached by its
-path is known by its folder's name, `WebView.<Host>`, so the dependency gives it
-the name the head's product refers to, as the Gallery's manifest does:
+What many controls can do is on a page of its own too: a
+[font](../controls/tiers/FontElement.md), what
+[every field has](../controls/tiers/TextInput.md), the
+[keyboard's focus](../controls/tiers/FocusElement.md), and what
+[every view has](../controls/tiers/View.md).
 
-```text
-Package.swift
-  dependencies:  .package(name: "StateUIWebView<Host>", path: "<StateUI>/lib/Backends/WebView.<Host>")   for GTK or WinUI
-  the head:      .product(name: "StateUIWebView<Host>", package: "StateUIWebView<Host>")
+## How a control is written
 
-Platforms/<Host>/main.swift
-  WebView<Host>.register()                before the host runs
-```
-
-## Maps
-
-`Map` shows the platform's own map of the world: MapKit's on macOS, iOS and
-iPadOS. Where the platform has no map of its own - Android, Windows, Linux,
-the Web - the application registers the one it chooses with the host, with the
-provider and the key that map needs ([Children a control
-draws](../hosts/gtk.md#children-a-control-draws), on each host's page); the
-platform matrix marks it 🧩 there.
-
-A map opens on the region its initializer gives: a center and a radius in
-meters, the circle the map shows whole whatever its proportions. Its markers are
-its children, and a tap is heard where it fell - on the map itself, on a marker,
-or on a marker's details:
+What a control cannot be without goes into its initializer: its words, its
+value, what pressing it does. Everything else is a modifier after it, and may
+be left out:
 
 ```swift
-@State var said = "tap the map or a marker"
-
-Map(region: MapRegion(center: Location(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
-    .kind(.hybrid)
-    .markers {
-        Marker(at: Location(latitude: 50.0540, longitude: 19.9354))
-            .title("Wawel Castle")
-            .subtitle("Wawel 5")
-            .kind(.place)
-            .onSelected { said = "the castle" }
-            .onDetailsClicked { said = "the castle's details" }
-    }
-    .onLocationTapped { place in said = "\(place.latitude), \(place.longitude)" }
-    .height(300)
-```
-
-A map's markers are written as statements, which a `MarkerBuilder` collects.
-Markers drawn from data are each given an id - `places.map { Marker(at: $0.location).id($0.name) }`
-- so a marker put before them leaves the others themselves, each pin and its
-open callout where it stood; without one a marker is matched by its position.
-
-The user pans and zooms the map as the platform lets them, and
-`isScrollEnabled` and `isZoomEnabled` say whether they may. The region in the
-initializer is where the map opens; moving it later is an act through its
-aim, which slides the map there:
-
-```swift
-@Aim(Map.self) var map
-
-Button("Kraków")
-    .onClicked(policy: .cancelPrevious) {
-        try await map.show(MapRegion(center: Location(latitude: 50.06, longitude: 19.94), radiusMeters: 2000))
-    }
-```
-
-`showsUserLocation(true)` draws the user's own position. The platform asks
-the user, once, for leave to know it, in words the application gives in its
-head's property list: `NSLocationWhenInUseUsageDescription` in
-`Platforms/UIKit/Info.plist` on iOS and iPadOS, `NSLocationUsageDescription`
-in the Mac application's. Without them the position is never drawn.
-
-## Collections
-
-`ItemsView` shows items with the platform's own collection. StateUI says
-which items there are and builds an item as the platform's collection comes
-near it - the items around those the platform holds in its cells;
-the platform scrolls, reuses its cells, shows the user's choice and tells
-assistive technology about the items:
-
-```swift
-struct Contact: Hashable {
-    let name: String
-    let phone: String
-}
-
-struct ContactsPage: View {
-    @State private var chosen: String?
-    @Aim(ItemsView<String>.self) private var list
-
-    let contacts: [Contact]
+struct Profile: View {
+    @State private var name = ""
+    @State private var visible = true
+    @State private var saved = ""
 
     var body: some View {
-        Grid {
-            ItemsView(contacts, id: \.name) { contact in
-                VStack {
-                    Text(contact.name).fontWeight(.bold)
-                    Text(contact.phone)
-                }
-                .padding(horizontal: 14, vertical: 10)
-            }
-            .selection($chosen)
-            .onItemActivated { name in chosen = name }
-            .aim(list)
-            .gridRow(0)
-
-            if let first = contacts.first {
-                Button("Back to the top")
-                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: first.name, anchor: .start) }
-                    .gridRow(1)
-            }
+        VStack {
+            TextField($name)
+                .placeholder("Your name")
+                .maximumLength(40)
+            Toggle("Others can see me", isOn: $visible)
+            Button("Save", action: save)
+                .isEnabled(!name.isEmpty)
+            Text(saved)
         }
-        .rows(.fill, .automatic)
+        .spacing(12)
+        .padding(16)
+    }
+
+    private func save() {
+        saved = visible ? "\(name), seen by others" : "\(name), hidden"
     }
 }
 ```
 
-An item is known by its value, independently of its description. Each value
-stands once in a list, and two values that describe alike are still two
-items. The list keeps the host token assigned to each value while it stays. Each item is a view of its own: a state it reads
-builds that item alone, and a state it declares lives while the item stays
-near what the platform holds. The binding given to `.selection` says how many the
-user may choose - an optional for one, a `Set` for many - and the user's
-choice lands on it, while a value the application writes is shown and
-reported to nobody. `.onSelectionChanged` hears the user's choice after the
-write, and its handler reads the choice from the state. `.onItemActivated` hears an item opened: a tap on a
-phone, a double-click or Return on a desktop. An aim at the list,
-`Aim<ItemsView<ID>>`, scrolls it to an item by an identity of the list's
-own type.
+- An action of one line goes into the button, `Button("Clear") { name = "" }`.
+  A longer one, with modifiers after it, reads better as a function, as `save`
+  does: then the modifiers are plainly the button's.
+- An action that awaits says what a second press does meanwhile,
+  `Button("Load", policy: .ignoreWhileRunning)`. Without a policy it does not
+  compile ([when the event comes
+  again](concurrency.md#when-the-event-comes-again)).
+- A modifier a control cannot honor is not offered on it. When the compiler
+  finds no `.padding` on a `Slider`, put the slider in a stack that has one.
+- Of two modifiers saying the same thing the later wins.
 
-`.itemsLayout` lays the items `.list(spacing:)` one under another,
-`.row(spacing:)` one beside another, scrolled across, or
-`.grid(minimumItemWidth:spacing:)` in as many columns as the width holds.
-An item is as tall as it asks in a list and as wide as it asks in a row; a
-size written on its view is kept. A list has no height of its own: give it
-one, or a row of a grid that fills.
+A look used more than once is a [style](styles-and-drawing.md#style-sheets),
+not a row of modifiers copied from control to control.
 
-`ItemsView(sections:)` takes `Section`s, each known by its `.id` and each
-with a `.header` and a `.footer`; `.header` and `.footer` on the list stand
-before and after everything. An item's value stands once in the whole list,
-whatever section holds it: a choice, an activation and `scroll(to:)` name the
-item alone, and an item moved to another section is the same item. Where one
-thing shows in two sections - a favorite among all the contacts - give each
-row its own id, the section's and the thing's together.
-`.onEndReached(within:)` hears the user come within so many items of the
-end - once, until they scroll away or items come or go; written
-more than once, every handler hears it within the farthest distance named - and
-`.emptyView` stands in the list's place while it has no items.
+## A value or a state
 
-### Pull to refresh
-
-A list or a scroller the user pulls down for what is new offers the
-platform's own pull and spinner once it hears the pull:
+Almost every property takes either. The difference is who follows it:
 
 ```swift
-struct InboxPage: View {
-    @State private var mail = ["Welcome"]
-    @State private var fetched = 0
-    @State private var refreshing = false
+struct Volume: View {
+    @State private var volume = 0.5
+    @State private var muted = false
 
     var body: some View {
-        ItemsView(mail, id: \.self) { Text($0).padding(12) }
-            .isRefreshing($refreshing)
-            .onRefreshRequested(policy: .ignoreWhileRunning) {
-                defer { refreshing = false }
-                try await Task.sleep(for: .seconds(1))
-                fetched += 1
-                mail.insert("Fresh \(fetched)", at: 0)
-            }
+        VStack {
+            Slider($volume)
+                .isEnabled(!muted)
+            Rectangle()
+                .fill(.cornflowerBlue)
+                .height(8)
+                .scaleX($volume)
+            Button(muted ? "Unmute" : "Mute") { muted.toggle() }
+        }
+        .spacing(12)
     }
 }
 ```
 
-`isRefreshing` carries the spinner both ways: the user's pull writes true
-into the state before `onRefreshRequested` runs, and the application writes
-false once what it shows is fresh - or true, to show a refresh it began
-itself, which runs no handler. Without it the spinner a pull shows goes at
-once. `.isRefreshEnabled(false)` withholds the pull while there is nothing to
-refresh. An empty list keeps its pull: its empty view stands in a scroller
-that offers it. The pull is the platform's - UIKit's refresh control,
-Android's swipe to refresh, WinUI's refresh container on a scroller; AppKit,
-GTK and the web offer none, and there a refresh is the application's command,
-a button or a menu item that sets `isRefreshing` itself.
+| Written | Follows by | Use it for |
+| --- | --- | --- |
+| `.isEnabled(!muted)`, `Button(muted ? …)` | the body, which reads `muted` and is built again | a value worked out from others, or one that changes now and then |
+| `.scaleX($volume)`, `Slider($volume)` | the platform's control itself, and nothing is built | a value that changes many times a second, and one that should move |
 
-## Choosing a control
+Here the slider and the bar follow the hand without the body running once. [A
+state is read, or handed over](../concepts/why.md#a-state-is-read-or-handed-over)
+says more of the choice.
 
-Prefer the smallest accepted native primitive that expresses the behavior.
-Compose richer application controls as `View`s. Add a base control only
-when the capability has one coherent meaning across target toolkits or belongs
-to a clearly optional provider package.
+A control the user changes needs the state. `TextField`, `TextEditor`,
+`SearchField`, `Toggle`, `Slider`, `Stepper`, `DatePicker`, `TimePicker` and
+`ColorPicker` take a plain value too. The control then shows it, and what the
+user does reaches nothing but the control's own event: `TextField(name)` that
+seems to forget is a missing `$`. A `Picker`, a `TabView` and an `ItemsView` take
+their selection as a state alone.
+
+A state only the platform writes is handed with `into:`, which says which way
+the value goes. Writing it yourself moves nothing:
+
+| Written | The state then says |
+| --- | --- |
+| `.isFocused(into: $focused)` | whether the control has the keyboard |
+| `.canGoBack(into: $back)` | whether a web view has a page behind |
+| `.sidebarOverlays(into: $over)` | whether the sidebar lies over the page |
+| `.samples(\.layoutFrame, into: $frame)` | [where a view ended up](frame-readings.md) |
+
+## Who hears a change
+
+The state is written first, then the handler runs, so the handler finds the new
+value in the state. An event of what the user does - `.onToggled`, `.onTextChanged` -
+hears the user alone: a write of your own changes the control and calls none.
+
+```swift
+struct Sync: View {
+    @State private var enabled = false
+    @State private var log = "Never turned"
+
+    var body: some View {
+        VStack {
+            Toggle("Sync", isOn: $enabled)
+                .onToggled { on in log = on ? "The user turned it on" : "The user turned it off" }
+            Button("Turn off from here") { enabled = false }
+            Text(log)
+        }
+        .spacing(8)
+    }
+}
+```
+
+Press the button and the toggle turns, while the words stay as they were.
+Write a handler for what else the change means, never to copy the value into
+the state: that is done. To follow changes of your own too, write
+[`.onChanged(enabled)`](composition-and-identity.md#reacting-to-a-changed-value). It
+compares the value with the one of the build before, so two writes in one turn are
+one change, and a value that came back is none: count what the user does at its
+event. A few events tell a result and hear both, such as a carousel's
+`.onPositionChanged`; their pages say so.
+
+| Control | Hears the user by | The handler is given |
+| --- | --- | --- |
+| `TextField`, `SearchField`, `TextEditor` | `.onTextChanged`, `.onSelectionChanged` | the text, the `TextSelection` |
+| `TextField`, `SearchField` | `.onSubmitted` | nothing |
+| `Toggle` | `.onToggled` | the `Bool` |
+| `Slider`, `Stepper` | `.onValueChanged` | the `Double` |
+| `Slider`, `Button`, `Link` | `.onPressed`, `.onReleased` | nothing |
+| `DatePicker`, `TimePicker` | `.onDateChanged`, `.onTimeChanged` | a `LocalDate`, a `LocalTime` |
+| `ColorPicker` | `.onColorChanged` | the `Color` |
+| `Picker`, `TabView`, `ItemsView` | `.onSelectionChanged` | nothing: read the state |
+| `ItemsView`, `CarouselView` | `.onItemActivated` | the item's identity |
+| `Link` | `.onClicked` | nothing |
+
+A handler may put another value back, and the control follows at once. A value
+that is wrong only while it is being typed is better left alone, and said
+beside the field ([focus the first invalid
+field](../authoring/validated-form.md)).
+
+In a test, act as the user does, `try await window.element("sync").perform(.toggle)`,
+and read what the page shows then ([acting](testing.md#acting)).
+
+## Turned off, or out of the way
+
+| You want | Write | The touch |
+| --- | --- | --- |
+| a control in its place that cannot be used now | `.isEnabled(false)` | stops there and does nothing |
+| a decoration that never answers | `.ignoresInput(true)` | goes to what is behind it |
+| a layer whose buttons answer and whose empty area does not | `.letsInputThrough(true)` on the layout | goes behind where the layer is empty |
+| the thing gone | `.isVisible(false)`, or an `if` | meets what took its place |
+
+`.isEnabled(false)` on a layout turns off all that is in it, the bar's actions
+and the menu entries declared there included
+([EnabledElement](../controls/tiers/EnabledElement.md)). On Android write
+`.ignoresInput(true)` on a layout, a `ZStack` around the decoration: a shape or a
+text alone does not pass the touch on. A page that seems dead
+under a message is a layer with neither `.ignoresInput` nor `.letsInputThrough`
+([LayoutElement](../controls/tiers/LayoutElement.md#over-a-page)).
+
+## A picker or tabs
+
+A picker of the kind `.tabBar` looks like the bar of a tabbed view and means
+something else:
+
+| | `Picker` of `.kind(.tabBar)` | `TabView` |
+| --- | --- | --- |
+| Selects | a value of yours | one of its pages |
+| Shows pages | none: the page around it reads the state | one for each tab, each kept as it was left |
+| Holds navigation | none | a stack and a path in each tab |
+| Goes | in any layout, at any size | as a page, or as the whole window |
+
+Filter or switch what one page shows with a [picker](../controls/Picker.md).
+Give the parts of an application a [`TabView`](../controls/TabView.md).

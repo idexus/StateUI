@@ -1,84 +1,85 @@
-# revision 31.4
-Button.maximumHeight: ✅
-Button.maximumWidth: ✅
-Button.rotation: ✅
-Canvas.accessibilityHint: ✅
-Canvas.translationX: ✅
-Capsule.accessibilityHeading: ✅
-CheckBox.maximumHeight: ✅
-CheckBox.maximumWidth: ✅
-CheckBox.rotation: ✅
-ColorPicker.accessibilityHint: ✅
-ColorPicker.translationX: ✅
-DatePicker.accessibilityHeading: ✅
-Ellipse.maximumHeight: ✅
-Ellipse.maximumWidth: ✅
-Ellipse.rotation: ✅
-Fill.accessibilityHint: ✅
-Fill.translationX: ✅
-Grid.accessibilityHeading: ✅
-HStack.maximumHeight: ✅
-HStack.maximumWidth: ✅
-HStack.minimumHeight: ✅
-HStack.minimumWidth: ✅
-HStack.pivotY: ✅
-Image.accessibilityHeading: ✅
-Image.scaleX: ✅
-ItemsView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-Line.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Line.accessibilityActions: – UI Automation offers no action of an application's own words.
-Link.layoutDirection: ✅
-Link.opacity: ✅
-Map.scale: 🧩
-Map.zIndex: 🧩
-MotionLayout.accessibilityHeading: ✅
-MotionLayout.scaleX: ✅
-Path.layoutDirection: ✓ read layoutDirection of Path: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-Path.opacity: ✅
-Picker.scale: ✅
-Picker.zIndex: ✅
-Polygon.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Polygon.accessibilityActions: – UI Automation offers no action of an application's own words.
-Polyline.layoutDirection: ✓ read layoutDirection of Polyline: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-Polyline.opacity: ✅
-ProgressBar.scale: ✅
-ProgressBar.zIndex: ✅
-Rectangle.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Rectangle.accessibilityActions: – UI Automation offers no action of an application's own words.
-Rectangle.translationX: ✅
-ScrollView.accessibilityHeading: ✅
-SearchField.maximumHeight: ✅
-SearchField.maximumWidth: ✅
-SearchField.minimumHeight: ✅
-SearchField.minimumWidth: ✅
-SearchField.pivotY: ✅
-Separator.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Separator.accessibilityActions: – UI Automation offers no action of an application's own words.
-Slider.accessibilityLabel: ✅
-Slider.scaleY: ✅
-Space.tooltip: ✅
+# revision 51.6
+Button.accessibilityHint: ✅
+Button.tooltip: ✅
+Button.translationX: ✅
+Canvas.height: ✅
+Canvas.pivotX: ✅
+Canvas.width: ✅
+Capsule.accessibilityPresence: ✅
+Capsule.scaleX: ✅
+ColorPicker.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+DatePicker.height: ✅
+DatePicker.pivotX: ✅
+DatePicker.width: ✅
+Ellipse.accessibilityPresence: ✅
+Ellipse.scaleX: ✅
+Grid.height: ✅
+Grid.pivotX: ✅
+Grid.width: ✅
+Image.rotationY: ✓ read rotationY of Image: the host's own tip, checked against the projection it laid on the element
+Image.zIndex: ✅
+ItemsView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+Layout.ignoresInput: ✅
+Layout.rotationX: ✓ read rotationX of Layout: the host's own tip, checked against the projection it laid on the element
+Line.accessibilityLabel: ✅
+Line.scaleY: ✅
+Map.tooltip: 🧩
+Path.accessibilityLabel: ✅
+Path.scaleY: ✅
+Picker.tooltip: ✅
+Polygon.maximumHeight: ✅
+Polygon.maximumWidth: ✅
+Polygon.minimumHeight: ✅
+Polygon.minimumWidth: ✅
+Polygon.pivotY: ✅
+Polyline.accessibilityLabel: ✅
+Polyline.scaleY: ✅
+ProgressBar.tooltip: ✅
+Rectangle.maximumHeight: ✅
+Rectangle.maximumWidth: ✅
+Rectangle.minimumHeight: ✅
+Rectangle.minimumWidth: ✅
+Rectangle.pivotY: ✅
+SafeAreaInset.maximumHeight: ✅
+SafeAreaInset.maximumWidth: ✅
+SafeAreaInset.rotation: ✅
+ScrollView.ignoresInput: ✅
+ScrollView.rotationX: ✓ read rotationX of ScrollView: the host's own tip, checked against the projection it laid on the element
+SearchField.accessibilityLabel: ✅
+SearchField.scaleY: ✅
+Separator.maximumHeight: ✅
+Separator.maximumWidth: ✅
+Separator.minimumHeight: ✅
+Separator.minimumWidth: ✅
+Separator.pivotY: ✅
+Slider.tooltip: ✅
+Spacer.maximumHeight: ✅
+Spacer.maximumWidth: ✅
+Spacer.minimumHeight: ✅
+Spacer.minimumWidth: ✅
+Spacer.pivotY: ✅
 Spinner.accessibilityHeading: ✅
-Stepper.maximumHeight: ✅
-Stepper.maximumWidth: ✅
-Stepper.minimumHeight: ✅
-Stepper.minimumWidth: ✅
-Stepper.pivotY: ✅
-Switch.accessibilityLabel: ✅
-Switch.scaleY: ✅
-Text.height: ✅
-Text.pivotX: ✅
-Text.width: ✅
-TextEditor.tooltip: ✅
-TextField.maximumHeight: ✅
-TextField.maximumWidth: ✅
-TextField.minimumHeight: ✅
-TextField.minimumWidth: ✅
-TextField.pivotY: ✅
-TimePicker.accessibilityLabel: ✅
-TimePicker.scaleY: ✅
-VStack.tooltip: ✅
-WebView.height: ✅
-WebView.pivotX: ✅
-WebView.width: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.isVisible: ✅
+Stack.rotationY: ✓ read rotationY of Stack: the host's own tip, checked against the projection it laid on the element
+Stack.zIndex: ✅
+Stepper.accessibilityLabel: ✅
+Stepper.scaleY: ✅
+Surface.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Text.accessibilityPresence: ✅
+Text.isVisible: ✅
+TextEditor.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+TextField.accessibilityPresence: ✅
+TextField.isVisible: ✅
+TimePicker.rotationY: ✓ read rotationY of TimePicker: the host's own tip, checked against the projection it laid on the element
+TimePicker.zIndex: ✅
+Toggle.accessibilityHeading: ✅
+Toggle.height: ✅
+Toggle.pivotX: ✅
+Toggle.scale: ✅
+Toggle.tooltip: ✅
+Toggle.width: ✅
+Toolbar.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+WebView.accessibilityHint: ✅
+WebView.translationX: ✅
 ZStack.accessibilityHeading: ✅
-ZStack.scaleX: ✅

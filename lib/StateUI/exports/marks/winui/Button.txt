@@ -1,5 +1,5 @@
-# revision 15.3
+# revision 22.4
 Button: ✅
-Button.iconPosition: ✅
-Button.iconSpacing: ✅
+Button.address: ✓ read what was launched: the host's own record of what it handed Windows, which a test holds back from launching
+Button.kind: ✅
 Button.role: ✅

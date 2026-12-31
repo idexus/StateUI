@@ -1,7 +1,7 @@
 # Pages on WinUI
 
 How the WinUI host presents a window's arrangement of pages - a navigation
-stack, a split view, a set of tabs - as a Windows desktop application
+stack, a sidebar view, a set of tabs - as a Windows desktop application
 presents its own: one chrome across the top of the window, WinUI's own
 navigation pane, and the way back the mouse and the keyboard offer. StateUI
 keeps every page, the path and the selection; WinUI is given no second
@@ -11,18 +11,18 @@ navigation model to reconcile with them.
 
 A window has one chrome: WinUI's `TitleBar`, across the top of a window
 whose content extends under its title bar, over a Mica backdrop, as
-Windows' own applications stand. The renderer composes it again from what
+Windows' own applications stand. The runtime composes it again from what
 the window shows after every render that changed what it is made of ([a
 render that touches the chrome](../../host/pages.md#a-render-that-touches-the-chrome)),
 and after every change the user makes that the application may not render
-for - a tab chosen, the sidebar shown:
+for - a tab selected, the sidebar shown:
 
 - the title of the page that names the window, on the chrome and to the
   system - the visible page, but tabs on a stack name it by their own title,
   else by the page beneath ([the window's chrome](../../host/pages.md#the-windows-chrome));
 - the way back is the chrome's own back button, while the visible stack's
   top page can go back;
-- a split view adds the chrome's pane toggle, which shows and hides its
+- a sidebar view adds the chrome's pane toggle, which shows and hides its
   sidebar, unless it offers none (`showsSidebarToggle`);
 - the groups of actions the visible page declares
   ([a page's actions](../../host/pages.md#a-pages-actions)) stand
@@ -35,22 +35,22 @@ for - a tab chosen, the sidebar shown:
   action with a picture - the first of the files its
   name stands for that the application's pictures hold
   ([pictures](controls.md#pictures)) - shows its words at the picture's
-  right where it `showsText`, as a command bar places them, and
-  otherwise the picture alone, its words naming it to Narrator and in its
-  tip (`MountedElement.showsActionWords`); a destructive one stands in the theme's critical color
+  right where it `shows` them, as a command bar places them, its words
+  alone where it shows no picture, and otherwise the picture alone, its words
+  naming it to Narrator and in its tip (`MountedElement.showsActionWords`,
+  `showsActionPicture`); a destructive one stands in the theme's critical color
   ([a destructive entry](#a-destructive-entry)); one that cannot be chosen
   fades its picture as far as the theme fades its words - the bar's
   disabled brush's alpha over its own - since WinUI fades a glyph with the
   words and leaves the application's own picture as drawn;
-- the page's title view stands at the chrome's center, where an application
-  puts its search;
-- the title area a split view's sidebar page names the application with -
+- the page's toolbar search stands at the center of the title bar,
+- the title area a sidebar view's sidebar page names the application with -
   its title, else the application's name, and its picture as the mark ([a
   page's title area](../../host/pages.md#a-pages-title-area)) - stands in the
   chrome's title and icon, as WinUI 3 Gallery names
   itself on its title bar, while the visible page's title still names the
   window to the system - the taskbar, Alt+Tab; its picture is read from the
-  application's pictures by its address. With no split view the chrome's
+  application's pictures by its address. With no sidebar view the chrome's
   title is the page's title; and
   the bars' material paints the chrome - a color, a gradient over its box as
   WinUI's gradient brushes take one, in fractions of the box - a point's an
@@ -60,7 +60,10 @@ for - a tab chosen, the sidebar shown:
   destructive one excepted, stand
   in the color written for what stands on the bars, else white on a dark
   band and black on a light one ([words on a painted
-  band](../../host/layout.md#words-on-a-painted-band)); the chrome takes the
+  band](../../host/layout.md#words-on-a-painted-band)); an action out of
+  reach keeps the theme's dimmed words instead - a color written on its button
+  would cover the template's disabled state again at every painting of the
+  bar, which the chrome does on every pass; the chrome takes the
   dark theme on a dark band and the light one on a light band, for its
   buttons and a pointer over an action; an action behind "more" keeps the
   menu's colors on the menu's background, and the window's own caption
@@ -82,9 +85,8 @@ defect earns: the columns are found by the names WinUI's template gives them
 (`LeftPaddingColumn`, `RightPaddingColumn`), a host test fails where they are
 not, and the cap goes once #10344 ships.
 
-The title view's place is a content control, which Tab stops at by default
-though it shows nothing of its own: it is no stop, so Tab walks the chrome's
-buttons and what the place holds, and never lands where nothing shows.
+The content control holding the search field has `IsTabStop` set to false.
+Tab reaches the field itself and skips the empty control when search is absent.
 
 A bar's button holding a menu stands as WinUI's control for how the menu
 opens: a split one is a `SplitButton` - its click its own, its arrow the
@@ -94,6 +96,33 @@ its `Flyout`, and a held menu its `ContextFlyout`; behind "more", every one is
 an `AppBarButton` opening what it offers there. Every menu on the bar answers
 through the title bar's one view, so each menu's items are counted on from
 where the menu before it ends.
+
+## The bar's search
+
+The window observes routed pointer presses even when a control handles
+them. When the keyboard belongs to a bar search, a press outside releases
+focus through the same window as a programmatic unfocus. The press
+continues to its target. The field keeps its text until cancellation.
+
+A page's search on its bar (`ToolbarSearchField`) is the search box a
+`SearchField` is in content, WinUI's `AutoSuggestBox`, standing in the title
+bar's middle. The title and search field can appear together.
+The box is 320 to 500 pixels wide there. The return
+key's word is left out: WinUI gives a search box none. One that always
+collapses is a magnifier after the bar's actions, the middle empty, until it is
+opened (`WinUITitleBarView.searchFold`).
+
+On a bar, `TextControlBackgroundFocused` uses the ordinary field fill in
+light and dark themes. Opening the magnifier gives the field focus while
+keeping the bar visible through it. WinUI draws the focus underline.
+
+On the row of command bars at a page's foot and in a toolbar in content the box
+stands in a column of its own between the two bars, as wide as they leave, the
+actions written before it in the bar before it. Folded
+([a search with no room](../../host/pages.md#a-search-with-no-room)) it is a
+command among the others; opened, the bars hold none. The row is fitted as it
+is measured, never as it is arranged: a command bar given other commands
+within an arrangement would ask for another pass.
 
 ## A bar's buttons
 
@@ -141,17 +170,61 @@ publicly:
 
 ## The bar at the foot
 
+The page puts the same `WinUIInsetGround` behind its bottom bar as a
+bottom safe area inset. The host layer supplies the edge, tint and
+separator ownership independently for each pane. The ground does not
+take input or take part in measurement. A toolbar in content keeps its
+own background.
+
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on a row
 of WinUI's command bars beneath the page - its leading groups on one at its
-start, the rest and "more" on one at its end, as a split view's pane's head
-holds them - drawn as the title bar's buttons are, each group on its capsule.
-It stands under the page's view bar (`.bottomBar`), beside the content as
-Windows' bars stand, the line along their top shown while rows go on past
-them. Words on a bar (`ToolbarLabel`), on either bar, stand as a control
+start, the rest and "more" on one at its end, as a sidebar view's pane's head
+holds them - drawn as the title bar's buttons are, but bare: no group stands
+on a capsule there (`CapsulePlace` at the foot), each button clear at rest and
+filled under the pointer, its groups told apart by room alone. A command bar
+draws its commands from its far end, so the leading one is aligned to the
+start of its column - at the foot and on a sidebar's pane's head alike:
+stretched across it, it stood its commands beside the trailing bar's
+(`WinUIToolbarViewTests`, `WinUIPagesTests`).
+The end stands as wide as what it holds and the start takes the rest, its
+command bar bounded there: what the start holds past its room - words longer
+than the window, many buttons - steps behind the start's own "more", so the
+end and its actions stay inside the window. A command bar measures its items
+with no bound, so words standing in one never end short in an ellipsis;
+behind that "more" they are an entry nobody chooses, and while the start
+holds more than its room the bar shows two "more" buttons, the start's and
+the end's (`WinUIPagesTests`, a sidebar's pane's head the same).
+It stands beside the content as Windows' bars stand, the line along its top
+shown while rows go on past it. Words on a bar (`ToolbarLabel`), on either bar, stand as a control
 holding its picture and words in the theme's secondary color of words
 (`TextFillColorSecondaryBrush`), with no fill and no stop for the keyboard,
 told by its place as an action is; a painted bar's words color leaves them
 in their theme's; behind "more" they are a button nobody can choose.
+
+## A toolbar standing in content
+
+A `Toolbar` is a panel of StateUI's own (`WinUIToolbarView`) holding the row
+of command bars a page's foot stands (`WinUIBottomToolbarView`). The row is
+a plain grid, which carries no automation peer and no enabled state: the
+panel is the view, met by assistive technology, named, shown, enabled and
+given a background as any layout is. It asks the width it is offered by the
+row's own height, what its actions ask where none is offered
+(`contentSize`, `ToolbarRoom`), lays the row out across itself, and shows
+its groups as its children are arranged; holding nothing it is hidden by
+the host layer's rule.
+
+The row places its actions itself, so it takes the toolbar's direction while
+the panel stands left to right ([right to left](layout.md#right-to-left)):
+read right to left the leading actions stand at the right, the rest at the
+left.
+
+The row wears a bar's look as the title bar wears its own
+(`stateui_winui_bottom_toolbar_set_look`): its ground - a color, the in-app
+acrylic for a blur, a gradient over its box - its own theme, dark under
+light words, and its actions' words in the color written. Actions drawn
+anew are plain controls, so the look is painted again after each showing -
+the first among them, since the look is written before the actions are.
+The row's ground lies over the panel's own background.
 
 ## A navigation stack
 
@@ -165,7 +238,7 @@ layer says the path changed
 
 ## A page's heading
 
-Where the window's chrome names the application - over a split view's
+Where the window's chrome names the application - over a sidebar view's
 sidebar - the page that would name the window is headed by its own title, as
 Windows' own applications head a page under a title bar naming the
 application: a row across the top of the page's room in WinUI's title style,
@@ -179,11 +252,10 @@ headed before.
 
 ## A page's view
 
-A page is a panel of its own: its content under its heading, its bottom bar
-beneath the content above the bar at its foot, and the line along each bar's
-edge, which shows while rows go on past the bar. Each line is hidden from
-the page's first moment and shows only once the window tells the page which
-edge its bar shows. An overlay, a list's row and a popover are plain panels
+A page is a panel of its own: its content under its heading, the bar at its
+foot beneath the content, and the line along each bar's
+edge, which shows while rows go on past the bar, as the host layer tells the page
+(`barEdges`). An overlay, a list's row and a popover are plain panels
 of one child: none holds a page's bars or their lines, so none draws a
 page's edge.
 
@@ -195,12 +267,12 @@ it pops the visible stack's top page. The window's content holds those keys,
 and Escape, with their tip hidden: WinUI would otherwise say them under the
 pointer over everything the window shows.
 
-## A split view
+## A sidebar view
 
-A split view's sidebar stands in WinUI's `SplitView` pane, the detail in its
+A sidebar view's sidebar stands in WinUI's `SplitView` pane, the detail in its
 content: beside the detail from 1008 DIPs, where a Windows application's
 navigation pane expands (`Inline`), over it below, closed by a click beside
-it (`Overlay`). `SplitView` places by no width of itself, so the host places
+it (`Overlay`). `SidebarView` places by no width of itself, so the host places
 it by the host layer's rule (`SidebarAdaptation.place`), and a sidebar beside
 the detail closes as the window narrows it over, as WinUI's own navigation
 panes do. The pane holds the sidebar page at its whole height, so a sidebar's
@@ -222,12 +294,16 @@ at once beside the detail.
 
 WinUI's `SplitView` animates its pane alone and lays a detail beside it out at
 its end width at once, so the host slides a pane beside the detail itself, by
-the host layer's `SplitSlide` ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)):
+the host layer's `SidebarSlide` ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)):
 the pane opens as the slide sets out, its `OpenPaneLength` follows the slide
 each frame, and it closes as a slide out rests, the sidebar standing at the
 pane's whole width - the theme's `SplitViewOpenPaneThemeLength` - against its
 trailing edge, and a closed pane stands none wide, the width its slide opens
 from, where WinUI's own animation of opening and closing has nothing to move.
+As the slide sets out, the detail is laid out once in its width at rest - the
+width WinUI last laid it out at there, beside the pane or without it - to bind
+its texts there ([a sidebar sliding](../../host/motion.md#a-sidebar-sliding)),
+while every box follows the pane live, each frame saying how far it has come.
 A pane over the detail, which keeps its width, WinUI slides in itself at its
 whole width; the host slides it out, as WinUI's own takes a tenth of a second.
 A pane WinUI closes of its own accord - a click beside a pane over the detail -
@@ -251,7 +327,7 @@ a pane over the detail it runs along the top alone.
 
 The pane stands on a ground of its own for each place ([a sidebar's
 material](../../host/pages.md#a-sidebars-material)), its `PaneBackground`:
-the split view's material for that place - a color, or a blur as WinUI's
+the sidebar view's material for that place - a color, or a blur as WinUI's
 in-app acrylic in its color, its luminosity and tint by its thickness as the
 window's acrylic ([a window's backdrop](runtime.md#a-windows-backdrop)) -
 else the sidebar page's background, else the brush WinUI's theme gives a
@@ -259,20 +335,20 @@ navigation pane there (`NavigationViewExpandedPaneBackground` beside,
 `NavigationViewDefaultPaneBackground` over), in the theme the split stands
 in and again as it turns. Over the detail a color the detail would show
 through - a clear or tinted window's, which the pane stands on where the
-split view says nothing - is the in-app acrylic WinUI lays there, tinted in
+sidebar view says nothing - is the in-app acrylic WinUI lays there, tinted in
 it as far as it is opaque. WinUI has no glass: glass is the acrylic at its
 fallback thickness.
 
 ## A native arrangement
 
-WinUI's split view lays its pages out in the room it is arranged in, and a
+WinUI's sidebar view lays its pages out in the room it is arranged in, and a
 page it places is measured by it at that room. So the host measures the
-split view at the size it last arranged it at - in the first pass at the room
+sidebar view at the size it last arranged it at - in the first pass at the room
 offered - and a new room measures it again at the new size before it is
 arranged there; the second pass then asks for what the first gave, and the
 layout settles ([no room asked](layout.md#no-room-asked)).
 
-The split view answers WinUI with what WinUI's view asked and never measures
+The sidebar view answers WinUI with what WinUI's view asked and never measures
 its pages itself. WinUI arranges an element at no less than it was last
 measured, so a detail page measured at the split's whole width would keep
 that width beside an open pane and run past the window's edge by the pane's
@@ -281,9 +357,9 @@ width.
 ## Tabs
 
 A tabbed view's tabs are a `SelectorBar`. The first tabbed view down the
-visible page path - through stacks and split views' details - gives its tabs
+visible page path - through stacks and sidebar views' details - gives its tabs
 to the window: they stand across the window beneath its chrome, or across a
-split view's detail, beside the sidebar and never over it. Any other tabbed
+sidebar view's detail, beside the sidebar and never over it. Any other tabbed
 view - in a sidebar, in a tab of another, inside content - shows its tabs in a
 row of its own above its page. Each tab says the title of the page it
 presents and shows that page's picture before it, as the `SelectorBarItem`'s
@@ -292,15 +368,15 @@ application's pictures hold ([pictures](controls.md#pictures)) - as tall as the
 theme's tab icons (`TabViewItemHeaderIconSize`) and as wide as its shape makes
 it. The tab's template bounds no icon, and an SVG tells WinUI a size of
 thousands of pixels: an icon given no height stands the row as tall as the
-window. Choosing a tab
-is the user choosing it: the pages hear it, then the selection's state, and
+window. Selecting a tab
+is the user selecting it: the pages hear it, then the selection's state, and
 the chrome follows at once.
 
 ## A page's phases
 
 A page hears its phases as the host layer tells them ([a page's
 phases](../../host/pages.md#a-pages-phases)); WinUI supplies the tab the user
-chose and whether the split view's pane shows, which the layer reads to
+chose and whether the sidebar view's pane shows, which the layer reads to
 know what an arrangement shows.
 
 ## Sheets
@@ -349,8 +425,10 @@ shows the page's title itself.
 What the user sees is the top sheet, else the window's arrangement: when that
 changes, the page that stops showing hears it and then the one that starts,
 as a move. Escape takes the top sheet away, and so does the window's way back
-while a sheet shows, once the sheet's own stack has no page to go back to;
-the stack is told how many sheets remain.
+while a sheet shows, once the sheet's own stack has no page to go back to:
+each sheet that goes has its state told it closed, `isPresented` false - the
+user's dismissal. A stack is told how many pages remain only as its own pages
+go back.
 
 ## A popover
 
@@ -361,6 +439,10 @@ panel and shows at its anchor (`ShowAt`) once the anchor is loaded: one not
 loaded has no root to show over. `Closed` while the program wants it shown
 is the user's - a click beside it, Escape - told through `presented`; the
 program's own `Hide` is heard by nobody.
+
+The flyout gets its presenter style before it opens. The style inherits
+`DefaultFlyoutPresenterStyle` and uses the theme's solid dialog background
+so the surface stays the same color as the opening animation finishes.
 
 ## The window's overlays
 
@@ -397,12 +479,15 @@ and WinUI keeps every item's words in line beside it; a destructive item's
 words stand in the theme's critical color ([a destructive
 entry](#a-destructive-entry)). The host hands the relay the menu flat - an
 item, a separator, a submenu opening and closing, each with its caption, an
-item with its picture and its mark - and hears a choice by the item's place
-among the items, submenus' included; the item's own handler runs. A bar's
-menus are written the same way. Any entry the tree changes, adds or removes
-gives the view its menu again, and so does the view's own reach turning - a
-branch disabled or enabled around it - as its entries are in reach with it; a
-menu with no entries is none.
+item with its picture and its mark. Each native item keeps the actions of the
+menu that created it. The relay shares one Swift reference across those items
+and calls back to Swift to release it when the last item goes. A click already
+queued chooses the original target even if a different item now occupies that
+index. Element references are weak. Detaching the owner stops delivery, and
+picker rows also require their original options to remain current. Any entry
+the tree changes, adds or removes gives the view its menu again, and so does
+the view's own reach turning - a branch disabled or enabled around it - as its
+entries are in reach with it; a menu with no entries is none.
 
 The window's menu bar is one of its bars: it wears the bars' color as the
 title bar does, its `Background` and the theme of its words - light on a dark
@@ -414,6 +499,12 @@ A stack with a menu is hit across its bounds, as a listening one is
 ([listening](input.md#listening)): a right click anywhere across it opens the
 menu, not only on its children.
 
+A picker's group is a run of `RadioMenuFlyoutItem`s sharing a `GroupName`,
+between `ChoicesStart` and `ChoicesEnd` in the relay's flat list. A row checks
+itself as it is chosen, so once the choice is told the group's marks are put
+back as they were written: a choice the tree took has written the menu again
+by then.
+
 ## The Edit menu
 
 WinUI keeps no Edit menu of its own, so a menu joining `StandardMenu.edit`
@@ -424,7 +515,7 @@ Windows' Ctrl+Y. Each is the text box's own act through the relay
 `SelectAll` - a password box gives none of its words away, so it only pastes
 and selects all. A menu takes the focus as it opens, so every field hears the
 focus whatever the tree hears and the last one the user typed into is kept
-(`WinUIEditing`), handed the focus back as the entry acts. The entries' keys
+(`WinUIEditCommands`), handed the focus back as the entry acts. The entries' keys
 give way to a field holding the keyboard, which takes them itself: the menu
 bar's accelerator acts only where no field holds the keyboard, never twice.
 

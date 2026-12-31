@@ -16,14 +16,24 @@ import AppKit
 /// A room: a change inside the page is laid out by the page, and the window is
 /// not asked.
 @MainActor
-final class AppKitWindowContentView: NSView, AppKitRoom {
+final class AppKitWindowContentView: NSView, AppKitRoom, AppKitBarredRoom {
     private weak var page: NSView?
     private var pageSpansTitleBar = false
-    private let overlaySurface = AppKitOverlaySurfaceView()
-    private let bottomBar = AppKitBottomBarView()
+    private let overlaySurface = AppKitOverlayView()
+
+    /// The insets of the arrangements it shows.
+    let insets = AppKitArrangementInsets()
+
+    /// The sidebar view the window shows, spanning it, whose own insets stand around both its panes; nil for another.
+    weak var sidebarView: MountedElement? {
+        didSet { needsLayout = true }
+    }
+
+    /// The page's bar at its foot, over the window's.
+    private let footBar = AppKitFootBar()
 
     /// The band under the toolbar showing its edge while the page's rows pass under it.
-    private let topEdge = AppKitTopEdgeView()
+    private let topEdge = AppKitBarEdgeView(at: .top)
 
     /// The window's own material, under the page, while the window lets the
     /// desktop show through it.
@@ -117,7 +127,7 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
         didSet { needsLayout = true }
     }
 
-    func set(page: NSView?, overlays: [AppKitLayoutItem], spansTitleBar: Bool = false) {
+    func set(page: NSView?, overlays: [AppKitLayoutChild], spansTitleBar: Bool = false) {
         if pageSpansTitleBar != spansTitleBar {
             pageSpansTitleBar = spansTitleBar
             needsLayout = true
@@ -131,12 +141,13 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
             }
         }
 
-        if bottomBar.superview === self, let page { addSubview(bottomBar, positioned: .above, relativeTo: page) }
+        if footBar.superview === self, let page { addSubview(footBar, positioned: .above, relativeTo: page) }
         overlaySurface.setItems(overlays)
         if overlays.isEmpty {
             overlaySurface.removeFromSuperview()
         } else if overlaySurface.superview !== self {
-            addSubview(overlaySurface, positioned: .above, relativeTo: page)
+            // Over all that stands here - the page's bars, the insets around it - whichever came first.
+            addSubview(overlaySurface, positioned: .above, relativeTo: nil)
         }
 
         invalidateIntrinsicContentSize()
@@ -161,7 +172,9 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
         band.frame = barBand
         band.brush = barBrush
         if pageSpansTitleBar {
-            page?.frame = bounds
+            let space = LayoutSpace(whole: bounds.placed, safe: safeAreaRect.placed, ground: bounds.placed)
+            let places = sidebarView?.arrangementPlaces(in: space, measure: AppKitZStackView.measure)
+            page?.frame = NSRect(placed: insets.stand(places, in: self, over: page, of: space).whole)
         } else {
             layPage()
         }
@@ -172,50 +185,71 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
 }
 
 extension AppKitWindowContentView {
-    /// Shows `page`'s bottom bar and its bar at its foot over the page's foot; nothing for no page.
-    func showBottomBar(of page: MountedElement?) {
-        bottomBar.show(page)
-        if !bottomBar.showsAnything {
-            bottomBar.removeFromSuperview()
-        } else if bottomBar.superview !== self {
-            addSubview(bottomBar, positioned: .below, relativeTo: overlaySurface.superview === self ? overlaySurface : nil)
+    /// Shows `arrangement` - a window's, a sheet's - under `overlays`: a sidebar view spans it, each pane standing its own
+    /// column's insets and foot bar; any other's page stands clear of the bars here.
+    /// Design: docs/design/platforms/appkit/runtime.md#sheets
+    func show(_ arrangement: MountedElement?, overlays: [AppKitLayoutChild]) {
+        let split = arrangement?.type == .sidebarView ? arrangement : nil
+        visiblePage = arrangement?.visiblePage
+        sidebarView = split
+        showFootBar(of: split == nil ? arrangement?.visiblePage : nil)
+        (split?.appKit.view as? AppKitSidebarView)?.columnsChanged()
+        set(page: arrangement?.appKit.presentableViews.first, overlays: overlays, spansTitleBar: split != nil)
+    }
+
+    /// Shows `page`'s bar at its foot over the window's; nothing for no page.
+    func showFootBar(of page: MountedElement?) {
+        footBar.show(page)
+        if !footBar.showsAnything {
+            footBar.removeFromSuperview()
+        } else if footBar.superview !== self {
+            let overlaid = overlaySurface.superview === self
+            addSubview(footBar, positioned: overlaid ? .below : .above, relativeTo: overlaid ? overlaySurface : nil)
         }
         needsLayout = true
     }
 
-    /// Lays the page in the room its content stands in - clear of the toolbar and the bottom bar, or under them where
+    /// How tall the bar at the page's foot stands; nothing where it shows none.
+    var footHeight: Double { footBar.showsAnything ? footBar.toolbar.preferredHeight : 0 }
+
+    func showBarEdges(of page: MountedElement) {
+        guard page === visiblePage else { return }
+        topEdge.showEdge(of: page)
+        footBar.showEdge()
+    }
+
+    /// Lays the page in the room its content stands in - clear of the toolbar and the bar at its foot, or under them where
     /// it says so - and has its scroller keep clear what it reaches under (`SafeAreaArithmetic`).
     /// Design: docs/design/host/layout.md#the-safe-area
     private func layPage() {
         let whole = Rect(x: 0, y: 0, width: bounds.width, height: bounds.height)
-        let place = bottomBar.superview === self ? bottomBar.place(safe: safeAreaRect.placed, whole: whole) : nil
-        let safe = place?.safe ?? safeAreaRect.placed
-        let room = SafeAreaArithmetic.room(
-            safe: safe, whole: whole,
-            edges: visiblePage?.contentIgnoresSafeArea ?? [], direction: visiblePage?.layoutDirection ?? .leftToRight)
+        let window = LayoutSpace(whole: whole, safe: safeAreaRect.placed, ground: whole)
+        let space = insets.stand(
+            visiblePage?.placesAroundPage(in: window, measure: AppKitZStackView.measure), in: self, over: page, of: window)
+        let place = footBar.superview === self ? footBar.place(safe: space.safe, whole: space.whole) : nil
+        let safe = place?.safe ?? space.safe
+        // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
+        visiblePage?.standsContent(in: LayoutSpace(whole: space.whole, safe: safe, ground: space.ground))
+        let room = visiblePage?.contentRoom ?? safe
         page?.frame = NSRect(x: room.x, y: room.y, width: room.width, height: room.height)
-        let scroller = visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller
-        scroller?.keepClear(SafeAreaArithmetic.clearance(room: room, safe: safe))
-        bottomBar.stand(at: place, over: visiblePage, scroller: scroller)
+        visiblePage?.keepsScrollerClear(measure: AppKitZStackView.measure)
+        footBar.stand(at: place)
         if topEdge.superview !== self, let page { addSubview(topEdge, positioned: .above, relativeTo: page) }
-        topEdge.stand(in: Rect(x: 0, y: 0, width: whole.width, height: max(0, safe.y)), over: visiblePage, scroller: scroller)
-        scroller?.standingChanged = { [weak self] in
-            self?.bottomBar.follow()
-            self?.topEdge.follow()
-        }
+        topEdge.frame = barBand
+        topEdge.showEdge(of: visiblePage)
     }
 }
 
 /// The window's overlays, one layer over another, each over the whole area; a click beside what they hold goes on
 /// to the page under them.
 @MainActor
-private final class AppKitOverlaySurfaceView: NSView {
+private final class AppKitOverlayView: NSView {
     private var layers: [AppKitSingleChildView] = []
 
     override var isFlipped: Bool { true }
 
     /// Lays `items`, the first lowest, each in a layer of its own.
-    func setItems(_ items: [AppKitLayoutItem]) {
+    func setItems(_ items: [AppKitLayoutChild]) {
         while layers.count > items.count {
             let leaving = layers.removeLast()
             leaving.setItem(nil)

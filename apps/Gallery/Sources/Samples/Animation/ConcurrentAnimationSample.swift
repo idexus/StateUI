@@ -7,10 +7,9 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
     // listing: ConcurrentAnimationSample
     @State private var playing = false
 
-    /// One driven state per bar. FOUR of them rather than an array, because a
-    /// driven state is ONE image the host reads: a binding into an array has no
-    /// image of its own, so there would be nothing for the host to read a bar's
-    /// place off. Four names is what four independent movements cost.
+    /// One driven state per bar, FOUR of them for the example: an array works
+    /// as well - one position of it, `$hops[2]`, drives a bar as a state of its
+    /// own does - and four names show four independent movements plainly.
     @State private var hop0 = 0.0
     @State private var hop1 = 0.0
     @State private var hop2 = 0.0
@@ -45,18 +44,18 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                                 .translationY(bar.element)
                                 .width(14)
                                 .height(46)
-                                .verticalAlignment(.end)
+                                .alignment(vertical: .bottom)
                         }
                     }
                     .spacing(10)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .height(92)
 
                     Text("in concert")
                         .opacity($breath)
-                        .fontSize(15)
+                        .font(.size(15))
                         .textColor(Palette.onAccent)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
                 .padding(16)
@@ -82,7 +81,7 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                         if !finished { playing = false }
                     }
 
-                    try await $breath.journey.move(to: 1, .eased(.milliseconds(200))).arrived()
+                    try await $breath.motionChannel?.move(to: 1, .eased(.milliseconds(200))).result()
                 }
                 .isEnabled(!playing)
 
@@ -92,18 +91,19 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                     // One stop per state, each leaving the value where it had
                     // got to, so the bars have somewhere honest to come home
                     // from.
-                    $wash.journey.stop()
-                    $breath.journey.stop()
+                    try $wash.motionChannel?.stop()
+                    try $breath.motionChannel?.stop()
 
                     for bar in bars {
-                        bar.journey.stop()
-                        try await bar.journey.move(to: 0, .eased(.milliseconds(120))).arrived()
+                        guard let channel = bar.motionChannel else { continue }
+                        try channel.stop()
+                        try await channel.move(to: 0, .eased(.milliseconds(120))).result()
                     }
                 }
                 .isEnabled(playing)
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .onDestroying {
             playing = false
@@ -120,24 +120,24 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                 + "state: the host reads the value off the state on its own frames, so "
                 + "a whole beat costs no renders at all however many things are "
                 + "moving inside it. A movement starts the moment it is sent - "
-                + "`move(to:)` answers it, and its `arrived()` waits - which is why the "
+                + "`move(to:)` answers it, and its `result()` waits - which is why the "
                 + "wash, the breath and the hop of the moment are three in the air "
                 + "together.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("The four bars are FOUR states, one each, because a driven state is "
-                + "one image the host reads - a binding into an array of numbers has no "
-                + "image of its own, so there would be nothing to read a bar's place off. "
-                + "The list of bindings is what keeps the loop short.")
-                .fontSize(12)
+            Text("The four bars are four states here, one each - a choice of this "
+                + "example: one array of four numbers would do as well, `$hops[2]` "
+                + "driving a bar as a state of its own does. The list of bindings is what "
+                + "keeps the loop short.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("A state holds both readings at once: `breath` is 0.25 from the "
-                + "moment the movement is sent, while `$breath.journey.value` is whatever is "
-                + "on the screen. That is what lets one movement follow another with "
+            Text("Where it is going and where it has got to are two readings: `breath` is "
+                + "0.25 from the moment the movement is sent, while a reading of the view, "
+                + "`samples(…)`, says what is on the screen. That is what lets one movement follow another with "
                 + "nothing to put back afterwards.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Awaiting the two long ones at the BOTTOM is what keeps this a loop "
@@ -145,7 +145,7 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                 + "over, so the next color never starts over the one before it. Stop is "
                 + "stop() on each state, and each leaves its value where it stood - "
                 + "which is what the bars then come home from.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -161,11 +161,12 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
         // A movement starts as it is sent and is awaited apart, so both of these
         // are running while the bars below hop. Each is its own value on its own
         // state, and the host carries all three on the same frames.
-        let washing = $wash.journey.move(to:
+        guard let wash = $wash.motionChannel, let breath = $breath.motionChannel else { return false }
+        let washing = try wash.move(to:
             n.isMultiple(of: 2) ? Palette.brand : Palette.accent,
             .eased(.milliseconds(1200), curve: .cubicInOut))
 
-        let breathing = $breath.journey.move(to: 0.25, .eased(.milliseconds(600), curve: .cubicInOut))
+        let breathing = try breath.move(to: 0.25, .eased(.milliseconds(600), curve: .cubicInOut))
 
         // 4 bars x 300ms = the 1200ms the wash takes, so the wave crosses the
         // stage exactly once per color. A hop that did not run to the end is
@@ -173,29 +174,31 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
         // movement over the one being stopped.
         var hopped = true
 
-        for bar in bars where hopped {
-            hopped = try await bar.journey.move(to: -26, .eased(.milliseconds(150), curve: .cubicOut)).arrived()
+        for bar in bars {
+            guard let channel = bar.motionChannel else { hopped = false; break }
+            let up = try await channel.move(to: -26, .eased(.milliseconds(150))).result()
+            guard case .reached = up else { hopped = false; break }
 
-            if hopped {
-                hopped = try await bar.journey.move(to: 0, .eased(.milliseconds(150), curve: .cubicIn)).arrived()
-            }
+            let down = try await channel.move(to: 0, .eased(.milliseconds(150), curve: .cubicIn)).result()
+            guard case .reached = down else { hopped = false; break }
         }
 
         // Awaited at the BOTTOM: the beat is over when the longest thing in it
-        // is over, not when the last one started is.
-        let washed = try await washing.arrived()
-        let breathed = try await breathing.arrived()
+        // is over, not when the last one started is. Each movement has its
+        // own result: one stopped says nothing of the others.
+        let washed = try await washing.result()
+        let breathed = try await breathing.result()
 
-        try await $breath.journey.move(to: 1, .eased(.milliseconds(300), curve: .cubicInOut)).arrived()
+        try await breath.move(to: 1, .eased(.milliseconds(300), curve: .cubicInOut)).result()
 
-        return hopped && washed && breathed
+        guard hopped, case .reached = washed, case .reached = breathed else { return false }
+        return true
     }
 
     /// One of the buttons, both of which look the same: a press while its run
     /// is under way is let go.
     private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-        Button(caption)
-            .onClicked(policy: .ignoreWhileRunning, act)
+        Button(caption, policy: .ignoreWhileRunning, action: act)
     }
     // listing: end
 }

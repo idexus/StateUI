@@ -26,37 +26,34 @@ private struct Areas: ExampleContent {
             // differ asks, so the only closure this switch rebuilds is that one.
             ZStack {
                 // No area: the whole room, filled.
-                Fill(Palette.outline)
+                Surface(Palette.outline)
 
                 // The panel fills the area it names: the right half of the
                 // room, or 120 by 60 at 16, 16 whatever the room's size.
-                Fill(Color(hex: 0x1E88E5))
-                    .area(proportional ? .proportional(Rect(0.5, 0, 0.5, 1)) : .absolute(Rect(16, 16, 120, 60)))
+                Surface(Color(hex: 0x1E88E5))
+                    .area(proportional ? .proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)) : .absolute(Rect(x: 16, y: 16, width: 120, height: 60)))
 
                 // Its natural size, where its alignments put it.
                 Badge(text: "start", color: Color(hex: 0xE53935))
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
 
                 Badge(text: "end", color: Color(hex: 0x00897B))
-                    .horizontalAlignment(.end)
-                    .verticalAlignment(.end)
+                    .alignment(horizontal: .end, vertical: .bottom)
 
                 // A badge in the panel's area at its own size, at the area's
                 // top end - right to left, the area and the badge turned.
                 Badge(text: "in the area", color: Color(hex: 0x8E24AA))
-                    .area(proportional ? .proportional(Rect(0.5, 0, 0.5, 1)) : .absolute(Rect(16, 16, 120, 60)))
-                    .horizontalAlignment(.end)
-                    .verticalAlignment(.start)
+                    .area(proportional ? .proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)) : .absolute(Rect(x: 16, y: 16, width: 120, height: 60)))
+                    .alignment(horizontal: .end, vertical: .top)
             }
             .height(180)
             .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
 
             SwitchRow("Proportional area", $proportional)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SwitchRow("Right to left", $rightToLeft)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -66,7 +63,7 @@ private struct Areas: ExampleContent {
         Text("Resize the window: a proportional area follows the room, an absolute one stays put. A child in "
             + "an area stands there at its own size where its alignments say; right to left, the areas turn "
             + "about the room's middle.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -85,22 +82,22 @@ private struct Layers: ExampleContent {
                     .fill(Color(hex: 0xE53935))
                     .width(150)
                     .height(70)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                     .zIndex(redInFront ? 1 : 0)
 
                 Rectangle()
                     .fill(Color(hex: 0x1E88E5))
                     .width(150)
                     .height(70)
-                    .horizontalAlignment(.end)
+                    .alignment(horizontal: .end)
                     .zIndex(redInFront ? 0 : 1)
             }
             .height(70)
             .maximumWidth(240)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SwitchRow("Red in front", $redInFront)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -118,7 +115,7 @@ private struct Badge: View {
 
     var body: some View {
         Text(text)
-            .fontSize(12)
+            .font(.size(12))
             .textColor(.white)
             .background(color)
             .padding(horizontal: 10, vertical: 6)

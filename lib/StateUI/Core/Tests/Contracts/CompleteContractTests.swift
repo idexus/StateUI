@@ -62,7 +62,7 @@ final class CompleteContractTests: XCTestCase {
     /// construction, and a scan reading line by line walks past it.
     func testEveryNodeIsBuiltThroughItsContract() throws {
         let allowed: [(path: String, construction: String)] = [
-            ("Stateful.swift", "Node(type: .composed)"),
+            ("Node+Composed.swift", "Node(type: .composed)"),
             ("WrittenOnView.swift", "Node(type: .composed)"),
             ("Style.swift", "Node(type: Target.nodeType)"),
         ]
@@ -101,7 +101,7 @@ final class CompleteContractTests: XCTestCase {
     /// Every act the library declares is a member of exactly one contract,
     /// and every act member is one the library declares.
     func testEveryActIsAMemberOfExactlyOneContract() throws {
-        let acts = try SourceTree.tokenNames(of: "Act")
+        let acts = try SourceTree.tokenNames(of: "ActKey")
         var owners: [String: [String]] = [:]
 
         for item in declared where item.kind == .act {
@@ -125,8 +125,8 @@ final class CompleteContractTests: XCTestCase {
         let document = try Self.platformContract()
         let sections = ["## Control creation", "## Host acts", "## Shared view members", "## Contract members"]
         let coreAPI: Set<String> = [
-            // Identity, aiming and reactions every element has, which no host realizes.
-            "id", "aim", "onChanged", "samples", "engine",
+            // Identity, the handle and reactions every element has, which no host realizes.
+            "id", "control", "onChanged", "samples", "engine",
             // Motion, which the differ writes beside the values it moves.
             "motion", "MotionValues", "MotionLanes",
             // The focus feed, a state the element's focus event keeps.
@@ -226,8 +226,21 @@ final class CompleteContractTests: XCTestCase {
         "View+PageValues.swift": ["Page"],
         "View+Toolbar.swift": ["ToolbarGroup"],
         "StyleSheet.swift": ["VisualElement", "Button"],
-        "MenuItemElement.swift": ["MenuItem", "MenuToggle", "ToolbarButton", "ToolbarToggle"],
+        // `.id()`, written on every view, says what its presentation is shared by.
+        "VisualElement.swift": ["View"],
+        "ItemElement.swift": ["MenuItem", "MenuToggle", "ToolbarButton", "ToolbarToggle"],
+        "ToggleElement.swift": ["Toggle", "MenuToggle", "ToolbarToggle"],
         "BarItemElement.swift": ["ToolbarButton", "ToolbarToggle", "ToolbarGroup"],
+        // A page's two bars: a word with no edge is written for both, one with an edge for that one.
+        "BarElement.swift": ["BottomBarElement"],
+        "BottomBarElement.swift": ["BarElement"],
+        // A view's words, carried onto what a menu or a bar makes of it.
+        "Projection.swift": ["TextElement"],
+        // What a label says, written on the control taking it.
+        "Label+Contexts.swift": ["Button", "Toggle"],
+        "Styling+Pictures.swift": ["Button", "Toggle"],
+        // A menu on a page is the button opening it.
+        "Menu.swift": ["Button"],
     ]
 
     /// The contracts a source names by its protocols and extensions -

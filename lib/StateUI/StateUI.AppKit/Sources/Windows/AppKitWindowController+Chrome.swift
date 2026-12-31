@@ -15,46 +15,33 @@ extension AppKitWindowController {
     }
 
     /// Lays the chrome the host layer composes from what the window shows in AppKit's: the title, the toolbar's way
-    /// back, the page's actions and title view, the application's title area, the sidebar's toggle, the bars'
+    /// back, the page's actions and search, the application's title area, the sidebar's toggle, the bars'
     /// colors and the tabs beneath the toolbar.
     /// Design: docs/design/host/pages.md#the-windows-chrome
     func refreshVisiblePageChrome() {
         guard let element, let window else { return }
-        let arrangement = presentation.arrangement
+        let arrangement = shownWindow.arrangement
         let chrome = WindowChrome(window: element, arrangement: arrangement)
-        let titleView = arrangement?.visiblePage?.chromeTitleView?.appKit.view
         let bar = AppKitBrush(chrome.background)
         let foreground = chrome.foreground.flatMap(nsColor)
         window.title = chrome.title ?? element.appKit.core.applicationName
-        // The bars' edge is shown as the rooms lay out, the band under the toolbar with them.
-        if chrome.barScrollEdge != shownBarScrollEdge {
-            shownBarScrollEdge = chrome.barScrollEdge
-            func layOutAgain(_ view: NSView) {
-                view.needsLayout = true
-                view.subviews.forEach(layOutAgain)
-            }
-            layOutAgain(content)
-        }
-        // A page's title view stands in for its title, over a painted band the
-        // title stands in the bar's foreground, and a page may show none:
-        // the window keeps its name for the system and hides the one it would
-        // draw.
-        window.titleVisibility = titleView == nil && !bar.paints && chrome.showsTitle ? .visible : .hidden
+        // A painted band draws the window's title in its own foreground.
+        window.titleVisibility = !bar.paints && chrome.showsTitle ? .visible : .hidden
         let paintedTitle: NSView? = chrome.background.flatMap { band in
-            guard titleView == nil, bar.paints, chrome.showsTitle else { return nil }
+            guard bar.paints, chrome.showsTitle else { return nil }
             bandTitle.stringValue = window.title
             bandTitle.textColor = Self.foreground(on: band, written: foreground)
             bandTitle.sizeToFit()
             return bandTitle
         }
 
-        let split = chrome.splitView?.appKit.view as? AppKitSplitView
+        let split = chrome.sidebarView?.appKit.view as? AppKitSidebarView
         let words = element.appKit.core.chromeWords
         toolbar.apply(AppKitWindowChrome(
             sidebar: split?.splitController,
             showsSidebarToggle: chrome.showsSidebarToggle,
-            sidebarLeadingActions: chrome.sidebarActions.start.map { $0.map(Self.action) },
-            sidebarActions: chrome.sidebarActions.end.map { $0.map(Self.action) },
+            sidebarLeadingActions: Self.groups(chrome.sidebarActions.start),
+            sidebarActions: Self.groups(chrome.sidebarActions.end),
             sidebarOverflow: chrome.sidebarActions.overflowSections.map { $0.map(Self.action) },
             back: chrome.back.map { back in
                 AppKitToolbarAction(
@@ -66,15 +53,16 @@ extension AppKitWindowController {
                     })
             },
             title: paintedTitle,
-            leadingActions: chrome.actions.start.map { $0.map(Self.action) },
-            center: chrome.center?.appKit.view,
-            actions: chrome.actions.end.map { $0.map(Self.action) },
+            leadingActions: Self.groups(chrome.actions.start),
+            actions: Self.groups(chrome.actions.end),
             overflow: chrome.actions.overflowSections.map { $0.map(Self.action) },
+            search: chrome.search?.appKit.view,
+            searchCollapses: chrome.search?.alwaysCollapses == true,
             words: words))
         split?.onSidebarResized = { [weak self] in self?.toolbar.fitAgain() }
         synchronizeBar(window, brush: bar, split: split)
         // A Mac window names no application of itself: the area says what the sidebar's page says, if anything.
-        let area = chrome.splitView?.sidebarPage?.titleArea(applicationName: "")
+        let area = chrome.sidebarView?.sidebarPage?.titleArea(applicationName: "")
         synchronizeTitleAccessory(
             window,
             area: area?.isEmpty == false ? area : nil,
@@ -83,11 +71,24 @@ extension AppKitWindowController {
             })
         synchronizeTabRow(window, windowTabs(arrangement))
         // The bars at the pages' feet follow their actions as the top bar does.
-        content.showBottomBar(of: arrangement?.type == .splitView ? nil : arrangement?.visiblePage)
+        content.showFootBar(of: arrangement?.type == .sidebarView ? nil : arrangement?.visiblePage)
         split?.columnsChanged()
     }
 
     /// A page's action as a toolbar item.
+    /// A run of the bar as AppKit's toolbar holds it: each group its actions, room the toolbar's own space.
+    /// Design: docs/design/host/pages.md#room-on-a-bar
+    static func groups(_ parts: [BarPart]) -> [[AppKitToolbarAction]] {
+        parts.map { part in
+            switch part {
+            case .group(let items): items.map(action)
+            case .space: [.room(width: part.fixedWidth)]
+            case .search(let search):
+                (search.appKit.view as? AppKitSearchFieldView).map { [.search($0, collapses: search.alwaysCollapses)] } ?? []
+            }
+        }
+    }
+
     static func action(_ item: MountedElement) -> AppKitToolbarAction {
         let isOn = item.type == .toolbarToggle ? item.value(.isOn)?.bool == true : nil
         return AppKitToolbarAction(
@@ -97,9 +98,10 @@ extension AppKitWindowController {
             isEnabled: item.isEffectivelyEnabled,
             perform: { [weak item] in item?.appKit.clicked(nil) },
             isOn: isOn,
-            standsOut: isOn == true && item.value(.onIcon) == nil,
+            standsOut: item.standsOutAsOn,
             menu: menu(of: item),
-            isLabel: item.type == .toolbarLabel)
+            isLabel: item.type == .toolbarLabel,
+            showsPicture: item.showsActionPicture)
     }
 
     /// The menu a toolbar's button opens, read as a button's is (`ButtonMenu`); nil for one holding none.
@@ -111,30 +113,28 @@ extension AppKitWindowController {
             inOverflow: ButtonMenu.inOverflow(item))
     }
 
-    /// The tabs the window shows - the visible tabbed view's, where its tabs stand in the window - and the split view
+    /// The tabs the window shows - the visible tabbed view's, where its tabs stand in the window - and the sidebar view
     /// whose detail they stand across, if any.
     private func windowTabs(_ arrangement: MountedElement?) -> AppKitTabsPlacement? {
         guard let tabbed = arrangement?.visibleTabView, tabbed.tabsStandInWindow,
               let tabs = tabbed.appKit.view as? AppKitTabView
         else { return nil }
 
-        let segments = tabs.segments
         return AppKitTabsPlacement(
             tabs: AppKitWindowTabs(
-                titles: segments.map(\.title),
-                images: segments.map(\.image),
+                tabs: tabs.tabs, picture: { [weak tabbed] in tabbed?.appKit.host?.image($0) },
                 selected: tabs.selectedIndex,
                 select: { [weak tabs] index in tabs?.selectByUser(index) }),
-            split: tabbed.parent?.enclosing(type: .splitView)?.appKit.view as? AppKitSplitView)
+            split: tabbed.parent?.enclosing(type: .sidebarView)?.appKit.view as? AppKitSidebarView)
     }
 
     /// The menus of the page the user sees - the top sheet's, else the arrangement's - as the host layer composes
     /// them from its path.
     var pageMenus: [MenuEntry] {
-        (presentation.sheets.last ?? presentation.arrangement)?.visiblePage?.chromeMenus.menus ?? []
+        (shownWindow.sheets.last ?? shownWindow.arrangement)?.visiblePage?.chromeMenus.menus ?? []
     }
 
-    /// A window's tabs stand beneath its toolbar: across the split view detail
+    /// A window's tabs stand beneath its toolbar: across the sidebar view detail
     /// the tabbed view stands in, where it stands in one, as that column's own
     /// accessory; otherwise as the title bar's bottom accessory.
     private func synchronizeTabRow(_ window: NSWindow, _ placement: AppKitTabsPlacement?) {
@@ -158,11 +158,11 @@ extension AppKitWindowController {
 
         guard placement != nil else { return }
         if let column {
-            tabRow.insets = AppKitTabRow.columnInsets
+            tabRow.insets = AppKitTabsView.columnInsets
             column.setDetailRow(tabRow)
             tabRowSplit = column
         } else {
-            tabRow.insets = AppKitTabRow.titleBarInsets
+            tabRow.insets = AppKitTabsView.titleBarInsets
             let accessory = NSTitlebarAccessoryViewController()
             accessory.layoutAttribute = .bottom
             accessory.view = tabRow
@@ -173,24 +173,24 @@ extension AppKitWindowController {
     }
 
     /// What stands on a painted band: the color written for it, else white on
-    /// a dark band and black on a light one (`BandWords`).
+    /// a dark band and black on a light one (`BandTextColor`).
     /// Design: docs/design/host/layout.md#words-on-a-painted-band
-    private static func foreground(on band: HostValue, written: NSColor?) -> NSColor {
+    private static func foreground(on band: MemberValue, written: NSColor?) -> NSColor {
         if let written { return written }
-        guard let light = BandWords.light(on: band) else { return .labelColor }
+        guard let light = BandTextColor.light(on: band) else { return .labelColor }
         return light ? .white : .black
     }
 
     /// A color or a gradient written for the bars paints the band the title
     /// bar and toolbar cover - the window's, under a floating sidebar's glass,
-    /// and the visible content's, a split view's detail - and the title bar
+    /// and the visible content's, a sidebar view's detail - and the title bar
     /// lets it show. With none written, the band is the system's material.
     ///
     /// The window's background is the one written for the window alone - the
     /// bars' brush paints the bars - else the system's. Where it is a blur,
     /// the window keeps no color: its material, the system's, shows around the
     /// sidebar and under the page, tinted by the blur's tint.
-    private func synchronizeBar(_ window: NSWindow, brush: AppKitBrush, split: AppKitSplitView?) {
+    private func synchronizeBar(_ window: NSWindow, brush: AppKitBrush, split: AppKitSidebarView?) {
         window.titlebarAppearsTransparent = brush.paints
         let written = traits?.background.paint.flatMap(nsColor)
         let background = backdrop != nil ? NSColor.clear : (written ?? .windowBackgroundColor)

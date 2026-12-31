@@ -3,8 +3,12 @@
     "path" : "."
   },
   "projects" : [
+    "apps/Aura",
     "apps/Gallery",
-    "apps/HelloWorld"
+    "apps/HelloWorld",
+    "apps/Notes",
+    "apps/PackLight",
+    "apps/Studio"
   ],
   "schemaVersion" : 1
 }

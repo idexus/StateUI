@@ -55,7 +55,7 @@ public struct TextEditor: TextInput, TextualElement, FontElement, TextAlignmentE
 
     /// Its text from a state carried both ways.
     func text(_ state: Binding<String>) -> Modified {
-        words(TextElementContract.text.token, by: state, mode: .inOut)
+        words(TextElementContract.text.token, by: state, direction: .inOut)
     }
 
 }

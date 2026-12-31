@@ -6,22 +6,22 @@
 import XCTest
 
 /// A view that hears taps, pressed as a button on every host: its pressed state lit while the press stands over it,
-/// a tap where the press lets go over it, none where it lets go away or a hold takes it.
+/// a tap where the press lets go over it, none where it lets go away or a long press takes it.
 @MainActor
 final class ButtonPressHearingTests: XCTestCase {
-    private let size = LayoutSize(width: 100, height: 40)
+    private let size = Size(width: 100, height: 40)
 
     func testAPressLetGoOverTheViewTapsAndLightsItWhileOver() throws {
         let (runtime, row) = try running()
 
-        row.hear(.press(.began, at: Point(50, 20), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
         settle(runtime)
         XCTAssertEqual(states, ["Pressed"], "lit as it is pressed")
-        row.hear(.press(.changed, at: Point(50, 90), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.changed, at: Point(x: 50, y: 90), size: size, byFinger: true), in: runtime)
         settle(runtime)
-        row.hear(.press(.changed, at: Point(50, 30), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.changed, at: Point(x: 50, y: 30), size: size, byFinger: true), in: runtime)
         settle(runtime)
-        row.hear(.press(.ended, at: Point(50, 30), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.ended, at: Point(x: 50, y: 30), size: size, byFinger: true), in: runtime)
         settle(runtime)
 
         XCTAssertEqual(states, ["Pressed", "Normal", "Pressed", "Normal"], "out as it leaves, lit as it comes back")
@@ -31,21 +31,21 @@ final class ButtonPressHearingTests: XCTestCase {
     func testAPressLetGoAwayTapsNothing() throws {
         let (runtime, row) = try running()
 
-        row.hear(.press(.began, at: Point(50, 20), size: size, byFinger: true), in: runtime)
-        row.hear(.press(.changed, at: Point(50, 90), size: size, byFinger: true), in: runtime)
-        row.hear(.press(.ended, at: Point(50, 90), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.changed, at: Point(x: 50, y: 90), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.ended, at: Point(x: 50, y: 90), size: size, byFinger: true), in: runtime)
         settle(runtime)
 
         XCTAssertEqual(taps, 0)
         XCTAssertEqual(states.last, "Normal")
     }
 
-    func testAHoldTakesThePress() throws {
+    func testALongPressTakesThePress() throws {
         let (runtime, row) = try running()
 
-        row.hear(.press(.began, at: Point(50, 20), size: size, byFinger: true), in: runtime)
-        row.hear(.hold, in: runtime)
-        row.hear(.press(.ended, at: Point(50, 20), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
+        row.hear(.longPress, in: runtime)
+        row.hear(.press(.ended, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
         settle(runtime)
 
         XCTAssertEqual(taps, 0, "a held press is no tap")
@@ -59,24 +59,24 @@ final class ButtonPressHearingTests: XCTestCase {
         let (runtime, row) = try running(ScrolledRowApplication())
         let now = runtime.clock.now()
 
-        row.hear(.press(.began, at: Point(50, 20), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
         settle(runtime)
         XCTAssertEqual(states, [], "not lit at once")
-        runtime.handPace.pace(now: now + ButtonPress.scrollerWait, in: runtime)
+        runtime.framedHands.pace(now: now + ButtonPress.scrollerWait, in: runtime)
         settle(runtime)
         XCTAssertEqual(states, ["Pressed"], "lit once it stood")
-        row.hear(.press(.ended, at: Point(50, 20), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.ended, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
         settle(runtime)
         XCTAssertEqual(taps, 1)
 
         states = []
-        row.hear(.press(.began, at: Point(50, 20), size: size, byFinger: true), in: runtime)
-        row.hear(.press(.cancelled, at: Point(50, 20), size: size, byFinger: true), in: runtime)
-        runtime.handPace.pace(now: now + 1, in: runtime)
+        row.hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
+        row.hear(.press(.cancelled, at: Point(x: 50, y: 20), size: size, byFinger: true), in: runtime)
+        runtime.framedHands.pace(now: now + 1, in: runtime)
         settle(runtime)
         XCTAssertEqual(states, [], "a scroll took it before it lit")
 
-        row.hear(.press(.began, at: Point(50, 20), size: size, byFinger: false), in: runtime)
+        row.hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: false), in: runtime)
         settle(runtime)
         XCTAssertEqual(states, ["Pressed"], "a mouse's press lights at once")
     }
@@ -91,7 +91,7 @@ final class ButtonPressHearingTests: XCTestCase {
         let runtime = HostRuntime.still()
         runtime.connectWindow()
         runtime.pump.turn()
-        return (runtime, try XCTUnwrap(runtime.tree.root?.first(id: .manual("row"))))
+        return (runtime, try XCTUnwrap(runtime.tree.root?.first(id: .named("row"))))
     }
 }
 
@@ -106,8 +106,8 @@ private struct ScrolledRowApplication: Application {
             ScrollView {
                 ZStack { Text("Row") }
                     .onTapped { @MainActor in taps += 1 }
-                    .visualState(.pressed) { $0.background(.green) }
-                    .onVisualStateChanged { @MainActor state in states.append(state.name) }
+                    .controlState(.pressed) { $0.background(.green) }
+                    .onControlStateChanged { @MainActor state in states.append(state.name) }
                     .id("row")
             }
         }
@@ -119,9 +119,9 @@ private struct RowApplication: Application {
         WindowGroup {
             ZStack { Text("Row") }
                 .onTapped { @MainActor in taps += 1 }
-                .onHeld { @MainActor in held += 1 }
-                .visualState(.pressed) { $0.background(.green) }
-                .onVisualStateChanged { @MainActor state in states.append(state.name) }
+                .onLongPressed { @MainActor in held += 1 }
+                .controlState(.pressed) { $0.background(.green) }
+                .onControlStateChanged { @MainActor state in states.append(state.name) }
                 .id("row")
         }
     }

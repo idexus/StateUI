@@ -11,10 +11,10 @@ import CStateUIWinUI
 /// Design: docs/design/host/runtime.md#acts
 @MainActor
 final class WinUIActToolkit: ActToolkit {
-    private unowned let renderer: WinUIRenderer
+    private unowned let runtime: WinUIRuntime
 
     /// What hears each dialog's answer, by the ticket the dialog hands back.
-    private let dialogs = Numbered<(Result<HostQuestion.Given, ActFailure>) -> Void>()
+    private let dialogs = NumberedTable<(Result<HostQuestion.Given, ActFailure>) -> Void>()
 
     /// The dialog showing: its ticket, the window it stands over, and the most characters its field takes.
     private var showing: Showing?
@@ -25,22 +25,22 @@ final class WinUIActToolkit: ActToolkit {
         let bound: Int?
     }
 
-    init(renderer: WinUIRenderer) {
-        self.renderer = renderer
+    init(runtime: WinUIRuntime) {
+        self.runtime = runtime
     }
 
     let host = "WinUI"
 
-    func localTime() -> LocalTime {
+    func localDateTime() -> LocalDateTime {
         var time = [Int32](repeating: 0, count: 7)
         stateui_winui_clock(&time)
         let read = time.map(Int.init)
-        return LocalTime(
-            year: read[0], month: read[1], day: read[2], hour: read[3], minute: read[4], second: read[5],
-            millisecond: read[6])
+        return LocalDateTime(
+            date: LocalDate(year: read[0], month: read[1], day: read[2]),
+            time: LocalTime(hour: read[3], minute: read[4], second: read[5], millisecond: read[6]))
     }
 
-    func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? {
+    func utcOffset(of zone: String?, on day: LocalDate?) -> Int? {
         var minutes: Int32 = 0
         guard stateui_winui_utc_offset(
             zone, Int32(day?.year ?? 0), Int32(day?.month ?? 0), Int32(day?.day ?? 0), &minutes)
@@ -54,7 +54,7 @@ final class WinUIActToolkit: ActToolkit {
         _ question: HostQuestion, over window: MountedElement?,
         answered: @escaping (Result<HostQuestion.Given, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window), let content = window.content
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window), let content = window.content
         else { return nil }
         let ticket = dialogs.hold(answered)
         showing = Showing(ticket: ticket, window: window, bound: question.maximumLength)
@@ -86,11 +86,11 @@ final class WinUIActToolkit: ActToolkit {
     }
 
     /// The words of the prompt asked under `ticket` changed: held within its bound in characters, whole while an input
-    /// method is `composing` them (`InputWords.held`) - WinUI's own bound counts UTF-16 units.
+    /// method is `composing` them (`InputWordsArithmetic.held`) - WinUI's own bound counts UTF-16 units.
     /// Design: docs/design/platforms/winui/runtime.md#questions-for-the-user
     func typed(ticket: Int64, _ words: String, composing: Bool) {
         guard let showing, showing.ticket == ticket, let content = showing.window?.content,
-              let held = InputWords.held(words, in: nil, toBound: showing.bound, composing: composing)
+              let held = InputWordsArithmetic.held(words, in: nil, toBound: showing.bound, composing: composing)
         else { return }
         stateui_winui_prompt_write(content.handle, held)
     }
@@ -111,8 +111,8 @@ final class WinUIActToolkit: ActToolkit {
     }
 
     /// Shows every window in `theme`: each window's content in WinUI's own theme, the system's for nil.
-    func useColorScheme(_ theme: ColorScheme?) {
-        for controller in renderer.windows { controller.window.useTheme(theme) }
+    func useTheme(_ theme: Theme?) {
+        for controller in runtime.windows { controller.window.useTheme(theme) }
     }
 
     /// Keeps the accent the user chose for Windows: WinUI draws its controls in it.
@@ -123,19 +123,19 @@ final class WinUIActToolkit: ActToolkit {
 
     func announce(_ words: String) {
         announcedForTesting?.append(words)
-        if let content = renderer.userWindow?.content { stateui_winui_announce(content.handle, words) }
+        if let content = runtime.userWindow?.content { stateui_winui_announce(content.handle, words) }
     }
 
     /// What the user is offered to share now, where a test holds the sheet unshown.
-    private(set) var sharing: (shared: HostShare, answered: (Result<Bool, ActFailure>) -> Void)?
+    private(set) var sharing: (shared: HostShare, answered: (Result<ShareResult, ActFailure>) -> Void)?
 
     /// Whether a test holds the share sheet unshown and answers it itself (`answerShareForTesting`).
     var holdsShareForTesting = false
 
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let shown = renderer.window(asked: window), let element = renderer.element(of: shown) else { return nil }
+        guard let shown = runtime.window(asked: window), let element = runtime.element(of: shown) else { return nil }
         if holdsShareForTesting {
             sharing = (shared, answered)
             return element
@@ -144,7 +144,7 @@ final class WinUIActToolkit: ActToolkit {
         stateui_winui_share(shown.handle, shared.text, shared.address, waiting) { context, shared in
             let waiting = Unmanaged<WinUIShareWaiting>.fromOpaque(context!).takeRetainedValue()
             MainActor.assumeIsolated {
-                waiting.answered(shared < 0 ? .failure(ActFailure("Windows offered no share sheet")) : .success(shared == 1))
+                waiting.answered(shared < 0 ? .failure(ActFailure("Windows offered no share sheet")) : .success(shared == 1 ? .completed : .cancelled))
             }
         }
         return element
@@ -154,11 +154,12 @@ final class WinUIActToolkit: ActToolkit {
     func answerShareForTesting(shared: Bool) {
         guard let waiting = sharing else { return }
         sharing = nil
-        waiting.answered(.success(shared))
+        waiting.answered(.success(shared ? .completed : .cancelled))
     }
 
-    func writeClipboard(_ words: String) {
-        WinUIClipboard.write(words)
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
+        answered(WinUIClipboard.write(words)
+            ? .success(()) : .failure(ActFailure("Windows could not write the clipboard")))
     }
 
     func readClipboard(answered: @escaping (Result<String?, ActFailure>) -> Void) {
@@ -166,14 +167,14 @@ final class WinUIActToolkit: ActToolkit {
     }
 
     func hideOnScreenKeyboard(in window: MountedElement?) -> Bool {
-        renderer.window(asked: window)?.content.map { stateui_winui_hide_keyboard($0.handle) } ?? false
+        runtime.window(asked: window)?.content.map { stateui_winui_hide_keyboard($0.handle) } ?? false
     }
 
     /// Design: docs/design/platforms/winui/runtime.md#acts
     func focus(_ element: MountedElement) -> Bool? {
         guard let view = (element.native as? WinUIElement)?.view else { return nil }
         // A view WinUI has not laid out yet stands in no window and refuses the focus: its window lays out first.
-        if let content = renderer.controller(of: element)?.window.content { stateui_winui_update_layout(content.handle) }
+        if let content = runtime.controller(of: element)?.window.content { stateui_winui_update_layout(content.handle) }
         return stateui_winui_focus(view.handle, true)
     }
 
@@ -186,11 +187,11 @@ final class WinUIActToolkit: ActToolkit {
     func keep(_ call: HostActCall) -> Bool {
         switch call.act {
         case .persistValue:
-            WinUIPersistence.keep(call)
+            WinUIKeptValues.keep(call)
         case .persistSceneValue:
-            let scenes = renderer.scenes
-            if scenes.keep(call.arguments), let text = scenes.changed(root: renderer.runtime.tree.root) {
-                WinUIPersistence.writeScenes(text)
+            let scenes = runtime.scenes
+            if scenes.keep(call.arguments), let text = scenes.changed(root: runtime.runtime.tree.root) {
+                WinUIKeptValues.writeScenes(text)
             }
         default:
             return false
@@ -201,40 +202,40 @@ final class WinUIActToolkit: ActToolkit {
     /// An ItemsView's scroll to an item.
     func performOwn(_ call: HostActCall) -> Bool {
         guard call.act == .scrollTo else { return false }
-        let core = renderer.runtime.core
+        let core = runtime.runtime.core
         do {
-            let element = try renderer.runtime.tree.aimed(call)
+            let element = try runtime.runtime.tree.element(for: call)
             guard let items = (element.native as? WinUIElement)?.view as? WinUIItemsView else {
-                core.fail(call, "scrollTo is an act of an ItemsView", log: { WinUIRenderer.log.error($0) })
+                core.fail(call, "scrollTo is an act of an ItemsView", log: { WinUIRuntime.log.error($0) })
                 return true
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(propValue:)) ?? .nearest)
-            core.reply(call, [])
+                alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest,
+                answering: call)
         } catch {
-            core.fail(call, error.reason, log: { WinUIRenderer.log.error($0) })
+            core.fail(call, error.reason, log: { WinUIRuntime.log.error($0) })
         }
         return true
     }
 
-    /// An act the application registered: its own, or one aimed at its own element.
+    /// An act the application registered: its own, or one on its own element.
     func performRegistered(_ call: HostActCall) -> Bool {
         WinUIInterop.acts.perform(
-            call, in: renderer.runtime.tree, core: renderer.runtime.core, view: { ($0.native as? WinUIElement)?.view },
-            log: { WinUIRenderer.log.error($0) })
+            call, in: runtime.runtime.tree, core: runtime.runtime.core, view: { ($0.native as? WinUIElement)?.view },
+            log: { WinUIRuntime.log.error($0) })
     }
 
     func log(_ message: String) {
-        WinUIRenderer.log.error(message)
+        WinUIRuntime.log.error(message)
     }
 }
 
 /// What waits for the share sheet's answer, carried through the relay's context.
 private final class WinUIShareWaiting {
-    let answered: (Result<Bool, ActFailure>) -> Void
+    let answered: (Result<ShareResult, ActFailure>) -> Void
 
-    init(_ answered: @escaping (Result<Bool, ActFailure>) -> Void) {
+    init(_ answered: @escaping (Result<ShareResult, ActFailure>) -> Void) {
         self.answered = answered
     }
 }

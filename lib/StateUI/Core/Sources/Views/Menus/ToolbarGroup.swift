@@ -6,8 +6,8 @@
 ///
 ///     .toolbar {
 ///         ToolbarGroup {
-///             ToolbarButton("Bold").onClicked { bold() }
-///             ToolbarButton("Italic").onClicked { italic() }
+///             Button("Bold") { bold() }
+///             Button("Italic") { italic() }
 ///         }
 ///         .placement(at: .start)
 ///     }
@@ -21,12 +21,8 @@ public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, Toolb
 
     /// A group of `items`, in reading order.
     public init(@ToolbarGroupBuilder items: () -> ToolbarGroupContent) {
-        node = Node(contract: ToolbarGroupContract.self, children: items().items)
-    }
-
-    /// A toolbar group with no items.
-    public init() {
-        node = Node(contract: ToolbarGroupContract.self)
+        let content = items()
+        node = Node(contract: ToolbarGroupContract.self, children: content.items)
     }
 
     /// Who this group is among the others of its declaration, so a group inserted before it is matched to itself
@@ -46,18 +42,18 @@ public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, Toolb
         return copy
     }
 
-    /// Where the group stands, each part of it only where said: the part of
-    /// its split view's bar - by default its declarer's - the edge of the bar
-    /// or its overflow, and its order among the others there, lower earlier.
+    /// Where the group stands, each part of it only where said: the pane of
+    /// its sidebar view it stands over - by default its declarer's - the edge of
+    /// the bar or its overflow, and its order among the others there, lower earlier.
     public func placement(
-        _ part: ToolbarPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
     ) -> Self {
         var copy = self
-        copy.node.place(part, at: position, order: order)
+        copy.node.place(pane, at: position, order: order)
         return copy
     }
 
-    /// Whether it hides with its split view's sidebar rather than move to the
+    /// Whether it hides with its sidebar view's sidebar rather than move to the
     /// start of the detail's part while the sidebar is not shown.
     public func hidesWithSidebar(_ value: Bool) -> Self {
         var copy = self
@@ -74,7 +70,8 @@ public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, Toolb
     }
 }
 
-/// What a group of a bar's actions says of itself - on the group, or in a `Style<ToolbarGroup>`.
+/// What a group of a bar's actions says of itself - on the group, or in the look of a bar's groups,
+/// `Style<ToolbarGroup>(.toolbarGroup)`.
 public protocol ToolbarGroupProperties: PropertyContainer {}
 
 extension ToolbarGroupProperties {

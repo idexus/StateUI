@@ -4,26 +4,28 @@
 #if os(iOS)
 import UIKit
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIApple
 @_spi(Host) import StateUIHost
 
 /// A picker offering its values as radio buttons. UIKit has none: a column of its buttons, each marked by a filled
-/// circle while chosen and an empty one while not, the one chosen read as selected.
-/// Design: docs/design/views/controls.md#a-pickers-presentation
+/// circle while selected and an empty one while not, its option's picture before its words, the selected one announced as
+/// selected.
+/// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
-    private(set) var chosen: Int?
+    private(set) var selectedIndex: Int?
     private(set) var title: String?
     private var look = TextLook()
     private var tint: UIColor?
 
-    var choices: [String] { written.choices }
+    var options: [ShownChoice] { written.options }
 
     var isEnabled = true {
         didSet { for button in buttons { button.isEnabled = isEnabled } }
@@ -52,29 +54,29 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
             height: sizes.map(\.height).reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1)))
     }
 
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String?) {
-        let write = written.write(choices, chosen: chosen, choiceChanged: writeChosen)
-        if let shown = write.choices {
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String?) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+        if let shown = write.options {
             for button in buttons { button.removeFromSuperview() }
             for place in shown.indices {
                 let button = UIButton(configuration: .plain(), primaryAction: UIAction { [weak self] _ in
-                    self?.userChose(place)
+                    self?.userSelected(place)
                 })
                 button.isEnabled = isEnabled
                 addArrangedSubview(button)
             }
             invalidateIntrinsicContentSize()
         }
-        if write.writesChoice { self.chosen = write.chosen }
+        if write.writesSelection { self.selectedIndex = write.selectedIndex }
         self.title = title
         mark()
     }
 
-    func userChose(_ place: Int) {
-        guard written.choices.indices.contains(place) else { return }
-        chosen = place
+    func userSelected(_ place: Int) {
+        guard written.options.indices.contains(place) else { return }
+        selectedIndex = place
         mark()
-        onChosen?(place)
+        onSelectionChanged?(place)
     }
 
     func setLook(_ look: TextLook, alignment: TextAlignment) {
@@ -92,20 +94,31 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
         mark()
     }
 
-    /// Dresses each button: its caption in the picker's look, a filled circle for the one chosen and an empty one
+    /// Dresses each button: its caption in the picker's look, a filled circle for the one selected and an empty one
     /// for the rest.
     private func mark() {
         for (place, button) in buttons.enumerated() {
             var configuration = button.configuration ?? .plain()
-            let on = place == chosen
-            configuration.title = written.choices[place]
+            let on = place == selectedIndex
+            configuration.attributedTitle = AttributedString(face(of: written.options[place]))
             configuration.image = UIImage(systemName: on ? "largecircle.fill.circle" : "circle")
             configuration.imagePadding = 8
             configuration.imageColorTransformer = tint.map { tint in UIConfigurationColorTransformer { _ in tint } }
             configuration.titleTextAttributesTransformer = look.titleTransformer(color: .label)
             button.configuration = configuration
+            button.accessibilityLabel = written.options[place].words
             button.accessibilityTraits = on ? [.button, .selected] : .button
         }
+    }
+
+    /// What a button says beside its circle: its option's picture, standing among its words, then the words that show.
+    private func face(of option: ShownChoice) -> NSAttributedString {
+        option.face(option.image(height: UIKitPickerView.pictureHeight).map { picture in
+            let drawn = NSTextAttachment(image: picture)
+            // A symbol stands on the words' line by itself; a picture is stood on it.
+            if !picture.isSymbolImage { drawn.bounds = CGRect(origin: CGPoint(x: 0, y: -4), size: picture.size) }
+            return NSAttributedString(attachment: drawn)
+        })
     }
 }
 #endif

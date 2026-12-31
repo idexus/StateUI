@@ -51,8 +51,8 @@ enum Palette {
             GradientStop(Color(light: AppColors.violet, dark: AppColors.violetDeep), 0),
             GradientStop(Color(light: AppColors.swiftOrangeDeep, dark: AppColors.swiftOrange), 1),
         ],
-        from: Point(0, 0),
-        to: Point(1, 1))
+        from: Point(x: 0, y: 0),
+        to: Point(x: 1, y: 1))
 
     // MARK: Text
 
@@ -75,6 +75,13 @@ enum Palette {
     /// A panel set apart from the page: a card, a code block. Let through
     /// enough that a window's blur and its tint carry into the panel.
     static let raised = Color(light: Color(hex: 0xFFFFFF, opacity: 0.5), dark: Color(hex: 0x383838, opacity: 0.4))
+
+    /// What the bar's buttons stand on where the Gallery draws them.
+    static let barItem = Color(light: Color(hex: 0xF4F6F8), dark: Color(hex: 0x2A2F37))
+
+    /// The edge of `barItem`, and a shade darker under the pointer.
+    static let barItemEdge = Color(light: Color(hex: 0xB8BEC6), dark: Color(hex: 0x4A515C))
+    static let barItemEdgeLit = Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))
 
     /// The edge of a panel: a hairline holding it apart where the page behind
     /// is as light as the panel.
@@ -106,7 +113,7 @@ enum Palette {
     static let selected = Color(light: Color(hex: 0x000000, opacity: 0.1), dark: Color(hex: 0xFFFFFF, opacity: 0.12))
 
     /// Behind the sidebar's current row: lighter than `selected` in the light.
-    static let chosen = Color(light: Color(hex: 0x000000, opacity: 0.05), dark: Color(hex: 0xFFFFFF, opacity: 0.12))
+    static let currentRow = Color(light: Color(hex: 0x000000, opacity: 0.05), dark: Color(hex: 0xFFFFFF, opacity: 0.12))
 
     /// `selected` a breath stronger: a button standing on it, held down.
     static let selectedLit = Color(light: Color(hex: 0x000000, opacity: 0.16), dark: Color(hex: 0xFFFFFF, opacity: 0.2))

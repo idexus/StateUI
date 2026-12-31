@@ -63,7 +63,7 @@ UI thread: WinUI stands, a turn landed, a frame, a panel's measure and
 arrange, a click, a switch's turn, a slider's move, a field's words and its
 Return, and the rest of what WinUI tells - a scroller's move, a choice, the
 environment, a question's answer, files, a drag, a menu's item, the focus, a
-window's state and its closing, an ItemsView's cells and choices. Every one
+window's state and its closing, an ItemsView's cells and selection. Every one
 is set - the relay calls them unchecked, and an empty one is a jump to
 nothing.
 

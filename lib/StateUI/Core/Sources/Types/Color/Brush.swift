@@ -11,7 +11,7 @@
 ///     .background(.linearGradient([
 ///         GradientStop(.cornflowerBlue, 0),
 ///         GradientStop(.indigo, 1),
-///     ], from: Point(0, 0), to: Point(1, 1)))
+///     ], from: Point(x: 0, y: 0), to: Point(x: 1, y: 1)))
 ///
 /// A brush is where a gradient goes: `.background` takes one color or one of
 /// these.
@@ -51,21 +51,21 @@ public struct Brush: Equatable, Sendable, HostRepresentable {
     ///     .linearGradient([
     ///         GradientStop(.gold, 0),
     ///         GradientStop(.tomato, 1),
-    ///     ], from: Point(0, 0), to: Point(1, 0))
+    ///     ], from: Point(x: 0, y: 0), to: Point(x: 1, y: 0))
     ///
     /// The points are fractions of the thing being painted, not device units:
-    /// `Point(0, 0)` is its top left corner and `Point(1, 1)` its bottom right.
-    /// Left unwritten they are `Point(0, 0)` and `Point(0, 1)`, which runs the
+    /// `Point(x: 0, y: 0)` is its top left corner and `Point(x: 1, y: 1)` its bottom right.
+    /// Left unwritten they are `Point(x: 0, y: 0)` and `Point(x: 0, y: 1)`, which runs the
     /// gradient straight down.
     ///
     /// - Parameters:
     ///   - stops: the colors, and how far along each one sits.
-    ///   - from: where the gradient begins.
-    ///   - to: where it ends.
+    ///   - start: where the gradient begins.
+    ///   - end: where it ends.
     public static func linearGradient(
         _ stops: [GradientStop],
-        from start: Point = Point(0, 0),
-        to end: Point = Point(0, 1)
+        from start: Point = Point(x: 0, y: 0),
+        to end: Point = Point(x: 0, y: 1)
     ) -> Brush {
         Brush(
             .linearGradient,
@@ -78,7 +78,7 @@ public struct Brush: Equatable, Sendable, HostRepresentable {
     ///     .radialGradient([
     ///         GradientStop(.white, 0),
     ///         GradientStop(.steelBlue, 1),
-    ///     ], center: Point(0.3, 0.3), radius: 0.8)
+    ///     ], center: Point(x: 0.3, y: 0.3), radius: 0.8)
     ///
     /// The center is a fraction of the thing being painted and the radius a
     /// fraction of its size.
@@ -89,23 +89,23 @@ public struct Brush: Equatable, Sendable, HostRepresentable {
     ///   - radius: how far out it reaches.
     public static func radialGradient(
         _ stops: [GradientStop],
-        center: Point = Point(0.5, 0.5),
+        center: Point = Point(x: 0.5, y: 0.5),
         radius: Double = 0.5
     ) -> Brush {
         Brush(.radialGradient, geometry: [center.x, center.y, radius], stops: stops)
     }
 
     /// The kind, then its geometry and its stops.
-    public var propValue: PropValue {
-        var values: [PropValue] = [.enumeration(kind.rawValue)]
+    public var memberValue: MemberValue {
+        var values: [MemberValue] = [.enumeration(kind.rawValue)]
 
         switch kind {
         case .solidColor:
-            values += stops.map { $0.color.propValue }
+            values += stops.map { $0.color.memberValue }
 
         case .linearGradient, .radialGradient:
             values.append(.numbers(geometry))
-            values += stops.flatMap { [.number($0.offset), $0.color.propValue] }
+            values += stops.flatMap { [.number($0.offset), $0.color.memberValue] }
         }
 
         return .values(values)
@@ -113,20 +113,20 @@ public struct Brush: Equatable, Sendable, HostRepresentable {
 
     /// A brush back: its kind, then what that kind is made of, or a bare
     /// color as its one color - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
         // A color's state crosses as the color itself: its one color.
-        if let color = Color(propValue: propValue) {
+        if let color = Color(memberValue: memberValue) {
             self = .solidColor(color)
             return
         }
-        guard let values = propValue.values,
+        guard let values = memberValue.values,
               let kind = values.first?.enumeration.flatMap(Kind.init(rawValue:))
         else { return nil }
 
         switch kind {
         case .solidColor:
-            guard values.count == 2, let color = Color(propValue: values[1]) else { return nil }
+            guard values.count == 2, let color = Color(memberValue: values[1]) else { return nil }
 
             self = .solidColor(color)
 
@@ -139,7 +139,7 @@ public struct Brush: Equatable, Sendable, HostRepresentable {
 
             for index in stride(from: 2, to: values.count, by: 2) {
                 guard let offset = values[index].number,
-                      let color = Color(propValue: values[index + 1])
+                      let color = Color(memberValue: values[index + 1])
                 else { return nil }
 
                 stops.append(GradientStop(color, offset))

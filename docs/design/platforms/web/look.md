@@ -14,17 +14,33 @@ shown.
 
 The page's colors, its radius and its bar's height are CSS variables on the
 root, each color one `light-dark()` pair of the light appearance's and the
-dark's. The font is the system's own. The bar stands in the row above the
-room, so nothing scrolls beneath it, translucent and blurred where the
-application paints it nothing; its buttons are round and glassy - a veil of
-the bar's own foreground color - and the
-buttons of one group of actions share one capsule. The sidebar is a surface of
+dark's. The font is the system's own. The window's bar stands over the room,
+whose rows pass under it, translucent and blurred where the application paints
+it nothing; its items are plain unless a look is said, and on glass - a veil of
+the bar's own foreground color - the buttons of one group share one capsule.
+The sidebar is a surface of
 its own beside the page, a drawer over it where the page is narrow. Buttons
 and fields take a border, rounded corners and a ring in the accent color
 where the keyboard's focus is; a checkbox, a radio button, a slider and a
 progress bar take the accent color. A ScrollView's scroll bars are thin. A
 control the host makes no element for yet is named in red, in a dashed box,
 where it belongs.
+
+## A control's press
+
+A button, a link standing as a button and a view hearing a tap show their
+press themselves - a button a breath darker while held, a view as its style's
+`.pressed` says - and the browser's tap highlight lies over none of them: the
+gray box a phone's browser flashes as a finger lifts, darker than the press it
+ends, would read as a second press. A link's words keep it, having no press
+of their own.
+
+## What stands over the shade
+
+A question stands over the shade in the page's elevated color
+(`--stateui-elevated`): white in the light, and in the dark lighter than the
+page the shade darkens around it - a dialog as dark as the page would read as
+a hole in the shade, its words lost.
 
 ## A field's padding
 
@@ -35,6 +51,12 @@ view - no more than the most it writes, and that most where it writes no
 width - is also written as `--stateui-width`, and those two fields' padding is
 that width less the border, in the same shares, wherever it is less than 48:
 a field stands as wide as the room it is given.
+
+That width is most often a percentage, and a browser asking how wide the field
+would be by itself has no room to take it of. Safari counts it as nothing there,
+and the padding with it: a picker stood 46 points narrower than its words. So
+where 100% is nothing the padding is whole (`max(..., 12px - 100% * 99)`), which
+in any real room is far below none and leaves the shares as they are.
 
 ## A view's background
 

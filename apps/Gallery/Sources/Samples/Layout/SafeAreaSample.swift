@@ -15,15 +15,14 @@ struct SafeAreaSample: SampleContent, ExampleContent {
 
     // listing: SafeAreaSample
     var body: some View {
-        Button("Open a page")
-            .onClicked { presented = true }
+        Button("Open a page") { presented = true }
             .sheet(isPresented: $presented) {
                 NavigationStack($path) {
                     Grid {
                         ScrollView {
                             VStack {
-                                Switch("Under the bars", isOn: $under)
-                                ForEach(Array(1...40), id: \.self) { row in
+                                Toggle("Under the bars", isOn: $under).kind(.switch)
+                                ForEach(1...40) { row in
                                     Text("Row \(row)")
                                 }
                             }
@@ -42,7 +41,7 @@ struct SafeAreaSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Open the page and scroll: its rows pass under the bars, or stop at them with the switch off.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

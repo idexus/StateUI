@@ -10,7 +10,7 @@ enum Look {
     static let subtle = Color(light: Color(hex: 0x6B6878), dark: Color(hex: 0xA29FB0))
     static let built = Color(light: Color(hex: 0xB4400A), dark: Color(hex: 0xFB923C))
     static let carried = Color(light: Color(hex: 0x15803D), dark: Color(hex: 0x4ADE80))
-    static let chosen = Color(light: Color(hex: 0xE7E3F3), dark: Color(hex: 0x2E2A3B))
+    static let selected = Color(light: Color(hex: 0xE7E3F3), dark: Color(hex: 0x2E2A3B))
 
     /// How wide a panel docked at the side stands.
     static let side = 460.0
@@ -21,8 +21,8 @@ enum Look {
 
     /// One of the inspector's buttons.
     static func action(_ caption: String, _ run: @escaping () -> Void) -> some View {
-        Button(caption)
-            .fontSize(12)
+        Button(caption) { run() }
+            .font(.size(12))
             .textColor(ink)
             .background(.transparent)
             .stroke(edge)
@@ -30,7 +30,6 @@ enum Look {
             .shape(.roundedRectangle(7))
             .padding(horizontal: 10, vertical: 2)
             .margin(start: 0, top: 0, end: 6, bottom: 4)
-            .onClicked { run() }
     }
 
     /// One of the two pictures at the end of a panel's line along the bottom:
@@ -43,7 +42,7 @@ enum Look {
     ///   - picture: the drawing - `expanding`, `folding` or `closing`.
     ///   - words: what it does, in a word.
     ///   - run: what a tap does.
-    static func icon(_ picture: String, _ words: String, _ run: @escaping () -> Void) -> some View {
+    static func icon(_ picture: PathGeometry, _ words: String, _ run: @escaping () -> Void) -> some View {
         Grid {
             Path(picture)
                 .stroke(ink)
@@ -51,8 +50,7 @@ enum Look {
                 .lineCap(.round)
                 .width(12)
                 .height(12)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
                 .ignoresInput(true)
         }
         .width(28)
@@ -64,27 +62,38 @@ enum Look {
     }
 
     /// Opening a folded panel out: the square a window is enlarged with.
-    static let expanding = "M1.5 1.5 H10.5 V10.5 H1.5 Z"
+    static let expanding = PathGeometry(from: Point(x: 1.5, y: 1.5)) { path in
+        path.line(to: Point(x: 10.5, y: 1.5))
+        path.line(to: Point(x: 10.5, y: 10.5))
+        path.line(to: Point(x: 1.5, y: 10.5))
+        path.close()
+    }
 
     /// Folding it to one line: the bar a window is made small with.
-    static let folding = "M1.5 9 H10.5"
+    static let folding = PathGeometry(from: Point(x: 1.5, y: 9)) { path in
+        path.line(to: Point(x: 10.5, y: 9))
+    }
 
     /// Closing it: a cross.
-    static let closing = "M2 2 L10 10 M10 2 L2 10"
+    static let closing = PathGeometry(from: Point(x: 2, y: 2)) { path in
+        path.line(to: Point(x: 10, y: 10))
+        path.move(to: Point(x: 10, y: 2))
+        path.line(to: Point(x: 2, y: 10))
+    }
 
-    /// One line of the chosen render's numbers.
+    /// One line of the selected render's numbers.
     static func line(_ text: String) -> some View {
         Text(text)
-            .fontSize(11)
+            .font(.size(11))
             .textColor(subtle)
             .lineBreak(.tailTruncation)
     }
 
     /// How long one scene's part of the host's apply took, where it said.
-    static func scene(_ host: InspectedHost?, at index: Int?) -> Double? {
-        guard let host, let index, index < host.scenes.count else { return nil }
+    static func scene(_ applied: InspectedApply?, at index: Int?) -> Double? {
+        guard let applied, let index, index < applied.scenes.count else { return nil }
 
-        return host.scenes[index]
+        return applied.scenes[index]
     }
 
     /// Microseconds, whole and grouped by thousands.

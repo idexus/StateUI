@@ -35,6 +35,15 @@ its platform's form, in the variables' order: a simulator's as `simctl`'s
 `--environment-variables`, Android's as extras, a page's as parameters of
 its address.
 
+What is handed is the asking machine's. A run another machine asks for - a GTK
+or WinUI head on a guest, any head on a machine paired - carries the asking
+tool's `STATEUI_` variables in its request (`RunRequest.environment`,
+`RemoteWork.handing`), and the machine running it hands those in place of
+its own, none where the request carries none: a desktop program starts with
+them, and gdb hands them on to the program it runs. So
+`STATEUI_TALLY=1 stateui run --host gtk --device "Ubuntu 26"` on a Mac
+reaches the application on the guest.
+
 ## A desktop head
 
 A desktop head - AppKit's, GTK's or WinUI's - run by `application/run` - on
@@ -67,7 +76,12 @@ Simulator brought to it; the bundle is installed, and `simctl launch
 streams written to `stdout.log` and `stderr.log` in the operation's journal
 folder. `simctl launch` returns once the application started, saying its
 process, which is one of this Mac's: the run reads both files as they grow and ends when that process
-ends. Stopping it is `simctl terminate`. No `simctl` process stays behind
+ends. A launch simctl refuses is asked once more, the run told so, once
+`simctl bootstatus -b` says the simulator has booted: a simulator slow just
+after a build refuses a launch it then makes. Each refusal says what launchd
+lists of the application - a process of it that never ended, one a stopped
+debugserver holds, or one that ended and how - and the last of what it wrote
+to each stream. Stopping it is `simctl terminate`. No `simctl` process stays behind
 the run: a `simctl launch` following the console outlives the debug session
 it served and holds the next launch for a debugger.
 
@@ -78,8 +92,11 @@ device process launch --console --terminate-existing` - with
 `--start-stopped` for a debugger - starts it, what the run hands it in its
 environment, and follows its console until it ends. In console mode `devicectl` does not say the process, so once it
 says the application launched, the run finds it among the device's
-processes (`devicectl device info processes`) by its program,
-`<Product>.app/<Product>`. Stopping the run ends the application by that
+processes (`devicectl device info processes`): its program in the bundle
+`devicectl device info apps --bundle-id` says it was installed as. The
+program's name alone is not it - an application installed under an older
+identifier, still on the device, runs a program of the same name, and a stop
+would end that one. Stopping the run ends the application by that
 process (`devicectl device process terminate --kill`), then `devicectl`.
 A debugger reaches the process through the device: `device select <id>`,
 `device process attach --pid <process>`, its symbols read from the bundle
@@ -89,9 +106,13 @@ the build published.
 
 The device or emulator is chosen before the build (destinations.md) - a
 virtual device not running booted first - so the APK is built for its ABI.
-`adb install -r` installs it, `am force-stop` ends a copy still running, and
+`adb install -r` installs it, `am force-stop` ends a copy still running, the
+screen is woken - `input keyevent KEYCODE_WAKEUP`, a key and no setting
+changed: on a dozing device `am start -W` waits for an activity that cannot
+show until its limit; one locked by a code still needs its user - and
 `am start -W` starts the activity the APK's launcher opens, what the run
-hands it as extras (`-e`). Its process comes
+hands it as extras (`-e`). A step that fails is named past adb's `-s
+<serial>`, its shell's by the program the shell ran (`adb shell am`). Its process comes
 from `pidof`; its log, `logcat --pid` in the brief format, is the run's output
 while the process stands. With `--debugger` the NDK's `lldb-server` for the
 device's ABI is pushed, copied by `run-as` into the application's own folder

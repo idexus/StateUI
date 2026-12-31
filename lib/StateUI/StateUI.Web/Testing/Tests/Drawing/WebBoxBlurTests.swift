@@ -11,10 +11,10 @@ import XCTest
 @MainActor
 final class WebBoxBlurTests: XCTestCase {
     func testABlurGoesWithTheLookThatSaidIt() throws {
-        let blur = WebBox(material: HostMaterial(Material.blur(.thin).propValue))
-        let gradient = Brush.linearGradient([GradientStop(.red, 0), GradientStop(.blue, 1)]).propValue
+        let blur = WebBox(material: HostMaterial(Material.blur(.thin).memberValue))
+        let gradient = Brush.linearGradient([GradientStop(.red, 0), GradientStop(.blue, 1)]).memberValue
         let looks = [
-            WebBox(fill: Material.color(.red).propValue), WebBox(stroke: gradient, lineWidth: 2), WebBox(),
+            WebBox(fill: Material.color(.red).memberValue), WebBox(stroke: gradient, lineWidth: 2), WebBox(),
         ]
         let view = WebDOMView(tag: "div")
         defer { view.release() }

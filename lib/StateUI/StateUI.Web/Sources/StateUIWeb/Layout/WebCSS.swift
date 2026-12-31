@@ -112,7 +112,7 @@ enum WebCSS {
     }
 
     /// The corners a box's outline rounds.
-    static func corners(_ outline: ContainerShape) -> String? {
+    static func corners(_ outline: BoxShape) -> String? {
         switch outline {
         case .rectangle: nil
         case .roundedRectangle(let radius): pixels(radius)
@@ -126,16 +126,28 @@ enum WebCSS {
     /// style's size and weight from the Web's type ramp, under the size and weight it gives. A size stands in rems,
     /// which the browser's text size scales, where the words scale, and in pixels where not - the page's own size
     /// held fixed where the look gives none.
-    /// Design: docs/design/platforms/web/controls.md#a-text-style
+    /// Design: docs/design/platforms/web/controls.md#a-text-role
     static func font(_ look: TextLook) -> [(String, String?)] {
-        let (size, weight) = look.standing(styleSize: look.style?.webSize, styleWeight: look.style?.webWeight)
+        let (size, weight) = look.standing(roleSize: look.role?.webSize, roleWeight: look.role?.webWeight)
         return [("font-size", look.scales ? size.map(rems) : pixels(size) ?? "var(--stateui-words-fixed)"),
                 ("font-weight", weight.map { String($0.number) }),
                 ("font-style", look.attributesGiven ? (look.attributes.contains(.italic) ? "italic" : "normal") : nil),
                 ("font-variant-numeric",
                  look.attributesGiven ? (look.attributes.contains(.monospacedDigits) ? "tabular-nums" : "normal") : nil),
-                ("font-family", look.family.map(string)),
+                ("font-family", family(look.family)),
                 ("color", color(look.color))]
+    }
+
+    /// A family as CSS says it: a name quoted, the browser's own family of letters one width, and the page's own
+    /// font said - which stands so over a family a run's label names; nil where the look says none.
+    /// Design: docs/design/platforms/web/controls.md#a-fonts-family
+    static func family(_ family: FontFamily?) -> String? {
+        switch family?.design {
+        case .named(let name): string(name)
+        case .monospaced: "ui-monospace, monospace"
+        case .system: "var(--stateui-family)"
+        case nil: nil
+        }
     }
 
     /// How words break across lines and where they stop - at most `lines` of them, nil for any - as CSS says it.
@@ -175,14 +187,14 @@ enum WebCSS {
     }
 
     /// A color as CSS's `rgb()`; nil for a value that is none.
-    static func color(_ value: HostValue?) -> String? {
+    static func color(_ value: MemberValue?) -> String? {
         guard let channels = value?.color else { return nil }
         let alpha = number((ColorComponent.fraction(channels.alpha) * 1000).rounded() / 1000)
         return "rgb(\(channels.red) \(channels.green) \(channels.blue) / \(alpha))"
     }
 
     /// What fills a box: a color, or a brush's first color.
-    static func fill(_ value: HostValue?) -> String? {
+    static func fill(_ value: MemberValue?) -> String? {
         switch HostBrush(value) {
         case .none: nil
         case .solid(let color): self.color(color)
@@ -214,7 +226,7 @@ enum WebCSS {
     }
 }
 
-extension TextStyle {
+extension TextRole {
     /// The style's size on the Web's type ramp, in CSS pixels at the browser's own text size: the body's is the
     /// page's.
     var webSize: Double {

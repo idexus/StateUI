@@ -1,0 +1,55 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+
+/// `TextSpansContract` on a host: a label made of runs shows their words, and words of its own once the tree makes it
+/// of them instead; assistive technology meets and names it as it does a label of the same words.
+@_spi(Host) public enum TextSpansFamily: ConformanceFamily {
+    public static let name = "TextSpans"
+
+    public static var cases: [ConformanceCase] {
+        [
+            ConformanceCase("aTextTurnsBetweenItsRunsAndItsWords", proves: [
+                VerdictSubject(TextSpansContract.self),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let spanned = State(wrappedValue: true)
+                s.start {
+                    VStack {
+                        if spanned.wrappedValue {
+                            Text { TextSpan("runs") }.id("words")
+                        } else {
+                            Text("own").id("words")
+                        }
+                        Button("Plain") { spanned.wrappedValue = false }.id("change")
+                    }
+                }
+                s.expect(try s.held(TextElementContract.text, on: s.element("words")), "runs")
+
+                try s.perform(.activate, on: s.element("change"))
+                try s.settle { try s.held(TextElementContract.text, on: s.element("words")) == "own" }
+                s.expect(try s.held(TextElementContract.text, on: s.element("words")), "own", "its own words again")
+            },
+            // The runs bring the text's words after it is made: assistive technology meets it all the same.
+            ConformanceCase("aTextOfRunsIsMetAsATextOfItsWordsIs", proves: [VerdictSubject(TextSpansContract.self)]) { s in
+                s.start {
+                    VStack {
+                        Text("Sold out").id("plain")
+                        Text {
+                            TextSpan("Sold ")
+                            TextSpan("out").font(.weight(.bold))
+                        }
+                        .id("runs")
+                    }
+                }
+                let met = { (id: String) in try s.held(VisualElementContract.accessibilityPresence, on: s.element(id)) }
+                let named = { (id: String) in try s.held(VisualElementContract.accessibilityLabel, on: s.element(id)) }
+
+                try s.settle { try met("runs") == met("plain") }
+                s.expect(try met("runs"), try met("plain"), "met as a label of its words is")
+                s.expect(try named("runs"), try named("plain"), "named as it is")
+            },
+        ]
+    }
+}

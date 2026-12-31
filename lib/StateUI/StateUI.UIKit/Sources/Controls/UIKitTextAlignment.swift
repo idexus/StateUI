@@ -8,14 +8,14 @@ import UIKit
 
 extension NSTextAlignment {
     /// Where words sit across their room, as UIKit draws them: a line's start and end as `direction` reads them
-    /// (`TextAlignment.edge(in:)`).
+    /// (`TextAlignment.side(in:)`).
     init(_ alignment: TextAlignment, in direction: UIUserInterfaceLayoutDirection) {
-        self.init(alignment.edge(in: direction == .rightToLeft ? .rightToLeft : .leftToRight))
+        self.init(alignment.side(in: direction == .rightToLeft ? .rightToLeft : .leftToRight))
     }
 
     /// Words standing at `edge` of their room.
-    init(_ edge: TextEdge) {
-        self = switch edge {
+    init(_ side: TextSide) {
+        self = switch side {
         case .left: .left
         case .center: .center
         case .right: .right

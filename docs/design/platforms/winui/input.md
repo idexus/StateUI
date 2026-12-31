@@ -25,10 +25,38 @@ its end. Until they come off, each asks what the view listens for and
 answers nothing.
 
 A panel draws nothing between its children, and WinUI hits nothing there. A
-panel with no background of its own is painted clear while it listens or
-offers a context menu, so a row answers a click past its words as well as on
-them; once it does neither, the clear paint goes, and an author's background
-is never touched.
+panel with no background of its own is painted clear while it listens,
+offers a context menu or is a layout taking its empty space, so a row answers
+a click past its words as well as on them; once it does none of them, the
+clear paint goes, and an author's background is never touched.
+
+## A layout's empty space
+
+A layout takes a press where it draws nothing, so what stands beneath it -
+the view a `ZStack` stacks it over - is not reached: on every host a
+layout is a surface, until it lets input through
+(`LayoutElementContract.letsInputThrough`). WinUI hit-tests a panel only
+where it paints, so a layout panel holds the same clear brush that a
+listening view holds (`holdHitArea`) from the moment it is made, and lets go
+of it as it lets input through - even while it listens or holds a context
+menu: what it hears comes from its children, a move over one bubbling up to
+it. The stacks, the grid, the ZStack, a custom layout and a split view take
+their empty space; a spacer and a surface, which wear no layout's tier, do
+not. A split view hears the pointer across itself to show its dividers as
+it moves, so it held the clear brush whatever it said - the press in a
+pane's empty space was its own panel's. Where a pane's content overflows,
+the pane - or the whole split - scrolls it in a `ScrollViewer`, whose own
+ground takes a press beside the content so a wheel there scrolls; a split
+letting presses through takes that ground away (`Background` none), and a
+wheel over a pane's empty space then scrolls nothing.
+
+A layout's own ground and outline stand on its box, a shape behind its
+children ([a box and its brush](drawing.md#a-box-and-its-brush)), and WinUI
+hits a shape wherever it is filled: letting a press through, the layout makes
+its box ignore input too (`WinUILayoutView.emptySpaceChanged`), so the press
+reaches what stands beneath while the ground stays drawn. The relay hears
+the layout's word as one of three - taken, let through, or unsaid once its
+view is let go (`StateUIEmptySpace`) - so a view gone leaves nothing behind.
 
 ## A disabled view
 
@@ -55,15 +83,22 @@ would leave every view's tap unheard. Assistive technology's invoke taps at
 once.
 
 WinUI tells a tap, and a second tap soon after as a double tap in place of a
-tap; these count a run of taps alone. The relay counts a quick run: a tap
-within the system's double-click time of the last one continues it. A view
-asking for `count` taps answers each time the run reaches a multiple of it.
+tap; these count a run of taps alone. The relay tells each with its time, its
+point in the window and whether a finger made it, and the host layer counts
+the run: a pointer's by the window, within the system's double-click time and
+a radius of half its double-click width from the last tap (`runtime.md`, a run
+of taps), a finger's by the view. A view
+asking for `count` taps answers each time the run reaches a multiple of it,
+and a view taking a tap a run its first.
 
-## A press held
+## A long press
 
-A hold is WinUI's `Holding` as it starts, which Windows raises for a finger
-and a pen after its own time: a mouse button held is no hold, and a view
-keeps no time of its own. A press held raises no tap.
+Touch and pen use XAML's `Holding`. A view listening for a long press
+also has a `GestureRecognizer` with `HoldWithMouse` for the primary mouse
+button. The relay feeds it the press, moves and release, and ends it on
+exit, cancellation or loss of capture. Both paths use the system's hold
+time and report only `Started`. The host suppresses a tap on release and
+rejects a hold once the press has become a drag.
 
 ## Pressed by assistive technology
 
@@ -77,10 +112,12 @@ A press of the primary button, or a finger or a pen down, becomes a drag by
 the host layer's rule ([a press dragged](../../host/runtime.md#a-press-dragged))
 once it has moved past the system's drag distance along either axis
 (`SM_CXDRAG`, `SM_CYDRAG` at 96 DPI, so in DIPs as the press is measured).
-The relay tells the press alone - down, moved, let go, taken away - and holds
-the pointer for the view as the rule says it is a drag: from there the view holds the
-pointer, so the drag goes on outside it, and the drag is handled, so a view
-dragged inside another drags alone. It is measured on the window's content,
+The relay reports the press and captures the pointer when the view claims
+it. An adjustable split divider claims it on press so even a first move
+outside the hit area reaches it. Other views wait for drag recognition.
+The same threshold starts movement in both cases. Release and capture
+loss end the press. The captured view handles the moves so a view
+dragged inside another drags alone. Movement is measured on the window's content,
 where the view it moves does not move the measure, and told with the same
 point in the view beside it (`pressed`), where a pan says it is. A drag says
 its phases -
@@ -113,7 +150,8 @@ wheel's step enters inertia with no fingers down, and how far the platform
 would scroll for it - its resting place from where the last step aimed - is
 told as a wheel; so a mouse's notch goes as far as the platform scrolls for
 it rather than to the next target, the tracker telling no notch
-(`wheelStepped` stands `–`). Nothing is bound to the tracker's position.
+(`ViewContract.interaction` stands `☑️` for it). Nothing is bound to
+the tracker's position.
 
 ## A pinch
 
@@ -156,3 +194,20 @@ over it - `DragEnter` and `DragOver` say it is over, `DragLeave` that it
 went - and its `Drop` reads the text, or each item's path and name, holding the
 drop's deferral until they are read. The host layer's rule makes over once
 and no leave after a drop.
+
+What another application drops is handed over later, and the read ends on a
+thread of its own (`readDrop`). The trap: XAML takes a deferral's end on the UI
+thread alone. Completed where the read ended it throws `0x8001010e`; the words
+or the files told after it are lost, and the drag's picture stays on the screen.
+So the view is told, and the deferral completed, on the UI thread. No test can
+raise XAML's `Drop`: `stateui_winui_drop_from_elsewhere` hands the same read a
+package whose data comes from another thread, with an end that throws off the UI
+thread as XAML's does.
+
+A local value stays in Swift. The native data package advertises a private
+format, and its enclosing drop surface accepts a move. A XAML button can
+consume the pointer press before XAML starts its drag. The source observes
+handled mouse and pen events and calls `StartDragAsync` when the pointer
+crosses the system drag distance. The innermost draggable view owns that
+press, so a tab inside a draggable panel header carries the tab. A shorter
+press still selects it. [UIElement.StartDragAsync](https://learn.microsoft.com/en-us/windows/windows-app-sdk/api/winrt/microsoft.ui.xaml.uielement.startdragasync)

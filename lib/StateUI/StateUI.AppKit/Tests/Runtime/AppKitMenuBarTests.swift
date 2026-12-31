@@ -23,8 +23,8 @@ final class AppKitMenuBarTests: XCTestCase {
 
     /// The locale the core hears: `language`, or none.
     private static func speak(_ language: String) {
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
-            language: language.isEmpty ? nil : LocaleTag(language), timeZone: nil, uses24HourClock: true,
+        HostBoundary.setUserLocale(HostUserLocale(
+            language: language.isEmpty ? nil : LanguageTag(language), timeZone: nil, uses24HourClock: true,
             firstDayOfWeek: .monday, isMetric: true, writingDirection: .leftToRight))
     }
 
@@ -46,10 +46,10 @@ final class AppKitMenuBarTests: XCTestCase {
     /// characters a key equivalent names them by.
     @MainActor
     func testTheCharactersAKeyboardSendsReadAsTheirKeys() {
-        XCTAssertEqual(AppKitKeys.shortcut(key: "\u{7f}", modifiers: [])?.key, Key(.delete))
-        XCTAssertEqual(AppKitKeys.shortcut(key: "\u{3}", modifiers: [])?.key, Key(.return))
-        XCTAssertEqual(AppKitKeys.shortcut(key: "\u{8}", modifiers: [])?.key, Key(.delete), "and the equivalent's own")
-        XCTAssertEqual(AppKitKeys.typed(of: KeyboardShortcut(.delete, modifiers: [])), "\u{7f}")
+        XCTAssertEqual(AppKitShortcuts.shortcut(key: "\u{7f}", modifiers: [])?.key, Key(.delete))
+        XCTAssertEqual(AppKitShortcuts.shortcut(key: "\u{3}", modifiers: [])?.key, Key(.return))
+        XCTAssertEqual(AppKitShortcuts.shortcut(key: "\u{8}", modifiers: [])?.key, Key(.delete), "and the equivalent's own")
+        XCTAssertEqual(AppKitShortcuts.typed(of: KeyboardShortcut(.delete, modifiers: [])), "\u{7f}")
     }
 
     /// Edit holds the text commands a field answers - AppKit routes ⌘C, ⌘V and ⌘Z through the menu bar's key
@@ -72,30 +72,30 @@ final class AppKitMenuBarTests: XCTestCase {
     /// Window; an entry the tree disables stays disabled there, and the bar is as it was once the menus go.
     @MainActor
     func testAPagesMenusJoinTheBarByIdentity() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             Text("Page").menuBar {
                 Menu("Plik") {
-                    MenuItem("Eksportuj").id("export")
-                    MenuItem("Zapisz").isEnabled(false).id("save")
+                    Button("Eksportuj").id("export")
+                    Button("Zapisz").isEnabled(false).id("save")
                 }
                 .joins(.file)
-                Menu("Pomoc") { MenuItem("Podręcznik") }.joins(.help)
-                Menu("Widok") { MenuItem("Powiększ") }.joins(.view)
-                Menu("Format") { MenuItem("Pogrub") }
+                Menu("Pomoc") { Button("Podręcznik") }.joins(.help)
+                Menu("Widok") { Button("Powiększ") }.joins(.view)
+                Menu("Format") { Button("Pogrub") }
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
         let main = AppKitHost.mainMenu(newWindow: nil)
-        let controller = try XCTUnwrap(renderer.windowsForTesting.first)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
 
-        renderer.installPageMenus(controller.pageMenus, into: main)
+        host.installPageMenus(controller.pageMenus, into: main)
         XCTAssertEqual(Array(main.items.map(\.title).dropFirst()), ["File", "Edit", "Widok", "Format", "Window", "Pomoc"])
         let file = try XCTUnwrap(main.items[1].submenu)
         XCTAssertEqual(file.items.map { $0.isSeparatorItem ? "-" : $0.title }, ["New Window", "-", "Eksportuj", "Zapisz"])
         file.update()
         XCTAssertEqual(file.items.suffix(2).map(\.isEnabled), [true, false], "enabled as the tree says")
 
-        renderer.installPageMenus([], into: main)
+        host.installPageMenus([], into: main)
         XCTAssertEqual(Array(main.items.map(\.title).dropFirst()), ["File", "Edit", "Window"])
         XCTAssertEqual(file.items.map(\.title), ["New Window"])
     }
@@ -104,20 +104,68 @@ final class AppKitMenuBarTests: XCTestCase {
     /// shows and answers ⌘⇧S, not ⌘S.
     @MainActor
     func testAPagesEntryStandsOnTheBarWithItsShortcutWhole() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             Text("Page").menuBar {
-                Menu("Format") { MenuItem("Save As").keyboardShortcut("s", modifiers: [.primary, .shift]) }
+                Menu("Format") { Button("Save As").keyboardShortcut("s", modifiers: [.primary, .shift]) }
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
         let main = AppKitHost.mainMenu(newWindow: nil)
-        let controller = try XCTUnwrap(renderer.windowsForTesting.first)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
 
-        renderer.installPageMenus(controller.pageMenus, into: main)
-        defer { renderer.installPageMenus([], into: main) }
+        host.installPageMenus(controller.pageMenus, into: main)
+        defer { host.installPageMenus([], into: main) }
         let format = try XCTUnwrap(main.items.first { $0.title == "Format" }?.submenu)
         XCTAssertEqual(format.items.first?.keyEquivalent, "s")
         XCTAssertEqual(format.items.first?.keyEquivalentModifierMask, [.command, .shift])
+    }
+
+    /// A picker's rows stand on the bar - copies of its menu's own items - the selected one checked, and each row
+    /// chosen there selects its option as the menu's own does.
+    @MainActor
+    func testAPickersRowOnTheBarSelectsItsOption() throws {
+        let size = State(wrappedValue: "S")
+        let host = AppKitRuntime.running {
+            Text("Page").menuBar {
+                Menu("Format") { Picker(["S", "M"], selection: size.projectedValue) }
+            }
+        }
+        defer { host.finish() }
+        let main = AppKitHost.mainMenu(newWindow: nil)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
+
+        host.installPageMenus(controller.pageMenus, into: main)
+        defer { host.installPageMenus([], into: main) }
+        let format = try XCTUnwrap(main.items.first { $0.title == "Format" }?.submenu)
+        XCTAssertEqual(format.items.map(\.title), ["S", "M"])
+        XCTAssertEqual(format.items.map(\.state), [.on, .off])
+
+        format.performActionForItem(at: 1)
+        XCTAssertEqual(size.wrappedValue, "M", "the row on the bar selects its option")
+    }
+
+    /// A menu's heading stands on the bar as the Mac heads a section - a section header, which nobody chooses - after
+    /// a line parting it from the entries before.
+    @MainActor
+    func testAHeadingStandsOnTheBarAsASectionHeader() throws {
+        let host = AppKitRuntime.running {
+            Text("Page").menuBar {
+                Menu("Format") {
+                    Button("Clear") {}
+                    Text("Size")
+                    Button("Large") {}
+                }
+            }
+        }
+        defer { host.finish() }
+        let main = AppKitHost.mainMenu(newWindow: nil)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
+
+        host.installPageMenus(controller.pageMenus, into: main)
+        defer { host.installPageMenus([], into: main) }
+        let format = try XCTUnwrap(main.items.first { $0.title == "Format" }?.submenu)
+        XCTAssertEqual(format.items.map { $0.isSeparatorItem ? "-" : $0.title }, ["Clear", "-", "Size", "Large"])
+        XCTAssertEqual(format.items.map(\.isSectionHeader), [false, false, true, false], "a section header")
     }
 }
 #endif

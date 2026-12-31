@@ -27,14 +27,28 @@ public struct ChosenFile: Equatable, Hashable, Sendable, HostRepresentable {
     }
 
     /// Where it stands, then its name.
-    public var propValue: PropValue { .strings([address, name]) }
+    public var memberValue: MemberValue { .strings([address, name]) }
 
     /// The file back from where it stands and its name, or nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let parts = propValue.strings, parts.count == 2 else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let parts = memberValue.strings, parts.count == 2 else { return nil }
 
         self.init(address: parts[0], name: parts[1])
+    }
+
+    /// Replaces the bytes of a document selected in the current session, without opening a new dialog.
+    /// Keep a snapshot of the revision you write. A subsequent edit remains unsaved.
+    /// After `DocumentWriteError.outcomeUnknown` verify the file before attempting another write.
+    public func replaceContents(_ contents: [UInt8]) async throws(DocumentWriteError) {
+        do {
+            let failure: DocumentWriteError? = try await callAct(ApplicationContract.replaceFile, self, contents)
+            if let failure { throw failure }
+        } catch let error as DocumentWriteError {
+            throw error
+        } catch {
+            throw .outcomeUnknown
+        }
     }
 
     /// Reads the file whole.

@@ -18,9 +18,10 @@ anything else serves no host. Where Parallels is not installed, or its
 edition has no `prlctl`, the list is empty.
 
 What a guest shares of the Mac is read with it: each enabled shared folder by
-name and the Mac's path it shares, and whether it shares every disk - the
-folder the StateUI checkout is reached through as the guest's own stateui is
-laid from it. Whether Parallels Tools stand in it is read too, as `prlctl
+name and the Mac's path it shares, and what it shares of the Mac as a whole -
+nothing more, the Mac's home folder (Parallels' `User home directory`) or
+every disk (`All host disks`) - the folder the StateUI checkout is reached
+through as the guest's own stateui is laid from it. Whether Parallels Tools stand in it is read too, as `prlctl
 exec` and the shared folders need them.
 
 ## The guest's own tool
@@ -49,20 +50,33 @@ The tool reaches a guest by its identifier, which no rename changes, through
 `prlctl exec <guest> --current-user`: as its user, who must be logged in to
 its desktop - Parallels runs nothing as a user who is not (`Unable to
 authenticate the user`), and a head's window opens in that session. A job
-Parallels loses before running anything (`PrlJob_GetResult`,
-`PrlJob_GetRetCode`) is asked again, up to five times. On Windows a program
-is named by its whole path, which `where.exe` gives: `prlctl exec` searches
-no user's path there. A Linux guest's program runs with what its user's
-login shell and desktop set and `prlctl exec` does not: the login shell's
-search path - where swiftly puts Swift - and the session's display, bus,
-runtime folder and session type, read from `systemctl --user
-show-environment`.
+Parallels loses before running anything is asked again ([A job Parallels
+lost](#a-job-parallels-lost)). On Windows a program is named by its whole
+path, which `where.exe` gives: `prlctl exec` searches no user's path there.
+A Linux guest's program runs with what its user's login shell and desktop
+set and `prlctl exec` does not: the login shell's search path - where
+swiftly puts Swift - and the session's display, bus, runtime folder and
+session type, read from `systemctl --user show-environment`.
 
 What the tool lays in a guest stands under its user's home, `stateui-guest`
-(`WorkPlaces`), as on any machine another one works on. A folder of the Mac is reached in the guest through the
-nearest shared folder holding it - `/media/psf/<name>/…` on Linux,
-`\\Mac\<name>\…` on Windows - else through every disk where the guest
-shares them all, `AllFiles`.
+(`WorkPlaces`), as on any machine another one works on. A folder of the Mac
+is reached in the guest through the nearest share holding it -
+`/media/psf/<name>/…` on Linux, `\\Mac\<name>\…` on Windows: a folder shared
+by name, the Mac's home where the guest shares it, `Home`, or every disk
+where it shares them all, `AllFiles`. Of a folder shared by name and the
+whole Mac's share of the same path, the folder shared by name is taken.
+
+## A job Parallels lost
+
+`prlctl exec` sometimes loses a job before running anything: it answers
+`PrlJob_GetResult: Invalid argument` or `PrlJob_GetRetCode: Invalid
+argument`, and the program never ran - more often where two guests are
+asked at the same moment. Such a job is asked again, five times in all, a
+few seconds apart (`LostJob`): a guest's command (`GuestCommands.status`),
+and the start of the guest's served tool (`ServedTool`), which is asked
+again only while no connection opened - nothing of the call ran - so an
+operation that began is never run twice. One lost every time is said with
+Parallels' words.
 
 ## Laying the guest's tool
 
@@ -72,13 +86,25 @@ the guest's system: the checkout's `tools/StateUI.CLI` copied from the shared
 folder into `stateui-guest/tool` - `rsync` on Linux, `robocopy` on Windows,
 `.build` and `.swiftpm` left out - built for release by the guest's Swift, and
 its program laid in `stateui-guest/bin` (on Windows with the libraries beside
-it). The Mac's tool works with the guest's at the same API version. The tool
-laid is the `stateui` of the guest's terminals: on Linux `~/.local/bin/stateui`
-links to it, on Windows its folder stands first in the user's search path,
-which each new terminal reads. A service laid in the guest is started again
-on the tool laid (`stateui service restart`): on Windows laying it ended the
-service, whose file was held, and on Linux the service ran the tool laid
-before.
+it). The Mac's tool works with the guest's at the same API version. Before
+anything is copied the guest's git answers, on the login shell's search path
+the build runs with: SwiftPM fetches the tool's packages with it, and a guest
+with none is told to install it rather than left with SwiftPM's failed
+clones.
+
+The tool laid is the `stateui` of the guest's terminals. On Windows its folder
+stands first in the user's search path, which each new terminal reads. On
+Linux `~/.local/bin/stateui` links to it, for a login shell - its profile puts
+that folder on the search path where it stood when the user logged in - and
+the rc file of the user's shell, `.bashrc` or `.zshrc`, puts `stateui-guest/bin`
+first on the search path of each new terminal, an interactive shell that reads
+that file and no profile: two lines, a comment and an `export`, written once.
+The lines travel to `tee -a` as its input, since `prlctl exec` hands a shell
+the words of its command, which would read `$PATH`. A user of another shell is
+told to put the folder on its search path. A service laid in the guest is
+started again on the tool laid (`stateui service restart`): on Windows laying
+it ended the service, whose file was held, and on Linux the service ran the
+tool laid before.
 
 A guest's stateui is laid again by the next work that needs it wherever it
 does not answer, answers as another release, lacks a method the work asks, or
@@ -95,7 +121,8 @@ field it does not know as nothing.
 alike, and changes nothing - it neither starts the guest nor lays anything in
 it (`GuestDoctor`). After the Mac's own findings it checks the way to the
 guest from the Mac: Parallels' `prlctl`, the guest by its name
-and of the host's system, Parallels Tools in it, and the StateUI checkout of
+and of the host's system, Parallels Tools in it, its share of the processor
+([beside the Mac's own work](#a-guest-beside-the-macs-own-work)), and the StateUI checkout of
 each of the project's applications shared with it - what its stateui is laid
 from; the project itself travels through the connection. Then, where
 the guest runs: its user's desktop session, and its own stateui at the same
@@ -103,6 +130,23 @@ API version. Last it asks that stateui for its own findings - Swift, GTK's or
 the Windows SDK's, a desktop session - in the same report. Every finding but
 `prlctl`'s names the guest as its machine; a guest that does not run says so,
 and what stands inside it waits until it runs.
+
+## A guest beside the Mac's own work
+
+The Mac's plan runs beside each guest's, so a guest keeps its share of the
+processor while the Mac builds. Parallels' adaptive hypervisor takes it away:
+with the option on, a virtual machine whose window is not in front gets
+little of the processor while applications of the Mac work, and under a
+plan's load the guest stands still - no test ends, its service answers no
+connection, and the client names a guest that stopped responding
+([a quiet connection](service.md#a-quiet-connection)). The doctor reads the
+option (`Optimization` in `prlctl list --info --json`,
+`ParallelsGuests.Guest.adaptiveHypervisor`) and finds a guest with it on
+wanting, with the command that turns it off:
+`prlctl set "<guest>" --adaptive-hypervisor off`, which a running machine
+takes. The trap is mending the wait: no patience of the client helps a
+machine that does not run, and a lower priority of the Mac's own work leaves
+the guest as still.
 
 ## The copy in the guest
 
@@ -142,7 +186,9 @@ guest builds and again before it is filled: the guest lays it on its own
 disk, `stateui-guest/<identity>/artifacts/<Name>/<Host>`, the Mac fetches it from there
 through the connection, and the answer names the Mac's paths. A run is the
 guest's
-`application/run`, its application's output told on the Mac as it comes;
+`application/run`, handing the application the Mac's `STATEUI_` variables
+([What a run hands the application](runs.md#what-a-run-hands-the-application)), its application's output told
+on the Mac as it comes;
 cancelled on the Mac - Ctrl+C - the guest's operation is cancelled and its
 end waited for, up to twenty seconds, before the connection closes, so the
 application stops with it: a served tool torn down first would leave it

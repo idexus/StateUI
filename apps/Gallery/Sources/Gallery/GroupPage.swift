@@ -24,13 +24,13 @@ struct GroupPage: View {
         // The list runs under the bars and a phone's home indicator, as the
         // platform's own lists do: its rows scroll under a glass bar, the
         // first and the last stopping clear of it.
-        Grid { list }
+        list
             .ignoresSafeArea(.all)
             .galleryPage(group.title)
     }
 
     /// The group's samples, one row each, under what the group is about.
-    private var list: some View {
+    private var list: ScrollView {
         ScrollView {
             VStack {
                 // The page's title is its bar's; the line under it says what

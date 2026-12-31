@@ -16,25 +16,21 @@ struct IdentitySample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             HStack {
-                Button("Add")
-                    .onClicked {
-                        items.append("Item \(nextItem)")
-                        nextItem += 1
-                    }
+                Button("Add") {
+                    items.append("Item \(nextItem)")
+                    nextItem += 1
+                }
 
-                Button("Insert at the top")
-                    .onClicked {
-                        items.insert("Item \(nextItem)", at: 0)
-                        nextItem += 1
-                    }
+                Button("Insert at the top") {
+                    items.insert("Item \(nextItem)", at: 0)
+                    nextItem += 1
+                }
 
-                Button("Rotate")
+                Button("Rotate") { items = Array(items.dropFirst()) + [items[0]] }
                     .isEnabled(items.count > 1)
-                    .onClicked {
-                        items = Array(items.dropFirst()) + [items[0]]
-                    }
             }
             .spacing(10)
+            .wraps(true)
 
             // Each row is identified by its ITEM - ForEach's rule, and the
             // reason a plain `for` does not compile here: known by position,
@@ -59,14 +55,14 @@ struct IdentitySample: SampleContent, ExampleContent {
         VStack {
             Text("Type in a field, then insert a row above it: the text stays with its "
                 + "row, because the row - its field and its state - does.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A row is identified by its item, which is `ForEach`'s rule. Known by "
                 + "position, an inserted row would rewrite every row into the one below "
                 + "it, which is why a plain `for` does not compile here. A row may still "
                 + "write an `.id()` of its own, and the author's wins.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -86,8 +82,8 @@ private struct IdentityRow: View {
         // The field takes what the name and the button leave.
         Grid {
             Text(item)
-                .fontSize(15)
-                .verticalAlignment(.center)
+                .font(.size(15))
+                .alignment(vertical: .center)
 
             TextField($typed)
                 .accessibilityIdentifier("identity.typed")
@@ -95,10 +91,7 @@ private struct IdentityRow: View {
                 .placeholder("type here")
                 .gridColumn(1)
 
-            Button("Remove")
-                .onClicked {
-                    items = items.filter { $0 != item }
-                }
+            Button("Remove") { items = items.filter { $0 != item } }
                 .gridColumn(2)
         }
         .columns(.fixed(90), .fill, .automatic)

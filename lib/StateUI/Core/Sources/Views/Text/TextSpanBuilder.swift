@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Collects the runs of a label's text written as consecutive statements.
+/// Collects the runs of a text's words written as consecutive statements.
 ///
-///     Text().spans {
+///     Text {
 ///         TextSpan("let ").textColor(.purple)
 ///
 ///         if showsName {

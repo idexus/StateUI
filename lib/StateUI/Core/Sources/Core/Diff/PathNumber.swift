@@ -54,8 +54,8 @@ extension PathNumber {
     /// An element's key as a path: its number, or the author's name.
     init(_ element: ElementID) {
         switch element {
-        case .auto(let number): self = PathNumber().appending(UInt64(truncatingIfNeeded: number))
-        case .manual(let name): self = PathNumber().appending(name)
+        case .numbered(let number): self = PathNumber().appending(UInt64(truncatingIfNeeded: number))
+        case .named(let name): self = PathNumber().appending(name)
         }
     }
 

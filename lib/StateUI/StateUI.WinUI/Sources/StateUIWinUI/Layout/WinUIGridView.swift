@@ -7,11 +7,11 @@
 /// A Grid: the host layer's grid arithmetic over the relay's panel.
 @MainActor
 final class WinUIGridView: WinUITravelingLayout {
-    var rows: [GridLength] = [] {
+    var rows: Thresholds<[GridLength]> = Thresholds([]) {
         didSet { if rows != oldValue { invalidateMeasurements() } }
     }
 
-    var columns: [GridLength] = [] {
+    var columns: Thresholds<[GridLength]> = Thresholds([]) {
         didSet { if columns != oldValue { invalidateMeasurements() } }
     }
 
@@ -36,14 +36,14 @@ final class WinUIGridView: WinUITravelingLayout {
         items[1].view.setOpacity(opacity)
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
         GridArithmetic.size(
             of: items, rows: rows, columns: columns,
-            rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width)
+            rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {
-        beginArrangement(width: bounds.width)
+        beginArrangement(width: bounds.width, height: bounds.height)
         let places = GridArithmetic.places(
             of: items, rows: rows, columns: columns,
             rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, in: bounds, direction: direction)

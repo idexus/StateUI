@@ -17,7 +17,7 @@ final class ProjectServiceTests: XCTestCase {
             server: ToolingService.identity, apiVersions: Release.apiVersions, methods: ToolingService().methods,
             send: frames.add, diagnose: { _ in }, backlog: { 0 })
         let messages = [
-            #"{"jsonrpc":"2.0","id":"1","method":"initialize","params":{"apiVersions":[{"major":1,"minMinor":0,"maxMinor":0}],"#
+            #"{"jsonrpc":"2.0","id":"1","method":"initialize","params":{"apiVersions":[{"major":\#(Release.apiVersions[0].major),"minMinor":0,"maxMinor":0}],"#
                 + #""client":{"name":"test","version":"1"},"workspaceUri":"\#(FileURI.string(hello))"}}"#,
             #"{"jsonrpc":"2.0","method":"initialized"}"#,
             #"{"jsonrpc":"2.0","id":"2","method":"project/describe","params":{}}"#,
@@ -30,7 +30,7 @@ final class ProjectServiceTests: XCTestCase {
         let answers = try frames.messages().dropFirst()
         let projects = try answers.map { try XCTUnwrap($0["result"]).decode(Project.self) }
 
-        XCTAssertEqual(projects.map { $0.applications.map(\.name) }, [["HelloWorld"], ["Gallery", "HelloWorld"]])
+        XCTAssertEqual(projects.map { $0.applications.map(\.name) }, [["HelloWorld"], ["Aura", "Gallery", "HelloWorld", "Notes", "PackLight", "Studio"]])
     }
 
     /// `name/check` answers by the name's rule first, then by the folder it would be made in: one taken - holding

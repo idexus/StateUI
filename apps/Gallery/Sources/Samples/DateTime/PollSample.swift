@@ -26,32 +26,20 @@ struct PollSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text(status)
-                .fontSize(20)
-                .fontWeight(.bold)
-                .horizontalTextAlignment(.center)
+                .font(.size(20).weight(.bold))
+                .textAlignment(horizontal: .center)
 
             Text("\(rounds) round(s)")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Spinner(checking)
                 .tint(Palette.accent)
                 .height(28)
 
-            Button(poll.isRunning || checking ? "Stop" : "Start")
-                .horizontalAlignment(.center)
-                .onClicked {
-                    if poll.isRunning || checking {
-                        poll.stop()
-                        checking = false
-                        status = "Stopped"
-                        return
-                    }
-
-                    status = "Waiting"
-                    poll.start()
-                }
+            Button(poll.isRunning || checking ? "Stop" : "Start", action: startOrStop)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
         .onCreated {
@@ -88,6 +76,18 @@ struct PollSample: SampleContent, ExampleContent {
             checking = false
         }
     }
+
+    private func startOrStop() {
+        if poll.isRunning || checking {
+            poll.stop()
+            checking = false
+            status = "Stopped"
+            return
+        }
+
+        status = "Waiting"
+        poll.start()
+    }
     // listing: end
 
     var notes: (any View)? {
@@ -97,7 +97,7 @@ struct PollSample: SampleContent, ExampleContent {
                 + "once, the tick does the work, and the tick starts the next round when "
                 + "that work is done - so the gap is measured from the END of the work "
                 + "rather than from the start.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The last tick of a run stops the ticker BEFORE running its closure, "
@@ -105,13 +105,13 @@ struct PollSample: SampleContent, ExampleContent {
                 + "running does nothing, so the round would be lost in silence. Reading "
                 + "isRunning therefore says whether another tick is coming, not whether "
                 + "the work has finished - which is why the button above asks about both.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The work runs on a detached task of its own. The tick is `@MainActor`, "
                 + "so it resumes on the thread the host draws on to write state and "
                 + "start the next round.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

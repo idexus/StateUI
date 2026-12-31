@@ -1,12 +1,13 @@
-# revision 3.1
+# revision 12.1
 Button.padding: ✅
 Grid.padding: ✅
-HStack.padding: ✅
-MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.
 ScrollView.padding: ✅
+SplitView.padding: ◐ cannot read padding of SplitView - UIKit's driver has no path for it yet
+Stack.padding: ✅
 Text.padding: ✅
+Toggle.padding: ☑️ UIKit's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
 ToolbarButton.padding: – A bar's items stand in the system's own look.
 ToolbarGroup.padding: – A bar's items stand in the system's own look.
+ToolbarLabel.padding: – A bar's items stand in the system's own look.
 ToolbarToggle.padding: – A bar's items stand in the system's own look.
-VStack.padding: ✅
 ZStack.padding: ✅

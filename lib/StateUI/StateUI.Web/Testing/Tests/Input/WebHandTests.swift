@@ -17,11 +17,14 @@ final class WebHandTests: XCTestCase {
     /// and the browser's own pan never takes it after - a slant on the way included; a touch whose first move runs
     /// across stays the page's.
     func testATouchTheLayoutTookIsKeptFromThePage() throws {
-        let host = WebRenderer.running {
-            MotionLayout([0, 1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { room, phase in
-                (0..<3).map { Placement(Rect((Double($0) - phase) * 100, 0, 100, room.height)) }
+        let turn = State(wrappedValue: 0.0)
+        let host = WebRuntime.running {
+            Layout([0, 1, 2], parameters: turn.projectedValue) { Text("\($0)") } placements: { context, phase in
+                (0..<3).map { Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: context.bounds.height)) }
             }
-            .axis(\.self, input: .scroll(.horizontal), range: 0...2, snaps: .every(1))
+            .interaction(
+                .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem))
+                    .reversed(true).range(0...2).snaps(.every(1)))
             .width(300)
             .height(200)
         }
@@ -32,17 +35,101 @@ final class WebHandTests: XCTestCase {
         XCTAssertFalse(try kept(layout, firstMove: (4, 20), then: (6, 40)), "across: the page's")
     }
 
+    /// A VIEW'S OWN DRAG KEEPS ITS WAY FROM THE PAGE, said before any move: a card dragged up and down in a run turned
+    /// across leaves the page its pan across, the run its pan up and down, and a view dragged every way leaves none -
+    /// Safari pans a touch the page may pan before the view's hand takes it.
+    func testAViewsOwnDragKeepsItsWayFromThePage() throws {
+        let turn = State(wrappedValue: 0.0)
+        let host = WebRuntime.running {
+            VStack {
+                Layout([0, 1, 2], parameters: turn.projectedValue) {
+                    Text("\($0)").interaction(.drag(.vertical, begins: .directional))
+                } placements: { context, phase in
+                    (0..<3).map {
+                        Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: context.bounds.height))
+                    }
+                }
+                .interaction(.value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).range(0...2))
+                .width(300)
+                .height(200)
+
+                Text("Free").interaction(.drag(.all))
+            }
+        }
+        let touches = """
+            [...document.querySelectorAll('*')].filter(n => n.style.touchAction)
+              .map(n => n.textContent.trim() + ' ' + n.style.touchAction).join(', ')
+            """
+        host.settle { (try? WebBrowser.evaluate(touches, on: 0))?.contains("Free") == true }
+
+        XCTAssertEqual(try WebBrowser.evaluate(touches, on: 0), "012 pan-y, 0 pan-x, 1 pan-x, 2 pan-x, Free none")
+    }
+
+    /// A CARD WHOSE TOUCH THE RUN TOOK IS TAKEN AGAIN BY THE NEXT ONE: a finger pressed on a card and moved across
+    /// turns the run, which takes the pointer from the card - the card hears its lift no more, as the browser hands it
+    /// to the run; the card's hand ends as the pointer goes, so a later finger pushing it up takes it.
+    func testACardWhoseTouchTheRunTookIsTakenAgainByTheNextOne() throws {
+        let turn = State(wrappedValue: 0.0)
+        let host = WebRuntime.running {
+            Layout([0, 1, 2], parameters: turn.projectedValue) { number in
+                Rectangle().fill(.red).interaction(.drag(.vertical, begins: .directional))
+                    .accessibilityIdentifier("card\(number)")
+            } placements: { context, phase in
+                (0..<3).map {
+                    Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: context.bounds.height))
+                }
+            }
+            .interaction(.value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).range(0...2))
+            .width(300)
+            .height(200)
+        }
+        defer { host.finish() }
+        let card = "document.querySelector('[data-identifier=card0]')"
+        host.settle { (try? WebBrowser.truth("!!\(card) && \(card).getBoundingClientRect().width > 0", on: 0)) == true }
+        let middle = try XCTUnwrap(WebBrowser.evaluate(
+            "((r) => [r.left + r.width / 2, r.top + r.height / 2].join(' '))(\(card).getBoundingClientRect())", on: 0))
+            .split(separator: " ").compactMap { Double($0) }
+        func touch(by moves: [(Double, Double)], lifts: Bool) {
+            WebBrowser.ask([("touch", .words("touchStart")), ("points", .points([Point(x: middle[0], y: middle[1])]))])
+            for (x, y) in moves {
+                WebBrowser.ask([("touch", .words("touchMove")),
+                    ("points", .points([Point(x: middle[0] + x, y: middle[1] + y)]))])
+                host.step()
+            }
+            if lifts { WebBrowser.ask([("touch", .words("touchEnd")), ("points", .points([]))]) }
+            for _ in 0..<3 { host.step() }
+        }
+        func rectangle(in element: MountedElement?) -> MountedElement? {
+            guard let element else { return nil }
+            return element.type == .rectangle ? element : element.children.lazy.compactMap { rectangle(in: $0) }.first
+        }
+        let first = try XCTUnwrap(rectangle(in: host.runtime.tree.root))
+
+        // Across: the run's, which takes the pointer from the card - the card hears its lift no more.
+        touch(by: [(-6, 0), (-14, 1), (-24, 1), (-30, 2)], lifts: true)
+        XCTAssertFalse(first.holdsView, "the run's, not the card's")
+
+        // Up, a finger of its own: the card's.
+        touch(by: [(0, -6), (1, -14), (1, -26), (2, -40)], lifts: false)
+        XCTAssertTrue(first.holdsView, "the card taken again by a later finger")
+        WebBrowser.ask([("touch", .words("touchEnd")), ("points", .points([]))])
+    }
+
     /// A HAND THE LAYOUT TOOK, OR MAY STILL TAKE, STARTS NO DRAG OF THE BROWSER'S OWN: a picture under it would be
     /// dragged away by the browser past a few points - Chrome's own threshold, under the hand's drag distance - the
     /// pointer taken away from the layout, its lift never told; a hand the layout let go by leaves the browser's drag
     /// be.
     func testAHandTheLayoutTookStartsNoDragOfTheBrowsersOwn() throws {
-        let host = WebRenderer.running {
-            MotionLayout([0, 1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { room, phase in
-                (0..<3).map { Placement(Rect((Double($0) - phase) * 100, 0, 100, room.height)) }
+        let turn = State(wrappedValue: 0.0)
+        let host = WebRuntime.running {
+            Layout([0, 1, 2], parameters: turn.projectedValue) {
+                Text("\($0)").interaction(.drag(.all, begins: .longPress))
+            } placements: { context, phase in
+                (0..<3).map { Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: context.bounds.height)) }
             }
-            .axis(\.self, input: .scroll(.horizontal), range: 0...2, snaps: .every(1))
-            .itemDrag(begins: .longPress)
+            .interaction(
+                .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem))
+                    .reversed(true).range(0...2).snaps(.every(1)))
             .width(300)
             .height(200)
         }
@@ -70,15 +157,135 @@ final class WebHandTests: XCTestCase {
         XCTAssertTrue(try dragStarted(after: [(2, 20)]), "a hand across the layout, left to the page")
     }
 
+    /// A VIEW THE HAND TAKES IS FOLLOWED WHEREVER THE POINTER GOES: a mouse pressed on a view saying its own drag and
+    /// moved off it in one step - further than the view is wide, before it can follow - is the view's all the same;
+    /// the page hands a mouse's moves to what stands under it, and the view is under it no more.
+    func testAViewsOwnDragFollowsAMouseThatLeavesItInOneStep() throws {
+        let host = WebRuntime.running {
+            Rectangle()
+                .fill(.blue)
+                .width(20)
+                .height(20)
+                .interaction(.drag(.all))
+                .id("chip")
+                .alignment(horizontal: .start, vertical: .top)
+        }
+        let chip = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("chip")))
+        let view = try XCTUnwrap((chip.native as? WebElement)?.view)
+        host.settle { (try? WebBrowser.number("e.getBoundingClientRect().width", on: view.node)) == 20 }
+        let (driver, box) = (WebDriver(), try WebDriver().box(of: view.node))
+
+        driver.mouse("mousePressed", at: Point(x: 10, y: 10), in: box)
+        driver.mouse("mouseMoved", at: Point(x: 70, y: 10), in: box, held: true)
+        host.settle { chip.holdsView }
+
+        XCTAssertTrue(chip.holdsView, "the view is the hand's, sixty points from where it stood")
+        driver.mouse("mouseReleased", at: Point(x: 70, y: 10), in: box)
+        host.settle { !chip.holdsView }
+        driver.park()
+    }
+
+    /// A LAYOUT'S ITEM THE HAND HOLDS STANDS STILL IN THE PAGE AS THE ITEMS REORDER: moved to the front of its layout
+    /// while held - a home screen's icon moved back over the ones before it - it keeps its place in the document and
+    /// the others go around it; a browser lets the pointer go from an element the page moves, and the icon would stop
+    /// following the hand.
+    func testALayoutsItemTheHandHoldsStaysInThePageAsTheItemsReorder() throws {
+        let order = State(wrappedValue: ["a", "b", "c"])
+        let host = WebRuntime.running {
+            Layout(order.wrappedValue, id: \.self) { name in
+                Rectangle().fill(.blue).width(20).height(20).interaction(.drag(.all)).id(name)
+            } placements: { _ in
+                (0..<3).map { Placement(Rect(x: Double($0) * 40, y: 0, width: 20, height: 20)) }
+            }
+            .width(140).height(40)
+            .alignment(horizontal: .start, vertical: .top)
+        }
+        let held = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("c")))
+        let view = try XCTUnwrap((held.native as? WebElement)?.view)
+        host.settle { (try? WebBrowser.number("e.getBoundingClientRect().width", on: view.node)) == 20 }
+        let (driver, box) = (WebDriver(), try WebDriver().box(of: view.node))
+        driver.mouse("mousePressed", at: Point(x: 10, y: 10), in: box)
+        driver.mouse("mouseMoved", at: Point(x: 30, y: 10), in: box, held: true)
+        host.settle { held.holdsView }
+
+        try WebBrowser.run("""
+            (() => { window.heldMoved = false; const held = e;
+              window.watching = new MutationObserver((records) => { for (const r of records)
+                for (const n of r.removedNodes) if (n === held || n.contains?.(held)) window.heldMoved = true; });
+              window.watching.observe(document.body, { childList: true, subtree: true }); })()
+            """, on: view.node)
+        order.wrappedValue = ["c", "a", "b"]
+        // First in the layout's children: the held view, or the holder standing for it there.
+        let first = "(() => { let at = e; while (at.parentElement && at.parentElement.children.length < 3) "
+            + "at = at.parentElement; return [...at.parentElement.children].indexOf(at) === 0; })()"
+        host.settle { (try? WebBrowser.truth(first, on: view.node)) == true }
+
+        XCTAssertTrue(try WebBrowser.truth(first, on: view.node), "the held view stands first")
+        XCTAssertFalse(try WebBrowser.truth("window.heldMoved", on: view.node), "the held view left the page as it moved")
+        XCTAssertTrue(held.holdsView, "the hand still holds the view")
+        try WebBrowser.run("window.watching.disconnect()", on: view.node)
+        driver.mouse("mouseReleased", at: Point(x: 30, y: 10), in: box)
+        host.settle { !held.holdsView }
+        driver.park()
+    }
+
+    /// A LAYOUT'S VIEW THE HAND SWEPT OPENS NOTHING: a mouse double-clicking a view opens its item once; pressed on it,
+    /// dragged across so the view goes along under it and let go over it, the press is the hand's, and the click the
+    /// browser makes after it opens nothing.
+    func testALayoutsViewTheHandSweptOpensNothing() throws {
+        var opened: [Int] = []
+        let phase = State(wrappedValue: 0.0)
+        let host = WebRuntime.running {
+            Layout([0, 1, 2], parameters: phase.projectedValue) { _ in Rectangle().fill(.red) } placements: { _, at in
+                (0..<3).map { Placement(Rect(x: (Double($0) - at) * 100 + 40, y: 0, width: 60, height: 40)) }
+            }
+            .interaction(
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true)
+                    .range(0...2).snaps(.every(1)))
+            .onItemActivated { opened.append($0) }
+            .width(300).height(40)
+            .id("layout")
+            .alignment(horizontal: .start, vertical: .top)
+        }
+        defer { host.finish() }
+        let layout = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("layout")))
+        let view = try XCTUnwrap((layout.native as? WebElement)?.view)
+        let first = "document.querySelector('[data-taps]').getBoundingClientRect().x"
+        host.settle { (try? WebBrowser.number("e.getBoundingClientRect().width", on: view.node)) == 300 }
+        let (driver, box) = (WebDriver(), try WebDriver().box(of: view.node))
+        let stood = try XCTUnwrap(WebBrowser.number(first, on: 0))
+
+        driver.mouse("mousePressed", at: Point(x: 70, y: 20), in: box)
+        driver.mouse("mouseReleased", at: Point(x: 70, y: 20), in: box)
+        driver.mouse("mousePressed", at: Point(x: 70, y: 20), in: box, count: 2)
+        driver.mouse("mouseReleased", at: Point(x: 70, y: 20), in: box, count: 2)
+        host.settle { !opened.isEmpty }
+        XCTAssertEqual(opened, [0], "a double-click opens the item once")
+
+        driver.park()
+        driver.mouse("mousePressed", at: Point(x: 70, y: 20), in: box)
+        for step in 1...5 {
+            driver.mouse("mouseMoved", at: Point(x: 70 - Double(step) * 10, y: 20), in: box, held: true)
+        }
+        host.settle { (try? WebBrowser.number(first, on: 0)).map { $0 < stood - 30 } == true }
+        XCTAssertLessThan(try XCTUnwrap(WebBrowser.number(first, on: 0)), stood - 30, "the view went along under the hand")
+        driver.mouse("mouseReleased", at: Point(x: 20, y: 20), in: box)
+        for _ in 0..<10 { host.step() }
+        XCTAssertEqual(opened, [0], "let go over the view the hand swept: nothing more opens")
+        driver.park()
+    }
+
     /// ⌥/ALT AND A DRAG ARE TWO FINGERS: a mouse pressed with Alt and dragged twice as far from the layout's middle
     /// spreads its magnification twice as large - the press and its mirror about the middle.
     func testAnAltDragIsTwoFingers() throws {
         let zoom = State(wrappedValue: 1.0)
-        let host = WebRenderer.running {
-            MotionLayout([0, 1, 2], parameters: zoom.projectedValue) { Text("\($0)") } placements: { room, at in
-                (0..<3).map { Placement(Rect(Double($0) * 100, 0, 100 * at, room.height)) }
+        let host = WebRuntime.running {
+            Layout([0, 1, 2], parameters: zoom.projectedValue) { Text("\($0)") } placements: { context, at in
+                (0..<3).map { Placement(Rect(x: Double($0) * 100, y: 0, width: 100 * at, height: context.bounds.height)) }
             }
-            .axis(\.self, input: .magnification, range: 1...3, snaps: [2])
+            .interaction(
+                .value(zoom.projectedValue, gesture: .magnification).range(1...3).snaps([2])
+                    .release(.projected(.eased(.milliseconds(400)))))
             .width(300)
             .height(200)
         }
@@ -104,27 +311,27 @@ final class WebHandTests: XCTestCase {
     /// where it pressed, so steps each too short to count add up to a drag - on a view that takes the touch from the
     /// page, which pans it, and calls the press off, no more.
     func testAFingerDraggedSlowlyAsksForNoMenu() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Rectangle()
                 .fill(.blue)
                 .width(200)
                 .height(200)
                 .onPanUpdated { _ in }
-                .contextMenu { MenuItem("Copy") }
+                .contextMenu { Button("Copy") }
                 .id("shape")
         }
-        let shape = try XCTUnwrap((host.runtime.tree.root?.first(id: .manual("shape"))?.native as? WebElement)?.view)
+        let shape = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("shape"))?.native as? WebElement)?.view)
         host.settle { (try? WebBrowser.number("e.getBoundingClientRect().width", on: shape.node)) == 200 }
         let open = "[...document.querySelectorAll('.stateui-menu')].some((m) => m.matches(':popover-open'))"
         let rang = "window.heldAsLong === true"
 
         // The press and the finger's moves are one task of the page's, which no timer rings inside - however slow the
-        // machine. Read once a timer as long as the hold, set by the same press after the page's own, has rung: the
+        // machine. Read once a timer as long as the long press, set by the same press after the page's own, has rung: the
         // hold has rung by then, or the drag called it off - however late the page's timers run.
         func asksForTheMenu(steps: Int, of step: Double) throws -> Bool {
             try WebBrowser.run("""
                 window.heldAsLong = false;
-                e.addEventListener("pointerdown", () => setTimeout(() => { window.heldAsLong = true; }, \(HandReading.hold)),
+                e.addEventListener("pointerdown", () => setTimeout(() => { window.heldAsLong = true; }, \(HandReading.longPress)),
                   { once: true });
                 const box = e.getBoundingClientRect();
                 const finger = (type, x) => e.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: "touch",

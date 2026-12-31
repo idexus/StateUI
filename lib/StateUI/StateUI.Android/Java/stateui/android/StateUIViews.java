@@ -15,6 +15,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
@@ -49,6 +50,7 @@ final class StateUIViews {
      */
     static void place(View view, int left, int top, int right, int bottom) {
         if (view.isLaidOut() && !view.isLayoutRequested()
+                && view.getMeasuredWidth() == right - left && view.getMeasuredHeight() == bottom - top
                 && view.getWidth() == right - left && view.getHeight() == bottom - top) {
             long across = (long) left - view.getLeft();
             long down = (long) top - view.getTop();
@@ -79,24 +81,6 @@ final class StateUIViews {
             return;
         }
         view.animate().translationX(translationX).alpha(alpha).setDuration(duration)
-                .withEndAction(() -> view.setVisibility(visibility)).start();
-    }
-
-    /**
-     * Slides the view across from `from` to `to` pixels over `duration` milliseconds on the standard easing, shown
-     * as it starts and stood as `visibility` says once it ends; at no duration it stands there at once.
-     */
-    static void slideAcross(View view, float from, float to, long duration, int visibility) {
-        view.animate().cancel();
-        if (duration <= 0) {
-            view.setTranslationX(to);
-            view.setVisibility(visibility);
-            return;
-        }
-        view.setVisibility(View.VISIBLE);
-        view.setTranslationX(from);
-        view.animate().translationX(to).setDuration(duration)
-                .setInterpolator(new android.view.animation.PathInterpolator(0.4f, 0f, 0.2f, 1f))
                 .withEndAction(() -> view.setVisibility(visibility)).start();
     }
 
@@ -151,7 +135,7 @@ final class StateUIViews {
         return themeColors(context, android.R.attr.textColorPrimary);
     }
 
-    private static ColorStateList themeColors(Context context, int attribute) {
+    static ColorStateList themeColors(Context context, int attribute) {
         TypedArray theme = context.obtainStyledAttributes(new int[] {attribute});
         ColorStateList colors = theme.getColorStateList(0);
         theme.recycle();
@@ -187,23 +171,29 @@ final class StateUIViews {
      * heading, and whether it is met at all.
      */
     static void setAccessibility(View view, long number, String identifier, String label, String hint, String kind,
-                                 String value, String[] actions, boolean adjustable, boolean heading, int importance) {
+                                 String value, String[] actions, String arrow, boolean adjustable, boolean heading,
+                                 int importance) {
         view.setContentDescription(label);
         view.setImportantForAccessibility(importance);
         if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(heading);
         if (Build.VERSION.SDK_INT >= 30) view.setStateDescription(value);
-        boolean words = identifier != null || hint != null || kind != null || actions.length > 0 || adjustable;
-        view.setAccessibilityDelegate(words ? new Words(number, identifier, hint, kind, actions, adjustable) : null);
+        boolean words = identifier != null || hint != null || kind != null || actions.length > 0 || arrow != null
+                || adjustable;
+        view.setAccessibilityDelegate(words ? new Words(number, identifier, hint, kind, actions, arrow, adjustable) : null);
     }
 
     /** The first id of a reader's actions on a view, one after another in their order: no id of Android's own. */
     // Swift: none
     private static final int ACTIONS = 0x5A7E0000;
 
+    /** The id of a split button's arrow as a reader's action, opening the split's menu: no id of Android's own. */
+    // Swift: none
+    private static final int ARROW = 0x5A7D0000;
+
     /**
      * The words a view's accessibility node carries beyond the view's own - its name, its hint and its kind - and
-     * what a reader does to it: its actions, and its steps where it is adjustable, which TalkBack takes as a
-     * slider's scrolls.
+     * what a reader does to it: its actions, a split button's arrow, and its steps where it is adjustable, which
+     * TalkBack takes as a slider's scrolls.
      */
     private static final class Words extends View.AccessibilityDelegate {
         private final long number;
@@ -211,14 +201,17 @@ final class StateUIViews {
         private final String hint;
         private final String kind;
         private final String[] actions;
+        private final String arrow;
         private final boolean adjustable;
 
-        Words(long number, String identifier, String hint, String kind, String[] actions, boolean adjustable) {
+        Words(long number, String identifier, String hint, String kind, String[] actions, String arrow,
+              boolean adjustable) {
             this.number = number;
             this.identifier = identifier;
             this.hint = hint;
             this.kind = kind;
             this.actions = actions;
+            this.arrow = arrow;
             this.adjustable = adjustable;
         }
 
@@ -231,6 +224,7 @@ final class StateUIViews {
             for (int place = 0; place < actions.length; place++) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(ACTIONS + place, actions[place]));
             }
+            if (arrow != null) info.addAction(new AccessibilityNodeInfo.AccessibilityAction(ARROW, arrow));
             if (adjustable) {
                 info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);
                 info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);
@@ -241,6 +235,7 @@ final class StateUIViews {
         public boolean performAccessibilityAction(View host, int action, Bundle arguments) {
             int place = action - ACTIONS;
             if (place >= 0 && place < actions.length) return StateUIHost.accessibilityActed(number, actions[place]);
+            if (arrow != null && action == ARROW) return StateUIHost.arrowAsked(number);
             if (adjustable && action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) {
                 return StateUIHost.accessibilityStepped(number, true);
             }
@@ -262,9 +257,42 @@ final class StateUIViews {
         return glyph;
     }
 
+    /**
+     * Shows a choice on `view`: the words of it that show, named by all of them where they are out of sight, and its
+     * picture, null for none, on `side` of them: 0 before them, 1 after, 2 over, 3 under.
+     */
+    static void show(TextView view, String words, String shown, Bitmap picture, int side) {
+        view.setText(shown);
+        view.setContentDescription(shown.isEmpty() ? words : null);
+        Drawable glyph = picture == null ? null : glyph(view.getContext(), picture);
+        float density = view.getResources().getDisplayMetrics().density;
+        view.setCompoundDrawablePadding(shown.isEmpty() ? 0 : Math.round((side < 2 ? 8 : 2) * density));
+        view.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                side == 0 ? glyph : null, side == 2 ? glyph : null, side == 1 ? glyph : null, side == 3 ? glyph : null);
+    }
+
     /** A picture standing alone: an icon - a mask, `isMask` - in the theme's primary words color, as a label's. */
     static BitmapDrawable picture(Context context, Bitmap picture) {
         return drawn(context, picture, android.R.attr.textColorPrimary);
+    }
+
+    /** `drawable` with its edges `by` pixels past the bounds it is given on every side: an icon's canvas whose middle fills them. */
+    static Drawable outset(Drawable drawable, int by) {
+        return by > 0 ? new InsetDrawable(drawable, -by) : drawable;
+    }
+
+    /**
+     * Draws the picture beside the words of `view` in `color`; 0 for an icon in the theme's color for a control's, any
+     * other picture as it is. The view is given no tint of its own: one taken away again would leave an icon with no
+     * color at all.
+     */
+    static void tint(TextView view, int color) {
+        for (Drawable glyph : view.getCompoundDrawablesRelative()) {
+            if (!(glyph instanceof BitmapDrawable)) continue;
+            boolean icon = isMask(((BitmapDrawable) glyph).getBitmap());
+            glyph.mutate().setTintList(color != 0 ? ColorStateList.valueOf(color)
+                    : icon ? themeColors(view.getContext(), android.R.attr.colorControlNormal) : null);
+        }
     }
 
     /** A picture to draw: an icon in the theme's color `attribute` names, any other as it is. */
@@ -332,23 +360,34 @@ final class StateUIViews {
 
     /**
      * Puts `picture` beside the view's words - 0 before them, 1 after, 2 above, 3 below - `gap` pixels
-     * away, or the platform's gap for -1, at its own size; with no words, alone in the middle of the view
-     * at `width` by `height` pixels, `room` pixels kept on its right. A null picture takes it away. A button
+     * away, at its own size; with no words, alone in the middle of the view
+     * at `width` by `height` pixels, `room` pixels kept on its right; drawn `outset` pixels past that box on
+     * each side, the box holding what the picture keeps its drawing to. A null picture takes it away. A button
      * holding a menu shows the drawable `arrow` names `side` pixels square, `arrowRight` pixels from its right
      * edge, in its words' colors: a mark after its words (`splits` false), or a split button's arrow, a line
      * `lineHeight` pixels high `lineRight` pixels from that edge setting it apart. A null `arrow` shows none.
      */
-    static void setIcon(TextView view, Bitmap picture, int position, int gap, int width, int height, int room,
-                        String arrow, boolean splits, int side, int arrowRight, int lineRight, int lineHeight) {
+    static void setIcon(TextView view, Bitmap picture, int position, int gap, int width, int height, int outset,
+                        int room, String arrow, boolean splits, int side, int arrowRight, int lineRight,
+                        int lineHeight) {
         Drawable icon = picture == null ? null : new BitmapDrawable(view.getResources(), picture);
         if (icon != null && isMask(picture)) icon.setTintList(view.getTextColors());
+        if (icon != null && outset > 0) icon = new InsetDrawable(icon, -outset);
         boolean alone = view.getText().length() == 0;
         Drawable beside = alone ? null : icon;
 
-        if (gap >= 0) view.setCompoundDrawablePadding(gap);
-        view.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                position == 0 ? beside : null, position == 2 ? beside : null,
-                position == 1 ? beside : null, position == 3 ? beside : null);
+        view.setCompoundDrawablePadding(gap);
+        if (beside != null && width > 0 && height > 0) {
+            // A size the tree writes: the picture beside the words in that box.
+            beside.setBounds(0, 0, width, height);
+            view.setCompoundDrawablesRelative(
+                    position == 0 ? beside : null, position == 2 ? beside : null,
+                    position == 1 ? beside : null, position == 3 ? beside : null);
+        } else {
+            view.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    position == 0 ? beside : null, position == 2 ? beside : null,
+                    position == 1 ? beside : null, position == 3 ? beside : null);
+        }
 
         Context context = view.getContext();
         int found = arrow == null ? 0 : context.getResources().getIdentifier(arrow, "drawable", context.getPackageName());
@@ -393,6 +432,29 @@ final class StateUIViews {
         view.setForeground(layers);
     }
 
+    // Give the IME a non-editor when its field leaves with no successor. A scanner's next digit can
+    // otherwise reopen the keyboard. Design: docs/design/platforms/android/controls.md#the-keyboards-focus
+    static void endEditing(View root, View departed) {
+        if (!departed.onCheckIsTextEditor() || !root.isAttachedToWindow()) return;
+        root.post(() -> {
+            if (!root.hasWindowFocus() || root.hasFocus()) return;
+            int focusable = root.getFocusable();
+            boolean touch = root.isFocusableInTouchMode();
+            root.setFocusableInTouchMode(true);
+            Runnable restore = () -> {
+                root.setFocusableInTouchMode(touch);
+                root.setFocusable(focusable);
+            };
+            if (!root.requestFocus()) restore.run();
+            else root.setOnFocusChangeListener((view, focused) -> {
+                if (!focused) {
+                    view.setOnFocusChangeListener(null);
+                    restore.run();
+                }
+            });
+        });
+    }
+
     /**
      * Puts the focus on `view` - bringing up the keyboard where it takes words - or takes it off; whether the
      * view took it.
@@ -424,7 +486,7 @@ final class StateUIViews {
     }
 
     /**
-     * Grounds a split view's sidebar: over the detail on the theme's floating surface - a drawer's, its end corners
+     * Grounds a sidebar view's sidebar: over the detail on the theme's floating surface - a drawer's, its end corners
      * rounded - with `argb` laid over it where `painted`; beside the detail in `argb` where `painted`, else on
      * nothing, the window showing through.
      */
@@ -458,23 +520,30 @@ final class StateUIViews {
      * background - so a page sliding over another hides it.
      */
     static void groundPage(View view) {
+        view.setBackground(new ColorDrawable(windowColor(view)));
+    }
+
+    /** Grounds an inset on its page's color - `argb` laid over its window's where the page is `painted` in one. */
+    static void groundInset(View view, boolean painted, int argb) {
+        int window = windowColor(view);
+        view.setBackground(new ColorDrawable(painted ? over(argb, window) : window));
+    }
+
+    /** The color `view`'s window is painted in: its activity's, else the theme's background. */
+    private static int windowColor(View view) {
         Context context = view.getContext();
         while (context instanceof ContextWrapper && !(context instanceof Activity)) {
             context = ((ContextWrapper) context).getBaseContext();
         }
         Drawable window = context instanceof Activity
                 ? ((Activity) context).getWindow().getDecorView().getBackground() : null;
-        if (window instanceof ColorDrawable) {
-            view.setBackground(new ColorDrawable(((ColorDrawable) window).getColor()));
-            return;
-        }
+        if (window instanceof ColorDrawable) return ((ColorDrawable) window).getColor();
         TypedValue value = new TypedValue();
         view.getContext().getTheme().resolveAttribute(android.R.attr.colorBackground, value, true);
-        view.setBackground(new ColorDrawable(
-                value.resourceId != 0 ? view.getContext().getColor(value.resourceId) : value.data));
+        return value.resourceId != 0 ? view.getContext().getColor(value.resourceId) : value.data;
     }
 
-    /** The color a split view's sidebar stands on, as ARGB; Long.MIN_VALUE where it stands on nothing. */
+    /** The color a sidebar view's sidebar stands on, as ARGB; Long.MIN_VALUE where it stands on nothing. */
     static long sidebarColor(View view) {
         Drawable ground = view.getBackground();
         if (!(ground instanceof GradientDrawable)) return Long.MIN_VALUE;

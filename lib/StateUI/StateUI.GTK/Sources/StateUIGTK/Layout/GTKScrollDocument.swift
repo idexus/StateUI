@@ -14,20 +14,20 @@ final class GTKScrollDocument: GTKLayoutView {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
 
-    var axes = ScrollAxes.vertical {
-        didSet { if axes != oldValue { invalidateMeasurements() } }
+    var orientations = Orientations.vertical {
+        didSet { if orientations != oldValue { invalidateMeasurements() } }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
-        ScrollArithmetic.contentSize(of: items.first, padding: padding, axes: axes, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        ScrollArithmetic.contentSize(of: items.first, padding: padding, orientations: orientations, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {
         guard let item = items.first, item.isShown else { return }
 
         let arranged = ScrollArithmetic.arrange(
-            item, padding: padding, axes: axes,
-            in: LayoutSize(width: bounds.width, height: bounds.height), direction: direction)
+            item, padding: padding, orientations: orientations,
+            in: Size(width: bounds.width, height: bounds.height), direction: direction)
         item.view.layout(arranged.place)
     }
 }

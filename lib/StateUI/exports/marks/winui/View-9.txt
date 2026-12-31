@@ -1,0 +1,88 @@
+# revision 72.4
+Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Button.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+Canvas.area: ✅
+Canvas.layoutFrame: ✅
+Canvas.transition: ✅
+Capsule.pointerMoved: ✓ hover on Capsule: the relay's report of the pointer handed to the host, no pointer sent
+Capsule.pointerPressed: ✓ hover on Capsule: the relay's report of the pointer handed to the host, no pointer sent
+Capsule.pointerReleased: ✓ hover on Capsule: the relay's report of the pointer handed to the host, no pointer sent
+ColorPicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+DatePicker.tapCount: ✓ tap on DatePicker: the relay's report of the tap handed to the host, no pointer sent
+DatePicker.tapped: ✓ tap on DatePicker: the relay's report of the tap handed to the host, no pointer sent
+Ellipse.droppedFileTypes: ✓ dropFiles on Ellipse: the relay's drop report told the driver's files, no drag WinUI began
+Ellipse.filesDropped: ✓ dropFiles on Ellipse: the relay's drop report told the driver's files, no drag WinUI began
+Ellipse.layoutFrame: ✅
+Ellipse.margin: ✅
+Grid.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+Image.area: ✅
+Image.layoutFrame: ✅
+Image.transition: ✅
+ItemsView.pointerMoved: ✓ hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent
+ItemsView.pointerPressed: ✓ hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent
+ItemsView.pointerReleased: ✓ hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent
+Layout.tapCount: ✓ tap on Layout: the relay's report of the tap handed to the host, no pointer sent
+Layout.tapped: ✓ tap on Layout: the relay's report of the tap handed to the host, no pointer sent
+Line.droppedFileTypes: ✓ dropFiles on Line: the relay's drop report told the driver's files, no drag WinUI began
+Line.filesDropped: ✓ dropFiles on Line: the relay's drop report told the driver's files, no drag WinUI began
+Line.layoutFrame: ✅
+Line.margin: ✅
+Map.interaction: 🧩
+Path.area: ✅
+Path.layoutFrame: ✅
+Path.transition: ✅
+Picker.pointerMoved: ✓ hover on Picker: the relay's report of the pointer handed to the host, no pointer sent
+Picker.pointerPressed: ✓ hover on Picker: the relay's report of the pointer handed to the host, no pointer sent
+Picker.pointerReleased: ✓ hover on Picker: the relay's report of the pointer handed to the host, no pointer sent
+Polygon.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Polyline.tapCount: ✓ tap on Polyline: the relay's report of the tap handed to the host, no pointer sent
+Polyline.tapped: ✓ tap on Polyline: the relay's report of the tap handed to the host, no pointer sent
+ProgressBar.droppedFileTypes: ✓ dropFiles on ProgressBar: the relay's drop report told the driver's files, no drag WinUI began
+ProgressBar.filesDropped: ✓ dropFiles on ProgressBar: the relay's drop report told the driver's files, no drag WinUI began
+ProgressBar.layoutFrame: ✅
+ProgressBar.margin: ✅
+Rectangle.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+SafeAreaInset.droppedFileTypes: ✓ dropFiles on SafeAreaInset: the relay's drop report told the driver's files, no drag WinUI began
+SafeAreaInset.filesDropped: ✓ dropFiles on SafeAreaInset: the relay's drop report told the driver's files, no drag WinUI began
+SafeAreaInset.layoutFrame: ✅
+SafeAreaInset.margin: ✅
+ScrollView.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+SearchField.area: ✅
+SearchField.layoutFrame: ✅
+SearchField.transition: ✅
+Separator.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+Slider.pointerMoved: ✓ hover on Slider: the relay's report of the pointer handed to the host, no pointer sent
+Slider.pointerPressed: ✓ hover on Slider: the relay's report of the pointer handed to the host, no pointer sent
+Slider.pointerReleased: ✓ hover on Slider: the relay's report of the pointer handed to the host, no pointer sent
+Spacer.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Spinner.tapCount: ✓ tap on Spinner: the relay's report of the tap handed to the host, no pointer sent
+Spinner.tapped: ✓ tap on Spinner: the relay's report of the tap handed to the host, no pointer sent
+SplitView.droppedFileTypes: ✓ dropFiles on SplitView: the relay's drop report told the driver's files, no drag WinUI began
+SplitView.filesDropped: ✓ dropFiles on SplitView: the relay's drop report told the driver's files, no drag WinUI began
+SplitView.layoutFrame: ✅
+SplitView.margin: ✅
+Stack.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Stepper.tapCount: ✓ tap on Stepper: the relay's report of the tap handed to the host, no pointer sent
+Stepper.tapped: ✓ tap on Stepper: the relay's report of the tap handed to the host, no pointer sent
+Surface.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Text.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+TextEditor.area: ✅
+TextEditor.layoutFrame: ✅
+TextEditor.transition: ✅
+TextField.pointerMoved: ✓ hover on TextField: the relay's report of the pointer handed to the host, no pointer sent
+TextField.pointerPressed: ✓ hover on TextField: the relay's report of the pointer handed to the host, no pointer sent
+TextField.pointerReleased: ✓ hover on TextField: the relay's report of the pointer handed to the host, no pointer sent
+TimePicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Toggle.droppedFileTypes: ✓ dropFiles on Toggle: the relay's drop report told the driver's files, no drag WinUI began
+Toggle.filesDropped: ✓ dropFiles on Toggle: the relay's drop report told the driver's files, no drag WinUI began
+Toggle.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Toggle.layoutFrame: ✅
+Toggle.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+Toggle.margin: ✅
+Toolbar.tapCount: ✓ tap on Toolbar: the relay's report of the tap handed to the host, no pointer sent
+Toolbar.tapped: ✓ tap on Toolbar: the relay's report of the tap handed to the host, no pointer sent
+WebView.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+ZStack.area: ✅
+ZStack.layoutFrame: ✅
+ZStack.transition: ✅
+ZStack.transitionID: ✅

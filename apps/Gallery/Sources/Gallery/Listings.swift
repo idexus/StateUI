@@ -39,9 +39,13 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("less motion · \(settings.reducesMotion ? "on" : "off")")
+                    .font(.size(15))
                 Text("more contrast · \(settings.prefersHigherContrast ? "on" : "off")")
+                    .font(.size(15))
                 Text("screen reader · \(settings.isScreenReaderOn ? "on" : "off")")
+                    .font(.size(15))
                 Text("words · \(Int((settings.textScale * 100).rounded())) %")
+                    .font(.size(15))
 
                 // A rule drawn stronger where the user asked for more contrast.
                 Rectangle()
@@ -49,13 +53,14 @@ enum Listings {
                     .height(settings.prefersHigherContrast ? 3 : 1)
                     .accessibilityPresence(.hidden)
             }
+            .spacing(10)
         }
         """#,
         "AcrossList": #"""
         // Sources/Samples/Collections/ItemsViewSample.swift
         static let tags = [
-            "State", "Binding", "Journey", "Engine", "Motion", "Placement", "Environment", "Scene", "Window",
-            "Page", "Aim", "Style", "Theme", "Gesture", "Frame", "Conversion", "Sample", "Identity", "Session",
+            "State", "Binding", "Channel", "Engine", "Motion", "Placement", "Environment", "Scene", "Window",
+            "Page", "Handle", "Style", "Theme", "Gesture", "Frame", "Conversion", "Sample", "Identity", "Session",
             "Persistence",
         ]
 
@@ -66,110 +71,116 @@ enum Listings {
                 // A row: one card beside another, each as wide as it says.
                 ItemsView(1...200) { number in
                     Text("Card \(number)")
+                        .font(.size(14))
+                        .textAlignment(horizontal: .center, vertical: .center)
                         .width(120)
+                        .background(Palette.well)
                 }
-                .itemsLayout(.row(spacing: 8))
+                .layout(.row(spacing: 8))
                 .height(80)
 
                 // Each tag as wide as its word.
                 ItemsView(Self.tags) { tag in
                     Text(tag)
+                        .font(.size(13))
+                        .padding(horizontal: 14, vertical: 0)
+                        .textAlignment(vertical: .center)
+                        .background(Palette.raised)
                 }
-                .itemsLayout(.row(spacing: 8))
+                .layout(.row(spacing: 8))
                 .height(40)
             }
+            .spacing(12)
         }
         """#,
-        "AimSample": #"""
-        // Sources/Samples/State/AimSample.swift
-        @State private var text = ""
+        "AdaptiveFieldsSample": #"""
+        // Sources/Samples/CustomLayout/AdaptiveFieldsSample.swift
+        /// The size of the whole layout and one placement per field, in order.
+        struct Plan {
+            var size = Size.zero
+            var placements: [Placement] = []
+        }
 
-        /// What the second field holds.
-        @State private var second = ""
+        @State private var name = "Ada"
+        @State private var city = "London"
 
-        /// The control an act is about. `.aim` puts the element's own identity in
-        /// here as the differ walks, so nothing is named and nothing collides.
-        @Aim(TextField.self) private var field
+        /// The slider sets the maximum width of the layout.
+        @State private var room = Self.widest
+        private static let widest = 300.0
 
-        /// A second one, to show that two of them are two controls - and that an
-        /// act aims at exactly the view it was put on.
-        @Aim(TextField.self) private var note
-
-        /// What the last act did, written by the handler that reads the aim: the
-        /// differ fills an aim as it WALKS, which is after the body that would read
-        /// it was built.
-        @State private var says = "Press a button, and it says which view it reached."
-
-        /// Whether the first aim is on the second field too - on two views, which
-        /// an act aimed through it refuses, until it is on one again.
-        @State private var both = false
+        /// The narrowest a field stands.
+        static let leastWidth = 110.0
 
         var body: some View {
             VStack {
-                // `says` is written by the handlers and read here, so this is the
-                // closure a press rebuilds. The two fields are handed a binding
-                // and an aim, neither of which reads anything.
-                DebugInfoLabel()
-
-                // The first field is a view of its own, handed the aim and the text:
-                // nothing it holds changes as this page builds again, so it is
-                // carried - and keeps the aim on its field all the same.
-                AimedField(aim: field, text: $text)
-
-                TextField($second)
-                    .placeholder("The second field")
-                    .aim(both ? field : note)
-
-                Switch("The first aim on the second field too", isOn: $both)
-
-                HStack {
-                    // Printing an aim says where it is: the element identity the
-                    // differ settled - "#12" - or the name an .id() gave it. Read
-                    // in the HANDLER, because the walk fills it after the body
-                    // that describes the view was built. On two views, the act
-                    // throws before anything is sent.
-                    Button("Focus the first")
-                        .onClicked(policy: .ignoreWhileRunning) {
-                            do {
-                                try await field.focus()
-                                says = "focused \(field)"
-                            } catch {
-                                says = "\(error)"
-                            }
-                        }
-
-                    Button("Focus the second")
-                        .onClicked(policy: .ignoreWhileRunning) {
-                            try await note.focus()
-                            says = "focused \(note)"
-                        }
+                // The fields and the available width are enough to choose a layout.
+                Layout([0, 1]) { index in
+                    TextField(index == 0 ? $name : $city)
+                        .accessibilityIdentifier(index == 0 ? "adaptive.name" : "adaptive.city")
+                        .minimumWidth(Self.leastWidth)
+                } placements: { context in
+                    // Place each field in the space the parent assigned.
+                    Self.plan(context).placements
                 }
+                // Use the same rule to tell the parent how much room to reserve.
+                .measure { context in
+                    Self.plan(context).size
+                }
+                .maximumWidth($room)
+                .background(Palette.well)
+                .accessibilityIdentifier("adaptive.fields")
 
-                // Each aim reaches its own field: letting go of both is two acts.
-                Button("Let go")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await field.unfocus()
-                        try await note.unfocus()
-                        says = "let go of \(field) and \(note)"
-                    }
+                Layout([0, 1]) { index in
+                    Button(index == 0 ? "Clear both fields" : "Clear", action: clear)
+                        .accessibilityIdentifier("adaptive.clear.\(index)")
+                } placements: { context in
+                    let selected = Self.variant(context)
+                    return context.subviews.indices.map { $0 == selected ? Placement(context.bounds) : .measureOnly }
+                }
+                .measure { context in context.subviews[Self.variant(context)].sizeThatFits() }
+                .maximumWidth($room)
 
-                Text(says)
+                Slider($room)
+                    .accessibilityIdentifier("adaptive.room")
+                    .accessibilityLabel("Room")
+                    .minimum(160)
+                    .maximum(Self.widest)
             }
+            .spacing(16)
         }
-        """#,
-        "AimedField": #"""
-        // Sources/Samples/State/AimSample.swift
-        /// The first field: handed the page's aim and its text, so the page building
-        /// again carries it - and the aim stays on the field it was put on.
-        private struct AimedField: View {
-            let aim: Aim<TextField>
-            @Binding var text: String
 
-            var body: some View {
-                TextField($text)
-                    .placeholder("The first field")
-                    .aim(aim)
+        private func clear() {
+            name = ""
+            city = ""
+        }
+
+        private static func variant(_ context: some LayoutContext<Int>) -> Int {
+            let full = context.subviews[0].sizeThatFits().width
+            return (context.proposal.width ?? max(200, full)) >= max(200, full) ? 0 : 1
+        }
+
+        /// Share a row equally while each field gets its least width. Otherwise give each the full width.
+        @MainActor
+        static func plan(_ context: some LayoutContext<Int>) -> Plan {
+            let fields = context.subviews
+            let gap = 12.0
+            // Two fields and the gap fit in 232 points, even inside a narrow example card.
+            let row = Double(fields.count) * leastWidth + gap * Double(max(fields.count - 1, 0))
+            let width = context.proposal.width ?? row
+            let sideBySide = row <= width
+
+            var plan = Plan()
+            var (across, down) = (0.0, 0.0)
+            for field in fields {
+                let share = sideBySide ? (width - gap * Double(fields.count - 1)) / Double(fields.count) : width
+                // Measure again at the width the field will receive.
+                let height = field.sizeThatFits(width: share).height
+                plan.placements.append(Placement(Rect(x: across, y: down, width: share, height: height)))
+                plan.size.height = max(plan.size.height, down + height)
+                if sideBySide { across += share + gap } else { down += height + gap }
             }
+            plan.size.width = width
+            return plan
         }
         """#,
         "AnalogClockSample": #"""
@@ -217,12 +228,13 @@ enum Listings {
                 DebugInfoLabel()
 
                 ZStack().style(.card)
+                    .background(Palette.accentWash)
                     .stroke(Palette.accent)
                     .lineWidth(3)
+                    .shape(.roundedRectangle(110))
                     .width(220)
                     .height(220)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
 
                 // The marks are laid out, not rotated: a quarter gets a bar,
                 // the other hours a dot, each pushed off center by margins -
@@ -231,11 +243,12 @@ enum Listings {
                     let (x, y, wide, tall) = pair.element
                     return Rectangle()
                         .fill(Palette.accent)
+                        .cornerRadius(min(wide, tall) / 2)
                         .opacity(wide == tall ? 0.5 : 1)
                         .width(wide)
                         .height(tall)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .margin(start: 2 * x, top: 2 * y, end: 0, bottom: 0)
+                        .alignment(horizontal: .center, vertical: .center)
                 }
 
                 hand($hAngle, length: 56, width: 6, color: Palette.text)
@@ -243,13 +256,14 @@ enum Listings {
                 hand($sAngle, length: 96, width: 2, color: Palette.brand)
 
                 ZStack().style(.card)
+                    .background(Palette.brand)
                     .stroke(.transparent)
+                    .shape(.roundedRectangle(6))
                     .width(12)
                     .height(12)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
             }
-            .horizontalAlignment(.fill)
+            .alignment(horizontal: .fill)
             .onCreated {
                 // The page leaving ends its loop: its sleep throws. `visit` tells
                 // an earlier loop on a covered copy of this page that a newer
@@ -278,8 +292,8 @@ enum Listings {
                         // spins back and a late tick catches up in one movement.
                         // The STATE is where the last movement was going, which
                         // is where the hand belongs now, so the arithmetic starts
-                        // from it - never from the journey's value, which is
-                        // wherever the host had got to when this reading came
+                        // from it - never from where the host shows the hand,
+                        // which is wherever it had got to when this reading came
                         // in. All three start as they are sent, and are awaited
                         // after; each is short, because the movement IS the tick.
                         let atSecond = sAngle
@@ -290,18 +304,20 @@ enum Listings {
                         let toMinute = atMinute + (minute - atMinute).forwardTurn
                         let toHour = atHour + (hour - atHour).forwardTurn
 
-                        let s = $sAngle.journey.move(to: toSecond, .eased(.milliseconds(260), curve: .backOut))
-                        let m = $mAngle.journey.move(to: toMinute, .eased(.milliseconds(300), curve: .cubicOut))
-                        let h = $hAngle.journey.move(to: toHour, .eased(.milliseconds(300), curve: .cubicOut))
-                        try await s.arrived()
-                        try await m.arrived()
-                        try await h.arrived()
+                        let s = try $sAngle.motionChannel?.move(to: toSecond, .eased(.milliseconds(260), curve: .backOut))
+                        let m = try $mAngle.motionChannel?.move(to: toMinute, .eased(.milliseconds(300)))
+                        let h = try $hAngle.motionChannel?.move(to: toHour, .eased(.milliseconds(300)))
+                        try await s?.result()
+                        try await m?.result()
+                        try await h?.result()
                     } else {
-                        // The first reading SETS the hands: `value` is written, and
-                        // the state to match, so nothing travels and nothing is awaited.
+                        // The first reading SETS the hands: `.none` puts each where
+                        // it is and going nowhere, so nothing travels and nothing
+                        // is awaited.
                         started = true
-                        ($sAngle.journey.value, $mAngle.journey.value, $hAngle.journey.value) = (second, minute, hour)
-                        (sAngle, mAngle, hAngle) = (second, minute, hour)
+                        try $sAngle.motionChannel?.move(to: second, .none)
+                        try $mAngle.motionChannel?.move(to: minute, .none)
+                        try $hAngle.motionChannel?.move(to: hour, .none)
                     }
 
                     // Sleep to the NEXT whole second, not for a fixed while: the
@@ -336,9 +352,9 @@ enum Listings {
                 .rotation(angle)
                 .width(width)
                 .height(length)
+                .margin(start: 0, top: 0, end: 0, bottom: length)
                 .pivotY(1)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
         }
 
         /// The forward distance to an angle within one turn, 0 up to but not 360.
@@ -361,15 +377,18 @@ enum Listings {
         @State private var volume = 0.2   // printed by this body: a reader
 
         /// The BOTTOM slider's value. Nothing here reads it: it is handed on as
-        /// `$level` - to the slider, and to the caption's own conversion - and a
-        /// binding makes no reader.
+        /// `$level` to the slider, and a binding makes no reader.
         ///
-        /// Its JOURNEY is the second half of what this page shows: `level` is
-        /// where the value is GOING and `$level.journey.value` where it HAS GOT
-        /// TO, so a caption converted off the journey counts its way along it
-        /// where one converted from the state would jump to the destination at
-        /// once.
+        /// `level` is where the value is GOING. What the slider SHOWS on its way
+        /// there is read off the slider, `.samples(\.value)`, so a caption written
+        /// from the reading counts its way along it where one converted from the
+        /// state would jump to the destination at once.
         @State private var level = 0.2   // handed on: no reader
+
+        /// What the two captions say, written by the readings and shown by the
+        /// host: no body reads them.
+        @State private var levelWords = "level · 20%"
+        @State private var countWords = "count · 3"
 
         /// The stepper's value, declared the same way. Its caption matters more
         /// than the slider's: on some platforms a Stepper draws two buttons and
@@ -382,6 +401,8 @@ enum Listings {
             VStack {
                 VStack {
                     Text("A get")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
 
                     // A GET. The label below prints `volume`, which makes THIS
                     // closure a reader of it - so every report the thumb makes
@@ -389,56 +410,91 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("volume · \(percent(volume))")
+                        .font(.size(15))
 
                     Slider($volume)
+                        .accessibilityIdentifier("animatedInput.volume")
+                        .accessibilityLabel("Volume")
                         .minimum(0)
                         .maximum(1)
+                        .tint(Palette.subtle)
 
                     button("Send the top one") {
-                        // An assignment sends the thumb there under the element's
-                        // law, and costs the one render this line asks for.
+                        // An assignment sends the thumb there under the law
+                        // declared for the binding, and costs the one render this
+                        // line asks for.
                         volume = volume < 0.5 ? 1 : 0
                     }
                 }
+                .spacing(10)
 
                 VStack {
                     Text("A binding")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
 
                     DebugInfoLabel()
 
-                    // A CONVERTED TEXT: an engine works it out from the same image
-                    // the thumb is walking, on the display's frames, so the words
-                    // keep up with the movement and cost no render.
-                    Text($level.journey.convert { "level · \(Int(($0.value * 100).rounded()))%" })
+                    // WORDS A READING WRITES: the text shows a state of its own,
+                    // handed on, so the words keep up with the thumb and cost no
+                    // render.
+                    Text($levelWords)
+                        .font(.size(15))
+                        .textColor(Palette.accent)
 
                     // THE SAME DECLARATION as above, and the same spelling: what
                     // differs is that nothing here reads `level` at build.
                     Slider($level)
+                        .accessibilityIdentifier("animatedInput.level")
+                        .accessibilityLabel("Level")
                         .minimum(0)
                         .maximum(1)
+                        .tint(Palette.accent)
+                        // WHAT THE SLIDER SHOWS, read off it by its key - under the
+                        // hand or sent. Each value comes once the frame showing it
+                        // is shown, and the words are written only where they
+                        // change.
+                        .samples(\.value) { shown in
+                            let next = "level · \(percent(shown))"
+                            if levelWords != next { levelWords = next }
+                        }
 
                     button("Send the bottom one") {
-                        try await $level.journey.move(to: level < 0.5 ? 1 : 0,
-                                                   .eased(.milliseconds(900), curve: .cubicInOut)).arrived()
+                        // A COMMAND GOES TO THE STATE'S CHANNEL, which is there while
+                        // a view shows the state - here the slider.
+                        try await $level.motionChannel?
+                            .move(to: level < 0.5 ? 1 : 0, .eased(.milliseconds(900), curve: .cubicInOut))
+                            .result()
                     }
                 }
+                .spacing(10)
 
                 VStack {
                     DebugInfoLabel()
 
-                    Text($count.journey.convert { "count · \(Int($0.value.rounded()))" })
+                    Text($countWords)
+                        .font(.size(15))
+                        .textColor(Palette.accent)
 
                     Stepper($count)
+                        .accessibilityIdentifier("animatedInput.count")
+                        .accessibilityLabel("Count")
                         .minimum(0)
                         .maximum(20)
                         .step(1)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
+                        .samples(\.value) { shown in
+                            let next = "count · \(Int(shown.rounded()))"
+                            if countWords != next { countWords = next }
+                        }
 
                     button("Send the stepper to 12") {
-                        try await $count.journey.move(to: 12, .eased(.milliseconds(800), curve: .cubicOut)).arrived()
+                        try await $count.motionChannel?.move(to: 12, .eased(.milliseconds(800))).result()
                     }
                 }
+                .spacing(10)
             }
+            .spacing(10)
         }
 
         /// Whole percent, written by hand - a formatter is Foundation.
@@ -448,88 +504,106 @@ enum Listings {
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-            Button(caption)
-                .onClicked(policy: .cancelPrevious, act)
+            Button(caption, policy: .cancelPrevious, action: act)
         }
         """#,
         "AnimatedPropertySample": #"""
         // Sources/Samples/Animation/AnimatedPropertySample.swift
-        @State private var wide = false
+        /// How the panel and its caption look: five values a button may move,
+        /// each on its own.
+        struct Panel {
+            var background = AppColors.lineDark
+            var height = 90.0
+            var padding = Insets(16)
+            var textColor = AppColors.ink
+            var fontSize = 17.0
+        }
 
-        @State private var panelColor = AppColors.lineDark
-        @State private var panelHeight = 90.0
-        @State private var panelPadding = Insets(16)
-        @State private var captionColor = AppColors.ink
-        @State private var captionSize = 17.0
+        @State private var panel = Panel()   // handed on field by field: no reader
 
         var body: some View {
             VStack {
-                // Every property below is driven, and `wide` is read by the
-                // handler alone - so this stands at one build while five of them
-                // travel at once.
+                // Each view is handed a FIELD of the state, `$panel.height`, and a
+                // binding makes no reader: this stands at one build while five
+                // of them travel. A button moves a field through its channel.
                 DebugInfoLabel()
 
                 ZStack {
                     Grid {
                         Text("A property, carried")
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .font(size: $panel.fontSize)
+                            .textColor($panel.textColor)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
+                    .background(AppColors.violetLight)
                 }
                 .style(.card)
-                .height($panelHeight)
+                .background($panel.background)
+                .padding($panel.padding)
+                .height($panel.height)
                 .stroke(.transparent)
+                .shape(.roundedRectangle(12))
 
                 HStack {
                     button("Color") {
-                        try await $panelColor.journey.move(to: AppColors.swiftOrangeDeep, .eased(.milliseconds(500))).arrived()
+                        guard let background = $panel.background.motionChannel else { return }
+                        let color = try background.move(to: AppColors.swiftOrangeDeep, .eased(.milliseconds(500)))
+                        guard case .reached = try await color.result() else { return }
 
                         // The caption sits on the violet field inside the panel
                         // rather than on the panel itself, so what it goes to is
                         // white, the color that reads on that field.
-                        try await $captionColor.journey.move(to: AppColors.white, .eased(.milliseconds(500))).arrived()
+                        try $panel.textColor.motionChannel?.move(to: AppColors.white, .eased(.milliseconds(500)))
                     }
 
                     button("Size") {
-                        wide.toggle()
-                        try await $panelHeight.journey.move(to: wide ? 160 : 90,
-                                                         .eased(.milliseconds(400), curve: .cubicInOut)).arrived()
+                        try $panel.height.motionChannel?.move(to: 160, .eased(.milliseconds(900), curve: .cubicInOut))
                     }
 
                     button("Padding") {
-                        try await $panelPadding.journey.move(to: Insets(48), .eased(.milliseconds(400))).arrived()
-                        try await $panelPadding.journey.move(to: Insets(16), .eased(.milliseconds(400))).arrived()
+                        guard let padding = $panel.padding.motionChannel else { return }
+                        let out = try padding.move(to: Insets(48), .eased(.milliseconds(400)))
+                        guard case .reached = try await out.result() else { return }
+
+                        try padding.move(to: Insets(16), .eased(.milliseconds(400)))
                     }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .wraps(true)
+                .alignment(horizontal: .center)
 
                 HStack {
                     button("Text size") {
-                        try await $captionSize.journey.move(to: 28, .eased(.milliseconds(400), curve: .cubicOut)).arrived()
-                        try await $captionSize.journey.move(to: 17, .eased(.milliseconds(400), curve: .cubicIn)).arrived()
+                        guard let size = $panel.fontSize.motionChannel else { return }
+                        let grown = try size.move(to: 28, .eased(.milliseconds(400)))
+                        guard case .reached = try await grown.result() else { return }
+
+                        try size.move(to: 17, .eased(.milliseconds(400), curve: .cubicIn))
                     }
+
+                    // Where the panel stands as this is pressed is where it
+                    // stays, and the height the state holds from then on.
+                    Button("Stop") { try $panel.height.motionChannel?.stop() }
 
                     button("Back") {
                         // EVERYTHING THE OTHER BUTTONS LEAVE CHANGED - the height
                         // and the two colors. The padding and the text size send
-                        // themselves back, so there is nothing here for them; and
-                        // `wide` is put right with the height, or the next press
-                        // of Size would ask for the value it already has.
-                        wide = false
-
-                        try await $panelHeight.journey.move(to: 90, .eased(.milliseconds(400), curve: .cubicInOut)).arrived()
-                        try await $panelColor.journey.move(to: AppColors.lineDark, .eased(.milliseconds(400))).arrived()
-                        try await $captionColor.journey.move(to: AppColors.ink, .eased(.milliseconds(400))).arrived()
+                        // themselves back, so there is nothing here for them.
+                        try $panel.height.motionChannel?.move(to: 90, .eased(.milliseconds(400), curve: .cubicInOut))
+                        try $panel.background.motionChannel?.move(to: AppColors.lineDark, .eased(.milliseconds(400)))
+                        try $panel.textColor.motionChannel?.move(to: AppColors.ink, .eased(.milliseconds(400)))
                     }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .wraps(true)
+                .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
 
-        /// One of the buttons, all of which look the same.
+        /// One of the buttons that move something, all of which look the same.
         private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-            Button(caption)
-                .onClicked(policy: .cancelPrevious, act)
+            Button(caption, policy: .cancelPrevious, action: act)
         }
         """#,
         "AnimationSample": #"""
@@ -540,7 +614,7 @@ enum Listings {
         ///
         /// Each is DRIVEN on the card below - the property is read off the state
         /// on the host's own frames rather than described - so a four-hundred
-        /// millisecond journey costs no renders at all. A card that names none
+        /// millisecond movement costs no renders at all. A card that names none
         /// of them has nothing to move.
         @State private var fade = 1.0
         @State private var shift = 0.0
@@ -551,12 +625,15 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // A curve chosen builds this closure once; the four journeys are
+                // A curve chosen builds this closure once; the four movements are
                 // the host's, so a button pressed builds nothing.
                 DebugInfoLabel()
 
                 ZStack {
                     Text("Animate me")
+                        .font(.size(17))
+                        .textColor(Palette.onBrand)
+                        .padding(horizontal: 24, vertical: 16)
                 }
                 .style(.card)
                 // Four DRIVEN properties. The host reads each off the state it
@@ -565,21 +642,28 @@ enum Listings {
                 .translationX($shift)
                 .scale($scale)
                 .rotation($angle)
+                .background(Palette.brand)
                 .stroke(Palette.accent)
-                .horizontalAlignment(.center)
+                .shape(.roundedRectangle(32))
+                .alignment(horizontal: .center)
 
-                Picker(Self.curves, selection: $curve, caption: Self.name)
+                Picker(Self.curves, selection: $curve, label: Self.name)
+                    .accessibilityIdentifier("animation.curve")
+                    .accessibilityLabel("Easing curve")
                     .placeholder("Easing")
 
                 HStack {
-                    // A movement answers whether it ran to the END. Stop says
-                    // false - and a second press cancels this run, the buttons
-                    // passing through `.cancelPrevious` - so the way back is not taken over
-                    // whatever happened instead, which is what lets Stop leave the
-                    // card where it stood.
+                    // A movement answers HOW IT ENDED. Stop makes it `.stopped` -
+                    // and a second press cancels this run, the buttons passing
+                    // through `.cancelPrevious` - so the way back is taken only
+                    // where the way out was `.reached`, which is what lets Stop
+                    // leave the card where it stood.
                     button("Fade") {
-                        let landed = try await $fade.journey.move(to: 0.1, .eased(.milliseconds(400), curve: curve)).arrived()
-                        if landed { try await $fade.journey.move(to: 1, .eased(.milliseconds(400), curve: curve)).arrived() }
+                        guard let channel = $fade.motionChannel else { return }
+                        let out = try await channel.move(to: 0.1, .eased(.milliseconds(400), curve: curve)).result()
+                        if case .reached = out {
+                            try await channel.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
+                        }
                     }
 
                     // ONE movement, because the card only ever moves sideways. A
@@ -587,13 +671,19 @@ enum Listings {
                     // beside this one before either is awaited, so the two land
                     // together.
                     button("Move") {
-                        let landed = try await $shift.journey.move(to: 60, .eased(.milliseconds(400), curve: curve)).arrived()
-                        if landed { try await $shift.journey.move(to: 0, .eased(.milliseconds(400), curve: curve)).arrived() }
+                        guard let channel = $shift.motionChannel else { return }
+                        let out = try await channel.move(to: 60, .eased(.milliseconds(400), curve: curve)).result()
+                        if case .reached = out {
+                            try await channel.move(to: 0, .eased(.milliseconds(400), curve: curve)).result()
+                        }
                     }
 
                     button("Scale") {
-                        let landed = try await $scale.journey.move(to: 1.4, .eased(.milliseconds(400), curve: curve)).arrived()
-                        if landed { try await $scale.journey.move(to: 1, .eased(.milliseconds(400), curve: curve)).arrived() }
+                        guard let channel = $scale.motionChannel else { return }
+                        let out = try await channel.move(to: 1.4, .eased(.milliseconds(400), curve: curve)).result()
+                        if case .reached = out {
+                            try await channel.move(to: 1, .eased(.milliseconds(400), curve: curve)).result()
+                        }
                     }
 
                     // A movement goes TO a value, never BY one, so a full turn is
@@ -601,28 +691,30 @@ enum Listings {
                     // headed, which is what makes the next press carry on from
                     // there rather than start over.
                     button("Spin") {
-                        try await $angle.journey.move(to: angle + 360, .eased(.milliseconds(700), curve: curve)).arrived()
+                        try await $angle.motionChannel?.move(to: angle + 360, .eased(.milliseconds(700), curve: curve)).result()
                     }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .wraps(true)
+                .alignment(horizontal: .center)
 
                 // Whichever of them is moving; a state standing still is
                 // unaffected. Each stop leaves the value where it had got to, so
                 // the card stays exactly where the user saw it stop.
                 button("Stop") {
-                    $fade.journey.stop()
-                    $shift.journey.stop()
-                    $scale.journey.stop()
-                    $angle.journey.stop()
+                    try $fade.motionChannel?.stop()
+                    try $shift.motionChannel?.stop()
+                    try $scale.motionChannel?.stop()
+                    try $angle.motionChannel?.stop()
                 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-            Button(caption)
-                .onClicked(policy: .cancelPrevious, act)
+            Button(caption, policy: .cancelPrevious, action: act)
         }
 
         /// What the picker calls a curve.
@@ -637,35 +729,83 @@ enum Listings {
         """#,
         "AppStyles.bars": #"""
         // Sources/Styles/AppStyles.swift
-        // Where the host draws the bars' buttons itself - the Web - each
+        // Where the host draws the bars' items itself - the Web - each
         // group stands in a light rounded box in a fine outline, its buttons
         // inset from it, a button standing alone in one of its own; its
         // buttons' words semibold, each a shade darker under the pointer and
         // pressed.
-        Style<ToolbarGroup>()
-            .stroke(Color(light: Color(hex: 0xB8BEC6), dark: Color(hex: 0x4A515C)))
+        Style<ToolbarGroup>(.toolbarGroup)
+            .background(Palette.barItem)
+            .shape(.roundedRectangle(12))
+            .stroke(Palette.barItemEdge)
             .lineWidth(1)
-            .visualState(.pointerOver) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
+            .padding(3)
+            .spacing(2)
+            .controlState(.hovered) { $0.stroke(Palette.barItemEdgeLit) }
 
-        Style<ToolbarButton>()
-            .fontWeight(.semibold)
-            .visualState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
-            .visualState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
+        Style<Button>(.toolbarButton)
+            .font(.weight(.semibold))
+            .shape(.roundedRectangle(9))
+            .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
 
-        Style<ToolbarToggle>()
-            .fontWeight(.semibold)
-            .visualState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+        // At a page's foot the actions' words stand regular, the rest as above.
+        Style<Button>(.toolbarButton(.bottom))
+            .font(.weight(.regular))
+
+        Style<Text>(.toolbarText)
+            .textColor(Palette.subtle)
+        Style<Text>(.toolbarText(.bottom))
+            .font(.weight(.regular))
+        Style<Label>(.toolbarLabel)
+            .textColor(Palette.accent)
+        Style<Label>(.toolbarLabel(.bottom))
+            .font(.weight(.semibold))
+
+        Style<Toggle>(.toolbarToggle)
+            .font(.weight(.semibold))
+            .shape(.roundedRectangle(9))
+            .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+        """#,
+        "AppStyles.linkKeys": #"""
+        // Sources/Styles/AppStyles.swift
+        extension StyleKey where Target == Link {
+            /// A link in a box of its own.
+            static let boxed = StyleKey("Boxed")
+        }
+
+        extension StyleKey where Target == Button {
+            /// An action as its words alone, with no box of its own.
+            static let wordsAlone = StyleKey("WordsAlone")
+        }
+        """#,
+        "AppStyles.links": #"""
+        // Sources/Styles/AppStyles.swift
+        // An action as its words alone: no box, the gallery's accent, dimmed while it cannot be chosen.
+        Style<Button>(.wordsAlone)
+            .background(.transparent)
+            .lineWidth(0)
+            .padding(0)
+            .textColor(Palette.accent)
+            .controlState(.disabled) { $0.opacity(0.4) }
+
+        // A link in a box: the gallery's accent under its words.
+        Style<Link>(.boxed)
+            .background(Palette.accent)
+            .textColor(Palette.onAccent)
+            .shape(.roundedRectangle(8))
+            .padding(horizontal: 14, vertical: 8)
+            .controlState(.disabled) { $0.opacity(0.4) }
         """#,
         "AppStyles.sample": #"""
         // Sources/Styles/AppStyles.swift
         // A page's own name for itself. Tight tracking, because a large
         // size at the default spacing reads loose.
         Style<Text>(.headline)
-            .fontSize(32)
-            .fontWeight(.bold)
-            .tracking(-0.5)
-            .horizontalAlignment(.center)
-            .horizontalTextAlignment(.center)
+            .font(.size(32).weight(.bold))
+            .letterSpacing(-0.5)
+            .alignment(horizontal: .center)
+            .textAlignment(horizontal: .center)
 
         // A PAIR, and the second is written from the first: everything
         // about the shape of a quotation is stated once here, and
@@ -673,18 +813,19 @@ enum Listings {
         // sample draws both, one under the other.
         Style<Text>(.quote)
             .textColor(Palette.subtle)
-            .fontSize(17)
-            .fontAttributes(.italic)
-            .tracking(0.3)
-            .horizontalTextAlignment(.center)
+            .font(.size(17).attributes(.italic))
+            .letterSpacing(0.3)
+            .textAlignment(horizontal: .center)
 
         Style<Text>(.quoteLoud)
             .basedOn(.quote)
             .textColor(Palette.accent)
 
         // Every button the gallery shows wears its violet - a style with no
-        // key is every button's - in its platform's shape: a capsule on
-        // Apple's platforms and the Web, rounded everywhere else; and
+        // key is every button's - in its platform's shape: on Apple's
+        // platforms, Windows and the Web a capsule while it stands on one
+        // line - its corners half a one-line button's height, kept as its
+        // words wrap taller - rounded everywhere else; and
         // lower on the desktops and the Web, where a pointer presses it.
         // Held down on a phone or a tablet, it grows a breath and lights
         // up, under its own motion; elsewhere it presses as the
@@ -693,8 +834,14 @@ enum Listings {
             .textColor(Palette.onAccent)
             .background(Palette.accent)
             .lineWidth(0)
-            #if APPKIT || UIKIT || WEB
-            .shape(.capsule)
+            #if APPKIT
+            .shape(.roundedRectangle(15))
+            #elseif UIKIT
+            .shape(.roundedRectangle(21))
+            #elseif WINUI
+            .shape(.roundedRectangle(16))
+            #elseif WEB
+            .shape(.roundedRectangle(18))
             #else
             .shape(.roundedRectangle(10))
             #endif
@@ -706,12 +853,12 @@ enum Listings {
             .padding(horizontal: 16, vertical: 11)
             #endif
             #if UIKIT || ANDROID
-            .visualState(.pressed) { $0
+            .controlState(.pressed) { $0
                 .scale(1.05)
                 .background(Palette.accentLit)
             }
             #endif
-            .visualState(.disabled) { $0
+            .controlState(.disabled) { $0
                 .textColor(Palette.disabled)
                 .background(Palette.outline)
             }
@@ -725,29 +872,37 @@ enum Listings {
             .textColor(Palette.text)
             .background(Palette.selected)
             #if UIKIT || ANDROID
-            .visualState(.pressed) { $0.background(Palette.selectedLit) }
+            .controlState(.pressed) { $0.background(Palette.selectedLit) }
             #endif
         Style<Button>(role: .destructive)
             .textColor(Palette.danger)
             .background(Palette.dangerWash)
             #if UIKIT || ANDROID
-            .visualState(.pressed) { $0.background(Palette.dangerWashLit) }
+            .controlState(.pressed) { $0.background(Palette.dangerWashLit) }
             #endif
 
+        // A picture, its size and its room, for every button asking for
+        // this style by its key; a disabled one shows another.
+        Style<Button>(.picturedSave)
+            .icon(.save)
+            .iconSize(20)
+            .iconSpacing(6)
+            .controlState(.disabled) { $0.icon(.lock) }
+
         // A picker's presentation chooses a style as a button's role
-        // does: the chosen segment in the gallery's violet.
-        Style<Picker>(presentation: .segmented)
+        // does: the selected segment in the gallery's violet.
+        Style<Picker>(kind: .segmented)
             .tint(Palette.accent)
         """#,
         "AppSwitcherSample": #"""
-        // Sources/Samples/MotionLayout/AppSwitcherSample.swift
+        // Sources/Samples/CustomLayout/AppSwitcherSample.swift
         import StateUIFoundation
 
         /// One running app: its name, which is its identity, and its picture -
         /// one of the gallery's groups' cards, as its home page shows them.
         struct RunningApp: Hashable {
             let name: String
-            let art: String
+            let art: ImageSource
         }
 
         /// Every app the switcher starts with.
@@ -776,46 +931,61 @@ enum Listings {
 
             return Grid {
                 Grid {
-                    MotionLayout(running, id: \.name, parameters: $turn) { app in
+                    Layout(running, id: \.name, parameters: $turn) { app in
                         AppCard(app: app, index: running.firstIndex(of: app) ?? 0, turn: $turn)
-                    } placements: { room, turn in
-                        (0..<count).map { place($0, turn, room) }
+                    } placements: { context, turn in
+                        (0..<count).map { place($0, turn, context.bounds) }
                     }
-                    // Thrown as the gallery's home turns its cards: a spring that
-                    // carries the hand on and settles.
-                    .axis(\.self, input: .scroll(.horizontal), range: 0...Double(max(count - 1, 0)), snaps: .every(1))
-                    .throwMotion(.spring(response: .milliseconds(500), damping: 0.8))
-                    // A FIRST MOVE UP is the card's: it follows the hand; let go
-                    // high or fast, it flies off and the app closes - the others
-                    // close up, the card in front staying in front.
-                    .itemDrag(begins: .perpendicular)
-                    .onItemDismissed(directions: .up, threshold: 120) { name in close(name) }
+                    // THE HAND CARRIES THE CARD IN FRONT, a growing turn moving the
+                    // cards left; let go, the run is thrown on as the gallery's
+                    // home turns its cards: a spring that carries the hand on
+                    // and settles on a card.
+                    .interaction(
+                        .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
+                            .reversed(true)
+                            .range(0...Double(max(count - 1, 0)))
+                            .snaps(.every(1))
+                            .release(.projected(.spring(response: .milliseconds(500), damping: 0.8))))
+                    // A FIRST MOVE UP is the card's, which says so itself, below:
+                    // it follows the hand; let go high or fast, it flies off and
+                    // the app closes - the others close up, the card in front
+                    // staying in front.
+                    .onItemDismissed { name in try close(name) }
                 }
                 .gridRow(0)
                 .clipsContent(true)
 
-                Button("Open all again").onClicked {
-                    apps = Self.all
-                    $turn.journey.snap(to: 2)
-                }
-                .horizontalAlignment(.center)
-                .gridRow(1)
+                Button("Open all again", action: openAllAgain)
+                    .alignment(horizontal: .center)
+                    .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(10)
+        }
+
+        private func openAllAgain() throws {
+            apps = Self.all
+            try put(2)
         }
 
         /// The app `name` closed: the others close up; one before the card in front keeps
         /// that card in front, and where the last closes, the parameters travel
         /// to the one before.
-        private func close(_ name: String) {
+        private func close(_ name: String) throws {
             guard let leaving = apps.firstIndex(where: { $0.name == name }) else { return }
             let front = min(max(Int(turn.rounded()), 0), apps.count - 1)
             apps.remove(at: leaving)
             if leaving < front {
-                $turn.journey.snap(to: Double(front - 1))
+                try put(Double(front - 1))
             } else if front > apps.count - 1 {
-                $turn.journey.move(to: Double(max(apps.count - 1, 0)))
+                turn = Double(max(apps.count - 1, 0))
             }
+        }
+
+        /// The run put at `place` at once: through its channel where the cards show it, else written.
+        private func put(_ place: Double) throws {
+            guard let channel = $turn.motionChannel else { return turn = place }
+            try channel.move(to: place, .none)
         }
 
         /// A card's size in `room`, and where its left edge stands `step` from
@@ -843,7 +1013,7 @@ enum Listings {
             let behind = max(-step, 0)
 
             return Placement(
-                Rect(left, (room.height - height) / 2, width, height),
+                Rect(x: left, y: (room.height - height) / 2, width: width, height: height),
                 transform: .scale(1 - min(behind, 3) * 0.04),
                 opacity: min(max(1.6 - behind * 0.6, 0), 1) * min(max(3 - step, 0), 1),
                 zIndex: index)
@@ -852,8 +1022,9 @@ enum Listings {
         /// One card: its icon and name over its window - its picture, cut to the
         /// card's corners; the icon is the same picture, small. Its name fades
         /// as the card goes under the one in front: a state of the card's own,
-        /// which an engine following the parameters writes where the run is shown -
-        /// the hand's place too - and the name's opacity wears.
+        /// which an engine sampling the parameters works out of where the run
+        /// stands on each frame - the hand's place too - and the name's opacity
+        /// wears.
         struct AppCard: View {
             let app: RunningApp
             let index: Int
@@ -864,25 +1035,40 @@ enum Listings {
             var body: some View {
                 Grid {
                     HStack {
-                        ZStack { Image(ImageSource(app.art)).contentMode(.fill) }
+                        ZStack { Image(app.art).contentMode(.fill) }
+                            .shape(.roundedRectangle(7))
                             .clipsContent(true)
                             .width(28)
                             .height(28)
                         Text(app.name)
-                            .fontWeight(.semibold)
+                            .font(.size(17).weight(.semibold))
+                            .textColor(Palette.onBrand)
                             .lineBreak(.tailTruncation)
                             .opacity($named)
+                            // The number is the opacity already: nothing animates it.
+                            .motionLaw(.none, for: $named)
                     }
+                    .spacing(10)
                     .gridRow(0)
 
-                    ZStack { Image(ImageSource(app.art)).contentMode(.fill) }
+                    ZStack { Image(app.art).contentMode(.fill) }
+                        .shape(.roundedRectangle(26))
                         .clipsContent(true)
                         .gridRow(1)
                 }
                 .rows(.automatic, .fill)
-                .engine(following: turn) { _ in
-                    named = min(max(1 + (Double(index) - turn.journey.value) / 0.6, 0), 1)
+                .rowSpacing(8)
+                // Worked out of where the run stands on this frame, before the
+                // frame is shown: the name keeps up in the hand and in a throw.
+                .engine(sampling: turn) { _, shown in
+                    let next = min(max(1 + (Double(index) - shown.value) / 0.6, 0), 1)
+                    if named != next { named = next }
+                    return .wait
                 }
+                // THE HAND TAKES THE CARD ITSELF where its first move goes up or
+                // down; a first move sideways is the run's. Thrown 120 points
+                // up - or as far as a throw would carry it - it is dismissed.
+                .interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))
             }
         }
         """#,
@@ -897,22 +1083,26 @@ enum Listings {
                 // closure.
                 DebugInfoLabel()
 
-                Text("\(app.info.colorScheme)")
-                    .fontWeight(.bold)
+                Text("\(app.info.theme)")
+                    .font(.size(34).weight(.bold))
+                    .textAlignment(horizontal: .center)
 
                 // LOGIC on the theme - a different WORD, not a color.
                 // A color that differs by theme is Color(light:dark:),
                 // which follows by itself.
-                Text(app.info.colorScheme == .dark
+                Text(app.info.theme == .dark
                     ? "lights off - a view can choose calmer artwork"
                     : "lights on - a view can choose vivid artwork")
+                    .font(.size(15))
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(10)
         }
         """#,
         "AppearanceSample": #"""
         // Sources/Samples/Styles/AppearanceSample.swift
         /// The gallery's look, which every gallery window wears.
-        let style: SessionStyle
+        let appearance: SessionAppearance
 
         /// The application, whose theme is held here.
         @Environment(\.application) private var application
@@ -921,12 +1111,12 @@ enum Listings {
         @Environment(\.device) private var device
 
         /// The themes the application may hold, in the order they are offered.
-        private static let themes: [(name: String, scheme: ColorScheme?)] = [
+        private static let themes: [(name: String, theme: Theme?)] = [
             ("The system's", nil), ("Light", .light), ("Dark", .dark),
         ]
 
-        /// How the bars' buttons may stand, in the order they are offered.
-        private static let toolbarStyles: [(name: String, style: ToolbarStyle)] = [
+        /// How the bars' items may stand, in the order they are offered.
+        private static let barItemLooks: [(name: String, look: BarItemLook)] = [
             ("The Web's own", .automatic), ("Glass", .glass), ("Plain", .plain), ("Rounded", .rounded),
         ]
 
@@ -944,9 +1134,11 @@ enum Listings {
             return VStack {
                 // The theme first: which of the two looks below the gallery wears.
                 SectionTitle("The theme")
-                Picker(themes.map(\.scheme), selection: application.$colorScheme) { scheme in
-                    themes.first { $0.scheme == scheme }?.name ?? ""
+                Picker(themes.map(\.theme), selection: application.$theme) { theme in
+                    themes.first { $0.theme == theme }?.name ?? ""
                 }
+                    .accessibilityIdentifier("appearance.theme")
+                    .accessibilityLabel("Theme")
 
                 // The accent the platform draws its controls in, where the user
                 // chooses none for the system.
@@ -954,35 +1146,82 @@ enum Listings {
                 Picker(accents.map(\.color), selection: application.$accentColor) { color in
                     accents.first { $0.color == color }?.name ?? ""
                 }
+                    .accessibilityIdentifier("appearance.accent")
+                    .accessibilityLabel("Accent")
+
+                // A glyph in the accent, and one in the color the platform
+                // writes words in - the color a panel's tools wear.
+                SectionTitle("The words color")
+                HStack {
+                    Button {} label: {
+                        Label("In the accent", icon: .info)
+                    }
+                    .textColor(.accent)
+                    .background(.transparent).lineWidth(0)
+                    Button {} label: {
+                        Label("In the words color", icon: .info)
+                    }
+                    .textColor(.text)
+                    .background(.transparent).lineWidth(0)
+                }
+                .spacing(8)
+                .wraps(true)
 
                 #if WEB
-                // The bars' buttons, which the Web draws itself.
-                SectionTitle("The bars' buttons")
-                Picker(Self.toolbarStyles.map(\.style), selection: style.$toolbarStyle) { chosen in
-                    Self.toolbarStyles.first { $0.style == chosen }?.name ?? ""
+                // The bars' items, which the Web draws itself: one look for both
+                // bars, and one for the bar at a page's foot in its place.
+                SectionTitle("The bars' items")
+                Picker(Self.barItemLooks.map(\.look), selection: appearance.$barItemLook) { option in
+                    Self.barItemLooks.first { $0.look == option }?.name ?? ""
                 }
-                // The application's own look for them: a style for every group and
+                    .accessibilityIdentifier("appearance.barItemLook")
+                    .accessibilityLabel("Items on both bars")
+                Toggle("Another look at the foot", isOn: appearance.$footHasItsOwnLook).kind(.switch)
+                    .accessibilityIdentifier("appearance.footHasItsOwnLook")
+                if appearance.footHasItsOwnLook {
+                    Picker(Self.barItemLooks.map(\.look), selection: appearance.$footItemLook) { option in
+                        Self.barItemLooks.first { $0.look == option }?.name ?? ""
+                    }
+                        .accessibilityIdentifier("appearance.footItemLook")
+                        .accessibilityLabel("Items at the foot")
+                }
+                Text("Room between the groups at the foot")
+                Slider(appearance.$footGroupSpacing)
+                    .minimum(0).maximum(40)
+                    .accessibilityIdentifier("appearance.footGroupSpacing")
+                    .accessibilityLabel("Room between the groups at the foot")
+                // The application's own style for them: one for every group and
                 // every button on a bar, its states included (AppStyles.bars).
-                Switch("In the gallery's own look", isOn: style.$barsInOwnLook)
-                    .onToggled { owns in application.styles = AppStyles.sheet(barsInOwnLook: owns) }
+                Toggle("In the gallery's own style", isOn: appearance.$barsInOwnStyle).kind(.switch)
+                    .accessibilityIdentifier("appearance.barsInOwnStyle")
+                    .onToggled { owns in application.styles = AppStyles.sheet(barsInOwnStyle: owns) }
                 #endif
 
                 // A look for each theme: the gallery wears the one of the theme in
                 // force, and changes with it. Side by side where there is room,
                 // one under the other on a phone.
                 if device.info.formFactor == .phone {
-                    LookColumn(title: "Light", dark: false, style: style)
-                    LookColumn(title: "Dark", dark: true, style: style)
+                    LookColumn(title: "Light", dark: false, appearance: appearance)
+                    LookColumn(title: "Dark", dark: true, appearance: appearance)
                 } else {
                     Grid {
-                        LookColumn(title: "Light", dark: false, style: style)
+                        LookColumn(title: "Light", dark: false, appearance: appearance)
                             .gridColumn(0)
-                        LookColumn(title: "Dark", dark: true, style: style)
+                        LookColumn(title: "Dark", dark: true, appearance: appearance)
                             .gridColumn(1)
                     }
                     .columns(.fill, .fill)
+                    .columnSpacing(16)
                 }
             }
+            .spacing(10)
+            #if WEB
+            .toolbar(.bottom) {
+                Text("The bar at the foot")
+                Button("Light") { application.theme = .light }
+                Button("Dark") { application.theme = .dark }
+            }
+            #endif
         }
 
         /// One theme's look: its bars, and what its window, its sidebar and its
@@ -991,44 +1230,45 @@ enum Listings {
         private struct LookColumn: View {
             let title: String
             let dark: Bool
-            let style: SessionStyle
+            let appearance: SessionAppearance
 
             var body: some View {
-                let (style, dark) = (self.style, self.dark)
+                let (appearance, dark) = (self.appearance, self.dark)
                 let name = title.lowercased()
-                let composed = dark ? style.$darkComposed : style.$lightComposed
+                let composed = dark ? appearance.$darkComposed : appearance.$lightComposed
 
                 return VStack {
                     SectionTitle(title)
 
                     // Back to the look this gallery draws on this platform, whatever
                     // it was when the user composed another.
-                    Button("The gallery's own")
+                    Button("The gallery's own") { appearance.wearOwnLook(dark: dark) }
+                        .accessibilityIdentifier("appearance.\(name).own")
                         .isEnabled(composed.wrappedValue)
-                        .onClicked { style.wearOwnLook(dark: dark) }
 
                     SurfacePickers(
                         title: "The bars", label: "Bars", theme: name, part: .bar, composed: composed,
-                        material: dark ? style.$darkBarsMaterial : style.$lightBarsMaterial,
-                        color: dark ? style.$darkBarsColor : style.$lightBarsColor,
-                        blur: dark ? style.$darkBarsBlur : style.$lightBarsBlur)
+                        material: dark ? appearance.$darkBarsMaterial : appearance.$lightBarsMaterial,
+                        color: dark ? appearance.$darkBarsColor : appearance.$lightBarsColor,
+                        blur: dark ? appearance.$darkBarsBlur : appearance.$lightBarsBlur)
                     SurfacePickers(
                         title: "The window", label: "Window", theme: name, part: .window, composed: composed,
-                        material: dark ? style.$darkWindowMaterial : style.$lightWindowMaterial,
-                        color: dark ? style.$darkWindowColor : style.$lightWindowColor,
-                        blur: dark ? style.$darkWindowBlur : style.$lightWindowBlur)
+                        material: dark ? appearance.$darkWindowMaterial : appearance.$lightWindowMaterial,
+                        color: dark ? appearance.$darkWindowColor : appearance.$lightWindowColor,
+                        blur: dark ? appearance.$darkWindowBlur : appearance.$lightWindowBlur)
                     SurfacePickers(
                         title: "The sidebar", label: "Sidebar", theme: name, part: .sidebar, composed: composed,
-                        material: dark ? style.$darkSidebarMaterial : style.$lightSidebarMaterial,
-                        color: dark ? style.$darkSidebarColor : style.$lightSidebarColor,
-                        blur: dark ? style.$darkSidebarBlur : style.$lightSidebarBlur)
+                        material: dark ? appearance.$darkSidebarMaterial : appearance.$lightSidebarMaterial,
+                        color: dark ? appearance.$darkSidebarColor : appearance.$lightSidebarColor,
+                        blur: dark ? appearance.$darkSidebarBlur : appearance.$lightSidebarBlur)
                     SurfacePickers(
                         title: "The sidebar over the page", label: "Overlay", theme: name, part: .sidebarOverlay,
                         composed: composed,
-                        material: dark ? style.$darkSidebarOverlayMaterial : style.$lightSidebarOverlayMaterial,
-                        color: dark ? style.$darkSidebarOverlayColor : style.$lightSidebarOverlayColor,
-                        blur: dark ? style.$darkSidebarOverlayBlur : style.$lightSidebarOverlayBlur)
+                        material: dark ? appearance.$darkSidebarOverlayMaterial : appearance.$lightSidebarOverlayMaterial,
+                        color: dark ? appearance.$darkSidebarOverlayColor : appearance.$lightSidebarOverlayColor,
+                        blur: dark ? appearance.$darkSidebarOverlayBlur : appearance.$lightSidebarOverlayBlur)
                 }
+                .spacing(10)
             }
         }
 
@@ -1053,19 +1293,28 @@ enum Listings {
 
                 return VStack {
                     Text(title)
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
                     Picker(SurfaceMaterial.offered(on: part), selection: material) {
                         $0.name
                     }
+                        .accessibilityIdentifier(id)
+                        .accessibilityLabel("\(label), \(theme)")
                         .onSelectionChanged { composed.wrappedValue = true }
                     Picker(AccentChoice.allCases, selection: color) {
                         $0.name
                     }
+                        .accessibilityIdentifier("\(id)Color")
+                        .accessibilityLabel("\(label)'s color, \(theme)")
                         .isEnabled(made.showsColor)
                         .onSelectionChanged { composed.wrappedValue = true }
                     Picker(Array(SurfaceLook.blurs.indices), selection: blur) { blurs[$0] }
+                        .accessibilityIdentifier("\(id)Blur")
+                        .accessibilityLabel("\(label)'s blur, \(theme)")
                         .isEnabled(made.showsBlur)
                         .onSelectionChanged { composed.wrappedValue = true }
                 }
+                .spacing(10)
             }
         }
         """#,
@@ -1076,10 +1325,10 @@ enum Listings {
 
         @State private var wide = false
 
-        static let laws: [Motion] = [.standard, .spring(response: .milliseconds(320), damping: 0.6), .none]
+        static let laws: [MotionLaw] = [.standard, .spring(response: .milliseconds(320), damping: 0.6), .none]
 
         /// What the picker calls a law.
-        static func name(_ law: Motion) -> String {
+        static func name(_ law: MotionLaw) -> String {
             switch law {
             case .standard: "Standard"
             case .none: "None"
@@ -1089,28 +1338,32 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // `application.motion` and `wide` are read here, so a choice or a
+                // `application.motionLaw` and `wide` are read here, so a choice or a
                 // press builds this closure.
                 DebugInfoLabel()
 
                 Text("Pick None, then open another sample: only what has a motion of its own still travels.")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
 
                 // One write for the whole application: every value without a
                 // motion of its own takes it.
-                Picker(Self.laws, selection: application.$motion, caption: Self.name)
-                    .horizontalAlignment(.center)
+                Picker(Self.laws, selection: application.$motionLaw, label: Self.name)
+                    .alignment(horizontal: .center)
 
-                // No `.motion` here: the panel takes the application's.
+                // No `.motionLaw` here: the panel takes the application's.
                 Rectangle()
                     .fill(wide ? Palette.accent : Palette.brand)
                     .width(wide ? 300 : 120)
                     .height(60)
-                    .horizontalAlignment(.center)
+                    .cornerRadius(8)
+                    .alignment(horizontal: .center)
 
-                Button("Change")
-                    .horizontalAlignment(.center)
-                    .onClicked { wide.toggle() }
+                Button("Change") { wide.toggle() }
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "Areas": #"""
@@ -1125,38 +1378,36 @@ enum Listings {
                 // differ asks, so the only closure this switch rebuilds is that one.
                 ZStack {
                     // No area: the whole room, filled.
-                    Fill(Palette.outline)
+                    Surface(Palette.outline)
 
                     // The panel fills the area it names: the right half of the
                     // room, or 120 by 60 at 16, 16 whatever the room's size.
-                    Fill(Color(hex: 0x1E88E5))
-                        .area(proportional ? .proportional(Rect(0.5, 0, 0.5, 1)) : .absolute(Rect(16, 16, 120, 60)))
+                    Surface(Color(hex: 0x1E88E5))
+                        .area(proportional ? .proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)) : .absolute(Rect(x: 16, y: 16, width: 120, height: 60)))
 
                     // Its natural size, where its alignments put it.
                     Badge(text: "start", color: Color(hex: 0xE53935))
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .start, vertical: .top)
 
                     Badge(text: "end", color: Color(hex: 0x00897B))
-                        .horizontalAlignment(.end)
-                        .verticalAlignment(.end)
+                        .alignment(horizontal: .end, vertical: .bottom)
 
                     // A badge in the panel's area at its own size, at the area's
                     // top end - right to left, the area and the badge turned.
                     Badge(text: "in the area", color: Color(hex: 0x8E24AA))
-                        .area(proportional ? .proportional(Rect(0.5, 0, 0.5, 1)) : .absolute(Rect(16, 16, 120, 60)))
-                        .horizontalAlignment(.end)
-                        .verticalAlignment(.start)
+                        .area(proportional ? .proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)) : .absolute(Rect(x: 16, y: 16, width: 120, height: 60)))
+                        .alignment(horizontal: .end, vertical: .top)
                 }
                 .height(180)
                 .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
 
                 SwitchRow("Proportional area", $proportional)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SwitchRow("Right to left", $rightToLeft)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
 
         /// One labeled badge, so the sample says what is being positioned rather than
@@ -1167,6 +1418,10 @@ enum Listings {
 
             var body: some View {
                 Text(text)
+                    .font(.size(12))
+                    .textColor(.white)
+                    .background(color)
+                    .padding(horizontal: 10, vertical: 6)
             }
         }
         """#,
@@ -1180,39 +1435,41 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // No await: the handler runs whole inside the press and names no policy.
-                Button("+1 - \(count)")
-                    .onClicked { count += 1 }
+                // No await: the action runs whole inside the press and names no policy.
+                Button("+1 - \(count)") { count += 1 }
 
-                // Every letter cancels the search under way: only the last one finishes.
+                // Search only after typing pauses.
                 SearchField($query)
-                    .onTextChanged(policy: .cancelPrevious) { text in
-                        try await Task.sleep(for: .milliseconds(600))
+                    .onChanged(query, debounce: .milliseconds(600), policy: .cancelPrevious) { _, text in
                         found = text.isEmpty ? "Nothing searched yet." : "Found 3 for \"\(text)\"."
                     }
                 Text(found)
+                    .textColor(Palette.accent)
 
                 SwitchRow("Log each change", $logging)
                 Text("Changes logged: \(logged)")
+                    .textColor(Palette.subtle)
                     // Each change logged beside the others: nothing held back.
                     .onChanged(logging, policy: .runConcurrently) {
                         try await Task.sleep(for: .milliseconds(800))
                         logged += 1
                     }
             }
+            .spacing(12)
         }
         """#,
         "BarStrips": #"""
         // Sources/Samples/Layout/ScrollViewSample.swift
         var body: some View {
             Grid {
-                barCase(.visible, "verticalScrollIndicator(.visible)")
+                barCase(.visible, "scrollIndicator(vertical: .visible)")
                     .gridColumn(0)
 
-                barCase(.never, "verticalScrollIndicator(.never)")
+                barCase(.never, "scrollIndicator(vertical: .never)")
                     .gridColumn(1)
             }
             .columns(.fill, .fill)
+            .columnSpacing(12)
         }
 
         /// One scroller with the setting that made it named underneath, so the pair
@@ -1226,16 +1483,22 @@ enum Listings {
                     VStack {
                         ForEach(1...40) { line in
                             Text("Line \(line)")
+                                .font(.size(13))
+                                .padding(horizontal: 6, vertical: 4)
                         }
                     }
                 }
-                .verticalScrollIndicator(visibility)
+                .scrollIndicator(vertical: visibility)
                 .gridRow(0)
 
                 Text(caption)
+                    .font(.size(11))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
                     .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(6)
         }
         """#,
         "BatterySample": #"""
@@ -1251,12 +1514,17 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(device.battery.chargeLevel.map { "\(Int($0 * 100))%" } ?? "the host has not said")
-                    .fontWeight(.bold)
+                    .font(.size(34).weight(.bold))
+                    .textAlignment(horizontal: .center)
 
                 Text("state · \(device.battery.state)")
+                    .font(.size(15))
                 Text("source · \(device.battery.powerSource)")
-                Text("saver · \(device.battery.energySaverStatus)")
+                    .font(.size(15))
+                Text("saver · \(device.battery.energySaver)")
+                    .font(.size(15))
             }
+            .spacing(10)
         }
         """#,
         "BindingReaderSample": #"""
@@ -1278,6 +1546,7 @@ enum Listings {
 
                 ConvertedMeter(level: $level)
             }
+            .spacing(18)
         }
 
         /// The input, handed the parent's state: drags it and sends it.
@@ -1287,16 +1556,18 @@ enum Listings {
             var body: some View {
                 VStack {
                     Slider($level)
-                        .motion(.eased(.milliseconds(600), curve: .cubicOut))
+                        .accessibilityIdentifier("bindingReader.level")
+                        .accessibilityLabel("Level")
+                        .motionLaw(.eased(.milliseconds(600)), for: $level)
 
                     HStack {
-                        Button("Full")
-                            .onClicked { level = 1 }
+                        Button("Full") { level = 1 }
 
-                        Button("Empty")
-                            .onClicked { level = 0 }
+                        Button("Empty") { level = 0 }
                     }
+                    .spacing(10)
                 }
+                .spacing(12)
             }
         }
 
@@ -1312,9 +1583,13 @@ enum Listings {
                 return VStack {
                     // A GET: this meter is a reader, and every report rebuilds it.
                     ProgressBar(level)
+                        .tint(Palette.accent)
 
                     Text("a bar that reads the value — \(count)")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
                 }
+                .spacing(8)
             }
         }
 
@@ -1327,129 +1602,26 @@ enum Listings {
                 let count = BuildCount.of(debugInfo())   // stays at one
 
                 return VStack {
-                    // The words are the host's own arithmetic over the state, worked
-                    // out on its frames - handing a conversion on reads nothing here.
+                    // The words are worked out from where `level` is going, as it is
+                    // written - handing a conversion on reads nothing here.
                     Text($level.convert { "\(Int(($0 * 100).rounded()))%" })
+                        .font(.size(17))
 
                     Text("a conversion of the same state — \(count)")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
                 }
+                .spacing(8)
             }
-        }
-        """#,
-        "BottomBarSample": #"""
-        // Sources/Samples/Navigation/BottomBarSample.swift
-        @State private var presented = false
-        @State private var path: [Int] = []
-        @State private var messages = Self.talk
-        @State private var draft = ""
-        /// The list of messages, which opening and Send scroll.
-        @Aim(ItemsView<Int>.self) private var list
-        /// How tall the field stands at one line: the least it has stood at.
-        @State private var oneLine = 0.0
-        @State private var edge = ScrollEdge.automatic
-        static let edges: [ScrollEdge] = [.automatic, .hard, .none]
-
-        /// One message: what it says, and whether it is ours.
-        struct Message: Hashable {
-            let text: String
-            let mine: Bool
-        }
-
-        /// A conversation long enough to scroll under the bar.
-        static let talk: [Message] = [
-            ("Are we still on for Saturday?", false), ("Yes! Ten o'clock at the station?", true),
-            ("Perfect. Should I bring anything?", false), ("Just good shoes - the trail is muddy after the rain.", true),
-            ("Noted. How long is the walk?", false), ("About four hours there and back, with a stop for lunch.", true),
-            ("Lunch where?", false), ("There's a hut at the top. They make the best soup.", true),
-            ("Sold. Is Anna coming too?", false), ("She said she'd try, but she has a deadline.", true),
-            ("Tell her the soup is non-negotiable.", false), ("Ha, I will.", true),
-            ("What if it rains again?", false), ("Then we take the lower path through the forest.", true),
-            ("You've thought of everything.", false), ("I've done this walk a few times.", true),
-            ("Can you send me the map?", false), ("I'll send it tonight.", true),
-            ("Thanks! See you Saturday.", false), ("See you - don't forget the shoes!", true),
-        ].map { Message(text: $0.0, mine: $0.1) }
-
-
-        var body: some View {
-            VStack {
-                // How the rows show at the bars' edges as they pass under them.
-                Picker(Self.edges, selection: $edge) { "\($0)".titled }
-                    .presentation(.segmented)
-
-                Button("Open the conversation")
-                    .onClicked { presented = true }
-                    .sheet(isPresented: $presented) { conversation }
-            }
-        }
-
-        private var conversation: some View {
-            NavigationStack($path) {
-                Grid {
-                    // Theirs on the left, ours on the right; the list opens at
-                    // its end, and a message sent scrolls there.
-                    ItemsView(Array(messages.indices)) { index in
-                        VStack { bubble(messages[index]) }
-                    }
-                    .itemsLayout(.list())
-                    .aim(list)
-                    .onCreated { try await list.scroll(to: messages.count - 1, anchor: .end) }
-                    .onChanged(messages.count, policy: .cancelPrevious) {
-                        try await list.scroll(to: messages.count - 1, anchor: .end)
-                    }
-                }
-                .ignoresSafeArea(.all)
-                .galleryPage("Conversation")
-                // The field grows with its lines, and the bar with it; the rows
-                // pass under the bar, and under the field's glass.
-                .bottomBar(scrollEdge: edge) {
-                    Grid {
-                        ZStack {
-                            TextEditor($draft)
-                                .placeholder("Message")
-                                .growsWithText(true)
-                        }
-                        // The field's own ground is glass, its words clear of the
-                        // round ends: a capsule at one line, its corners rounding
-                        // alike as more lines grow it.
-                        .onFrameChanged { frame in
-                            if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
-                        }
-                        Button("Send")
-                            .onClicked {
-                                guard !draft.isEmpty else { return }
-                                messages.append(Message(text: draft, mine: true))
-                                draft = ""
-                            }
-                            .verticalAlignment(.end)
-                            .gridColumn(1)
-                    }
-                    .columns(.fill, .automatic)
-                }
-            } destination: { _ in
-                Text("")
-            }
-            // The bar at the top shows the same edge as the bar at the foot.
-            .barScrollEdge(edge)
-        }
-
-        /// A message in its bubble, at its side of the conversation.
-        private func bubble(_ message: Message) -> some View {
-            ZStack {
-                Text(message.text)
-            }
-            // A capsule at one line - a corner never rounds past half the
-            // height - and round corners on more.
-            .maximumWidth(300)
-            .horizontalAlignment(message.mine ? .end : .start)
         }
         """#,
         "BoundPropertiesSample": #"""
         // Sources/Samples/Driven/BoundPropertiesSample.swift
-        /// A number the host WALKS: handed to `fontSize`, an assignment travels
-        /// there under the label's law.
-        @State private var size = 18.0   // a number: the host walks it
+        /// A number the host ANIMATES: handed to `font(size:)`, an assignment travels
+        /// there under the law declared for the binding, else the application's.
+        @State private var size = 18.0   // a number: the host animates it
 
-        /// A color the host walks the same way.
+        /// A color the host animates the same way.
         @State private var tint = Palette.accent   // a color: the same
 
         /// Which of the two tints is worn - read by handlers alone.
@@ -1474,14 +1646,16 @@ enum Listings {
 
         /// A MEMBER: an enum the host sets as it stands. It crosses as the
         /// member's number, which the host resolves.
-        @State private var side = Alignment.start   // a member: the host sets it
+        @State private var side = HorizontalAlignment.start   // a member: the host sets it
 
         var body: some View {
             VStack {
-                // A JOURNEY. `size = 30` sends the font size there under the
-                // label's law; the row is never built again.
-                row("1 · a number the host walks - fontSize($size)") {
+                // A CHANNEL. `size = 30` sends the font size there under the
+                // application's law - none is declared for `$size` - and the row
+                // is never built again.
+                row("1 · a number the host animates - font(size: $size)") {
                     Text("The quick brown fox")
+                        .font(size: $size)
                     DebugInfoLabel()   // stays at one
                 }
 
@@ -1489,10 +1663,13 @@ enum Listings {
                     button("Smaller") { size = max(10, size - 4) }
                     button("Bigger") { size = min(40, size + 4) }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
 
-                row("2 · a color the host walks - textColor($tint)") {
+                row("2 · a color the host animates - textColor($tint)") {
                     Text("Tinted words")
+                        .font(.size(17))
+                        .textColor($tint)
                     DebugInfoLabel()   // stays at one
                 }
 
@@ -1503,6 +1680,7 @@ enum Listings {
 
                 row("3 · a flag the host sets - isVisible($shown)") {
                     Text("Now you see me")
+                        .font(.size(15))
                         .isVisible($shown)
                     DebugInfoLabel()
                 }
@@ -1511,6 +1689,8 @@ enum Listings {
 
                 row("4 · words the host writes - placeholder($hint)") {
                     TextField($typed)
+                        .accessibilityIdentifier("boundProperties.hint")
+                        .accessibilityLabel("A field whose placeholder the host writes")
                         .placeholder($hint)
                     DebugInfoLabel()
                 }
@@ -1519,14 +1699,17 @@ enum Listings {
 
                 row("5 · a value, both ways - Slider($level)") {
                     Slider($level)
+                        .accessibilityIdentifier("boundProperties.level")
+                        .accessibilityLabel("Level")
                     DebugInfoLabel()
                 }
 
                 button("To the middle") { level = 0.5 }
 
-                row("6 · a member the host sets - horizontalAlignment($side)") {
+                row("6 · a member the host sets - alignment(horizontal: $side)") {
                     Text("Where am I?")
-                        .horizontalAlignment($side)
+                        .font(.size(15))
+                        .alignment(horizontal: $side)
                     DebugInfoLabel()
                 }
 
@@ -1535,12 +1718,16 @@ enum Listings {
                 }
 
                 row("7 · a toggle, both ways - and a label that reads it") {
-                    Switch($on)
-                        .horizontalAlignment(.start)
+                    Toggle($on).kind(.switch)
+                        .accessibilityIdentifier("boundProperties.on")
+                        .accessibilityLabel("On")
+                        .alignment(horizontal: .start)
                     Text(on ? "on" : "off")
+                        .font(.size(15))
                     DebugInfoLabel()   // climbs on every flip
                 }
             }
+            .spacing(10)
         }
 
         /// One row: a caption, then the content in a stack of its own, so the
@@ -1549,18 +1736,23 @@ enum Listings {
             ZStack {
                 VStack {
                     Text(caption)
+                        .font(.size(11))
+                        .textColor(Palette.subtle)
 
                     VStack(content: content)
+                        .spacing(4)
                 }
+                .spacing(6)
             }
             .style(.card)
+            .padding(10)
+            .shape(.roundedRectangle(8))
             .stroke(Palette.outline)
         }
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-            Button(caption)
-                .onClicked(act)
+            Button(caption, action: act)
         }
         """#,
         "BrushSample": #"""
@@ -1575,9 +1767,9 @@ enum Listings {
 
         /// Across, down, and corner to corner - the three the button cycles.
         private static let ends: [(point: Point, name: String)] = [
-            (Point(1, 0), "Point(1, 0)"),
-            (Point(0, 1), "Point(0, 1)"),
-            (Point(1, 1), "Point(1, 1)"),
+            (Point(x: 1, y: 0), "Point(x: 1, y: 0)"),
+            (Point(x: 0, y: 1), "Point(x: 0, y: 1)"),
+            (Point(x: 1, y: 1), "Point(x: 1, y: 1)"),
         ]
 
         var body: some View {
@@ -1588,40 +1780,49 @@ enum Listings {
                 SectionTitle("Along a line")
 
                 Rectangle()
-                    .fill(.linearGradient(Self.stops, from: Point(0, 0), to: Self.ends[end].point))
+                    .fill(.linearGradient(Self.stops, from: Point(x: 0, y: 0), to: Self.ends[end].point))
+                    .cornerRadius(12)
                     .contentMode(.stretch)   // fills the room, proportions and all
                     .height(80)
 
-                Button("to: \(Self.ends[end].name)")
-                    .horizontalAlignment(.center)
-                    .onClicked { end = (end + 1) % Self.ends.count }
+                Button("to: \(Self.ends[end].name)") { end = (end + 1) % Self.ends.count }
+                    .alignment(horizontal: .center)
 
                 SectionTitle("Out from a point")
 
                 Ellipse()
                     .fill(.radialGradient(
                         [GradientStop(.white, 0), GradientStop(.steelBlue, 1)],
-                        center: Point(0.35, 0.3),
+                        center: Point(x: 0.35, y: 0.3),
                         radius: 0.75))
                     .width(96)
                     .height(96)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("On a stroke and a background")
 
                 ZStack {
                     Text("A stroke is a brush too")
+                        .font(.size(14))
+                        .padding(horizontal: 16, vertical: 10)
                 }
                 .style(.card)
                 .lineWidth(4)
-                .stroke(.linearGradient(Self.stops, from: Point(0, 0), to: Point(1, 0)))
+                .shape(.roundedRectangle(10))
+                .stroke(.linearGradient(Self.stops, from: Point(x: 0, y: 0), to: Point(x: 1, y: 0)))
 
                 // Not a shape at all: `.background` takes a brush, so any view can
                 // carry one.
                 VStack {
                     Text("A whole stack, behind a gradient")
+                        .font(.size(14))
+                        .textColor(Palette.onAccent)
+                        .textAlignment(horizontal: .center)
                 }
+                .padding(16)
+                .background(.linearGradient(Self.stops, from: Point(x: 0, y: 0), to: Point(x: 1, y: 1)))
             }
+            .spacing(12)
         }
         """#,
         "BuilderSample": #"""
@@ -1637,17 +1838,20 @@ enum Listings {
                 // the closure a flip or a pick builds again.
                 DebugInfoLabel()
 
-                Switch("Signed in", isOn: $signedIn)
+                Toggle("Signed in", isOn: $signedIn).kind(.switch)
+                    .accessibilityIdentifier("builder.signedIn")
 
                 // An `if` with no `else`. The TextField below it is child 2 in one
                 // state and child 3 in the other - and it is the same control
                 // either way, so what has been typed in it survives the toggle.
                 if signedIn {
                     Text("Signed in")
-                        .fontWeight(.bold)
+                        .font(.weight(.bold))
                 }
 
                 TextField($note)
+                    .accessibilityIdentifier("builder.note")
+                    .accessibilityLabel("Note")
                     .placeholder("Type here, then flip the switch")
 
                 // Two branches are two elements, even though both are TextFields:
@@ -1655,14 +1859,18 @@ enum Listings {
                 // what the author wrote.
                 if editing {
                     TextField("name")
+                        .accessibilityIdentifier("builder.name")
+                        .accessibilityLabel("Name")
                         .placeholder("name")
                 } else {
                     TextField("nickname")
+                        .accessibilityIdentifier("builder.nickname")
+                        .accessibilityLabel("Nickname")
                         .placeholder("nickname")
                 }
 
                 SwitchRow("Editing", $editing)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
 
                 // A ForEach whose row changes its KIND with the choice. The
                 // row's identity is its ITEM, so moving the choice touches two
@@ -1671,92 +1879,140 @@ enum Listings {
                 ForEach(0..<5) { turn in
                     if turn == chosen {
                         Text("turn \(turn) - chosen")
-                            .fontWeight(.bold)
+                            .font(.weight(.bold))
+                            .textColor(Palette.accent)
                     } else {
-                        Button("turn \(turn)")
-                            .horizontalAlignment(.start)
-                            .onClicked { chosen = turn }
+                        Button("turn \(turn)") { chosen = turn }
+                            .alignment(horizontal: .start)
                     }
                 }
 
             }
+            .spacing(12)
         }
         """#,
         "ButtonMenuSample": #"""
         // Sources/Samples/BasicInput/ButtonMenuSample.swift
         @State private var last = "nothing yet"
         @State private var showsArrow = true
-        @State private var platformLook = false
+        @State private var platformStyle = false
+        @State private var snap = false
+        @State private var exports = true
+
+        @MenuBuilder private func fileCommands() -> MenuEntries {
+            Button("Rename") { last = "Renamed" }
+            Button("Delete") { last = "Deleted" }
+        }
 
         var body: some View {
             // The platform's own buttons, or the gallery's every button wears.
-            let look: StyleKey<Button>? = platformLook ? .platform : nil
+            let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
             return VStack {
-                Text("Try each menu: Share's on a click, Save's on its arrow, Open's when held.")
+                Text("Open Share, then choose Send to see its additional actions.")
+                    .font(.size(14))
 
                 HStack {
-                    Button("Share").style(look).menu {
-                        MenuItem("Mail").onClicked { last = "Share by mail" }
-                        MenuItem("Message").onClicked { last = "Share by message" }
-                        MenuSeparator()
-                        MenuItem("Copy link").onClicked { last = "Link copied" }
+                    Menu("Share") {
+                        Button("Send") { last = "Sent" }
+                            .menu {
+                                // A menu's entry shows its label's picture where the platform's menus have pictures.
+                                Button {
+                                    last = "Share by mail"
+                                } label: {
+                                    Label("Mail", icon: .mail)
+                                }
+                                Button("Message") { last = "Share by message" }
+                            }
+                            .contextMenu {
+                                Button("Pin to the bar") { last = "Share pinned" }
+                            }
+                        Button("Copy link") { last = "Link copied" }
                     }
+                    .style(style)
 
-                    Button("Save")
-                        .style(look)
-                        .onClicked { last = "Saved" }
+                    Button("Save") { last = "Saved" }
+                        .style(style)
                         .menu {
-                            MenuItem("Save as…").onClicked { last = "Saved as" }
-                            MenuItem("Save a copy").onClicked { last = "Saved a copy" }
+                            Button("Save as…") { last = "Saved as" }
+                            Button("Save a copy") { last = "Saved a copy" }
                         }
 
-                    Button("Open")
-                        .style(look)
-                        .onClicked { last = "Opened" }
-                        .menu(.held) {
-                            MenuItem("Report.txt").onClicked { last = "Opened Report.txt" }
-                            MenuItem("Notes.txt").onClicked { last = "Opened Notes.txt" }
+                    Button("Open") { last = "Opened" }
+                        .style(style)
+                        .contextMenu {
+                            Button("Report.txt") { last = "Opened Report.txt" }
+                            Button("Notes.txt") { last = "Opened Notes.txt" }
                         }
                 }
+                .spacing(12)
 
                 HStack {
-                    Button("More")
-                        .icon(.icon(.more))
-                        .showsText(false)
-                        .style(look)
-                        .menu {
-                            MenuItem("Rename").onClicked { last = "Renamed" }
-                            MenuItem("Delete").onClicked { last = "Deleted" }
-                        }
-                        .showsMenuArrow(showsArrow)
+                    // A split beside its own context menu, enabled as the switch says.
+                    Button("Export") { last = "Exported" }
+                        .style(style)
+                        .menu { Button("As PDF") { last = "Exported as PDF" } }
+                        .contextMenu { Button("Copy") { last = "Copied" } }
+                        .isEnabled($exports)
+                        .alignment(vertical: .center)
 
-                    Switch($showsArrow)
-                        .verticalAlignment(.center)
+                    Toggle("Export", isOn: $exports).kind(.switch)
+                        .accessibilityIdentifier("switch.export")
+                        .alignment(vertical: .center)
+                }
+                .spacing(12)
+
+                HStack {
+                    Menu("View") {
+                        Toggle("Snap", isOn: $snap)
+                        Separator()
+                        fileCommands()
+                    }
+                    .style(style)
+                    .alignment(vertical: .center)
+
+                    Menu {
+                        fileCommands()
+                    } label: {
+                        Label("More", icon: .more)
+                    }
+                    .shows(.iconOnly)
+                    .style(style)
+                    .showsMenuArrow(showsArrow)
+                    .alignment(vertical: .center)
+
+                    Toggle($showsArrow).kind(.switch)
+                        .accessibilityLabel("Arrow")
+                        .alignment(vertical: .center)
 
                     Text("Arrow")
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
+                .spacing(12)
+                .wraps(true)
 
-                Switch("Platform look", isOn: $platformLook)
+                Toggle("Platform style", isOn: $platformStyle).kind(.switch)
 
                 Text("Last: \(last)")
+                    .font(.size(14))
             }
+            .spacing(16)
         }
         """#,
         "ButtonRoleSample": #"""
         // Sources/Samples/BasicInput/ButtonRoleSample.swift
         @State private var name = ""
         @State private var last = "nothing yet"
-        @State private var platformLook = false
+        @State private var platformStyle = false
         @State private var saveIsMain = true
 
         var body: some View {
-            // The gallery's style for each role, or the platform's own look.
-            let look: StyleKey<Button>? = platformLook ? .platform : nil
+            // The gallery's style for each role, or the platform's own.
+            let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
             return VStack {
                 Text("Press Return or Escape; in the field, Return ends the name instead.")
+                    .font(.size(14))
 
                 TextField($name)
                     .placeholder("Name")
@@ -1764,30 +2020,32 @@ enum Listings {
 
                 HStack {
                     // Marked as an action that destroys something.
-                    Button("Delete")
-                        .style(look)
+                    Button("Delete") { last = "Delete" }
+                        .style(style)
                         .role(.destructive)
-                        .onClicked { last = "Delete" }
 
                     // Escape presses the way out.
-                    Button("Cancel")
-                        .style(look)
+                    Button("Cancel") { last = "Cancel" }
+                        .style(style)
                         .role(.cancel)
-                        .onClicked { last = "Cancel" }
 
                     // Return presses the main action; an ordinary button has no key.
-                    Button("Save")
-                        .style(look)
+                    Button("Save") { last = "Save" }
+                        .style(style)
                         .role(saveIsMain ? .primary : .normal)
-                        .onClicked { last = "Save" }
                 }
+                .spacing(12)
+                .wraps(true)
 
-                Switch("Save is the main action", isOn: $saveIsMain)
+                Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
 
-                Switch("Platform look", isOn: $platformLook)
+                Toggle("Platform style", isOn: $platformStyle).kind(.switch)
 
                 Text("Last: \(last)")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
             }
+            .spacing(16)
         }
         """#,
         "ButtonRow": #"""
@@ -1799,19 +2057,21 @@ enum Listings {
                 // Two columns of one share each. Alone, the first button spans
                 // both and asks its width of them, so its row stays a button tall.
                 Grid {
-                    Button("Details")
+                    Button("Details") {}
                         .gridColumnSpan(second ? 1 : 2)
 
                     if second {
-                        Button("Undo")
+                        Button("Undo") {}
                             .gridColumn(1)
                     }
                 }
                 .columns(.fill, .fill)
+                .columnSpacing(10)
 
                 SwitchRow("Second button", $second)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "ButtonSample": #"""
@@ -1824,32 +2084,351 @@ enum Listings {
                 // The count is read here, so a click builds this closure again.
                 DebugInfoLabel()
 
-                Button("Increment")
-                    .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
+                Button("Increment") { counter += 1 }
+                    .alignment(horizontal: .center)
 
                 Text("Clicked \(counter) time(s)")
+                    .textAlignment(horizontal: .center)
 
-                Button("Outlined")
+                // Words with a picture: the button's label.
+                Button {
+                    counter += 1
+                } label: {
+                    Label("Add one", icon: .add)
+                }
+                .alignment(horizontal: .center)
+
+                Button("Outlined") { counter += 1 }
+                    .background(.transparent)
+                    .textColor(Palette.accent)
                     .stroke(Palette.accent)
                     .lineWidth(1)
                     .shape(.capsule)
-                    .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
+                    .padding(horizontal: 20, vertical: 10)
+                    .alignment(horizontal: .center)
 
-                Button("Disabled")
+                Button("Disabled") { counter += 1 }
                     .isEnabled(false)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
-                Switch("Wrap the long words", isOn: $wraps)
-                    .horizontalAlignment(.center)
+                Toggle("Wrap the long words", isOn: $wraps).kind(.switch)
+                    .alignment(horizontal: .center)
 
                 // Wrapped, the words stand on as many lines as the width leaves them; else they are cut short.
-                Button("Words enough to stand on more than one line")
+                Button("Words enough to stand on more than one line") { counter += 1 }
                     .lineBreak(wraps ? .wordWrap : .tailTruncation)
                     .width(180)
-                    .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+        """#,
+        "CarouselViewSample": #"""
+        // Sources/Samples/Collections/CarouselViewSample.swift
+        /// Every card the carousel can hold - the carousel's groups, each its name
+        /// and its picture as the home page shows it - dealt in this order.
+        static let all: [Card] = [
+            Card(name: "Fundamentals", art: "cat_fundamentals.png"),
+            Card(name: "Driven values", art: "cat_driven.png"),
+            Card(name: "Using state", art: "cat_state.png"),
+            Card(name: "Animation", art: "cat_animation.png"),
+            Card(name: "Controls", art: "cat_basicinput.png"),
+            Card(name: "Text & typing", art: "cat_text.png"),
+            Card(name: "Layout", art: "cat_layout.png"),
+            Card(name: "Styles", art: "cat_styles.png"),
+            Card(name: "Shapes", art: "cat_shapes.png"),
+            Card(name: "Items and Cards", art: "cat_collections.png"),
+            Card(name: "Gestures", art: "cat_gestures.png"),
+            Card(name: "Media", art: "cat_media.png"),
+        ]
+
+        /// One card's face.
+        struct Card: Hashable {
+            let name: String
+            let art: ImageSource
+        }
+
+        /// The four shapes, as the picker offers them.
+        enum Shape: CaseIterable, Hashable {
+            case wheel, fan, row, deck
+
+            var layout: CarouselLayout {
+                switch self {
+                case .wheel: .wheel
+                case .fan: .fan
+                case .row: .row
+                case .deck: .deck
+                }
+            }
+
+            var title: String {
+                switch self {
+                case .wheel: "Wheel"
+                case .fan: "Fan"
+                case .row: "Row"
+                case .deck: "Deck"
+                }
+            }
+        }
+
+        @State private var cards = Array(Self.all.prefix(7))
+        @State private var shape = Shape.wheel
+        @State private var shown = 0
+        @State private var shaded = true
+        @State private var rightToLeft = false
+        @State private var opened = "tap one"
+        @State private var moves = 0
+
+        var body: some View {
+            // A GRID rather than a stack: the board takes whatever room is left
+            // over, which a stack cannot give a child - and a carousel wants it all.
+            Grid {
+                Grid {
+                    Rectangle()
+                        .fill(Palette.raised)
+                        .cornerRadius(14)
+
+                    // THE WHOLE CONTROL: the run made below - one card per item, each
+                    // named by its name - and one word for the shape they stand in.
+                    carousel
+                        .layout(shape.layout)
+                        .position($shown)
+                        .onItemActivated { name in opened = "opened \(name)" }
+                        // Another card in the middle, swiped or assigned.
+                        .onPositionChanged { _ in moves += 1 }
+                }
+                // RIGHT TO LEFT the cards stand in the mirror, as a row of views
+                // does, and the swipe that moves them on goes the other way.
+                .layoutDirection(rightToLeft ? .rightToLeft : .inherited)
+                .gridRow(0)
+                // The cards stay ON the board: one mid-crossing between two shapes,
+                // or turned far out in a small room, is cut at the board's edge
+                // rather than painted over the page.
+                .clipsContent(true)
+
+                // A LIVE READING: the position binding is written as the run
+                // moves - and the dots read the SAME state, which is the whole of
+                // how the two controls are joined.
+                VStack {
+                    // INSIDE these braces, because that is where `shown`, `opened`
+                    // and `moves` are read - the dots and the caption are written
+                    // from them - so a swipe builds this closure as each card comes
+                    // to the middle, not on every frame of the movement.
+                    DebugInfoLabel()
+
+                    PositionDots(count: cards.count, position: shown)
+                        .dotColor(Palette.outline)
+                        .currentDotColor(Palette.accent)
+                        .alignment(horizontal: .center)
+
+                    Text("\(cards[front].name) · card \(shown + 1) of \(cards.count) · \(opened) · moved \(moves)")
+                        .font(.size(13))
+                        .textColor(Palette.subtle)
+                        .textAlignment(horizontal: .center)
+                }
+                .spacing(6)
+                .gridRow(1)
+
+                HStack {
+                    // A CARD JOINS AT THE END, or comes in at the front, fading in
+                    // where the shape puts it; the front card leaves at once and
+                    // the others close up.
+                    Button("Add") {
+                        if let next { cards.append(next) }
+                    }
+
+                    Button("Insert") {
+                        if let next { cards.insert(next, at: front) }
+                    }
+
+                    Button("Remove") {
+                        guard cards.count > 1 else { return }
+                        cards.remove(at: front)
+                        // The last card gone, the one before it comes to the front.
+                        shown = min(shown, cards.count - 1)
+                    }
+                }
+                .spacing(8)
+                .alignment(horizontal: .center)
+                .gridRow(2)
+
+                HStack {
+                    Button("Back") { shown -= 1 }
+                        .isEnabled(shown > 0)
+
+                    Button("Next") { shown += 1 }
+                        .isEnabled(shown < cards.count - 1)
+                }
+                .spacing(8)
+                .alignment(horizontal: .center)
+                .gridRow(3)
+
+                HStack {
+                    // THE SHAPE, one word: the cards travel to the new one.
+                    Picker(Shape.allCases, selection: $shape) { $0.title }
+                        .alignment(vertical: .center)
+
+                    SwitchRow("Shaded", $shaded)
+
+                    SwitchRow("Right to left", $rightToLeft)
+                }
+                .spacing(16)
+                .wraps(true)
+                .alignment(horizontal: .center)
+                .gridRow(4)
+            }
+            .rows(.fill, .automatic, .automatic, .automatic, .automatic)
+            .rowSpacing(8)
+        }
+
+        /// The next card not in the carousel, if any is left.
+        private var next: Card? {
+            Self.all.first { !cards.contains($0) }
+        }
+
+        /// Where the card in front stands among the cards.
+        private var front: Int {
+            min(max(shown, 0), cards.count - 1)
+        }
+
+        /// The run, either way the switch is set - and the two are worth watching
+        /// side by side. SHADED, a card going away is darkened by a view drawn
+        /// over it and keeps a quarter of its fade, so what is under it stays
+        /// mostly hidden; FADED, the same card goes transparent and the card
+        /// behind it shows through, which on a wheel is the next card rather than
+        /// the board.
+        ///
+        /// The shade wears the card's own corners, and that is why it is the
+        /// application's to give: nothing in the library knows what shape a card
+        /// has.
+        private var carousel: CarouselView<[Card], String> {
+            let run = CarouselView(cards, id: \.name) { card in
+                // A picture and its name. Where the card stands and which way
+                // it faces is the SHAPE's, and this knows nothing about it.
+                face(card)
+            }
+
+            guard shaded else { return run }
+
+            // THE FAR CARDS DARKEN RATHER THAN FADE. A faded card shows
+            // whatever is behind it, which on a wheel is the next card - so
+            // depth is a shade drawn OVER the card. It wears the card's own
+            // corners, which is why the view is the application's to give.
+            // A quarter of the fade is left beside it, unless `.fade(_:)` says
+            // otherwise.
+            return run.shade {
+                Rectangle()
+                    .fill(Color(hex: 0x000000))
+                    .cornerRadius(16)
+            }
+        }
+
+        /// One card's face - a picture and its name, and nothing at all about where
+        /// the card is or which way it faces. That is the carousel's, and keeping
+        /// the two apart is what lets one run of cards wear four shapes.
+        private func face(_ card: Card) -> some View {
+            ZStack {
+                Grid {
+                    Image(card.art)
+                        .contentMode(.fill)
+
+                    Text(card.name)
+                        .font(.size(18).weight(.bold))
+                        .textColor(Palette.onBrand)
+                        .lineBreak(.tailTruncation)
+                        .padding(horizontal: 12, vertical: 10)
+                        .background(Color(hex: 0x000000, opacity: 0.7))
+                        .alignment(vertical: .bottom)
+                }
+                .clipsContent(true)
+            }
+            .style(.card)
+            .lineWidth(0)
+            .shape(.roundedRectangle(16))
+        }
+        """#,
+        "ChangeAwaited": #"""
+        // Sources/Samples/Animation/MotionLawSample.swift
+        @State private var shown = true
+        @State private var far = false
+        @State private var said = "-"
+
+        /// A state the host carries, under the law the page declares for it.
+        @State private var shift = 0.0
+
+        // THE VIEW A CHANGE WATCHES: everything its writes move in here.
+        @State private var panel = Control<Stack>()
+
+        var body: some View {
+            VStack {
+                VStack {
+                    Text("Saved to the drafts")
+                        .font(.size(15))
+                        // DRIVEN: the host carries `shift` there, and the change
+                        // that wrote it waits for the state to arrive.
+                        .translationX($shift)
+
+                    Text("A moment ago")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
+                        // A LINE OF ITS OWN PACE, inside the panel: the change
+                        // waits for it as it does for the panel.
+                        .opacity(shown ? 1 : 0)
+                        .motionLaw(.eased(.milliseconds(1400)))
+                        // AND A PLACE THE PANEL CARRIES IT TO, which sets out
+                        // only as the panel is laid out: waited for all the same.
+                        .alignment(horizontal: far ? .end : .start)
+                }
+                .spacing(4)
+                .padding(16)
+                .background(Palette.selected)
+                .opacity(shown ? 1 : 0.15)
+                .motionLaw(.eased(.milliseconds(700)))
+                .control(panel)
+
+                HStack {
+                    // THE WRITES RUN AT ONCE; what is awaited is what they
+                    // started. Each press is a run of its own, so a press before
+                    // the last has ended is heard beside it.
+                    Button(shown ? "Hide" : "Show", policy: .runConcurrently, action: toggleShown)
+                        .accessibilityIdentifier("change.toggle")
+
+                    Button("Move", policy: .runConcurrently, action: move)
+                        .accessibilityIdentifier("change.move")
+
+                    Button("Slide", policy: .runConcurrently, action: slide)
+                        .accessibilityIdentifier("change.slide")
+                }
+                .spacing(8)
+
+                Text("the change · \(said)")
+                    .accessibilityIdentifier("change.said")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
+            .motionLaw(.eased(.milliseconds(900)), for: $shift)
+        }
+
+        private func toggleShown() async throws {
+            try await watch(try panel.presentationChange { shown.toggle() })
+        }
+
+        private func move() async throws {
+            try await watch(try panel.presentationChange { far.toggle() })
+        }
+
+        private func slide() async throws {
+            try await watch(try panel.presentationChange { shift = shift == 0 ? 60 : 0 })
+        }
+
+        /// Says how `change` ended, once every movement it started has.
+        private func watch(_ change: PresentationChange) async throws {
+            said = "under way"
+            switch try await change.settled() {
+            case .settled: said = "settled"
+            case .interrupted: said = "interrupted"
+            case .notPresented: said = "not presented"
             }
         }
         """#,
@@ -1860,33 +2439,38 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Switch("Signed in", isOn: $signedIn)
+                Toggle("Signed in", isOn: $signedIn).kind(.switch)
+                    .accessibilityIdentifier("onChanged.signedIn")
 
-                // Written on the group holding the `if/else`: it watches whichever
-                // branch shows. The group adds no view of its own.
-                Group {
+                // Written on the scope holding the `if/else`: it watches whichever
+                // branch shows. The scope adds no view of its own.
+                ViewScope {
                     if signedIn {
                         Text("Signed in")
-                            .fontWeight(.bold)
+                            .font(.weight(.bold))
                     } else {
-                        Button("Sign in")
-                            .onClicked { signedIn = true }
+                        Button("Sign in") { signedIn = true }
                     }
                 }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .onChanged(signedIn) { changes += 1 }
 
                 Text("Changed \(changes) times")
+                    .accessibilityIdentifier("onChanged.changes")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "ChangingDeckSample": #"""
-        // Sources/Samples/MotionLayout/ChangingDeckSample.swift
+        // Sources/Samples/CustomLayout/ChangingDeckSample.swift
         /// One card: its name, which is its identity, its color and its icon.
         struct Card: Hashable {
             let name: String
             let color: Color
-            let icon: Icon
+            let icon: ImageSource
         }
 
         /// Every card the deck can hold, dealt in this order.
@@ -1927,31 +2511,34 @@ enum Listings {
                 HStack {
                     // A CARD JOINS AT THE END: it fades in where the arithmetic
                     // puts it, and the others make room.
-                    Button("Add").onClicked {
+                    Button("Add") {
                         if let next { cards.append(next) }
                     }
 
                     // A CARD COMES IN AT THE FRONT: it fades in where the front
                     // card stood, and the others move aside - the parameters stay
                     // where they were, so the new card is the one at the front.
-                    Button("Insert").onClicked {
+                    Button("Insert") {
                         if let next { cards.insert(next, at: min(front, cards.count)) }
                     }
 
                     // THE FRONT CARD LEAVES: at once, the others closing up, and
                     // the card behind it comes to the front.
-                    Button("Remove").onClicked { remove(cards[front].name) }
+                    Button("Remove") { try remove(cards[front].name) }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
                 .gridRow(1)
 
                 HStack {
                     // A NEW ORDER: each card slides from where it stood.
-                    Button("Reverse").onClicked { cards.reverse() }
+                    Button("Reverse") { cards.reverse() }
+                        .alignment(vertical: .center)
 
                     SwitchRow("Spread", $spread)
                 }
-                .horizontalAlignment(.center)
+                .spacing(16)
+                .alignment(horizontal: .center)
                 .gridRow(2)
 
                 // Each switch changes one motion: the turn between cards, or the
@@ -1960,10 +2547,15 @@ enum Listings {
                     SwitchRow("Slow turn", $slowTurn)
                     SwitchRow("Bouncy cards", $bouncy)
                 }
-                .horizontalAlignment(.center)
+                .spacing(16)
+                .alignment(horizontal: .center)
                 .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
+            // THE TURN'S LAW, declared for its state: switched, it moves the
+            // next turn that way.
+            .motionLaw(.eased(.milliseconds(slowTurn ? 1600 : 400)), for: $turn)
         }
 
         /// The next card not in the deck, if any is left.
@@ -1979,14 +2571,17 @@ enum Listings {
         /// The card `name` leaves the deck, the others closing up: one before the front
         /// card keeps that card in front; the front card's place goes to the one
         /// behind it - where it was the last, the parameters travel to the one before.
-        private func remove(_ name: String) {
+        private func remove(_ name: String) throws {
             guard cards.count > 1, let leaving = cards.firstIndex(where: { $0.name == name }) else { return }
             let shown = front
             cards.remove(at: leaving)
             if leaving < shown {
-                $turn.journey.snap(to: Double(shown - 1))
+                // The card in front stays in front: the run is put a card back at once.
+                let place = Double(shown - 1)
+                guard let channel = $turn.motionChannel else { return turn = place }
+                try channel.move(to: place, .none)
             } else {
-                $turn.journey.move(to: Double(min(shown, cards.count - 1)))
+                turn = Double(min(shown, cards.count - 1))
             }
         }
 
@@ -1997,24 +2592,31 @@ enum Listings {
             let fanned = spread
             let count = cards.count
 
-            return MotionLayout(cards, id: \.name, parameters: $turn) { card in
+            return Layout(cards, id: \.name, parameters: $turn) { card in
                 face(card, large: !fanned)
-            } placements: { room, turn, segmentStart in
-                (0..<count).map { fanned ? fan($0, turn, room) : pile($0, turn, segmentStart, room) }
+            } placements: { context, turn, segmentStart in
+                (0..<count).map { fanned ? fan($0, turn, context.bounds) : pile($0, turn, segmentStart, context.bounds) }
             }
-            // The pile is swiped a card at a time, the fan scrolled through.
-            .axis(
-                \.self, input: fanned ? .scroll(.horizontal) : .swipe(.horizontal),
-                range: 0...Double(max(count - 1, 0)), snaps: .every(1))
-            // A CARD PULLED UP is the hand's alone: let go far enough, it flies
-            // out of the deck and leaves it; short of that, it goes back.
-            .itemDrag(begins: .perpendicular)
-            .onItemDismissed(directions: .up, threshold: 120) { name in remove(name) }
-            // `.parameterMotion` DRIVES MOVING BETWEEN CARDS, the turn and every change
-            // where the parameters stand; `.dynamics` THE CARDS reaching their new
-            // places after a card joins, leaves or the order changes.
-            .parameterMotion(.eased(.milliseconds(slowTurn ? 1600 : 400), curve: .cubicOut))
-            .dynamics(.spring(response: .milliseconds(bouncy ? 600 : 300), damping: bouncy ? 0.4 : 1))
+            // A SEGMENT A CARD: a card setting out is told which card the run
+            // set out from.
+            .axis(range: 0...Double(max(count - 1, 0)), segments: .every(1))
+            // The pile is swiped a card at a time, the fan moved through.
+            .interaction(
+                .value(
+                    $turn,
+                    gesture: fanned ? .translation(.horizontal, unit: .frontItem) : .swipe(.horizontal, unit: .frontItem))
+                    .reversed(true)
+                    .range(0...Double(max(count - 1, 0)))
+                    .snaps(.every(1))
+                    .release(.projected(.eased(.milliseconds(400)))))
+            // A CARD PULLED UP is the hand's alone - each face says its own drag:
+            // let go far enough, it flies out of the deck and leaves it; short
+            // of that, it goes back.
+            .onItemDismissed { name in try remove(name) }
+            // THE TURN'S LAW, DECLARED FOR `$turn`, DRIVES MOVING BETWEEN CARDS;
+            // `.layoutBodies` THE CARDS reaching their new places after a card
+            // joins, leaves or the order changes.
+            .layoutBodies(.onChange(response: .milliseconds(bouncy ? 600 : 300), damping: bouncy ? 0.4 : 1))
         }
 
         /// Where one card stands in the fan: along an arc and turned with it, the
@@ -2025,8 +2627,8 @@ enum Listings {
             let height = width * 1.4
 
             return Placement(
-                Rect(room.width / 2 - width / 2 + step * width * 0.62,
-                     room.height / 2 - height / 2 + abs(step) * width * 0.1, width, height),
+                Rect(x: room.width / 2 - width / 2 + step * width * 0.62,
+                     y: room.height / 2 - height / 2 + abs(step) * width * 0.1, width: width, height: height),
                 transform: .rotate(step * 8).scale(1 - min(abs(step), 3) * 0.05),
                 zIndex: 100 - Int(min(abs(step), 9) * 10))
         }
@@ -2050,8 +2652,8 @@ enum Listings {
             let out = leaving ? (outward ? abs(step) / 0.8 : (1 - abs(step)) / 0.2) : 0
 
             return Placement(
-                Rect(room.width / 2 - width / 2 + side * (behind * 14 + out * width * 1.05),
-                     room.height / 2 - height / 2 + behind * 3, width, height),
+                Rect(x: room.width / 2 - width / 2 + side * (behind * 14 + out * width * 1.05),
+                     y: room.height / 2 - height / 2 + behind * 3, width: width, height: height),
                 transform: .rotate(side * (behind * 2.5 + out * 12)).scale(1 - behind * 0.03),
                 opacity: min(max(5 - abs(step), 0), 1),
                 zIndex: leaving && outward ? 200 : Int(100 - behind * 10))
@@ -2065,61 +2667,36 @@ enum Listings {
             return ZStack {
                 Rectangle()
                     .fill(card.color)
+                    .cornerRadius(20)
 
                 VStack {
                     ZStack {
                         Rectangle()
                             .fill(.white)
+                            .cornerRadius(disc / 2)
                             .opacity(0.3)
 
-                        Image(.icon(card.icon))
+                        Image(card.icon)
                             .width(disc * 0.55)
                             .height(disc * 0.55)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     .width(disc)
                     .height(disc)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                     Text(card.name)
-                        .fontWeight(.bold)
-                        .horizontalAlignment(.center)
+                        .font(.size(large ? 21 : 18).weight(.bold))
+                        .textColor(Palette.onBrand)
+                        .alignment(horizontal: .center)
                 }
-                .verticalAlignment(.center)
+                .spacing(10)
+                .alignment(vertical: .center)
             }
-        }
-        """#,
-        "CheckBoxSample": #"""
-        // Sources/Samples/BasicInput/CheckBoxSample.swift
-        @State private var agreed = false
-        @State private var extras = [false, false, false]
-
-        var body: some View {
-            VStack {
-                // The ticks are read here, so every box builds this closure.
-                DebugInfoLabel()
-
-                CheckBox("I have read the terms", isOn: $agreed)
-
-                Text(agreed ? "Ticked" : "Not ticked")
-
-                SectionTitle("Several of them")
-
-                ForEach(Array(["Cheese", "Bacon", "Egg"].enumerated()), id: \.offset) { pair in
-                    let (index, name) = pair
-                    return CheckBox(name, isOn: extras[index])
-                        .onToggled { ticked in extras[index] = ticked }
-                        .id(name)
-                }
-
-                Text(chosen.isEmpty ? "Nothing extra" : "With \(chosen.joined(separator: ", "))")
-            }
-        }
-
-        /// What is ticked, in the order the boxes are drawn.
-        private var chosen: [String] {
-            ["Cheese", "Bacon", "Egg"].enumerated().filter { extras[$0.offset] }.map { $0.element }
+            // THE HAND TAKES THE CARD ITSELF where its first move goes up or down;
+            // a first move sideways turns the deck. Thrown 120 points up, the
+            // card is dismissed: the deck is told, and removes it.
+            .interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))
         }
         """#,
         "ClipboardSample": #"""
@@ -2131,23 +2708,32 @@ enum Listings {
         var body: some View {
             VStack {
                 TextField($words)
+                    .accessibilityIdentifier("clipboard.words")
+                    .accessibilityLabel("Words to copy")
 
-                Button("Copy")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await application.clipboard.write(words)
-                        answer = "copied"
-                    }
+                Button("Copy", policy: .ignoreWhileRunning, action: copy)
+                    .accessibilityIdentifier("clipboard.copy")
 
                 // What another application copied pastes here too; nil is an empty clipboard.
-                Button("Paste")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
-                        words = pasted
-                        answer = "pasted"
-                    }
+                Button("Paste", policy: .ignoreWhileRunning, action: paste)
+                    .accessibilityIdentifier("clipboard.paste")
 
                 Text(answer)
+                    .font(.size(15))
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(10)
+        }
+
+        private func copy() async throws {
+            try await application.clipboard.write(words)
+            answer = "copied"
+        }
+
+        private func paste() async throws {
+            guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
+            words = pasted
+            answer = "pasted"
         }
         """#,
         "ColorPickerSample": #"""
@@ -2160,7 +2746,8 @@ enum Listings {
             VStack {
                 ColorPicker($tint)
                     .choosesOpacity(seeThrough)
-                    .horizontalAlignment(.center)
+                    .accessibilityLabel("Tint")
+                    .alignment(horizontal: .center)
                     .onColorChanged { _ in changes += 1 }
 
                 // The swatch wears the same state: the color chosen reaches it
@@ -2168,17 +2755,398 @@ enum Listings {
                 // it, once for each change the user makes.
                 Rectangle()
                     .fill($tint)
+                    .cornerRadius(12)
                     .height(80)
 
                 Text("Changed \(changes) time\(changes == 1 ? "" : "s")")
+                    .font(.size(14))
+                    .textAlignment(horizontal: .center)
 
                 SwitchRow("Chooses opacity", $seeThrough)
 
                 // A color the program writes is shown, and heard by nobody: the
                 // count stays where it is.
-                Button("Back to steel blue")
-                    .horizontalAlignment(.center)
-                    .onClicked { tint = .steelBlue }
+                Button("Back to steel blue") { tint = .steelBlue }
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+        """#,
+        "ColumnsFromData": #"""
+        // Sources/Samples/Layout/GridSample.swift
+        @State private var showsEmail = false
+
+        /// The fields the table shows, in order: the list the columns are read from.
+        var fields: [(title: String, value: String, width: Double)] {
+            [("Name", "Ada", 80), ("City", "Kraków", 70)] + (showsEmail ? [("Email", "ada@example.com", 120)] : [])
+        }
+
+        var body: some View {
+            VStack {
+                Grid {
+                    // The titles in the first row, the values under them.
+                    ForEach(Array(fields.enumerated()), id: \.element.title) { column, field in
+                        Text(field.title)
+                            .font(.size(12).weight(.bold))
+                            .gridColumn(column)
+                    }
+                    ForEach(Array(fields.enumerated()), id: \.element.value) { column, field in
+                        Text(field.value)
+                            .font(.size(12))
+                            .gridRow(1)
+                            .gridColumn(column)
+                    }
+                }
+                .columns(fields.map { .fixed($0.width) })
+                .rowSpacing(6)
+                .columnSpacing(10)
+                .alignment(horizontal: .center)
+
+                SwitchRow("Email column", $showsEmail)
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+        """#,
+        "CommonBoardSample": #"""
+        // Sources/Samples/CustomLayout/CommonBoardSample.swift
+        /// One card: its name, which is its identity, and its color.
+        struct Card: Hashable {
+            let name: String
+            let color: Color
+        }
+
+        static let all = [
+            Card(name: "Mural", color: Color(hex: 0x7C3AED)),
+            Card(name: "Nebula", color: Color(hex: 0x2563EB)),
+            Card(name: "Ridge", color: Color(hex: 0x0D9488)),
+            Card(name: "Bloom", color: Color(hex: 0xD97706)),
+            Card(name: "Tide", color: Color(hex: 0xDB2777)),
+            Card(name: "Grove", color: Color(hex: 0x16A34A)),
+        ]
+
+        /// The cards on the board, in order, and those closed, the last closed last.
+        @State private var cards = Self.all
+        @State private var closed: [Card] = []
+
+        /// Which card is in front - its law is the state's own, and the hand's.
+        @State private var turn = 0.0
+
+        /// Whether the cards stand as a grid, the card opened, and the board's
+        /// name, an ordinary field beside it all.
+        @State private var asGrid = false
+        @State private var opened: Card?
+        @State private var name = "My board"
+
+        /// What was done last, and how what it started ended.
+        @State private var said = "Throw the cards"
+
+        /// The handle of THE BOARD the changes are made on: what holds the card
+        /// and its detail.
+        @State private var board = Control<ZStack>()
+
+        var body: some View {
+            Grid {
+                // AN ORDINARY FIELD beside the board: what is typed, and the
+                // cursor, stay through every change below.
+                TextField($name)
+                    .accessibilityIdentifier("board.name")
+
+                // THE BOARD TAKES THE ROOM THAT IS LEFT, on a phone as on a desktop.
+                ZStack {
+                    if let opened {
+                        // Pulled down, it goes back as Back takes it.
+                        BoardDetail(card: opened) {
+                            self.opened = nil
+                            said = "Back from \(opened.name)"
+                        }
+                    } else {
+                        deck
+                    }
+                }
+                .control(board)
+                .gridRow(1)
+
+                VStack {
+                    // WHAT WAITS FOR A CHANGE STANDS OUTSIDE IT: a view the change
+                    // takes away - a card opened, the detail closed - takes with it
+                    // every run it began, and a wait in it would never be answered.
+                    HStack {
+                        Button("Open", policy: .runConcurrently, action: openFront)
+                            .accessibilityIdentifier("board.open")
+
+                        Button("Back", policy: .runConcurrently, action: back)
+                            .accessibilityIdentifier("board.back")
+
+                        Button("Close", policy: .runConcurrently, action: closeFront)
+                            .accessibilityIdentifier("board.close")
+
+                        // UNDO: the card last closed joins the board again where it stood.
+                        Button("Undo", policy: .runConcurrently, action: undo)
+                            .accessibilityIdentifier("board.undo")
+                    }
+                    .spacing(8)
+                    .wraps(true)
+                    .lineSpacing(8)
+                    .lineAlignment(.center)
+                    .alignment(horizontal: .center)
+
+                    // THE LAYOUT CHANGES: the same cards, another arithmetic - each
+                    // travels from where it stood.
+                    SwitchRow("As a grid", $asGrid)
+                        .accessibilityIdentifier("board.grid")
+
+                    // A SCROLLER OF THE PLATFORM'S OWN beside the hand: the cards
+                    // closed, any of them brought back by a press.
+                    ScrollView {
+                        HStack {
+                            ForEach(closed, id: \.name) { card in
+                                // The button leaves with its card: it waits for nothing.
+                                Button(card.name) { bringBackSaying(card) }
+                                    .accessibilityIdentifier("board.closed.\(card.name)")
+                            }
+                        }
+                        .spacing(8)
+                    }
+                    .orientations(.horizontal)
+                    .height(44)
+                    .accessibilityIdentifier("board.closed")
+
+                    // Where a throw or the hand settles: the card the turn is bound for.
+                    Text("In front · \(front?.name ?? "none")")
+                        .accessibilityIdentifier("board.front")
+                        .textAlignment(horizontal: .center)
+
+                    Text(said)
+                        .accessibilityIdentifier("board.said")
+                        .textAlignment(horizontal: .center)
+                }
+                .spacing(12)
+                .gridRow(2)
+            }
+            .rows(.automatic, .fill, .automatic)
+            .rowSpacing(12)
+            // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.spring(response: .milliseconds(420), damping: 0.82), for: $turn)
+        }
+
+        /// The cards, placed as a deck around the one in front or as a grid.
+        private var deck: some View {
+            let (count, grid) = (cards.count, asGrid)
+            return Layout(cards, id: \.name, parameters: $turn) { card in
+                BoardCard(card: card) {
+                    opened = card
+                    said = "Opened \(card.name)"
+                }
+            } placements: { context, turn in
+                (0..<count).map { grid ? Self.cell($0, context.bounds) : Self.place($0, turn, context.bounds) }
+            }
+            // GRAB, THROW, GRAB AGAIN: the hand turns the deck, and a throw is
+            // carried on and settles on a card. As a grid, the hand has nothing to turn.
+            .interaction(grid ? nil :
+                .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
+                    .reversed(true)
+                    .range(0...Double(max(count - 1, 0)))
+                    .snaps(.every(1))
+                    .release(.projected(.spring(response: .milliseconds(420), damping: 0.82))))
+            // HELD STILL, A CARD IS THE HAND'S: the card under it gives it its place.
+            .onItemDragUpdated { drag in
+                switch drag.phase {
+                case .ended, .cancelled:
+                    said = "Moved \(drag.id)"
+                case .changed:
+                    if let over = drag.over, let place = cards.firstIndex(where: { $0.name == over }) {
+                        move(drag.id, to: place)
+                    }
+                default:
+                    break
+                }
+            }
+            // The cards reaching new places - a move, a card closed or come back,
+            // the grid - travel on a spring of their own.
+            .layoutBodies(.onChange(response: .milliseconds(360), damping: 0.8))
+            .accessibilityIdentifier("board.deck")
+        }
+
+        /// The card opened, large: it grows from the card it was. Pulled down, it
+        /// follows the hand, smaller the farther; let go far enough, or thrown
+        /// down, it goes back into its card from where the hand left it; let go
+        /// sooner, it stands again.
+        struct BoardDetail: View {
+            let card: Card
+            let close: @MainActor @Sendable () -> Void
+
+            /// Where the hand draws the detail: moved down, and smaller.
+            @State private var down = 0.0
+            @State private var size = 1.0
+
+            var body: some View {
+                Grid {
+                    Rectangle()
+                        .fill(card.color)
+                        .cornerRadius(16)
+                        // THE CARD'S TRANSITION ID: the detail and its card are drawn as one.
+                        .transitionID(card.name)
+                        // Slow enough to see the way.
+                        .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
+                        .onPanUpdated { pan in try pulled(pan) }
+                        .accessibilityIdentifier("board.detail")
+
+                    // ITS NAME comes in as the card grows; going back, it stays
+                    // where it stands and fades as the card leaves.
+                    Text(card.name)
+                        .font(.size(20).weight(.semibold))
+                        .alignment(horizontal: .center)
+                        .transition(Transition(enter: .opacity, exit: .identity).initialAppearance(true))
+                        .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
+                        .gridRow(1)
+                }
+                .rows(.fill, .automatic)
+                .rowSpacing(10)
+                // THE DETAIL AS THE HAND DRAWS IT: gone back, it goes on from
+                // there into its card at the speed it had.
+                .translationY($down)
+                .scaleX($size)
+                .scaleY($size)
+                // Let go short, it stands again on a spring.
+                .motionLaw(.spring(response: .milliseconds(320), damping: 0.88), for: $down)
+                .motionLaw(.spring(response: .milliseconds(320), damping: 0.88), for: $size)
+            }
+
+            /// The hand on the detail: a short spring a step behind it, still
+            /// moving at the hand's speed as the hand lets go.
+            private func pulled(_ pan: PanUpdate) throws {
+                let following = MotionLaw.spring(response: .milliseconds(80), damping: 1)
+                switch pan.phase {
+                case .began:
+                    break
+                case .changed:
+                    let pull = max(pan.total.y, 0)
+                    try $down.motionChannel?.move(to: pull, following)
+                    try $size.motionChannel?.move(to: max(0.5, 1 - pull / 600), following)
+                case .ended where pan.total.y > 120 || pan.velocity.y > 800:
+                    close()
+                default:
+                    (down, size) = (0, 1)
+                }
+            }
+        }
+
+        private func openFront() async throws {
+            guard opened == nil, let front = front else { return }
+            try await change("Opened \(front.name)") { opened = front }
+        }
+
+        private func back() async throws {
+            guard let card = opened else { return }
+            try await change("Back from \(card.name)") { opened = nil }
+        }
+
+        private func closeFront() async throws {
+            guard opened == nil, let front = front else { return }
+            try await change("Closed \(front.name)") { close(front) }
+        }
+
+        private func undo() async throws {
+            guard let card = closed.last else { return }
+            try await change("Brought back \(card.name)") { bringBack(card) }
+        }
+
+        private func bringBackSaying(_ card: Card) {
+            bringBack(card)
+            said = "Brought back \(card.name)"
+        }
+
+        /// Makes `update` a change of the board and says how what it started ended.
+        private func change(_ words: String, _ update: () -> Void) async throws {
+            let change = try board.presentationChange(update)
+            said = "\(words) · under way"
+            said = switch try await change.settled() {
+            case .settled: "\(words) · settled"
+            case .interrupted: "\(words) · interrupted"
+            case .notPresented: "\(words) · not presented"
+            }
+        }
+
+        /// The card in front, as the turn stands.
+        private var front: Card? {
+            cards.isEmpty ? nil : cards[min(max(Int(turn.rounded()), 0), cards.count - 1)]
+        }
+
+        /// The card `card` closed: the others close up, the one in front staying in front.
+        private func close(_ card: Card) {
+            guard cards.count > 1, let leaving = cards.firstIndex(of: card) else { return }
+            let shown = min(max(Int(turn.rounded()), 0), cards.count - 1)
+            cards.remove(at: leaving)
+            closed.append(card)
+            turn = Double(min(leaving < shown ? shown - 1 : shown, cards.count - 1))
+        }
+
+        /// The card `card` back on the board, where it stood among the cards still on it.
+        private func bringBack(_ card: Card) {
+            closed.removeAll { $0 == card }
+            let order = Self.all.filter { $0 == card || cards.contains($0) }
+            cards = order
+        }
+
+
+        /// The card `name` taken to `place`, the others making room.
+        private func move(_ name: String, to place: Int) {
+            guard let from = cards.firstIndex(where: { $0.name == name }), from != place else { return }
+            let card = cards.remove(at: from)
+            cards.insert(card, at: place)
+        }
+
+        /// A deck: the card in front in the middle, those after it under it to
+        /// the right, smaller the farther they go.
+        private static func place(_ index: Int, _ turn: Double, _ room: Rect) -> Placement {
+            let step = Double(index) - turn
+            let width = min(room.width * 0.42, 170)
+            let height = min(width * 1.35, room.height)
+            let far = min(abs(step), 3)
+            return Placement(
+                Rect(x: room.width / 2 - width / 2 + step * width * 0.62, y: (room.height - height) / 2,
+                     width: width, height: height),
+                transform: .scale(1 - far * 0.08),
+                opacity: min(max(3.4 - abs(step), 0), 1),
+                zIndex: 100 - Int((abs(step) * 10).rounded()))
+        }
+
+        /// A grid of three columns, the cards in their order.
+        private static func cell(_ index: Int, _ room: Rect) -> Placement {
+            let gap = 10.0
+            let width = (room.width - gap * 2) / 3
+            let height = min(width * 1.2, (room.height - gap) / 2)
+            return Placement(Rect(
+                x: Double(index % 3) * (width + gap), y: Double(index / 3) * (height + gap),
+                width: width, height: height))
+        }
+
+        /// One card: its color and name, lifted while the hand holds it, opened by a press.
+        struct BoardCard: View {
+            let card: Card
+            let open: @MainActor @Sendable () throws -> Void
+
+            var body: some View {
+                ZStack {
+                    Rectangle()
+                        .fill(card.color)
+                        .cornerRadius(14)
+                    Text(card.name)
+                        .font(.size(17).weight(.semibold))
+                        .textColor(.white)
+                        .alignment(horizontal: .center, vertical: .center)
+                }
+                // ONE TRANSITION ID WITH ITS DETAIL, its name: opened, the detail
+                // grows from it; back, the detail shrinks into it as its deck comes.
+                .transitionID(card.name)
+                .motionLaw(.eased(.milliseconds(600), curve: .sineInOut))
+                // LIFTED WHILE THE HAND HOLDS IT: the card's own state.
+                .controlState(.dragging) { $0.scale(1.1) }
+                // THE HAND TAKES THE CARD ITSELF once a press has stood still on it.
+                .interaction(.drag(.all, begins: .longPress))
+                .onTapped { try open() }
+                .accessibilityIdentifier("board.card.\(card.name)")
             }
         }
         """#,
@@ -2195,45 +3163,48 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Button("Write past the end of a list")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        // A binding to the third element of a list of two: the write is dropped.
-                        let third = $pair[2]
-                        third.wrappedValue = 3
-                    }
+                Button("Write past the end of a list", action: writePastTheEnd)
+                    .alignment(horizontal: .center)
 
                 // The second press supersedes the first, whose write is refused.
-                Button("Press twice, quickly")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .cancelPrevious) {
-                        try? await Task.sleep(for: .seconds(1))
-                        presses += 1
-                    }
+                Button("Press twice, quickly", policy: .cancelPrevious, action: pressLate)
+                    .alignment(horizontal: .center)
 
                 Text("\(presses) press(es) landed")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 ForEach(Array(heard.enumerated()), id: \.offset) { item in
                     Text(item.element)
+                        .font(.size(12))
                 }
             }
+            .spacing(10)
             .onCreated {
-                // Each complaint comes on the thread that complained, and is posted here.
+                // Each complaint comes on the thread that complained, and is posted here: its code, then its words.
                 let heard = $heard
-                Complaints.route { words in heard.post { $0 + [words] } }
+                Complaints.route { complaint in heard.post { $0 + ["\(complaint)"] } }
             }
             .onDestroying { Complaints.route(to: nil) }
+        }
+
+        private func writePastTheEnd() {
+            // A binding to the third element of a list of two: the write is dropped.
+            let third = $pair[2]
+            third.wrappedValue = 3
+        }
+
+        private func pressLate() async throws {
+            try? await Task.sleep(for: .seconds(1))
+            presses += 1
         }
         """#,
         "ConcurrentAnimationSample": #"""
         // Sources/Samples/Animation/ConcurrentAnimationSample.swift
         @State private var playing = false
 
-        /// One driven state per bar. FOUR of them rather than an array, because a
-        /// driven state is ONE image the host reads: a binding into an array has no
-        /// image of its own, so there would be nothing for the host to read a bar's
-        /// place off. Four names is what four independent movements cost.
+        /// One driven state per bar, FOUR of them for the example: an array works
+        /// as well - one position of it, `$hops[2]`, drives a bar as a state of its
+        /// own does - and four names show four independent movements plainly.
         @State private var hop0 = 0.0
         @State private var hop1 = 0.0
         @State private var hop2 = 0.0
@@ -2262,18 +3233,26 @@ enum Listings {
                                     .translationY(bar.element)
                                     .width(14)
                                     .height(46)
-                                    .verticalAlignment(.end)
+                                    .alignment(vertical: .bottom)
                             }
                         }
-                        .horizontalAlignment(.center)
+                        .spacing(10)
+                        .alignment(horizontal: .center)
                         .height(92)
 
                         Text("in concert")
                             .opacity($breath)
+                            .font(.size(15))
+                            .textColor(Palette.onAccent)
+                            .textAlignment(horizontal: .center)
                     }
+                    .spacing(4)
+                    .padding(16)
                 }
                 .style(.card)
+                .background($wash)
                 .stroke(.transparent)
+                .shape(.roundedRectangle(12))
 
                 HStack {
                     button("Play") {
@@ -2291,7 +3270,7 @@ enum Listings {
                             if !finished { playing = false }
                         }
 
-                        try await $breath.journey.move(to: 1, .eased(.milliseconds(200))).arrived()
+                        try await $breath.motionChannel?.move(to: 1, .eased(.milliseconds(200))).result()
                     }
                     .isEnabled(!playing)
 
@@ -2301,21 +3280,24 @@ enum Listings {
                         // One stop per state, each leaving the value where it had
                         // got to, so the bars have somewhere honest to come home
                         // from.
-                        $wash.journey.stop()
-                        $breath.journey.stop()
+                        try $wash.motionChannel?.stop()
+                        try $breath.motionChannel?.stop()
 
                         for bar in bars {
-                            bar.journey.stop()
-                            try await bar.journey.move(to: 0, .eased(.milliseconds(120))).arrived()
+                            guard let channel = bar.motionChannel else { continue }
+                            try channel.stop()
+                            try await channel.move(to: 0, .eased(.milliseconds(120))).result()
                         }
                     }
                     .isEnabled(playing)
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
             }
             .onDestroying {
                 playing = false
             }
+            .spacing(12)
         }
 
         /// One beat: two long movements spanning it, the bars hopping inside them.
@@ -2327,11 +3309,12 @@ enum Listings {
             // A movement starts as it is sent and is awaited apart, so both of these
             // are running while the bars below hop. Each is its own value on its own
             // state, and the host carries all three on the same frames.
-            let washing = $wash.journey.move(to:
+            guard let wash = $wash.motionChannel, let breath = $breath.motionChannel else { return false }
+            let washing = try wash.move(to:
                 n.isMultiple(of: 2) ? Palette.brand : Palette.accent,
                 .eased(.milliseconds(1200), curve: .cubicInOut))
 
-            let breathing = $breath.journey.move(to: 0.25, .eased(.milliseconds(600), curve: .cubicInOut))
+            let breathing = try breath.move(to: 0.25, .eased(.milliseconds(600), curve: .cubicInOut))
 
             // 4 bars x 300ms = the 1200ms the wash takes, so the wave crosses the
             // stage exactly once per color. A hop that did not run to the end is
@@ -2339,29 +3322,31 @@ enum Listings {
             // movement over the one being stopped.
             var hopped = true
 
-            for bar in bars where hopped {
-                hopped = try await bar.journey.move(to: -26, .eased(.milliseconds(150), curve: .cubicOut)).arrived()
+            for bar in bars {
+                guard let channel = bar.motionChannel else { hopped = false; break }
+                let up = try await channel.move(to: -26, .eased(.milliseconds(150))).result()
+                guard case .reached = up else { hopped = false; break }
 
-                if hopped {
-                    hopped = try await bar.journey.move(to: 0, .eased(.milliseconds(150), curve: .cubicIn)).arrived()
-                }
+                let down = try await channel.move(to: 0, .eased(.milliseconds(150), curve: .cubicIn)).result()
+                guard case .reached = down else { hopped = false; break }
             }
 
             // Awaited at the BOTTOM: the beat is over when the longest thing in it
-            // is over, not when the last one started is.
-            let washed = try await washing.arrived()
-            let breathed = try await breathing.arrived()
+            // is over, not when the last one started is. Each movement has its
+            // own result: one stopped says nothing of the others.
+            let washed = try await washing.result()
+            let breathed = try await breathing.result()
 
-            try await $breath.journey.move(to: 1, .eased(.milliseconds(300), curve: .cubicInOut)).arrived()
+            try await breath.move(to: 1, .eased(.milliseconds(300), curve: .cubicInOut)).result()
 
-            return hopped && washed && breathed
+            guard hopped, case .reached = washed, case .reached = breathed else { return false }
+            return true
         }
 
         /// One of the buttons, both of which look the same: a press while its run
         /// is under way is let go.
         private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-            Button(caption)
-                .onClicked(policy: .ignoreWhileRunning, act)
+            Button(caption, policy: .ignoreWhileRunning, action: act)
         }
         """#,
         "ConcurrentStateSample": #"""
@@ -2382,7 +3367,9 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(total)")
-                    .fontWeight(.bold)
+                    .font(.size(56).weight(.bold))
+                    .textColor(total == 0 ? Palette.subtle : Palette.accent)
+                    .textAlignment(horizontal: .center)
 
                 // The proof: after a run, the count equals what was asked for.
                 Text(running
@@ -2390,36 +3377,41 @@ enum Listings {
                     : (expected == 0
                         ? "Press to count 200 × 100 on 200 concurrent tasks"
                         : "\(total) of \(expected) landed - none lost"))
+                    .font(.size(13))
+                    .textColor(total == expected && expected != 0 ? Palette.accent : Palette.subtle)
+                    .textAlignment(horizontal: .center)
 
-                Button(running ? "Counting…" : "Count from 200 tasks at once")
+                Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning, action: count)
                     .isEnabled(!running)
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        running = true
-                        total = 0
-                        expected = 200 * 100
-
-                        // The BINDING: a task cannot write the state, which is the
-                        // UI thread's, so it posts to it. Each task counts on its
-                        // own and posts once; `post { $0 + counted }` runs every
-                        // change over the one before, so all 200 land. Their jobs
-                        // are queued before the group ends, so the line after it
-                        // finds the total whole.
-                        let counter = $total
-
-                        await withTaskGroup(of: Void.self) { group in
-                            for _ in 0 ..< 200 {
-                                group.addTask {
-                                    var counted = 0
-                                    for _ in 0 ..< 100 { counted += 1 }
-                                    counter.post { [counted] in $0 + counted }
-                                }
-                            }
-                        }
-
-                        running = false
-                    }
+                    .alignment(horizontal: .center)
             }
+            .spacing(16)
+        }
+
+        private func count() async throws {
+            running = true
+            total = 0
+            expected = 200 * 100
+
+            // The BINDING: a task cannot write the state, which is the
+            // UI thread's, so it posts to it. Each task counts on its
+            // own and posts once; `post { $0 + counted }` runs every
+            // change over the one before, so all 200 land. Their jobs
+            // are queued before the group ends, so the line after it
+            // finds the total whole.
+            let counter = $total
+
+            await withTaskGroup(of: Void.self) { group in
+                for _ in 0 ..< 200 {
+                    group.addTask {
+                        var counted = 0
+                        for _ in 0 ..< 100 { counted += 1 }
+                        counter.post { [counted] in $0 + counted }
+                    }
+                }
+            }
+
+            running = false
         }
 
         // In a handler, just write it: it runs on MainActor, the UI thread.
@@ -2438,7 +3430,7 @@ enum Listings {
             // entry per adapter, so repeats are collapsed for display and the
             // value stays untouched. Sorted, because a Set's own order changes
             // run to run.
-            let profiles = Set(device.connectivity.connectionProfiles.map { "\($0)" })
+            let transports = Set(device.connectivity.transports.map { "\($0)" })
                 .sorted()
                 .joined(separator: ", ")
 
@@ -2448,14 +3440,79 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(device.connectivity.networkAccess == .internet ? "online" : "offline")
-                    .fontWeight(.bold)
+                    .font(.size(34).weight(.bold))
+                    .textAlignment(horizontal: .center)
 
                 Text("access · \(device.connectivity.networkAccess)")
-                Text("via · \(profiles.isEmpty ? "nothing reported" : profiles)")
+                    .font(.size(15))
+                Text("via · \(transports.isEmpty ? "nothing reported" : transports)")
+                    .font(.size(15))
 
-                Button("Save to the cloud")
+                Button("Save to the cloud") {}
                     .isEnabled(device.connectivity.networkAccess == .internet)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
+            }
+            .spacing(10)
+        }
+        """#,
+        "ContentBarSearch": #"""
+        // Sources/Samples/Navigation/BarSearchSample.swift
+        @Environment(\.device) private var device
+        @State private var query = ""
+        @State private var look = BarItemLook.automatic
+        @State private var collapses = false
+
+        /// The looks this platform gives a toolbar's items, its own first.
+        private var looks: [BarItemLook] {
+            [.automatic, .plain, .glass, .rounded].filter {
+                $0 == .automatic || device.honors(BarElementContract.barItemLook, on: ToolbarContract.self, value: $0)
+            }
+        }
+
+        var body: some View {
+            VStack {
+                Text("Search from this toolbar; Clear takes the words away.")
+                    .font(.size(14))
+
+                Toolbar {
+                    Button("Clear") { query = "" }
+                        .isEnabled(!query.isEmpty)
+                    SearchField($query)
+                        .placeholder("Search here")
+                        .collapses(collapses ? .always : .automatic)
+                        .accessibilityIdentifier("bar-search.inline")
+                }
+                .barItemLook(look)
+
+                Picker(looks, selection: $look) { ".\($0)" }
+                    .accessibilityLabel("Look")
+                    .kind(.segmented)
+                SwitchRow("Always a magnifier", $collapses)
+
+                SearchedRows(query: query)
+            }
+            .spacing(12)
+        }
+
+        /// The rows whose names begin with what is searched for - every row while nothing is.
+        private struct SearchedRows: View {
+            let query: String
+
+            private let items = ["Alpha", "Beta", "Gamma", "Delta"]
+
+            private var matches: [String] {
+                query.isEmpty ? items : items.filter { $0.lowercased().hasPrefix(query.lowercased()) }
+            }
+
+            var body: some View {
+                VStack {
+                    ForEach(matches) { Text($0).font(.size(15)) }
+
+                    Text(matches.isEmpty ? "Nothing matches \"\(query)\"" : "\(matches.count) of \(items.count) shown")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
+                }
+                .spacing(6)
             }
         }
         """#,
@@ -2464,6 +3521,8 @@ enum Listings {
         @State private var items = ["Alpha", "Beta", "Gamma"]
         @State private var chosen = "nothing yet"
         @State private var large = false
+        @State private var removable = true
+        @State private var offersRemove = true
 
         var body: some View {
             VStack {
@@ -2475,51 +3534,366 @@ enum Listings {
                     ForEach(Array(items.enumerated()), id: \.offset) { pair in
                         let (index, item) = pair
                         return Text(item)
+                            .font(.size(large ? 20 : 16))
+                            .padding(horizontal: 14, vertical: 10)
+                            .background(Palette.raised)
                             .contextMenu {
-                                MenuItem("Duplicate")
-                                    .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                                    .onClicked {
-                                        items.insert(item + " copy", at: index + 1)
-                                        chosen = "duplicated \(item)"
-                                    }
-
-                                Menu("Move") {
-                                    MenuItem("To the top")
-                                        .isEnabled(index > 0)
-                                        .onClicked {
-                                            items.remove(at: index)
-                                            items.insert(item, at: 0)
-                                            chosen = "moved \(item) to the top"
-                                        }
+                                Button {
+                                    duplicate(at: index)
+                                } label: {
+                                    Label("Duplicate", icon: "menu_duplicate.png")
                                 }
 
-                                // A setting: its check follows the state, and
-                                // choosing it turns the state over.
-                                MenuToggle("Large text", isOn: $large)
+                                Menu {
+                                    Button("To the top") { moveToTop(at: index) }
+                                        .isEnabled(index > 0)
+                                } label: {
+                                    Label("Move", icon: .up)
+                                }
 
-                                MenuSeparator()
+                                // Words heading the section they start, and a
+                                // setting under them: its check follows the
+                                // state, and choosing it turns the state over.
+                                Text("View")
+                                Toggle("Large text", isOn: $large)
 
-                                MenuItem("Remove")
-                                    .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
-                                    .role(.destructive)
-                                    .onClicked {
-                                        items.remove(at: index)
-                                        chosen = "removed \(item)"
-                                    }
+                                // Shown, with its line, as the second switch says.
+                                Separator()
+                                    .isVisible($offersRemove)
+
+                                // Enabled as the first switch below says.
+                                Button {
+                                    remove(at: index)
+                                } label: {
+                                    Label("Remove", icon: "menu_remove.png")
+                                }
+                                .role(.destructive)
+                                .isEnabled($removable)
+                                .isVisible($offersRemove)
                             }
                     }
                 }
+                .spacing(2)
+
+                Toggle("Rows can be removed", isOn: $removable).kind(.switch)
+                    .accessibilityIdentifier("switch.rows.can.be.removed")
+
+                Toggle("Remove in the menu", isOn: $offersRemove).kind(.switch)
+                    .accessibilityIdentifier("switch.remove.in.the.menu")
 
                 Text("Last: \(chosen)")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
 
-                Button("Start again")
-                    .horizontalAlignment(.start)
-                    .onClicked {
-                        items = ["Alpha", "Beta", "Gamma"]
-                        chosen = "nothing yet"
-                        large = false
-                    }
+                Button("Start again", action: startAgain)
+                    .alignment(horizontal: .start)
             }
+            .spacing(12)
+        }
+
+        private func duplicate(at index: Int) {
+            items.insert(items[index] + " copy", at: index + 1)
+            chosen = "duplicated \(items[index])"
+        }
+
+        private func moveToTop(at index: Int) {
+            let item = items.remove(at: index)
+            items.insert(item, at: 0)
+            chosen = "moved \(item) to the top"
+        }
+
+        private func remove(at index: Int) {
+            chosen = "removed \(items.remove(at: index))"
+        }
+
+        private func startAgain() {
+            items = ["Alpha", "Beta", "Gamma"]
+            chosen = "nothing yet"
+            large = false
+            removable = true
+            offersRemove = true
+        }
+        """#,
+        "ControlContentSample": #"""
+        // Sources/Samples/BasicInput/ControlContentSample.swift
+        @State private var opened = 0
+        @State private var sorting = "Sorted by name"
+        @State private var notifications = true
+
+        var body: some View {
+            VStack {
+                Text("Press the row and hold: its arrow dims while the press stands.")
+                    .font(.size(14))
+
+                // One control: its label names it to a screen reader and is what a menu or a bar would show of it, and a
+                // press on its content is its own.
+                Button(action: open) {
+                    Label("My account", icon: .person)
+                } content: {
+                    HStack {
+                        VStack {
+                            // The views are the application's own, and so are their colors on the button's.
+                            Text("My account")
+                                .textColor(Palette.onAccent)
+                            Text("Manage your profile")
+                                .font(.size(12))
+                                .textColor(Palette.onAccent)
+                                .opacity(0.75)
+                        }
+                        .spacing(2)
+
+                        Spacer()
+
+                        // A part's look while the button holding it is pressed: no content is made again.
+                        Image(.forward)
+                            .tint(Palette.onAccent)
+                            .controlState(.pressed, of: Button.self) { $0.opacity(0.3) }
+                    }
+                    .spacing(12)
+                }
+                .accessibilityIdentifier("content.row")
+
+                Text("Opened \(opened) times")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+
+                Text("Choose a sorting: the row says it. Its click takes the next one, its arrow opens them all.")
+                    .font(.size(14))
+
+                // Words carried from a state: the button and the text in its content take the same state, so the text
+                // follows it as the button's name does, with no content made again. A button with a menu beside it
+                // shows content the same way: its click is its own, its arrow opens the menu.
+                Button($sorting, action: sortNext) {
+                    HStack {
+                        Image(.menu)
+                            .tint(Palette.onAccent)
+                        Text($sorting)
+                            .textColor(Palette.onAccent)
+                            .alignment(vertical: .center)
+                        Spacer()
+                    }
+                    .spacing(12)
+                }
+                .menu {
+                    Button("Name") { sorting = "Sorted by name" }
+                    Button("Date") { sorting = "Sorted by date" }
+                }
+                .accessibilityIdentifier("content.sort")
+
+                Text("Turn the setting: its detail dims while it is off.")
+                    .font(.size(14))
+
+                // A toggle shows content where its words stand, its switch or its box beside it.
+                Toggle("Notifications", isOn: $notifications) {
+                    VStack {
+                        Text("Notifications")
+                        Text("Sound and badge")
+                            .font(.size(12))
+                            .textColor(Palette.subtle)
+                            .controlState(.off, of: Toggle.self) { $0.opacity(0.4) }
+                    }
+                    .spacing(2)
+                }
+                .accessibilityIdentifier("content.setting")
+
+                // A link shows content too: its address and its one opening stay its own, its words name it.
+                Link("StateUI's documentation", address: "https://stateui.dev/docs") {
+                    HStack {
+                        Image(.link)
+                        VStack {
+                            Text("Documentation")
+                                .textColor(Palette.accent)
+                            Text("stateui.dev")
+                                .font(.size(12))
+                                .textColor(Palette.subtle)
+                        }
+                        .spacing(2)
+                    }
+                    .spacing(8)
+                }
+                .accessibilityIdentifier("content.link")
+            }
+            .spacing(16)
+        }
+
+        private func open() {
+            opened += 1
+        }
+
+        private func sortNext() {
+            sorting = sorting == "Sorted by name" ? "Sorted by date" : "Sorted by name"
+        }
+        """#,
+        "ControlLabelSample": #"""
+        // Sources/Samples/BasicInput/ControlLabelSample.swift
+        @State private var title = "Save"
+        @State private var picture = Picture.star
+        @State private var side = IconSide.automatic
+        @State private var enabled = true
+        @State private var locked = false
+        @State private var lockWaits = false
+        @State private var saves = 0
+
+        /// The pictures the button's label may take, one of them none.
+        enum Picture: CaseIterable {
+            case star, save, none
+
+            var icon: ImageSource? {
+                switch self {
+                case .star: .star
+                case .save: .save
+                case .none: nil
+                }
+            }
+        }
+
+        /// The button as every place takes it: the page stands its picture
+        /// where the label says, a bar and a menu where they do.
+        private var save: Button {
+            Button {
+                saves += 1
+            } label: {
+                Label($title, icon: picture.icon).iconSide($side)
+            }
+            .isEnabled(enabled)
+        }
+
+        /// One picture while on, another while off.
+        private var lock: Toggle {
+            Toggle(isOn: $locked) { Label("Lock", icon: locked ? .lock : .unlock) }
+        }
+
+        private var docs: Link {
+            Link(address: "https://github.com/swiftlang/swift") {
+                Label("Swift on GitHub", icon: .link)
+            }
+        }
+
+        var body: some View {
+            VStack {
+                HStack {
+                    save.accessibilityIdentifier("control-label.save")
+                    lock.kind(.button).accessibilityIdentifier("control-label.lock")
+                }
+                .spacing(12)
+
+                docs
+
+                Text("Saved \(saves) times, \(locked ? "locked" : "unlocked")")
+                    .font(.size(14))
+                    .accessibilityIdentifier("control-label.said")
+
+                Text("Open this line's menu")
+                    .padding(horizontal: 14, vertical: 10)
+                    .background(Palette.raised)
+                    .contextMenu {
+                        save
+                        lock
+                        docs
+                    }
+
+                TextField($title)
+                    .placeholder("Words")
+                    .accessibilityIdentifier("control-label.words")
+
+                Picker(Picture.allCases, selection: $picture) { Label("\($0)".titled, icon: $0.icon) }
+                    .accessibilityLabel("Picture")
+                    .accessibilityIdentifier("control-label.picture")
+
+                Picker(IconSide.allCases, selection: $side) { "\($0)".titled }
+                    .accessibilityLabel("Picture's side")
+
+                SwitchRow("Enabled", $enabled)
+                SwitchRow("Lock behind More", $lockWaits)
+            }
+            .spacing(16)
+            .toolbar {
+                save
+                lock.placement(at: lockWaits ? .overflow : nil)
+                docs.placement(at: .overflow)
+            }
+        }
+        """#,
+        "ControlStateSample": #"""
+        // Sources/Samples/Styles/ControlStateSample.swift
+        @State private var enabled = true
+        @State private var presses = 0
+        @State private var entered = "Normal"
+
+        /// How big the hint beside the buttons is drawn: a press sends it up and
+        /// back through its channel, and the hint shows each frame of it.
+        @State private var hintScale = 1.0
+
+        var body: some View {
+            VStack {
+                // A state describes the button alone. This closure reads `entered`,
+                // which the handler writes, `presses` and `enabled` - so the count
+                // follows what was heard and pressed, not the look.
+                DebugInfoLabel()
+
+                SectionTitle("On the control, not in a style")
+
+                // TWO OF THEM, SIDE BY SIDE, because the difference is the point:
+                // hold each one down and the left crosses to its pressed color
+                // while the right arrives at it.
+                HStack {
+                    // Written on the CONTROL rather than in a style. The states after
+                    // the dot are the ones a Button actually enters: .pressed is there,
+                    // and .on - which is a Toggle's - does not compile.
+                    Button(enabled ? "Hold me" : "Disabled") { presses += 1 }
+                        // THE SCALE IS A RULE OF EACH STATE: smaller while held,
+                        // its own size again let go - and disabled under a press,
+                        // its own size too, as .disabled comes first.
+                        .scale(1)
+                        .controlState(.hovered)
+                        .controlState(.pressed) { $0.background(Palette.brand).scale(0.94) }
+                        .controlState(.disabled) { $0
+                            .background(Palette.outline)
+                            .textColor(Palette.disabled)
+                            .scale(1)
+                        }
+                        .motionLaw(.eased(.milliseconds(90)), .transform)
+                        .onControlStateChanged { entered = $0.name }
+                        // ENTERING PRESSED STARTS SOMETHING ELSE: the hint grows
+                        // once and comes back, though the button is let go first.
+                        .onControlStateChanged([.pressed], policy: .cancelPrevious) { _ in
+                            guard let channel = $hintScale.motionChannel else { return }
+                            let up = try channel.move(to: 1.08, .eased(.milliseconds(90)))
+                            guard case .reached = try await up.result() else { return }
+                            try channel.move(to: 1, .eased(.milliseconds(140)))
+                        }
+
+                    // THE SAME STATES, ARRIVING, so the two can be held down side by
+                    // side: a control state travels under the control's own motion, and
+                    // `.motionLaw(.none)` is what none of it looks like.
+                    Button(enabled ? "Hold me too" : "Disabled") { presses += 1 }
+                        .motionLaw(.none)
+                        .controlState(.pressed) { $0.background(Palette.brand) }
+                        .controlState(.disabled) { $0
+                            .background(Palette.outline)
+                            .textColor(Palette.disabled)
+                        }
+                }
+                // The switch below enables the pair as one branch, through its
+                // state: each button takes its disabled look from the branch.
+                .isEnabled($enabled)
+                .spacing(12)
+                .alignment(horizontal: .center)
+
+                Text("Hint")
+                    .scale($hintScale)
+                    .alignment(horizontal: .center)
+
+                Toggle("Enabled", isOn: $enabled).kind(.switch)
+                    .accessibilityIdentifier("control-states.enabled")
+                    .alignment(horizontal: .center)
+
+                Text("entered \(entered) · pressed \(presses) times")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
         }
         """#,
         "ConverterSample": #"""
@@ -2535,9 +3909,15 @@ enum Listings {
 
         @State private var height = 80.0
 
-        /// What the last row calls the rectangle - a third source, and a text
+        /// What the seventh row calls the rectangle - a third source, and a text
         /// among the numbers.
         @State private var named = "panel"
+
+        /// How many cells, and how wide each: the last row's bar is as wide as
+        /// both together.
+        @State private var columns = 2.0
+
+        @State private var cell = 80.0
 
         var body: some View {
             // Every row is a closure of its own, and every one of them takes
@@ -2547,24 +3927,31 @@ enum Listings {
                 row("1 · the source, 0 to 1") {
                     // The source, as it is.
                     Slider($volume)
+                        .accessibilityIdentifier("converters.volume")
+                        .accessibilityLabel("Volume, 0 to 1")
                         .minimum(0)
                         .maximum(1)
+                        .tint(Palette.accent)
                     DebugInfoLabel()
                 }
 
                 row("2 · the same state in percent") {
                     // THE SAME STATE IN PERCENT: a second state the host carries,
-                    // worked out by an engine following `volume` - and a drag comes
-                    // back through `back`, in the source's own terms and type.
+                    // worked out from `volume` whenever it is written - and a drag
+                    // comes back through `back`, in the source's own terms and type.
                     Slider($volume.convert { $0 * 100 } back: { $0 / 100 })
+                        .accessibilityIdentifier("converters.volume.percent")
+                        .accessibilityLabel("Volume, in percent")
                         .minimum(0)
                         .maximum(100)
+                        .tint(Palette.subtle)
                     DebugInfoLabel()
                 }
 
                 row("3 · a caption from the conversion") {
                     // A caption from the conversion: words the host writes.
                     Text($volume.convert { "\(Int(($0 * 100).rounded()))%" })
+                        .font(.size(17))
                     DebugInfoLabel()
                 }
 
@@ -2577,27 +3964,39 @@ enum Listings {
                     // and the two captions would round it their own way.
                     HStack {
                         Stepper($celsius)
+                            .accessibilityIdentifier("converters.celsius")
+                            .accessibilityLabel("Celsius")
                             .step(5)
                             .minimum(-20)
                             .maximum(60)
                         Text($celsius.convert { "\(Int($0)) °C" })
+                            .font(.size(15))
                     }
+                    .spacing(10)
                     HStack {
                         Stepper($celsius.convert { $0 * 9 / 5 + 32 } back: { ($0 - 32) * 5 / 9 })
+                            .accessibilityIdentifier("converters.fahrenheit")
+                            .accessibilityLabel("Fahrenheit")
                             .step(9)
                             .minimum(-4)
                             .maximum(140)
                         Text($celsius.convert { "\(Int($0 * 9 / 5 + 32)) °F" })
+                            .font(.size(15))
                     }
+                    .spacing(10)
                     DebugInfoLabel()
                 }
 
                 row("5 · two states into one") {
                     // TWO STATES INTO ONE: an engine following both.
                     Slider($width)
+                        .accessibilityIdentifier("converters.width")
+                        .accessibilityLabel("Width")
                         .minimum(20)
                         .maximum(200)
                     Slider($height)
+                        .accessibilityIdentifier("converters.height")
+                        .accessibilityLabel("Height")
                         .minimum(20)
                         .maximum(200)
                     // The sides as they are shown, whole, and their product - not the product of what
@@ -2606,6 +4005,7 @@ enum Listings {
                         let (across, down) = (Int(w.rounded()), Int(h.rounded()))
                         return "\(across) × \(down) = \(across * down)"
                     })
+                        .font(.size(17))
                     DebugInfoLabel()
                 }
 
@@ -2614,6 +4014,8 @@ enum Listings {
                     // at build, and what is typed lands on `named` as the host's
                     // own write - so this row stays at one as well.
                     TextField($named)
+                        .accessibilityIdentifier("converters.named")
+                        .accessibilityLabel("A name for it")
                         .placeholder("Call it something")
                     DebugInfoLabel()
                 }
@@ -2621,14 +4023,40 @@ enum Listings {
                 row("7 · as many as you like") {
                     // AS MANY AS YOU LIKE: `.multi` names the states and `convert`
                     // is the arithmetic over them, in the order they were named -
-                    // two to ten of them, of any types the host carries. Nothing
+                    // two or more, of any types the host carries. Nothing
                     // is read here, so typing above rewrites this caption without
                     // building it.
                     Text(.multi($named, $width, $height)
                             .convert { "\($0): \(Int($1.rounded())) × \(Int($2.rounded()))" })
+                        .font(.size(17))
+                    DebugInfoLabel()
+                }
+
+                row("8 · a result with a motion of its own") {
+                    // TWO SOURCES, ONE RESULT, ITS OWN LAW: the bar's width is
+                    // where both are GOING, multiplied - worked out once a write -
+                    // and it travels there on a spring declared for the result
+                    // alone. The sources are plain numbers: nothing animates them.
+                    let area = Binding<Double>.multi($columns, $cell).convert { $0 * $1 }
+                    Rectangle()
+                        .fill(Palette.accent)
+                        .height(12)
+                        .cornerRadius(6)
+                        .width(area)
+                        .motionLaw(.spring(), for: area)
+                        .alignment(horizontal: .start)
+                        .accessibilityIdentifier("converters.bar")
+                    // The same result with no motion: the destination, at once.
+                    Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })
+                        .accessibilityIdentifier("converters.going")
+                        .font(.size(15))
+                    // One handler, two writes: the result is worked out once, from both.
+                    Button("Change both") { (columns, cell) = columns == 2 ? (3, 100) : (2, 80) }
+                        .accessibilityIdentifier("converters.both")
                     DebugInfoLabel()
                 }
             }
+            .spacing(10)
         }
 
         /// One row: a caption, then the content in a stack of its own, so the
@@ -2637,11 +4065,17 @@ enum Listings {
             ZStack {
                 VStack {
                     Text(caption)
+                        .font(.size(11))
+                        .textColor(Palette.subtle)
 
                     VStack(content: content)
+                        .spacing(4)
                 }
+                .spacing(6)
             }
             .style(.card)
+            .padding(10)
+            .shape(.roundedRectangle(8))
             .stroke(Palette.outline)
         }
         """#,
@@ -2669,7 +4103,7 @@ enum Listings {
             public static let tiers: [any Tier.Type] = [ViewContract.self]
 
             /// How long the cube's edge is, as a share of the room the view is given,
-            /// 0 through 1. A size HAS a half way, so a change travels and a walk of
+            /// 0 through 1. A size HAS a half way, so a change travels and an animation of
             /// it is a cube that grows.
             public static let size = ElementProperty<Self, Double>("size")
 
@@ -2701,7 +4135,7 @@ enum Listings {
                 setValue(Cube3DContract.size, value)
             }
 
-            /// The same edge, walked by the host from a state.
+            /// The same edge, animated by the host from a state.
             ///
             ///     @State private var size = 0.6
             ///
@@ -2714,11 +4148,11 @@ enum Listings {
             /// same state grows the cube on the host's own frames, and nothing here is
             /// built again for it.
             ///
-            /// A `.journey`: the host walks it and reports where the walk has got to,
-            /// which is what `$size.journey.value` reads - so `$size.journey.move(to: 1)`
-            /// grows the cube the way it moves any other walked value.
+            /// `.animated`: the host animates it on the state's channel - so
+            /// `$size.motionChannel?.move(to: 1)` grows the cube the way it moves any
+            /// other animated value.
             public func size(_ state: Binding<Double>) -> Modified {
-                setValue(Cube3DContract.size, on: state, as: .journey)
+                setValue(Cube3DContract.size, on: state, as: .animated)
             }
 
             /// Which color the cube is painted.
@@ -2752,25 +4186,82 @@ enum Listings {
                     .size($size)
                     .color(color)
                     .isSpinning($spinning)
-                    .horizontalAlignment(.center)
+                    .accessibilityIdentifier("cube3D.cube")
+                    .accessibilityLabel("Cube")
+                    .alignment(horizontal: .center)
 
-                Text($size.journey.convert { "Edge: \(Int($0.value * 100))% of the view" })
+                Text($size.convert { "Edge: \(Int($0 * 100))% of the view" })
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
                 Slider($size)
+                    .accessibilityIdentifier("cube3D.size")
+                    .accessibilityLabel("Edge")
                     .minimum(0.2)
                     .maximum(1)
+                    .tint(Palette.accent)
 
                 Picker(CubeColor.allCases, selection: $color) { "\($0)".titled }
+                    .accessibilityIdentifier("cube3D.color")
+                    .accessibilityLabel("Color")
                     .placeholder("Color")
 
-                Switch("Spin", isOn: $spinning)
-                    .horizontalAlignment(.center)
+                Toggle("Spin", isOn: $spinning).kind(.switch)
+                    .accessibilityIdentifier("cube3D.spin")
+                    .tint(Palette.accent)
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
+        }
+        """#,
+        "CurvedChart": #"""
+        // Sources/Samples/Shapes/CanvasAnimationSample.swift
+        @State private var rising = true
+
+        var body: some View {
+            VStack {
+                DebugInfoLabel()
+
+                Canvas {
+                    let left = Point(x: 6, y: rising ? 88 : 18)
+                    let right = Point(x: 238, y: rising ? 18 : 88)
+                    let curve = PathGeometry(from: left) { path in
+                        path.cubic(to: right, control1: Point(x: 122, y: left.y), control2: Point(x: 122, y: right.y))
+                    }
+
+                    // Fill a closed copy so the stroke follows only the top edge.
+                    Draw.fillColor(Palette.accent.opacity(0.18))
+                    Draw.fillPath(filledArea(under: curve))
+                    Draw.strokeColor(Palette.accent)
+                    Draw.lineWidth(4)
+                    Draw.strokePath(curve)
+                    Draw.fillColor(Palette.accent)
+                    for point in [left, right] {
+                        Draw.fillEllipse(x: point.x - 5, y: point.y - 5, width: 10, height: 10)
+                    }
+                }
+                .width(244)
+                .height(112)
+                .alignment(horizontal: .center)
+                .motionLaw(.eased(.milliseconds(560), curve: .sineInOut))
+
+                Button("Reverse slope") { rising.toggle() }
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+
+        private func filledArea(under curve: PathGeometry) -> PathGeometry {
+            var area = curve
+            area.line(to: Point(x: 238, y: 108))
+            area.line(to: Point(x: 6, y: 108))
+            area.close()
+            return area
         }
         """#,
         "DatePickerSample": #"""
         // Sources/Samples/DateTime/DatePickerSample.swift
-        @State private var due = CalendarDate(year: 2026, month: 8, day: 2)
+        @State private var due = LocalDate(year: 2026, month: 8, day: 2)
         @State private var chosen = ""
         @State private var picks = 0
 
@@ -2781,8 +4272,10 @@ enum Listings {
                 DebugInfoLabel()
 
                 DatePicker($due)
-                    .minimum(CalendarDate(year: 2020, month: 1, day: 1))
-                    .maximum(CalendarDate(year: 2030, month: 12, day: 31))
+                    .accessibilityIdentifier("datePicker.due")
+                    .accessibilityLabel("Due date")
+                    .minimum(LocalDate(year: 2020, month: 1, day: 1))
+                    .maximum(LocalDate(year: 2030, month: 12, day: 31))
                     .format(.long)
                     .onDateChanged { date in
                         chosen = date.text
@@ -2790,17 +4283,21 @@ enum Listings {
                     }
 
                 Text("Due \(due.text)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
                 Text(picks == 0
                     ? "onDateChanged has not fired"
                     : "onDateChanged: \(chosen), \(picks) so far")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
 
                 // A day written from the TREE is not a pick: the field moves and
                 // the count stays where it is.
-                Button("Push it to New Year")
-                    .horizontalAlignment(.center)
-                    .onClicked { due = CalendarDate(year: 2027, month: 1, day: 1) }
+                Button("Push it to New Year") { due = LocalDate(year: 2027, month: 1, day: 1) }
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "DeviceDisplaySample": #"""
@@ -2815,17 +4312,23 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(Int(device.display.width ?? 0)) × \(Int(device.display.height ?? 0)) px")
-                    .fontWeight(.bold)
+                    .font(.size(28).weight(.bold))
+                    .textAlignment(horizontal: .center)
 
                 Text(device.display.density.map { density in
                     "\(Int((device.display.width ?? 0) / density)) × "
                         + "\(Int((device.display.height ?? 0) / density)) pt at \(density)x"
                 } ?? "density not said")
+                    .font(.size(15))
 
                 Text("orientation · \(device.display.orientation)")
+                    .font(.size(15))
                 Text("rotation · \(device.display.rotation)")
+                    .font(.size(15))
                 Text(device.display.refreshRate.map { "refresh · \(Int($0)) Hz" } ?? "refresh · not said")
+                    .font(.size(15))
             }
+            .spacing(10)
         }
         """#,
         "DeviceInfoSample": #"""
@@ -2843,16 +4346,24 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(app.info.name) \(app.info.version) (\(app.info.build))")
-                    .fontWeight(.bold)
+                    .font(.size(22).weight(.bold))
+                    .textAlignment(horizontal: .center)
 
                 Text(app.info.packageName)
+                    .font(.size(15))
 
                 Text("device · \(device.info.manufacturer) \(device.info.model)")
+                    .font(.size(15))
                 Text("system · \(device.info.platform) \(device.info.platformVersion)")
+                    .font(.size(15))
                 Text("formFactor · \(device.info.formFactor)")
+                    .font(.size(15))
                 Text("virtual · \(device.info.isVirtual.map { $0 ? "yes" : "no" } ?? "not said")")
+                    .font(.size(15))
                 Text("name · \(device.info.name.isEmpty ? "not said" : device.info.name)")
+                    .font(.size(15))
             }
+            .spacing(10)
         }
         """#,
         "DialogsSample": #"""
@@ -2884,60 +4395,61 @@ enum Listings {
                 // this closure.
                 DebugInfoLabel()
 
-                // One button, nothing to answer: the handler resumes when it is
+                // One button, nothing to answer: its action resumes when it is
                 // dismissed, so the next line runs with the alert already gone.
-                Button("Tell me something")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await window.alert(
-                            "Saved", message: "The draft is safe")
-                        answer = "the alert was dismissed"
-                    }
+                Button("Tell me something", policy: .ignoreWhileRunning) {
+                    try await window.alert(
+                        "Saved", message: "The draft is safe")
+                    answer = "the alert was dismissed"
+                }
 
                 // Ask, await, branch - in one place, which is what an act is for.
                 // The cancel says the system's own word.
-                Button("Ask me a question")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let ok = try await window.confirm(
-                            "Delete draft?", message: "This cannot be undone", accept: "Delete")
-                        answer = ok ? "Delete pressed" : "cancelled"
-                    }
+                Button("Ask me a question", policy: .ignoreWhileRunning) {
+                    let ok = try await window.confirm(
+                        "Delete draft?", message: "This cannot be undone", accept: "Delete")
+                    answer = ok ? "Delete pressed" : "cancelled"
+                }
 
                 // The answer is the action chosen, as a value - nil for the
                 // cancel, or a sheet tapped away where the platform allows that.
-                Button("Offer me choices")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let choice = try await window.chooseAction(
-                            "Share via", among: Share.allCases, caption: \.title, destructive: .delete)
-                        answer = choice.map { "\($0.title) chosen" } ?? "nothing chosen"
-                    }
+                Button("Offer me choices", policy: .ignoreWhileRunning) {
+                    let choice = try await window.chooseAction(
+                        "Share via", among: Share.allCases, caption: \.title, destructive: .delete)
+                    answer = choice.map { "\($0.title) chosen" } ?? "nothing chosen"
+                }
 
                 // nil is CANCELLED; an accepted prompt with nothing typed comes
                 // back as "" - an empty answer, which is still an answer.
-                Button("Ask me to type")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let typed = try await window.prompt(
-                            "Rename", message: "A new name for the draft",
-                            placeholder: "Name", initialValue: name, maximumLength: 40)
-                        if let typed { name = typed }
-                        answer = typed.map { "renamed to '\($0)'" } ?? "cancelled"
-                    }
+                Button("Ask me to type", policy: .ignoreWhileRunning) {
+                    let typed = try await window.prompt(
+                        "Rename", message: "A new name for the draft",
+                        placeholder: "Name", initialValue: name, maximumLength: 40)
+                    if let typed { name = typed }
+                    answer = typed.map { "renamed to '\($0)'" } ?? "cancelled"
+                }
 
                 // One character at most, as the user sees one: a letter with its
                 // accent laid over it, a family of three joined - a second is cut
                 // as it is typed, and a cancel keeps the mark.
-                Button("Ask for one character")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let typed = try await window.prompt(
-                            "Mark", message: "One character for the draft",
-                            placeholder: "Mark", initialValue: mark, maximumLength: 1)
-                        if let typed { mark = typed }
-                        answer = typed.map { "marked '\($0)'" } ?? "cancelled"
-                    }
+                Button("Ask for one character", policy: .ignoreWhileRunning) {
+                    let typed = try await window.prompt(
+                        "Mark", message: "One character for the draft",
+                        placeholder: "Mark", initialValue: mark, maximumLength: 1)
+                    if let typed { mark = typed }
+                    answer = typed.map { "marked '\($0)'" } ?? "cancelled"
+                }
 
                 Text(answer)
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
                 Text("the draft is called '\(name)', marked '\(mark)'")
+                    .font(.size(14))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "DragAndDropSample": #"""
@@ -2945,6 +4457,7 @@ enum Listings {
         @State private var items = ["Alpha", "Beta", "Gamma"]
         @State private var basket: [String] = []
         @State private var over = false
+        @State private var draggable = true
         @State private var finished = "nothing dragged yet"
 
         /// Whether a drag held over the basket swaps it for a new one, and which
@@ -2958,48 +4471,69 @@ enum Listings {
                 // so a drop builds this closure.
                 DebugInfoLabel()
 
-                SectionTitle("Drag from here")
+                Toggle("Allow dragging", isOn: $draggable).kind(.switch)
 
                 HStack {
                     ForEach(items) { item in
                         ZStack {
                             Text(item)
+                                .font(.size(14))
+                                .padding(horizontal: 12, vertical: 8)
                         }
                         .style(.card)
                         .stroke(Palette.outline)
                         .lineWidth(1)
+                        .shape(.roundedRectangle(8))
                         // What travels is decided before the drag starts: a
                         // native drag session needs its payload at once.
                         .dragText(item)
+                        .isDraggable($draggable)
+                        .onDragStarting { finished = "Dragging \(item)" }
                         // The view that was DRAGGED hears when its own drag ends,
                         // wherever it ended.
                         .onDragEnded { finished = "\(item): drop finished" }
                         .id(item)
                     }
                 }
+                .spacing(8)
 
                 Text(finished)
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
 
                 SectionTitle("Drop here")
 
                 ZStack {
                     VStack {
                         Text("Basket \(basketNumber)")
+                            .font(.size(12))
+                            .textColor(Palette.subtle)
+                            .textAlignment(horizontal: .center)
 
                         Text(over
                             ? "let go to drop it"
                             : (basket.isEmpty ? "nothing yet" : "\(basket.count) dropped"))
+                            .font(.size(15))
+                            .textAlignment(horizontal: .center)
 
                         ForEach(Array(basket.enumerated()), id: \.offset) { pair in
                             Text(pair.element)
+                                .font(.size(13))
+                                .textColor(Palette.subtle)
+                                .textAlignment(horizontal: .center)
                         }
                     }
+                    .spacing(4)
+                    .padding(24)
                 }
                 .style(.card)
                 // Lit while something is over it and dark again once it leaves,
                 // which is what the two events are for.
                 .stroke(over ? Palette.accent : Palette.outline)
                 .lineWidth(over ? 2 : 1)
+                .shape(.roundedRectangle(10))
+                .background(over ? Palette.selected : .transparent)
                 .onDragEntered { over = true }
                 .onDragExited { over = false }
                 // A drop is not a leave, so the light comes down here too. Words
@@ -3011,13 +4545,14 @@ enum Listings {
                 // A new basket in the old one's place: the drag goes on over it.
                 .id(basketNumber)
 
-                Switch("Swap the basket while a drag is over it", isOn: $swaps)
+                Toggle("Swap the basket while a drag is over it", isOn: $swaps).kind(.switch)
+                    .accessibilityIdentifier("drag.swaps")
 
-                Button("Empty it")
-                    .horizontalAlignment(.center)
+                Button("Empty it") { basket = [] }
+                    .alignment(horizontal: .center)
                     .isEnabled(!basket.isEmpty)
-                    .onClicked { basket = [] }
             }
+            .spacing(12)
             // A second over the basket swaps it; a drag leaving sooner cancels it.
             .onChanged(over, policy: .cancelPrevious) {
                 guard over, swaps else { return }
@@ -3042,41 +4577,59 @@ enum Listings {
                 card("Tap the turned card")
                     .rotation(20)
                     .onTapped { turned += 1 }
+                    .accessibilityIdentifier("drawnAway.turned")
 
-                // Moved 120 points to the right: a tap where it stands counts, one where its frame lies does not.
+                // Moved 50 points to the right: a tap where it stands counts, one where its frame lies does not.
                 card("Tap the moved card")
-                    .translationX(120)
+                    .translationX(50)
                     .onTapped { moved += 1 }
+                    .accessibilityIdentifier("drawnAway.moved")
 
                 // Grown by half: a tap on the grown edge counts.
                 card("Tap the grown card")
                     .scale(1.5)
                     .onTapped { grown += 1 }
+                    .accessibilityIdentifier("drawnAway.grown")
 
                 Text("Turned \(turned), moved \(moved), grown \(grown)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
+                    .accessibilityIdentifier("drawnAway.counts")
             }
+            .spacing(36)
         }
 
         private func card(_ words: String) -> some View {
             ZStack {
                 Text(words)
+                    .font(.size(15))
+                    .padding(horizontal: 12, vertical: 20)
+                    .textAlignment(horizontal: .center)
             }
-            .width(220)
+            .width(180)
             .style(.card)
+            // Lit while pressed, so a tap shows where it landed.
+            .controlState(.pressed) { $0.background(Palette.selected) }
             .stroke(Palette.outline)
             .lineWidth(1)
+            .shape(.roundedRectangle(10))
         }
         """#,
         "DrivenReadingSample": #"""
         // Sources/Samples/Driven/DrivenReadingSample.swift
-        /// The bar's width, driven - so both readings live here and neither costs
-        /// a render.
+        /// The bar's width, driven - so neither reading costs a render.
         @State private var width = 60.0
+
+        /// What the engine sampling the bar's width writes: the caption's
+        /// words, and how far apart the two readings are. The host shows both;
+        /// no body reads them.
+        @State private var readings = "going to 60 — showing 60"
+        @State private var apart = 0.0
 
         var body: some View {
             VStack {
-                // NOTHING in this closure reads: the bar is a channel and both
-                // readings are CONVERSIONS of it, worked out by the host on its own
+                // NOTHING in this closure reads: the bar is a channel, and both
+                // readings are written by an engine sampling it on the host's own
                 // frames. So this stays at one build while the numbers move on
                 // every frame.
                 DebugInfoLabel()
@@ -3088,16 +4641,26 @@ enum Listings {
                 .style(.card)
                 .width($width)
                 .height(28)
+                .background(Palette.accent)
+                .shape(.roundedRectangle(8))
                 .lineWidth(0)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
 
-                // The two readings, off ONE journey: `destination` is where the
-                // value is going and `value` where it has got to.
-                Text($width.journey.convert {
-                        "going to \(Int($0.destination)) — showing \(Int($0.value))"
-                    })
+                // The two readings, off ONE sample the engine is handed:
+                // `destination` is where the host is taking the value and `value`
+                // where it has got to, both of the same frame. The distance
+                // between them is written as it is, and shown on that frame.
+                Text($readings)
+                    .font(.size(17))
+                    .engine(sampling: $width) { _, width in
+                        readings = "going to \(Int(width.destination)) — showing \(Int(width.value))"
+                        apart = abs(width.destination - width.value)
+                        return .wait
+                    }
 
                 Text("how far apart the two readings are")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
 
                 // The SAME arithmetic drawn: the distance between where the value
                 // is going and where it is. It is widest the moment a button is
@@ -3106,28 +4669,33 @@ enum Listings {
                     Text("")
                 }
                 .style(.card)
-                .width($width.journey.convert { abs($0.destination - $0.value) })
+                .width($apart)
+                // A number worked out, not chosen: it stands at once, never animated.
+                .motionLaw(.none, for: $apart)
                 .height(10)
+                .background(Palette.subtle)
+                .shape(.roundedRectangle(5))
                 .lineWidth(0)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
 
                 HStack {
-                    Button("Grow")
-                        .onClicked {
-                            $width.journey.move(to: 300, .eased(.milliseconds(1600), curve: .cubicOut))
-                        }
+                    // A command goes to the width's channel, which is there
+                    // while the bar shows the width.
+                    Button("Grow") {
+                        try $width.motionChannel?.move(to: 300, .eased(.milliseconds(1600)))
+                    }
 
-                    Button("Shrink")
-                        .onClicked {
-                            $width.journey.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
-                        }
+                    Button("Shrink") {
+                        try $width.motionChannel?.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
+                    }
 
-                    // Stopping leaves the value where it stands, and the
-                    // destination is mirrored onto it - so both readings agree again.
-                    Button("Stop")
-                        .onClicked { $width.journey.stop() }
+                    // Stopping leaves the value where it stands, and the state
+                    // takes that as where it is going - so both readings agree again.
+                    Button("Stop") { try $width.motionChannel?.stop() }
                 }
+                .spacing(10)
             }
+            .spacing(12)
         }
         """#,
         "DrivenSample": #"""
@@ -3142,6 +4710,10 @@ enum Listings {
 
         /// The rail's color, which the HOST carries with no engine at all.
         @State private var tint = Palette.outline
+
+        /// How far the marker has got, in words the engine below writes and the
+        /// host shows: no body reads them.
+        @State private var percent = "0%"
 
         /// How far the marker may travel - the rail's width less its own.
         private static let run = 240.0
@@ -3161,67 +4733,82 @@ enum Listings {
                         Rectangle()
                             .fill($tint)
                             .height(6)
-                            .verticalAlignment(.center)
+                            .cornerRadius(3)
+                            .alignment(vertical: .center)
 
                         Rectangle()
                             .fill(Palette.brand)
                             .width(20)
                             .height(20)
-                            .horizontalAlignment(.start)
-                            .verticalAlignment(.center)
+                            .cornerRadius(10)
+                            .alignment(horizontal: .start, vertical: .center)
                             .translationX($offset)
                     }
                     .width(260)
                     .height(28)
                 }
                 .style(.card)
+                .padding(16)
+                .background(Palette.well)
                 .stroke(.transparent)
-                .horizontalAlignment(.center)
+                .shape(.roundedRectangle(12))
+                .alignment(horizontal: .center)
 
-                // A CONVERSION of the same driven value: the host works the words
-                // out on its own frames, from where the marker HAS GOT TO, and
-                // nothing here reads anything.
-                Text($offset.journey.convert { "\(Int(($0.value / Self.run * 100).rounded()))%" })
-                    .fontWeight(.bold)
-                    .horizontalAlignment(.center)
+                // WORDS AN ENGINE WRITES, sampling the same value: before each
+                // frame is shown it is handed where the marker HAS GOT TO and
+                // writes the percentage, and nothing here reads anything.
+                Text($percent)
+                    .font(.size(28).weight(.bold))
+                    .alignment(horizontal: .center)
+                    .engine(sampling: $offset) { _, offset in
+                        percent = "\(Int((offset.value / Self.run * 100).rounded()))%"
+                        return .wait
+                    }
 
                 // Off ordinary state: described again each time the switch is
                 // thrown.
                 Text("Sent under \(law)")
-                    .horizontalAlignment(.center)
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .alignment(horizontal: .center)
 
                 HStack {
-                    button("Empty") { go(to: 0) }
-                    button("Half") { go(to: 0.5) }
-                    button("Full") { go(to: 1) }
+                    button("Empty") { try go(to: 0) }
+                    button("Half") { try go(to: 0.5) }
+                    button("Full") { try go(to: 1) }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
 
                 SwitchRow("Take the long way", $slowly)
             }
+            .spacing(12)
+            // THE LAW BOTH VALUES TRAVEL UNDER, declared for each: the switch
+            // gives the next destination its way.
+            .motionLaw(Self.law(slowly: slowly), for: $offset)
+            .motionLaw(Self.law(slowly: slowly), for: $tint)
         }
 
-        /// One place to be sent to, under whichever law the switch asks for.
-        private func go(to place: Double) {
-            let law: Motion = slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
+        /// The law the switch asks for.
+        private static func law(slowly: Bool) -> MotionLaw {
+            slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
+        }
 
-            $offset.journey.motion = law
+        /// One place to be sent to: written, and traveling under the law declared for each value.
+        private func go(to place: Double) throws {
             offset = Self.run * place
-
-            $tint.journey.motion = law
             tint = place > 0 ? Palette.accent : Palette.outline
         }
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-            Button(caption)
-                .onClicked(act)
+            Button(caption, action: act)
         }
         """#,
         "EngineAnimationSample": #"""
         // Sources/Samples/Driven/EngineAnimationSample.swift
-        /// Where the dot is going - and, frame by frame, where the engine has it.
-        @State(animatedBy: .engine) private var offset = 0.0
+        /// Where the dot is going; where it stands frame by frame is the engine's to say.
+        @State private var offset = 0.0
 
         var body: some View {
             VStack {
@@ -3230,33 +4817,34 @@ enum Listings {
                     .width(32)
                     .height(32)
                     .translationX($offset)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 HStack {
-                    Button("Left").onClicked { offset = -120 }
-                    Button("Center").onClicked { offset = 0 }
-                    Button("Right").onClicked { offset = 120 }
+                    Button("Left") { offset = -120 }
+                    Button("Center") { offset = 0 }
+                    Button("Right") { offset = 120 }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
             }
-            .engine(tracking: $offset) { cycle in
-                let journey = $offset.journey
+            .spacing(16)
+            // THE ENGINE THAT ANIMATES THE STATE, while this view stands.
+            .engine(animating: $offset) { cycle, motion in
+                // A spring towards the destination, damped by the speed.
+                let seconds = cycle.elapsedSeconds
+                let pull = (motion.destination - motion.value) * 180 - motion.velocity * 12
+                let velocity = motion.velocity + pull * seconds
+                let value = motion.value + velocity * seconds
 
-                // With less motion the dot lands where it is sent.
-                guard !cycle.reducesMotion else {
-                    journey.snap(to: journey.destination)
+                // Near enough and slow enough, it is there: the engine says so.
+                guard abs(motion.destination - value) > 0.5 || abs(velocity) > 1 else {
+                    motion.finish()
                     return .wait
                 }
 
-                // A spring towards the destination, damped by the speed.
-                let seconds = cycle.elapsedSeconds
-                let pull = (journey.destination - journey.value) * 180 - journey.velocity * 12
-                journey.velocity += pull * seconds
-                journey.value += journey.velocity * seconds
-
-                guard abs(journey.destination - journey.value) < 0.5, abs(journey.velocity) < 1 else { return .again }
-                journey.snap(to: journey.destination)
-                return .wait
+                // This frame's place and speed; the host shows it as it comes.
+                motion.update(value: value, velocity: velocity)
+                return .again
             }
         }
         """#,
@@ -3293,23 +4881,28 @@ enum Listings {
                 ZStack {
                     // Off a driven state: written ten times a second, never described.
                     Text($reading)
-                        .fontWeight(.bold)
-                        .horizontalAlignment(.center)
+                        .font(.size(44).weight(.bold))
+                        .textAlignment(horizontal: .center)
+                        .alignment(horizontal: .center)
                 }
                 .style(.card)
+                .padding(horizontal: 24, vertical: 16)
+                .background(Palette.well)
                 .stroke(.transparent)
-                .horizontalAlignment(.center)
+                .shape(.roundedRectangle(12))
+                .alignment(horizontal: .center)
 
                 // Off state: the same reading, described every time it lands.
                 Text("Lap: \(lap)")
-                    .horizontalAlignment(.center)
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .alignment(horizontal: .center)
 
                 HStack {
-                    Button($caption)
-                        .onClicked {
-                            running.toggle()
-                            caption = running ? "Stop" : "Start"
-                        }
+                    Button($caption) {
+                        running.toggle()
+                        caption = running ? "Stop" : "Start"
+                    }
 
                     button("Lap") { lap = reading }
 
@@ -3323,8 +4916,10 @@ enum Listings {
                         lap = "-"
                     }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
             }
+            .spacing(12)
             .engine(tracking: $running) { cycle in
                 guard running else { return .wait }
 
@@ -3339,8 +4934,7 @@ enum Listings {
 
         /// The buttons whose caption is their own rather than a driven state's.
         private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-            Button(caption)
-                .onClicked(act)
+            Button(caption, action: act)
         }
         """#,
         "EngineOrder": #"""
@@ -3362,14 +4956,18 @@ enum Listings {
         var body: some View {
             VStack {
                 Text($counted)
+                    .accessibilityIdentifier("engine.counted")
 
                 Text($seen)
+                    .accessibilityIdentifier("engine.seen")
 
-                Switch("Words first", isOn: $wordsFirst)
+                Toggle("Words first", isOn: $wordsFirst).kind(.switch)
+                    .accessibilityIdentifier("engine.words.first")
 
-                Button("Tap")
-                    .onClicked { taps += 1 }
+                Button("Tap") { taps += 1 }
+                    .accessibilityIdentifier("engine.tap")
             }
+            .spacing(12)
             // Counts the taps.
             .engine(following: $taps, priority: 0) { _ in
                 count = taps
@@ -3404,7 +5002,10 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("\(session.name) - \(session.visits) visit(s)")
+                        .font(.size(17))
+                        .textAlignment(horizontal: .center)
                 }
+                .spacing(2)
             }
         }
 
@@ -3416,6 +5017,8 @@ enum Listings {
 
             var body: some View {
                 TextField(session.$name)
+                    .accessibilityIdentifier("environment.name")
+                    .accessibilityLabel("Signed-in name")
                     .placeholder("Signed-in name")
             }
         }
@@ -3432,17 +5035,18 @@ enum Listings {
                 VStack {
                     VisitBadge()
 
-                    Button("Visit again")
-                        .horizontalAlignment(.center)
-                        .onClicked { session.visits += 1 }
+                    Button("Visit again") { session.visits += 1 }
+                        .alignment(horizontal: .center)
 
                     NameEditor()
                 }
                 .environment(session)
+                .spacing(12)
 
                 VisitBadge()
                     .environment(preview)
             }
+            .spacing(14)
         }
         """#,
         "Explanations": #"""
@@ -3451,9 +5055,11 @@ enum Listings {
 
         var body: some View {
             HStack {
-                Button("Sync").onClicked { explained = "Sync keeps your mail the same on every device." }
-                Button("Backup").onClicked { explained = "Backup saves a copy of your mail every night." }
+                Button("Sync") { explained = "Sync keeps your mail the same on every device." }
+                Button("Backup") { explained = "Backup saves a copy of your mail every night." }
             }
+            .spacing(10)
+            .alignment(horizontal: .start)
             .popover(item: $explained) { words in
                 Text(words).width(220).padding(16)
             }
@@ -3467,49 +5073,48 @@ enum Listings {
         @State private var saved: ChosenFile?
         @State private var answer = "nothing opened or saved yet"
         @State private var dropping = false
+        @State private var writing = false
 
         var body: some View {
             VStack {
                 TextEditor($words)
                     .height(96)
 
-                // The contents go first; nil is a cancel.
-                Button("Save…")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let text = FileType("Text", extensions: ["txt"])
-                        saved = try await window.saveFile(Array(words.utf8), name: "Note", types: [text])
-                        answer = saved.map { "saved as \($0.name)" } ?? "cancelled"
-                    }
+                // One write at a time: neither button acts while the other's write runs.
+                Button("Save…", policy: .ignoreWhileRunning, action: saveToNewFile)
+                    .isEnabled(!writing)
+
+                Button("Update saved file", policy: .ignoreWhileRunning, action: updateSavedFile)
+                    .isEnabled(!writing && saved != nil)
 
                 // No file longer than 1 KB is read whole: one byte past it says it is longer.
-                Button("Open…")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let text = FileType("Text", extensions: ["txt", "md"])
-                        guard let file = try await window.openFile(types: [text]) else {
-                            return answer = "cancelled"
-                        }
-                        let start = try await file.read(atMost: 1025)
-                        guard start.count <= 1024 else { return answer = "\(file.name) is longer than 1 KB" }
-                        words = String(decoding: start, as: UTF8.self)
-                        answer = "opened \(file.name)"
+                Button("Open…", policy: .ignoreWhileRunning) {
+                    let text = FileType("Text", extensions: ["txt", "md"])
+                    guard let file = try await window.openFile(types: [text]) else {
+                        return answer = "cancelled"
                     }
+                    let start = try await file.read(atMost: 1025)
+                    guard start.count <= 1024 else { return answer = "\(file.name) is longer than 1 KB" }
+                    words = String(decoding: start, as: UTF8.self)
+                    answer = "opened \(file.name)"
+                }
 
                 // The system opens it in the application it gives its kind.
-                Button("Launch the saved file")
+                Button("Launch the saved file", policy: .ignoreWhileRunning) { if let saved { try await saved.launch() } }
                     .isEnabled(saved != nil)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        if let saved { try await saved.launch() }
-                    }
 
-                Button("Launch swift.org")
-                    .onClicked(policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
+                Button("Launch swift.org", policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
 
                 // A text file dragged from the system onto it is read into the editor.
                 ZStack {
                     Text(dropping ? "let go to read it" : "Drop a text file here")
+                        .font(.size(15))
+                        .textAlignment(horizontal: .center)
+                        .padding(20)
                 }
                 .stroke(dropping ? Palette.accent : Palette.outline)
                 .lineWidth(dropping ? 2 : 1)
+                .shape(.roundedRectangle(10))
                 .onDragEntered { dropping = true }
                 .onDragExited { dropping = false }
                 .onDropped(files: [FileType("Text", extensions: ["txt", "md"])], policy: .waitForPrevious) { files in
@@ -3521,99 +5126,38 @@ enum Listings {
                 }
 
                 Text(answer)
-            }
-        }
-        """#,
-        "FillSample": #"""
-        // Sources/Samples/Layout/FillSample.swift
-        /// Whether the room between the words is a space rather than a fill.
-        @State private var spaced = false
-
-        /// How many taps the clear fill heard.
-        @State private var taps = 0
-
-        var body: some View {
-            VStack {
-                SectionTitle("Offered or left")
-
-                // Along a stack a fill is as long as it says: the one between the words says nothing, so it gets no
-                // room and is gone; the one at the foot says 24 and stands 24 tall. A space pushes, taking the rest.
-                VStack {
-                    Text("Top")
-                    if spaced {
-                        Space()
-                            .background(Palette.accent)
-                            .shape(.roundedRectangle(10))
-                    } else {
-                        Fill(Palette.accent)
-                            .shape(.roundedRectangle(10))
-                    }
-                    Text("Bottom")
-                    Fill(Palette.brand)
-                        .height(24)
-                        .shape(.roundedRectangle(6))
-                }
-                .spacing(8)
-                .height(160)
-
-                Switch("A space, not a fill", isOn: $spaced)
-
-                SectionTitle("Across")
-
-                // As wide as it says, as tall as its row offers.
-                HStack {
-                    Fill(Palette.accent)
-                        .width(4)
-                    Text("Take the room you are given.")
-                        .fontAttributes(.italic)
-                        .padding(horizontal: 0, vertical: 8)
-                }
-                .spacing(10)
-
-                SectionTitle("Made of")
-
-                // Each over a stripe of color, so what it lets through shows.
-                Grid {
-                    tile("Color", Fill(Palette.accent), over: .tomato).gridColumn(0)
-                    tile("Gradient", Fill(Palette.identity), over: .gold).gridColumn(1)
-                    tile("Blur", Fill(.blur(.regular)), over: .steelBlue).gridColumn(2)
-                    tile("Glass", Fill(.glass(.regular)), over: .white).gridColumn(3)
-                }
-                .columns(.fill, .fill, .fill, .fill)
-                .height(110)
-                .shape(.roundedRectangle(14))
-                .clipsContent(true)
-
-                SectionTitle("For the hand")
-
-                // Clear, only outlined, it still hears a tap anywhere on it.
-                ZStack {
-                    Text(taps == 0 ? "Tap anywhere here" : taps == 1 ? "Tapped once" : "Tapped \(taps) times")
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
-                    Fill()
-                        .shape(.roundedRectangle(14))
-                        .stroke(Palette.outline)
-                        .lineWidth(1)
-                        .onTapped { taps += 1 }
-                }
-                .height(80)
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
             }
             .spacing(12)
         }
 
-        /// A rounded fill with its name in its middle, standing alike on every side in a stripe of `stripe`.
-        private func tile(_ name: String, _ fill: Fill, over stripe: Color) -> ZStack {
-            ZStack {
-                Fill(stripe)
-                fill
-                    .shape(.roundedRectangle(10))
-                    .margin(12)
-                Text(name)
-                    .fontSize(12)
-                    .fontWeight(.bold)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+        // The contents go first; nil is a cancel, which keeps the file saved before.
+        private func saveToNewFile() async throws {
+            writing = true
+            defer { writing = false }
+            let text = FileType("Text", extensions: ["txt"])
+            guard let file = try await window.saveFile(Array(words.utf8), name: "Note", types: [text]) else {
+                return answer = "cancelled"
+            }
+            saved = file
+            answer = "saved as \(file.name)"
+        }
+
+        // The words written now go to the file saved before; a later edit stays unsaved.
+        private func updateSavedFile() async throws {
+            guard let target = saved else { return }
+            writing = true
+            defer { writing = false }
+            let snapshot = words
+            do {
+                try await target.replaceContents(Array(snapshot.utf8))
+                guard saved == target else { return }
+                answer = words == snapshot ? "Saved" : "Newer edits are still unsaved"
+            } catch DocumentWriteError.outcomeUnknown {
+                answer = "Check the file before trying again"
+            } catch {
+                answer = "Use Save… to choose a destination"
             }
         }
         """#,
@@ -3635,24 +5179,24 @@ enum Listings {
                 Canvas {
                     Draw.strokeColor(Palette.outline)
                     Draw.lineWidth(1)
-                    Draw.strokeRoundedRectangle(x: 1, y: 1, width: 298, height: 118, cornerRadius: 8)
+                    Draw.strokeRoundedRectangle(x: 1, y: 1, width: 268, height: 118, cornerRadius: 8)
 
                     Draw.fillColor(Palette.accent)
                     for point in trail {
                         Draw.fillEllipse(x: point.x - 4, y: point.y - 4, width: 8, height: 8)
                     }
                 }
-                .width(300)
+                .width(270)
                 .height(120)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .onPointerPressed { trail = [$0] }
                 .onPanUpdated { pan in trail = Array((trail + [pan.at]).suffix(120)) }
 
-                Button("Clear")
-                    .horizontalAlignment(.center)
+                Button("Clear") { trail = [] }
+                    .alignment(horizontal: .center)
                     .isEnabled(!trail.isEmpty)
-                    .onClicked { trail = [] }
             }
+            .spacing(12)
         }
         """#,
         "FollowsState": #"""
@@ -3683,9 +5227,133 @@ enum Listings {
                 }
                 .height(120)
 
-                Button("Different numbers")
-                    .horizontalAlignment(.center)
-                    .onClicked { bars = bars.map { _ in Double.random(in: 0.15...1) } }
+                Button("Different numbers") { bars = bars.map { _ in Double.random(in: 0.15...1) } }
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+        """#,
+        "FontSample": #"""
+        // Sources/Samples/Text/FontSample.swift
+        /// A font kept as a value and handed to a text and a field alike.
+        static let code = Font.monospaced.size(13)
+
+        /// The words a field edits in that font.
+        @State private var source = "let total = 3"
+
+        /// The step a line stands at, moved by the buttons and handed to the line as a state.
+        @State private var role = TextRole.title
+
+        /// The seconds a countdown has left, and whether its digits are all as wide.
+        @State private var seconds = 20
+        @State private var monospaced = true
+
+        var body: some View {
+            VStack {
+                Text("Display").font(.display)
+                Text("Title").font(.title)
+                Text("Subtitle").font(.subtitle)
+                Text("Headline").font(.headline)
+                Text("Body").font(.body)
+                Text("Caption").font(.caption)
+
+                HStack {
+                    Text("Regular").font(.weight(.regular))
+                    Text("Medium").font(.weight(.medium))
+                    Text("Semibold").font(.weight(.semibold))
+                    Text("Bold").font(.weight(.bold))
+                }
+                .spacing(16)
+
+                Text("A title, at a weight of its own").font(.title.weight(.regular))
+
+                // One font for both; each platform answers `.monospaced` with its own font of letters one width.
+                Text("iiii WWWW").font(Self.code)
+                TextField($source).font(Self.code)
+
+                // A run says the platform's own font again inside a text set in letters of one width.
+                Text {
+                    TextSpan("Letters of one width, ")
+                    TextSpan("and the platform's own.").font(.system)
+                }
+                .font(.monospaced)
+
+                Text("Stepped through the ramp").font(role: $role)
+
+                HStack {
+                    Button("Larger") { role = TextRole(rawValue: role.rawValue - 1) ?? .display }
+                    Button("Smaller") { role = TextRole(rawValue: role.rawValue + 1) ?? .caption }
+                }
+                .spacing(8)
+
+                // With digits of their own width, the words after the number move as it counts.
+                HStack {
+                    Text("\(seconds) s left").font(.attributes(monospaced ? .monospacedDigits : []))
+                    Button("Count down", policy: .cancelPrevious) {
+                        seconds = 20
+                        while seconds > 0 {
+                            try await Task.sleep(for: .milliseconds(300))
+                            seconds -= 1
+                        }
+                    }
+                }
+                .spacing(12)
+
+                Toggle("Digits of one width", isOn: $monospaced).kind(.switch)
+            }
+            .spacing(8)
+        }
+        """#,
+        "FormKeepingItsHandle": #"""
+        // Sources/Samples/State/ControlSample.swift
+        @State private var form = SearchForm()
+        @State private var shown = true
+        @State private var says = "Begin editing, hide the field, begin again."
+
+        var body: some View {
+            VStack {
+                Toggle("Show the field", isOn: $shown).kind(.switch)
+                    .accessibilityIdentifier("control.form.shown")
+
+                if shown {
+                    TextField(form.$query)
+                        .accessibilityIdentifier("control.form.field")
+                        .placeholder("Search")
+                        .control(form.queryField)
+                }
+
+                // The model calls through the handle it keeps; the view only pins it.
+                Button("Begin editing", policy: .ignoreWhileRunning, action: beginEditing)
+                    .accessibilityIdentifier("control.form.begin")
+
+                Text(says)
+                    .accessibilityIdentifier("control.form.says")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+
+        private func beginEditing() async throws {
+            do {
+                says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
+            } catch {
+                says = "\(error)"
+            }
+        }
+
+        /// A form: its words, and the handle of the field showing them.
+        @MainActor
+        private final class SearchForm {
+            @State var query = ""
+            @State private var editor = Control<TextField>()
+
+            /// The handle the form's view pins on its field.
+            var queryField: Control<TextField> { editor }
+
+            func beginEditing() async throws -> Bool {
+                try await editor.focus()
             }
         }
         """#,
@@ -3710,11 +5378,16 @@ enum Listings {
                 ForEach(rows, id: \.0) { row in
                     VStack {
                         Text(row.0)
+                            .font(.size(11))
+                            .textColor(Palette.subtle)
 
                         Text(row.1)
+                            .font(.size(15))
                     }
+                    .spacing(1)
                 }
             }
+            .spacing(10)
             .onCreated {
                 let hostZone = locale.timeZone?.identifier ?? ""
 
@@ -3792,6 +5465,80 @@ enum Listings {
             let h = abs(seconds) / 3600
             let m = (abs(seconds) % 3600) / 60
             return "GMT\(sign)\(pad(h)):\(pad(m))"
+        }
+        """#,
+        "FrameStages": #"""
+        // Sources/Samples/Layout/GeometryReaderSample.swift
+        @State private var placed = Rect(x: 0, y: 0, width: 0, height: 0)
+        @State private var drawn = Rect(x: 0, y: 0, width: 0, height: 0)
+
+        @State private var larger = false
+        @State private var far = false
+
+        // THE SAME VIEW, ASKED ONCE through its handle: both rectangles, and how
+        // it is drawn at that moment.
+        @State private var card = Control<Rectangle>()
+        @State private var asked = "asked · -"
+
+        var body: some View {
+            VStack {
+                VStack {
+                    Rectangle()
+                        .fill(Palette.accent)
+                        .cornerRadius(8)
+                        .width(80)
+                        .height(48)
+                        // A TRANSFORM: it moves what is drawn, never the layout.
+                        .scale(larger ? 1.4 : 1)
+                        // THE LAYOUT'S OWN: the stack carries the card across.
+                        .alignment(horizontal: far ? .end : .start)
+                        // ONE VIEW, TWO RECTANGLES, a state each: where its layout
+                        // puts it, and the rectangle around what is drawn of it.
+                        .samples(\.layoutFrame, into: $placed)
+                        .samples(\.presentationFrame, into: $drawn)
+                        .control(card)
+                        .accessibilityIdentifier("stages.card")
+                }
+                // Slow enough to read the numbers on the way.
+                .motionLaw(.eased(.milliseconds(1200)))
+                .padding(24)
+                .background(Palette.selected)
+
+                SwitchRow("Larger", $larger)
+                SwitchRow("At the far end", $far)
+
+                Text($placed.convert { "layout · \(Self.words($0))" })
+                    .accessibilityIdentifier("stages.layout")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
+
+                Text($drawn.convert { "drawn · \(Self.words($0))" })
+                    .accessibilityIdentifier("stages.drawn")
+                    .font(.size(13))
+                    .textColor(Palette.brand)
+                    .textAlignment(horizontal: .center)
+
+                // ONE READING, where the two above follow: pressed while the
+                // card moves, it says where the movement has got it to.
+                Button("Ask once", policy: .ignoreWhileRunning, action: askOnce)
+                    .accessibilityIdentifier("stages.ask")
+
+                Text($asked)
+                    .accessibilityIdentifier("stages.asked")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+
+        private func askOnce() async throws {
+            let sample = try await card.presentationSample()
+            asked = "asked · \(Self.words(sample.presentationFrame)) at \(Int((sample.scaleX * 100).rounded()))%"
+        }
+
+        /// A rectangle in whole points: its corner, then its size.
+        static func words(_ rect: Rect) -> String {
+            "\(Int(rect.x.rounded())), \(Int(rect.y.rounded())) · \(Int(rect.width.rounded())) × \(Int(rect.height.rounded()))"
         }
         """#,
         "Gallery.Looks": #"""
@@ -3908,7 +5655,7 @@ enum Listings {
 
         /// The look the gallery wears in one theme: its bars, and what its window, its
         /// sidebar and its sidebar sliding over the page are made of. A scene keeps
-        /// each of its fields under a key of its own (SessionStyle).
+        /// each of its fields under a key of its own (SessionAppearance).
         struct ThemeLook: Equatable {
             var bars: SurfaceLook
             var window: SurfaceLook
@@ -3961,7 +5708,7 @@ enum Listings {
         }
 
 
-        // Sources/Styles/GalleryColors.swift
+        // Sources/Styles/GallerySurface.swift
         /// A part of the gallery a color paints - each has a color of the gallery's
         /// own, made to sit with the platform's look.
         enum GallerySurface {
@@ -3981,8 +5728,8 @@ enum Listings {
             }
         }
         """#,
-        "Gallery.SessionStyle": #"""
-        // Sources/Gallery/SessionStyle.swift
+        "Gallery.SessionAppearance": #"""
+        // Sources/Gallery/SessionAppearance.swift
         /// The kinds of window the galleries' scene opens beside its gallery windows -
         /// each a window of that scene. See `GalleryScene`.
         extension WindowKind where Value == Void {
@@ -4116,7 +5863,7 @@ enum Listings {
         /// Fonts and Colors windows, so the Fonts and Colors windows change every
         /// gallery window at once, with nothing passed between them.
         @MainActor
-        final class SessionStyle {
+        final class SessionAppearance {
             /// The font the preview is set in - empty for the platform's own.
             @State(sceneKey: .font) var font = ""
 
@@ -4264,17 +6011,25 @@ enum Listings {
                 dark ? darkLook : lightLook
             }
 
-            /// How the bars' buttons stand where the host draws them itself: on glass
+            /// How the bars' items stand where the host draws them itself: on glass
             /// on the Web, the gallery's own look for them.
-            @State var toolbarStyle = SessionStyle.ownToolbarStyle
+            @State var barItemLook = SessionAppearance.ownBarItemLook
 
-            /// Whether the bars' buttons stand in the gallery's own look, where the
-            /// host draws them itself (`AppStyles.sheet(barsInOwnLook:)`).
-            @State var barsInOwnLook = false
+            /// Whether the items on the bar at a page's foot stand in a look of their
+            /// own, and which.
+            @State var footHasItsOwnLook = false
+            @State var footItemLook = BarItemLook.rounded
 
-            /// The gallery's own look for the bars' buttons: glass on the Web, the
+            /// The room between the groups on the bar at a page's foot.
+            @State var footGroupSpacing = 8.0
+
+            /// Whether the bars' items stand in the gallery's own style, where the
+            /// host draws them itself (`AppStyles.sheet(barsInOwnStyle:)`).
+            @State var barsInOwnStyle = false
+
+            /// The gallery's own look for the bars' items: glass on the Web, the
             /// platform's own elsewhere.
-            static var ownToolbarStyle: ToolbarStyle {
+            static var ownBarItemLook: BarItemLook {
                 #if WEB
                 .glass
                 #else
@@ -4312,7 +6067,7 @@ enum Listings {
                 // On GNOME the gallery opens in the dark theme, the look it wears
                 // best there; the Appearance sample turns it back.
                 #if GTK
-                application.colorScheme = .dark
+                application.theme = .dark
                 #endif
             }
 
@@ -4390,7 +6145,7 @@ enum Listings {
         /// The galleries - a SCENE: as many gallery windows as the user opens, and
         /// the windows they open beside them, all sharing what the scene holds.
         ///
-        /// What the scene holds is the gallery's LOOK (`SessionStyle` - the font and
+        /// What the scene holds is the gallery's LOOK (`SessionAppearance` - the font and
         /// the accent its Fonts and Colors windows choose), handed to the gallery
         /// windows and to the Fonts and Colors windows: nothing is passed between the
         /// Colors window and the bars it paints.
@@ -4398,244 +6153,38 @@ enum Listings {
         /// catalog - is that window's own: see Gallery/GalleryWindow.swift.
         struct GalleryScene: Scene {
             /// What every gallery window looks like - kept with the scene. See
-            /// SessionStyle.swift.
-            @State private var style = SessionStyle()
+            /// SessionAppearance.swift.
+            @State private var appearance = SessionAppearance()
+
+            /// The handle of each gallery window's editor, kept by its window. See
+            /// WindowEditors.swift.
+            @State private var editors = WindowEditors()
 
             /// The scene's windows: the gallery windows, which launch and *File ▸ New
             /// Window* open; its Fonts and Colors windows, which read the scene's
             /// look and may step aside while another scene is in front or float above
             /// the application's other windows; its inspector; and a swatch per number.
             var body: some Scene {
-                let style = self.style
+                let appearance = self.appearance
+                let editors = self.editors
 
-                WindowGroup { GalleryWindow(style: style) }
+                WindowGroup { GalleryWindow(appearance: appearance, editors: editors) }
 
                 Window(.fonts) { FontsPage() }
-                    .hidesWhenInactive(style.hidesTools)
-                    .floatsOnTop(style.floatsTools)
-                    .environment(style)
+                    .hidesWhenInactive(appearance.hidesTools)
+                    .floatsOnTop(appearance.floatsTools)
+                    .environment(appearance)
 
                 Window(.colors) { ColorsPage() }
-                    .hidesWhenInactive(style.hidesTools)
-                    .floatsOnTop(style.floatsTools)
-                    .environment(style)
+                    .hidesWhenInactive(appearance.hidesTools)
+                    .floatsOnTop(appearance.floatsTools)
+                    .environment(appearance)
 
                 Window(.debugInspector) { DebugInspector() }
 
                 WindowGroup(.swatch) { number in SwatchPage(number: number) }
+
             }
-        }
-        """#,
-        "GalleryViewSample": #"""
-        // Sources/Samples/Collections/GalleryViewSample.swift
-        /// Every card the gallery can hold - the gallery's groups, each its name
-        /// and its picture as the home page shows it - dealt in this order.
-        static let all: [Card] = [
-            Card(name: "Fundamentals", art: "cat_fundamentals.png"),
-            Card(name: "Driven values", art: "cat_driven.png"),
-            Card(name: "Using state", art: "cat_state.png"),
-            Card(name: "Animation", art: "cat_animation.png"),
-            Card(name: "Controls", art: "cat_basicinput.png"),
-            Card(name: "Text & typing", art: "cat_text.png"),
-            Card(name: "Layout", art: "cat_layout.png"),
-            Card(name: "Styles", art: "cat_styles.png"),
-            Card(name: "Shapes", art: "cat_shapes.png"),
-            Card(name: "Items and Cards", art: "cat_collections.png"),
-            Card(name: "Gestures", art: "cat_gestures.png"),
-            Card(name: "Media", art: "cat_media.png"),
-        ]
-
-        /// One card's face.
-        struct Card: Hashable {
-            let name: String
-            let art: String
-        }
-
-        /// The four shapes, as the picker offers them.
-        enum Shape: CaseIterable, Hashable {
-            case wheel, fan, row, deck
-
-            var arrangement: GalleryArrangement {
-                switch self {
-                case .wheel: .wheel
-                case .fan: .fan
-                case .row: .row
-                case .deck: .deck
-                }
-            }
-
-            var title: String {
-                switch self {
-                case .wheel: "Wheel"
-                case .fan: "Fan"
-                case .row: "Row"
-                case .deck: "Deck"
-                }
-            }
-        }
-
-        @State private var cards = Array(Self.all.prefix(7))
-        @State private var shape = Shape.wheel
-        @State private var shown = 0
-        @State private var shaded = true
-        @State private var rightToLeft = false
-        @State private var opened = "tap one"
-        @State private var moves = 0
-
-        var body: some View {
-            // A GRID rather than a stack: the board takes whatever room is left
-            // over, which a stack cannot give a child - and a gallery wants it all.
-            Grid {
-                Grid {
-                    Rectangle()
-                        .fill(Palette.raised)
-
-                    // THE WHOLE CONTROL: the run made below - one card per item, each
-                    // named by its name - and one word for the shape they stand in.
-                    gallery
-                        .arrangement(shape.arrangement)
-                        .position($shown)
-                        .onItemActivated { name in opened = "opened \(name)" }
-                        // Another card in the middle, swiped or assigned.
-                        .onPositionChanged { _ in moves += 1 }
-                }
-                // RIGHT TO LEFT the cards stand in the mirror, as a row of views
-                // does, and the swipe that moves them on goes the other way.
-                .layoutDirection(rightToLeft ? .rightToLeft : .inherited)
-                .gridRow(0)
-                // The cards stay ON the board: one mid-crossing between two shapes,
-                // or turned far out in a small room, is cut at the board's edge
-                // rather than painted over the page.
-                .clipsContent(true)
-
-                // A LIVE READING: the position binding is written as the run
-                // moves - and the dots read the SAME state, which is the whole of
-                // how the two controls are joined.
-                VStack {
-                    // INSIDE these braces, because that is where `shown`, `opened`
-                    // and `moves` are read - the dots and the caption are written
-                    // from them - so a swipe builds this closure as each card comes
-                    // to the middle, not on every frame of the movement.
-                    DebugInfoLabel()
-
-                    PositionDots()
-                        .count(cards.count)
-                        .position(shown)
-                        .dotColor(Palette.outline)
-                        .currentDotColor(Palette.accent)
-                        .horizontalAlignment(.center)
-
-                    Text("\(cards[front].name) · card \(shown + 1) of \(cards.count) · \(opened) · moved \(moves)")
-                }
-                .gridRow(1)
-
-                HStack {
-                    // A CARD JOINS AT THE END, or comes in at the front, fading in
-                    // where the shape puts it; the front card leaves at once and
-                    // the others close up.
-                    Button("Add").onClicked {
-                        if let next { cards.append(next) }
-                    }
-
-                    Button("Insert").onClicked {
-                        if let next { cards.insert(next, at: front) }
-                    }
-
-                    Button("Remove").onClicked {
-                        guard cards.count > 1 else { return }
-                        cards.remove(at: front)
-                        // The last card gone, the one before it comes to the front.
-                        shown = min(shown, cards.count - 1)
-                    }
-                }
-                .horizontalAlignment(.center)
-                .gridRow(2)
-
-                HStack {
-                    Button("Back")
-                        .isEnabled(shown > 0)
-                        .onClicked { shown -= 1 }
-
-                    Button("Next")
-                        .isEnabled(shown < cards.count - 1)
-                        .onClicked { shown += 1 }
-                }
-                .horizontalAlignment(.center)
-                .gridRow(3)
-
-                HStack {
-                    // THE SHAPE, one word: the cards travel to the new one.
-                    Picker(Shape.allCases, selection: $shape) { $0.title }
-
-                    SwitchRow("Shaded", $shaded)
-
-                    SwitchRow("Right to left", $rightToLeft)
-                }
-                .horizontalAlignment(.center)
-                .gridRow(4)
-            }
-            .rows(.fill, .automatic, .automatic, .automatic, .automatic)
-        }
-
-        /// The next card not in the gallery, if any is left.
-        private var next: Card? {
-            Self.all.first { !cards.contains($0) }
-        }
-
-        /// Where the card in front stands among the cards.
-        private var front: Int {
-            min(max(shown, 0), cards.count - 1)
-        }
-
-        /// The run, either way the switch is set - and the two are worth watching
-        /// side by side. SHADED, a card going away is darkened by a view drawn
-        /// over it and keeps a quarter of its fade, so what is under it stays
-        /// mostly hidden; FADED, the same card goes transparent and the card
-        /// behind it shows through, which on a wheel is the next card rather than
-        /// the board.
-        ///
-        /// The shade wears the card's own corners, and that is why it is the
-        /// application's to give: nothing in the library knows what shape a card
-        /// has.
-        private var gallery: GalleryView<[Card], String> {
-            let run = GalleryView(cards, id: \.name) { card in
-                // A picture and its name. Where the card stands and which way
-                // it faces is the SHAPE's, and this knows nothing about it.
-                face(card)
-            }
-
-            guard shaded else { return run }
-
-            // THE FAR CARDS DARKEN RATHER THAN FADE. A faded card shows
-            // whatever is behind it, which on a wheel is the next card - so
-            // depth is a shade drawn OVER the card. It wears the card's own
-            // corners, which is why the view is the application's to give.
-            // A quarter of the fade is left beside it, unless `.fade(_:)` says
-            // otherwise.
-            return run.shade {
-                Rectangle()
-                    .fill(Color(hex: 0x000000))
-            }
-        }
-
-        /// One card's face - a picture and its name, and nothing at all about where
-        /// the card is or which way it faces. That is the gallery's, and keeping
-        /// the two apart is what lets one run of cards wear four shapes.
-        private func face(_ card: Card) -> some View {
-            ZStack {
-                Grid {
-                    Image(ImageSource(card.art))
-                        .contentMode(.fill)
-
-                    Text(card.name)
-                        .fontWeight(.bold)
-                        .lineBreak(.tailTruncation)
-                        .verticalAlignment(.end)
-                }
-                .clipsContent(true)
-            }
-            .style(.card)
-            .lineWidth(0)
         }
         """#,
         "GalleryWindow": #"""
@@ -4654,8 +6203,12 @@ enum Listings {
         /// window keeps a catalog of its own.
         struct GalleryWindow: View {
             /// What every gallery window looks like - its scene's. See
-            /// SessionStyle.swift.
-            let style: SessionStyle
+            /// SessionAppearance.swift.
+            let appearance: SessionAppearance
+
+            /// The editors of every gallery window - its scene's. See
+            /// WindowEditors.swift.
+            let editors: WindowEditors
 
             /// Where this window is, and every move it can make. See
             /// Gallery/Navigation.swift.
@@ -4675,16 +6228,17 @@ enum Listings {
 
             var body: some View {
                 let nav = self.nav
-                let style = self.style
+                let appearance = self.appearance
                 let bar = self.bar
                 let log = self.log
+                let editors = self.editors
 
                 return MainPage(
                     catalog: kept.catalog {
-                        Catalog(nav: nav, style: style, bar: bar, log: log)
+                        Catalog(nav: nav, appearance: appearance, bar: bar, log: log, editors: editors)
                     },
                     nav: nav,
-                    style: style,
+                    appearance: appearance,
                     log: log,
                     bar: bar)
             }
@@ -4692,84 +6246,119 @@ enum Listings {
         """#,
         "GeometryReaderSample": #"""
         // Sources/Samples/Layout/GeometryReaderSample.swift
-        @State private var slot = Rect(0, 0, 0, 0)
-        @State private var window = Rect(0, 0, 0, 0)
-        @State private var safe = Rect(0, 0, 0, 0)
+        @State private var slot = Rect(x: 0, y: 0, width: 0, height: 0)
+        @State private var window = Rect(x: 0, y: 0, width: 0, height: 0)
+        @State private var safe = Rect(x: 0, y: 0, width: 0, height: 0)
 
         @State private var width = 220.0
 
-        // The rectangle fed into a state: the first, or the second while the
-        // switch says so. A state handed over reads it as it is handed over.
-        @State private var first = Rect(0, 0, 0, 0)
-        @State private var second = Rect(0, 0, 0, 0)
-        @State private var feedsSecond = false
+        // The rectangle read by its key into a state: the first, or the second
+        // while the switch says so. A state named is handed it as it is named.
+        @State private var first = Rect(x: 0, y: 0, width: 0, height: 0)
+        @State private var second = Rect(x: 0, y: 0, width: 0, height: 0)
+        @State private var readsSecond = false
+
+        // The width on screen can be between the starting width and the destination.
+        @State private var measuredWidth = 0.0
 
         var body: some View {
             VStack {
-                // `slot`, `window` and `safe` are read in these braces - the three
-                // lines below print all of them - so every frame report builds
-                // this closure, which is the whole cost of watching a frame.
+                // No measurement is read in these braces: the lines below are
+                // handed the states by `$`, so a frame report builds the reader
+                // alone and this count stands still.
                 DebugInfoLabel()
 
                 // THE PARENT, DRAWN in a gentle tint, because `slot` below is
                 // measured against THIS box and the numbers say nothing until
                 // there is something on the screen for them to be relative to.
-                // It fills the page's width, so narrowing the panel walks its x
+                // It fills the page's width, so narrowing the panel moves its x
                 // in towards the middle.
                 VStack {
                     Text("the parent")
+                        .font(.size(11))
+                        .textColor(Palette.brand)
 
                     // The reader's content is built FROM the measurement, which
-                    // is the reader's own @State. The three handlers write the
-                    // page's states instead, and the three lines below print
-                    // them - so a settled frame builds the reader AND the page.
-                    GeometryReader { frame in
-                        Text("\(Int(frame.width)) × \(Int(frame.height))")
-                            .fontWeight(.bold)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                    // is the reader's own @State - each fact its own, so these
+                    // words, reading the size alone, stand still as a scroll
+                    // moves the reader. The other readings go directly into
+                    // the states that supply the captions below.
+                    GeometryReader { geometry in
+                        Text("\(Int(geometry.size.width)) × \(Int(geometry.size.height))")
+                            .font(.size(22).weight(.bold))
+                            .textColor(Palette.onAccent)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     // Driven: the host carries the width, and no render
                     // describes it.
                     .width($width)
                     .height(120)
-                    .horizontalAlignment(.center)
+                    .accessibilityIdentifier("frameReader.panel")
+                    .background(Palette.accent)
+                    .alignment(horizontal: .center)
                     // Reporting is a modifier on ANY view - one handler per
                     // space. Nothing is measured unless something asks: a view
-                    // without a handler is not even subscribed.
-                    .onFrameChanged { slot = $0 }
-                    .onFrameChanged(in: .global) { window = $0 }
-                    .onFrameChanged(in: .safeArea) { safe = $0 }
-                    // Fed one way into a state, with no handler; the text below
-                    // reads it, so a new size renders this view.
-                    .frame(into: feedsSecond ? $second : $first)
+                    // with no handler and no reading of its frame is not even
+                    // subscribed.
+                    .samples(\.layoutFrame, into: $slot)
+                    .samples(\.layoutFrame[in: .global], into: $window)
+                    .samples(\.layoutFrame[in: .safeArea], into: $safe)
+                    // Read by its key into a state, with no handler; the text
+                    // below is handed the state, so a new size builds nothing.
+                    .samples(\.layoutFrame, into: readsSecond ? $second : $first)
+                    // ONE NUMBER OF THE FRAME is a key of its own, delivered as
+                    // that number changes - a panel moved aside says nothing.
+                    .samples(\.layoutFrame.width, into: $measuredWidth)
                 }
+                .spacing(8)
+                .padding(16)
+                .background(Palette.selected)
 
                 Slider($width)
+                    .accessibilityIdentifier("frameReader.width")
+                    .accessibilityLabel("Width")
                     .minimum(140)
                     .maximum(340)
 
-                Switch("Feed the rectangle into the second state", isOn: $feedsSecond)
+                Toggle("Read the rectangle into the second state", isOn: $readsSecond).kind(.switch)
+                    .accessibilityIdentifier("frameReader.second")
 
-                Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
+                Text(.multi($first, $second).convert { first, second in
+                    "first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))"
+                })
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
+
+                Text($measuredWidth.convert { "its width alone · \(Int($0.rounded()))" })
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
 
                 // Where the panel sits, in three spaces. The first is against the
                 // tinted box above, which is why that box is drawn at all.
-                Text("in its parent · \(Int(slot.x)), \(Int(slot.y))")
+                Text($slot.convert { "in its parent · \(Int($0.x)), \(Int($0.y))" })
+                    .font(.size(13))
+                    .textColor(Palette.brand)
+                    .textAlignment(horizontal: .center)
 
-                Text("in the window · \(Int(window.x)), \(Int(window.y))")
+                Text($window.convert { "in the window · \(Int($0.x)), \(Int($0.y))" })
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
 
-                Text("in the safe area · \(Int(safe.x)), \(Int(safe.y))")
+                Text($safe.convert { "in the safe area · \(Int($0.x)), \(Int($0.y))" })
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
 
-                Button("Animate the width")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        // The width describes nothing: the host carries the width and
-                        // the slider's thumb off the same state, and the frame reports
-                        // say where the panel actually got to.
-                        $width.journey.move(to: $width.journey.value < 240 ? 340 : 140)
-                    }
+                // A plain write: the host carries the panel's width and the
+                // slider's thumb off the same state, together, and the frame
+                // reports say where the panel actually got to.
+                Button("Animate the width") { width = width < 240 ? 340 : 140 }
+                    .accessibilityIdentifier("frameReader.animate")
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
+            // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
+            // panel and not by the slider, which only show it.
+            .motionLaw(.eased(.milliseconds(500)), for: $width)
         }
         """#,
         "GridList": #"""
@@ -4783,11 +6372,13 @@ enum Listings {
                 // Columns at least 100 wide: as many as the width holds.
                 ItemsView(0..<120) { number in
                     Text("\(number)")
-                        .fontWeight(.bold)
+                        .font(.size(15).weight(.bold))
+                        .textColor(.white)
+                        .textAlignment(horizontal: .center, vertical: .center)
                         .height(72)
                         .background(Self.hues[number % Self.hues.count])
                 }
-                .itemsLayout(.grid(minimumItemWidth: 100, spacing: 8))
+                .layout(.grid(minimumItemWidth: 100, spacing: 8))
                 .onItemActivated { opened = $0 }
                 .gridRow(0)
 
@@ -4795,9 +6386,12 @@ enum Listings {
                     .gridRow(1)
 
                 Text(opened.map { "Tile \($0) opened." } ?? "Open a tile.")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
                     .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(10)
         }
         """#,
         "GridPlacement": #"""
@@ -4829,12 +6423,15 @@ enum Listings {
                 }
                 .rows(.fixed(64, count: 2), .automatic)
                 .columns(.fill, .proportional(wideSecondColumn ? 2 : 1))
+                .rowSpacing(10)
+                .columnSpacing(10)
 
                 // Changing a definition patches the grid in place: the cells keep
                 // their controls and only the column widths move.
                 SwitchRow("Second column twice as wide", $wideSecondColumn)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
 
         /// One colored cell, composed rather than built inline - and placed with
@@ -4845,6 +6442,11 @@ enum Listings {
 
             var body: some View {
                 Text(text)
+                    .font(.size(12))
+                    .textColor(.white)
+                    .background(color)
+                    .padding(8)
+                    .textAlignment(horizontal: .center, vertical: .center)
             }
         }
         """#,
@@ -4872,19 +6474,27 @@ enum Listings {
                     .gridRow(0)
 
                 // A section per shelf, known by its name.
-                ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> Section<String> in
-                    let section = Section(shelf.items) { item in
+                ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> ItemsSection<String> in
+                    let section = ItemsSection(shelf.items) { item in
                         Text(item)
+                            .font(.size(14))
+                            .padding(horizontal: 14, vertical: 10)
                     }
                     .id(shelf.name)
                     .header {
                         Text(shelf.name)
-                            .fontWeight(.bold)
+                            .font(.size(12).weight(.bold))
+                            .textColor(Palette.subtle)
+                            .padding(horizontal: 14, vertical: 8)
+                            .background(Palette.raised)
                     }
 
                     return counts
                         ? section.footer {
                             Text("\(shelf.items.count) items")
+                                .font(.size(12))
+                                .textColor(Palette.subtle)
+                                .padding(horizontal: 14, vertical: 6)
                         }
                         : section
                 })
@@ -4892,25 +6502,46 @@ enum Listings {
 
                 DebugInfoLabel()
                     .gridRow(2)
-                    .horizontalAlignment(.end)
+                    .alignment(horizontal: .end)
             }
             .rows(.automatic, .fill, .automatic)
+            .rowSpacing(10)
         }
         """#,
         "GrowingWords": #"""
         // Sources/Samples/Layout/LivingLayoutSample.swift
         @State private var long = false
+        @State private var bold = false
+        @State private var wide = false
 
         var body: some View {
             VStack {
-                // The box travels to the width the new words take; they show as
-                // it arrives, never broken on the way. Shorter words show at once.
-                Button(long ? "Show every detail" : "Details")
-                    .horizontalAlignment(.center)
+                // The longer words show at once, laid out where the box is
+                // going; the box grows around them and cuts them on the way.
+                Button(long ? "Show every detail" : "Details") { long.toggle() }
+                    .alignment(horizontal: .center)
+
+                // Made bold, the words need more room: they stand on one line
+                // the whole way while their box grows to it.
+                Text("A caption made bold")
+                    .font(.size(15).weight(bold ? .bold : .regular))
+                    .alignment(horizontal: .center)
+
+                // Its column takes more of the row, so the words' box widens
+                // across it while the words move to its middle.
+                Grid {
+                    Text("Words that move to the middle")
+                        .textAlignment(horizontal: wide ? .center : .start)
+                        .background(Palette.raised)
+                        .gridColumn(0)
+                }
+                .columns(.proportional(wide ? 9 : 2), .proportional(1))
 
                 SwitchRow("Longer words", $long)
-                    .horizontalAlignment(.center)
+                SwitchRow("Bold caption", $bold)
+                SwitchRow("Wider, words in the middle", $wide)
             }
+            .spacing(12)
         }
         """#,
         "HTTPRequestSample": #"""
@@ -4923,28 +6554,39 @@ enum Listings {
                 // What came back is read here, so an answer builds this closure.
                 DebugInfoLabel()
 
-                Button("Weather in Kraków")
-                    .onClicked(policy: .cancelPrevious) {
-                        said = "Asking…"
-                        do {
-                            let response = try await application.send(HTTPRequest(
-                                "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
-                                    + "&current=temperature_2m,wind_speed_10m"))
-                            // Any status is an answer: only no answer at all throws.
-                            guard response.status == 200 else {
-                                said = "The server answered \(response.status)"
-                                return
-                            }
-                            let temperature = Self.number("temperature_2m", in: response.text)
-                            let wind = Self.number("wind_speed_10m", in: response.text)
-                            said = "\(temperature) °C, wind \(wind) km/h"
-                        } catch StateUIError.notPerformed(_, let reason) {
-                            said = "No answer: \(reason)"
-                        }
-                    }
-                    .horizontalAlignment(.center)
+                Button("Weather in Kraków", policy: .cancelPrevious, action: askTheWeather)
+                    .accessibilityIdentifier("httpRequest.weather")
+                    .alignment(horizontal: .center)
 
                 Text(said)
+                    .accessibilityIdentifier("httpRequest.said")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+
+        private func askTheWeather() async throws {
+            said = "Asking…"
+            do {
+                var request = HTTPRequest(
+                    "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
+                        + "&current=temperature_2m,wind_speed_10m")
+                #if WINUI
+                // This endpoint can fail with WinRT's default compression negotiation.
+                request.headers["Accept-Encoding"] = "gzip"
+                #endif
+                let response = try await application.send(request)
+                // Any status is an answer: only no answer at all throws.
+                guard response.status == 200 else {
+                    said = "The server answered \(response.status)"
+                    return
+                }
+                let temperature = Self.number("temperature_2m", in: response.text)
+                let wind = Self.number("wind_speed_10m", in: response.text)
+                said = "\(temperature) °C, wind \(wind) km/h"
+            } catch StateUIError.notPerformed(_, let reason) {
+                said = "No answer: \(reason)"
             }
         }
 
@@ -4955,51 +6597,131 @@ enum Listings {
             return String(current[found.upperBound...].prefix { "-.0123456789".contains($0) })
         }
         """#,
-        "HoldSample": #"""
-        // Sources/Samples/Gestures/HoldSample.swift
-        @State private var taps = 0
-        @State private var holds = 0
-        @State private var longHolds = 0
+        "HandMovesStateSample": #"""
+        // Sources/Samples/Gestures/HandMovesStateSample.swift
+        /// WHERE THE PANEL STANDS OR IS GOING: the buttons write it and the hand moves it - one value, traveling under
+        /// the law the page declares for it.
+        @State private var offset = 0.0
 
         var body: some View {
             VStack {
-                // The counts are read here, so every tap and hold builds this closure.
+                // The hand builds no view: the label says so.
                 DebugInfoLabel()
 
+                // The track the panel moves along, the panel at its start.
                 ZStack {
-                    Text("Tap or hold this box")
+                    Rectangle()
+                        .fill(Palette.accent)
+                        .cornerRadius(12)
+                        .width(90)
+                        .height(80)
+                        .alignment(horizontal: .start)
+                        // WHAT SHOWS THE STATE: the panel stands where the value is.
+                        .translationX($offset)
+                        // WHAT GIVES IT TO THE HAND: dragged, the value follows the hand a point a point, less and
+                        // less past an end; let go, it is thrown on to the place nearest where the throw would end.
+                        .interaction(
+                            .value($offset, gesture: .translation(.horizontal))
+                                .range(0...180)
+                                .snaps([90])
+                                .release(.projected(.spring())))
+                        .accessibilityIdentifier("panel")
                 }
-                .style(.card)
-                .stroke(Palette.outline)
-                .lineWidth(1)
-                .onTapped { taps += 1 }
-                .onHeld { holds += 1 }
+                .width(270)
+                .height(80)
+                .alignment(horizontal: .center)
 
-                ZStack {
-                    Text("Hold this one a second")
+                HStack {
+                    // THE PROGRAM WRITES THE SAME VALUE: caught on its way, the panel goes on from under the hand.
+                    Button("Start") { offset = 0 }
+
+                    Button("Middle") { offset = 90 }
+
+                    Button("End") { offset = 180 }
                 }
-                .style(.card)
-                .stroke(Palette.outline)
-                .lineWidth(1)
-                .onHeld(minimum: .seconds(1)) { longHolds += 1 }
-
-                Text("Tapped \(taps), held \(holds), held a second \(longHolds)")
+                .spacing(8)
+                .alignment(horizontal: .center)
             }
+            .spacing(16)
+            // THE LAW THE BUTTONS' WRITES TRAVEL UNDER.
+            .motionLaw(.spring(), for: $offset)
+        }
+        """#,
+        "HandOnViewSample": #"""
+        // Sources/Samples/Gestures/HandOnViewSample.swift
+        @State private var thrown = 0
+
+        var body: some View {
+            VStack {
+                // The hand builds no view - only a ticket thrown away does, to count it: the label says so.
+                DebugInfoLabel()
+
+                // A PRESS GROWS THE CARD A LITTLE, PULLS IT TOWARD ITSELF AND STRETCHES IT THE WAY IT PULLS - on a
+                // spring of its own, so nothing jumps as the press goes down or lifts.
+                ZStack {
+                    Rectangle()
+                        .fill(Palette.accent)
+                        .cornerRadius(16)
+                    Text("Press me")
+                        .font(.weight(.semibold))
+                        .textColor(Palette.onBrand)
+                        .alignment(horizontal: .center, vertical: .center)
+                }
+                .width(220)
+                .height(96)
+                .alignment(horizontal: .center)
+                .interaction(.elasticPress(maximumOffset: 10, scale: 1.03, maximumScale: 1.08))
+                .accessibilityIdentifier("pressed")
+
+                // THE HAND TAKES THE CHIP ITSELF: it stays under the hand any way, and goes back where the stack
+                // puts it once let go - on the spring its body names.
+                ZStack {
+                    Rectangle()
+                        .fill(Palette.raised)
+                        .cornerRadius(22)
+                    Text("Drag me")
+                        .alignment(horizontal: .center, vertical: .center)
+                }
+                .width(140)
+                .height(44)
+                .alignment(horizontal: .center)
+                .interaction(.drag(.all))
+                .layoutBody(.onChange(response: .milliseconds(320), damping: 0.7))
+                .accessibilityIdentifier("dragged")
+
+                // THROWN UP FAR ENOUGH, THE TICKET FLIES ON OUT OF SIGHT, AND `onDismissed` IS TOLD ONCE IT IS OUT.
+                // Nothing removes it here, so it comes back where the stack puts it.
+                ZStack {
+                    Rectangle()
+                        .fill(Palette.raised)
+                        .cornerRadius(12)
+                    Text("Throw me up - \(thrown)")
+                        .alignment(horizontal: .center, vertical: .center)
+                }
+                .width(180)
+                .height(56)
+                .alignment(horizontal: .center)
+                .interaction(.drag(.vertical).dismissal(directions: .up, threshold: 80))
+                .onDismissed { _ in thrown += 1 }
+                .layoutBody(.onChange(response: .milliseconds(320), damping: 0.8))
+                .accessibilityIdentifier("thrown")
+            }
+            .spacing(28)
         }
         """#,
         "HomeScreenSample": #"""
-        // Sources/Samples/MotionLayout/HomeScreenSample.swift
+        // Sources/Samples/CustomLayout/HomeScreenSample.swift
         /// One icon: its name, which is its identity, its glyph and its color.
         struct HomeIcon: Hashable {
             let name: String
-            let glyph: Icon
+            let glyph: ImageSource
             let color: Color
         }
 
         /// Every icon, board after board: where one stands in the order is where
         /// it stands on the screen.
         static let all: [HomeIcon] = {
-            let glyphs: [(String, Icon)] = [
+            let glyphs: [(String, ImageSource)] = [
                 ("Mail", .mail), ("Calendar", .calendar), ("Clock", .clock), ("Photos", .star),
                 ("Music", .play), ("Contacts", .person), ("Settings", .settings), ("Health", .heart),
                 ("Home", .home), ("Files", .copy), ("Notes", .edit), ("Search", .search),
@@ -5053,7 +6775,18 @@ enum Listings {
         }
 
         /// How the boards turn - and the dots with them: one state, one motion.
-        static let turning = Motion.spring(response: .milliseconds(380), damping: 0.86)
+        static let turning = MotionLaw.spring(response: .milliseconds(380), damping: 0.86)
+
+        /// How an icon grows into its app, and how the app closes onto the icon.
+        static let opening = MotionLaw.spring(response: .milliseconds(320), damping: 0.88)
+        static let closing = MotionLaw.spring(response: .milliseconds(280), damping: 0.9)
+
+        /// How the words on an app come in: slowly, then all at once; and how the
+        /// app follows the hand pulling it - a short spring a step behind, still
+        /// moving at the hand's speed as the hand lets go, so the close goes on
+        /// from there.
+        static let late = MotionLaw.eased(.milliseconds(300), curve: .cubicIn)
+        static let following = MotionLaw.spring(response: .milliseconds(80), damping: 1)
 
         /// The icons, in order.
         @State private var icons = Self.all
@@ -5061,14 +6794,12 @@ enum Listings {
         /// Which board is in front - handed on with `$`, never read in the body.
         @State private var board = 0.0
 
-        /// The icon the hand holds, lifted: larger, so the hand knows it has it.
-        @State private var lifted: String?
-
-        /// The room the boards stand in, as the host feeds it - no body reads it -
-        /// and the grid it fits, which the body reads: a new grid is a new
-        /// description, and every icon travels to its new place.
-        @State private var room = Rect.zero
+        /// The grid the boards' room fits, which the body reads: a new grid is a
+        /// new description, and every icon travels to its new place.
         @State private var fit = Fit()
+
+        /// The icon whose app is open, by its name.
+        @State private var opened: String?
 
         var body: some View {
             let (count, fit) = (icons.count, self.fit)
@@ -5080,70 +6811,88 @@ enum Listings {
                     // board is the room however wide it grows. Each board is a
                     // keyframe: the icons are placed once a board, and between
                     // two they go straight - as the arithmetic says they do.
-                    MotionLayout(icons, id: \.name, parameters: $board) { icon in
+                    Layout(icons, id: \.name, parameters: $board) { icon in
                         // A VIEW OF ITS OWN: a new order builds no icon again,
-                        // only the one lifted or let go.
-                        HomeTile(icon: icon, lifted: lifted == icon.name)
-                    } placements: { room, board in
-                        (0..<count).map { Self.place($0, board, room, fit) }
+                        // only the one opened or closed.
+                        HomeTile(icon: icon, open: opened == icon.name, opened: $opened)
+                    } placements: { context, board in
+                        (0..<count).map { Self.place($0, board, context.bounds, fit) }
                     }
-                    .axis(
-                        \.self, input: .pages(.horizontal), range: 0...Double(boards - 1), keyframes: .every(1),
-                        snaps: .every(1))
-                    // HELD, AN ICON LEAVES ITS BOARD for the hand: each move
-                    // gives it the slot under the hand, and the others travel to
-                    // make room; held still at an edge, the boards turn under it.
-                    // Taken, it lifts, so the hand knows it has it; let go, it
-                    // settles back.
-                    .itemDrag(begins: .longPress)
-                    .onItemDragged { drag in
-                        switch drag.phase {
-                        case .began:
-                            lifted = drag.id
-                        case .ended, .cancelled:
-                            lifted = nil
-                        default:
-                            // The icon under the hand gives the held one its place.
-                            if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }
-                            // At an edge, standing there or pushed against it fast, the board turns.
-                            if drag.still >= .milliseconds(500) || Self.pushes(drag) {
-                                turn(at: drag.at, in: drag.room, of: boards)
-                            }
+                    // A BOARD A KEYFRAME: the arithmetic is asked at whole boards,
+                    // and the icons are blended between them.
+                    .axis(range: 0...Double(boards - 1), keyframes: .every(1))
+                    // A PAGE A HAND: the room's width turns one board, the next
+                    // at most, however far or fast the hand goes.
+                    .interaction(
+                        .value($board, gesture: .swipe(.horizontal, unit: .containerLength))
+                            .reversed(true)
+                            .range(0...Double(boards - 1))
+                            .snaps(.every(1))
+                            .release(.projected(.eased(.milliseconds(400)))))
+                    // HELD, AN ICON LEAVES ITS BOARD for the hand - each icon
+                    // says so itself, below: each move gives it the slot under
+                    // the hand, and the others travel to make room; held still at
+                    // an edge, the boards turn under it.
+                    .onItemDragUpdated { drag in
+                        guard drag.phase == .changed else { return }
+                        // The icon under the hand gives the held one its place.
+                        if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }
+                        // At an edge, standing there or pushed against it fast, the board turns.
+                        if drag.still >= .milliseconds(500) || Self.pushes(drag) {
+                            try turn(at: drag.at, in: drag.bounds, of: boards)
                         }
                     }
-                    .parameterMotion(Self.turning)
                 }
                 .gridRow(0)
                 .clipsContent(true)
                 // THE GRID THE ROOM FITS: a turned phone or a window grown or
-                // shrunk moves icons to other boards, or makes them larger.
-                .frame(into: $room)
-                .engine(following: $room) { _ in fitted() }
+                // shrunk moves icons to other boards, or makes them larger. The
+                // room is heard as it is laid out, and no body reads it.
+                .samples(\.layoutFrame) { fitted(to: $0) }
 
                 // THE DOTS wear the same parameters - one state, so one motion: they go
                 // with the hand and with every throw, no body read of it.
-                MotionLayout(Array(0..<boards), parameters: $board) { _ in
+                Layout(Array(0..<boards), parameters: $board) { _ in
                     Rectangle()
                         .fill(Palette.text)
-                } placements: { room, board in
-                    (0..<boards).map { dot($0, of: boards, board, room) }
+                        .cornerRadius(4)
+                } placements: { context, board in
+                    (0..<boards).map { dot($0, of: boards, board, context.bounds) }
                 }
-                .parameterMotion(Self.turning)
                 .height(16)
                 .gridRow(1)
+
+                // AN ICON OPENED: its app over the boards and their dots, grown out
+                // of the icon - and closed, by `opened = nil`, back onto it.
+                if let icon = icons.first(where: { $0.name == opened }) {
+                    HomeApp(icon: icon, opened: $opened)
+                        .gridRow(0)
+                        .gridRowSpan(2)
+                }
             }
             .rows(.fill, .automatic)
+            .rowSpacing(8)
+            // THE LAW `board` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(Self.turning, for: $board)
         }
 
-        /// The grid the room fits now, written where it changed - the board in
-        /// front the one that shows most of what it showed, at once, as the
-        /// icons travel to their new places.
-        private func fitted() {
+        /// The grid `room` fits, written where it changed - the board in front
+        /// the one that shows most of what it showed, at once, as the icons
+        /// travel to their new places.
+        private func fitted(to room: Rect) {
             let now = Fit.of(room)
             guard now != fit else { return }
             let showing = now.board(showing: Int(board.rounded()), of: fit, count: icons.count)
             fit = now
-            if Double(showing) != board { $board.journey.snap(to: Double(showing)) }
+            guard Double(showing) != board else { return }
+
+            // Put there at once where the boards are shown - no travel between
+            // two grids - and a plain write where nothing shows them yet.
+            if let channel = $board.motionChannel {
+                _ = try? channel.move(to: Double(showing), .none)
+            } else {
+                board = Double(showing)
+            }
         }
 
         /// The icon `name` taken out of its place and put at `slot`: a new order, which
@@ -5155,34 +6904,41 @@ enum Listings {
 
         /// Whether the hand reached the edge it stands at going that way faster
         /// than 600 points a second.
-        private static func pushes(_ drag: ItemDrag<String>) -> Bool {
-            drag.at.x > drag.room.width - 24 && drag.velocity.x > 600 || drag.at.x < 24 && drag.velocity.x < -600
+        private static func pushes(_ drag: ItemDragUpdate<String>) -> Bool {
+            drag.at.x > drag.bounds.width - 24 && drag.velocity.x > 600 || drag.at.x < 24 && drag.velocity.x < -600
         }
 
         /// The board on the side of the room `point` stands at the edge of, if
         /// there is one that way.
-        private func turn(at point: Point, in room: Rect, of boards: Int) {
+        private func turn(at point: Point, in room: Rect, of boards: Int) throws {
             let page = Int(board.rounded())
-            if point.x > room.width - 24, page < boards - 1 { $board.journey.move(to: Double(page + 1)) }
-            if point.x < 24, page > 0 { $board.journey.move(to: Double(page - 1)) }
+            if point.x > room.width - 24, page < boards - 1 { try $board.motionChannel?.move(to: Double(page + 1)) }
+            if point.x < 24, page > 0 { try $board.motionChannel?.move(to: Double(page - 1)) }
         }
 
         /// Where the icon at `slot` stands: on its board, in its row and column
         /// of `fit`, the boards side by side a room's width apart - larger where
         /// the room gives a cell more than an icon's own size.
         static func place(_ slot: Int, _ board: Double, _ room: Rect, _ fit: Fit) -> Placement {
+            // The icon at its own size in the middle of its cell, made larger
+            // about its middle as far as the cell lets it: drawn, it covers its
+            // own cell and no other, so a press takes the icon under it.
+            Placement(cell(slot, board, room, fit), transform: .scale(enlarged(room, fit)))
+        }
+
+        /// The icon at `slot` at its own size, in the middle of its cell.
+        static func cell(_ slot: Int, _ board: Double, _ room: Rect, _ fit: Fit) -> Rect {
             let (page, cell) = slot.quotientAndRemainder(dividingBy: fit.perBoard)
             let width = (room.width - 16) / Double(fit.columns)
             let height = (room.height - 16) / Double(fit.rows)
             let x = (Double(page) - board) * room.width + 8 + Double(cell % fit.columns) * width
             let y = 8 + Double(cell / fit.columns) * height
+            return Rect(x: x + (width - 84) / 2, y: y + (height - 96) / 2, width: 84, height: 96)
+        }
 
-            // The icon at its own size in the middle of its cell, made larger
-            // about its middle as far as the cell lets it: drawn, it covers its
-            // own cell and no other, so a press takes the icon under it.
-            return Placement(
-                Rect(x + (width - 84) / 2, y + (height - 96) / 2, 84, 96),
-                transform: .scale(min(width / 84, height / 96)))
+        /// How much larger than its own size an icon is drawn in `fit`'s cells.
+        static func enlarged(_ room: Rect, _ fit: Fit) -> Double {
+            min((room.width - 16) / Double(fit.columns) / 84, (room.height - 16) / Double(fit.rows) / 96)
         }
 
         /// Where the dot of `page` stands under the boards: lit as its board comes
@@ -5191,52 +6947,184 @@ enum Listings {
             let x = room.width / 2 + (Double(page) - Double(pages - 1) / 2) * 16
 
             return Placement(
-                Rect(x - 4, room.height / 2 - 4, 8, 8),
+                Rect(x: x - 4, y: room.height / 2 - 4, width: 8, height: 8),
                 opacity: 0.25 + 0.75 * max(1 - abs(board - Double(page)), 0))
+        }
+
+        /// How what is on an app's surface comes in: faded in as the app appears.
+        static let landing = Transition(enter: .opacity, exit: .identity).initialAppearance(true)
+
+        /// An icon's app, over the boards: it grows out of the icon's square and
+        /// closes back onto it, its words on it - they come in as it lands; pulled
+        /// up by the bar at its foot, or pressed there, it closes.
+        struct HomeApp: View {
+            let icon: HomeIcon
+            @Binding var opened: String?
+
+            /// Where the hand draws the app: moved, and scaled about its foot -
+            /// the same each way. An app opened again stands whole.
+            @State private var x = 0.0
+            @State private var y = 0.0
+            @State private var size = 1.0
+
+            var body: some View {
+                ZStack {
+                    // THE APP, of one id with the icon's square - the icon's name:
+                    // the two are drawn as one on the way, its words with it, its
+                    // corner going from the square's to its own as far as it has
+                    // got.
+                    ZStack {
+                        // THE WORDS come in slowly, then all at once: unseen while
+                        // the app is still small.
+                        VStack {
+                            ZStack {
+                                Rectangle()
+                                    .fill(.white)
+                                    .cornerRadius(48)
+                                    .opacity(0.3)
+                                Image(icon.glyph)
+                                    .width(48)
+                                    .height(48)
+                                    .alignment(horizontal: .center, vertical: .center)
+                            }
+                            .width(96)
+                            .height(96)
+                            .alignment(horizontal: .center)
+
+                            Text(icon.name)
+                                .font(.size(24).weight(.semibold))
+                                .textColor(.white)
+                                .alignment(horizontal: .center)
+                        }
+                        .spacing(12)
+                        .alignment(vertical: .center)
+                        .transition(HomeScreenSample.landing)
+                        .motionLaw(HomeScreenSample.late)
+
+                        // THE BAR AT ITS FOOT, coming in with the words: held, it
+                        // takes the app up with the hand; pressed, it closes the app.
+                        ZStack {
+                            Rectangle()
+                                .fill(.white)
+                                .cornerRadius(3)
+                                .opacity(0.7)
+                                .width(120)
+                                .height(6)
+                                .alignment(horizontal: .center, vertical: .center)
+                        }
+                        .height(40)
+                        .alignment(vertical: .bottom)
+                        .transition(HomeScreenSample.landing)
+                        .motionLaw(HomeScreenSample.late)
+                        .onPanUpdated { pan in try pulled(pan) }
+                        .onTapped { opened = nil }
+                        .accessibilityIdentifier("home.app.bar")
+                    }
+                    .background(icon.color)
+                    .shape(.roundedRectangle(24))
+                    .transitionID(icon.name)
+                    .motionLaw(HomeScreenSample.opening)
+                }
+                // THE APP AS THE HAND DRAWS IT: moved, and scaled about its foot,
+                // where the hand holds it. Closed, it goes on from there onto its
+                // icon at the speed it had.
+                .translationX($x)
+                .translationY($y)
+                .scaleX($size)
+                .scaleY($size)
+                .pivotY(1)
+                .accessibilityIdentifier("home.app")
+                // Let go short, the app stands again under the opening law.
+                .motionLaw(HomeScreenSample.opening, for: $x)
+                .motionLaw(HomeScreenSample.opening, for: $y)
+                .motionLaw(HomeScreenSample.opening, for: $size)
+            }
+
+            /// The hand on the app's bar: the app follows it, smaller the farther
+            /// up; let go high enough, or thrown up, it closes; let go lower, it
+            /// goes back.
+            private func pulled(_ pan: PanUpdate) throws {
+                switch pan.phase {
+                case .began:
+                    break
+                case .changed:
+                    let lift = min(pan.total.y, 0)
+                    try $x.motionChannel?.move(to: pan.total.x, HomeScreenSample.following)
+                    try $y.motionChannel?.move(to: lift, HomeScreenSample.following)
+                    try $size.motionChannel?.move(to: max(0.4, 1 + lift / 450), HomeScreenSample.following)
+                case .ended where pan.total.y < -120 || pan.velocity.y < -800:
+                    opened = nil
+                default:
+                    (x, y, size) = (0, 0, 1)
+                }
+            }
         }
 
         /// One icon: its glyph on a light disc on a rounded square of its color -
         /// the glyph in the platform's own color, which shows on the disc in a
         /// light theme and a dark one alike - and its name under it; larger while
-        /// the hand holds it.
+        /// the hand holds it; pressed, its app opens out of it.
         struct HomeTile: View {
             let icon: HomeIcon
-            let lifted: Bool
+            let open: Bool
+            @Binding var opened: String?
 
             var body: some View {
                 VStack {
-                    ZStack {
-                        Rectangle()
-                            .fill(icon.color)
+                    if open {
+                        // WHILE ITS APP IS OPEN, THE SQUARE IS THE APP'S: its
+                        // place here stands empty.
+                        Spacer()
+                            .width(60)
+                            .height(60)
+                            .alignment(horizontal: .center)
+                    } else {
+                        ZStack {
+                            Rectangle()
+                                .fill(.white)
+                                .cornerRadius(21)
+                                .opacity(0.3)
+                                .width(42)
+                                .height(42)
+                                .alignment(horizontal: .center, vertical: .center)
 
-                        Rectangle()
-                            .fill(.white)
-                            .opacity(0.3)
-                            .width(42)
-                            .height(42)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
-
-                        Image(.icon(icon.glyph))
-                            .width(26)
-                            .height(26)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            Image(icon.glyph)
+                                .width(26)
+                                .height(26)
+                                .alignment(horizontal: .center, vertical: .center)
+                        }
+                        .background(icon.color)
+                        .shape(.roundedRectangle(14))
+                        .width(60)
+                        .height(60)
+                        .alignment(horizontal: .center)
+                        // ONE TRANSITION ID WITH ITS APP, the icon's name: the app
+                        // grows out of the square and closes onto it, the two
+                        // crossing over near the square.
+                        .transitionID(icon.name)
+                        .motionLaw(HomeScreenSample.closing)
                     }
-                    .width(60)
-                    .height(60)
-                    .horizontalAlignment(.center)
 
                     Text(icon.name)
-                        .horizontalAlignment(.center)
+                        .font(.size(12))
+                        .alignment(horizontal: .center)
                 }
-                .verticalAlignment(.center)
-                // Lifted while the hand holds it, on a spring of its own that goes
-                // a little past and back.
-                .scale(lifted ? 1.18 : 1)
-                .motion(.spring(response: .milliseconds(260), damping: 0.55), .transform)
+                .spacing(6)
+                .alignment(vertical: .center)
+                // LIFTED WHILE THE HAND HOLDS IT, so the hand knows it has it - the
+                // icon's own state, on a spring that goes a little past and back.
+                .controlState(.dragging) { $0.scale(1.18) }
+                .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
+                // THE HAND TAKES THE ICON ITSELF once a press has stood still on
+                // it: said here, in the icon's own body, so a new order still
+                // builds no icon again.
+                .interaction(.drag(.all, begins: .longPress))
+                // A PRESS THE HAND DID NOT TAKE OPENS THE ICON'S APP.
+                .onTapped { opened = icon.name }
+                .accessibilityIdentifier("home.icon.\(icon.name)")
             }
         }
+
         """#,
         "HostTimeSample": #"""
         // Sources/Samples/DateTime/HostTimeSample.swift
@@ -5260,24 +7148,31 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Here: \(locale.timeZone?.identifier ?? "…") \(today)")
-                    .fontWeight(.bold)
+                    .font(.size(17).weight(.bold))
 
                 Text(season)
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
 
                 ForEach(clocks, id: \.0) { clock in
                     HStack {
                         Text(clock.0)
-                            .horizontalAlignment(.start)
+                            .font(.size(14))
+                            .alignment(horizontal: .start)
 
                         Text(clock.1)
-                            .horizontalAlignment(.end)
+                            .font(.size(14))
+                            .textColor(Palette.accent)
+                            .alignment(horizontal: .end)
+                            .textAlignment(horizontal: .end)
                     }
+                    .spacing(12)
                 }
 
-                Button("Read again")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { try await read() }
+                Button("Read again", policy: .ignoreWhileRunning) { try await read() }
+                    .alignment(horizontal: .center)
             }
+            .spacing(10)
             .onCreated { try await read() }
         }
 
@@ -5289,12 +7184,12 @@ enum Listings {
             let now = try await clock.now()
             let here = try await clock.utcOffset()
             let winter = try await clock.utcOffset(
-                on: CalendarDate(year: 2026, month: 1, day: 15))
+                on: LocalDate(year: 2026, month: 1, day: 15))
 
             // A day long before the zones: Warsaw's own mean time, as the zone
             // database keeps it for any year - the year 50 is the year 50.
             let ancient = try await clock.utcOffset(
-                of: TimeZoneName("Europe/Warsaw"), on: CalendarDate(year: 50, month: 7, day: 1))
+                of: "Europe/Warsaw", on: LocalDate(year: 50, month: 7, day: 1))
 
             season = "Offset now \(offsetText(here)), on 15 January \(offsetText(winter)), "
                 + "in Warsaw on 1 July 50 \(offsetText(ancient))"
@@ -5310,12 +7205,12 @@ enum Listings {
 
         /// The same time of day, seen from another zone: seconds since midnight plus
         /// the difference between the two offsets, wrapped into the day.
-        private func shifted(_ time: ClockTime, by difference: Duration) -> ClockTime {
+        private func shifted(_ time: LocalTime, by difference: Duration) -> LocalTime {
             let midnight = time.hour * 3600 + time.minute * 60 + time.second
             let moved = midnight + Int(difference.components.seconds)
             let day = (moved % 86400 + 86400) % 86400
 
-            return ClockTime(hour: day / 3600, minute: (day % 3600) / 60, second: day % 60)
+            return LocalTime(hour: day / 3600, minute: (day % 3600) / 60, second: day % 60)
         }
 
         /// `UTC+05:30`, written by hand - a formatter is Foundation, and this sample is
@@ -5333,12 +7228,14 @@ enum Listings {
         // Sources/Samples/BasicInput/IconButtonSample.swift
         @State private var taps = 0
         @State private var pressed = false
-        @State private var side = IconPosition.start
+        @State private var side = IconSide.start
         @State private var gap = 8.0
         @State private var wide = false
-        @State private var words = true
+        @State private var shown = TextAndIconShown.textAndIcon
+        @State private var toolSize = 14.0
 
-        static let sides: [IconPosition] = [.start, .top, .end, .bottom]
+        static let sides: [IconSide] = [.start, .top, .end, .bottom]
+        static let showings: [TextAndIconShown] = [.textAndIcon, .textOnly, .iconOnly]
 
         var body: some View {
             VStack {
@@ -5347,54 +7244,99 @@ enum Listings {
 
                 HStack {
                     // Its words name it to a screen reader; the picture stands alone.
-                    Button("Media")
-                        .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                        .showsText(false)
-                        .style(.iconButton)
-                        .contentMode(.fit)
-                        .width(64)
-                        .height(64)
-                        .stroke(Palette.outline)
-                        .lineWidth(1)
-                        .onClicked { taps += 1 }
-                        .onPressed { pressed = true }
-                        .onReleased { pressed = false }
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Media", icon: "nav_media.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .contentMode(.fit)
+                    .width(64)
+                    .height(64)
+                    .padding(12)
+                    .stroke(Palette.outline)
+                    .lineWidth(1)
+                    .shape(.roundedRectangle(12))
+                    .onPressed { pressed = true }
+                    .onReleased { pressed = false }
 
-                    Button("Layout")
-                        .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-                        .showsText(false)
-                        .style(.iconButton)
-                        .contentMode(.fit)
-                        .width(64)
-                        .height(64)
-                        .onClicked { taps += 1 }
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Layout", icon: "nav_layout.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .contentMode(.fit)
+                    .width(64)
+                    .height(64)
+                    .padding(12)
+                    .background(Palette.accentWash)
+                    .shape(.roundedRectangle(32))
                 }
-                .horizontalAlignment(.center)
+                .spacing(12)
+                .alignment(horizontal: .center)
 
                 Text(pressed ? "Held down" : "Tapped \(taps) time\(taps == 1 ? "" : "s")")
-                    .horizontalAlignment(.center)
+                    .font(.size(14))
+                    .alignment(horizontal: .center)
 
                 // Words and a picture: the picture on the side chosen, the gap
-                // between them as the slider says - together, however wide.
-                Button("Media")
-                    .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                    .showsText($words)
-                    .iconPosition(side)
-                    .iconSpacing(gap)
-                    .horizontalAlignment(wide ? .fill : .center)
-                    .onClicked { taps += 1 }
+                // between them as the slider says - together, however wide; a
+                // capsule however tall its picture makes it.
+                Button {
+                    taps += 1
+                } label: {
+                    Label("Media", icon: .play).iconSize(34).iconSide(side).iconSpacing(gap)
+                }
+                .shape(.capsule)
+                .shows($shown)
+                .alignment(horizontal: wide ? .fill : .center)
 
                 Picker(Self.sides, selection: $side) { "\($0)".titled }
                     .placeholder("Picture")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Slider($gap)
                     .minimum(0)
                     .maximum(24)
 
+                Picker(Self.showings, selection: $shown) { "\($0)".titled }
+                    .placeholder("Shows")
+                    .alignment(horizontal: .center)
+
                 SwitchRow("Full width", $wide)
-                SwitchRow("Its words", $words)
+
+                // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
+                HStack {
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Save", icon: .download).iconSize(toolSize)
+                    }
+                    .shows(.iconOnly)
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Add", icon: .add).iconSize(toolSize)
+                    }
+                    .shows(.iconOnly)
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Info", icon: .info).iconSize(toolSize)
+                    }
+                    .shows(.iconOnly)
+                }
+                .spacing(8)
+                .alignment(horizontal: .center)
+
+                Slider($toolSize)
+                    .minimum(10)
+                    .maximum(32)
             }
+            .spacing(12)
         }
         """#,
         "IconSample": #"""
@@ -5405,52 +7347,70 @@ enum Listings {
         var body: some View {
             VStack {
                 Grid {
-                    ForEach(Array(Icon.allCases.enumerated()), id: \.offset) { place, icon in
+                    ForEach(Array(ImageSource.platformIcons.enumerated()), id: \.offset) { place, icon in
                         VStack {
-                            Image(.icon(icon))
+                            Image(icon)
                                 .width(24)
                                 .height(24)
-                                .horizontalAlignment(.center)
+                                .alignment(horizontal: .center)
 
                             Text("\(icon)")
-                                .textStyle(.caption)
+                                .font(.caption)
+                                .textAlignment(horizontal: .center)
                         }
+                        .spacing(4)
                         .gridColumn(place % 4)
                         .gridRow(place / 4)
                     }
                 }
                 .columns(.fill(count: 4))
                 .rows(.automatic(count: 8))
+                .rowSpacing(12)
+
+                SectionTitle("In a tint of their own")
+
+                HStack {
+                    Image(.star).tint(.orange).width(24).height(24)
+                    Image(.heart).tint(.red).width(24).height(24)
+                    Image(.checkmark).tint(.green).width(24).height(24)
+                }
+                .spacing(12)
 
                 SectionTitle("In the button's color")
 
                 HStack {
-                    Button("Share")
-                        .icon(.icon(.share))
+                    Button {} label: {
+                        Label("Share", icon: .share)
+                    }
 
-                    Button("Delete")
-                        .icon(.icon(.delete))
-                        .role(.destructive)
+                    Button {} label: {
+                        Label("Delete", icon: .delete)
+                    }
+                    .role(.destructive)
 
-                    Button("Settings")
-                        .icon(.icon(.settings))
-                        .showsText(false)
+                    Button {} label: {
+                        Label("Settings", icon: .settings)
+                    }
+                    .shows(.iconOnly)
                 }
+                .spacing(12)
+                .wraps(true)
 
                 SectionTitle("Made as bytes")
 
                 HStack {
                     // Four pixels a point, shown as large as the icons above.
-                    Image(ImageSource(bytes: MadePicture.rings(side: 96, hue: hue)))
+                    Image(.bytes(MadePicture.rings(side: 96, hue: hue)))
                         .width(24)
                         .height(24)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
-                    Button("Make another")
-                        .onClicked { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
-                        .verticalAlignment(.center)
+                    Button("Make another") { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
+                        .alignment(vertical: .center)
                 }
+                .spacing(12)
             }
+            .spacing(12)
         }
         """#,
         "IdentitySample": #"""
@@ -5461,24 +7421,21 @@ enum Listings {
         var body: some View {
             VStack {
                 HStack {
-                    Button("Add")
-                        .onClicked {
-                            items.append("Item \(nextItem)")
-                            nextItem += 1
-                        }
+                    Button("Add") {
+                        items.append("Item \(nextItem)")
+                        nextItem += 1
+                    }
 
-                    Button("Insert at the top")
-                        .onClicked {
-                            items.insert("Item \(nextItem)", at: 0)
-                            nextItem += 1
-                        }
+                    Button("Insert at the top") {
+                        items.insert("Item \(nextItem)", at: 0)
+                        nextItem += 1
+                    }
 
-                    Button("Rotate")
+                    Button("Rotate") { items = Array(items.dropFirst()) + [items[0]] }
                         .isEnabled(items.count > 1)
-                        .onClicked {
-                            items = Array(items.dropFirst()) + [items[0]]
-                        }
                 }
+                .spacing(10)
+                .wraps(true)
 
                 // Each row is identified by its ITEM - ForEach's rule, and the
                 // reason a plain `for` does not compile here: known by position,
@@ -5493,7 +7450,9 @@ enum Listings {
                         IdentityRow(item: item, items: $items)                    
                     }
                 }
+                .spacing(6)
             }
+            .spacing(12)
         }
 
         /// One row, with something worth keeping in it: what is typed lives in the
@@ -5508,19 +7467,20 @@ enum Listings {
                 // The field takes what the name and the button leave.
                 Grid {
                     Text(item)
-                        .verticalAlignment(.center)
+                        .font(.size(15))
+                        .alignment(vertical: .center)
 
                     TextField($typed)
+                        .accessibilityIdentifier("identity.typed")
+                        .accessibilityLabel("Anything typed here")
                         .placeholder("type here")
                         .gridColumn(1)
 
-                    Button("Remove")
-                        .onClicked {
-                            items = items.filter { $0 != item }
-                        }
+                    Button("Remove") { items = items.filter { $0 != item } }
                         .gridColumn(2)
                 }
                 .columns(.fixed(90), .fill, .automatic)
+                .columnSpacing(10)
             }
         }
         """#,
@@ -5528,27 +7488,29 @@ enum Listings {
         // Sources/Samples/Media/ImageSample.swift
         /// Whether the picture with frames runs them.
         @State private var animates = true
+        @Environment(\.device) private var device
 
         var body: some View {
             VStack {
                 HStack {
-                    Image(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+                    Image("nav_home.png")
                         .width(48)
                         .height(48)
 
-                    Image(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                    Image("nav_layout.png")
                         .width(48)
                         .height(48)
 
-                    Image(ImageSource(light: "nav_input.png", dark: "nav_input_dark.png"))
+                    Image("nav_input.png")
                         .width(48)
                         .height(48)
 
-                    Image(ImageSource(light: "nav_shell.png", dark: "nav_shell_dark.png"))
+                    Image("nav_shell.png")
                         .width(48)
                         .height(48)
                 }
-                .horizontalAlignment(.center)
+                .spacing(16)
+                .alignment(horizontal: .center)
 
                 SectionTitle("Fit, fill or stretch")
 
@@ -5556,57 +7518,78 @@ enum Listings {
                 // difference between the three is the content mode.
                 HStack {
                     VStack {
-                        Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        Image("nav_media.png")
                             .contentMode(.fit)
                             .width(96)
                             .height(60)
+                            .background(Palette.well)
 
                         Text(".contentMode(.fit)")
+                            .font(.size(11))
+                            .textColor(Palette.subtle)
+                            .textAlignment(horizontal: .center)
                     }
+                    .spacing(4)
 
                     VStack {
-                        Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        Image("nav_media.png")
                             .contentMode(.fill)
                             .width(96)
                             .height(60)
+                            .background(Palette.well)
 
                         Text(".contentMode(.fill)")
+                            .font(.size(11))
+                            .textColor(Palette.subtle)
+                            .textAlignment(horizontal: .center)
                     }
+                    .spacing(4)
 
                     VStack {
-                        Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        Image("nav_media.png")
                             .contentMode(.stretch)
                             .width(96)
                             .height(60)
+                            .background(Palette.well)
 
                         Text(".contentMode(.stretch)")
+                            .font(.size(11))
+                            .textColor(Palette.subtle)
+                            .textAlignment(horizontal: .center)
                     }
+                    .spacing(4)
                 }
-                .horizontalAlignment(.center)
+                .wraps(true)
+                .spacing(16)
+                .alignment(horizontal: .center)
 
                 SectionTitle("One per theme")
 
-                // The same shape twice: one black file, and one file per theme. An
-                // Image has no tint, so what changes is the SOURCE - the half in
-                // force is picked as the image is built, and switching the system
-                // theme builds that image again with the other file.
+                // An Image has no tint, so what changes with the theme is the FILE:
+                // `nav_gestures_dark.png` stands beside `nav_gestures.png` in the
+                // application's pictures, and is drawn in its place while the theme
+                // is dark. `warning.png` has no such file and is drawn as it is.
                 HStack {
                     Image("nav_gestures.png")
                         .width(32)
                         .height(32)
 
-                    Text("black artwork, always")
-                        .verticalAlignment(.center)
+                    Text("a dark file beside it - switch the system between light and dark")
+                        .font(.size(13))
+                        .alignment(vertical: .center)
                 }
+                .spacing(12)
 
                 HStack {
-                    Image(ImageSource(light: "nav_gestures.png", dark: "nav_gestures_dark.png"))
+                    Image("warning.png")
                         .width(32)
                         .height(32)
 
-                    Text("one per theme - switch the system between light and dark")
-                        .verticalAlignment(.center)
+                    Text("one file, the same in both themes")
+                        .font(.size(13))
+                        .alignment(vertical: .center)
                 }
+                .spacing(12)
 
                 SectionTitle("A picture with frames")
 
@@ -5617,11 +7600,19 @@ enum Listings {
                         .isAnimating($animates)
                         .width(48)
                         .height(48)
+                        .accessibilityIdentifier("image.turning")
 
-                    Switch("Animating", isOn: $animates)
-                        .verticalAlignment(.center)
+                    // The switch stands where the platform starts and stops a
+                    // picture's frames: elsewhere it would promise what is not.
+                    if device.honors(ImageContract.isAnimating) {
+                        Toggle("Animating", isOn: $animates).kind(.switch)
+                            .accessibilityIdentifier("image.animates")
+                            .alignment(vertical: .center)
+                    }
                 }
+                .spacing(12)
             }
+            .spacing(12)
         }
         """#,
         "InteropActsSample": #"""
@@ -5630,57 +7621,58 @@ enum Listings {
         @State private var line = "Hello from StateUI"
         @State private var status = "nothing asked yet"
         @State private var tenStars = false
-        @Aim(RatingBar.self) private var stars
+        @State private var stars = Control<RatingBar>()
 
         var body: some View {
             VStack {
                 DebugInfoLabel()
 
                 TextField($line)
+                    .accessibilityIdentifier("interopActs.line")
+                    .accessibilityLabel("A line for the log")
 
-                Button("Write it to the system's log")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await application.call(GalleryContract.log, line)
-                        status = "logged"
+                Button("Write it to the system's log", policy: .ignoreWhileRunning) {
+                    try await application.call(GalleryContract.log, line)
+                    status = "logged"
+                }
+
+                Button("Ask about the battery", policy: .ignoreWhileRunning) {
+                    let (level, charging) = try await application.call(GalleryContract.batteryLevel)
+
+                    // A desktop without a battery answers 0, so only a level
+                    // above zero counts.
+                    status = level <= 0
+                        ? "this device does not say"
+                        : "battery \(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
+                }
+
+                Button("Call something nobody registered", policy: .ignoreWhileRunning) {
+                    do {
+                        try await application.call(GalleryContract.nobody)
+                        status = "that should have thrown"
+                    } catch {
+                        status = "thrown: \(error)"
                     }
-
-                Button("Ask about the battery")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let (level, charging) = try await application.call(GalleryContract.batteryLevel)
-
-                        // A desktop without a battery answers 0, so only a level
-                        // above zero counts.
-                        status = level <= 0
-                            ? "this device does not say"
-                            : "battery \(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
-                    }
-
-                Button("Call something nobody registered")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        do {
-                            try await application.call(GalleryContract.nobody)
-                            status = "that should have thrown"
-                        } catch {
-                            status = "thrown: \(error)"
-                        }
-                    }
+                }
 
                 RatingBar()
                     .maximum(tenStars ? 10 : 5)
                     .rating(4)
-                    .horizontalAlignment(.center)
-                    .aim(stars)
+                    .alignment(horizontal: .center)
+                    .control(stars)
 
                 SwitchRow("Ten stars", $tenStars)
 
-                Button("Flash the bar")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await stars.flash()
-                        status = "flashed \(stars)"
-                    }
+                Button("Flash the bar", policy: .ignoreWhileRunning) {
+                    try await stars.flash()
+                    status = "flashed"
+                }
 
                 Text(status)
+                    .font(.size(15))
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(8)
         }
         """#,
         "InteropControlSample": #"""
@@ -5694,16 +7686,18 @@ enum Listings {
                 // The light reads the state itself; a lamp tapped lands on it.
                 TrafficLight()
                     .signal($signal)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text("signal: \(signal)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
-                Button("Advance")
-                    .onClicked {
-                        let all = TrafficSignal.allCases
-                        signal = all[(all.firstIndex(of: signal)! + 1) % all.count]
-                    }
+                Button("Advance") {
+                    let all = TrafficSignal.allCases
+                    signal = all[(all.firstIndex(of: signal)! + 1) % all.count]
+                }
             }
+            .spacing(8)
         }
         """#,
         "InteropEventsSample": #"""
@@ -5716,11 +7710,15 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("battery: \(battery)")
+                    .font(.size(17))
 
                 Text(log.isEmpty
                     ? "Plug or unplug the power."
                     : log.suffix(4).joined(separator: "\n"))
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
             }
+            .spacing(8)
             // Heard while the page stands: subscribed as it is made, cancelled as it leaves.
             .onHostEvent(GalleryContract.batteryChanged) { level, charging in
                 battery = "\(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
@@ -5736,27 +7734,33 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Type in the field: the arrows move through the list, and Escape empties the field.")
+                    .font(.size(14))
 
                 VStack {
                     TextField($query)
                         .placeholder("Search")
+                        // A word suggestion standing in the field would take the arrows and Escape first.
+                        .isTextPredictionEnabled(false)
+                        // The field takes these keys while it holds the keyboard. Page Up and Page Down go to the
+                        // ends; Tab goes down a row, and back up with Shift held.
+                        .onKeyPressed([.upArrow, .downArrow, .pageUp, .pageDown, .tab, .escape]) { press in
+                            switch press.key {
+                            case .escape: query = ""
+                            case .pageUp: row = 0
+                            case .pageDown: row = 2
+                            case .tab: row = min(2, max(0, row + (press.modifiers.contains(.shift) ? -1 : 1)))
+                            default: row = min(2, max(0, row + (press.key == .upArrow ? -1 : 1)))
+                            }
+                        }
+                        .accessibilityIdentifier("keyPress.search")
 
                     Text(row == 0 ? "▸ Apples" : "Apples")
                     Text(row == 1 ? "▸ Bread" : "Bread")
                     Text(row == 2 ? "▸ Cheese" : "Cheese")
                 }
-                // The stack holds the field, so these keys are its while the field holds the keyboard. Page Up and
-                // Page Down go to the ends; Tab goes down a row, and back up with Shift held.
-                .onKeyPressed([.upArrow, .downArrow, .pageUp, .pageDown, .tab, .escape]) { press in
-                    switch press.key {
-                    case .escape: query = ""
-                    case .pageUp: row = 0
-                    case .pageDown: row = 2
-                    case .tab: row = min(2, max(0, row + (press.modifiers.contains(.shift) ? -1 : 1)))
-                    default: row = min(2, max(0, row + (press.key == .upArrow ? -1 : 1)))
-                    }
-                }
+                .spacing(6)
             }
+            .spacing(16)
         }
         """#,
         "KeyboardSample": #"""
@@ -5765,40 +7769,123 @@ enum Listings {
         @State private var name = ""
         @State private var note = ""
         @State private var said = ""
+        @State private var editing = false
 
-        @Aim(TextField.self) private var first
+        @State private var first = Control<TextField>()
 
         var body: some View {
             VStack {
                 // `said` is read here, so the answer below builds this closure.
                 DebugInfoLabel()
 
-                TextField($name)
-                    .placeholder("Name")
-                    .aim(first)
+                VStack {
+                    TextField($name)
+                        .accessibilityIdentifier("keyboard.name")
+                        .accessibilityLabel("Name")
+                        .placeholder("Name")
+                        .control(first)
 
-                TextField($note)
-                    .placeholder("Note")
+                    TextField($note)
+                        .accessibilityIdentifier("keyboard.note")
+                        .accessibilityLabel("Note")
+                        .placeholder("Note")
+                }
+                .spacing(8)
+                .padding(4)
+                .stroke(editing ? Palette.accent : Palette.outline)
+                .lineWidth(1)
+                .onFocusWithinChanged { editing = $0 }
 
                 HStack {
-                    Button("Focus first")
-                        .horizontalAlignment(.fill)
-                        .onClicked(policy: .ignoreWhileRunning) { try await first.focus() }
+                    Button("Focus first", policy: .ignoreWhileRunning) { try await first.focus() }
+                        .alignment(horizontal: .fill)
 
-                    Button("Unfocus first")
-                        .horizontalAlignment(.fill)
-                        .onClicked(policy: .ignoreWhileRunning) { try await first.unfocus() }
+                    Button("Unfocus first", policy: .ignoreWhileRunning) { try await first.unfocus() }
+                        .alignment(horizontal: .fill)
+                }
+                .spacing(8)
+                .wraps(true)
+
+                Button("Close keyboard", policy: .ignoreWhileRunning) {
+                    said = try await window.hideOnScreenKeyboard()
+                        ? "Focus released"
+                        : "Nothing was focused"
                 }
 
-                Button("Close keyboard")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        said = try await window.hideOnScreenKeyboard()
-                            ? "Focus released"
-                            : "Nothing was focused"
-                    }
-
-                Text(said.isEmpty ? "Nothing said yet." : said)
+                let keyboard = window.isOnScreenKeyboardVisible ? "Keyboard visible" : "Keyboard hidden"
+                Text(said.isEmpty ? keyboard : "\(keyboard) · \(said)")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
             }
+            .spacing(12)
+        }
+        """#,
+        "LabelSides": #"""
+        // Sources/Samples/Text/LabelSample.swift
+        @State private var side = IconSide.automatic
+        @State private var pictured = true
+
+        var body: some View {
+            VStack {
+                HStack {
+                    Label("Start", icon: .star).iconSide(.start)
+                    Label("End", icon: .star).iconSide(.end)
+                    Label("Top", icon: .star).iconSide(.top)
+                    Label("Bottom", icon: .star).iconSide(.bottom)
+                }
+                .spacing(24)
+
+                // The side from a state: the picture and the words change
+                // places, and neither is made again. With no picture the words
+                // stand alone, no room kept for one.
+                Label("Photos", icon: pictured ? "nav_media.png" : nil)
+                    .iconSide($side)
+                    .iconSize(32)
+                    .font(.size(17))
+                    .alignment(horizontal: .center)
+                    .accessibilityIdentifier("label.sided")
+
+                Picker(IconSide.allCases, selection: $side) { "\($0)".titled }
+                    .accessibilityLabel("Picture's side")
+                    .accessibilityIdentifier("label.side")
+
+                SwitchRow("With its picture", $pictured)
+            }
+            .spacing(20)
+        }
+        """#,
+        "LabelStates": #"""
+        // Sources/Samples/Text/LabelSample.swift
+        /// What the status line says, and whether the rows' pictures stand larger.
+        @State private var status = "Synced"
+        @State private var large = false
+
+        var body: some View {
+            VStack {
+                Label("Home", icon: .home)
+                Label("Favorites", icon: .star).textColor(.orange).font(.weight(.semibold))
+
+                // Words from a state: the label shows each new text, and nothing is built again.
+                HStack {
+                    Label($status, icon: .refresh)
+                    Button("Sync") { status = status == "Synced" ? "Syncing…" : "Synced" }
+                }
+                .spacing(12)
+
+                // A sidebar's rows: every picture in one square, as far from its words.
+                VStack {
+                    Label("Inbox", icon: .mail).iconSize(large ? 28 : 20).iconSpacing(12)
+                    Label("Calendar", icon: .calendar).iconSize(large ? 28 : 20).iconSpacing(12)
+                    Label("Gallery", icon: "nav_home.png")
+                        .iconSize(large ? 28 : 20).iconSpacing(12)
+                }
+                .spacing(10)
+
+                Toggle("Larger pictures", isOn: $large).kind(.switch)
+            }
+            .spacing(12)
+            // On the page's bar: words nobody chooses, in their color where the bar draws one.
+            .toolbar { Label("Favorites", icon: .star).textColor(.orange) }
         }
         """#,
         "LayerCost": #"""
@@ -5819,28 +7906,33 @@ enum Listings {
                 // describes every leaf in it again, and its reading says how long
                 // that took.
                 HStack {
-                    Button("+1")
-                        .onClicked { counter += 1 }
+                    Button("+1") { counter += 1 }
+                        .accessibilityIdentifier("cost.add")
 
                     // A choice of more than two, so a button that cycles them.
-                    Button("Views: \(leaves)")
-                        .onClicked { leaves = leaves == 25 ? 100 : leaves == 100 ? 400 : 25 }
+                    Button("Views: \(leaves)") { leaves = leaves == 25 ? 100 : leaves == 100 ? 400 : 25 }
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .alignment(horizontal: .center)
 
                 Text("Layer one · a get")
+                    .font(.size(11))
+                    .textColor(Palette.subtle)
 
-                Described(counter: $counter, leaves: leaves)
+                ReaderBlock(counter: $counter, leaves: leaves)
 
                 Text("Layer two · a channel")
+                    .font(.size(11))
+                    .textColor(Palette.subtle)
 
-                Channelled(counter: $counter, leaves: leaves)
+                ChannelBlock(counter: $counter, leaves: leaves)
             }
+            .spacing(8)
         }
 
         /// The block wired to layer one: the number is read inside the closure, so a
         /// press describes every leaf again.
-        private struct Described: View {
+        private struct ReaderBlock: View {
             /// Borrowed, and READ inside this view's own closure - which is what
             /// makes that closure the reader and this whole block the price.
             @Binding var counter: Int
@@ -5854,21 +7946,25 @@ enum Listings {
                     let (shown, began) = (counter, ContinuousClock.now)
 
                     // The leaves in rows of 25: a stack wraps nothing, so the rows do.
-                    ForEach(Array(stride(from: 0, to: leaves, by: 25)), id: \.self) { row in
+                    ForEach(Array(stride(from: 0, to: leaves, by: 25))) { row in
                         HStack {
-                            ForEach(Array(row ..< min(row + 25, leaves)), id: \.self) { index in
+                            ForEach(Array(row ..< min(row + 25, leaves))) { index in
                                 Rectangle()
                                     .fill(Palette.outline)
                                     .width(7)
                                     .height(14)
+                                    .cornerRadius(2)
+                                    .margin(1)
                                     .id(index)
                             }
                         }
+                        .spacing(2)
                     }
 
                     HStack {
                         Text("Counter \(shown)")
-                            .fontWeight(.bold)
+                            .font(.size(13).weight(.bold))
+                            .margin(horizontal: 6, vertical: 0)
 
                         // Built when the differ reaches it - after every leaf above,
                         // whose views a container builds only then.
@@ -5877,13 +7973,15 @@ enum Listings {
                         DebugInfoLabel()   // climbs on every press
                             .height(15)
                     }
+                    .spacing(2)
                 }
+                .spacing(2)
             }
         }
 
         /// The same block wired to layer two: the number rides a channel, so +1
         /// builds nothing here and its clock stands still.
-        private struct Channelled: View {
+        private struct ChannelBlock: View {
             @Binding var counter: Int
 
             let leaves: Int
@@ -5893,21 +7991,25 @@ enum Listings {
                     let began = ContinuousClock.now
 
                     // The leaves in rows of 25: a stack wraps nothing, so the rows do.
-                    ForEach(Array(stride(from: 0, to: leaves, by: 25)), id: \.self) { row in
+                    ForEach(Array(stride(from: 0, to: leaves, by: 25))) { row in
                         HStack {
-                            ForEach(Array(row ..< min(row + 25, leaves)), id: \.self) { index in
+                            ForEach(Array(row ..< min(row + 25, leaves))) { index in
                                 Rectangle()
                                     .fill(Palette.outline)
                                     .width(7)
                                     .height(14)
+                                    .cornerRadius(2)
+                                    .margin(1)
                                     .id(index)
                             }
                         }
+                        .spacing(2)
                     }
 
                     HStack {
                         Text($counter.convert { "Counter \($0)" })
-                            .fontWeight(.bold)
+                            .font(.size(13).weight(.bold))
+                            .margin(horizontal: 6, vertical: 0)
 
                         // Built after every leaf above, as in the first block.
                         Spent(since: began, views: leaves, named: "cost.channelled")
@@ -5915,7 +8017,9 @@ enum Listings {
                         DebugInfoLabel()   // stays at one on +1
                             .height(15)
                     }
+                    .spacing(2)
                 }
+                .spacing(2)
             }
         }
 
@@ -5939,7 +8043,10 @@ enum Listings {
 
             var body: some View {
                 Text(took(began, views))
+                    .font(.size(12))
+                    .textColor(Palette.accent)
                     .height(15)
+                    .accessibilityIdentifier(name)
             }
         }
 
@@ -5981,22 +8088,22 @@ enum Listings {
                 // so this closure stands at one build however often you press.
                 DebugInfoLabel()
 
-                Button("+1")
-                    .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
+                Button("+1") { counter += 1 }
+                    .alignment(horizontal: .center)
 
                 boxed("Layer one · a get") {
                     Text("Counter \(counter)")
-                        .fontWeight(.bold)
+                        .font(.size(20).weight(.bold))
                     DebugInfoLabel()   // climbs, "for counter"
                 }
 
                 boxed("Layer two · a channel") {
                     Text($counter.convert { "Counter \($0)" })
-                        .fontWeight(.bold)
+                        .font(.size(20).weight(.bold))
                     DebugInfoLabel()   // stays: "1 build, first time"
                 }
             }
+            .spacing(12)
         }
 
         /// One captioned row, its content in a closure of its own - which is what
@@ -6005,11 +8112,17 @@ enum Listings {
             ZStack {
                 VStack {
                     Text(caption)
+                        .font(.size(11))
+                        .textColor(Palette.subtle)
 
                     VStack(content: content)
+                        .spacing(4)
                 }
+                .spacing(6)
             }
             .style(.card)
+            .padding(10)
+            .shape(.roundedRectangle(8))
             .stroke(Palette.outline)
         }
         """#,
@@ -6026,27 +8139,28 @@ enum Listings {
                         .fill(Color(hex: 0xE53935))
                         .width(150)
                         .height(70)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                         .zIndex(redInFront ? 1 : 0)
 
                     Rectangle()
                         .fill(Color(hex: 0x1E88E5))
                         .width(150)
                         .height(70)
-                        .horizontalAlignment(.end)
+                        .alignment(horizontal: .end)
                         .zIndex(redInFront ? 0 : 1)
                 }
                 .height(70)
                 .maximumWidth(240)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SwitchRow("Red in front", $redInFront)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "LayoutAxesSample": #"""
-        // Sources/Samples/MotionLayout/LayoutAxesSample.swift
+        // Sources/Samples/CustomLayout/LayoutAxesSample.swift
         /// THE PARAMETERS: five strips, each an axis of its own - which card stands in
         /// the middle of the strip.
         struct Strips: LayoutParameters {
@@ -6071,7 +8185,7 @@ enum Listings {
         ]
 
         /// The pictures on the cards: the gallery's groups'.
-        static let pictures = [
+        static let pictures: [ImageSource] = [
             "cat_fundamentals.png", "cat_animation.png", "cat_layout.png", "cat_shapes.png",
             "cat_gestures.png", "cat_media.png", "cat_styles.png", "cat_text.png",
         ]
@@ -6090,29 +8204,35 @@ enum Listings {
         @State private var strips = Strips()
 
         var body: some View {
-            // ONE INPUT: the hand dragged across, carrying the cards with it...
-            let hand = LayoutInput.scroll(.horizontal)
+            // ONE GESTURE: the hand dragged across, carrying the cards with it...
+            let hand = InteractionGesture.translation(.horizontal, unit: .frontItem)
 
             return Grid {
-                MotionLayout(Self.parts, parameters: $strips) { part in
+                Layout(Self.parts, parameters: $strips) { part in
                     view(part)
-                } placements: { room, strips in
-                    Self.parts.map { place($0, strips, room) }
+                } placements: { context, strips in
+                    Self.parts.map { place($0, strips, context.bounds) }
                 }
-                // ...MOVES FIVE STRIPS, each resting its own way: anywhere between
-                // its ends, coming back only from past one...
-                .axis(\.free, input: hand, range: 0...3)
-                // ...on a card - 1 or 2 - or on an end...
-                .axis(\.snapping, input: hand, range: 0...3, snaps: [1, 2])
-                // ...on an end alone: the first card or the last...
-                .axis(\.endpoints, input: hand, range: 0...3, snaps: .endpoints)
-                // ...round and round, anywhere - 4 is 0 a turn on...
-                .axis(\.round, input: hand, range: 0...4, periodic: true)
-                // ...and round and round, a card at a time.
-                .axis(\.stepping, input: hand, range: 0...4, snaps: .every(1), periodic: true)
-                .parameterMotion(.spring(response: .milliseconds(360), damping: 0.8))
+                .interaction(.simultaneous([
+                    // ...MOVES FIVE STRIPS, each resting its own way: anywhere
+                    // between its ends, coming back only from past one...
+                    .value($strips.free, gesture: hand).reversed(true).range(0...3),
+                    // ...on a card - 1 or 2 - or on an end...
+                    .value($strips.snapping, gesture: hand).reversed(true).range(0...3).snaps([1, 2]),
+                    // ...on an end alone: the first card or the last...
+                    .value($strips.endpoints, gesture: hand).reversed(true).range(0...3).snaps(.endpoints),
+                    // ...round and round, anywhere - 4 is 0 a turn on...
+                    .value($strips.round, gesture: hand).reversed(true).range(0...4).periodic(true),
+                    // ...and round and round, a card at a time.
+                    .value($strips.stepping, gesture: hand).reversed(true).range(0...4).periodic(true)
+                        .snaps(.every(1)),
+                ])
+                // LET GO, the five go on together by one law.
+                .release(.projected(.eased(.milliseconds(400)))))
             }
             .clipsContent(true)
+            // THE LAW `strips` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.spring(response: .milliseconds(360), damping: 0.8), for: $strips)
         }
 
         /// The view for one part: words, a frame or a card.
@@ -6121,11 +8241,15 @@ enum Listings {
             switch part {
             case .words(let strip):
                 Text(Self.declarations[strip])
+                    .font(.monospaced.size(11))
+                    .textColor(Palette.subtle)
             case .frame:
                 Rectangle()
                     .fill(Palette.field)
+                    .cornerRadius(10)
             case .card(let strip, let index):
-                ZStack { Image(ImageSource(Self.pictures[(strip + index) % Self.pictures.count])).contentMode(.fill) }
+                ZStack { Image(Self.pictures[(strip + index) % Self.pictures.count]).contentMode(.fill) }
+                    .shape(.roundedRectangle(8))
                     .clipsContent(true)
             }
         }
@@ -6142,17 +8266,17 @@ enum Listings {
 
             switch part {
             case .words(let strip):
-                return Placement(Rect(16, top + Double(strip) * row + 4, room.width - 32, 16))
+                return Placement(Rect(x: 16, y: top + Double(strip) * row + 4, width: room.width - 32, height: 16))
             case .frame(let strip):
                 return Placement(Rect(
-                    room.width / 2 - width / 2 - 4, top + Double(strip) * row + 20, width + 8, height + 8))
+                    x: room.width / 2 - width / 2 - 4, y: top + Double(strip) * row + 20, width: width + 8, height: height + 8))
             case .card(let strip, let index):
                 let along = Double(index) - strips[keyPath: Strips.axes[strip]]
                 let comesRound = strip >= 3
                 let step = comesRound ? along - ((along + 2) / 4).rounded(.down) * 4 : along
 
                 return Placement(
-                    Rect(room.width / 2 + step * (width + 10) - width / 2, top + Double(strip) * row + 24, width, height),
+                    Rect(x: room.width / 2 + step * (width + 10) - width / 2, y: top + Double(strip) * row + 24, width: width, height: height),
                     opacity: comesRound ? min(max((2 - abs(step)) * 2, 0), 1) : 1,
                     zIndex: 1)
             }
@@ -6166,12 +8290,15 @@ enum Listings {
                 row("rightToLeft", .rightToLeft)
                 row("inherited", .inherited)
             }
+            .spacing(16)
         }
 
         /// One row laid out each way, with the value that produced it.
         private func row(_ caption: String, _ direction: LayoutDirection) -> some View {
             VStack {
                 Text(caption)
+                    .font(.size(11))
+                    .textColor(Palette.subtle)
 
                 // Laid out the way `direction` says - at `.inherited`, the way the
                 // view above it is.
@@ -6184,19 +8311,21 @@ enum Listings {
                     Text("First")
                     Text("Second")
                 }
+                .spacing(10)
                 .layoutDirection(direction)
             }
+            .spacing(6)
         }
         """#,
         "LayoutKeyframesSample": #"""
-        // Sources/Samples/MotionLayout/LayoutKeyframesSample.swift
+        // Sources/Samples/CustomLayout/LayoutKeyframesSample.swift
         import StateUIFoundation
 
         /// One card: its name, which is its identity, its color and its icon.
         struct Card {
             let name: String
             let color: Color
-            let icon: Icon
+            let icon: ImageSource
         }
 
         /// The cards, dealt in this order.
@@ -6233,41 +8362,51 @@ enum Listings {
 
                 // A WRITE TRAVELS: from the ring to the pile, the cards pass the grid.
                 HStack {
-                    Button("Ring").onClicked { arrangement = 0 }
-                    Button("Grid").onClicked { arrangement = 1 }
-                    Button("Pile").onClicked { arrangement = 2 }
+                    Button("Ring") { arrangement = 0 }
+                    Button("Grid") { arrangement = 1 }
+                    Button("Pile") { arrangement = 2 }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
                 .gridRow(1)
 
                 SwitchRow("Smooth curve", $smooth)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(2)
 
                 SwitchRow("The hand moves it", $byHand)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(3)
             }
             .rows(.fill, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
+            // THE LAW `arrangement` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.eased(.milliseconds(700), curve: .cubicInOut), for: $arrangement)
         }
 
         /// The cards: one arithmetic, asked at the keyframes alone.
         private var cards: some View {
-            MotionLayout(Self.cards, id: \.name, parameters: $arrangement) { card in
+            Layout(Self.cards, id: \.name, parameters: $arrangement) { card in
                 face(card)
-            } placements: { room, arrangement in
+            } placements: { context, arrangement in
                 // ASKED AT 0, 1 AND 2 ALONE, each answering a whole layout.
-                [ring(room), grid(room), pile(room)][Int(arrangement)]
+                [ring(context.bounds), grid(context.bounds), pile(context.bounds)][Int(arrangement)]
             }
+            // THREE LAYOUTS, A KEYFRAME EACH: the arithmetic is asked at 0, 1
+            // and 2 alone, whoever moves the number.
+            .axis(range: 0...2, keyframes: .every(1))
             // THE HAND MOVES THROUGH THE THREE, resting on each - or, with no
-            // input, the axis is keyframes alone and the buttons move it.
-            .axis(
-                \.self, input: byHand ? .scroll(.horizontal, lengthPerUnit: 260) : nil, range: 0...2,
-                keyframes: .every(1), snaps: byHand ? .every(1) : nil)
+            // interaction, the buttons alone move it.
+            .interaction(byHand
+                ? .value($arrangement, gesture: .translation(.horizontal, unit: .points(260)))
+                    .reversed(true)
+                    .range(0...2)
+                    .snaps(.every(1))
+                    .release(.projected(.eased(.milliseconds(400))))
+                : nil)
             // BETWEEN THEM each card goes straight, or by a curve its neighbors
             // shape.
             .interpolation(smooth ? LayoutCurve.catmullRom : .linear)
-            .parameterMotion(.eased(.milliseconds(700), curve: .cubicInOut))
         }
 
         /// How large a card is in every layout - the size the grid's cells allow -
@@ -6286,9 +8425,9 @@ enum Listings {
                 let angle = Double(index) / Double(Self.cards.count) * 2 * .pi
                 return Placement(
                     Rect(
-                        room.width / 2 + sin(angle) * radius - width / 2,
-                        room.height / 2 - cos(angle) * radius - height / 2,
-                        width, height),
+                        x: room.width / 2 + sin(angle) * radius - width / 2,
+                        y: room.height / 2 - cos(angle) * radius - height / 2,
+                        width: width, height: height),
                     transform: .scale(0.62))
             }
         }
@@ -6300,9 +8439,9 @@ enum Listings {
             return Self.cards.indices.map { index in
                 let (row, column) = index.quotientAndRemainder(dividingBy: 3)
                 return Placement(Rect(
-                    room.width / 3 * (Double(column) + 0.5) - width / 2,
-                    room.height / 3 * (Double(row) + 0.5) - height / 2,
-                    width, height))
+                    x: room.width / 3 * (Double(column) + 0.5) - width / 2,
+                    y: room.height / 3 * (Double(row) + 0.5) - height / 2,
+                    width: width, height: height))
             }
         }
 
@@ -6313,7 +8452,7 @@ enum Listings {
             return Self.cards.indices.map { index in
                 let step = Double(index) - Double(Self.cards.count - 1) / 2
                 return Placement(
-                    Rect(room.width / 2 - width / 2 + step * 3, room.height / 2 - height / 2 - step * 2, width, height),
+                    Rect(x: room.width / 2 - width / 2 + step * 3, y: room.height / 2 - height / 2 - step * 2, width: width, height: height),
                     transform: .rotate(step * 4).scale(1.1),
                     zIndex: index)
             }
@@ -6324,33 +8463,36 @@ enum Listings {
             ZStack {
                 Rectangle()
                     .fill(card.color)
+                    .cornerRadius(14)
 
                 VStack {
                     ZStack {
                         Rectangle()
                             .fill(.white)
+                            .cornerRadius(22)
                             .opacity(0.3)
 
-                        Image(.icon(card.icon))
+                        Image(card.icon)
                             .width(24)
                             .height(24)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     .width(44)
                     .height(44)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                     Text(card.name)
-                        .fontWeight(.bold)
-                        .horizontalAlignment(.center)
+                        .font(.size(15).weight(.bold))
+                        .textColor(Palette.onBrand)
+                        .alignment(horizontal: .center)
                 }
-                .verticalAlignment(.center)
+                .spacing(8)
+                .alignment(vertical: .center)
             }
         }
         """#,
         "LayoutParametersSample": #"""
-        // Sources/Samples/MotionLayout/LayoutParametersSample.swift
+        // Sources/Samples/CustomLayout/LayoutParametersSample.swift
         /// THE PARAMETERS: two numbers, each moved on its own - the turn by the hand,
         /// the spread by the switch.
         struct Deal: LayoutParameters {
@@ -6367,7 +8509,7 @@ enum Listings {
         struct Card {
             let name: String
             let color: Color
-            let icon: Icon
+            let icon: ImageSource
         }
 
         /// The cards, dealt in this order.
@@ -6400,25 +8542,30 @@ enum Listings {
                         // under way goes on as it was.
                         deal.spread = fanning ? 1 : 0
                     }
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(10)
+            // THE LAW `deal` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.eased(.milliseconds(600)), for: $deal)
         }
 
         /// The cards, placed from both axes of the parameters.
         private var cards: some View {
-            MotionLayout(Array(Self.cards.indices), parameters: $deal) { index in
+            Layout(Array(Self.cards.indices), parameters: $deal) { index in
                 face(index)
-            } placements: { room, deal in
-                Self.cards.indices.map { place($0, deal, room) }
+            } placements: { context, deal in
+                Self.cards.indices.map { place($0, deal, context.bounds) }
             }
-            // THE HAND MOVES THE TURN ALONE, resting on a card; the spread has
-            // no hand, so it is declared no axis.
-            .axis(
-                \.turn, input: .scroll(.horizontal, lengthPerUnit: 90),
-                range: 0...Double(Self.cards.count - 1), snaps: .every(1))
-            .parameterMotion(.eased(.milliseconds(600), curve: .cubicOut))
+            // THE HAND MOVES THE TURN ALONE, ninety points a card, resting on a
+            // card; the spread has no hand, so the interaction says nothing of it.
+            .interaction(
+                .value($deal.turn, gesture: .translation(.horizontal, unit: .points(90)))
+                    .reversed(true)
+                    .range(0...Double(Self.cards.count - 1))
+                    .snaps(.every(1))
+                    .release(.projected(.eased(.milliseconds(400)))))
         }
 
         /// Where one card stands: between a pile and an arc by the spread, the
@@ -6435,7 +8582,7 @@ enum Listings {
             let down = abs(step) * (-6 * pile + width * 0.12 * deal.spread)
 
             return Placement(
-                Rect(room.width / 2 - width / 2 + across, room.height / 2 - height / 2 + down, width, height),
+                Rect(x: room.width / 2 - width / 2 + across, y: room.height / 2 - height / 2 + down, width: width, height: height),
                 transform: .rotate(step * 10 * deal.spread).scale(1 - min(abs(step), 3) * 0.06),
                 zIndex: 100 - Int(min(abs(step), 9) * 10))
         }
@@ -6447,1403 +8594,43 @@ enum Listings {
             return ZStack {
                 Rectangle()
                     .fill(card.color)
+                    .cornerRadius(16)
 
                 VStack {
                     ZStack {
                         Rectangle()
                             .fill(.white)
+                            .cornerRadius(28)
                             .opacity(0.3)
 
-                        Image(.icon(card.icon))
+                        Image(card.icon)
                             .width(31)
                             .height(31)
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .alignment(horizontal: .center, vertical: .center)
                     }
                     .width(56)
                     .height(56)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                     Text(card.name)
-                        .fontWeight(.bold)
-                        .horizontalAlignment(.center)
+                        .font(.size(18).weight(.bold))
+                        .textColor(Palette.onBrand)
+                        .alignment(horizontal: .center)
                 }
-                .verticalAlignment(.center)
+                .spacing(10)
+                .alignment(vertical: .center)
             }
         }
         """#,
-        "LifecycleSample": #"""
-        // Sources/Samples/Windows/LifecycleSample.swift
-        /// The window's log, kept by its gallery window. It is written by `MainPage`
-        /// as the window is made and by `WindowPhaseLog` as its phase moves - see
-        /// WindowLog.swift - and this sample only reads it.
-        let log: WindowLog
-
-        var body: some View {
-            VStack {
-                Text("What the window has said so far, newest last:")
-
-                VStack {
-                    DebugInfoLabel()
-
-                    if log.events.isEmpty {
-                        Text("nothing yet - switch away and back")
-                    }
-
-                    ForEach(log.events) { row in
-                        Text(row)
-                    }
-                }
-            }
-        }
-        """#,
-        "LifetimeSample": #"""
-        // Sources/Samples/Fundamentals/LifetimeSample.swift
-        /// Whether the card is in the tree at all.
-        @State private var shown = true
-
-        /// The card's identity - a new one is a new card.
-        @State private var identity = 1
-
-        /// How often the page was built again on purpose, which carries the card,
-        /// built with the same inputs, and creates nothing.
-        @State private var builds = 0
-
-        /// What the cards have said, oldest first.
-        @State private var log: [String] = []
-
-        var body: some View {
-            VStack {
-                // The switch and both buttons build this closure again. Build this
-                // again changes nothing the card is built with, so it carries the
-                // card and creates nothing.
-                DebugInfoLabel()
-
-                SwitchRow("Show the card", $shown)
-
-                HStack {
-                    Button("A new card")
-                        .onClicked { identity += 1 }
-
-                    Button("Build this again · \(builds)")
-                        .onClicked { builds += 1 }
-                }
-
-                if shown {
-                    // A new identity is a new card: the one on screen is
-                    // destroyed, and this one created.
-                    LifetimeCard(number: identity, log: $log)
-                        .id(identity)
-                }
-
-                VStack {
-                    if log.isEmpty {
-                        Text("nothing yet")
-                    }
-
-                    ForEach(Array(log.suffix(6))) { line in
-                        Text(line)
-                    }
-                }
-            }
-        }
-
-        /// A card that says when it comes and goes, counting its own taps.
-        private struct LifetimeCard: View {
-            let number: Int
-            @Binding var log: [String]
-            @State private var taps = 0
-
-            var body: some View {
-                // A card, not one more button: taller, and an outline alone.
-                Button("Card \(number) · tapped \(taps)")
-                    .stroke(Palette.accent)
-                    .lineWidth(1.5)
-                    .horizontalAlignment(.center)
-                    .onClicked { taps += 1 }
-                    // Once, as the render that brings the card in has walked the
-                    // tree - its state and its environment are there to use.
-                    .onCreated {
-                        log.append("\(log.count + 1) · card \(number) created")
-                    }
-                    // Once, as the render that leaves it out has walked the tree -
-                    // and its state still answers, which is what saving needs.
-                    .onDestroying {
-                        log.append("\(log.count + 1) · card \(number) destroying, tapped \(taps)")
-                    }
-            }
-        }
-        """#,
-        "LightTableSample": #"""
-        // Sources/Samples/MotionLayout/LightTableSample.swift
-        /// THE PARAMETERS: which photo the table is centered on, across and down, how
-        /// near it stands, and how far the photos are turned - a turn a unit.
-        struct Table: LayoutParameters {
-            var x = 1.0
-            var y = 1.0
-            var zoom = 0.45
-            var turn = 0.0
-
-            static var axes: [WritableKeyPath<Table, Double>] { [\.x, \.y, \.zoom, \.turn] }
-        }
-
-        /// The photos, three by three: the gallery's groups' pictures.
-        static let photos = [
-            "cat_fundamentals.png", "cat_driven.png", "cat_state.png",
-            "cat_animation.png", "cat_basicinput.png", "cat_text.png",
-            "cat_layout.png", "cat_styles.png", "cat_shapes.png",
-        ]
-
-        /// Where the table stands on every axis - handed on with `$`, never read
-        /// in the body.
-        @State private var table = Table()
-
-        /// Whether the table rests on a photo and the photos on a quarter turn:
-        /// read in the body, so the switch declares the axes again.
-        @State private var snaps = true
-
-        var body: some View {
-            Grid {
-                Grid {
-                    photosOnTheTable
-                }
-                .gridRow(0)
-                .clipsContent(true)
-
-                SwitchRow("Snap", $snaps)
-                    .onToggled { snapping in
-                        // SNAPPING AGAIN, the table travels to the photo and the
-                        // quarter turn nearest where it was left.
-                        if snapping {
-                            table.x = table.x.rounded()
-                            table.y = table.y.rounded()
-                            table.turn = (table.turn * 4).rounded() / 4
-                        }
-                    }
-                .horizontalAlignment(.center)
-                .gridRow(1)
-
-                // THE PROGRAM MOVES ONE COORDINATE: the zoom travels, the pan and
-                // the turn stay as they stand - no model of its own for each.
-                Button("Closer").onClicked { table.zoom = 1 }
-                    .horizontalAlignment(.center)
-                    .gridRow(2)
-            }
-            .rows(.fill, .automatic, .automatic)
-        }
-
-        /// The photos, placed from every axis of the table.
-        private var photosOnTheTable: some View {
-            MotionLayout(Self.photos, parameters: $table) { photo in
-                ZStack { Image(ImageSource(photo)).contentMode(.fill) }
-                    .clipsContent(true)
-            } placements: { room, table in
-                Self.photos.indices.map { place($0, table, room) }
-            }
-            // ONE FINGER OR TWO MOVE THE TABLE every way - one axis scrolled
-            // across, one down - resting on a photo, or, not snapping, anywhere...
-            .axis(\.x, input: .scroll(.horizontal), range: 0...2, snaps: snaps ? .every(1) : nil)
-            .axis(\.y, input: .scroll(.vertical), range: 0...2, snaps: snaps ? .every(1) : nil)
-            // ...while TWO SPREAD it anywhere from the whole table to one photo,
-            // coming back only from past either end...
-            .axis(\.zoom, input: .magnification, range: 0.45...1)
-            // ...and TURN the photos a quarter at a time, or freely, round and
-            // round.
-            .axis(
-                \.turn, input: .rotation(degreesPerUnit: 360), range: 0...1, snaps: snaps ? .every(0.25) : nil,
-                periodic: true)
-            .parameterMotion(.spring(response: .milliseconds(420), damping: 0.82))
-        }
-
-        /// Where the photo at `index` lies: its square of the table, a photo's
-        /// width and a gap apart, the photo the table is centered on in the middle
-        /// of the room - all as near as the table stands, the whole table in the
-        /// room at its farthest - turned in its place.
-        private func place(_ index: Int, _ table: Table, _ room: Rect) -> Placement {
-            let side = min(room.width, room.height) * 0.65 * table.zoom
-            let pitch = side * 1.12
-            let (row, column) = index.quotientAndRemainder(dividingBy: 3)
-            let x = room.width / 2 + (Double(column) - table.x) * pitch
-            let y = room.height / 2 + (Double(row) - table.y) * pitch
-
-            return Placement(
-                Rect(x - side / 2, y - side / 2, side, side),
-                transform: .rotate(table.turn * 360))
-        }
-        """#,
-        "LinkSample": #"""
-        // Sources/Samples/BasicInput/LinkSample.swift
-        @State private var page = "https://www.swift.org"
-        @State private var opened = 0
-        @State private var enabled = true
-
-        static let pages = ["https://www.swift.org", "https://developer.apple.com", "https://developer.android.com"]
-
-        var body: some View {
-            VStack {
-                Link("Swift's home page", address: "https://www.swift.org")
-                    .isEnabled(enabled)
-                    .onClicked { opened += 1 }
-
-                Link("Write to us", address: "mailto:hello@example.com")
-                    .isEnabled(enabled)
-                    .onClicked { opened += 1 }
-
-                // The address is carried from the state: choosing another page
-                // changes where the link leads, with no render of this view.
-                Link("The page chosen below", address: $page)
-                    .isEnabled(enabled)
-                    .onClicked { opened += 1 }
-
-                Picker(Self.pages, selection: $page) { $0 }
-                    .placeholder("Page")
-
-                Text("Opened \(opened) time\(opened == 1 ? "" : "s")")
-
-                SwitchRow("Enabled", $enabled)
-            }
-        }
-        """#,
-        "LinksSample": #"""
-        // Sources/Samples/Windows/LinksSample.swift
-        /// Where this window is, and the links it was given.
-        let nav: Navigation
-
-        var body: some View {
-            // Read here, so every link this window is given builds this page again.
-            let given = nav.links
-
-            return VStack {
-                DebugInfoLabel()
-
-                Link("Open the Tap sample", address: GalleryLink.sample("tap"))
-                    .horizontalAlignment(.center)
-
-                SectionTitle("Given to this window")
-                if given.isEmpty {
-                    Text("No link yet.")
-                }
-                ForEach(Array(given.suffix(5).enumerated()), id: \.offset) { item in
-                    Text(item.element)
-                }
-            }
-        }
-        """#,
-        "LivingLayoutSample": #"""
-        // Sources/Samples/Layout/LivingLayoutSample.swift
-        // Each row is a number of its own, its identity; its name only says it.
-        @State private var rows = [0, 1, 2]
-        @State private var next = 3
-        @State private var wide = false
-
-        static let names = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India"]
-
-        /// The name row `number` shows: the names in turn, counted on once they come round.
-        static func name(of number: Int) -> String {
-            let round = number / names.count
-            return names[number % names.count] + (round == 0 ? "" : " \(round + 1)")
-        }
-
-        var body: some View {
-            // NOTHING HERE SAYS "ANIMATE". Where a child sits is worked out by the
-            // layout, and the host animates it from the old place to the new
-            // one, so an insert slides everything under it down.
-            VStack {
-                // `wide` is read in THESE braces - `.columns` below asks
-                // it - so widening the grid builds this closure. What the rows do
-                // is counted by the reading inside their own stack.
-                DebugInfoLabel()
-
-                Text("A stack")
-                    .tracking(1)
-
-                VStack {
-                    // INSIDE these braces, because that is where `rows` is read:
-                    // Add, Remove and Shuffle build this closure, and the views
-                    // left standing keep their controls.
-                    DebugInfoLabel()
-
-                    ForEach(rows, id: \.self) { number in
-                        ZStack {
-                            Text(Self.name(of: number))
-                                .verticalAlignment(.center)
-                        }
-                        .style(.card)
-                        .lineWidth(0)
-                        .height(40)
-                    }
-                }
-
-                HStack {
-                    Button("Add").onClicked {
-                        rows.insert(next, at: 0)
-                        next += 1
-                    }
-
-                    Button("Remove").onClicked {
-                        if !rows.isEmpty { rows.removeLast() }
-                    }
-
-                    Button("Shuffle").onClicked { rows.shuffle() }
-                }
-
-                Text("A grid, its columns changing width")
-                    .tracking(1)
-
-                // A grid whose column widths change: every child travels to its
-                // new place, because a placement is a placement whoever worked it
-                // out.
-                Grid {
-                    cell("one", Palette.brand, at: 0)
-                    cell("two", Palette.accent, at: 1)
-                    cell("three", Palette.brand, at: 2, faded: true)
-                }
-                .columns(
-                    wide ? .proportional(3) : .proportional(1),
-                    .proportional(1),
-                    wide ? .proportional(1) : .proportional(3))
-                .height(52)
-
-                Button("Widen the other end").onClicked { wide.toggle() }
-            }
-        }
-
-        private func cell(
-            _ text: String, _ color: Color, at column: Int, faded: Bool = false
-        ) -> some View {
-            ZStack {
-                Text(text)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
-            }
-            .style(.card)
-            .opacity(faded ? 0.55 : 1)
-            .lineWidth(0)
-            .gridColumn(column)
-        }
-        """#,
-        "LoadingList": #"""
-        // Sources/Samples/Collections/LoadingItemsSample.swift
-        @State private var first = 0
-        @State private var count = 30
-        @State private var asked = 0
-        @State private var loading = false
-
-        var body: some View {
-            Grid {
-                HStack {
-                    Button("Start over")
-                        .isEnabled(first > 0 || count > 30)
-                        .onClicked {
-                            first = 0
-                            count = 30
-                            asked = 0
-                        }
-
-                    Button("Other items")
-                        .onClicked { first += 1000 }
-
-                    Text(loading ? "Loading" : "\(count) items, asked \(asked) times")
-                        .verticalAlignment(.center)
-                }
-                .gridRow(0)
-
-                DebugInfoLabel()
-                    .gridRow(0)
-
-                ItemsView(first..<first + count) { number in
-                    Text("Item \(number + 1)")
-                }
-                // Within five items of the end, thirty more - one load at a time:
-                // reaching the end again while one runs lets that go. Other items
-                // swaps them for as many others, and the end asks again.
-                .onEndReached(within: 5, policy: .ignoreWhileRunning) {
-                    asked += 1
-                    guard count < 300 else { return }
-
-                    loading = true
-                    try await Task.sleep(for: .milliseconds(400))
-                    count += 30
-                    loading = false
-                }
-                .gridRow(1)
-            }
-            .rows(.automatic, .fill)
-        }
-        """#,
-        "LocaleInfoSample": #"""
-        // Sources/Samples/Environment/LocaleInfoSample.swift
-        /// The locale, as the host reports it.
-        @Environment(\.locale) var locale
-
-        var body: some View {
-            VStack {
-                // The locale is read here, so a change to it builds this
-                // closure.
-                DebugInfoLabel()
-
-                Text(locale.language?.identifier ?? "the host has not said")
-                    .fontWeight(.bold)
-
-                Text("language · \(locale.language?.language ?? "not said")")
-                Text("region · \(locale.language?.region ?? "none")")
-                // The user's languages, most wanted first - what a
-                // localization following the system chooses from.
-                Text("languages · \(locale.languages.map(\.identifier).joined(separator: ", "))")
-                Text("zone · \(locale.timeZone?.identifier ?? "not said")")
-                Text("clock · \(locale.uses24HourClock ? "24-hour" : "12-hour")")
-                Text("week starts · \(locale.firstDayOfWeek)")
-                Text(locale.isMetric ? "metric" : "not metric")
-            }
-        }
-        """#,
-        "LocalizationSample": #"""
-        // Sources/Samples/Environment/Localization/LocalizationSample.swift
-        @State private var localization = Localization(
-            ReportCatalog.self, language: .polish, formatLocale: "pl-PL")
-        @State private var count = 22.0
-        private let prepared = CalendarDate(year: 2026, month: 10, day: 11)
-        private let recent = [
-            FileItem(name: "Plan.pdf", modified: CalendarDate(year: 2026, month: 9, day: 30)),
-            FileItem(name: "Budżet.xlsx", modified: CalendarDate(year: 2026, month: 10, day: 2)),
-            FileItem(name: "Notes.txt", modified: CalendarDate(year: 2026, month: 10, day: 9)),
-        ]
-
-        var body: some View {
-            VStack {
-                HStack {
-                    Picker([nil, ReportLanguage.english, .polish], selection: localization.$language) { language in
-                        language.map { $0 == .english ? "English" : "Polski" } ?? "As the system"
-                    }
-                    Picker([nil, LocaleTag("en-US"), "pl-PL"], selection: localization.$formatLocale) { formats in
-                        formats.map { "Formats \($0)" } ?? "The system's formats"
-                    }
-                }
-
-                HStack {
-                    Stepper($count)
-                        .minimum(0)
-                        .maximum(30)
-                    Text("\(Int(count))")
-                }
-
-                ReportView(fileCount: Int(count), recent: recent, prepared: prepared)
-                    .environment(localization)
-
-                Text("Side by side")
-                    .fontWeight(.bold)
-                Grid {
-                    ReportView(fileCount: Int(count), recent: recent, prepared: prepared)
-                        .environment(localization.speaking(.english))
-                    ReportView(fileCount: Int(count), recent: recent, prepared: prepared)
-                        .environment(localization.speaking(.polish))
-                        .gridColumn(1)
-                }
-                .columns(.fill, .fill)
-            }
-        }
-
-        // Sources/Samples/Environment/Localization/ReportCatalog.swift
-        /// The languages the folder report is written in.
-        enum ReportLanguage: LocaleTag, CaseIterable {
-            case english = "en"
-            case polish = "pl"
-        }
-
-        /// The report's languages, and the one it falls back to - nothing else, so it never grows.
-        enum ReportCatalog: LocalizationCatalog {
-            static let defaultLanguage = ReportLanguage.english
-        }
-
-        // Sources/Samples/Environment/Localization/ReportEnglish.swift
-        extension ReportResources {
-            static let english = ReportResources(
-                heading: "Folder report",
-                prepared: Message { day, context in
-                    "Prepared on \(context.date(day, format: .long))"
-                },
-                fileCount: Message { count, context in
-                    let number = context.number(count)
-                    return context.plural(count,
-                        one: "The folder holds \(number) file.",
-                        other: "The folder holds \(number) files.")
-                },
-                recent: "Recently changed",
-                footer: "Generated by Files",
-                headingStyle: TextStyleSpec(size: 20, lineHeight: 1.15))
-        }
-
-        // Sources/Samples/Environment/Localization/ReportPolish.swift
-        extension ReportResources {
-            static let polish = ReportResources(
-                heading: "Raport folderu",
-                prepared: Message { day, context in
-                    "Sporządzono \(context.date(day, format: .long))"
-                },
-                fileCount: Message { count, context in
-                    let number = context.number(count)
-                    return context.plural(count,
-                        one: "Folder zawiera \(number) plik.",
-                        few: "Folder zawiera \(number) pliki.",
-                        many: "Folder zawiera \(number) plików.",
-                        other: "Folder zawiera \(number) pliku.")
-                },
-                recent: "Ostatnio zmienione",
-                footer: "Wygenerowano w aplikacji Pliki",
-                headingStyle: TextStyleSpec(size: 20, lineHeight: 1.15))
-        }
-
-        // Sources/Samples/Environment/Localization/ReportResources.swift
-        /// A base typeface: its size and its line height. The user's text size still scales it.
-        struct TextStyleSpec {
-            let size: Double
-            let lineHeight: Double
-        }
-
-        /// What the folder report says - the document's own words, a part of its own.
-        struct ReportResources: LocalizedResources {
-            typealias Catalog = ReportCatalog
-
-            let heading: String
-            let prepared: Message<CalendarDate>
-            let fileCount: Message<Int>
-            let recent: String
-            let footer: String
-            let headingStyle: TextStyleSpec
-
-            static func resources(for language: ReportLanguage) -> ReportResources {
-                switch language {
-                case .english: .english
-                case .polish: .polish
-                }
-            }
-        }
-
-        // Sources/Samples/Environment/Localization/ReportView.swift
-        /// A file the folder holds: data, so it reads the same in every language.
-        struct FileItem: Hashable {
-            let name: String
-            let modified: CalendarDate
-        }
-
-        /// The document: every word, plural form and date in it follows the nearest localization.
-        struct ReportView: View {
-            @Environment private var res: ReportResources
-            @Environment private var localization: Localization<ReportCatalog>
-            let fileCount: Int
-            let recent: [FileItem]
-            let prepared: CalendarDate
-
-            var body: some View {
-                VStack {
-                    Text(res.heading)
-                        .fontSize(res.headingStyle.size)
-                        .lineHeight(res.headingStyle.lineHeight)
-                        .fontWeight(.bold)
-                    Text(localization.text(res.prepared, prepared))
-                    Text(localization.text(res.fileCount, fileCount))
-
-                    Text(res.recent)
-                        .fontWeight(.bold)
-                    ForEach(recent) { file in
-                        VStack {
-                            Text(file.name)
-                            Text(localization.date(file.modified, format: .medium))
-                        }
-                    }
-
-                    Text(res.footer)
-                }
-            }
-        }
-        """#,
-        "LongList": #"""
-        // Sources/Samples/Collections/ItemsViewSample.swift
-        @State private var numbers = Array(0..<1_000)
-        @State private var chosen: Int?
-
-        var body: some View {
-            Grid {
-                // Every row one place down, or one place up: the list moves each
-                // row it shows, and the choice goes with its row.
-                HStack {
-                    Button("Rotate +1")
-                        .onClicked { numbers.insert(numbers.removeLast(), at: 0) }
-
-                    Button("Rotate −1")
-                        .onClicked { numbers.append(numbers.removeFirst()) }
-                }
-                .horizontalAlignment(.center)
-                .gridRow(0)
-
-                // One view per item, the item its identity - built as the
-                // platform's own list shows it, never before.
-                ItemsView(numbers) { number in
-                    HStack {
-                        Text("\(number)")
-                            .width(90)
-                            .verticalAlignment(.center)
-
-                        Text("\(number * number)")
-                            .verticalAlignment(.center)
-                    }
-                }
-                .header {
-                    Text("N and N², a thousand times")
-                        .fontWeight(.bold)
-                }
-                .footer {
-                    Text("That is all of them.")
-                }
-                .selection($chosen)
-                .gridRow(1)
-
-                // Built again only for the choice: scrolling builds rows, never
-                // the page.
-                DebugInfoLabel()
-                    .gridRow(2)
-
-                Text(chosen.map { "Row \($0) is chosen." } ?? "Tap a row.")
-                    .gridRow(2)
-            }
-            .rows(.automatic, .fill, .automatic)
-        }
-        """#,
-        "MailFilters": #"""
-        // Sources/Samples/Navigation/PopoverSample.swift
-        @State private var filtering = false
-        @State private var unreadOnly = false
-        @State private var flaggedOnly = false
-
-        var body: some View {
-            VStack {
-                Button("Filters")
-                    .horizontalAlignment(.start)
-                    .onClicked { filtering = true }
-                    .popover(isPresented: $filtering) {
-                        VStack {
-                            Switch("Unread only", isOn: $unreadOnly)
-                            Switch("Flagged only", isOn: $flaggedOnly)
-                            Button("Done").onClicked { filtering = false }
-                        }
-                    }
-
-                Text(filtering ? "The popover shows" : "The popover is closed")
-            }
-            .horizontalAlignment(.start)
-        }
-        """#,
-        "MailList": #"""
-        // Sources/Samples/Collections/ItemActionsSample.swift
-        @State private var mail = ["Lunch on Friday?", "Your order shipped", "Weekly notes", "Old news"]
-        @State private var archived = 0
-
-        var body: some View {
-            Grid {
-                Text("\(archived) archived")
-                    .gridRow(0)
-
-                ItemsView(mail, id: \.self) { message in
-                    Text(message)
-                        // The item's actions, written once: a swipe where the platform swipes a list's items.
-                        .contextMenu {
-                            MenuItem("Archive").onClicked {
-                                mail.removeAll { $0 == message }
-                                archived += 1
-                            }
-                            MenuItem("Delete").role(.destructive).onClicked { mail.removeAll { $0 == message } }
-                        }
-                }
-                .gridRow(1)
-            }
-            .rows(.automatic, .fill)
-        }
-        """#,
-        "MainPage.bar": #"""
-        // Sources/Gallery/MainPage.swift
-        // The gallery's own actions, declared once over every page of the
-        // detail - the part a split view's own stand in unless they say
-        // another - together on one background: a page's own stand nearer
-        // the title, and these keep their place at the edge. Each wears an
-        // icon, which keeps its size on the bar steady; its caption stays
-        // for accessibility and for bars that show words.
-        .toolbar {
-            ToolbarGroup {
-                ToolbarButton.debugInspector(window, text: "Inspector")
-                    .icon(ImageSource(light: "nav_inspect.png", dark: "nav_inspect_dark.png"))
-
-                if !nav.showing(.home) {
-                    ToolbarButton.home(nav)
-                }
-            }
-
-            // The menu's own: over the sidebar, and at the detail's start
-            // while the sidebar is hidden.
-            if bar.showsSurprise {
-                ToolbarButton("Surprise me")
-                    .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
-                    .placement(.sidebar)
-                    .onClicked { nav.surprise(from: catalog, on: device) }
-            }
-        }
-        """#,
-        "MainPage.created": #"""
-        // Sources/Gallery/MainPage.swift
-        // The window's name and its size: `width` and `height` are its size
-        // as it opens, the minimum how small the user may drag it before the
-        // layout stops making sense - and no maximum, so maximized it fills
-        // the largest screen. On a phone or a
-        // tablet the system sizes the window and these go unused - and the
-        // gallery writes no `x` or `y` on purpose: pinning an app to the same
-        // corner of the screen at every launch is worse than letting the
-        // platform place it.
-        .onCreated {
-            window.title = "StateUI Gallery"
-            window.width = 1100
-            window.height = 800
-            dress(window)
-            window.minimumWidth = 700
-            window.minimumHeight = 500
-            window.isMaximizable = true
-            window.isMinimizable = true
-
-            log.note("created")
-        }
-        // The Appearance sample changes the look while the window stands.
-        .onChanged(style.look(dark: false)) { dress(window) }
-        .onChanged(style.look(dark: true)) { dress(window) }
-        .onChanged(application.info.accentColor) { dress(window) }
-        """#,
-        "MainPage.detail": #"""
-        // Sources/Gallery/MainPage.swift
-        /// The other half of the split view: the section, arranged the way that section
-        /// wants to be.
-        ///
-        /// Almost always a STACK - a `NavigationStack` over the path, with the
-        /// section's own page underneath. The tabs demonstration is the exception,
-        /// and it is the reason this is a function rather than one expression: a
-        /// `TabView` is a page like any other, so a section may simply be one -
-        /// and a stack may sit inside one of its tabs.
-        @ViewBuilder
-        func detail() -> some View {
-            if case .tabs = nav.section {
-                tabs()
-            } else {
-                NavigationStack(nav.$path) {
-                    root()
-                } destination: { route in
-                    page(for: route, path: nav.$path)
-                }
-            }
-        }
-        """#,
-        "MainPage.links": #"""
-        // Sources/Gallery/MainPage.swift
-        // A link the application is asked to open, given to this window: the
-        // window shows the sample it names - its own navigation, as every
-        // gallery window moves on its own.
-        .onLinkOpened { nav.follow(link: $0, in: catalog) }
-        """#,
-        "MainPage.look": #"""
-        // Sources/Gallery/MainPage.swift
-        /// What a surface of the gallery is made of, a material for each theme as
-        /// its looks say - the platform's own in a theme whose look leaves it.
-        private func surface(_ part: KeyPath<ThemeLook, SurfaceLook>, _ painted: GallerySurface) -> Material {
-            let system = application.info.accentColor
-            return Material(
-                light: style.look(dark: false)[keyPath: part].material(system: system, for: painted),
-                dark: style.look(dark: true)[keyPath: part].material(system: system, for: painted))
-        }
-
-        /// Dresses `window` as the gallery's looks say, one for each theme: what it
-        /// is made of behind its pages - the platform's own where both leave it.
-        private func dress(_ window: WindowSession) {
-            let unsaid = style.look(dark: false).window.material == .platform
-                && style.look(dark: true).window.material == .platform
-            window.background = unsaid ? nil : surface(\.window, .window)
-        }
-        """#,
-        "MainPage.modal": #"""
-        // Sources/Gallery/MainPage.swift
-        // What is over all of it: a page presented over the split view,
-        // the stack and the bars alike - while the state says so, the
-        // user's dismissal writing it false.
-        .sheet(isPresented: nav.$presentsPage) {
-            ModalPage(shown: nav.$presentsPage, depth: 1)
-        }
-        """#,
-        "MainPage.overlays": #"""
-        // Sources/Gallery/MainPage.swift
-        // The window's notice, over every page while the gallery says so.
-        .overlays {
-            if nav.windowNotice {
-                WindowNotice(words: "Over every page", shown: nav.$windowNotice)
-            }
-        }
-        """#,
-        "MainPage.split": #"""
-        // Sources/Gallery/MainPage.swift
-        SplitView {
-            MenuPage(
-                catalog: catalog,
-                nav: nav,
-                log: log,
-                listsHiddenRow: nav.listsHiddenRow)
-        } detail: {
-            detail()
-        }
-        .showsSidebar(nav.$menuOpen)
-        // What the sidebar stands on beside the page and sliding over it,
-        // in each theme, as the gallery's looks say.
-        .sidebarBackground(surface(\.sidebar, .sidebar))
-        .sidebarOverlayBackground(surface(\.sidebarOverlay, .sidebarOverlay))
-        // Where the platform places it for the room: a choice closes it
-        // over the page and leaves it open beside it.
-        .sidebarOverlays(into: nav.$menuOverlays)
-        // Whether the bar offers the menu's button - the Split view
-        // sample's switch takes it away.
-        .showsSidebarToggle(nav.$showsMenuButton)
-        """#,
-        "MainPage.tabs": #"""
-        // Sources/Gallery/MainPage.swift
-        /// The one section that is not a stack: a `TabView` over a list of the
-        /// author's own enum, with a stack inside its `.stack` tab.
-        func tabs() -> some View {
-            TabView(nav.tabs) { which in
-                switch which {
-                case .stack:
-                    NavigationStack(nav.$tabsPath) {
-                        TabsPage(nav: nav, path: nav.$tabsPath)
-                    } destination: { route in
-                        page(for: route, path: nav.$tabsPath)
-                    }
-                    // A tab's caption and picture are what its page says, and this
-                    // tab's page is the stack rather than the page inside it - so
-                    // they are written on the stack.
-                    .pageTitle("Stack")
-                    .pageIcon(ImageSource(light: "tab_bar.png", dark: "tab_bar_dark.png"))
-
-                case .second:
-                    SecondTabPage(nav: nav)
-
-                case .extra(let number):
-                    TabsExtraPage(nav: nav, number: number)
-                }
-            }
-            .selection(nav.$tab)
-        }
-        """#,
-        "MapSample": #"""
-        // Sources/Samples/Media/MapSample.swift
-        @State private var said = "tap the map, a pin, or its details"
-
-        @Aim(Map.self) private var map
-        @State private var kind = MapKind.standard
-        @State private var traffic = false
-        @State private var showsMe = false
-        @State private var locked = false
-
-        /// The places the map marks.
-        private static let places = [
-            Place(name: "Wawel Castle", address: "Wawel 5", type: .place, latitude: 50.0540, longitude: 19.9354),
-            Place(name: "Main Market Square", address: "Main Market Square 1/3", type: .searchResult,
-                  latitude: 50.0617, longitude: 19.9373),
-        ]
-
-        /// A place on the map: its name, where it stands, and what it is.
-        private struct Place {
-            let name: String
-            let address: String
-            let type: MarkerKind
-            let latitude: Double
-            let longitude: Double
-        }
-
-        var body: some View {
-            VStack {
-                // What the map last said is read here, so every tap on it builds
-                // this closure.
-                DebugInfoLabel()
-
-                HStack {
-                    Button("Old Town")
-                        .onClicked(policy: .cancelPrevious) {
-                            try await map.show(
-                                MapRegion(center: Location(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
-                        }
-
-                    Button("Poland")
-                        .onClicked(policy: .cancelPrevious) {
-                            try await map.show(
-                                MapRegion(center: Location(latitude: 52.1, longitude: 19.4), radiusMeters: 350_000))
-                        }
-
-                    // What it DRAWS, cycled so all three can be seen.
-                    Button(kind == .standard ? "Street" : kind == .satellite ? "Satellite" : "Hybrid")
-                        .onClicked {
-                            kind =
-                                kind == .standard
-                                ? .satellite
-                                : kind == .satellite ? .hybrid : .standard
-                        }
-                }
-                .horizontalAlignment(.center)
-
-                HStack {
-                    SwitchRow("Traffic", $traffic)
-
-                    SwitchRow("Show me", $showsMe)
-                }
-                .horizontalAlignment(.center)
-
-                // Zoom and drag both off at once, which is what "locked" means to
-                // a user.
-                SwitchRow("Locked", $locked)
-                    .horizontalAlignment(.center)
-
-                // The opening region is the INITIALIZER's, not an `.onCreated` act:
-                // written here it is kept until the platform's map has connected,
-                // while an act can land an instant too early and be overwritten
-                // by the map's own opening view.
-                Map(region: MapRegion(center: Location(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
-                    .aim(map)
-                    // What the map draws, and whether the user may move it.
-                    .kind(kind)
-                    .showsTraffic(traffic)
-                    .showsUserLocation(showsMe)
-                    .isZoomEnabled(!locked)
-                    .isScrollEnabled(!locked)
-                    .markers {
-                        // Each place its own marker by its name, so a place put
-                        // before the others leaves them themselves.
-                        Self.places.map { place in
-                            Marker(at: Location(latitude: place.latitude, longitude: place.longitude))
-                                .id(place.name)
-                                .title(place.name)
-                                .subtitle(place.address)
-                                // What the marker stands for, which is what decides
-                                // the icon the platform draws for it.
-                                .kind(place.type)
-                                .onSelected { said = "pin: \(place.name)" }
-                                .onDetailsClicked { said = "details: \(place.name)" }
-                        }
-                    }
-                    .onLocationTapped { location in
-                        said = "map: \(rounded(location.latitude)), \(rounded(location.longitude))"
-                    }
-                    .height(300)
-
-                Text(said)
-            }
-        }
-
-        /// Four decimal places - about eleven meters - so a tapped point reads as
-        /// a coordinate rather than a river of digits.
-        private func rounded(_ degrees: Double) -> Double {
-            (degrees * 10_000).rounded() / 10_000
-        }
-        """#,
-        "MaterialsSample": #"""
-        // Sources/Samples/Styles/MaterialsSample.swift
-        /// Which of the blurs the blurred panel wears.
-        @State private var thickness = Blur.regular
-
-        /// Whether the blur wears the gallery's color as a tint.
-        @State private var tinted = false
-
-        /// Whether the glass is the clearer kind.
-        @State private var clear = false
-
-        /// Whether the glass answers the touch and the pointer.
-        @State private var interactive = false
-
-        /// The color the last panel walks to and back - a color's channel.
-        @State private var wash = Palette.accent
-
-        /// Which ground the last panel stands on: a blur, a color, or none.
-        @State private var ground = 0
-
-        /// The blurs on offer, thinnest first.
-        private static let blurs: [(name: String, blur: Blur)] = [
-            ("Ultra thin", .ultraThin), ("Thin", .thin), ("Regular", .regular), ("Thick", .thick),
-            ("Ultra thick", .ultraThick),
-        ]
-
-        var body: some View {
-            let chosen = thickness
-            let blur = tinted ? chosen.tint(Palette.accent.opacity(0.25)) : chosen
-            let glass = (clear ? Glass.clear : .regular).isInteractive(interactive)
-
-            return VStack {
-                ZStack {
-                    // Stripes of color behind the panels: what each lets through shows on them.
-                    Grid {
-                        Fill(.tomato)
-                            .gridColumn(0)
-                        Fill(.gold)
-                            .gridColumn(1)
-                        Fill(.steelBlue)
-                            .gridColumn(2)
-                        Fill(.white)
-                            .gridColumn(3)
-                        Fill(Palette.accent)
-                            .gridColumn(4)
-                    }
-                    .columns(.fill, .fill, .fill, .fill, .fill)
-
-                    Grid {
-                        panel("Color", .color(Palette.accent)).gridRow(0).gridColumn(0)
-                        panel("Gradient", .gradient(Palette.identity)).gridRow(0).gridColumn(1)
-                        panel("Blur", .blur(blur)).gridRow(1).gridColumn(0)
-                        panel("Glass", .glass(glass)).gridRow(1).gridColumn(1)
-                        // A blur in the dark theme, and nearly white in the light one.
-                        panel("Light and dark", Material(light: .color(Color.white.opacity(0.85)), dark: .blur(.regular)))
-                            .gridRow(2).gridColumn(0)
-                        // A color's channel: the host walks the color, and no view is built again.
-                        words("A color's channel")
-                            .height(76)
-                            .gridRow(2).gridColumn(1)
-                        // One panel whose ground changes kind: a blur gives way to a color, and that to none.
-                        panel(["Blur", "Color", "None"][ground], [.blur(blur), .color(Palette.accent), .color(.transparent)][ground])
-                            .gridRow(3).gridColumn(0)
-                    }
-                    .columns(.fill, .fill)
-                }
-                .clipsContent(true)
-
-                Picker(Self.blurs.map(\.blur), selection: $thickness) { blur in
-                    Self.blurs.first { $0.blur == blur }?.name ?? ""
-                }
-                SwitchRow("Tinted blur", $tinted)
-                SwitchRow("Clear glass", $clear)
-                SwitchRow("Glass answers the touch", $interactive)
-                Button("Change the color")
-                    .horizontalAlignment(.center)
-                    .onClicked { wash = wash == Palette.accent ? Palette.brand : Palette.accent }
-                Button("Blur, color, none")
-                    .horizontalAlignment(.center)
-                    .onClicked { ground = (ground + 1) % 3 }
-            }
-        }
-
-        /// A panel of `material`, named.
-        private func panel(_ name: String, _ material: Material) -> ZStack {
-            words(name)
-                .height(76)
-        }
-
-        /// A panel's name, in its middle.
-        private func words(_ name: String) -> ZStack {
-            ZStack {
-                Text(name)
-                    .fontWeight(.bold)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
-            }
-        }
-        """#,
-        "MenuBarSample": #"""
-        // Sources/Samples/Navigation/MenuBarSample.swift
-        @State private var saved = 0
-        @State private var exported = 0
-
-        /// Whether this page saves: its File menu then holds Save.
-        @State private var pageSaves = false
-
-        /// Whether this page adds a menu of its own.
-        @State private var ownMenu = false
-
-        /// Words to edit through the Edit menu's own entries.
-        @State private var note = "Edit me"
-
-        var body: some View {
-            VStack {
-                // The counts are read here, so every entry that acts builds
-                // this closure.
-                DebugInfoLabel()
-
-                Text("Saved \(saved) time(s), exported \(exported)")
-
-                Text("Open the File menu - on Android, in the bar's overflow; on GNOME, in its main menu.")
-
-                switchRow($pageSaves, "This page saves", id: "menubar.pageSaves")
-                switchRow($ownMenu, "A menu of its own", id: "menubar.ownMenu")
-
-                Text("Select words here, then Cut, Copy, Paste or Undo from Edit.")
-
-                TextField($note)
-            }
-            // File, joined by its identity with the platform's own where it has
-            // one: this page's entries are a section of their own.
-            .menuBar {
-                Menu("File") {
-                    if pageSaves {
-                        MenuItem("Save")
-                            .id("save")
-                            .onClicked { saved += 1 }
-                    }
-
-                    MenuItem("Export…")
-                        .id("export")
-                        .onClicked { exported += 1 }
-                }
-                .joins(.file)
-
-                // Edit holds the platform's own entries, acting on the field the
-                // user typed into; Clear stands after them, this page's own.
-                Menu("Edit") {
-                    MenuItem("Clear")
-                        .id("clear")
-                        .onClicked { note = "" }
-                }
-                .joins(.edit)
-
-                if ownMenu {
-                    Menu("Sample") {
-                        MenuItem("Save twice")
-                            .onClicked { saved += 2 }
-                    }
-                    .id("sample")
-                }
-            }
-        }
-
-        /// A switch and what it says, told apart for scripts by `id`.
-        private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-            Switch(words, isOn: value)
-        }
-        """#,
-        "MenuPage": #"""
-        // Sources/Gallery/MenuPage.swift
-        /// The gallery's sidebar - and it is an ordinary page.
-        ///
-        /// That is the whole point of it. Some rows and a line at the bottom. A row
-        /// is a view with a tap on it that writes state. There is no menu vocabulary
-        /// to learn: what can go in the pane is whatever can go on a page, and what a
-        /// row does is whatever a handler can do.
-        ///
-        /// Its title and picture name the gallery where the platform's chrome names
-        /// an application over the sidebar.
-        struct MenuPage: View {
-            /// The gallery's mark beside its name: none on Windows, where a mark on the
-            /// title bar reads as a button; the violet one on Android's sidebar bar,
-            /// which stands on the theme's light or dark ground.
-            private static var mark: ImageSource {
-                #if WINUI
-                ""
-                #elseif ANDROID
-                ImageSource(light: "stateui_mark_violet.png", dark: "stateui_mark_violet_dark.png")
-                #else
-                "stateui_mark.png"
-                #endif
-            }
-
-
-            /// Everything the gallery shows - the rows are one per group.
-            let catalog: Catalog
-
-            /// Where the gallery is, so a row can move it and know whether it is the
-            /// row the user is on.
-            let nav: Navigation
-
-            /// What the window has said about its life - written by the
-            /// `WindowPhaseLog` this page holds, as the window's phase moves.
-            let log: WindowLog
-
-            /// Whether the row that is hidden by default is listed - the Split view sample
-            /// writes it, and here it is an `if` around the row.
-            let listsHiddenRow: Bool
-
-            /// The device's facts: which samples Surprise me draws from, and the line
-            /// at the bottom.
-            @Environment(\.device) private var device
-
-            /// The StateUI release the line at the bottom names.
-            @Environment(\.application) private var application
-
-            var body: some View {
-                // The rows run under the bars, the first and the last stopping clear
-                // of them.
-                Grid {
-                    ScrollView {
-                        rows
-                    }
-                }
-                .ignoresSafeArea(.all)
-                .pageTitle("StateUI")
-                .pageIcon(Self.mark)
-                // The line about what this is stands at the menu's foot, and the rows
-                // scroll under it.
-                .bottomBar {
-                    ZStack {
-                        footer
-                        WindowPhaseLog(log: log)
-                    }
-                }
-            }
-
-            /// Home, one row per group, the row that is not always listed, and the one
-            /// row that goes nowhere fixed: it opens a sample chosen at random.
-            private var rows: some View {
-                VStack {
-                    MenuRow("Home") { nav.open(.home) }
-                        .icon(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
-                        .chosen(nav.showing(.home))
-
-                    // One row per group, built from the catalog - so a new group is a
-                    // line there rather than a change here.
-                    ForEach(catalog.groups, id: \.route) { group in
-                        MenuRow(group.title) { nav.openGroup(group.route) }
-                            .icon(group.icon)
-                            .chosen(nav.showingGroup(group.route))
-                    }
-
-                    // A row the menu lists only when it is told to. The page behind it
-                    // is reachable either way - `.hidden` is a value, and a value nobody
-                    // drew a row for is still a value. The list being a view, the answer
-                    // is an `if`.
-                    if listsHiddenRow {
-                        MenuRow("Not in the list") { nav.open(.hidden) }
-                            .icon(ImageSource(light: "nav_hidden.png", dark: "nav_hidden_dark.png"))
-                            .chosen(nav.showing(.hidden))
-                    }
-
-                    // A row with no fixed place to go: it pushes a sample chosen at
-                    // random. It needs no type of its own: the same view, with a
-                    // different handler.
-                    MenuRow("Surprise me") { nav.surprise(from: catalog, on: device) }
-                        .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
-                }
-                // Clear of the pane's edges, so the chosen row's fill stands inside it.
-            }
-
-            /// What is underneath: the platform and form factor the host answered before the first render, the
-            /// architecture compiled in, and the StateUI release it is built on.
-            private var footer: some View {
-                Text(
-                    "native: \(device.info.platform) (\(device.info.architecture)) · \(device.info.formFactor)"
-                        + "\nStateUI \(application.info.libraryVersion)")
-                    #if UIKIT
-                    // Above the home indicator's strip, which stands under it: none
-                    // of its own beneath.
-                    .padding(start: 12, top: 8, end: 12, bottom: 0)
-                    #else
-                    .padding(horizontal: 12, vertical: 8)
-                    #endif
-            }
-        }
-        """#,
-        "ModalPage": #"""
-        // Sources/Samples/Navigation/ModalPage.swift
-        /// A page presented OVER everything - the bars, the menu and the stack alike.
-        ///
-        /// A sheet has no bar of its own, so it carries its own way out; a stack
-        /// presented in a sheet brings its bar. Each sheet stands on the button
-        /// presenting it, by a state of its own.
-        struct ModalPage: View {
-            /// Whether this page stands presented: Close writes it false.
-            @Binding var shown: Bool
-
-            /// How many sheets stand, this one included.
-            let depth: Int
-
-            /// Whether another page stands over this one, and whether a stack does.
-            @State private var presentsAnother = false
-            @State private var presentsStack = false
-
-            /// What the field says, and which of the two words the arrows mark.
-            @State private var query = ""
-            @State private var mark = 0
-
-            var body: some View {
-                VStack {
-                    SectionTitle("Over everything")
-
-                    Text("Native modal page")
-                        .fontWeight(.bold)
-
-                    Text("Present a stack: its bar comes with it.")
-
-                    // The field holds the keyboard in the sheet; the stack holding it takes the arrows.
-                    VStack {
-                        TextField($query)
-                            .placeholder("Type here: Up and Down move the mark")
-
-                        Text(mark == 0 ? "▸ One    Two" : "One    ▸ Two")
-                    }
-                    .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
-
-                    Button("Close")
-                        .horizontalAlignment(.center)
-                        .onClicked { shown = false }
-
-                    Button("Present another")
-                        .horizontalAlignment(.center)
-                        .onClicked { presentsAnother = true }
-                        .sheet(isPresented: $presentsAnother) {
-                            ModalPage(shown: $presentsAnother, depth: depth + 1)
-                        }
-
-                    Button("Present a stack")
-                        .horizontalAlignment(.center)
-                        .onClicked { presentsStack = true }
-                        .sheet(isPresented: $presentsStack) {
-                            StackSheet(shown: $presentsStack)
-                        }
-
-                    Text("Depth: \(depth)")
-                }
-                .verticalAlignment(.center)
-            }
-        }
-
-        /// A stack presented in a sheet: the bar over its pages is the stack's own, its close button the page's to offer.
-        struct StackSheet: View {
-            @Binding var shown: Bool
-            @State private var path: [Int] = []
-            @State private var offersClose = true
-
-            var body: some View {
-                NavigationStack($path) {
-                    VStack {
-                        Switch("Close button", isOn: $offersClose)
-                        Button("Push").onClicked { path.append(path.count + 1) }
-                        Button("Close").onClicked { shown = false }
-                    }
-                    .galleryPage("In a stack")
-                    .showsCloseButton(offersClose)
-                } destination: { number in
-                    Text("Page \(number)")
-                        .galleryPage("Pushed")
-                }
-            }
-        }
-        """#,
-        "ModalSample": #"""
-        // Sources/Samples/Navigation/ModalSample.swift
-        let nav: Navigation
-
-        var body: some View {
-            VStack {
-                DebugInfoLabel()
-
-                Button("Present native modal")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.presentsPage = true }
-
-                Text(nav.presentsPage ? "Presented" : "Nothing presented")
-            }
-        }
-        """#,
-        "MotionLayoutSample": #"""
-        // Sources/Samples/MotionLayout/MotionLayoutSample.swift
+        "LayoutSample": #"""
+        // Sources/Samples/CustomLayout/LayoutSample.swift
         import StateUIFoundation
 
         /// The cards: the gallery's groups, each its name and its picture as the
         /// home page shows it.
         static let cards: [Card] = [
             Card(name: "Layout", art: "cat_layout.png"),
-            Card(name: "Motion Layout", art: "cat_motionlayout.png"),
+            Card(name: "Custom Layout", art: "cat_customlayout.png"),
             Card(name: "Styles", art: "cat_styles.png"),
             Card(name: "Shapes", art: "cat_shapes.png"),
             Card(name: "Media", art: "cat_media.png"),
@@ -7857,7 +8644,7 @@ enum Listings {
         /// One card's face.
         struct Card {
             let name: String
-            let art: String
+            let art: ImageSource
         }
 
         /// What the ring places: every card, and a dot for each at the board's
@@ -7895,13 +8682,13 @@ enum Listings {
         enum Throwing: CaseIterable, Hashable {
             case easeOut, glide, spring, bounce, short
 
-            var motion: Motion {
+            var law: MotionLaw {
                 switch self {
-                case .easeOut: .eased(.milliseconds(400), curve: .cubicOut)
-                case .glide: .eased(.milliseconds(300), curve: .sineOut)
+                case .easeOut: .eased(.milliseconds(400))
+                case .glide: .glide(longest: .milliseconds(600))
                 case .spring: .spring(response: .milliseconds(400), damping: 0.8)
                 case .bounce: .eased(.milliseconds(600), curve: .backOut)
-                case .short: .eased(.milliseconds(200), curve: .cubicOut)
+                case .short: .eased(.milliseconds(200))
                 }
             }
 
@@ -7929,18 +8716,30 @@ enum Listings {
         @State private var swaying = true
 
         /// Whether the ring grows as it turns - the cards flung outward, as a
-        /// weight on a string is - read by the arithmetic below, never the body.
+        /// weight on a string is - read by the engine below, never the body.
         @State private var flungOut = true
+
+        /// How far the ring is flung out, worked out of how fast it turns by an
+        /// engine on each frame, and followed by the arithmetic.
+        @State private var flung = 0.0
+
+        /// Whether the ring turns by itself, a card every two seconds - a write of
+        /// the program - and whether such a write waits for a hand holding the ring.
+        @State private var turning = false
+        @State private var waits = true
+        @State private var beat = Ticker(every: .seconds(2))
 
         /// The card the ring last came to rest on - every card and the ring
         /// still - told once each rest.
-        @State private var rested = MotionLayoutSample.cards.count / 2
+        @State private var rested = LayoutSample.cards.count / 2
 
         /// WHICH CARD IS AT THE FRONT - the parameters, two-way: `Back` and `Next`
-        /// write it and the ring travels there; the hand names the card it passes
-        /// and the one it comes to rest on. It starts on the middle card, and it
-        /// has no end: a turn on, it is the same card again.
-        @State private var turn = Double(MotionLayoutSample.cards.count / 2)
+        /// write it and the ring travels there, under the motion said here; the
+        /// hand names the card it passes and the one it comes to rest on. It
+        /// starts on the middle card, and it has no end: a turn on, it is the same
+        /// card again.
+        @State private var turn =
+            Double(LayoutSample.cards.count / 2)
 
         /// The device - a phone's cards carry their names alone, smaller.
         @Environment(\.device) private var device
@@ -7956,8 +8755,8 @@ enum Listings {
                     // The ring turns for no build at all: the label says so, at
                     // the board's top corner.
                     DebugInfoLabel()
-                        .horizontalAlignment(.end)
-                        .verticalAlignment(.start)
+                        .alignment(horizontal: .end, vertical: .top)
+                        .margin(8)
                 }
                 .layoutDirection(rightToLeft ? .rightToLeft : .inherited)
                 .gridRow(0)
@@ -7967,22 +8766,25 @@ enum Listings {
 
                 // WHERE THE RING CAME TO REST, told once it is still.
                 Text("At rest on \(Self.cards[rested].name)")
-                    .horizontalAlignment(.center)
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .alignment(horizontal: .center)
                     .gridRow(1)
 
                 HStack {
-                    Button("Back")
-                        .onClicked { move(-1) }
+                    Button("Back") { move(-1) }
+                        .margin(horizontal: 4, vertical: 0)
 
-                    Button("Next")
-                        .onClicked { move(1) }
+                    Button("Next") { move(1) }
+                        .margin(horizontal: 4, vertical: 0)
 
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
                 .gridRow(2)
 
                 Picker(Throwing.allCases, selection: $throwing) { $0.title }
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .gridRow(3)
 
                 HStack {
@@ -7993,20 +8795,35 @@ enum Listings {
                     SwitchRow("Cards sway", $swaying)
 
                     SwitchRow("Flung outward", $flungOut)
+
+                    // THE PROGRAM TURNS THE RING TOO: hold it as a card is due.
+                    SwitchRow("Turns by itself", $turning)
+                        .onToggled { on in
+                            beat.onTick = { move(1) }
+                            if on { beat.start() } else { beat.stop() }
+                        }
+
+                    SwitchRow("Waits for the hand", $waits)
                 }
+                .spacing(16)
                 // On a narrow screen the switches go on onto further lines, each
                 // line in the middle.
                 .wraps(true)
                 .lineAlignment(.center)
-                .horizontalAlignment(.center)
+                .lineSpacing(8)
+                .alignment(horizontal: .center)
                 .gridRow(4)
             }
             .rows(.fill, .automatic, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
+            .onDestroying { beat.stop() }
+            // THE LAW `turn` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.eased(.milliseconds(300)), for: $turn)
         }
 
         /// The ring of cards and its dots, placed by the arithmetic below.
         private var ring: some View {
-            MotionLayout(Self.pieces, parameters: $turn) { piece in
+            Layout(Self.pieces, parameters: $turn) { piece in
                 switch piece {
                 case .card(let index):
                     // A BODY FOLLOWING ITS PLACE: carried by the ring, the card lags
@@ -8021,14 +8838,15 @@ enum Listings {
                 case .dot:
                     Rectangle()
                         .fill(Palette.text)
+                        .cornerRadius(3)
                 }
-            } placements: { room, turn in
+            } placements: { context, turn in
                 // THE WHOLE LAYOUT, run on the display's own frames whenever the
                 // room or the parameters have moved, with no view built.
-                // FLUNG OUTWARD, the ring grows with how fast it turns.
-                let flung = flungOut ? min(abs($turn.journey.velocity) * 0.05, 0.35) : 0
-                return Self.cards.indices.map { place($0, turn, room, flung: flung) }
-                    + Self.cards.indices.map { dot($0, turn, room) }
+                // FLUNG OUTWARD, the ring grows with how fast it turns: a number
+                // an engine works out of the turn's speed, which this follows.
+                return Self.cards.indices.map { place($0, turn, context.bounds, flung: flung) }
+                    + Self.cards.indices.map { dot($0, turn, context.bounds) }
             }
             // THE HAND OVER THE CARDS: a finger or a pointer dragged, a trackpad's
             // two fingers and a wheel all turn the ring, carrying the card in
@@ -8036,16 +8854,26 @@ enum Listings {
             // nearest where the throw would end. It rests on a card, never
             // between two - and comes round, a turn of the range bringing every
             // card back.
-            .axis(\.self, input: .scroll(.horizontal), range: 0...Double(Self.cards.count), snaps: .every(1), periodic: true)
-            .throwMotion(throwing.motion)
+            .interaction(
+                .value($turn, gesture: .translation(.horizontal, unit: .frontItem))
+                    // A growing turn moves the cards left.
+                    .reversed(true)
+                    .range(0...Double(Self.cards.count))
+                    .periodic(true)
+                    .snaps(.every(1))
+                    .release(.projected(throwing.law))
+                    // A CARD THE PROGRAM TURNS TO WHILE THE HAND HOLDS THE RING:
+                    // waiting, the ring stays under the hand and goes there once
+                    // let go; otherwise the write takes the ring from the hand.
+                    .programWrites(waits ? .deferLatest : .interrupt))
             // WHAT `shade` IN THE ARITHMETIC BELOW IS WORN BY: one view, drawn
             // over every card, wearing the card's own corners - which is why it is
             // the application's to give and not the library's to draw.
             .shade {
                 Rectangle()
                     .fill(Color(hex: 0x000000))
+                    .cornerRadius(16)
             }
-            .parameterMotion(.eased(.milliseconds(300), curve: .cubicOut))
             // AT REST - the ring and every card still - it says where, once.
             .onSettled { turned in
                 let count = Self.cards.count
@@ -8055,6 +8883,14 @@ enum Listings {
             // the arithmetic above still written left to right, and the hand turns
             // it the mirror's way. Not mirrored, it keeps the shape it is written in.
             .mirrorsRightToLeft(mirrored)
+            // THE SPEED OF THE TURN, HANDED TO AN ENGINE before each frame is
+            // shown: what it writes, the arithmetic follows on that same frame.
+            .following($flung)
+            .engine(sampling: $turn) { _, turn in
+                let next = flungOut ? min(abs(turn.velocity) * 0.05, 0.35) : 0
+                if flung != next { flung = next }
+                return .wait
+            }
         }
 
         /// A card either way, from a button: the ring travels there, and the
@@ -8071,26 +8907,32 @@ enum Listings {
 
             return ZStack {
                 Grid {
-                    Image(ImageSource(card.art))
+                    Image(card.art)
                         .contentMode(.fill)
 
                     VStack {
                         // ONE LINE, whatever the card's width: a caption that
                         // wrapped would change the picture's height with it.
                         Text(card.name)
-                            .fontWeight(.bold)
+                            .font(.size(phone ? 14 : 18).weight(.bold))
+                            .textColor(Palette.onBrand)
                             .lineBreak(.tailTruncation)
 
                         // A phone's small card carries its name alone.
                         if !phone {
                             Text("Placed by arithmetic")
+                                .font(.size(10))
+                                .textColor(Palette.onBrand)
                                 .opacity(0.8)
                                 .lineBreak(.tailTruncation)
                         }
                     }
+                    .padding(horizontal: phone ? 10 : 12, vertical: phone ? 8 : 10)
+                    .spacing(1)
                     // A dark strip under the words, so a caption reads over a
                     // picture of any color.
-                    .verticalAlignment(.end)
+                    .background(Color(hex: 0x000000, opacity: 0.7))
+                    .alignment(vertical: .bottom)
                 }
                 // THE PICTURE IS CUT AT THE CARD'S EDGE: a picture told to FILL
                 // the card is cut at its own room - the Web's reaches two points
@@ -8100,6 +8942,7 @@ enum Listings {
             }
             .style(.card)
             .lineWidth(0)
+            .shape(.roundedRectangle(16))
         }
 
         /// How big the cards are in THIS room, as a multiple of the size above -
@@ -8152,7 +8995,7 @@ enum Listings {
             return Placement(
                 // Scaled about its middle to how big it is drawn - its words scale
                 // with it rather than wrapping anew.
-                Rect(across - cardWide / 2, foot - cardTall * drawn / 2 - cardTall / 2, cardWide, cardTall),
+                Rect(x: across - cardWide / 2, y: foot - cardTall * drawn / 2 - cardTall / 2, width: cardWide, height: cardTall),
                 transform: .scale(drawn),
                 // THE FAR CARDS DARKEN. `shade` is the opacity of the view the
                 // layout was given by `.shade(_:)` - nothing at all without one -
@@ -8170,10 +9013,10 @@ enum Listings {
 
             return Placement(
                 Rect(
-                    room.width / 2 + (Double(index) - Double(count - 1) / 2) * 13 - 3,
-                    room.height - 16,
-                    6,
-                    6),
+                    x: room.width / 2 + (Double(index) - Double(count - 1) / 2) * 13 - 3,
+                    y: room.height - 16,
+                    width: 6,
+                    height: 6),
                 // THE RING COMES ROUND: how far a card is from the front is taken
                 // the short way, a turn on or back.
                 opacity: 0.25 + 0.75 * chosen((Double(index) - at).remainder(dividingBy: Double(count))),
@@ -8188,103 +9031,1940 @@ enum Listings {
         }
 
         """#,
-        "MotionSample": #"""
-        // Sources/Samples/Animation/MotionSample.swift
-        static let laws = ["Eased 200ms", "Spring", "Long and slow", "None"]
+        "LifecycleSample": #"""
+        // Sources/Samples/Windows/LifecycleSample.swift
+        /// The window's log, kept by its gallery window. It is written by `MainPage`
+        /// as the window is made and by `WindowPhaseLog` as its phase moves - see
+        /// WindowLog.swift - and this sample only reads it.
+        let log: WindowLog
 
-        static func law(_ index: Int) -> Motion {
+        var body: some View {
+            VStack {
+                Text("What the window has said so far, newest last:")
+                    .font(.size(14))
+                    .textColor(Palette.subtle)
+
+                VStack {
+                    DebugInfoLabel()
+
+                    if log.events.isEmpty {
+                        Text("nothing yet - switch away and back")
+                            .font(.size(15))
+                            .textColor(Palette.subtle)
+                    }
+
+                    ForEach(log.events) { row in
+                        Text(row)
+                            .font(.size(15))
+                    }
+                }
+                .spacing(4)
+            }
+            .spacing(12)
+        }
+        """#,
+        "LifetimeSample": #"""
+        // Sources/Samples/Fundamentals/LifetimeSample.swift
+        /// Whether the card is in the tree at all.
+        @State private var shown = true
+
+        /// The card's identity - a new one is a new card.
+        @State private var identity = 1
+
+        /// How often the page was built again on purpose, which carries the card,
+        /// built with the same inputs, and creates nothing.
+        @State private var builds = 0
+
+        /// What the cards have said, oldest first.
+        @State private var log: [String] = []
+
+        var body: some View {
+            VStack {
+                // The switch and both buttons build this closure again. Build this
+                // again changes nothing the card is built with, so it carries the
+                // card and creates nothing.
+                DebugInfoLabel()
+
+                SwitchRow("Show the card", $shown)
+
+                HStack {
+                    Button("A new card") { identity += 1 }
+                        .font(.size(13))
+                        .padding(horizontal: 16, vertical: 6)
+
+                    Button("Build this again · \(builds)") { builds += 1 }
+                        .font(.size(13))
+                        .padding(horizontal: 16, vertical: 6)
+                }
+                .spacing(10)
+                .wraps(true)
+
+                if shown {
+                    // A new identity is a new card: the one on screen is
+                    // destroyed, and this one created.
+                    LifetimeCard(number: identity, log: $log)
+                        .id(identity)
+                }
+
+                VStack {
+                    if log.isEmpty {
+                        Text("nothing yet")
+                            .font(.size(14))
+                            .textColor(Palette.subtle)
+                    }
+
+                    ForEach(Array(log.suffix(6))) { line in
+                        Text(line)
+                            .font(.monospaced.size(14))
+                    }
+                }
+                .spacing(4)
+            }
+            .spacing(12)
+        }
+
+        /// A card that says when it comes and goes, counting its own taps.
+        private struct LifetimeCard: View {
+            let number: Int
+            @Binding var log: [String]
+            @State private var taps = 0
+
+            var body: some View {
+                // A card, not one more button: taller, and an outline alone.
+                Button("Card \(number) · tapped \(taps)") { taps += 1 }
+                    .font(.size(15))
+                    .textColor(Palette.accent)
+                    .background(.transparent)
+                    .stroke(Palette.accent)
+                    .lineWidth(1.5)
+                    .shape(.roundedRectangle(14))
+                    .padding(horizontal: 32, vertical: 36)
+                    .alignment(horizontal: .center)
+                    // Once, as the render that brings the card in has walked the
+                    // tree - its state and its environment are there to use.
+                    .onCreated {
+                        log.append("\(log.count + 1) · card \(number) created")
+                    }
+                    // Once, as the render that leaves it out has walked the tree -
+                    // and its state still answers, which is what saving needs.
+                    .onDestroying {
+                        log.append("\(log.count + 1) · card \(number) destroying, tapped \(taps)")
+                    }
+            }
+        }
+        """#,
+        "LightTableSample": #"""
+        // Sources/Samples/CustomLayout/LightTableSample.swift
+        /// THE PARAMETERS: which photo the table is centered on, across and down, how
+        /// near it stands, and how far the photos are turned - a turn a unit.
+        struct Table: LayoutParameters {
+            var x = 1.0
+            var y = 1.0
+            var zoom = 0.45
+            var turn = 0.0
+
+            static var axes: [WritableKeyPath<Table, Double>] { [\.x, \.y, \.zoom, \.turn] }
+        }
+
+        /// The photos, three by three: the gallery's groups' pictures.
+        static let photos: [ImageSource] = [
+            "cat_fundamentals.png", "cat_driven.png", "cat_state.png",
+            "cat_animation.png", "cat_basicinput.png", "cat_text.png",
+            "cat_layout.png", "cat_styles.png", "cat_shapes.png",
+        ]
+
+        /// Where the table stands on every axis - handed on with `$`, never read
+        /// in the body.
+        @State private var table = Table()
+
+        /// Whether the table rests on a photo and the photos on a quarter turn:
+        /// read in the body, so the switch declares the axes again.
+        @State private var snaps = true
+
+        var body: some View {
+            Grid {
+                // THE TABLE CUTS ITS PHOTOS AT ITS EDGE, as every layout can.
+                photosOnTheTable
+                    .clipsContent(true)
+                    .gridRow(0)
+
+                // SNAPS ARE THE HAND'S: switched on, the table stays where it
+                // stands - a finger on it holds on - and the next move or throw
+                // comes to rest on a photo and a quarter turn.
+                SwitchRow("Snap", $snaps)
+                    .alignment(horizontal: .center)
+                .gridRow(1)
+
+                // THE PROGRAM MOVES ONE COORDINATE: the zoom travels, the pan and
+                // the turn stay as they stand - no model of its own for each.
+                Button("Closer") { table.zoom = 1 }
+                    .alignment(horizontal: .center)
+                    .gridRow(2)
+
+                // A CONTROL ON A FIELD IS THAT AXIS: the thumb follows the fingers
+                // and the button frame for frame, and dragging it brings the table
+                // nearer without moving it across.
+                Slider($table.zoom)
+                    .accessibilityIdentifier("lightTable.zoom")
+                    .accessibilityLabel("Zoom")
+                    .minimum(0.45)
+                    .maximum(1)
+                    .gridRow(3)
+            }
+            .rows(.fill, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
+            // THE LAW `table` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.spring(response: .milliseconds(420), damping: 0.82), for: $table)
+        }
+
+        /// The photos, placed from every axis of the table.
+        private var photosOnTheTable: some LayoutElement {
+            Layout(Self.photos, parameters: $table) { photo in
+                ZStack { Image(photo).contentMode(.fill) }
+                    .shape(.roundedRectangle(12))
+                    .clipsContent(true)
+            } placements: { context, table in
+                Self.photos.indices.map { place($0, table, context.bounds) }
+            }
+            .interaction(.simultaneous([
+                // ONE FINGER OR TWO MOVE THE TABLE every way - one number moved
+                // across, one down - resting on a photo, or, not snapping,
+                // anywhere...
+                .value($table.x, gesture: .translation(.horizontal, unit: .frontItem))
+                    .reversed(true).range(0...2).snaps(snaps ? .every(1) : nil),
+                .value($table.y, gesture: .translation(.vertical, unit: .frontItem))
+                    .reversed(true).range(0...2).snaps(snaps ? .every(1) : nil),
+                // ...while TWO SPREAD it anywhere from the whole table to one
+                // photo, coming back only from past either end...
+                .value($table.zoom, gesture: .magnification)
+                    .range(0.45...1),
+                // ...and TURN the photos a quarter at a time, or freely, round
+                // and round.
+                .value($table.turn, gesture: .rotation(degreesPerUnit: 360))
+                    .range(0...1).periodic(true).snaps(snaps ? .every(0.25) : nil),
+            ])
+            // LET GO, every number goes on by one law.
+            .release(.projected(.eased(.milliseconds(400)))))
+        }
+
+        /// Where the photo at `index` lies: its square of the table, a photo's
+        /// width and a gap apart, the photo the table is centered on in the middle
+        /// of the room - all as near as the table stands, the whole table in the
+        /// room at its farthest - turned in its place.
+        private func place(_ index: Int, _ table: Table, _ room: Rect) -> Placement {
+            let side = min(room.width, room.height) * 0.65 * table.zoom
+            let pitch = side * 1.12
+            let (row, column) = index.quotientAndRemainder(dividingBy: 3)
+            let x = room.width / 2 + (Double(column) - table.x) * pitch
+            let y = room.height / 2 + (Double(row) - table.y) * pitch
+
+            return Placement(
+                Rect(x: x - side / 2, y: y - side / 2, width: side, height: side),
+                transform: .rotate(table.turn * 360))
+        }
+        """#,
+        "LinkSample": #"""
+        // Sources/Samples/BasicInput/LinkSample.swift
+        @State private var page = "https://www.swift.org"
+        @State private var opened = 0
+        @State private var enabled = true
+
+        static let pages = ["https://www.swift.org", "https://developer.apple.com", "https://developer.android.com"]
+
+        var body: some View {
+            VStack {
+                Link("Swift's home page", address: "https://www.swift.org")
+                    .isEnabled(enabled)
+                    .onClicked { opened += 1 }
+
+                Link("Write to us", address: "mailto:hello@example.com")
+                    .isEnabled(enabled)
+                    .onClicked { opened += 1 }
+
+                // Its words and its address are carried from the state: choosing
+                // another page changes what the link says and where it leads,
+                // with no render of this view.
+                Link($page, address: $page)
+                    .isEnabled(enabled)
+                    .onClicked { opened += 1 }
+
+                Picker(Self.pages, selection: $page) { $0 }
+                    .placeholder("Page")
+
+                // A link in a box, a picture beside its words: its look is a keyed style, and it opens its address still.
+                Link(address: "https://github.com/swiftlang/swift") { Label("Swift on GitHub", icon: .link) }
+                    .style(.boxed)
+                    .isEnabled(enabled)
+                    .onClicked { opened += 1 }
+
+                // An action as its words alone: a keyed style takes its box away, and it stays a button.
+                Button("Start the count again") { opened = 0 }
+                    .style(.wordsAlone)
+                    .alignment(horizontal: .start)
+                    .isEnabled(enabled)
+
+                Text("Opened \(opened) time\(opened == 1 ? "" : "s")")
+                    .font(.size(14))
+
+                SwitchRow("Enabled", $enabled)
+            }
+            .spacing(12)
+        }
+        """#,
+        "LinksSample": #"""
+        // Sources/Samples/Windows/LinksSample.swift
+        /// Where this window is, and the links it was given.
+        let nav: Navigation
+
+        var body: some View {
+            // Read here, so every link this window is given builds this page again.
+            let given = nav.links
+
+            return VStack {
+                DebugInfoLabel()
+
+                Link("Open the Tap sample", address: GalleryLink.sample("tap"))
+                    .alignment(horizontal: .center)
+                    .accessibilityIdentifier("links.tap")
+
+                SectionTitle("Given to this window")
+                if given.isEmpty {
+                    Text("No link yet.")
+                        .font(.size(14))
+                        .textColor(Palette.subtle)
+                }
+                ForEach(Array(given.suffix(5).enumerated()), id: \.offset) { item in
+                    Text(item.element)
+                        .font(.size(14))
+                }
+            }
+            .spacing(10)
+        }
+        """#,
+        "LivingLayoutSample": #"""
+        // Sources/Samples/Layout/LivingLayoutSample.swift
+        // Each row is a number of its own, its identity; its name only says it.
+        @State private var rows = [0, 1, 2]
+        @State private var next = 3
+        @State private var wide = false
+        @State private var springy = false
+
+        static let names = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India"]
+
+        /// The name row `number` shows: the names in turn, counted on once they come round.
+        static func name(of number: Int) -> String {
+            let round = number / names.count
+            return names[number % names.count] + (round == 0 ? "" : " \(round + 1)")
+        }
+
+        var body: some View {
+            // NOTHING HERE SAYS "ANIMATE". Where a child sits is worked out by the
+            // layout, and the host animates it from the old place to the new
+            // one, so an insert slides everything under it down.
+            VStack {
+                // `wide` is read in THESE braces - `.columns` below asks
+                // it - so widening the grid builds this closure. What the rows do
+                // is counted by the reading inside their own stack.
+                DebugInfoLabel()
+
+                Text("A stack")
+                    .font(.size(11))
+                    .letterSpacing(1)
+                    .textColor(Palette.subtle)
+
+                let stack = VStack {
+                    // INSIDE these braces, because that is where `rows` is read:
+                    // Add, Remove and Shuffle build this closure, and the views
+                    // left standing keep their controls.
+                    DebugInfoLabel()
+
+                    ForEach(rows) { number in
+                        ZStack {
+                            Text(Self.name(of: number))
+                                .font(.size(15))
+                                .alignment(vertical: .center)
+                        }
+                        .style(.card)
+                        .padding(horizontal: 12, vertical: 8)
+                        .background(Palette.raised)
+                        .lineWidth(0)
+                        .height(40)
+                    }
+                }
+                .spacing(6)
+
+                // A BODY FOR EVERY ROW, where asked: each comes onto its new
+                // place on a spring of its own - past it, and back - in place of
+                // the layout's motion.
+                springy ? stack.layoutBodies(.onChange(response: .milliseconds(420), damping: 0.55)) : stack
+
+                SwitchRow("Springy rows", $springy)
+                    .accessibilityIdentifier("living.springy")
+
+                HStack {
+                    Button("Add", action: add)
+                        .accessibilityIdentifier("living.add")
+
+                    Button("Remove") { if !rows.isEmpty { rows.removeLast() } }
+                        .accessibilityIdentifier("living.remove")
+
+                    Button("Shuffle") { rows.shuffle() }
+                        .accessibilityIdentifier("living.shuffle")
+                }
+                .spacing(8)
+                .wraps(true)
+
+                Text("A grid, its columns changing width")
+                    .font(.size(11))
+                    .letterSpacing(1)
+                    .textColor(Palette.subtle)
+
+                // A grid whose column widths change: every child travels to its
+                // new place, because a placement is a placement whoever worked it
+                // out.
+                Grid {
+                    cell("one", Palette.brand, at: 0)
+                    cell("two", Palette.accent, at: 1)
+                    cell("three", Palette.brand, at: 2, faded: true)
+                }
+                .columns(
+                    wide ? .proportional(3) : .proportional(1),
+                    .proportional(1),
+                    wide ? .proportional(1) : .proportional(3))
+                .columnSpacing(8)
+                .height(52)
+
+                Button("Widen the other end") { wide.toggle() }
+            }
+            .spacing(10)
+        }
+
+        private func add() {
+            rows.insert(next, at: 0)
+            next += 1
+        }
+
+        private func cell(
+            _ text: String, _ color: Color, at column: Int, faded: Bool = false
+        ) -> some View {
+            // A frame in its color alone: a place, not a button to press.
+            ZStack {
+                Text(text)
+                    .font(.size(13))
+                    .textColor(color)
+                    .alignment(horizontal: .center, vertical: .center)
+            }
+            .style(.card)
+            .background(.transparent)
+            .stroke(color)
+            .lineWidth(2)
+            .opacity(faded ? 0.55 : 1)
+            .gridColumn(column)
+        }
+        """#,
+        "LoadingList": #"""
+        // Sources/Samples/Collections/LoadingItemsSample.swift
+        @State private var first = 0
+        @State private var count = 30
+        @State private var visible: [Int] = []
+        @State private var loading = false
+
+        var body: some View {
+            Grid {
+                DebugInfoLabel()
+                    .gridRow(0)
+
+                HStack {
+                    Button("Start over", action: startOver)
+                        .isEnabled(first != 0 || count > 30)
+
+                    Button("Earlier") {
+                        first -= 50
+                        count += 50
+                    }
+                    Button("Other items") { first += 1000 }
+
+                    Text(loading ? "Loading" : "\(count) items, \(visible.count) visible")
+                        .font(.size(13))
+                        .textColor(Palette.accent)
+                        .alignment(vertical: .center)
+                }
+                .spacing(12)
+                .wraps(true)
+                .gridRow(1)
+
+                ItemsView(first..<first + count) { number in
+                    Text("Item \(number + 1)")
+                        .font(.size(14))
+                        .padding(horizontal: 14, vertical: 10)
+                }
+                .onVisibleItemsChanged { visible = $0 }
+                .preservesScrollPosition(true)
+                // Within five items of the end, thirty more up to three hundred - one load at a time:
+                // reaching the end again while one runs lets that go. Other items
+                // swaps them for as many others, and the end asks again.
+                .onEndReached(within: 5, policy: .ignoreWhileRunning) {
+                    guard count < 300 else { return }
+
+                    loading = true
+                    try await Task.sleep(for: .milliseconds(400))
+                    count += max(0, min(30, 300 - count))
+                    loading = false
+                }
+                .gridRow(2)
+            }
+            .rows(.automatic, .automatic, .fill)
+            .rowSpacing(10)
+        }
+
+        private func startOver() {
+            first = 0
+            count = 30
+        }
+        """#,
+        "LocalDateTimeSample": #"""
+        // Sources/Samples/DateTime/LocalDateTimeSample.swift
+        // `Visit` is a package's that has never heard of an interface: `var startsAt: LocalDateTime`, `var timeZone: TimeZoneName`.
+        import GalleryModels
+        import StateUI
+
+        extension SceneKey where Value == Visit {
+            static let visit = SceneKey("gallery.visit")
+        }
+
+        @State(sceneKey: .visit) private var visit = Self.christmasEve
+
+        /// Half past two in the afternoon, 15 seconds and 237 milliseconds.
+        private static let christmasEve = Visit(
+            startsAt: LocalDateTime(
+                date: LocalDate(year: 2026, month: 12, day: 24),
+                time: LocalTime(hour: 14, minute: 30, second: 15, millisecond: 237)),
+            timeZone: "Europe/Warsaw")
+
+        var body: some View {
+            VStack {
+                DebugInfoLabel()
+
+                HStack {
+                    DatePicker($visit.startsAt.date)
+                        .accessibilityIdentifier("visit.day")
+                        .accessibilityLabel("Day of the visit")
+
+                    TimePicker($visit.startsAt.time)
+                        .accessibilityIdentifier("visit.time")
+                        .accessibilityLabel("Time of the visit")
+                }
+                .spacing(12)
+                .wraps(true)
+                .alignment(horizontal: .center)
+
+                Text("\(visit.startsAt.date.text) at \(visit.startsAt.time.text), "
+                    + "\(visit.startsAt.time.millisecond) ms, \(visit.timeZone)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
+
+                Button("Christmas Eve") { visit = Self.christmasEve }
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+        """#,
+        "LocalDropSample": #"""
+        // Sources/Samples/Gestures/LocalDropSample.swift
+        enum LabelName: String, CaseIterable { case red = "Red", green = "Green", blue = "Blue" }
+
+        @State private var area = LocalDrag<LabelName>()
+        @State private var labels = LabelName.allCases
+        private struct Move: Equatable {
+            let label: LabelName
+            let destination: LabelName
+        }
+        @State private var target: Move?
+        @State private var frames: FrameSet<LabelName>?
+
+        var body: some View {
+            VStack {
+                Text("Drag a label onto another to move it there.")
+                ZStack {
+                    HStack {
+                        ForEach(labels, id: \.self) { label in
+                            ZStack { Text(label.rawValue).alignment(horizontal: .center, vertical: .center) }
+                                .width(80).height(48)
+                                .stroke(label == target?.destination ? Palette.accent : Palette.outline)
+                                .lineWidth(2)
+                                .frameKey(label)
+                                .dragValue(label, in: area)
+                        }
+                    }
+                    .spacing(0)
+                }
+                .width(240).height(48)
+                .onFramesChanged(for: LabelName.self) { frames = $0 }
+                .onLocalDrop(in: area, proposing: proposal, preview: $target, perform: move)
+                Button("Restore order") { labels = LabelName.allCases }
+                    .isEnabled(labels != LabelName.allCases)
+            }
+            .spacing(12)
+        }
+
+        private func proposal(_ drop: LocalDropUpdate<LabelName>) -> Move? {
+            guard let destination = labels.first(where: { frames?.contains(drop.at, in: $0) == true }),
+                  destination != drop.value, labels.contains(drop.value) else { return nil }
+            return Move(label: drop.value, destination: destination)
+        }
+
+        private func move(_ action: Move) {
+            guard let from = labels.firstIndex(of: action.label),
+                  let place = labels.firstIndex(of: action.destination) else { return }
+            var order = labels
+            order.insert(order.remove(at: from), at: place)
+            labels = order
+        }
+        """#,
+        "LocalizationSample": #"""
+        // Sources/Samples/Environment/Localization/LocalizationSample.swift
+        @State private var localization = Localization(
+            ReportCatalog.self, language: .polish, formatLocale: "pl-PL")
+        @State private var count = 22.0
+        private let prepared = LocalDate(year: 2026, month: 10, day: 11)
+        private let recent = [
+            FileItem(name: "Plan.pdf", modified: LocalDate(year: 2026, month: 9, day: 30)),
+            FileItem(name: "Budżet.xlsx", modified: LocalDate(year: 2026, month: 10, day: 2)),
+            FileItem(name: "Notes.txt", modified: LocalDate(year: 2026, month: 10, day: 9)),
+        ]
+
+        var body: some View {
+            VStack {
+                HStack {
+                    Picker([nil, ReportLanguage.english, .polish], selection: localization.$language) { language in
+                        language.map { $0 == .english ? "English" : "Polski" } ?? "As the system"
+                    }
+                    Picker([nil, LanguageTag("en-US"), "pl-PL"], selection: localization.$formatLocale) { formats in
+                        formats.map { "Formats \($0)" } ?? "The system's formats"
+                    }
+                }
+                .spacing(8)
+
+                HStack {
+                    Stepper($count)
+                        .minimum(0)
+                        .maximum(30)
+                    Text("\(Int(count))")
+                }
+                .spacing(8)
+
+                ReportView(fileCount: Int(count), recent: recent, prepared: prepared)
+                    .environment(localization)
+
+                Text("Side by side")
+                    .font(.weight(.bold))
+                Grid {
+                    ReportView(fileCount: Int(count), recent: recent, prepared: prepared)
+                        .environment(localization.speaking(.english))
+                    ReportView(fileCount: Int(count), recent: recent, prepared: prepared)
+                        .environment(localization.speaking(.polish))
+                        .gridColumn(1)
+                }
+                .columns(.fill, .fill)
+                .columnSpacing(16)
+            }
+            .spacing(14)
+        }
+
+        // Sources/Samples/Environment/Localization/ReportCatalog.swift
+        /// The languages the folder report is written in.
+        enum ReportLanguage: LanguageTag, CaseIterable {
+            case english = "en"
+            case polish = "pl"
+        }
+
+        /// The report's languages, and the one it falls back to - nothing else, so it never grows.
+        enum ReportCatalog: LanguageCatalog {
+            static let defaultLanguage = ReportLanguage.english
+        }
+
+        // Sources/Samples/Environment/Localization/ReportEnglish.swift
+        extension ReportResources {
+            static let english = ReportResources(
+                heading: "Folder report",
+                prepared: Message { day, context in
+                    "Prepared on \(context.date(day, format: .long))"
+                },
+                fileCount: Message { count, context in
+                    let number = context.number(count)
+                    return context.plural(count,
+                        one: "The folder holds \(number) file.",
+                        other: "The folder holds \(number) files.")
+                },
+                recent: "Recently changed",
+                footer: "Generated by Files",
+                headingMetrics: TextMetrics(size: 20, lineHeight: 1.15))
+        }
+
+        // Sources/Samples/Environment/Localization/ReportPolish.swift
+        extension ReportResources {
+            static let polish = ReportResources(
+                heading: "Raport folderu",
+                prepared: Message { day, context in
+                    "Sporządzono \(context.date(day, format: .long))"
+                },
+                fileCount: Message { count, context in
+                    let number = context.number(count)
+                    return context.plural(count,
+                        one: "Folder zawiera \(number) plik.",
+                        few: "Folder zawiera \(number) pliki.",
+                        many: "Folder zawiera \(number) plików.",
+                        other: "Folder zawiera \(number) pliku.")
+                },
+                recent: "Ostatnio zmienione",
+                footer: "Wygenerowano w aplikacji Pliki",
+                headingMetrics: TextMetrics(size: 20, lineHeight: 1.15))
+        }
+
+        // Sources/Samples/Environment/Localization/ReportResources.swift
+        /// A base typeface: its size and its line height. The user's text size still scales it.
+        struct TextMetrics {
+            let size: Double
+            let lineHeight: Double
+        }
+
+        /// What the folder report says - the document's own words, a part of its own.
+        struct ReportResources: LocalizedResources {
+            typealias Catalog = ReportCatalog
+
+            let heading: String
+            let prepared: Message<LocalDate>
+            let fileCount: Message<Int>
+            let recent: String
+            let footer: String
+            let headingMetrics: TextMetrics
+
+            static func resources(for language: ReportLanguage) -> ReportResources {
+                switch language {
+                case .english: .english
+                case .polish: .polish
+                }
+            }
+        }
+
+        // Sources/Samples/Environment/Localization/ReportView.swift
+        /// A file the folder holds: data, so it reads the same in every language.
+        struct FileItem: Hashable {
+            let name: String
+            let modified: LocalDate
+        }
+
+        /// The document: every word, plural form and date in it follows the nearest localization.
+        struct ReportView: View {
+            @Environment private var res: ReportResources
+            @Environment private var localization: Localization<ReportCatalog>
+            let fileCount: Int
+            let recent: [FileItem]
+            let prepared: LocalDate
+
+            var body: some View {
+                VStack {
+                    Text(res.heading)
+                        .font(.size(res.headingMetrics.size))
+                        .lineHeight(res.headingMetrics.lineHeight)
+                        .font(.weight(.bold))
+                    Text(localization.text(res.prepared, prepared))
+                    Text(localization.text(res.fileCount, fileCount))
+
+                    Text(res.recent)
+                        .font(.weight(.bold))
+                    ForEach(recent) { file in
+                        VStack {
+                            Text(file.name)
+                            Text(localization.date(file.modified, format: .medium))
+                                .textColor(Palette.subtle)
+                        }
+                    }
+
+                    Text(res.footer)
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
+                }
+                .spacing(6)
+            }
+        }
+        """#,
+        "LongList": #"""
+        // Sources/Samples/Collections/ItemsViewSample.swift
+        @State private var numbers = Array(0..<1_000)
+        @State private var selectedRowID: Int?
+        @State private var openedRowID: Int?
+
+        var body: some View {
+            Grid {
+                // Every row one place down, or one place up: the list moves each
+                // row it shows, and the selection goes with its row.
+                HStack {
+                    Button("Rotate +1") { numbers.insert(numbers.removeLast(), at: 0) }
+
+                    Button("Rotate −1") { numbers.append(numbers.removeFirst()) }
+                }
+                .spacing(10)
+                .alignment(horizontal: .center)
+                .gridRow(0)
+
+                // One view per item, the item its identity - built as the
+                // platform's own list comes near it, never all at once.
+                ItemsView(numbers) { number in
+                    HStack {
+                        Text("\(number)")
+                            .font(.size(14))
+                            .width(90)
+                            .alignment(vertical: .center)
+
+                        Text("\(number * number)")
+                            .font(.size(13))
+                            .textColor(Palette.subtle)
+                            .alignment(vertical: .center)
+                    }
+                    .spacing(12)
+                    .padding(horizontal: 14, vertical: 10)
+                }
+                .header {
+                    Text("N and N², a thousand times")
+                        .font(.size(11).weight(.bold))
+                        .textColor(Palette.subtle)
+                        .padding(horizontal: 14, vertical: 8)
+                        .background(Palette.raised)
+                }
+                .footer {
+                    Text("That is all of them.")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
+                        .padding(horizontal: 14, vertical: 8)
+                }
+                .selection($selectedRowID)
+                // A tap or a click opens a row; on a keyboard, Return opens the selected one.
+                .onItemActivated { openedRowID = $0 }
+                .gridRow(1)
+
+                // Built again only for the selection and the row opened: scrolling
+                // builds rows, never the page.
+                DebugInfoLabel()
+                    .gridRow(3)
+
+                Text((selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
+                    + (openedRowID.map { " Row \($0) opened." } ?? ""))
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+                    .gridRow(2)
+            }
+            .rows(.automatic, .fill, .automatic, .automatic)
+            .rowSpacing(10)
+        }
+        """#,
+        "LongPressSample": #"""
+        // Sources/Samples/Gestures/LongPressSample.swift
+        @State private var taps = 0
+        @State private var presses = 0
+        @State private var longer = 0
+
+        var body: some View {
+            VStack {
+                // The counts are read here, so every tap and long press builds this closure.
+                DebugInfoLabel()
+
+                ZStack {
+                    Text("Tap or long press this box")
+                        .font(.size(15))
+                        .padding(24)
+                        .textAlignment(horizontal: .center)
+                }
+                .style(.card)
+                .stroke(Palette.outline)
+                .lineWidth(1)
+                .shape(.roundedRectangle(10))
+                .onTapped { taps += 1 }
+                .onLongPressed { presses += 1 }
+
+                ZStack {
+                    Text("Press this one for a second")
+                        .font(.size(15))
+                        .padding(24)
+                        .textAlignment(horizontal: .center)
+                }
+                .style(.card)
+                .stroke(Palette.outline)
+                .lineWidth(1)
+                .shape(.roundedRectangle(10))
+                .onLongPressed(minimum: .seconds(1)) { longer += 1 }
+
+                Text("Tapped \(taps), long pressed \(presses), for a second \(longer)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+        """#,
+        "MailFilters": #"""
+        // Sources/Samples/Navigation/PopoverSample.swift
+        @State private var filtering = false
+        @State private var unreadOnly = false
+        @State private var flaggedOnly = false
+
+        var body: some View {
+            VStack {
+                Button("Filters") { filtering = true }
+                    .alignment(horizontal: .start)
+                    .popover(isPresented: $filtering) {
+                        VStack {
+                            Toggle("Unread only", isOn: $unreadOnly).kind(.switch)
+                            Toggle("Flagged only", isOn: $flaggedOnly).kind(.switch)
+                            Button("Done") { filtering = false }
+                        }
+                        .spacing(12)
+                        .padding(16)
+                    }
+
+                Text(filtering ? "The popover shows" : "The popover is closed")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+            }
+            .spacing(10)
+            .alignment(horizontal: .start)
+        }
+        """#,
+        "MailList": #"""
+        // Sources/Samples/Collections/ItemActionsSample.swift
+        @State private var mail = ["Lunch on Friday?", "Your order shipped", "Weekly notes", "Old news"]
+        @State private var archived = 0
+
+        var body: some View {
+            Grid {
+                Text("\(archived) archived")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+                    .gridRow(0)
+
+                ItemsView(mail) { message in
+                    Text(message)
+                        .font(.size(14))
+                        .padding(horizontal: 14, vertical: 12)
+                        // The item's actions, written once: a swipe where the platform swipes a list's items.
+                        .contextMenu {
+                            Button("Archive") {
+                                mail.removeAll { $0 == message }
+                                archived += 1
+                            }
+                            Button("Delete") { mail.removeAll { $0 == message } }.role(.destructive)
+                        }
+                }
+                .gridRow(1)
+            }
+            .rows(.automatic, .fill)
+            .rowSpacing(10)
+        }
+        """#,
+        "MainPage.bar": #"""
+        // Sources/Gallery/MainPage.swift
+        // The gallery's own actions, declared once over every page of the
+        // detail - the part a sidebar view's own stand in unless they say
+        // another - together on one background: a page's own stand nearer
+        // the title, and these keep their place at the edge. Each wears an
+        // icon, which keeps its size on the bar steady; its caption stays
+        // for accessibility and for bars that show words.
+        .toolbar {
+            ToolbarGroup {
+                Button {
+                    window.toggleDebugInspector()
+                } label: {
+                    Label("Inspector", icon: .info)
+                }
+                .id("stateui.inspector")
+                .accessibilityIdentifier("stateui.inspector")
+
+                if !nav.showing(.home) {
+                    Button.home(nav)
+                }
+            }
+
+            // The menu's own: over the sidebar, and at the detail's start
+            // while the sidebar is hidden.
+            if bar.showsSurprise {
+                Button {
+                    nav.surprise(from: catalog, on: device)
+                } label: {
+                    Label("Surprise me", icon: "nav_surprise.png")
+                }
+                    .placement(.sidebar)
+            }
+        }
+        """#,
+        "MainPage.closing": #"""
+        // Sources/Gallery/MainPage.swift
+        // Asked before the window closes - by its close button, the system's
+        // Back, or a program's close: its user decides while the switch is on.
+        .onWindowCloseRequested {
+            guard nav.asksBeforeClosing else { return true }
+            return try await window.confirm("Close this window?", accept: "Close", cancel: "Keep open")
+        }
+        """#,
+        "MainPage.created": #"""
+        // Sources/Gallery/MainPage.swift
+        // The window's name and its size: `width` and `height` are its size
+        // as it opens, the minimum how small the user may drag it before the
+        // layout stops making sense - and no maximum, so maximized it fills
+        // the largest screen. On a phone or a
+        // tablet the system sizes the window and these go unused - and the
+        // gallery writes no `x` or `y` on purpose: pinning an app to the same
+        // corner of the screen at every launch is worse than letting the
+        // platform place it.
+        .onCreated {
+            window.title = "StateUI Gallery"
+            window.width = 1100
+            window.height = 800
+            dress(window)
+            window.minimumWidth = 700
+            window.minimumHeight = 500
+            window.isMaximizable = true
+            window.isMinimizable = true
+
+            log.note("created")
+        }
+        // The Appearance sample changes the look while the window stands.
+        .onChanged(appearance.look(dark: false)) { dress(window) }
+        .onChanged(appearance.look(dark: true)) { dress(window) }
+        .onChanged(application.info.accentColor) { dress(window) }
+        """#,
+        "MainPage.detail": #"""
+        // Sources/Gallery/MainPage.swift
+        /// The other half of the sidebar view: the section, arranged the way that section
+        /// wants to be.
+        ///
+        /// Almost always a STACK - a `NavigationStack` over the path, with the
+        /// section's own page underneath. The tabs demonstration is the exception,
+        /// and it is the reason this is a function rather than one expression: a
+        /// `TabView` is a page like any other, so a section may simply be one -
+        /// and a stack may sit inside one of its tabs.
+        @ViewBuilder
+        func detail() -> some View {
+            if case .tabs = nav.section {
+                tabs()
+            } else {
+                NavigationStack(nav.$path) {
+                    root()
+                } destination: { route in
+                    page(for: route, path: nav.$path)
+                }
+            }
+        }
+        """#,
+        "MainPage.links": #"""
+        // Sources/Gallery/MainPage.swift
+        // A link the application is asked to open, given to this window: the
+        // window shows the sample it names - its own navigation, as every
+        // gallery window moves on its own.
+        .onLinkOpened(policy: .waitForPrevious) { address in
+            nav.follow(link: address, in: catalog)
+        }
+        """#,
+        "MainPage.look": #"""
+        // Sources/Gallery/MainPage.swift
+        .barItemLook(appearance.barItemLook)
+        .barItemLook(appearance.footHasItsOwnLook ? appearance.footItemLook : appearance.barItemLook, at: .bottom)
+        .barGroupSpacing(appearance.$footGroupSpacing, at: .bottom)
+
+        /// What a surface of the gallery is made of, a material for each theme as
+        /// its looks say - the platform's own in a theme whose look leaves it.
+        private func surface(_ part: KeyPath<ThemeLook, SurfaceLook>, _ painted: GallerySurface) -> Material {
+            let system = application.info.accentColor
+            return Material(
+                light: appearance.look(dark: false)[keyPath: part].material(system: system, for: painted),
+                dark: appearance.look(dark: true)[keyPath: part].material(system: system, for: painted))
+        }
+
+        /// Dresses `window` as the gallery's looks say, one for each theme: what it
+        /// is made of behind its pages - the platform's own where both leave it.
+        private func dress(_ window: WindowSession) {
+            let unsaid = appearance.look(dark: false).window.material == .platform
+                && appearance.look(dark: true).window.material == .platform
+            window.background = unsaid ? nil : surface(\.window, .window)
+        }
+        """#,
+        "MainPage.modal": #"""
+        // Sources/Gallery/MainPage.swift
+        // What is over all of it: a page presented over the sidebar view,
+        // the stack and the bars alike - while the state says so, the
+        // user's dismissal writing it false.
+        .sheet(isPresented: nav.$presentsPage) {
+            ModalPage(shown: nav.$presentsPage, depth: 1)
+        }
+        """#,
+        "MainPage.overlays": #"""
+        // Sources/Gallery/MainPage.swift
+        // The window's notice, over every page while the gallery says so.
+        .overlays {
+            if nav.windowNotice {
+                WindowNotice(words: "Over every page", shown: nav.$windowNotice)
+            }
+        }
+        """#,
+        "MainPage.split": #"""
+        // Sources/Gallery/MainPage.swift
+        SidebarView {
+            MenuPage(
+                catalog: catalog,
+                nav: nav,
+                log: log,
+                listsHiddenRow: nav.listsHiddenRow)
+        } detail: {
+            detail()
+        }
+        .showsSidebar(nav.$menuOpen)
+        // What the sidebar stands on beside the page and sliding over it,
+        // in each theme, as the gallery's looks say.
+        .sidebarBackground(surface(\.sidebar, .sidebar))
+        .sidebarOverlayBackground(surface(\.sidebarOverlay, .sidebarOverlay))
+        // Where the platform places it for the room: a choice closes it
+        // over the page and leaves it open beside it.
+        .sidebarOverlays(into: nav.$menuOverlays)
+        // Whether the bar offers the menu's button - the Sidebar view
+        // sample's switch takes it away.
+        .showsSidebarToggle(nav.$showsMenuButton)
+        """#,
+        "MainPage.tabs": #"""
+        // Sources/Gallery/MainPage.swift
+        /// The one section that is not a stack: a `TabView` over a list of the
+        /// author's own enum, with a stack inside its `.stack` tab.
+        func tabs() -> some View {
+            TabView(nav.tabs) { which in
+                switch which {
+                case .stack:
+                    NavigationStack(nav.$tabsPath) {
+                        TabsPage(nav: nav, path: nav.$tabsPath)
+                    } destination: { route in
+                        page(for: route, path: nav.$tabsPath)
+                    }
+                    // A tab's caption and picture are what its page says, and this
+                    // tab's page is the stack rather than the page inside it - so
+                    // they are written on the stack.
+                    .pageTitle("Stack")
+                    .pageIcon("tab_bar.png")
+
+                case .second:
+                    SecondTabPage(nav: nav)
+
+                case .extra(let number):
+                    TabsExtraPage(nav: nav, number: number)
+                }
+            }
+            .selection(nav.$tab)
+        }
+        """#,
+        "MapSample": #"""
+        // Sources/Samples/Media/MapSample.swift
+        @State private var said = "Tap the map or a pin"
+
+        @State private var map = Control<Map>()
+        @State private var imagery = MapImagery.standard
+        @State private var traffic = false
+        @State private var showsMe = false
+        @State private var locked = false
+
+        /// The places the map marks.
+        private static let places = [
+            Place(name: "Wawel Castle", address: "Wawel 5", role: .place, latitude: 50.0540, longitude: 19.9354),
+            Place(name: "Main Market Square", address: "Main Market Square 1/3", role: .searchResult,
+                  latitude: 50.0617, longitude: 19.9373),
+        ]
+
+        /// A place on the map: its name, where it stands, and what it is.
+        private struct Place {
+            let name: String
+            let address: String
+            let role: MapMarkerRole
+            let latitude: Double
+            let longitude: Double
+        }
+
+        var body: some View {
+            #if WEB && !WEBMAP
+            // Google's map is a script from Google's site, run in the page; the
+            // page the Gallery publishes runs none, so its place says what brings it.
+            Text("The map appears here once a developer connects a Google Maps key.")
+                .font(.size(13))
+                .textColor(Palette.subtle)
+                .textAlignment(horizontal: .center)
+                .padding(24)
+                .background(Palette.well)
+            #else
+            // The opening region is the INITIALIZER's, not an `.onCreated` act:
+            // written here it is kept until the platform's map has connected,
+            // while an act can land an instant too early and be overwritten
+            // by the map's own opening view.
+            let city = Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
+                .control(map)
+                // What the map draws, and whether the user may move it.
+                .imagery(imagery)
+                .showsTraffic(traffic)
+                .showsUserLocation(showsMe)
+                .isZoomEnabled(!locked)
+                .isScrollEnabled(!locked)
+                .markers {
+                    // Each place its own marker by its name, so a place put
+                    // before the others leaves them themselves.
+                    Self.places.map { place in
+                        MapMarker(place.name, at: MapLocation(latitude: place.latitude, longitude: place.longitude))
+                            .id(place.name)
+                            .subtitle(place.address)
+                            // What the marker stands for, which is what decides
+                            // the icon the platform draws for it.
+                            .role(place.role)
+                            .onSelected { said = "marker: \(place.name)" }
+                            .onDetailsClicked { said = "details: \(place.name)" }
+                    }
+                }
+                .onLocationClicked { location in
+                    said = "map: \(rounded(location.latitude)), \(rounded(location.longitude))"
+                }
+
+            GeometryReader { geometry in
+                let beside = geometry.size.height < 360 && geometry.size.width > 280
+                Grid {
+                    if beside {
+                        ScrollView { options(stacked: true) }
+                    } else {
+                        options(stacked: false)
+                    }
+
+                    Grid {
+                        city
+                        Text(said)
+                            .font(.monospaced.size(12))
+                            .textColor(Palette.accent)
+                            .gridRow(1)
+                    }
+                    .rows(.fill, .automatic)
+                    .rowSpacing(8)
+                    .gridColumn(beside ? 1 : 0)
+                    .gridRow(beside ? 0 : 1)
+                }
+                .columns(beside ? [.fixed(132), .fill] : [.fill])
+                .rows(beside ? [.fill] : [.automatic, .fill])
+                .rowSpacing(12)
+                .columnSpacing(12)
+            }
+            #endif
+        }
+
+        #if !WEB || WEBMAP
+        private func options(stacked: Bool) -> some View {
+            VStack {
+                DebugInfoLabel()
+
+                Stack(stacked ? .vertical : .horizontal) {
+                    Button("Old Town", policy: .cancelPrevious) {
+                        try await map.show(
+                            MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
+                    }
+
+                    Button("Poland", policy: .cancelPrevious) {
+                        try await map.show(
+                            MapRegion(center: MapLocation(latitude: 52.1, longitude: 19.4), radiusMeters: 350_000))
+                    }
+
+                    // What it DRAWS, cycled so all three can be seen.
+                    Button(imagery == .standard ? "Street" : imagery == .satellite ? "Satellite" : "Hybrid") {
+                        imagery =
+                            imagery == .standard
+                            ? .satellite
+                            : imagery == .satellite ? .hybrid : .standard
+                    }
+                }
+                .spacing(8)
+                .alignment(horizontal: .center)
+
+                Stack(stacked ? .vertical : .horizontal) {
+                    SwitchRow("Traffic", $traffic)
+
+                    SwitchRow("Show me", $showsMe)
+                }
+                .spacing(16)
+                .alignment(horizontal: .center)
+
+                // Zoom and drag both off at once, which is what "locked" means to
+                // a user.
+                SwitchRow("Locked", $locked)
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+        #endif
+
+        /// Four decimal places - about eleven meters - so a tapped point reads as
+        /// a coordinate rather than a river of digits.
+        private func rounded(_ degrees: Double) -> Double {
+            (degrees * 10_000).rounded() / 10_000
+        }
+        """#,
+        "MaterialsSample": #"""
+        // Sources/Samples/Styles/MaterialsSample.swift
+        /// Which of the blurs the blurred panel wears.
+        @State private var thickness = Blur.regular
+
+        /// Whether the blur wears the gallery's color as a tint.
+        @State private var tinted = false
+
+        /// Whether the glass is the clearer kind.
+        @State private var clear = false
+
+        /// Whether the glass answers the touch and the pointer.
+        @State private var interactive = false
+
+        /// The color the last panel animates to and back - a color's channel.
+        @State private var wash = Palette.accent
+
+        /// Which ground the last panel stands on: a blur, a color, or none.
+        @State private var ground = 0
+
+        /// The blurs on offer, thinnest first.
+        private static let blurs: [(name: String, blur: Blur)] = [
+            ("Ultra thin", .ultraThin), ("Thin", .thin), ("Regular", .regular), ("Thick", .thick),
+            ("Ultra thick", .ultraThick),
+        ]
+
+        var body: some View {
+            let blur = tinted ? thickness.tint(Palette.accent.opacity(0.25)) : thickness
+            let glass = (clear ? Glass.clear : .regular).isInteractive(interactive)
+
+            return VStack {
+                ZStack {
+                    // Stripes of color behind the panels: what each lets through shows on them.
+                    Grid {
+                        Surface(.tomato)
+                            .gridColumn(0)
+                        Surface(.gold)
+                            .gridColumn(1)
+                        Surface(.steelBlue)
+                            .gridColumn(2)
+                        Surface(.white)
+                            .gridColumn(3)
+                        Surface(Palette.accent)
+                            .gridColumn(4)
+                    }
+                    .columns(.fill, .fill, .fill, .fill, .fill)
+
+                    Grid {
+                        panel("Color", .color(Palette.accent), on: Palette.onAccent).gridRow(0).gridColumn(0)
+                        panel("Gradient", .gradient(Palette.identity), on: Palette.onAccent).gridRow(0).gridColumn(1)
+                        panel("Blur", .blur(blur)).gridRow(1).gridColumn(0)
+                        panel("Glass", .glass(glass)).gridRow(1).gridColumn(1)
+                        // A blur in the dark theme, and nearly white in the light one.
+                        panel("Light and dark", Material(light: .color(Color.white.opacity(0.85)), dark: .blur(.regular)))
+                            .gridRow(2).gridColumn(0)
+                        // A color's channel: the host animates the color, and no view is built again.
+                        words("A color's channel", on: Palette.onAccent)
+                            .background($wash)
+                            .shape(.roundedRectangle(14))
+                            .height(76)
+                            .gridRow(2).gridColumn(1)
+                        // One panel whose ground changes kind: a blur gives way to a color, and that to none.
+                        panel(["Blur", "Color", "None"][ground], [.blur(blur), .color(Palette.accent), .color(.transparent)][ground],
+                              on: ground == 1 ? Palette.onAccent : Palette.text)
+                            .gridRow(3).gridColumn(0)
+                    }
+                    .columns(.fill, .fill)
+                    .rowSpacing(12)
+                    .columnSpacing(12)
+                    .padding(16)
+                }
+                .shape(.roundedRectangle(14))
+                .clipsContent(true)
+
+                Picker(Self.blurs.map(\.blur), selection: $thickness) { blur in
+                    Self.blurs.first { $0.blur == blur }?.name ?? ""
+                }
+                    .accessibilityIdentifier("materials.thickness")
+                    .accessibilityLabel("Blur")
+                SwitchRow("Tinted blur", $tinted)
+                SwitchRow("Clear glass", $clear)
+                SwitchRow("Glass answers the touch", $interactive)
+                Button("Change the color") { wash = wash == Palette.accent ? Palette.brand : Palette.accent }
+                    .alignment(horizontal: .center)
+                Button("Blur, color, none") { ground = (ground + 1) % 3 }
+                    .alignment(horizontal: .center)
+                    .accessibilityIdentifier("materials.ground")
+            }
+            .spacing(10)
+        }
+
+        /// A panel of `material`, named in a color that reads on it.
+        private func panel(_ name: String, _ material: Material, on color: Color = Palette.text) -> ZStack {
+            words(name, on: color)
+                .background(material)
+                .shape(.roundedRectangle(14))
+                .height(76)
+        }
+
+        /// A panel's name, in its middle.
+        private func words(_ name: String, on color: Color) -> ZStack {
+            ZStack {
+                Text(name)
+                    .font(.size(13).weight(.bold))
+                    .textColor(color)
+                    .alignment(horizontal: .center, vertical: .center)
+            }
+        }
+        """#,
+        "MenuBarSample": #"""
+        // Sources/Samples/Navigation/MenuBarSample.swift
+        @State private var saved = 0
+        @State private var exported = 0
+
+        /// Whether this page saves: its File menu then holds Save.
+        @State private var pageSaves = false
+
+        /// Whether this page adds a menu of its own.
+        @State private var ownMenu = false
+
+        /// Where new documents are kept, chosen in File.
+        @State private var place = "Home"
+
+        /// Whether documents stay at home: a choice of another place is taken back.
+        @State private var pinned = false
+
+        /// Words to edit through the Edit menu's own entries.
+        @State private var note = "Edit me"
+
+        var body: some View {
+            VStack {
+                // The counts are read here, so every entry that acts builds
+                // this closure.
+                DebugInfoLabel()
+
+                Text("Saved \(saved) time(s), exported \(exported), kept in \(place)")
+                    .font(.size(17))
+
+                Text("Open File from the menu bar, More on iPhone, Android and Web, or the main menu on GNOME.")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+
+                switchRow($pageSaves, "This page saves", id: "menubar.pageSaves")
+                switchRow($ownMenu, "A menu of its own", id: "menubar.ownMenu")
+                switchRow($pinned, "Keep documents at home", id: "menubar.pinned")
+
+                Text("Type here, then choose Clear from Edit.")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+
+                TextField($note)
+                    .accessibilityIdentifier("menubar.note")
+                    .accessibilityLabel("Words to edit")
+            }
+            .spacing(12)
+            // File, joined by its identity with the platform's own where it has
+            // one: this page's entries are a section of their own.
+            .menuBar {
+                Menu("File") {
+                    if pageSaves {
+                        Button {
+                            saved += 1
+                        } label: {
+                            Label("Save", icon: .save)
+                        }
+                        .id("save")
+                    }
+
+                    Button("Export…") { exported += 1 }
+                        .id("export")
+
+                    // A choice standing in the menu under the words heading its
+                    // section: its options checked as one.
+                    Text("Keep documents in")
+                    Picker(["Home", "Work", "Travel"], selection: $place)
+                        .onSelectionChanged { if pinned { place = "Home" } }
+                        .id("place")
+                }
+                .joins(.file)
+
+                // Edit holds the platform's own entries, acting on the field the
+                // user typed into; Clear stands after them, this page's own.
+                Menu("Edit") {
+                    Button("Clear") { note = "" }
+                        .id("clear")
+                }
+                .joins(.edit)
+
+                // A link: the command opening its address in the browser.
+                Menu("Help") {
+                    Link("StateUI on the Web", address: "https://stateui.dev")
+                        .id("web")
+                }
+                .joins(.help)
+
+                if ownMenu {
+                    Menu("Sample") {
+                        Button("Save twice") { saved += 2 }
+                    }
+                    .id("sample")
+                }
+            }
+        }
+
+        /// A switch and what it says, told apart for scripts by `id`.
+        private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
+            Toggle(words, isOn: value).kind(.switch)
+                .accessibilityIdentifier(id)
+        }
+        """#,
+        "MenuPage": #"""
+        // Sources/Gallery/MenuPage.swift
+        /// The gallery's sidebar - and it is an ordinary page.
+        ///
+        /// Each row writes the navigation state when tapped. The version and
+        /// device details share a bottom toolbar.
+        ///
+        /// Its title and picture name the gallery where the platform's chrome names
+        /// an application over the sidebar.
+        struct MenuPage: View {
+            /// The gallery's mark beside its name: none on Windows, where a mark on the
+            /// title bar reads as a button; the violet one on Android's sidebar bar,
+            /// which stands on the theme's light or dark ground.
+            private static var mark: ImageSource {
+                #if WINUI
+                ""
+                #elseif ANDROID
+                "stateui_mark_violet.png"
+                #else
+                "stateui_mark.png"
+                #endif
+            }
+
+
+            /// Everything the gallery shows - the rows are one per group.
+            let catalog: Catalog
+
+            /// Where the gallery is, so a row can move it and know whether it is the
+            /// row the user is on.
+            let nav: Navigation
+
+            /// What the window has said about its life - written by the
+            /// `WindowPhaseLog` this page holds, as the window's phase moves.
+            let log: WindowLog
+
+            /// Whether the row that is hidden by default is listed - the Sidebar view sample
+            /// writes it, and here it is an `if` around the row.
+            let listsHiddenRow: Bool
+
+            /// The device's facts: which samples Surprise me draws from, and the line
+            /// at the bottom.
+            @Environment(\.device) private var device
+
+            /// The StateUI release the line at the bottom names.
+            @Environment(\.application) private var application
+
+            var body: some View {
+                ScrollView {
+                    ZStack {
+                        rows
+                        WindowPhaseLog(log: log)
+                    }
+                }
+                .ignoresSafeArea(.all)
+                // Both columns use the platform's bottom bar and its safe area.
+                .toolbar(.bottom) {
+                    Text("StateUI \(application.info.libraryVersion)")
+                        .placement(at: .start)
+                        .hidesWithSidebar(true)
+                    Text("\(device.info.platform) \(device.info.architecture) · \(device.info.formFactor)")
+                        .hidesWithSidebar(true)
+                }
+                .pageTitle("StateUI")
+                .pageIcon(Self.mark)
+            }
+
+            /// Home, one row per group, the row that is not always listed, and the one
+            /// row that goes nowhere fixed: it opens a sample chosen at random.
+            private var rows: some View {
+                VStack {
+                    MenuRow("Home") { nav.open(.home) }
+                        .icon("nav_home.png")
+                        .current(nav.showing(.home))
+
+                    // One row per group, built from the catalog - so a new group is a
+                    // line there rather than a change here.
+                    ForEach(catalog.groups, id: \.route) { group in
+                        MenuRow(group.title) { nav.openGroup(group.route) }
+                            .icon(group.icon)
+                            .current(nav.showingGroup(group.route))
+                    }
+
+                    // A row the menu lists only when it is told to. The page behind it
+                    // is reachable either way - `.hidden` is a value, and a value nobody
+                    // drew a row for is still a value. The list being a view, the answer
+                    // is an `if`.
+                    if listsHiddenRow {
+                        MenuRow("Not in the list") { nav.open(.hidden) }
+                            .icon("nav_hidden.png")
+                            .current(nav.showing(.hidden))
+                    }
+
+                    // A row with no fixed place to go: it pushes a sample chosen at
+                    // random. It needs no type of its own: the same view, with a
+                    // different handler.
+                    MenuRow("Surprise me") { nav.surprise(from: catalog, on: device) }
+                        .icon("nav_surprise.png")
+                }
+                // Clear of the pane's edges, so the current row's fill stands inside it.
+                .padding(horizontal: 10, vertical: 8)
+            }
+        }
+        """#,
+        "ModalPage": #"""
+        // Sources/Samples/Navigation/ModalPage.swift
+        /// A page presented OVER everything - the bars, the menu and the stack alike.
+        ///
+        /// A sheet has no bar of its own, so it carries its own way out; a stack
+        /// presented in a sheet brings its bar. Each sheet stands on the button
+        /// presenting it, by a state of its own.
+        struct ModalPage: View {
+            /// Whether this page stands presented: Close writes it false.
+            @Binding var shown: Bool
+
+            /// How many sheets stand, this one included.
+            let depth: Int
+
+            /// Whether another page stands over this one, and whether a stack does.
+            @State private var presentsAnother = false
+            @State private var presentsStack = false
+
+            /// What the field says, and which of the two words the arrows mark.
+            @State private var query = ""
+            @State private var mark = 0
+
+            var body: some View {
+                VStack {
+                    SectionTitle("Over everything")
+
+                    Text("Native modal page")
+                        .font(.size(20).weight(.bold))
+                        .textAlignment(horizontal: .center)
+
+                    Text("Present a stack: its bar comes with it.")
+                        .font(.size(13))
+                        .textColor(Palette.subtle)
+                        .textAlignment(horizontal: .center)
+
+                    // The field holds the keyboard in the sheet and takes the arrows itself.
+                    VStack {
+                        TextField($query)
+                            .placeholder("Type here: Up and Down move the mark")
+                            .isTextPredictionEnabled(false)
+                            .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
+
+                        Text(mark == 0 ? "▸ One    Two" : "One    ▸ Two")
+                            .font(.size(13))
+                            .textAlignment(horizontal: .center)
+                    }
+                    .spacing(6)
+
+                    Button("Close") { shown = false }
+                        .alignment(horizontal: .center)
+
+                    Button("Present another") { presentsAnother = true }
+                        .alignment(horizontal: .center)
+                        .sheet(isPresented: $presentsAnother) {
+                            ModalPage(shown: $presentsAnother, depth: depth + 1)
+                        }
+
+                    Button("Present a stack") { presentsStack = true }
+                        .alignment(horizontal: .center)
+                        .sheet(isPresented: $presentsStack) {
+                            StackSheet(shown: $presentsStack)
+                        }
+
+                    Text("Depth: \(depth)")
+                        .font(.monospaced.size(12))
+                        .textColor(Palette.subtle)
+                        .textAlignment(horizontal: .center)
+                }
+                .spacing(16)
+                .padding(24)
+                .alignment(vertical: .center)
+            }
+        }
+
+        /// A stack presented in a sheet: the bar over its pages is the stack's own, its close button the page's to offer.
+        struct StackSheet: View {
+            @Binding var shown: Bool
+            @State private var path: [Int] = []
+            @State private var offersClose = true
+
+            var body: some View {
+                NavigationStack($path) {
+                    VStack {
+                        Toggle("Close button", isOn: $offersClose).kind(.switch)
+                        Button("Push") { path.append(path.count + 1) }
+                        Button("Close") { shown = false }
+                    }
+                    .spacing(16)
+                    .padding(24)
+                    .galleryPage("In a stack")
+                    .showsCloseButton(offersClose)
+                } destination: { number in
+                    Text("Page \(number)")
+                        .padding(24)
+                        .galleryPage("Pushed")
+                }
+            }
+        }
+        """#,
+        "ModalSample": #"""
+        // Sources/Samples/Navigation/ModalSample.swift
+        let nav: Navigation
+
+        var body: some View {
+            VStack {
+                DebugInfoLabel()
+
+                Button("Present native modal") { nav.presentsPage = true }
+                    .accessibilityIdentifier("modal.present")
+                    .alignment(horizontal: .center)
+
+                Text(nav.presentsPage ? "Presented" : "Nothing presented")
+                    .font(.monospaced.size(13))
+                    .textColor(Palette.accent)
+            }
+            .spacing(12)
+        }
+        """#,
+        "MomentPickersSample": #"""
+        // Sources/Samples/DateTime/MomentPickersSample.swift
+        // `Date`'s own module, without the calendars and languages a Web module would carry with it.
+        #if canImport(FoundationEssentials)
+        import FoundationEssentials
+        #else
+        import Foundation
+        #endif
+        // `Appointment` is a package's that has never heard of an interface: `var startsAt: Date`.
+        import GalleryModels
+        import StateUI
+
+        @Environment(\.locale) private var locale
+        // 1 June 2026, 07:15:42.237 in UTC.
+        @State private var appointment = Appointment(startsAt: Date(timeIntervalSince1970: 1_780_298_142.237))
+        @State private var said = "Nothing picked yet"
+
+        var body: some View {
+            VStack {
+                DebugInfoLabel()
+
+                HStack {
+                    DatePicker($appointment.startsAt)
+                        .format(.long)
+                        .accessibilityIdentifier("moment.day")
+                        .accessibilityLabel("Day")
+                        .onDateChanged { said = "Day picked: \($0.text)" }
+
+                    TimePicker($appointment.startsAt)
+                        .accessibilityIdentifier("moment.time")
+                        .accessibilityLabel("Time")
+                        .onTimeChanged { said = "Time picked: \($0.text)" }
+                }
+                .spacing(12)
+                .wraps(true)
+                .alignment(horizontal: .center)
+
+                // The moment itself, to the millisecond: what no picker shows stands as it stood.
+                Text("\((appointment.startsAt.timeIntervalSince1970 * 1_000).rounded() / 1_000) seconds since 1970")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
+
+                Text("\(said), in \(locale.timeZone?.identifier ?? "the device's zone")")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
+
+                HStack {
+                    Button("An hour later") { appointment.startsAt.addTimeInterval(3_600) }
+
+                    Button("A week later") { appointment.startsAt.addTimeInterval(7 * 86_400) }
+                }
+                .spacing(10)
+                .wraps(true)
+                .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+        """#,
+        "MotionLawSample": #"""
+        // Sources/Samples/Animation/MotionLawSample.swift
+        static let laws = ["Spring", "Long and slow", "None", "Eased 200ms"]
+
+        static func law(_ index: Int) -> MotionLaw {
             switch index {
-            case 1: .spring(response: .milliseconds(320))
-            case 2: .eased(.milliseconds(900), curve: .sineInOut)
-            case 3: .none
+            case 0: .spring(response: .milliseconds(320))
+            case 1: .eased(.milliseconds(900), curve: .sineInOut)
+            case 2: .none
             default: .standard
             }
         }
 
-        @State private var law = 2
+        @State private var law = 1
         @State private var wide = false
         @State private var warm = false
-        @State(motion: .spring(response: .milliseconds(320))) private var reach = 120.0
+        @State private var reach = 120.0
 
         var body: some View {
             // NOTHING HERE SAYS "ANIMATE". A value that changes is a setpoint: the
             // tree says where the panel is going and the host carries it there.
             VStack {
                 // The panels are described from `wide`, `warm` and `law`, read
-                // here, so a press builds this closure once and the host walks
+                // here, so a press builds this closure once and the host animates
                 // the rest.
                 DebugInfoLabel()
 
                 Text("A change that travels")
-                    .tracking(1)
+                    .font(.size(11))
+                    .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 panel(travels: true)
 
                 Text("The same, told to stay still")
-                    .tracking(1)
+                    .font(.size(11))
+                    .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 panel(travels: false)
 
                 Text("The same, holding only its size still")
-                    .tracking(1)
+                    .font(.size(11))
+                    .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 sized()
 
                 HStack {
-                    Button("Size").onClicked { wide.toggle() }
-                    Button("Color").onClicked { warm.toggle() }
-                    Button(Self.laws[law]).onClicked { law = (law + 1) % Self.laws.count }
+                    Button("Size") { wide.toggle() }
+                    Button("Color") { warm.toggle() }
+                }
+                .spacing(8)
+
+                HStack {
+                    Picker(Array(Self.laws.indices), selection: $law) { Self.laws[$0] }
+                    Spacer()
                 }
 
-                Text("A move's own law, then the value's")
-                    .tracking(1)
+                Text("A move's own law, then the one declared for the value")
+                    .font(.size(11))
+                    .letterSpacing(1)
+                    .textColor(Palette.subtle)
 
                 Rectangle()
                     .fill(Palette.brand)
                     .width($reach)
                     .height(24)
-                    .horizontalAlignment(.start)
+                    .cornerRadius(6)
+                    .alignment(horizontal: .start)
 
                 HStack {
                     // The law given here is this move's alone...
-                    Button("Slow move").onClicked {
-                        $reach.journey.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
+                    Button("Slow move") {
+                        try $reach.motionChannel?.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
                     }
-                    // ...and a plain write travels on the value's own spring.
-                    Button("Back").onClicked { reach = 120 }
+                    // ...and a plain write travels on the spring declared below.
+                    Button("Back") { reach = 120 }
                 }
+                .spacing(8)
             }
+            .spacing(10)
+            // THE LAW FOR `reach`, wherever it is shown: a write naming none
+            // travels under it.
+            .motionLaw(.spring(response: .milliseconds(320)), for: $reach)
         }
 
         /// One panel, either traveling at the chosen law or arriving at once.
         private func panel(travels: Bool) -> some View {
-            // `.motion` is per view: the chosen law, or `.none` to arrive at once.
+            // `.motionLaw` is per view: the chosen law, or `.none` to arrive at once.
             Rectangle()
                 .fill(warm ? Palette.accent : Palette.brand)
                 .width(wide ? 300 : 120)
                 .height(wide ? 110 : 56)
-                .horizontalAlignment(.start)
-                .motion(travels ? Self.law(law) : .none)
+                .cornerRadius(wide ? 28 : 8)
+                .alignment(horizontal: .start)
+                .motionLaw(travels ? Self.law(law) : .none)
         }
 
-        /// The same panel with a RULE: everything travels except its size, which
-        /// `.size` takes to be its width and its height - its corners are its
-        /// shape, and travel with the rest.
+        /// The same panel with a LAW FOR ITS SIZE: everything travels except
+        /// its size, which `.size` takes to be its width and its height - its
+        /// corners are its shape, and travel with the rest.
         private func sized() -> some View {
             Rectangle()
                 .fill(warm ? Palette.accent : Palette.brand)
                 .width(wide ? 300 : 120)
                 .height(wide ? 110 : 56)
-                .horizontalAlignment(.start)
-                .motion(Self.law(law))
-                .motion(.none, .size)
+                .cornerRadius(wide ? 28 : 8)
+                .alignment(horizontal: .start)
+                .motionLaw(Self.law(law))
+                .motionLaw(.none, .size)
+        }
+        """#,
+        "MovingEditorSample": #"""
+        // Sources/Samples/Layout/MovingEditorSample.swift
+        @State private var left = true
+        @State private var draft = "Select a word and move the editor."
+        @State private var opened = false
+        @State private var path: [Int] = []
+
+        var body: some View {
+            VStack {
+                HStack {
+                    Button("Move editor") { left.toggle() }
+                        .accessibilityIdentifier("movingEditor.move")
+                    Button("Open as a page") { opened = true }
+                        .accessibilityIdentifier("movingEditor.open")
+                }
+                .spacing(12)
+                .wraps(true)
+                panels("movingEditor")
+                    .identityScope(keeping: ["draft"])
+                    .height(180)
+            }
+            .spacing(12)
+            .sheet(isPresented: $opened) {
+                NavigationStack($path) {
+                    panels("movingEditor.page")
+                        .pageTitle(left ? "Editing the original" : "Editing the review")
+                        .identityScope(keeping: ["draft"])
+                        .safeAreaInset(edge: .bottom) {
+                            Button("Move editor") { left.toggle() }
+                                .accessibilityIdentifier("movingEditor.page.move")
+                        }
+                } destination: { _ in
+                    Text("")
+                }
+            }
+        }
+
+        private func panels(_ name: String) -> some View {
+            SplitView(.horizontal) {
+                VStack {
+                    Text("Original")
+                    if left { editor(name).id("draft") }
+                }
+                VStack {
+                    Text("Review")
+                    if !left { editor(name).id("draft") }
+                }
+            }
+        }
+
+        private func editor(_ name: String) -> some View {
+            TextEditor($draft)
+                .height(120)
+                .accessibilityIdentifier("\(name).draft")
         }
         """#,
         "MultiWindowSample": #"""
         // Sources/Samples/Windows/MultiWindowSample.swift
         /// The look every gallery window wears, which the Fonts and Colors
         /// windows change.
-        let style: SessionStyle
+        let appearance: SessionAppearance
 
         /// The galleries' scene as it runs: its windows, and closing it whole.
         @Environment(\.scene) private var scene
@@ -8307,26 +10987,37 @@ enum Listings {
                     opens("Fonts", .fonts)
                     opens("Colors", .colors)
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .alignment(horizontal: .center)
 
                 HStack {
                     closes("Close fonts", .fonts)
                     closes("Close colors", .colors)
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .alignment(horizontal: .center)
 
                 VStack {
                     DebugInfoLabel()
 
                     Text(said)
+                        .font(.monospaced.size(13))
+                        .textColor(Palette.accent)
+                        .textAlignment(horizontal: .center)
 
                     Text("Windows in this scene: \(scene.windows.count)")
+                        .font(.size(13))
+                        .textAlignment(horizontal: .center)
 
                     Text(scene.windows.map { $0.title ?? "untitled" }.joined(separator: " · "))
+                        .font(.size(13))
+                        .textColor(Palette.subtle)
+                        .textAlignment(horizontal: .center)
                 }
+                .spacing(4)
 
-                SwitchRow("Hide them behind another scene", style.$hidesTools)
-                SwitchRow("Keep them on top", style.$floatsTools)
+                SwitchRow("Hide them behind another scene", appearance.$hidesTools)
+                SwitchRow("Keep them on top", appearance.$floatsTools)
 
                 SectionTitle("A window per value")
 
@@ -8335,42 +11026,47 @@ enum Listings {
                     swatch(2)
                     swatch(3)
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .alignment(horizontal: .center)
 
-                Button("Close swatch 2")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await closeSwatch(2) }
+                Button("Close swatch 2", policy: .ignoreWhileRunning) { await closeSwatch(2) }
+                    .alignment(horizontal: .center)
 
                 SectionTitle("More gallery windows")
 
-                Button("New gallery window")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await openAnother() }
+                Button("New gallery window", policy: .ignoreWhileRunning) { await openAnother() }
+                    .alignment(horizontal: .center)
+                    .accessibilityIdentifier("scene.open")
 
-                Button("Close every gallery window")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await closeThis() }
+                Button("Close every gallery window", policy: .ignoreWhileRunning) { await closeThis() }
+                    .alignment(horizontal: .center)
+                    .accessibilityIdentifier("scene.close")
             }
+            .spacing(12)
         }
 
-        /// A line in the scene's font and accent - what its two windows change.
+        /// A line in the scene's font, on its color - what its two windows change.
         private var preview: some View {
-            let line = Text("The quick brown fox jumps over the lazy dog.")
-                .textColor(style.look(dark: application.info.colorScheme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
+            let worn = appearance.look(dark: application.info.theme == .dark).bars.color
 
-            return style.font.isEmpty ? line : line.fontFamily(style.font)
+            return Text("The quick brown fox jumps over the lazy dog.")
+                .font(.family(appearance.font.isEmpty ? .system : "\(appearance.font)").size(20))
+                .textColor(worn.carriesThemesWords ? Palette.text : .white)
+                .textAlignment(horizontal: .center)
+                .padding(12)
+                .background(worn.color(system: application.info.accentColor, for: .bar))
         }
 
         /// The button that opens one of the scene's windows.
         private func opens(_ caption: String, _ kind: WindowKind<Void>) -> some View {
-            Button(caption)
-                .onClicked(policy: .ignoreWhileRunning) { await open(kind, caption) }
+            Button(caption, policy: .ignoreWhileRunning) { await open(kind, caption) }
+                .accessibilityIdentifier(handle("window.open", caption))
         }
 
         /// The button that closes it.
         private func closes(_ caption: String, _ kind: WindowKind<Void>) -> some View {
-            Button(caption)
-                .onClicked(policy: .ignoreWhileRunning) { await close(kind, caption) }
+            Button(caption, policy: .ignoreWhileRunning) { await close(kind, caption) }
+                .accessibilityIdentifier(handle("window.close", caption))
         }
 
         /// Opens a window of the scene, and says what came of it.
@@ -8409,8 +11105,11 @@ enum Listings {
 
         /// The button that opens one swatch's window.
         private func swatch(_ number: Int) -> some View {
-            Button("Swatch \(number)")
-                .onClicked(policy: .ignoreWhileRunning) { await openSwatch(number) }
+            Button("Swatch \(number)", policy: .ignoreWhileRunning) { await openSwatch(number) }
+                .background(SwatchPage.color(of: number))
+                .textColor(.white)
+                .shape(.roundedRectangle(8))
+                .accessibilityIdentifier("window.open.swatch.\(number)")
         }
 
         /// Opens a swatch's window, and says what came of it.
@@ -8466,27 +11165,32 @@ enum Listings {
             VStack {
                 DebugInfoLabel()
 
-                Button("Push a page")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.push(.level(1)) }
+                Button("Push a page") { nav.push(.level(1)) }
+                    .alignment(horizontal: .center)
 
                 // No act, no await, no question asked of the host: the answer is
                 // the state this page is reading.
                 Text(here)
+                    .font(.monospaced.size(13))
+                    .textColor(Palette.accent)
+                    .textAlignment(horizontal: .center)
 
-                Button("Go home, and count the visit")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        nav.home()
-                        arrivals += 1
-                    }
+                Button("Go home, and count the visit", action: goHome)
+                    .alignment(horizontal: .center)
 
                 Text("Arrived home \(arrivals) time(s)")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
 
-                Button("Empty the stack")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.path = [] }
+                Button("Empty the stack") { nav.path = [] }
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
+        }
+
+        private func goHome() {
+            nav.home()
+            arrivals += 1
         }
 
         /// Where the user is, in words - the section and how deep above it.
@@ -8515,6 +11219,7 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Type a name and press Return: each field hands the keyboard to the next.")
+                    .font(.size(14))
 
                 TextField($name)
                     .placeholder("Name")
@@ -8532,9 +11237,12 @@ enum Listings {
                         .gridColumn(1)
                 }
                 .columns(.fill, .fill)
+                .columnSpacing(8)
 
                 Text(sent ? "Sent to \(name), \(street), \(city)" : "Not sent yet")
+                    .font(.size(14))
             }
+            .spacing(12)
         }
         """#,
         "OffsetStrips": #"""
@@ -8547,6 +11255,9 @@ enum Listings {
                 VStack {
                     ForEach(1...40) { line in
                         Text("Line \(line)")
+                            .frameKey(line)
+                            .font(.size(14))
+                            .padding(horizontal: 8, vertical: 6)
                     }
                 }
             }
@@ -8559,7 +11270,9 @@ enum Listings {
         @MainActor
         private func columnTitle(_ text: String) -> Text {
             Text(text)
-                .fontWeight(.bold)
+                .font(.size(12).weight(.bold))
+                .textColor(Palette.subtle)
+                .textAlignment(horizontal: .center)
         }
 
         /// The spelling that makes a column what it is, under its reading.
@@ -8569,15 +11282,19 @@ enum Listings {
         @MainActor
         private func spelling(_ text: String) -> Text {
             Text(text)
+                .font(.monospaced.size(11))
+                .textColor(Palette.subtle)
+                .textAlignment(horizontal: .center)
         }
 
-        /// THE OFFSET DESCRIBED: the reading is a get in these braces, so this view is
+        /// THE OFFSET DESCRIBED: the offset is a get in these braces, so this view is
         /// the reader and is built again on every report the strip makes.
         private struct DescribedOffset: View {
             /// Where the strip is - the state declared beside the buttons that move
             /// all three strips, handed down: the scroller gets it, and the label
             /// below reads it.
             @Binding var offset: Point
+            let measured: @MainActor (FrameSet<Int>) -> Void
 
             var body: some View {
                 Grid {
@@ -8585,68 +11302,85 @@ enum Listings {
 
                     numberedLines()
                         .scrollOffset($offset)
+                        .onFramesChanged(for: Int.self, measured)
                         .gridRow(1)
 
                     // THE GET. Reading the offset here is what makes this Grid its
-                    // reader, and a render is what every single report then costs.
-                    Text("\(Int($offset.journey.value.y)) down")
+                    // reader - every report of the strip's writes it - and a render is
+                    // what every single report then costs.
+                    Text("\(Int(offset.y)) down")
+                        .font(.size(14))
+                        .textAlignment(horizontal: .center)
                         .gridRow(2)
 
                     DebugInfoLabel()
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
+                        .textAlignment(horizontal: .center)
                         .gridRow(3)
 
                     spelling("a get in these braces")
                         .gridRow(4)
                 }
                 .rows(.automatic, .fill, .automatic, .automatic, .automatic)
+                .rowSpacing(6)
             }
         }
 
-        /// THE SAME GET, OFF A SAMPLE: the scroller writes a state of its own, as the
-        /// column before does, and this column shows a READING of it taken at most ten
-        /// times a second - so the number is as right whenever it is read, and the
-        /// count climbs no faster than that.
+        /// THE SAME GET, OFF A READING: the scroller writes a state of its own, as the
+        /// column before does, and this column shows a READING of where the scroller
+        /// stands, taken at most ten times a second - so the number is as right
+        /// whenever it is read, and the count climbs no faster than that.
         private struct PacedOffset: View {
             /// Handed to the scroller, as the column before.
             @Binding var offset: Point
 
-            /// Where the value had got to when the reading was taken. An ordinary
-            /// state, so the get below is a get like any other.
-            let shown: Point
+            /// Where the scroller stood when the reading was taken. An ordinary state,
+            /// so the get below is a get like any other.
+            @Binding var shown: Point
 
             var body: some View {
                 Grid {
                     columnTitle("ON A CADENCE")
 
+                    // THE READING IS ASKED FOR OF THE VIEW THAT SHOWS THE VALUE, and it
+                    // is of where the scroller HAS GOT TO - which the state itself
+                    // never says, standing at its destination.
                     numberedLines()
                         .scrollOffset($offset)
+                        .samples(\.scrollOffset, into: $shown, .every(.milliseconds(100)))
                         .gridRow(1)
 
-                    // The same get as the column before, over the SAMPLE rather than
+                    // The same get as the column before, over the READING rather than
                     // over the scroller's own state. The number is right the moment
                     // the reading was taken; what the window holds back is how often
                     // one is taken.
                     Text("\(Int(shown.y)) down")
+                        .font(.size(14))
+                        .textAlignment(horizontal: .center)
                         .gridRow(2)
 
                     DebugInfoLabel()
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
+                        .textAlignment(horizontal: .center)
                         .gridRow(3)
 
-                    spelling(".samples($offset, into: $shown, .every(.milliseconds(100)))")
+                    spelling(".samples(\\.scrollOffset, into: $shown, .every(.milliseconds(100)))")
                         .gridRow(4)
                 }
                 .rows(.automatic, .fill, .automatic, .automatic, .automatic)
+                .rowSpacing(6)
             }
         }
 
-        /// THE OFFSET THROUGH A CHANNEL: nothing here reads it. The words are a
-        /// conversion the host works out on its own frames, so the number keeps up
-        /// with the finger and this view is never built again.
+        /// THE OFFSET THROUGH A CHANNEL: nothing here reads it. The words are written
+        /// by an engine sampling the offset on the host's own frames, so the number
+        /// keeps up with the finger and this view is never built again.
         private struct DrivenOffset: View {
-            /// Handed to the scroller and to the conversion, and read by nobody.
+            /// Handed to the scroller and to the engine that samples it; read by nobody.
             @Binding var offset: Point
+
+            /// The words the engine writes and the host shows.
+            @State private var down = "0 down"
 
             var body: some View {
                 Grid {
@@ -8656,21 +11390,30 @@ enum Listings {
                         .scrollOffset($offset)
                         .gridRow(1)
 
-                    // NO GET. The conversion is a second state the host writes from
-                    // the first, so the reading moves without a view being built -
-                    // and it reads `value`, where the offset IS, so it follows a
-                    // glide frame by frame rather than jumping to where it is going.
-                    Text($offset.journey.convert { "\(Int($0.value.y)) down" })
+                    // NO GET. The engine writes a state the host shows, so the reading
+                    // moves without a view being built - and it is handed the sample:
+                    // its `value`, where the offset IS, so it follows a glide frame by
+                    // frame rather than jumping to where it is going, and its
+                    // `velocity`, a point a second, which no body could read.
+                    Text($down)
+                        .font(.size(14))
+                        .textAlignment(horizontal: .center)
                         .gridRow(2)
+                        .engine(sampling: $offset) { _, offset in
+                            down = "\(Int(offset.value.y)) down, \(Int(abs(offset.velocity.y))) a second"
+                            return .wait
+                        }
 
                     DebugInfoLabel()
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
+                        .textAlignment(horizontal: .center)
                         .gridRow(3)
 
-                    spelling("$offset.journey.convert { … }")
+                    spelling(".engine(sampling: $offset) { … }")
                         .gridRow(4)
                 }
                 .rows(.automatic, .fill, .automatic, .automatic, .automatic)
+                .rowSpacing(6)
             }
         }
 
@@ -8679,6 +11422,7 @@ enum Listings {
         /// IDENTICAL - what differs is what each column asks for and how it reads
         /// - and the buttons below write all three.
         @State private var described = Point.zero
+        @State private var lines: FrameSet<Int>?
 
         @State private var paced = Point.zero
 
@@ -8694,44 +11438,48 @@ enum Listings {
                 // each column's reading comes from, and the count under it is
                 // what that costs - drag them and watch.
                 Grid {
-                    DescribedOffset(offset: $described)
+                    DescribedOffset(offset: $described) { lines = $0 }
 
-                    // THE READING IS ASKED FOR WHERE IT IS SHOWN, and it is a
-                    // reading of where the value HAS GOT TO - which the state
-                    // itself never says, standing at its destination.
-                    PacedOffset(offset: $paced, shown: pacedShown)
-                        .samples($paced, into: $pacedShown, .every(.milliseconds(100)))
+                    PacedOffset(offset: $paced, shown: $pacedShown)
                         .gridColumn(1)
 
                     DrivenOffset(offset: $driven)
                         .gridColumn(2)
                 }
                 .columns(.fill, .fill, .fill)
+                .columnSpacing(12)
                 .gridRow(0)
 
                 HStack {
-                    Button("Top")
-                        .onClicked(policy: .cancelPrevious) { try await move(to: 0) }
+                    Button("Top", policy: .cancelPrevious) { try await move(to: 0) }
 
-                    Button("Line 9")
-                        .onClicked(policy: .cancelPrevious) { try await move(to: 240) }
+                    Button("Line 9", policy: .cancelPrevious) {
+                        if let target = lines?.scrollOffset(for: 9, alignment: .start) {
+                            try await move(to: target.y)
+                        }
+                    }
                 }
-                .horizontalAlignment(.center)
+                .spacing(16)
+                .alignment(horizontal: .center)
                 .gridRow(1)
             }
             .rows(.fill, .automatic)
+            .rowSpacing(10)
         }
 
-        /// Puts all three strips at the same offset, one after another.
+        /// Scrolls all three strips to the same offset, one after another.
         ///
-        /// A journey is awaited and answers when the glide has FINISHED, so the
-        /// three strips move in turn rather than together - which is what `await`
-        /// on a journey's `move(to:)` means, said on the screen.
+        /// Each offset is sent through its channel - asked for as its turn
+        /// comes - and the movement's result is awaited: it answers when the
+        /// glide has FINISHED, so the three strips move in turn rather than
+        /// together, and a strip taken on its way ends the round.
         ///
         /// - Parameter y: how far down each strip is sent.
         private func move(to y: Double) async throws {
-            for strip in [$described, $paced, $driven] {
-                try await strip.journey.move(to: Point(0, y), .eased(.milliseconds(300), curve: .cubicOut)).arrived()
+            for offset in [$described, $paced, $driven] {
+                guard let channel = offset.motionChannel else { return }
+                let glide = try channel.move(to: Point(x: 0, y: y), .eased(.milliseconds(300)))
+                guard case .reached = try await glide.result() else { return }
             }
         }
         """#,
@@ -8748,10 +11496,12 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(Int(celsius)) °C")
-                    .fontWeight(.bold)
-                    .horizontalAlignment(.center)
+                    .font(.size(34).weight(.bold))
+                    .alignment(horizontal: .center)
 
                 Slider($celsius)
+                    .accessibilityIdentifier("onChanged.celsius")
+                    .accessibilityLabel("Celsius")
                     .minimum(-10)
                     .maximum(40)
 
@@ -8761,10 +11511,12 @@ enum Listings {
                 VStack {
                     ForEach(log.reversed()) { line in
                         Text(line)
+                            .font(.size(13))
                             .id(line)
                     }
                 }
-                .motion(.none)
+                .motionLaw(.none)
+                .spacing(4)
                 .onChanged(Int(celsius)) { old, new in
                     fired += 1
                     let arrow = new > old ? "warmer" : "colder"
@@ -8772,6 +11524,60 @@ enum Listings {
                     if log.count > 6 { log.removeFirst() }
                 }
 
+            }
+            .spacing(12)
+        }
+        """#,
+        "OneHandleTwoFields": #"""
+        // Sources/Samples/State/ControlSample.swift
+        @State private var showsFirst = true
+        @State private var showsSecond = false
+        @State private var text = ""
+        @State private var says = "Show one field, both or none, and focus."
+
+        /// One handle, pinned on whichever of the two fields is shown.
+        @State private var editor = Control<TextField>()
+
+        var body: some View {
+            VStack {
+                Toggle("The first field", isOn: $showsFirst).kind(.switch)
+                    .accessibilityIdentifier("control.first.shown")
+                Toggle("The second field", isOn: $showsSecond).kind(.switch)
+                    .accessibilityIdentifier("control.second.shown")
+
+                if showsFirst {
+                    TextField($text)
+                        .accessibilityIdentifier("control.first")
+                        .placeholder("The first field")
+                        .id("first")
+                        .control(editor)
+                }
+                if showsSecond {
+                    TextField($text)
+                        .accessibilityIdentifier("control.second")
+                        .placeholder("The second field")
+                        .id("second")
+                        .control(editor)
+                }
+
+                // On one field the call is performed; on none or on both it throws before anything is sent.
+                Button("Focus", policy: .ignoreWhileRunning, action: focus)
+                    .accessibilityIdentifier("control.focus")
+
+                Text(says)
+                    .accessibilityIdentifier("control.fields.says")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+
+        private func focus() async throws {
+            do {
+                says = try await editor.focus() ? "Focused." : "Declined."
+            } catch {
+                says = "\(error)"
             }
         }
         """#,
@@ -8783,9 +11589,9 @@ enum Listings {
             VStack {
                 VStack {
                     Text("A column")
-                        .fontSize(15)
+                        .font(.size(15))
                     Text("rounded, with a hairline")
-                        .fontSize(13)
+                        .font(.size(13))
                         .textColor(Palette.subtle)
                 }
                 .spacing(2)
@@ -8796,9 +11602,9 @@ enum Listings {
 
                 HStack {
                     Text("A row,")
-                        .fontSize(15)
+                        .font(.size(15))
                     Text("square and thicker")
-                        .fontSize(15)
+                        .font(.size(15))
                 }
                 .spacing(6)
                 .padding(16)
@@ -8809,7 +11615,7 @@ enum Listings {
                 // Its ends round whole however wide it stands.
                 HStack {
                     Text("A capsule, as wide as its row")
-                        .fontSize(15)
+                        .font(.size(15))
                 }
                 .padding(horizontal: 20, vertical: 10)
                 .stroke(Palette.accent)
@@ -8818,9 +11624,8 @@ enum Listings {
 
                 ZStack {
                     Text("An ellipse")
-                        .fontSize(15)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .font(.size(15))
+                        .alignment(horizontal: .center, vertical: .center)
                 }
                 .padding(24)
                 .stroke(Palette.accent)
@@ -8858,62 +11663,70 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Press each button three times, quickly.")
+                    .textColor(Palette.subtle)
 
-                row("Ignore while running", ignored)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        ignored.started += 1
-                        try await Task.sleep(for: .milliseconds(1500))
-                        ignored.finished += 1
-                    }
+                row("Ignore while running", ignored, policy: .ignoreWhileRunning) {
+                    ignored.started += 1
+                    try await Task.sleep(for: .milliseconds(1500))
+                    ignored.finished += 1
+                }
+                .accessibilityIdentifier("gate.ignore")
 
                 // The run a press cancels ends at its sleep: what it would write
                 // after is never written.
-                row("Cancel previous", cancelled)
-                    .onClicked(policy: .cancelPrevious) {
-                        cancelled.started += 1
-                        try await Task.sleep(for: .milliseconds(1500))
-                        cancelled.finished += 1
-                    }
+                row("Cancel previous", cancelled, policy: .cancelPrevious) {
+                    cancelled.started += 1
+                    try await Task.sleep(for: .milliseconds(1500))
+                    cancelled.finished += 1
+                }
+                .accessibilityIdentifier("gate.cancel")
 
                 // Work that keeps going through a cancel - it swallows the sleep's
                 // error - comes to its end all the same, and what it writes then
                 // is refused: only the last press finishes.
-                row("Cancel previous, keep working", stubborn)
-                    .onClicked(policy: .cancelPrevious) {
-                        stubborn.started += 1
-                        try? await Task.sleep(for: .milliseconds(1500))
-                        stubborn.finished += 1
-                    }
+                row("Cancel previous, keep working", stubborn, policy: .cancelPrevious) {
+                    stubborn.started += 1
+                    try? await Task.sleep(for: .milliseconds(1500))
+                    stubborn.finished += 1
+                }
+                .accessibilityIdentifier("gate.cancel.stubborn")
 
-                row("Wait for previous", waited)
-                    .onClicked(policy: .waitForPrevious) {
-                        waited.started += 1
-                        try await Task.sleep(for: .milliseconds(1500))
-                        waited.finished += 1
-                    }
+                row("Wait for previous", waited, policy: .waitForPrevious) {
+                    waited.started += 1
+                    try await Task.sleep(for: .milliseconds(1500))
+                    waited.finished += 1
+                }
+                .accessibilityIdentifier("gate.wait")
 
-                row("Run concurrently", unheld)
-                    .onClicked(policy: .runConcurrently) {
-                        unheld.started += 1
-                        try await Task.sleep(for: .milliseconds(1500))
-                        unheld.finished += 1
-                    }
+                row("Run concurrently", unheld, policy: .runConcurrently) {
+                    unheld.started += 1
+                    try await Task.sleep(for: .milliseconds(1500))
+                    unheld.finished += 1
+                }
+                .accessibilityIdentifier("gate.concurrent")
             }
+            .spacing(12)
         }
 
-        /// One button, and what its runs did so far.
-        private func row(_ caption: String, _ tally: Tally) -> Button {
-            Button("\(caption) - started \(tally.started), finished \(tally.finished)")
+        /// One button, what its runs did so far, and its action under `policy`.
+        private func row(
+            _ caption: String, _ tally: Tally, policy: GatePolicy, action: @escaping EventHandler
+        ) -> Button {
+            Button("\(caption) - started \(tally.started), finished \(tally.finished)", policy: policy, action: action)
         }
         """#,
         "PacedStateSample": #"""
         // Sources/Samples/State/PacedStateSample.swift
-        /// What the host walks. A write puts the DESTINATION on it at once, and
-        /// the host walks the control there on its own frames.
+        /// What the host animates. A write puts the DESTINATION on it at once, and
+        /// the host animates the control there on its own frames.
         @State private var fade = 1.0
 
-        /// The reading the third column shows: where the value had got to when the
-        /// sample was taken. An ordinary state, so an ordinary get reads it.
+        /// The reading the second block shows on every frame: where its swatch
+        /// stands. An ordinary state, so an ordinary get reads it.
+        @State private var atFrame = 1.0
+
+        /// The reading the third block shows: where its swatch stood when the
+        /// reading was taken, at most ten times a second.
         @State private var shown = 1.0
 
         /// Whether the view taking the samples stands, and how many it has taken.
@@ -8922,25 +11735,38 @@ enum Listings {
         @State private var taken = 0
 
         var body: some View {
-            // One walked value, shown three ways.
+            // One animated value, shown three ways.
             VStack {
                 // A CONVERTER. The words are worked out from the destination as
                 // it is written, and the host wears them, so nothing here is
-                // described again - this count stands still for the whole walk.
+                // described again - this count stands still for the whole animation.
                 VStack {
                     DebugInfoLabel()
+                        .accessibilityIdentifier("paced.converted.builds")
 
                     Text($fade.convert { "going to \(Int($0 * 100))%" })
+                        .font(.size(17))
                 }
+                .spacing(4)
+                .padding(14)
+                .background(Palette.well)
 
-                // THE JOURNEY. This closure reads where the value IS, and the host
-                // writes that lane every frame - so it is built again on every one
-                // of them, printing a number that moves because the value does.
+                // A READING ON EVERY FRAME. Its swatch shows the value, and the
+                // reading of it lands in a state this closure reads - the host says
+                // where the swatch stands every frame it moves, so the closure is
+                // built again on every one of them, printing a number that moves
+                // because the value does.
                 VStack {
                     DebugInfoLabel()
 
-                    Text("at \(Int($fade.journey.value * 100))%")
+                    Text("at \(Int(atFrame * 100))%")
+                        .font(.size(17))
+
+                    swatch.samples(\.opacity, into: $atFrame)
                 }
+                .spacing(4)
+                .padding(14)
+                .background(Palette.well)
 
                 // A READING, ten times a second, into an ordinary state. Same
                 // number, at most ten builds a second - while the view asking
@@ -8950,29 +11776,292 @@ enum Listings {
                         DebugInfoLabel()
 
                         Text("at \(Int(shown * 100))%")
+                            .font(.size(17))
+
+                        swatch.samples(\.opacity, into: $shown, .every(.milliseconds(100)))
                     }
-                    .samples($fade, into: $shown, .every(.milliseconds(100)))
+                    .spacing(4)
+                    .padding(14)
+                    .background(Palette.well)
                 }
 
-                Text("\(taken) samples taken")
-                    .onChanged(shown) { taken += 1 }
+                // The count reads the samples in a closure of its own, so a sample
+                // builds these words and nothing beside them.
+                VStack {
+                    Text("\(taken) samples taken")
+                        .accessibilityIdentifier("paced.taken")
+                        .onChanged(shown) { taken += 1 }
+                }
 
-                Switch("Sample", isOn: $sampling)
+                Toggle("Sample", isOn: $sampling).kind(.switch)
+                    .accessibilityIdentifier("paced.sampling")
 
                 Rectangle()
                     .fill(Palette.accent)
                     .height(60)
+                    .cornerRadius(8)
                     .opacity($fade)
 
                 HStack {
-                    Button("Fade")
-                        .onClicked { $fade.journey.move(to: 0.1, .eased(.milliseconds(2000), curve: .cubicOut)) }
+                    Button("Fade") { try $fade.motionChannel?.move(to: 0.1, .eased(.milliseconds(2000))) }
+                        .accessibilityIdentifier("paced.fade")
+                        .accessibilityLabel("Fade the box out")
 
-                    Button("Back")
-                        .onClicked { $fade.journey.move(to: 1, .eased(.milliseconds(2000), curve: .cubicOut)) }
+                    Button("Back") { try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(2000))) }
+                        .accessibilityIdentifier("paced.back")
+                        .accessibilityLabel("Bring the box back")
                 }
-                .horizontalAlignment(.center)
+                .spacing(12)
+                .alignment(horizontal: .center)
             }
+            .spacing(12)
+        }
+
+        /// A thin bar showing the value: what a reading reads.
+        private var swatch: Rectangle {
+            Rectangle()
+                .fill(Palette.accent)
+                .height(4)
+                .opacity($fade)
+        }
+        """#,
+        "PageBarSearch": #"""
+        // Sources/Samples/Navigation/BarSearchSample.swift
+        /// The page's edges a bar stands at, and the one the platform searches a page from.
+        private enum Place: CaseIterable {
+            case searchEdge, top, bottom
+
+            @MainActor var edge: ToolbarEdge {
+                switch self {
+                case .searchEdge: .searchEdge
+                case .top: .top
+                case .bottom: .bottom
+                }
+            }
+
+            var name: String {
+                switch self {
+                case .searchEdge: ".searchEdge"
+                case .top: ".top"
+                case .bottom: ".bottom"
+                }
+            }
+        }
+
+        @State private var query = ""
+        @State private var focused = false
+        @State private var place = Place.searchEdge
+        @State private var collapses = false
+
+        var body: some View {
+            VStack {
+                Text(focused ? "Search is active" : "Select the search field on the bar.")
+                    .font(.size(14))
+
+                Picker(Place.allCases, selection: $place) { $0.name }
+                    .accessibilityLabel("Bar")
+                    .kind(.segmented)
+                SwitchRow("Always a magnifier", $collapses)
+
+                SearchedRows(query: query)
+            }
+            .spacing(12)
+            // It stands on the bar it is written on. `.searchEdge` is the one the platform searches a page from: the
+            // foot on an iPhone, the top elsewhere.
+            .toolbar(place.edge) {
+                SearchField($query)
+                    .isFocused(into: $focused)
+                    .placeholder("Search the list")
+                    .collapses(collapses ? .always : .automatic)
+                    .accessibilityIdentifier("bar-search.query")
+            }
+        }
+
+        /// The rows whose names begin with what is searched for - every row while nothing is.
+        private struct SearchedRows: View {
+            let query: String
+
+            private let items = ["Alpha", "Beta", "Gamma", "Delta"]
+
+            private var matches: [String] {
+                query.isEmpty ? items : items.filter { $0.lowercased().hasPrefix(query.lowercased()) }
+            }
+
+            var body: some View {
+                VStack {
+                    ForEach(matches) { Text($0).font(.size(15)) }
+
+                    Text(matches.isEmpty ? "Nothing matches \"\(query)\"" : "\(matches.count) of \(items.count) shown")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
+                }
+                .spacing(6)
+            }
+        }
+        """#,
+        "PageFootSample": #"""
+        // Sources/Samples/Navigation/PageFootSample.swift
+        @State private var presented = false
+        @State private var path: [Int] = []
+        @State private var messages = Self.talk
+        @State private var draft = ""
+        /// The list of messages, which opening and Send scroll.
+        @State private var list = Control<ItemsView<Int>>()
+        /// How tall the field stands at one line: the least it has stood at.
+        @State private var oneLine = 0.0
+        @State private var edgeLook = ScrollEdgeLook.automatic
+        static let edgeLooks: [ScrollEdgeLook] = [.automatic, .hard, .none]
+
+        /// One message: what it says, and whether it is ours.
+        struct Message: Hashable {
+            let text: String
+            let mine: Bool
+        }
+
+        /// A conversation long enough to scroll under the field.
+        static let talk: [Message] = [
+            ("Are we still on for Saturday?", false), ("Yes! Ten o'clock at the station?", true),
+            ("Perfect. Should I bring anything?", false), ("Just good shoes - the trail is muddy after the rain.", true),
+            ("Noted. How long is the walk?", false), ("About four hours there and back, with a stop for lunch.", true),
+            ("Lunch where?", false), ("There's a hut at the top. They make the best soup.", true),
+            ("Sold. Is Anna coming too?", false), ("She said she'd try, but she has a deadline.", true),
+            ("Tell her the soup is non-negotiable.", false), ("Ha, I will.", true),
+            ("What if it rains again?", false), ("Then we take the lower path through the forest.", true),
+            ("You've thought of everything.", false), ("I've done this walk a few times.", true),
+            ("Can you send me the map?", false), ("I'll send it tonight.", true),
+            ("Thanks! See you Saturday.", false), ("See you - don't forget the shoes!", true),
+        ].map { Message(text: $0.0, mine: $0.1) }
+
+
+        var body: some View {
+            VStack {
+                // How the rows show at the edges of the bar and the field as they pass under them.
+                Picker(Self.edgeLooks, selection: $edgeLook) { "\($0)".titled }
+                    .accessibilityLabel("Edge")
+                    .kind(.segmented)
+
+                Button("Open the conversation") { presented = true }
+                    .accessibilityIdentifier("pageFoot.open")
+                    .sheet(isPresented: $presented) { conversation }
+            }
+            .spacing(12)
+        }
+
+        private var conversation: some View {
+            NavigationStack($path) {
+                // Theirs on the left, ours on the right; the list opens at its
+                // end, and a message sent scrolls there.
+                ItemsView(Array(messages.indices)) { index in
+                    VStack { bubble(messages[index]) }
+                        .padding(horizontal: 16, vertical: 4)
+                }
+                .layout(.list())
+                .control(list)
+                .onCreated { try await list.scroll(to: messages.count - 1, alignment: .end) }
+                .onChanged(messages.count, policy: .cancelPrevious) {
+                    try await list.scroll(to: messages.count - 1, alignment: .end)
+                }
+                .ignoresSafeArea(.all)
+                // The field and its inset grow together as the text wraps.
+                // The rows scroll under both.
+                .safeAreaInset(edge: .bottom) {
+                    Grid {
+                        ZStack {
+                            TextEditor($draft)
+                                .placeholder("Message")
+                                .accessibilityIdentifier("pageFoot.message")
+                                .growsWithText(true)
+                                .background(Color.transparent)
+                                .lineWidth(0)
+                        }
+                        // Keep the text clear of the round ends. The corners
+                        // keep the same radius as more lines grow the field.
+                        .padding(horizontal: 7, vertical: 0)
+                        #if ANDROID
+                        .background(Palette.field)
+                        #else
+                        .background(.glass(.regular.isInteractive(true)))
+                        #endif
+                        .shape(.roundedRectangle(oneLine / 2))
+                        .samples(\.layoutFrame) { frame in
+                            if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
+                        }
+                        Button("Send", action: send)
+                            .alignment(vertical: .bottom)
+                            .gridColumn(1)
+                    }
+                    .columns(.fill, .automatic)
+                    .columnSpacing(10)
+                    .padding(12)
+                }
+                .galleryPage("Conversation")
+            } destination: { _ in
+                Text("")
+            }
+            // The bar at the top and the field show the same edge, which comes
+            // from the picker's state as it is written: nothing is built again,
+            // and a field being typed into keeps the keyboard.
+            .scrollEdge($edgeLook)
+        }
+
+        private func send() {
+            guard !draft.isEmpty else { return }
+            messages.append(Message(text: draft, mine: true))
+            draft = ""
+        }
+
+        /// A message in its bubble, at its side of the conversation.
+        private func bubble(_ message: Message) -> some View {
+            ZStack {
+                Text(message.text)
+                    .textColor(message.mine ? Palette.onAccent : Palette.text)
+            }
+            .padding(horizontal: 12, vertical: 8)
+            .background(message.mine ? Palette.accent : Palette.raised)
+            // A capsule at one line - a corner never rounds past half the
+            // height - and round corners on more.
+            .shape(.roundedRectangle(20))
+            .maximumWidth(300)
+            .alignment(horizontal: message.mine ? .end : .start)
+        }
+        """#,
+        "PageInASheet": #"""
+        // Sources/Samples/Navigation/SheetsSample.swift
+        @State private var presented = false
+        @State private var said = "Nothing done yet."
+
+        var body: some View {
+            VStack {
+                Text("Present the page and answer at its foot.")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+
+                Button("Present the page") { presented = true }
+                    .accessibilityIdentifier("sheets.page")
+                    .alignment(horizontal: .center)
+                    .sheet(isPresented: $presented) {
+                        Text("Keep this draft?")
+                            .padding(24)
+                            .galleryPage("Draft")
+                            .toolbar(.bottom) {
+                                Button("Discard") { answer("Discarded.") }
+                                    .id("page.discard")
+                                    .placement(at: .start)
+                                Button("Keep") { answer("Kept.") }
+                                    .id("page.keep")
+                            }
+                    }
+
+                Text(said)
+                    .font(.monospaced.size(13))
+                    .textColor(Palette.accent)
+            }
+            .spacing(12)
+        }
+
+        private func answer(_ words: String) {
+            said = words
+            presented = false
         }
         """#,
         "Palette.sample": #"""
@@ -9003,7 +12092,7 @@ enum Listings {
         @State private var snaps = true
 
         /// What the box does as it is let go: stays, springs home, or glides on
-        /// - the last two at the hand's speed.
+        /// from the hand's speed.
         @State private var letting = "Stays"
         static let lettings = ["Stays", "Springs home", "Glides on"]
 
@@ -9016,11 +12105,15 @@ enum Listings {
         /// a report writes them without a render.
         @State private var held = "Hold the box"
 
+        /// How far the box has got, in words an engine sampling both states
+        /// writes on the host's frames.
+        @State private var moved = "Moved 0, 0"
+
         var body: some View {
             VStack {
                 // The box is moved by DRIVEN states, so a drag builds nothing: the
-                // reading below is a CONVERSION of the same two, and the switch is
-                // handed its state - this stands at one build.
+                // reading below is written by an engine sampling the same two,
+                // and the switch is handed its state - this stands at one build.
                 DebugInfoLabel()
 
                 // A fixed box for it to move inside, so the layout does not follow
@@ -9028,10 +12121,10 @@ enum Listings {
                 ZStack {
                     Rectangle()
                         .fill(Palette.accent)
+                        .cornerRadius(10)
                         .width(64)
                         .height(64)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .center, vertical: .center)
                         // DRIVEN, both of them: the host reads the translation off
                         // the state every frame, and no report renders anything.
                         .translationX($liveX)
@@ -9042,30 +12135,29 @@ enum Listings {
                             held = "Held at \(Int(update.at.x)), \(Int(update.at.y)) of the box"
                             switch update.phase {
                             case .changed:
-                                follow(panX + update.total.x, panY + update.total.y)
+                                try follow(panX + update.total.x, panY + update.total.y)
                             case .ended where letting == "Springs home":
-                                // The hand's speed is the box's as it lets go: it
-                                // goes on that way, and the spring brings it home.
+                                // Let go, a spring brings it home from where the
+                                // hand left it.
                                 (panX, panY) = (0, 0)
-                                $liveX.journey.velocity = update.velocity.x
-                                $liveY.journey.velocity = update.velocity.y
-                                $liveX.journey.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
-                                $liveY.journey.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
+                                try $liveX.motionChannel?.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
+                                try $liveY.motionChannel?.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
                             case .ended where letting == "Glides on":
-                                // It glides on from the hand's speed to where that
-                                // throw carries it, kept inside the box.
-                                let glide = Motion.glide(longest: .milliseconds(900))
-                                $liveX.journey.velocity = update.velocity.x
-                                $liveY.journey.velocity = update.velocity.y
-                                panX = min(max($liveX.journey.reach(glide), -140), 140)
-                                panY = min(max($liveY.journey.reach(glide), -60), 60)
-                                $liveX.journey.move(to: panX, glide)
-                                $liveY.journey.move(to: panY, glide)
+                                // It goes on from the hand's speed. A cubic-out
+                                // movement sets out three times as fast as it
+                                // averages, so one a third of the speed's way long
+                                // leaves at the hand's speed and slows to rest -
+                                // kept inside the box.
+                                let seconds = 0.9
+                                panX = min(max(panX + update.total.x + update.velocity.x * seconds / 3, -140), 140)
+                                panY = min(max(panY + update.total.y + update.velocity.y * seconds / 3, -60), 60)
+                                try $liveX.motionChannel?.move(to: panX, .eased(.seconds(seconds)))
+                                try $liveY.motionChannel?.move(to: panY, .eased(.seconds(seconds)))
                             case .ended:
-                                panX = $liveX.journey.value
-                                panY = $liveY.journey.value
+                                panX += update.total.x
+                                panY += update.total.y
                             case .cancelled:
-                                follow(panX, panY)
+                                try follow(panX, panY)
                             case .began:
                                 break
                             }
@@ -9074,54 +12166,145 @@ enum Listings {
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .height(200)
 
-                // Two states into one conversion: the host works the words out
-                // from where the box HAS GOT TO, on its own frames.
-                Text(.multi($liveX.journey, $liveY.journey).convert { x, y in
-                        "Moved \(Int(x.value)), \(Int(y.value))"
-                    })
+                // Two states sampled by one engine: before each frame is shown
+                // it is handed where the box HAS GOT TO - both samples of that
+                // one frame - and writes the words.
+                Text($moved)
+                    .font(.size(15))
+                    .textAlignment(horizontal: .center)
+                    .engine(sampling: $liveX, $liveY) { _, x, y in
+                        moved = "Moved \(Int(x.value)), \(Int(y.value))"
+                        return .wait
+                    }
 
                 Text($held)
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
+                    .accessibilityIdentifier("pan.held")
 
                 SwitchRow("The drag snaps", $snaps)
                 // What the box does as the hand lets it go.
                 Picker(Self.lettings, selection: $letting) { $0 }
-                    .presentation(.segmented)
+                    .accessibilityLabel("Let go")
+                    .kind(.segmented)
 
-                Button("Put it back")
-                    .horizontalAlignment(.center)
-                    // A SETPOINT, so the box TRAVELS home from wherever it was
-                    // left - the same two states, written the other way.
-                    .onClicked {
-                        panX = 0
-                        panY = 0
-                        liveX = 0
-                        liveY = 0
-                    }
+                Button("Put it back", action: putItBack)
+                    .alignment(horizontal: .center)
+                // A SETPOINT, so the box TRAVELS home from wherever it was
+                // left - the same two states, written the other way.
             }
+            .spacing(12)
 
+        }
+
+        private func putItBack() {
+            panX = 0
+            panY = 0
+            liveX = 0
+            liveY = 0
         }
 
         /// The box under the finger.
         ///
-        /// A READING WRITTEN ON EVERY REPORT IS A SNAP, and the snap is
-        /// `$liveX.journey.snap(to:)` - here, going nowhere, standing still.
-        /// Writing `$liveX.journey.value` alone would move the box and leave the
-        /// destination where it was, so `Put it back` would have nothing to
-        /// change. The state itself is where it is GOING, so writing THAT on every
-        /// report starts a fresh little journey the next report interrupts, which
-        /// is the lag the switch is here to show.
-        private func follow(_ x: Double, _ y: Double) {
+        /// A READING WRITTEN ON EVERY REPORT IS PUT THERE AT ONCE, through the
+        /// channel with `.none` - here, going nowhere, standing still. The state
+        /// itself is where it is GOING, so writing THAT on every report starts a
+        /// fresh little movement the next report interrupts, which is the lag the
+        /// switch is here to show.
+        private func follow(_ x: Double, _ y: Double) throws {
             if snaps {
-                // HERE, GOING NOWHERE, STANDING STILL - all three, so that
-                // `Put it back` has a destination to change.
-                $liveX.journey.snap(to: x)
-                $liveY.journey.snap(to: y)
+                // HERE, GOING NOWHERE, STANDING STILL - so that `Put it back` has
+                // a destination to change.
+                try $liveX.motionChannel?.move(to: x, .none)
+                try $liveY.motionChannel?.move(to: y, .none)
             } else {
                 liveX = x
                 liveY = y
             }
+        }
+        """#,
+        "PanelHeaderSample": #"""
+        // Sources/Samples/Layout/PanelHeaderSample.swift
+        @State private var under = true
+        @State private var edgeLook = ScrollEdgeLook.automatic
+
+        var body: some View {
+            Grid {
+                HStack {
+                    Toggle("Under the headers", isOn: $under).kind(.switch)
+                    Picker([.automatic, .hard, .none], selection: $edgeLook) { "\($0)".titled }
+                        .accessibilityLabel("Edge")
+                        .kind(.segmented)
+                }
+                .spacing(16)
+                .wraps(true)
+                .gridRow(0)
+                SplitView(.horizontal) {
+                    ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
+                        .ignoresSafeArea(under ? .top : [])
+                        .safeAreaInset(edge: .top) { heading("Files") }
+                        .id("files")
+
+                    ScrollView {
+                        VStack { ForEach(1..<41) { Text("Line \($0) of the note") } }
+                            .spacing(10).padding(12)
+                    }
+                    .ignoresSafeArea(under ? .top : [])
+                    .safeAreaInset(edge: .top) { heading("Note") }
+                    .id("note")
+                }
+                .scrollEdge($edgeLook, at: .top)
+                .gridRow(1)
+            }
+            .rows(.automatic, .fill)
+            .rowSpacing(12)
+        }
+
+        private func heading(_ title: String) -> some View {
+            Text(title)
+                .font(.weight(.semibold))
+                .padding(horizontal: 12, vertical: 8)
+        }
+        """#,
+        "PanelShortcut": #"""
+        // Sources/Samples/BasicInput/ShortcutSample.swift
+        @State private var left = ""
+        @State private var right = ""
+        @State private var last = "nothing yet"
+
+        var body: some View {
+            VStack {
+                Text("Type in a panel, then press Command or Control with S.")
+                    .font(.size(14))
+
+                Grid {
+                    panel("Left", $left)
+                    panel("Right", $right)
+                        .gridColumn(1)
+                }
+                .columns(.fill, .fill)
+                .columnSpacing(12)
+
+                Text("Last saved: \(last)")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+            }
+            .spacing(12)
+        }
+
+        // Each panel states the same shortcut, knowing nothing of the other: the one holding the keyboard takes it.
+        private func panel(_ name: String, _ words: Binding<String>) -> some View {
+            VStack {
+                TextField(words)
+                    .placeholder(name)
+                Button("Save \(name)") { last = name }
+                    .keyboardShortcut("s")
+            }
+            .spacing(8)
         }
         """#,
         "PersistentStateSample": #"""
@@ -9163,128 +12346,348 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Pressed \(visits) times, ever")
+                    .font(.size(22))
+                    .textAlignment(horizontal: .center)
 
                 HStack {
-                    Button("Press")
-                        .onClicked { visits += 1 }
+                    Button("Press") { visits += 1 }
 
-                    Button("Start over")
+                    Button("Start over") { visits = 0 }
                         .isEnabled(visits != 0)
-                        .onClicked { visits = 0 }
                 }
-                .horizontalAlignment(.center)
+                .spacing(12)
+                .alignment(horizontal: .center)
 
                 TextField($who)
+                    .accessibilityIdentifier("persistent-state.who")
+                    .accessibilityLabel("Your name")
                     .placeholder("Your name")
 
                 Text(who.isEmpty ? "Welcome back" : "Welcome back, \(who)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
                 // A key whose value is an enum - kept as the word it is spelled
                 // with, so anything else that opens the store can read it.
-                Switch("Bold shade", isOn: shade == .bold)
+                Toggle("Bold shade", isOn: shade == .bold).kind(.switch)
                     .onToggled { on in shade = on ? .bold : .quiet }
 
                 Rectangle()
                     .fill(shade == .bold ? Palette.accent : Palette.well)
                     .height(48)
+                    .cornerRadius(8)
 
                 // Lines, an accent laid over its letter and a family joined into
                 // one picture come back as they were written.
                 TextEditor($note)
+                    .accessibilityIdentifier("persistent-state.note")
+                    .accessibilityLabel("A note")
                     .placeholder("A note of several lines")
                     .height(88)
 
-                Button("Write lines with marks")
-                    .horizontalAlignment(.center)
-                    .onClicked { note = "Cafe\u{301} at noon,\nthe family 👨\u{200D}👩\u{200D}👧 too." }
+                Button("Write lines with marks") { note = "Cafe\u{301} at noon,\nthe family 👨\u{200D}👩\u{200D}👧 too." }
+                    .alignment(horizontal: .center)
             }
+            .spacing(14)
         }
         """#,
         "PickList": #"""
-        // Sources/Samples/Collections/ChoosingItemsSample.swift
-        @State private var chosen: Set<Int> = []
-        @Aim(ItemsView<Int>.self) private var list
+        // Sources/Samples/Collections/SelectingItemsSample.swift
+        @State private var selectedRowIDs: Set<Int> = []
+        @State private var list = Control<ItemsView<Int>>()
 
         var body: some View {
             Grid {
                 HStack {
-                    Button("Top")
-                        .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, anchor: .start) }
+                    Button("Top", policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
 
-                    Button("Row 500")
-                        .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 500, anchor: .start) }
+                    Button("Row 500", policy: .cancelPrevious) { try await list.scroll(to: 500, alignment: .start) }
 
-                    Button("Clear")
-                        .isEnabled(!chosen.isEmpty)
-                        .onClicked { chosen = [] }
+                    Button("Clear") { selectedRowIDs = [] }
+                        .isEnabled(!selectedRowIDs.isEmpty)
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .alignment(horizontal: .center)
                 .gridRow(0)
 
-                // A Set binding: as many chosen as the user likes.
+                // A Set binding: as many selected as the user likes.
                 ItemsView(0..<1_000) { number in
                     Text("Row \(number)")
+                        .font(.size(14))
+                        .padding(horizontal: 14, vertical: 10)
                 }
-                .selection($chosen)
-                .aim(list)
+                .selection($selectedRowIDs)
+                .control(list)
                 .gridRow(1)
 
                 DebugInfoLabel()
                     .gridRow(2)
 
-                Text("\(chosen.count) chosen")
+                Text("\(selectedRowIDs.count) selected")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
                     .gridRow(2)
             }
             .rows(.automatic, .fill, .automatic)
+            .rowSpacing(10)
+        }
+        """#,
+        "PickerBar": #"""
+        // Sources/Samples/BasicInput/PickerLabelSample.swift
+        /// The shelves of a library, each with its picture where it has one.
+        enum Shelf: String, CaseIterable {
+            case all = "All", favorites = "Favorites", people = "People"
+            case shared = "Shared"
+
+            var icon: ImageSource? {
+                switch self {
+                case .all: nil
+                case .favorites: .star
+                case .people: .person
+                case .shared: .share
+                }
+            }
+
+            @MainActor var label: Label { Label(rawValue, icon: icon) }
+        }
+
+        @State private var presented = false
+        @State private var path: [Int] = []
+        @State private var shelf = Shelf.all
+        @State private var picturesAlone = false
+
+        var body: some View {
+            VStack {
+                SwitchRow("Pictures alone", $picturesAlone)
+                Button("Open the library") { presented = true }
+                    .accessibilityIdentifier("picker-labels.open")
+                    .sheet(isPresented: $presented) { library }
+            }
+            .spacing(12)
+        }
+
+        private var library: some View {
+            NavigationStack($path) {
+                ItemsView(rows) { row in
+                    Text(row).padding(horizontal: 16, vertical: 12)
+                }
+                // The rows run under the bar, which stands clear of the
+                // screen's own edge.
+                .ignoresSafeArea(.bottom)
+                .safeAreaInset(edge: .bottom) {
+                    Picker(Shelf.allCases, selection: $shelf) { $0.label }
+                        .kind(.tabBar)
+                        .shows(picturesAlone ? .iconOnly : .automatic)
+                        .margin(horizontal: 16, vertical: 8)
+                        .maximumWidth(480)
+                        .accessibilityLabel("Shelf")
+                        .accessibilityIdentifier("picker-labels.bar")
+                }
+                .galleryPage("Library")
+            } destination: { _ in
+                Text("")
+            }
+        }
+
+        /// What the shelf holds: the bar picks a value, and the page shows it.
+        private var rows: [String] {
+            (1...60).map { "\(shelf)".titled + " \($0)" }
+        }
+        """#,
+        "PickerForms": #"""
+        // Sources/Samples/BasicInput/PickerLabelSample.swift
+        /// The shelves of a library, each with its picture where it has one.
+        enum Shelf: String, CaseIterable {
+            case all = "All", favorites = "Favorites", people = "People"
+            case shared = "Shared"
+
+            var icon: ImageSource? {
+                switch self {
+                case .all: nil
+                case .favorites: .star
+                case .people: .person
+                case .shared: .share
+                }
+            }
+
+            @MainActor var label: Label { Label(rawValue, icon: icon) }
+        }
+
+        @State private var shelf = Shelf.favorites
+        @State private var shows = TextAndIconShown.automatic
+        @State private var side = IconSide.automatic
+
+        var body: some View {
+            VStack {
+                Picker(TextAndIconShown.allCases, selection: $shows) { shown in
+                    switch shown {
+                    case .automatic: "Automatic"
+                    case .textAndIcon: "Both"
+                    case .textOnly: "Words"
+                    case .iconOnly: "Pictures"
+                    }
+                }
+                .accessibilityLabel("Shows")
+                .accessibilityIdentifier("picker-labels.shows")
+
+                Picker(IconSide.allCases, selection: $side) { "\($0)".titled }
+                    .accessibilityLabel("Picture's side")
+                    .accessibilityIdentifier("picker-labels.side")
+
+                // Each value's label says the side its picture stands on.
+                Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
+                    .shows(shows)
+                    .accessibilityLabel("Shelf")
+                    .accessibilityIdentifier("picker-labels.menu")
+
+                Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
+                    .kind(.segmented)
+                    .shows(shows)
+                    .accessibilityLabel("Shelf as segments")
+                    .accessibilityIdentifier("picker-labels.segments")
+
+                Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
+                    .kind(.radio)
+                    .shows(shows)
+                    .accessibilityLabel("Shelf as radio buttons")
+                    .accessibilityIdentifier("picker-labels.radio")
+
+                // The bar of tabs stands in a stack as any other form.
+                Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
+                    .kind(.tabBar)
+                    .shows(shows)
+                    .accessibilityLabel("Shelf as a bar of tabs")
+                    .accessibilityIdentifier("picker-labels.tabs")
+
+                Text("Selected: \(shelf)")
+                    .font(.size(17))
+            }
+            .spacing(16)
         }
         """#,
         "PickerSample": #"""
         // Sources/Samples/BasicInput/PickerSample.swift
         /// The values on offer.
-        enum Size: CaseIterable, Equatable {
+        enum SizeChoice: CaseIterable, Equatable {
             case small, medium, large
         }
 
-        /// The value chosen, nil while none is.
-        @State private var size: Size? = .medium
+        /// The value selected, nil while none is.
+        @State private var size: SizeChoice? = .medium
+        @State private var limited = false
+        @State private var closed = 0
         @State private var opened = 0
         @State private var showing = false
 
         /// The device, by its name: whether its platform opens a list at the program's asking.
         @Environment(\.device) private var device
 
+        private func applyLimit() {
+            if limited && size == .large { size = .medium }
+        }
+
         var body: some View {
             VStack {
-                // The choice and the count are read here, so a pick builds this
+                // The selection and the count are read here, so a pick builds this
                 // closure - and a write of OURS raises no event at all.
                 DebugInfoLabel()
 
-                Picker(Size.allCases, selection: $size) { "\($0)".titled }
+                Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
+                    .accessibilityIdentifier("picker.size")
+                    .accessibilityLabel("Size")
                     .placeholder("Size")
                     // Both ways, so a button elsewhere can open the list and the
                     // user's closing writes it back. The event answers the user
                     // and the platform - never this side's own write.
                     .isOpen($showing)
                     .onOpened { opened += 1 }
+                    .onClosed { closed += 1 }
+                    .onSelectionChanged(applyLimit)
 
                 // Only where the platform opens a list at the program's asking.
                 if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
-                    Button("Open the list")
-                        .onClicked { showing = true }
-                        .horizontalAlignment(.center)
+                    Button("Open the list") { showing = true }
+                        .alignment(horizontal: .center)
                 }
 
-                // The same choice, offered as segments and as radio buttons.
-                Picker(Size.allCases, selection: $size) { "\($0)".titled }
-                    .presentation(.segmented)
+                // The same selection, offered as segments and as radio buttons.
+                Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
+                    .accessibilityIdentifier("picker.segments")
+                    .accessibilityLabel("Size as segments")
+                    .kind(.segmented)
+                    .onSelectionChanged(applyLimit)
 
-                Picker(Size.allCases, selection: $size) { "\($0)".titled }
-                    .presentation(.radio)
+                Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
+                    .accessibilityIdentifier("picker.radio")
+                    .accessibilityLabel("Size as radio buttons")
+                    .kind(.radio)
+                    .onSelectionChanged(applyLimit)
 
-                Text(size.map { "Chosen: \($0)" } ?? "Nothing chosen")
+                Toggle("Limit to Medium", isOn: $limited)
+                    .kind(.switch)
+                    .accessibilityIdentifier("picker.limit")
+                    .onChanged(limited) { applyLimit() }
 
-                Text("Opened \(opened)x")
+                Text(size.map { "Selected: \($0)" } ?? "Nothing selected")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
+
+                Text("Opened \(opened)x, closed \(closed)x")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(12)
+        }
+        """#,
+        "PickerWords": #"""
+        // Sources/Samples/BasicInput/PickerLabelSample.swift
+        /// The shelves of a library, each with its picture where it has one.
+        enum Shelf: String, CaseIterable {
+            case all = "All", favorites = "Favorites", people = "People"
+            case shared = "Shared"
+
+            var icon: ImageSource? {
+                switch self {
+                case .all: nil
+                case .favorites: .star
+                case .people: .person
+                case .shared: .share
+                }
+            }
+
+            @MainActor var label: Label { Label(rawValue, icon: icon) }
+        }
+
+        @State private var size = "Medium"
+        @State private var shelf = Shelf.all
+        @State private var chosen: Shelf?
+        @State private var everything = "All"
+
+        var body: some View {
+            VStack {
+                // Nothing said: each value's description.
+                Picker(["Small", "Medium", "Large"], selection: $size)
+                    .accessibilityLabel("Size")
+
+                // Words made of the value.
+                Picker(Shelf.allCases, selection: $shelf) { "\($0.rawValue) books" }
+                    .accessibilityLabel("Shelf by its words")
+
+                // A label each. The first one's words come from a state, with no
+                // picture; nothing is selected until the reader chooses.
+                Picker(Shelf.allCases, selection: $chosen) {
+                    $0 == .all ? Label($everything, icon: nil) : $0.label
+                }
+                .placeholder("Choose a shelf")
+                .accessibilityLabel("Shelf by its label")
+                .accessibilityIdentifier("picker-labels.optional")
+
+                TextField($everything)
+                    .placeholder("What the first shelf is called")
+
+                Button("Choose none") { chosen = nil }
+            }
+            .spacing(16)
         }
         """#,
         "PinchSample": #"""
@@ -9297,8 +12700,9 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // The scale, the angle and the report count are read here, so every
-                // report the fingers make builds this closure.
+                // Nothing the fingers change is read here: the rectangle and the
+                // line under it are handed `$pinch`, `$turn` and `$reports`, so a
+                // pinch builds nothing and the count stands still.
                 DebugInfoLabel()
 
                 // The recognizer is on the ZStack; the rectangle inside it is what
@@ -9307,16 +12711,19 @@ enum Listings {
                 ZStack {
                     Rectangle()
                         .fill(Palette.accent)
+                        .cornerRadius(10)
                         .width(80)
                         .height(80)
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
-                        .scale(pinch)
-                        .rotation(turn)
+                        .alignment(horizontal: .center, vertical: .center)
+                        // Driven: the host carries the scale and the angle as the
+                        // handlers write them, and no render describes them.
+                        .scale($pinch)
+                        .rotation($turn)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .height(220)
                 .onPinchUpdated { update in
                     reports += 1
@@ -9340,16 +12747,22 @@ enum Listings {
                 //
                 // The count is here on purpose: a pinch that reports once is a pinch
                 // that has been interrupted, and the number says so at a glance.
-                Text("Scale \(Int(pinch * 100))%, turned \(Int(turn))° - \(reports) report(s)")
+                Text(.multi($pinch, $turn, $reports).convert { pinch, turn, reports in
+                    "Scale \(Int(pinch * 100))%, turned \(Int(turn))° - \(reports) report(s)"
+                })
+                    .font(.size(15))
+                    .textAlignment(horizontal: .center)
 
-                Button("Back as it was")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        pinch = 1
-                        turn = 0
-                        reports = 0
-                    }
+                Button("Back as it was", action: backAsItWas)
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
+        }
+
+        private func backAsItWas() {
+            pinch = 1
+            turn = 0
+            reports = 0
         }
         """#,
         "PlatformSupportSample": #"""
@@ -9364,22 +12777,26 @@ enum Listings {
                 supported("A tooltip", device.honors(VisualElementContract.tooltip))
                 supported("A picture beside a menu's entry", device.honors(IconElementContract.icon, on: MenuItemContract.self))
             }
+            .spacing(10)
         }
 
         /// One member, and whether this platform honors it.
         private func supported(_ words: String, _ honored: Bool) -> some View {
             HStack {
                 Text(words)
+                    .font(.size(15))
 
-                Space()
+                Spacer()
 
                 Text(honored ? "honored" : "not here")
+                    .font(.size(15))
+                    .textColor(honored ? Palette.accent : Palette.subtle)
             }
         }
         """#,
         "PointerSample": #"""
         // Sources/Samples/Gestures/PointerSample.swift
-        @State private var pointer = Point(x: 0, y: 0)
+        @State private var pointer: Point?
         @State private var hovering = false
         @State private var pressing = false
         @State private var last = "nothing yet"
@@ -9391,21 +12808,29 @@ enum Listings {
                     // closure - which is what a get on a per-report value costs.
                     DebugInfoLabel()
 
-                    Text(hovering
-                        ? "at \(Int(pointer.x)), \(Int(pointer.y))"
-                        : "move a pointer over this box")
+                    Text(pointer.map { "at \(Int($0.x)), \(Int($0.y))" }
+                        ?? "move a pointer over this box")
+                        .font(.size(15))
+                        .textAlignment(horizontal: .center)
 
                     // Which of the five arrived last. Pressed and released say
                     // where they happened; entered and exited carry no position at
                     // all, and moved's is the line above.
                     Text("last: \(last)")
+                        .font(.size(13))
+                        .textColor(Palette.subtle)
+                        .textAlignment(horizontal: .center)
                 }
+                .spacing(6)
+                .padding(horizontal: 40, vertical: 100)
             }
             .style(.card)
             // The box reacts, so its look is part of what it says: the outline is
             // the hover, the fill is the button held down.
             .stroke(hovering ? Palette.accent : Palette.outline)
             .lineWidth(hovering ? 2 : 1)
+            .shape(.roundedRectangle(10))
+            .background(pressing ? Palette.selected : .transparent)
             .onPointerEntered { hovering = true; last = "entered" }
             // The position is in the VIEW's own coordinates, not the window's.
             .onPointerMoved { point in
@@ -9414,15 +12839,18 @@ enum Listings {
             }
             .onPointerPressed { point in
                 pressing = true
+                pointer = point
                 last = "pressed at \(Int(point.x)), \(Int(point.y))"
             }
             .onPointerReleased { point in
                 pressing = false
+                // A finger and a pen touching the screen leave no pointer behind.
+                if !hovering { pointer = nil }
                 last = "released at \(Int(point.x)), \(Int(point.y))"
             }
             // A button held down and taken out of the box can send exited with no
             // release after it, so the fill comes down here too.
-            .onPointerExited { hovering = false; pressing = false; last = "exited" }
+            .onPointerExited { hovering = false; pressing = false; pointer = nil; last = "exited" }
         }
         """#,
         "PollSample": #"""
@@ -9443,27 +12871,22 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(status)
-                    .fontWeight(.bold)
+                    .font(.size(20).weight(.bold))
+                    .textAlignment(horizontal: .center)
 
                 Text("\(rounds) round(s)")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
 
                 Spinner(checking)
+                    .tint(Palette.accent)
                     .height(28)
 
-                Button(poll.isRunning || checking ? "Stop" : "Start")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        if poll.isRunning || checking {
-                            poll.stop()
-                            checking = false
-                            status = "Stopped"
-                            return
-                        }
-
-                        status = "Waiting"
-                        poll.start()
-                    }
+                Button(poll.isRunning || checking ? "Stop" : "Start", action: startOrStop)
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
             .onCreated {
                 // Set here rather than in the initializer: the closure reaches this
                 // view's @State and the ticker itself, neither of which exists yet
@@ -9498,11 +12921,24 @@ enum Listings {
                 checking = false
             }
         }
+
+        private func startOrStop() {
+            if poll.isRunning || checking {
+                poll.stop()
+                checking = false
+                status = "Stopped"
+                return
+            }
+
+            status = "Waiting"
+            poll.start()
+        }
         """#,
         "PositionDotsSample": #"""
         // Sources/Samples/Collections/PositionDotsSample.swift
         @State private var step = 0
         @State private var cap = 5.0
+        @State private var room = 10.0
 
         private static let steps = ["Describe", "Diff", "Send", "Render"]
 
@@ -9513,115 +12949,137 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(Self.steps[step])
-                    .fontWeight(.bold)
+                    .font(.size(20).weight(.bold))
+                    .textAlignment(horizontal: .center)
 
-                PositionDots()
-                    .count(Self.steps.count)
-                    .position(step)
+                PositionDots(count: Self.steps.count, position: step)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
-                PositionDots()
-                    .count(Self.steps.count)
-                    .position(step)
+                PositionDots(count: Self.steps.count, position: step)
                     .dotShape(.square)
                     .dotSize(10)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
+
+                // The room between the dots apart from their size: the slider
+                // writes `room`, which only the row reads, and the dots stay ten
+                // points whatever it says.
+                PositionDots(count: Self.steps.count, position: step)
+                    .dotShape(.square)
+                    .dotSize(10)
+                    .spacing($room)
+                    .dotColor(Palette.outline)
+                    .currentDotColor(Palette.accent)
+                    .alignment(horizontal: .center)
+
+                Slider($room)
+                    .accessibilityIdentifier("positionDots.spacing")
+                    .accessibilityLabel("Room between the dots")
+                    .minimum(2)
+                    .maximum(30)
+                    .width(200)
+                    .alignment(horizontal: .center)
 
                 // Each item's own mark - its letter, or a picture - the current
                 // one whole and the others faded, the position from the state
                 // itself: the row is built again as it moves.
-                PositionDots(Self.steps) { step in
+                PositionDots(Self.steps, position: $step) { step in
                     Text(String(step.prefix(1)))
-                        .fontWeight(.bold)
+                        .font(.size(13).weight(.bold))
                 }
-                .position($step)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
-                PositionDots(Self.steps) { _ in
-                    Image(ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
+                PositionDots(Self.steps, position: $step) { _ in
+                    Image("menu_star.png")
                         .width(14)
                         .height(14)
                 }
-                .position($step)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 HStack {
-                    Button("Back")
+                    Button("Back") { step -= 1 }
                         .isEnabled(step > 0)
-                        .onClicked { step -= 1 }
 
-                    Button("Next")
+                    Button("Next") { step += 1 }
                         .isEnabled(step < Self.steps.count - 1)
-                        .onClicked { step += 1 }
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .alignment(horizontal: .center)
 
                 // Twelve items twice, at two caps. `maximumVisible` is a ceiling
                 // on the DOTS and not on the items: `count` is twelve in both
                 // rows, and the stepper takes the second row's dots away one at a
                 // time.
                 Text("Twelve items, maximumVisible(12)")
-                    .horizontalAlignment(.center)
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .alignment(horizontal: .center)
 
-                PositionDots()
-                    .count(12)
-                    .position(step)
+                PositionDots(count: 12, position: step)
                     .maximumVisible(12)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Text("The same twelve, maximumVisible(\(Int(cap)))")
-                    .horizontalAlignment(.center)
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .alignment(horizontal: .center)
 
-                PositionDots()
-                    .count(12)
-                    .position(step)
+                PositionDots(count: 12, position: step)
                     .maximumVisible(Int(cap))
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 Stepper($cap)
+                    .accessibilityIdentifier("positionDots.cap")
+                    .accessibilityLabel("How many dots")
                     .minimum(4)
                     .maximum(12)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
-                // One item twice. `hidesForSinglePage` is true by default: the
+                // One item twice. `hidesForSingleItem` is true by default: the
                 // left-hand one says so and draws NOTHING at all - a lone dot says
                 // nothing about where the user is - and the right-hand one turns
                 // it off and draws its dot.
                 HStack {
                     VStack {
-                        Text("hidesForSinglePage(true)")
+                        Text("hidesForSingleItem(true)")
+                            .font(.size(12))
+                            .textColor(Palette.subtle)
+                            .textAlignment(horizontal: .center)
 
-                        PositionDots()
-                            .count(1)
-                            .position(0)
-                            .hidesForSinglePage(true)
+                        PositionDots(count: 1, position: 0)
+                            .hidesForSingleItem(true)
                             .dotColor(Palette.outline)
                             .currentDotColor(Palette.accent)
-                            .horizontalAlignment(.center)
+                            .alignment(horizontal: .center)
                     }
+                    .spacing(6)
 
                     VStack {
-                        Text("hidesForSinglePage(false)")
+                        Text("hidesForSingleItem(false)")
+                            .font(.size(12))
+                            .textColor(Palette.subtle)
+                            .textAlignment(horizontal: .center)
 
-                        PositionDots()
-                            .count(1)
-                            .position(0)
-                            .hidesForSinglePage(false)
+                        PositionDots(count: 1, position: 0)
+                            .hidesForSingleItem(false)
                             .dotColor(Palette.outline)
                             .currentDotColor(Palette.accent)
-                            .horizontalAlignment(.center)
+                            .alignment(horizontal: .center)
                     }
+                    .spacing(6)
                 }
-                .horizontalAlignment(.center)
+                .wraps(true)
+                .spacing(32)
+                .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "ProgressBarSample": #"""
@@ -9634,25 +13092,44 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Step \(Int(done)) of \(Int(steps))")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
-                // A FRACTION, not a count: the division happens here, in Swift,
-                // because that is where the numbers are.
                 ProgressBar(done / steps)
+                    .motionLaw(progressMotion)
+                    .accessibilityIdentifier("progressBar.completed")
+                    .tint(Palette.accent)
                     .height(8)
 
                 Stepper($done)
+                    .accessibilityIdentifier("progressBar.done")
+                    .accessibilityLabel("Work done")
                     .minimum(0)
                     .maximum(steps)
                     .step(1)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("What is left")
 
                 // This one shows what is LEFT, so the two move opposite ways.
                 ProgressBar(1 - done / steps)
+                    .motionLaw(progressMotion)
+                    .accessibilityIdentifier("progressBar.remaining")
+                    .tint(Palette.subtle)
                     .height(8)
 
             }
+            .spacing(12)
+        }
+
+        private var progressMotion: MotionLaw {
+            #if APPKIT
+            // AppKit animates each new fraction itself.
+            .none
+            #else
+            // Both bars share the same motion.
+            .standard
+            #endif
         }
 
         /// How many steps the imaginary job has.
@@ -9679,19 +13156,25 @@ enum Listings {
             // itself.
             VStack {
                 VStack {
-                    Button("Another visit")
-                        .horizontalAlignment(.center)
-                        .onClicked { profile.visits += 1 }
+                    Button("Another visit") { profile.visits += 1 }
+                        .accessibilityIdentifier("propertyReads.visit")
+                        .alignment(horizontal: .center)
                 }
 
                 VStack {
                     DebugInfoLabel()
 
                     Text("visits: \(profile.visits)")
+                        .font(.size(17))
                 }
+                .spacing(4)
+                .padding(14)
+                .background(Palette.well)
 
                 VStack {
                     TextField(profile.$name)
+                        .accessibilityIdentifier("propertyReads.name")
+                        .accessibilityLabel("Name")
                         .placeholder("Type a name")
                 }
 
@@ -9699,20 +13182,25 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("name: \(profile.name.isEmpty ? "-" : profile.name)")
+                        .font(.size(17))
                         .lineBreak(.tailTruncation)
                 }
+                .spacing(4)
+                .padding(14)
+                .background(Palette.well)
             }
+            .spacing(14)
         }
         """#,
         "RatingBar.flash": #"""
         // Sources/Samples/Interop/RatingBar.swift
-        /// An act of the bar's contract, aimed at one bar.
+        /// An act of the bar's contract, called on one bar through its handle.
         ///
-        /// `call` puts the control's identity in argument 0, and the host half turns
+        /// `call` puts where the bar stands in argument 0, and the host half turns
         /// it back into the control it made. Two bars on one page each answer to
-        /// their own aim.
-        extension Aim where Target == RatingBar {
-            /// Flashes the bar this aim is on.
+        /// their own handle.
+        extension Control where Target == RatingBar {
+            /// Flashes the bar this handle is pinned on.
             public func flash() async throws {
                 try await call(RatingBarContract.flash)
             }
@@ -9736,14 +13224,18 @@ enum Listings {
                 // THE WRITERS. A slider handed $value reads nothing at build; a
                 // handler reads when it fires, not at build. Neither is a reader.
                 Slider($value)
+                    .accessibilityIdentifier("reader.value")
+                    .accessibilityLabel("Value")
                     .minimum(0)
                     .maximum(1)
+                    .tint(Palette.accent)
 
                 HStack {
                     button("+10%") { value = min(1, value + 0.1) }
                     button("Pulse") { pulses += 1 }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
 
                 // 1. A STATE BY BINDING: the child's engine follows `pulses` through
                 //    the binding it was handed. Pulse wakes the engine, which writes
@@ -9752,30 +13244,41 @@ enum Listings {
 
                 row("2 · a get in this row's braces") {
                     Text("value · \(percent(value))")
+                        .font(.size(15))
                     DebugInfoLabel()   // climbs: "N builds, for value"
                 }
 
                 row("3 · a binding alone") {
                     Slider($value)
+                        .accessibilityIdentifier("reader.value.bound")
+                        .accessibilityLabel("Value, handed on as a binding")
                         .minimum(0)
                         .maximum(1)
+                        .tint(Palette.subtle)
                     DebugInfoLabel()   // stays: "1 build, first time"
                 }
 
                 row("4 · a converted text") {
                     Text($value.convert { percent($0) })
+                        .font(.size(15))
                     DebugInfoLabel()
                 }
 
                 row("5 · a get in a nested container") {
                     Text("outside the braces: " + BuildCount.of(debugInfo()))
+                        .font(.size(12))
+                        .textColor(Palette.accent)
                     ZStack {
                         VStack {
                             Text("inside: \(percent(value))")
+                                .font(.size(15))
                             DebugInfoLabel()
                         }
+                        .spacing(4)
                     }
                     .style(.card)
+                    .padding(8)
+                    .shape(.roundedRectangle(6))
                     .stroke(Palette.outline)
                 }
 
@@ -9786,6 +13289,7 @@ enum Listings {
                 // 7. A CHILD that only hands the binding on: never built again.
                 Holding(value: $value)
             }
+            .spacing(10)
         }
 
         /// One row: a caption, then the content in a stack of its own - so the
@@ -9795,11 +13299,17 @@ enum Listings {
             ZStack {
                 VStack {
                     Text(caption)
+                        .font(.size(11))
+                        .textColor(Palette.subtle)
 
                     VStack(content: content)
+                        .spacing(4)
                 }
+                .spacing(6)
             }
             .style(.card)
+            .padding(10)
+            .shape(.roundedRectangle(8))
             .stroke(Palette.outline)
         }
 
@@ -9810,8 +13320,7 @@ enum Listings {
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-            Button(caption)
-                .onClicked(act)
+            Button(caption, action: act)
         }
 
         /// A child that READS the value it borrowed: a reader, built again on every
@@ -9823,11 +13332,17 @@ enum Listings {
                 ZStack {
                     VStack {
                         Text("6 · a child that reads the value it borrowed")
+                            .font(.size(11))
+                            .textColor(Palette.subtle)
                         Text("value · \(percent(value))")
+                            .font(.size(15))
                         DebugInfoLabel()
                     }
+                    .spacing(4)
                 }
                 .style(.card)
+                .padding(10)
+                .shape(.roundedRectangle(8))
                 .stroke(Palette.outline)
             }
 
@@ -9844,13 +13359,21 @@ enum Listings {
                 ZStack {
                     VStack {
                         Text("7 · a child that only hands the binding on")
+                            .font(.size(11))
+                            .textColor(Palette.subtle)
                         Slider($value)
+                            .accessibilityIdentifier("reader.value.handedOn")
+                            .accessibilityLabel("Value, in a child that only hands it on")
                             .minimum(0)
                             .maximum(1)
+                            .tint(Palette.subtle)
                         DebugInfoLabel()
                     }
+                    .spacing(4)
                 }
                 .style(.card)
+                .padding(10)
+                .shape(.roundedRectangle(8))
                 .stroke(Palette.outline)
             }
         }
@@ -9866,11 +13389,17 @@ enum Listings {
                 ZStack {
                     VStack {
                         Text("1 · a state by binding")
+                            .font(.size(11))
+                            .textColor(Palette.subtle)
                         Text($said)
+                            .font(.size(15))
                         DebugInfoLabel()
                     }
+                    .spacing(4)
                 }
                 .style(.card)
+                .padding(10)
+                .shape(.roundedRectangle(8))
                 .stroke(Palette.outline)
                 .engine(following: $pulses) { _ in
                     said = "pulses · \(pulses)"
@@ -9883,18 +13412,18 @@ enum Listings {
         @State private var left = 0
         @State private var right = 0
 
-        // Reads nothing - the buttons write in handlers, the panels are handed
+        // Reads nothing - the buttons write in their actions, the panels are handed
         // bindings - so this body is built once.
         var body: some View {
             VStack {
                 HStack {
-                    Button("Change left")
-                        .onClicked { left += 1 }
+                    Button("Change left") { left += 1 }
 
-                    Button("Change right")
-                        .onClicked { right += 1 }
+                    Button("Change right") { right += 1 }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .wraps(true)
+                .alignment(horizontal: .center)
 
                 // TWO OF THEM, because the reading is only worth anything against
                 // another: one panel answers and the other stands still, and the
@@ -9903,6 +13432,7 @@ enum Listings {
 
                 RebuildPanel(name: "right", value: $right)
             }
+            .spacing(12)
         }
 
         /// One value, and the reading that says why this panel was described.
@@ -9915,19 +13445,25 @@ enum Listings {
                 ZStack {
                     VStack {
                         Text("\(name) is \(value)")
-                            .fontWeight(.bold)
+                            .font(.size(15).weight(.bold))
+                            .textColor(Palette.text)
 
                         // WHY THIS VIEW IS BEING DESCRIBED, on the screen it is
                         // about: the view's name, how many times, and the state
                         // this one is for.
                         Text(debugInfo())
+                            .font(.size(13))
+                            .textColor(Palette.accent)
 
                         RebuildPassenger()
                     }
+                    .spacing(4)
+                    .padding(horizontal: 14, vertical: 12)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
             }
         }
 
@@ -9936,11 +13472,87 @@ enum Listings {
         private struct RebuildPassenger: View {
             var body: some View {
                 Text(debugInfo())
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
             }
         }
         """#,
         "RecordEditingSample": #"""
         // Sources/Samples/State/RecordEditingSample.swift
+        import Observation
+
+        /// A record kept as a value.
+        private struct Draft {
+            var title = "Untitled"
+            var progress = 0.4
+        }
+
+        /// A form that borrows two fields, whoever's they are.
+        private struct DraftFields: View {
+            @Binding var title: String
+            @Binding var progress: Double
+
+            var body: some View {
+                VStack {
+                    TextField($title)
+                        .accessibilityLabel("Title")
+                    Slider($progress)
+                        .accessibilityLabel("Progress")
+                    // A second view of the same field: it fades as the thumb moves.
+                    Rectangle()
+                        .fill(Palette.brand)
+                        .height(6)
+                        .opacity($progress)
+                }
+                .spacing(8)
+            }
+        }
+
+        /// The fields of a value: each control is lent one field of the record and
+        /// writes it there, and nothing here is built again.
+        private struct LentDraft: View {
+            @State private var draft = Draft()
+
+            var body: some View {
+                VStack {
+                    SectionTitle("A value and its fields")
+                    DebugInfoLabel()
+
+                    DraftFields(title: $draft.title, progress: $draft.progress)
+
+                    // The whole record written at once: both controls follow.
+                    Button("Start over") { draft = Draft() }
+                }
+                .spacing(8)
+            }
+        }
+
+        /// A model of the kind another package ships: nothing of StateUI in it.
+        @MainActor @Observable
+        private final class Player {
+            var title = "Untitled"
+            var progress = 0.4
+        }
+
+        /// The properties of a model: the same form, lent the model's properties as a
+        /// record's fields are lent. What the model writes itself arrives too.
+        private struct LentPlayer: View {
+            @State private var player = Player()
+
+            var body: some View {
+                VStack {
+                    SectionTitle("A model of another package")
+                    DebugInfoLabel()
+
+                    DraftFields(title: $player.title, progress: $player.progress)
+
+                    // The model's own write, with nobody's binding in it: the slider is sent there.
+                    Button("The model plays on") { player.progress = player.progress < 0.9 ? 1 : 0.1 }
+                }
+                .spacing(8)
+            }
+        }
+
         /// A row edited live: each field a state of its own, which the host carries.
         @MainActor
         private final class Todo {
@@ -9963,11 +13575,14 @@ enum Listings {
             var body: some View {
                 // The field takes what the check box leaves.
                 Grid {
-                    CheckBox($done)
+                    Toggle($done).kind(.checkbox)
+                        .accessibilityLabel("Done")
                     TextField($title)
+                        .accessibilityLabel("Todo")
                         .gridColumn(1)
                 }
                 .columns(.automatic, .fill)
+                .columnSpacing(8)
             }
         }
 
@@ -9985,72 +13600,20 @@ enum Listings {
                         TodoRow(title: todo.$title, done: todo.$done)
                     }
                 }
+                .spacing(8)
             }
         }
 
-        /// A row kept as a value - what a file holds, or a scene keeps.
-        private struct Chore {
-            let id: Int
-            var title: String
-            var done = false
-        }
-
-        /// The rows of a value: every control shows its value, and its event writes
-        /// the user's change into the whole list - which builds this again.
-        private struct KeptChores: View {
-            @State private var chores = [Chore(id: 1, title: "Dishes"), Chore(id: 2, title: "Laundry", done: true)]
-            @State private var chosen: Int? = 1
-            @State private var refreshing = false
-
-            var body: some View {
-                Grid {
-                    VStack {
-                        SectionTitle("A value and its event")
-                        DebugInfoLabel()
-                    }
-                    .gridRow(0)
-
-                    ItemsView(chores, id: \.id) { chore in
-                        Text(chore.done ? "\(chore.title) ✓" : chore.title)
-                    }
-                    .selection($chosen)
-                    .isRefreshing($refreshing)
-                    .onRefreshRequested(policy: .ignoreWhileRunning) {
-                        defer { refreshing = false }
-                        try await Task.sleep(for: .seconds(1))
-                    }
-                    .gridRow(1)
-
-                    VStack {
-                        if let chore = chores.first(where: { $0.id == chosen }) {
-                            TextField(chore.title)
-                                .onTextChanged { title in edit(chore.id) { $0.title = title } }
-
-                            CheckBox("Done", isOn: chore.done)
-                                .onToggled { done in edit(chore.id) { $0.done = done } }
-                        }
-                    }
-                    .gridRow(2)
-                }
-                .rows(.automatic, .fill, .automatic)
-            }
-
-            /// The chore of `id`, changed in place - found by its identity, never by
-            /// where it stands.
-            private func edit(_ id: Int, _ change: (inout Chore) -> Void) {
-                if let row = chores.firstIndex(where: { $0.id == id }) { change(&chores[row]) }
-            }
-        }
 
         var body: some View {
-            Grid {
-                LiveTodos()
-                    .gridRow(0)
+            VStack {
+                LentDraft()
 
-                KeptChores()
-                    .gridRow(1)
+                LentPlayer()
+
+                LiveTodos()
             }
-            .rows(.automatic, .fill)
+            .spacing(16)
         }
         """#,
         "RefreshingList": #"""
@@ -10062,21 +13625,24 @@ enum Listings {
         var body: some View {
             Grid {
                 HStack {
-                    // Where the platform has no pull, a command refreshes - its spinner showing where it has one.
-                    Button("Refresh")
+                    // A command refreshes too, the list's spinner showing as it does for a pull.
+                    Button("Refresh", policy: .ignoreWhileRunning) { try await fetch() }
                         .isEnabled(!refreshing)
-                        .onClicked(policy: .ignoreWhileRunning) { try await fetch() }
 
-                    Button("Clear")
-                        .onClicked { items = [] }
+                    Button("Clear") { items = [] }
 
                     Text(refreshing ? "Refreshing" : items.count == 1 ? "1 item" : "\(items.count) items")
-                        .verticalAlignment(.center)
+                        .font(.size(13))
+                        .textColor(Palette.accent)
+                        .alignment(vertical: .center)
                 }
+                .spacing(12)
                 .gridRow(0)
 
-                ItemsView(items, id: \.self) { item in
+                ItemsView(items) { item in
                     Text(item)
+                        .font(.size(14))
+                        .padding(horizontal: 14, vertical: 10)
                 }
                 // An empty list keeps its pull.
                 .emptyView { Text("Nothing yet").textColor(Palette.subtle) }
@@ -10085,6 +13651,7 @@ enum Listings {
                 .gridRow(1)
             }
             .rows(.automatic, .fill)
+            .rowSpacing(10)
         }
 
         /// Fetches what is new, the spinner showing until it is in.
@@ -10118,32 +13685,37 @@ enum Listings {
                     // delete never rebuilds.
                     DebugInfoLabel()
 
-                    ForEach(Self.rows, id: \.self) { row in
+                    ForEach(Self.rows) { row in
                         Grid {
                             Text(row)
-                                .verticalAlignment(.center)
+                                .font(.size(15))
+                                .alignment(vertical: .center)
                                 .gridColumn(0)
 
-                            Button("Delete")
+                            Button("Delete") { remove(row) }
+                                .accessibilityIdentifier("delete." + row)
                                 .gridColumn(1)
-                                .onClicked { remove(row) }
                         }
                         .columns(.fill, .automatic)
-                        .height(46)
+                        .padding(horizontal: 14, vertical: 6)
+                        .background(Palette.raised)
+                        .minimumHeight(46)
                         .isVisible(!gone.contains(row) && !atOnce.contains(row))
                         // The other half of the sample: a row told to travel at no
                         // motion goes at once, and the stack still closes over it.
-                        .motion(atOnce.contains(row) ? .none : .inherited)
+                        .motionLaw(atOnce.contains(row) ? .none : .inherited)
                     }
                 }
+                .spacing(6)
 
                 SwitchRow("The row fades first", $slow)
 
-                Button("Bring them back").onClicked {
+                Button("Bring them back") {
                     gone.removeAll()
                     atOnce.removeAll()
                 }
             }
+            .spacing(12)
         }
 
         /// Takes a row away - fading it where it stands, or at once.
@@ -10152,6 +13724,93 @@ enum Listings {
                 gone.insert(row)
             } else {
                 atOnce.insert(row)
+            }
+        }
+        """#,
+        "ResponsiveForm": #"""
+        // Sources/Samples/Layout/GridSample.swift
+        @State private var previewHeight = 48.0
+        @State private var homeWidth = 240.0
+        @State private var workWidth = 180.0
+
+        var body: some View {
+            VStack {
+                HStack {
+                    Adaptive(byHeight: Thresholds("One line").from(44, "Up to two lines")) { label in
+                        Text(label).font(.size(14)).alignment(vertical: .center)
+                            .accessibilityIdentifier("preview.lines")
+                    }
+                    .width(110).height($previewHeight)
+                    Slider($previewHeight).minimum(28).maximum(60)
+                        .accessibilityLabel("Preview height")
+                        .accessibilityIdentifier("preview.height")
+                        .width(140)
+                }
+                Contact(title: "Home", width: $homeWidth, height: $previewHeight)
+                Separator()
+                Contact(title: "Work", width: $workWidth, height: $previewHeight)
+            }
+            .spacing(16)
+        }
+
+        private struct Contact: View {
+            let title: String
+            let width: Binding<Double>
+            let height: Binding<Double>
+            @State private var name = ""
+            @State private var city = ""
+
+            var body: some View {
+                let sideBySide = Thresholds(false).from(220, true)
+                VStack {
+                    Grid {
+                        Text(title).font(.size(16).weight(.semibold))
+                            .alignment(vertical: .center)
+                        Slider(width).minimum(160).maximum(260)
+                            .accessibilityLabel(title + " width")
+                            .accessibilityIdentifier(title + ".width")
+                            .gridColumn(1)
+                    }
+                    .columns(.automatic, .fill)
+                    .rows(.automatic)
+                    .columnSpacing(12)
+                    .maximumWidth(300)
+
+                    // The slider gives this grid its width. Each map converts the same Boolean choice.
+                    Adaptive(byWidth: sideBySide) { across in
+                        Text(across ? "Two columns" : "One column")
+                    }
+                    .height(24)
+                    .width(width)
+                    Grid {
+                        TextField($name).placeholder("Name")
+                        TextField($city).placeholder("City")
+                            .accessibilityIdentifier(title + ".city")
+                            .gridRow(byWidth: sideBySide.map { across in across ? 0 : 1 })
+                            .gridColumn(byWidth: sideBySide.map { across in across ? 1 : 0 })
+                    }
+                    .columns(byWidth: sideBySide.map { across in [.fill(count: across ? 2 : 1)] })
+                    .rows(byWidth: sideBySide.map { across in [.automatic(count: across ? 1 : 2)] })
+                    .columnSpacing(8).rowSpacing(8)
+                    .width(width)
+
+                    Adaptive { size in
+                        size.width >= 220 && size.height >= 44
+                    } content: { expanded in
+                        VStack {
+                            Text(name.isEmpty ? "Name" : name).maximumLines(1)
+                            if expanded {
+                                Text(city.isEmpty ? "City" : city).font(.size(13))
+                                    .maximumLines(1).textColor(Palette.subtle)
+                                    .accessibilityIdentifier(title + ".preview.city")
+                            }
+                        }
+                        .spacing(2)
+                        .alignment(vertical: .center)
+                    }
+                    .width(width).height(height).background(Palette.well)
+                }
+                .spacing(8)
             }
         }
         """#,
@@ -10166,17 +13825,25 @@ enum Listings {
                 HStack {
                     ForEach(1...40) { tile in
                         Text("Tile \(tile)")
-                            .verticalAlignment(.center)
+                            .font(.size(13))
+                            .textAlignment(horizontal: .center)
+                            .alignment(vertical: .center)
                             .width(140)
                             .height(100)
+                            .background(Palette.well)
                     }
                 }
+                .spacing(20)
             }
-            .axes(.horizontal)
-            .horizontalScrollIndicator(.never)
+            .orientations(.horizontal)
+            .scrollIndicator(horizontal: .never)
         }
 
         @State private var offset = Point.zero
+
+        /// Where the scroller stands, read off it: the last reading is taken
+        /// before the scroller says it stopped.
+        @State private var stands = Point.zero
 
         @State private var rested = 1
 
@@ -10184,20 +13851,27 @@ enum Listings {
             Grid {
                 tileStrip()
                     .scrollOffset($offset)
+                    .samples(\.scrollOffset, into: $stands)
                     // Once a movement has ended - a drag let go of, a throw that
                     // ran out - a write carries the strip on to the tile it is
                     // nearest.
                     .onScrollStopped {
-                        let tile = max(($offset.journey.value.x / 160).rounded(), 0)
+                        let tile = max((stands.x / 160).rounded(), 0)
                         rested = Int(tile) + 1
-                        offset = Point(tile * 160, 0)
+                        offset = Point(x: tile * 160, y: 0)
                     }
                     .gridRow(0)
 
                 Text("at rest on tile \(rested)")
+                    .font(.monospaced.size(12))
+                    .textColor(Palette.accent)
+                    .textAlignment(horizontal: .center)
                     .gridRow(1)
 
                 Text("`.onScrollStopped` + a write to `.scrollOffset`")
+                    .font(.size(11))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
                     .gridRow(2)
 
                 // The same strip with nothing said about where it rests, so the
@@ -10206,12 +13880,207 @@ enum Listings {
                     .gridRow(3)
 
                 Text("the platform's own rest")
+                    .font(.size(11))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
                     .gridRow(4)
             }
             .rows(.automatic, .automatic, .automatic, .automatic, .automatic)
+            .rowSpacing(10)
             // The bands are as tall as they need to be, so the pair sits in the
             // middle of whatever height the window gave the cell.
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
+        }
+        """#,
+        "RevealCurve": #"""
+        // Sources/Samples/Shapes/CanvasAnimationSample.swift
+        @State private var progress = 0.6
+        @State private var color = Color.steelBlue
+
+        var body: some View {
+            VStack {
+                ZStack {
+                    Canvas { size in
+                        Draw.strokeColor(Palette.outline)
+                        Draw.strokeLine(x1: 0, y1: size.height - 2, x2: size.width, y2: size.height - 2)
+                    }
+                    Canvas(sampling: $progress, $color) { size, position, tint in
+                        let curve = PathGeometry(from: Point(x: 4, y: size.height - 12)) { path in
+                            path.cubic(
+                                to: Point(x: size.width - 4, y: 8),
+                                control1: Point(x: size.width * 0.45, y: 0),
+                                control2: Point(x: size.width * 0.6, y: size.height))
+                        }
+                        Draw.strokeColor(tint.value)
+                        Draw.lineWidth(5)
+                        Draw.strokePath(curve.trimmed(to: position.value))
+                    }
+                }
+                .height(112)
+                Slider($progress).maximum(1)
+                Button("Reverse") {
+                    progress = progress < 0.5 ? 1 : 0
+                    color = progress == 1 ? .steelBlue : .orange
+                }
+            }
+            .spacing(12)
+            .motionLaw(.eased(.milliseconds(900)), for: $progress)
+            .motionLaw(.eased(.milliseconds(400)), for: $color)
+        }
+        """#,
+        "RowEditingSample": #"""
+        // Sources/Samples/State/RowEditingSample.swift
+        /// A row kept as a value - what a file holds, or a scene keeps.
+        private struct Chore {
+            let id: Int
+            var title: String
+            var done = false
+        }
+
+        /// The rows of a list that reorders: every control shows its value, and its
+        /// event writes the user's change into the row of that identity - which
+        /// builds this again.
+        private struct KeptChores: View {
+            @State private var chores = [Chore(id: 1, title: "Dishes"), Chore(id: 2, title: "Laundry", done: true)]
+            @State private var selectedChoreID: Int? = 1
+            @State private var refreshing = false
+
+            var body: some View {
+                Grid {
+                    VStack {
+                        SectionTitle("A list's row and its event")
+                        DebugInfoLabel()
+                    }
+                    .spacing(8)
+                    .gridRow(0)
+
+                    ItemsView(chores, id: \.id) { chore in
+                        Text(chore.done ? "\(chore.title) ✓" : chore.title)
+                            .padding(horizontal: 14, vertical: 10)
+                    }
+                    .selection($selectedChoreID)
+                    .isRefreshing($refreshing)
+                    .onRefreshRequested(policy: .ignoreWhileRunning) {
+                        defer { refreshing = false }
+                        try await Task.sleep(for: .seconds(1))
+                    }
+                    .gridRow(1)
+
+                    VStack {
+                        if let chore = chores.first(where: { $0.id == selectedChoreID }) {
+                            TextField(chore.title)
+                                .accessibilityLabel("Chore")
+                                .onTextChanged { title in edit(chore.id) { $0.title = title } }
+
+                            Toggle("Done", isOn: chore.done).kind(.checkbox)
+                                .onToggled { done in edit(chore.id) { $0.done = done } }
+                        }
+                    }
+                    .spacing(8)
+                    .gridRow(2)
+                }
+                .rows(.automatic, .fill, .automatic)
+                .rowSpacing(10)
+            }
+
+            /// The chore of `id`, changed in place - found by its identity, never by
+            /// where it stands.
+            private func edit(_ id: Int, _ change: (inout Chore) -> Void) {
+                if let row = chores.firstIndex(where: { $0.id == id }) { change(&chores[row]) }
+            }
+        }
+
+        var body: some View {
+            KeptChores()
+        }
+        """#,
+        "RowsHandedTheirHandles": #"""
+        // Sources/Samples/State/ControlSample.swift
+        /// The words every row's field shows.
+        @State private var name = ""
+
+        /// The rows as the page keeps them: each with the handle of its field.
+        @State private var rows = [HandedRow.Kept(1), HandedRow.Kept(2)]
+        @State private var chosen = 1
+        @State private var says = "Choose a row, reverse the rows, edit from the bar."
+
+        var body: some View {
+            VStack {
+                ForEach(rows, id: \.number) { row in
+                    HandedRow(row: row, name: $name, chosen: $chosen)
+                }
+
+                HStack {
+                    Button("Add a row") { rows.append(HandedRow.Kept((rows.map(\.number).max() ?? 0) + 1)) }
+                        .accessibilityIdentifier("control.handed.add")
+                    Button("Reverse") { rows.reverse() }
+                        .accessibilityIdentifier("control.handed.reverse")
+                    Button("Remove the last") { rows.removeLast() }
+                        .accessibilityIdentifier("control.handed.remove")
+                        .isEnabled(rows.count > 1)
+                }
+                .spacing(10)
+                .wraps(true)
+
+                Button("Edit the chosen row", policy: .ignoreWhileRunning) { await edit() }
+                    .accessibilityIdentifier("control.handed.edit")
+
+                Text(says)
+                    .accessibilityIdentifier("control.handed.says")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
+            .toolbar {
+                // The bar is the page's, and so are the handles: its button reaches the chosen row's field.
+                Button("Edit", policy: .ignoreWhileRunning) { await edit() }
+                    .accessibilityIdentifier("control.handed.bar")
+            }
+        }
+
+        /// Puts the keyboard on the chosen row's field, through the handle the page keeps for it.
+        private func edit() async {
+            guard let row = rows.first(where: { $0.number == chosen }) else {
+                says = "Row \(chosen) left."
+                return
+            }
+            do {
+                says = try await row.editor.focus() ? "Row \(chosen) has the keyboard." : "Row \(chosen) declined it."
+            } catch {
+                says = "\(error)"
+            }
+        }
+
+        /// One row: handed the handle its page keeps for it, which it pins on its field.
+        private struct HandedRow: View {
+            /// A row as its page keeps it: its number and the handle of its field.
+            struct Kept {
+                let number: Int
+                let editor = Control<TextField>()
+
+                init(_ number: Int) { self.number = number }
+            }
+
+            let row: Kept
+            @Binding var name: String
+            @Binding var chosen: Int
+
+            var body: some View {
+                Grid {
+                    TextField($name)
+                        .accessibilityIdentifier("control.handed.row.\(row.number)")
+                        .placeholder("Row \(row.number)")
+                        .id("editor")
+                        .control(row.editor)
+
+                    Button(chosen == row.number ? "Chosen" : "Choose \(row.number)") { chosen = row.number }
+                        .accessibilityIdentifier("control.handed.choose.\(row.number)")
+                        .gridColumn(1)
+                }
+                .columns(.fill, .automatic)
+                .columnSpacing(10)
+            }
         }
         """#,
         "SafeAreaSample": #"""
@@ -10221,18 +14090,19 @@ enum Listings {
         @State private var path: [Int] = []
 
         var body: some View {
-            Button("Open a page")
-                .onClicked { presented = true }
+            Button("Open a page") { presented = true }
                 .sheet(isPresented: $presented) {
                     NavigationStack($path) {
                         Grid {
                             ScrollView {
                                 VStack {
-                                    Switch("Under the bars", isOn: $under)
-                                    ForEach(Array(1...40), id: \.self) { row in
+                                    Toggle("Under the bars", isOn: $under).kind(.switch)
+                                    ForEach(1...40) { row in
                                         Text("Row \(row)")
                                     }
                                 }
+                                .spacing(14)
+                                .padding(20)
                             }
                         }
                         .ignoresSafeArea(under ? .all : [])
@@ -10255,9 +14125,8 @@ enum Listings {
                 // each view's own question.
                 DebugInfoLabel()
 
-                Button("Count \(counter)")
-                    .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
+                Button("Count \(counter)") { counter += 1 }
+                    .alignment(horizontal: .center)
 
                 // CARRIED: built with a constant, reading nothing.
                 Block(caption: "a constant", value: "fixed", tint: Palette.accent)
@@ -10270,6 +14139,9 @@ enum Listings {
                 Reads(count: $counter, tint: Palette.brand)
 
                 Text("Rows built with their item")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
 
                 VStack {
                     // AND ROWS: each depends on its item and nothing else, so the
@@ -10279,7 +14151,9 @@ enum Listings {
                             .id(item)
                     }
                 }
+                .spacing(6)
             }
+            .spacing(12)
         }
 
         /// One block: the caption, and the value it was built with. It reads nothing,
@@ -10292,13 +14166,16 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text("Built with \(caption)")
-                        .fontWeight(.bold)
+                        .font(.size(12).weight(.bold))
+                        .textColor(tint)
 
                     Text(value)
-                        .fontWeight(.bold)
+                        .font(.size(20).weight(.bold))
 
                     DebugInfoLabel()
                 }
+                .spacing(4)
+                .padding(14)
             }
         }
 
@@ -10310,13 +14187,16 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text("Reads the count")
-                        .fontWeight(.bold)
+                        .font(.size(12).weight(.bold))
+                        .textColor(tint)
 
                     Text("\(count)")
-                        .fontWeight(.bold)
+                        .font(.size(20).weight(.bold))
 
                     DebugInfoLabel()
                 }
+                .spacing(4)
+                .padding(14)
             }
         }
 
@@ -10327,9 +14207,12 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text(item)
+                        .font(.size(15))
 
                     DebugInfoLabel()
                 }
+                .spacing(2)
+                .padding(horizontal: 12, vertical: 8)
             }
         }
         """#,
@@ -10342,32 +14225,41 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Press Save, and watch Delete dim while it saves.")
+                    .textColor(Palette.subtle)
 
                 HStack {
-                    Button("Save")
+                    Button("Save", policy: .through(document), action: save)
                         .isEnabled(!document.isBusy)
-                        .onClicked(gate: document) {
-                            said = "Saving…"
-                            try await Task.sleep(for: .milliseconds(1500))
-                            said = "Saved."
-                        }
+                        .accessibilityIdentifier("gate.save")
 
-                    Button("Delete")
+                    Button("Delete", policy: .through(document), action: delete)
                         .isEnabled(!document.isBusy)
-                        .onClicked(gate: document) {
-                            said = "Deleting…"
-                            try await Task.sleep(for: .milliseconds(1500))
-                            said = "Deleted."
-                        }
+                        .accessibilityIdentifier("gate.delete")
                 }
+                .spacing(10)
 
                 HStack {
                     if document.isBusy {
                         Spinner(true)
                     }
                     Text(said)
+                        .textColor(Palette.accent)
                 }
+                .spacing(8)
             }
+            .spacing(12)
+        }
+
+        private func save() async throws {
+            said = "Saving…"
+            try await Task.sleep(for: .milliseconds(1500))
+            said = "Saved."
+        }
+
+        private func delete() async throws {
+            said = "Deleting…"
+            try await Task.sleep(for: .milliseconds(1500))
+            said = "Deleted."
         }
         """#,
         "ScenesSample": #"""
@@ -10380,22 +14272,29 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Button("New scratchpad")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
+                Button("New scratchpad", policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
+                    .alignment(horizontal: .center)
+                    .accessibilityIdentifier("scene.scratchpad")
 
-                Button("About")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await open(.about, "About") }
+                Button("About", policy: .ignoreWhileRunning) { await open(.about, "About") }
+                    .alignment(horizontal: .center)
+                    .accessibilityIdentifier("scene.about")
 
                 VStack {
                     DebugInfoLabel()
 
                     Text(said)
+                        .font(.monospaced.size(13))
+                        .textColor(Palette.accent)
+                        .textAlignment(horizontal: .center)
 
                     Text("Scenes open: \(application.scenes.count)")
+                        .font(.size(13))
+                        .textAlignment(horizontal: .center)
                 }
+                .spacing(4)
             }
+            .spacing(12)
         }
 
         /// Opens a window of `kind`, in the scene declaring it, and says what came of it.
@@ -10428,29 +14327,49 @@ enum Listings {
             @Environment(\.window) private var window
 
             var body: some View {
-                VStack {
+                Grid {
                     Text("Write anything: every scratchpad window shows this one text, and keeps it.")
+                        .font(.size(13))
+                        .textColor(Palette.subtle)
+                        .lineBreak(.wordWrap)
 
+                    // The editor takes the space left by the text and the buttons, even when they wrap.
                     TextEditor($text)
-                        .height(180)
+                        .accessibilityIdentifier("scratchpad.text")
+                        .gridRow(1)
 
                     Text("Scratchpad windows: \(scene.windows.count) · scenes open: \(application.scenes.count)")
+                        .font(.size(13))
+                        .textColor(Palette.subtle)
+                        .lineBreak(.wordWrap)
+                        .gridRow(2)
 
                     HStack {
-                        Button("Close this window")
-                            .onClicked(policy: .ignoreWhileRunning) { try await window.close() }
+                        // The editor's return starts a new line, and nothing scrolls here: on a phone the keyboard goes
+                        // down by this.
+                        Button("Done", policy: .ignoreWhileRunning) { _ = try await window.hideOnScreenKeyboard() }
+                            .accessibilityIdentifier("scratchpad.done")
 
-                        Button("Close every scratchpad")
-                            .onClicked(policy: .ignoreWhileRunning) { try await scene.close() }
+                        Button("Close this window", policy: .ignoreWhileRunning) { try await window.close() }
+                            .accessibilityIdentifier("scratchpad.close")
+
+                        Button("Close every scratchpad", policy: .ignoreWhileRunning) { try await scene.close() }
+                            .accessibilityIdentifier("scratchpad.closeScene")
                     }
-                    .horizontalAlignment(.end)
+                    .spacing(10)
+                    .wraps(true)
+                    .alignment(horizontal: .end)
+                    .gridRow(3)
                 }
+                .rows(.automatic, .fill, .automatic, .automatic)
+                .rowSpacing(10)
+                .padding(16)
                 .onCreated {
                     window.title = "Scratchpad"
-                    window.width = 420
-                    window.height = 340
+                    window.width = 480
+                    window.height = 400
                     window.minimumWidth = 320
-                    window.minimumHeight = 280
+                    window.minimumHeight = 340
                 }
             }
         }
@@ -10480,6 +14399,7 @@ enum Listings {
         // Sources/Samples/Text/SearchFieldSample.swift
         @State private var query = ""
         @State private var searched = ""
+        @State private var clears = true
 
         var body: some View {
             VStack {
@@ -10488,22 +14408,35 @@ enum Listings {
                 DebugInfoLabel()
 
                 // Every keystroke lands on `query`; `.onSubmitted` hears the
-                // keyboard's search key.
+                // keyboard's search key, and `.showsClearButton($clears)` keeps or
+                // drops the button that empties the field.
                 SearchField($query)
+                    .showsClearButton($clears)
+                    .accessibilityIdentifier("searchBar.query")
+                    .accessibilityLabel("Search the list")
                     .placeholder("Search the list")
                     .onSubmitted { searched = query }
+
+                Toggle("Its clear button", isOn: $clears).kind(.switch)
+                    .accessibilityIdentifier("searchBar.clears")
 
                 VStack {
                     ForEach(matches) { item in
                         Text(item)
+                            .font(.size(15))
+                            .padding(horizontal: 8, vertical: 4)
                             .id(item)
                     }
                 }
+                .spacing(4)
 
                 Text(searched.isEmpty
                     ? "Type to narrow the list, then press the keyboard's search key."
                     : "Searched for: \(searched)")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
             }
+            .spacing(12)
         }
 
         /// What the query matches, or everything when there is no query - a search
@@ -10517,67 +14450,6 @@ enum Listings {
                 : items.filter { $0.lowercased().hasPrefix(query.lowercased()) }
         }
         """#,
-        "SearchSample": #"""
-        // Sources/Samples/Navigation/SearchSample.swift
-        @Environment(\.window) private var window
-        /// Where the gallery is: choosing a suggestion pushes a page.
-        let nav: Navigation
-
-        /// What there is to search. A constant: the sample is about the box, and
-        /// nothing here edits the list.
-        private let items = ["Alpha", "Beta", "Gamma", "Delta"]
-
-        @State private var query = ""
-
-        var body: some View {
-            VStack {
-                // The query and the matches are read here, so every keystroke
-                // in the bar builds this closure.
-                DebugInfoLabel()
-
-                Text("Type in the box on the navigation bar; these rows follow it.")
-
-                VStack {
-                    ForEach(matches, id: \.self) { item in
-                        // A row that opens a page: the chosen item rides as a VALUE
-                        // of the route - `.item("Alpha")`.
-                        MenuRow(item) { nav.push(.item(item)) }
-                    }
-                }
-
-                Text(matches.isEmpty
-                    ? "Nothing matches \"\(query)\""
-                    : "\(matches.count) of \(items.count) shown")
-
-                Button("Clear the box")
-                    .isEnabled(!query.isEmpty)
-                    .horizontalAlignment(.center)
-                    .onClicked { query = "" }
-            }
-            // The box goes in the page's title slot. It is an ordinary view in the
-            // tree, handed the same `@State` the content reads.
-            .titleView {
-                SearchField($query)
-                    .placeholder("Search the list")
-                    .placeholderColor(Palette.subtle)
-                    .verticalAlignment(.center)
-            }
-        }
-
-        /// What the query matches - everything when there is no query: these rows
-        /// are the page's content, and an empty page under an empty box would read
-        /// as a mistake.
-        ///
-        /// `hasPrefix` rather than `contains`, which is a choice about the RESULT
-        /// and not about what compiles: matching from the start makes a short list
-        /// of names narrow predictably as the user types, where a substring
-        /// match keeps rows whose beginning bears no relation to the query.
-        private var matches: [String] {
-            query.isEmpty
-                ? items
-                : items.filter { $0.lowercased().hasPrefix(query.lowercased()) }
-        }
-        """#,
         "SelectableTextSample": #"""
         // Sources/Samples/Text/SelectableTextSample.swift
         /// Whether the address and the code can be selected, as the switch says.
@@ -10586,17 +14458,19 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("221B Baker Street, London NW1 6XE")
-                    .textStyle(.headline)
+                    .font(.headline)
                     .isSelectable(selectable)
 
                 Text("Order 7F3K-92QX-L0MA")
                     .isSelectable(selectable)
 
                 Text("A caption the user only reads.")
-                    .textStyle(.caption)
+                    .font(.caption)
 
-                Switch("Selectable", isOn: $selectable)
+                Toggle("Selectable", isOn: $selectable).kind(.switch)
+                    .accessibilityIdentifier("selectable.on")
             }
+            .spacing(12)
         }
         """#,
         "SemanticsSample": #"""
@@ -10607,6 +14481,11 @@ enum Listings {
         @State private var taps = 0
 
         @State private var rating = 3
+
+        /// Whether the first title is a heading, and whether the Home picture is
+        /// left out - each said again while the page shows.
+        @State private var largeIsHeading = false
+        @State private var homeLeftOut = true
 
         /// The last thing said out loud, shown - because a machine with no screen
         /// reader running shows nothing at all otherwise, and what was said is the
@@ -10627,23 +14506,35 @@ enum Listings {
 
                 HStack {
                     VStack {
-                        // A picture and no words. To anybody not looking at it,
-                        // this control has no name at all.
-                        Button()
-                            .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                            .style(.iconButton)
-                            .contentMode(.fit)
-                            .width(64)
-                            .height(64)
-                            .stroke(Palette.outline)
-                            .lineWidth(1)
-                            .onClicked { taps += 1 }
+                        // A picture standing for its words: they are not shown,
+                        // and still name it to anybody not looking at it.
+                        Button {
+                            taps += 1
+                        } label: {
+                            Label("Media", icon: "nav_media.png")
+                        }
+                        .shows(.iconOnly)
+                        .style(.iconButton)
+                        .accessibilityIdentifier("semantics.picture")
+                        .contentMode(.fit)
+                        .width(64)
+                        .height(64)
+                        .stroke(Palette.outline)
+                        .lineWidth(1)
+                        .shape(.roundedRectangle(12))
 
                         Text("A user hears")
+                            .font(.size(11))
+                            .textColor(Palette.subtle)
+                            .textAlignment(horizontal: .center)
 
-                        Text("nothing")
+                        Text("Media")
+                            .font(.size(13))
+                            .textColor(Palette.subtle)
+                            .textAlignment(horizontal: .center)
                     }
-                    .width(150)
+                    .spacing(4)
+                    .width(130)
 
                     VStack {
                         // The same button, saying what it is and what using it does.
@@ -10653,17 +14544,27 @@ enum Listings {
                         describedButton
 
                         Text("A user hears")
+                            .font(.size(11))
+                            .textColor(Palette.subtle)
+                            .textAlignment(horizontal: .center)
 
-                        Text(described ? "\(Self.says)\n\(Self.hint)" : "nothing")
+                        Text(described ? "\(Self.says)\n\(Self.hint)" : "Layout")
+                            .font(.size(13))
+                            .textColor(described ? Palette.accent : Palette.subtle)
+                            .textAlignment(horizontal: .center)
                     }
-                    .width(150)
+                    .spacing(4)
+                    .width(130)
                 }
-                .horizontalAlignment(.center)
+                .spacing(12)
+                .alignment(horizontal: .center)
 
                 Text("Tapped \(taps) time\(taps == 1 ? "" : "s")")
+                    .font(.size(15))
+                    .textAlignment(horizontal: .center)
 
                 SwitchRow("Describe the second button", $described)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("A heading is what this says it is")
 
@@ -10671,14 +14572,19 @@ enum Listings {
                 // user jumping through the page can land.
                 VStack {
                     Text("Drawn large")
-                        .fontWeight(.bold)
+                        .font(.size(20).weight(.bold))
+                        .accessibilityHeading(largeIsHeading ? .h1 : .none)
 
                     // Read as a heading: somewhere a user jumping through the page
                     // can land.
                     Text("A heading, and drawn the same")
-                        .fontWeight(.bold)
+                        .font(.size(20).weight(.bold))
                         .accessibilityHeading(.h1)
                 }
+                .spacing(4)
+
+                SwitchRow("Read the first as a heading", $largeIsHeading)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("One thing made of parts")
 
@@ -10688,10 +14594,15 @@ enum Listings {
                 HStack {
                     ForEach(1...5) { star in
                         Text(star <= rating ? "★" : "☆")
+                            .font(.size(28))
+                            .textColor(Palette.accent)
                             .onTapped { rating = star }
                     }
                 }
-                .horizontalAlignment(.center)
+                .spacing(4)
+                .alignment(horizontal: .center)
+                .accessibilityIdentifier("semantics.rating")
+                .accessibilityLabel("Rating")
                 .accessibilityRole(.adjustable)
                 .accessibilityValue("\(rating) of 5")
                 .onAccessibilityAdjusted { step in
@@ -10700,23 +14611,25 @@ enum Listings {
                 .accessibilityAction("Clear") { rating = 0 }
 
                 Text("A user hears: Rating, \(rating) of 5")
+                    .font(.size(12))
+                    .textColor(Palette.accent)
+                    .textAlignment(horizontal: .center)
 
                 SectionTitle("Said out loud")
 
                 // Said out loud, now, whatever the user was on. An ACT, because
                 // it is something that happens at a moment rather than a value a
                 // view can hold.
-                Button("Announce the count")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
-                        try await application.announce(words)
-                        said = words
-                    }
+                Button("Announce the count", policy: .ignoreWhileRunning, action: announceCount)
+                    .accessibilityIdentifier("semantics.announce")
+                .alignment(horizontal: .center)
 
                 // Shown as well as said: with no screen reader running there is
                 // nothing to see otherwise, and what was said is the point.
                 Text(said.isEmpty ? "nothing said yet" : "said: \(said)")
+                    .font(.size(12))
+                    .textColor(said.isEmpty ? Palette.subtle : Palette.accent)
+                    .textAlignment(horizontal: .center)
 
                 SectionTitle("What a user walks past")
 
@@ -10726,10 +14639,14 @@ enum Listings {
                     ZStack {
                         VStack {
                             Text("Walked")
-                                .fontWeight(.bold)
+                                .font(.size(15).weight(.bold))
 
                             Text("Both lines are read")
+                                .font(.size(12))
+                                .textColor(Palette.subtle)
                         }
+                        .spacing(2)
+                        .padding(12)
                     }
                     .style(.card)
 
@@ -10738,21 +14655,48 @@ enum Listings {
                     ZStack {
                         VStack {
                             Text("Skipped")
-                                .fontWeight(.bold)
+                                .font(.size(15).weight(.bold))
 
                             Text("Neither line is read")
+                                .font(.size(12))
+                                .textColor(Palette.subtle)
                         }
+                        .spacing(2)
+                        .padding(12)
                     }
                     .style(.card)
                     .accessibilityPresence(.hiddenWithContents)
                 }
-                .horizontalAlignment(.center)
+                .spacing(12)
+                .alignment(horizontal: .center)
 
                 // A rule is decoration: a stop that would waste the user's time.
-                Fill(Palette.outline)
+                Surface(Palette.outline)
                     .height(1)
                     .accessibilityPresence(.hidden)
+
+                // A picture is met by the words it is given; one left out is not,
+                // though it has words - and is again as the switch turns it back.
+                HStack {
+                    Image(.share)
+                        .accessibilityLabel("Share")
+                    Image(.home)
+                        .accessibilityLabel("Home")
+                        .accessibilityPresence(homeLeftOut ? .hidden : .element)
+                }
+                .spacing(16)
+                .alignment(horizontal: .center)
+
+                SwitchRow("Leave the Home picture out", $homeLeftOut)
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
+        }
+
+        private func announceCount() async throws {
+            let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
+            try await application.announce(words)
+            said = words
         }
 
         /// The described button, built as a VALUE so that turning the switch off
@@ -10761,15 +14705,20 @@ enum Listings {
         /// makes a modifier written under a condition cost the property and not
         /// the control.
         private var describedButton: some View {
-            let button = Button()
-                .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-                .style(.iconButton)
-                .contentMode(.fit)
-                .width(64)
-                .height(64)
-                .stroke(Palette.outline)
-                .lineWidth(1)
-                .onClicked { taps += 1 }
+            let button = Button {
+                taps += 1
+            } label: {
+                Label("Layout", icon: "nav_layout.png")
+            }
+            .shows(.iconOnly)
+            .style(.iconButton)
+            .accessibilityIdentifier("semantics.described")
+            .contentMode(.fit)
+            .width(64)
+            .height(64)
+            .stroke(Palette.outline)
+            .lineWidth(1)
+            .shape(.roundedRectangle(12))
 
             return described
                 ? button.accessibilityLabel(Self.says).accessibilityHint(Self.hint)
@@ -10778,13 +14727,20 @@ enum Listings {
         """#,
         "ShapesSample": #"""
         // Sources/Samples/Shapes/ShapesSample.swift
+        @State private var rightToLeft = false
         @State private var evenOdd = true
+
+        private static let triangle = PathGeometry(from: Point(x: 28, y: 0)) { path in
+            path.line(to: Point(x: 56, y: 56))
+            path.line(to: Point(x: 0, y: 56))
+            path.close()
+        }
 
         /// A pentagram: five points, each joined to the one two along, so the
         /// outline crosses itself - which is the whole point of a fill rule.
         private static let star = [
-            Point(28, 0), Point(44.5, 50.6), Point(1.4, 19.3),
-            Point(54.6, 19.3), Point(11.5, 50.6),
+            Point(x: 28, y: 0), Point(x: 44.5, y: 50.6), Point(x: 1.4, y: 19.3),
+            Point(x: 54.6, y: 19.3), Point(x: 11.5, y: 50.6),
         ]
 
         var body: some View {
@@ -10808,7 +14764,10 @@ enum Listings {
 
                     Rectangle()
                         .fill(Palette.accent)
-                        .cornerRadius(topLeft: 22, topRight: 4, bottomLeft: 4, bottomRight: 22)
+                        .cornerRadius(topStart: 26, topEnd: 0, bottomStart: 6, bottomEnd: 14)
+                        .stroke(.tomato)
+                        .lineWidth(3)
+                        .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
                         .width(56)
                         .height(56)
 
@@ -10818,7 +14777,10 @@ enum Listings {
                         .height(56)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
+
+                SwitchRow("Right-to-left corners", $rightToLeft)
+                    .alignment(horizontal: .center)
 
                 // A capsule's ends stay round at every size: wide, tall, or square.
                 HStack {
@@ -10833,28 +14795,28 @@ enum Listings {
                         .height(80)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("Stroked")
 
                 // Two rows of three: six shapes side by side stand wider than a phone.
                 VStack {
                     HStack {
-                        Line(from: Point(0, 0), to: Point(56, 56))
+                        Line(from: Point(x: 0, y: 0), to: Point(x: 56, y: 56))
                             .stroke(Palette.accent)
                             .lineWidth(4)
                             .lineCap(.round)
                             .width(56)
                             .height(56)
 
-                        Line(from: Point(0, 28), to: Point(56, 28))
+                        Line(from: Point(x: 0, y: 28), to: Point(x: 56, y: 28))
                             .stroke(Palette.accent)
                             .lineWidth(4)
                             .dash([3, 2])
                             .width(56)
                             .height(56)
 
-                        Polyline([Point(0, 44), Point(14, 12), Point(30, 34), Point(56, 4)])
+                        Polyline([Point(x: 0, y: 44), Point(x: 14, y: 12), Point(x: 30, y: 34), Point(x: 56, y: 4)])
                             .stroke(Palette.accent)
                             .lineWidth(4)
                             .lineJoin(.round)
@@ -10864,9 +14826,8 @@ enum Listings {
                     .spacing(28)
 
                     HStack {
-                        // The one shape that is whatever you can write down: SVG path
-                        // syntax, normalized by StateUI for every native host.
-                        Path("M 28,0 L 56,56 L 0,56 Z")
+                        // Both figures share one outline. Only the second leans.
+                        Path(Self.triangle)
                             .fill(Palette.accent)
                             .width(56)
                             .height(56)
@@ -10875,7 +14836,7 @@ enum Listings {
                         // every view takes, drawn whole: a lean draws here, and the
                         // stroke follows the shape it makes. On any shape, not only
                         // a Path. Narrowed first, the lean stays inside its room.
-                        Path("M 28,0 L 56,56 L 0,56 Z")
+                        Path(Self.triangle)
                             .fill(Palette.accent)
                             .geometryTransform(.scaleX(0.6).skew(20, 0))
                             .width(56)
@@ -10891,14 +14852,14 @@ enum Listings {
                     .spacing(28)
                 }
                 .spacing(16)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("Where the dashes start")
 
                 // The same dashes twice, half a pattern apart: the offset, like
                 // the pattern itself, is counted in stroke widths.
                 VStack {
-                    Line(from: Point(0, 4), to: Point(200, 4))
+                    Line(from: Point(x: 0, y: 4), to: Point(x: 200, y: 4))
                         .stroke(Palette.accent)
                         .lineWidth(4)
                         .dash([3, 2])
@@ -10906,7 +14867,7 @@ enum Listings {
                         .width(200)
                         .height(8)
 
-                    Line(from: Point(0, 4), to: Point(200, 4))
+                    Line(from: Point(x: 0, y: 4), to: Point(x: 200, y: 4))
                         .stroke(Palette.accent)
                         .lineWidth(4)
                         .dash([3, 2])
@@ -10915,7 +14876,7 @@ enum Listings {
                         .height(8)
                 }
                 .spacing(10)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("How far a sharp corner reaches")
 
@@ -10923,7 +14884,7 @@ enum Listings {
                 // edges on until they cross, and the limit is how long that join
                 // may be, in stroke widths; past it the point is cut flat.
                 HStack {
-                    Polyline([Point(10, 4), Point(28, 48), Point(46, 4)])
+                    Polyline([Point(x: 10, y: 4), Point(x: 28, y: 48), Point(x: 46, y: 4)])
                         .stroke(Palette.accent)
                         .lineWidth(8)
                         .lineJoin(.miter)
@@ -10931,7 +14892,7 @@ enum Listings {
                         .width(56)
                         .height(72)
 
-                    Polyline([Point(10, 4), Point(28, 48), Point(46, 4)])
+                    Polyline([Point(x: 10, y: 4), Point(x: 28, y: 48), Point(x: 46, y: 4)])
                         .stroke(Palette.accent)
                         .lineWidth(8)
                         .lineJoin(.miter)
@@ -10940,7 +14901,7 @@ enum Listings {
                         .height(72)
                 }
                 .spacing(12)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
                 SectionTitle("An outline that crosses itself")
 
@@ -10949,23 +14910,23 @@ enum Listings {
                     .fillRule(evenOdd ? .evenOdd : .nonzero)
                     .width(56)
                     .height(56)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SwitchRow("Even-odd fill", $evenOdd)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("Made of a material")
 
                 // Over stripes, so what each figure lets through shows.
                 ZStack {
                     HStack {
-                        Space()
+                        Spacer()
                             .background(.tomato)
-                        Space()
+                        Spacer()
                             .background(.gold)
-                        Space()
+                        Spacer()
                             .background(.steelBlue)
-                        Space()
+                        Spacer()
                             .background(Palette.accent)
                     }
 
@@ -10989,8 +14950,7 @@ enum Listings {
                             .height(64)
                     }
                     .spacing(16)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
                 }
                 .height(100)
                 .shape(.roundedRectangle(14))
@@ -11009,21 +14969,243 @@ enum Listings {
         var body: some View {
             VStack {
                 TextField($words)
+                    .accessibilityLabel("Words to share")
                 TextField($address)
+                    .accessibilityLabel("Address to share")
 
-                // False is a cancel; a platform with no share sheet throws why.
-                Button("Share")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        do {
-                            let shared = try await window.share(text: words, address: address)
-                            answer = shared ? "shared" : "cancelled"
-                        } catch {
-                            answer = "\(error)"
-                        }
-                    }
+                // A platform may confirm only the choice of a target.
+                Button("Share", policy: .ignoreWhileRunning, action: share)
+                    .accessibilityIdentifier("share.share")
 
                 Text(answer)
+                    .font(.size(15))
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(10)
+        }
+
+        private func share() async throws {
+            do {
+                answer = switch try await window.share(text: words, address: address) {
+                case .completed: "completed"
+                case .targetSelected: "target selected"
+                case .cancelled: "cancelled"
+                case .unconfirmed: "no confirmation"
+                }
+            } catch {
+                answer = "\(error)"
+            }
+        }
+        """#,
+        "SharedOutline": #"""
+        // Sources/Samples/Shapes/CanvasSample.swift
+        @State private var filled = true
+
+        var body: some View {
+            let heart = PathGeometry(from: Point(x: 40, y: 74)) { path in
+                path.cubic(to: Point(x: 4, y: 28), control1: Point(x: 28, y: 62), control2: Point(x: 4, y: 46))
+                path.cubic(to: Point(x: 40, y: 18), control1: Point(x: 4, y: 6), control2: Point(x: 28, y: 6))
+                path.cubic(to: Point(x: 76, y: 28), control1: Point(x: 52, y: 6), control2: Point(x: 76, y: 6))
+                path.cubic(to: Point(x: 40, y: 74), control1: Point(x: 76, y: 46), control2: Point(x: 52, y: 62))
+                path.close()
+            }
+            let ink = Palette.accent
+            let inside = filled ? ink : Color.transparent
+            VStack {
+                HStack {
+                    VStack {
+                        // Center the path at its own size to match the canvas coordinates.
+                        Path(heart).fill(inside).stroke(ink).lineWidth(3)
+                            .contentMode(.center)
+                            .width(80).height(80)
+                        Text("Path")
+                    }
+                    VStack {
+                        Canvas {
+                            Draw.fillColor(inside)
+                            Draw.fillPath(heart)
+                            Draw.strokeColor(ink)
+                            Draw.lineWidth(3)
+                            Draw.strokePath(heart)
+                        }
+                        .width(80).height(80)
+                        Text("Canvas")
+                    }
+                }
+                .spacing(28)
+                .alignment(horizontal: .center)
+                SwitchRow("Fill both", $filled)
+                    .alignment(horizontal: .center)
+            }
+            .spacing(16)
+        }
+        """#,
+        "SharedPictures": #"""
+        // Sources/Samples/Animation/TransitionSample.swift
+        static let tints: [Color] = [Palette.accent, Palette.brand, AppColors.violetLight]
+
+        @State private var chosen: Int?
+
+        var body: some View {
+            ZStack {
+                if let chosen {
+                    // THE PICTURE: another view than its thumbnail, of the same
+                    // transition id - it sets out from where the thumbnail is
+                    // drawn. Its scope keeps it from the tiles below, numbered too.
+                    Rectangle()
+                        .fill(Self.tints[chosen])
+                        .cornerRadius(12)
+                        .height(150)
+                        .transitionID(chosen)
+                        .transitionScope("pictures")
+                        // Slow enough to see the way.
+                        .motionLaw(.eased(.milliseconds(700), curve: .sineInOut))
+                        .onTapped { self.chosen = nil }
+                        .accessibilityIdentifier("shared.picture")
+                } else {
+                    HStack {
+                        ForEach([0, 1, 2]) { item in
+                            Rectangle()
+                                .fill(Self.tints[item])
+                                .cornerRadius(6)
+                                .width(56)
+                                .height(40)
+                                // THE THUMBNAIL has its picture's transition id;
+                                // going back, it sets out from where the picture
+                                // is drawn at that moment.
+                                .transitionID(item)
+                                .transitionScope("pictures")
+                                .motionLaw(.eased(.milliseconds(700), curve: .sineInOut))
+                                .onTapped { chosen = item }
+                                .accessibilityIdentifier("shared.thumbnail.\(item)")
+                        }
+                    }
+                    .spacing(8)
+                    .alignment(horizontal: .start, vertical: .top)
+                }
+            }
+            .height(150)
+        }
+        """#,
+        "SharedTextRows": #"""
+        // Sources/Samples/State/ControlSample.swift
+        /// The words every row's field shows.
+        @State private var name = ""
+        @State private var rows = [1, 2]
+        @State private var says = "Edit a row, reverse the rows, edit it again."
+
+        var body: some View {
+            VStack {
+                ForEach(rows) { row in
+                    SharedTextRow(row: row, name: $name, says: $says)
+                }
+
+                HStack {
+                    Button("Add a row") { rows.append((rows.max() ?? 0) + 1) }
+                        .accessibilityIdentifier("control.add")
+                    Button("Reverse") { rows.reverse() }
+                        .accessibilityIdentifier("control.reverse")
+                    Button("Remove the last") { rows.removeLast() }
+                        .accessibilityIdentifier("control.remove")
+                        .isEnabled(rows.count > 1)
+                }
+                .spacing(10)
+                .wraps(true)
+
+                Text(says)
+                    .accessibilityIdentifier("control.rows.says")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+
+        /// One row: a field named `editor`, as every row's is, and the handle the row keeps for it.
+        private struct SharedTextRow: View {
+            let row: Int
+            @Binding var name: String
+            @Binding var says: String
+            @State private var editor = Control<TextField>()
+
+            var body: some View {
+                Grid {
+                    TextField($name)
+                        .accessibilityIdentifier("control.row.\(row)")
+                        .placeholder("Row \(row)")
+                        .id("editor")
+                        .control(editor)
+
+                    // The handle is the row's own, so the keyboard goes to this row's field.
+                    Button("Edit \(row)", policy: .ignoreWhileRunning, action: edit)
+                        .accessibilityIdentifier("control.edit.\(row)")
+                        .gridColumn(1)
+                }
+                .columns(.fill, .automatic)
+                .columnSpacing(10)
+            }
+
+            private func edit() async throws {
+                says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
+            }
+        }
+        """#,
+        "SharedTiles": #"""
+        // Sources/Samples/Animation/TransitionSample.swift
+        static let tints: [Color] = [
+            Color(hex: 0x7C3AED), Color(hex: 0x2563EB), Color(hex: 0x0D9488),
+            Color(hex: 0xD97706), Color(hex: 0xDB2777), Color(hex: 0x16A34A),
+        ]
+
+        @State private var asGrid = false
+
+        var body: some View {
+            VStack {
+                SwitchRow("As a grid", $asGrid)
+                    .accessibilityIdentifier("shared.tiles.grid")
+
+                VStack {
+                    if asGrid {
+                        // THE GRID: the same ids, larger, three to a row.
+                        Grid {
+                            ForEach(Array(Self.tints.indices)) { tile in
+                                Self.tile(tile, corner: 12)
+                                    .gridRow(tile / 3)
+                                    .gridColumn(tile % 3)
+                            }
+                        }
+                        .rows(.fixed(84, count: 2))
+                        .columns(.fill(count: 3))
+                        .rowSpacing(8)
+                        .columnSpacing(8)
+                    } else {
+                        // THE ROW: each tile small and round.
+                        HStack {
+                            ForEach(Array(Self.tints.indices)) { tile in
+                                Self.tile(tile, corner: 20)
+                                    .width(40)
+                                    .height(40)
+                            }
+                        }
+                        .spacing(8)
+                    }
+                }
+                .height(200)
+            }
+            .spacing(12)
+        }
+
+        /// One tile: its color, its corner, and its transition id - its number,
+        /// in the tiles' scope. The tile made takes over where the one of its id
+        /// was drawn, how fast it was moving and its corner, and goes on from
+        /// there onto its own place.
+        static func tile(_ index: Int, corner: Double) -> some View {
+            Rectangle()
+                .fill(tints[index])
+                .cornerRadius(corner)
+                .transitionID(index)
+                .transitionScope("tiles")
+                .motionLaw(.spring(response: .milliseconds(480), damping: 0.78))
         }
         """#,
         "ShortList": #"""
@@ -11034,20 +15216,28 @@ enum Listings {
         var body: some View {
             VStack {
                 HStack {
-                    Switch("Show the list", isOn: $shown)
+                    Toggle("Show the list", isOn: $shown).kind(.switch)
+                        .accessibilityIdentifier("loading.short.shown")
 
                     Text("asked \(asked) times")
-                        .verticalAlignment(.center)
+                        .font(.size(13))
+                        .textColor(Palette.accent)
+                        .accessibilityIdentifier("loading.short.asked")
+                        .alignment(vertical: .center)
                 }
+                .spacing(12)
 
                 // Three items, all within five of the end - but while the list
                 // has no room, it shows none of them, and no end is reached.
                 ItemsView(0..<3) { number in
                     Text("Item \(number + 1)")
+                        .font(.size(14))
+                        .padding(horizontal: 14, vertical: 10)
                 }
                 .onEndReached(within: 5) { asked += 1 }
                 .height(shown ? 160 : 0)
             }
+            .spacing(10)
         }
         """#,
         "ShortcutKeys": #"""
@@ -11058,48 +15248,56 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Text("Press Command or Control with S, with Shift and S, with Shift and E, then 1 or 2 alone.")
+                Text("Press Command or Control with S, with Shift and S, E or D, then 1 or 2 alone.")
+                    .font(.size(14))
 
                 HStack {
                     // Command on Apple's platforms, Control elsewhere.
-                    Button("Save")
+                    Button("Save") { pressed("Save") }
                         .keyboardShortcut("s")
-                        .onClicked { pressed("Save") }
 
-                    Button("Save As")
+                    Button("Save As") { pressed("Save As") }
                         .keyboardShortcut("s", modifiers: [.primary, .shift])
-                        .onClicked { pressed("Save As") }
 
                     // A key alone is a shortcut too.
-                    Button("First")
+                    Button("First") { pressed("First") }
                         .keyboardShortcut("1", modifiers: [])
-                        .onClicked { pressed("First") }
+
+                    // A menu's entry takes its shortcut while the menu stays closed.
+                    Menu("More") {
+                        Button("Duplicate") { pressed("Duplicate") }
+                            .keyboardShortcut("d", modifiers: [.primary, .shift])
+                    }
                 }
+                .spacing(12)
+                .wraps(true)
 
                 // While this field is typed into, 1 and 2 write themselves.
                 TextField($note)
                     .placeholder("Type here")
+                    .accessibilityIdentifier("shortcut.note")
 
                 Text("Pressed \(saved) time\(saved == 1 ? "" : "s"), last: \(last)")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+                    .accessibilityIdentifier("shortcut.last")
                     // A context menu shows the shortcut; the menu bar's entry acts on it.
                     .contextMenu {
-                        MenuItem("Export…")
+                        Button("Export…") { pressed("Export from the context menu") }
                             .keyboardShortcut("e", modifiers: [.primary, .shift])
-                            .onClicked { pressed("Export from the context menu") }
                     }
             }
+            .spacing(16)
             .menuBar {
                 Menu("File") {
-                    MenuItem("Export…")
+                    Button("Export…") { pressed("Export") }
                         .keyboardShortcut("e", modifiers: [.primary, .shift])
-                        .onClicked { pressed("Export") }
                 }
                 .joins(.file)
             }
             .toolbar {
-                ToolbarButton("Mark")
+                Button("Mark") { pressed("Mark") }
                     .keyboardShortcut("2", modifiers: [])
-                    .onClicked { pressed("Mark") }
             }
         }
 
@@ -11116,38 +15314,86 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Text("Open the split view, hide its sidebar and press 3.")
+                Text("Open the sidebar view, hide its sidebar and press 3.")
+                    .font(.size(14))
 
-                Button("Open the split view")
-                    .onClicked { open = true }
+                Button("Open the sidebar view") { open = true }
+                    .accessibilityIdentifier("shortcut.split.open")
 
                 Text("Last pressed: \(last)")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
             .sheet(isPresented: $open) {
-                SplitView {
+                SidebarView {
                     VStack {
-                        Button("The sidebar's 3")
+                        Button("The sidebar's 3") { last = "the sidebar's" }
                             .keyboardShortcut("3", modifiers: [])
-                            .onClicked { last = "the sidebar's" }
                     }
+                    .padding(16)
                     .pageTitle("Sidebar")
                 } detail: {
                     VStack {
-                        Button("The detail's 3")
+                        Button("The detail's 3") { last = "the detail's" }
                             .keyboardShortcut("3", modifiers: [])
-                            .onClicked { last = "the detail's" }
 
-                        Switch("Sidebar", isOn: $showsSidebar)
+                        Toggle("Sidebar", isOn: $showsSidebar).kind(.switch)
+                            .accessibilityIdentifier("shortcut.split.sidebar")
 
                         Text("Last pressed: \(last)")
 
-                        Button("Done")
-                            .onClicked { open = false }
+                        Button("Done") { open = false }
+                            .accessibilityIdentifier("shortcut.split.done")
                     }
+                    .spacing(12)
+                    .padding(16)
                     .pageTitle("Detail")
                 }
                 .showsSidebar($showsSidebar)
             }
+        }
+        """#,
+        "SidebarViewSample": #"""
+        // Sources/Samples/Navigation/SidebarViewSample.swift
+        /// Where the gallery is: this sample opens and closes the menu, and sends
+        /// the user to the section the menu does not always list.
+        let nav: Navigation
+
+        var body: some View {
+            VStack {
+                Text("Open the menu - every row in it a view - and narrow the window to lay it over the page.")
+                    .font(.size(14))
+
+                SwitchRow("Menu open", nav.$menuOpen)
+                    .alignment(horizontal: .center)
+
+                SwitchRow("Menu button", nav.$showsMenuButton)
+                    .alignment(horizontal: .center)
+
+                // Where the platform places the menu for the room, as the split
+                // view writes it.
+                Text(nav.menuOverlays ? "The menu lies over the page" : "The menu stands beside the page")
+                    .font(.size(14))
+                    .alignment(horizontal: .center)
+
+                HStack {
+                    Toggle(nav.$listsHiddenRow).kind(.switch)
+                        .accessibilityIdentifier("sidebarview.hiddenRow")
+                        .accessibilityLabel("Show the row that is not in the list")
+
+                    Text(nav.listsHiddenRow
+                        ? "The menu lists \"Not in the list\""
+                        : "The menu does not list it")
+                        .font(.size(14))
+                        .alignment(vertical: .center)
+                }
+                .spacing(10)
+
+                Button("Go there anyway") { nav.open(.hidden) }
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
         }
         """#,
         "SizingSample": #"""
@@ -11177,9 +15423,11 @@ enum Listings {
                 // at the width they stand at - as tall as their lines there.
                 row("minimumWidth(240), maximumWidth(120)",
                     Text("A floor above the ceiling wins, and the words wrap at it.")
+                        .background(Palette.well)
                         .minimumWidth(240)
                         .maximumWidth(120)
-                        .horizontalAlignment(.start))
+                        .alignment(horizontal: .start)
+                        .accessibilityIdentifier("sizing.floor"))
 
                 // The pair is the point: both ask for 80 high, and only the one
                 // without a ceiling on it is allowed to have it.
@@ -11189,15 +15437,16 @@ enum Listings {
                             .fill(Palette.outline)
                             .width(60)
                             .height(80)
-                            .verticalAlignment(.start)
+                            .alignment(vertical: .top)
 
                         Rectangle()
                             .fill(Palette.accent)
                             .width(60)
                             .height(80)
                             .maximumHeight(32)
-                            .verticalAlignment(.start)
-                    })
+                            .alignment(vertical: .top)
+                    }
+                    .spacing(10))
 
                 // A child drawn past the layout's edge, cut off at it.
                 row("clipsContent(true)",
@@ -11220,6 +15469,7 @@ enum Listings {
                     .clipsContent(false)
                     .width(120))
             }
+            .spacing(14)
         }
 
         /// One example with the modifier that made it, so the column reads as a
@@ -11227,9 +15477,12 @@ enum Listings {
         private func row<Shown: View>(_ caption: String, _ view: Shown) -> some View {
             VStack {
                 Text(caption)
+                    .font(.size(11))
+                    .textColor(Palette.subtle)
 
                 view
             }
+            .spacing(6)
         }
         """#,
         "SliderSample": #"""
@@ -11245,19 +15498,29 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(soundOn ? "Volume: \(Int(volume))" : "Muted")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
                 Slider($volume)
+                    .accessibilityIdentifier("slider.volume")
+                    .accessibilityLabel("Volume")
                     .minimum(0)
                     .maximum(100)
                     .isEnabled(soundOn)
+                    .tint(Palette.accent)
                     .onPressed { dragging = true }
                     .onReleased { dragging = false }
 
                 Text(dragging ? "Dragging..." : "At rest")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
 
-                Switch("Sound", isOn: $soundOn)
-                    .horizontalAlignment(.center)
+                Toggle("Sound", isOn: $soundOn).kind(.switch)
+                    .accessibilityIdentifier("slider.sound")
+                    .tint(Palette.accent)
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "SpinnerSample": #"""
@@ -11271,47 +15534,97 @@ enum Listings {
                 DebugInfoLabel()
 
                 Spinner($loading)
+                    .tint(Palette.accent)
                     .height(48)
 
-                Switch("Working", isOn: $loading)
-                    .horizontalAlignment(.center)
+                Toggle("Working", isOn: $loading).kind(.switch)
+                    .accessibilityIdentifier("spinner.loading")
+                    .tint(Palette.accent)
+                    .alignment(horizontal: .center)
 
             }
+            .spacing(12)
         }
         """#,
         "SplitViewSample": #"""
-        // Sources/Samples/Navigation/SplitViewSample.swift
-        /// Where the gallery is: this sample opens and closes the menu, and sends
-        /// the user to the section the menu does not always list.
-        let nav: Navigation
+        // Sources/Samples/Layout/SplitViewSample.swift
+        @State(persistentKey: .splitComparison) private var comparison = SplitViewLayout()
+        @State private var vertical = false
+        @State private var draft = "let value = 2"
+        @State private var look = Look.dots
+
+        /// A standard look of the dividers, or a drawing of the sample's own.
+        enum Look: CaseIterable, Equatable {
+            case line, capsule, dots, own
+        }
 
         var body: some View {
             VStack {
-                Text("Open the menu - every row in it a view - and narrow the window to lay it over the page.")
-
-                SwitchRow("Menu open", nav.$menuOpen)
-                    .horizontalAlignment(.center)
-
-                SwitchRow("Menu button", nav.$showsMenuButton)
-                    .horizontalAlignment(.center)
-
-                // Where the platform places the menu for the room, as the split
-                // view writes it.
-                Text(nav.menuOverlays ? "The menu lies over the page" : "The menu stands beside the page")
-                    .horizontalAlignment(.center)
-
-                HStack {
-                    Switch(nav.$listsHiddenRow)
-
-                    Text(nav.listsHiddenRow
-                        ? "The menu lists \"Not in the list\""
-                        : "The menu does not list it")
-                        .verticalAlignment(.center)
+                // Its sizes, each axis's, kept across launches.
+                SplitView(vertical ? .vertical : .horizontal, layout: $comparison) {
+                    Text("let value = 1")
+                        .font(.size(15))
+                        .accessibilityLabel("Original")
+                        .id("original")
+                    TextEditor($draft)
+                        .accessibilityLabel("Working copy")
+                        .accessibilityIdentifier("splitview.draft")
+                        .id("working")
                 }
+                .height(160)
+                .accessibilityIdentifier("splitview.comparison")
 
-                Button("Go there anyway")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.open(.hidden) }
+                Toggle("Place working copy below", isOn: $vertical).kind(.switch)
+                    .accessibilityIdentifier("splitview.vertical")
+
+                Button("Swap panel sizes", action: swapSizes)
+                    .accessibilityIdentifier("splitview.swap")
+
+                Button("Reset sizes") { comparison = SplitViewLayout() }
+                    .isEnabled(comparison != SplitViewLayout())
+                    .accessibilityIdentifier("splitview.reset")
+
+                // Drag the first handle: the third panel keeps its width.
+                panels
+                    .height(100)
+                    .accessibilityIdentifier("splitview.panels")
+
+                Picker(Look.allCases, selection: $look) { "\($0)".titled }
+                    .accessibilityIdentifier("splitview.look")
+            }
+            .spacing(12)
+        }
+
+        private func swapSizes() {
+            let axis: Orientation = vertical ? .vertical : .horizontal
+            var sizes = comparison
+            let original = sizes[panel: .text("original"), along: axis]
+            let working = sizes[panel: .text("working"), along: axis]
+            guard original != working else { return }
+            sizes[panel: .text("original"), along: axis] = working
+            sizes[panel: .text("working"), along: axis] = original
+            comparison = sizes
+        }
+
+        private var panels: SplitView {
+            let panels = SplitView(.horizontal) {
+                Surface(.teal).minimumWidth(32)
+                Surface(.indigo).minimumWidth(32).splitLength(.proportional(2))
+                Surface(.orange).minimumWidth(32)
+            }
+            switch look {
+            case .line: return panels.dividerLook(.line)
+            case .capsule: return panels.dividerLook(.capsule)
+            case .dots: return panels.dividerLook(.dots)
+            case .own:
+                // A divider wide enough for the capsule, so it stands between the panels and on neither.
+                return panels.dividerThickness(10).divider { divider in
+                    Capsule()
+                        .fill(divider.isResizing ? Color.green : divider.isHovered ? .orange : .gray)
+                        .width(6)
+                        .height(40)
+                        .opacity(divider.isRevealed ? 1 : 0)
+                }
             }
         }
         """#,
@@ -11323,16 +15636,21 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Present the sheet, press its actions and push a page.")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
 
-                Button("Present the stack")
-                    .horizontalAlignment(.center)
-                    .onClicked { presented = true }
+                Button("Present the stack") { presented = true }
+                    .accessibilityIdentifier("sheets.stack")
+                    .alignment(horizontal: .center)
                     .sheet(isPresented: $presented) {
                         DraftSheet(said: $said)
                     }
 
                 Text(said)
+                    .font(.monospaced.size(13))
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
         }
 
         /// A draft's stack in a sheet: the bar's actions are its pages', and Help is
@@ -11347,73 +15665,115 @@ enum Listings {
                     VStack {
                         Text(said)
                         Text(pinned ? "Pinned" : "Not pinned")
-                        Button("Push a page")
-                            .onClicked { path.append(path.count + 1) }
+                            .textColor(Palette.subtle)
+                        Button("Push a page") { path.append(path.count + 1) }
+                            .accessibilityIdentifier("sheets.push")
                     }
+                    .spacing(16)
+                    .padding(24)
                     .galleryPage("Draft")
                     .toolbar {
-                        ToolbarButton("Undo")
+                        Button("Undo") { said = "Undone." }
                             .id("sheet.undo")
                             .placement(at: .start)
-                            .onClicked { said = "Undone." }
 
                         ToolbarGroup {
-                            ToolbarButton("Save")
+                            Button("Save") { said = "Saved." }
                                 .id("sheet.save")
-                                .onClicked { said = "Saved." }
-                                .menu(.split) {
-                                    MenuItem("Save a copy")
+                                .menu {
+                                    Button("Save a copy") { said = "Saved a copy." }
                                         .id("sheet.saveCopy")
-                                        .onClicked { said = "Saved a copy." }
                                 }
 
-                            ToolbarButton("Add")
-                                .id("sheet.add")
-                                .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                                .onClicked { said = "Added." }
+                            Button {
+                                said = "Added."
+                            } label: {
+                                Label("Add", icon: "menu_duplicate.png")
+                            }
+                            .id("sheet.add")
                         }
 
-                        ToolbarToggle("Pin", isOn: $pinned)
+                        Toggle(isOn: $pinned) { Label("Pin", icon: pinned ? "menu_star_on.png" : "menu_star.png") }
                             .id("sheet.pin")
-                            .icon(
-                                ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
-                                on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
 
-                        ToolbarButton("Delete")
+                        Button("Delete") { said = "Deleted." }
                             .id("sheet.delete")
                             .placement(at: .overflow)
                             .role(.destructive)
-                            .onClicked { said = "Deleted." }
                     }
                 } destination: { number in
                     Text("Page \(number)")
+                        .padding(24)
                         .galleryPage("Page \(number)")
                         .toolbar {
-                            ToolbarButton("Share")
+                            Button("Share") { said = "Shared page \(number)." }
                                 .id("sheet.share")
-                                .onClicked { said = "Shared page \(number)." }
                         }
                 }
                 // The stack's own action, on the bar of every page it shows.
                 .toolbar {
-                    ToolbarButton("Help")
+                    Button("Help") { said = "Help for every page." }
                         .id("sheet.help")
-                        .onClicked { said = "Help for every page." }
                 }
             }
+        }
+        """#,
+        "StackInsetSample": #"""
+        // Sources/Samples/Navigation/StackInsetSample.swift
+        @State private var presented = false
+        @State private var path: [Int] = []
+        @State private var note = ""
+
+        var body: some View {
+            Button("Open the tour") { presented = true }
+                .sheet(isPresented: $presented) { tour }
+        }
+
+        private var tour: some View {
+            NavigationStack($path) {
+                stop(1)
+            } destination: { number in
+                stop(number)
+            }
+            // Written on the stack, the inset is the stack's: no page of it
+            // moves the field, or takes the keyboard from it.
+            .safeAreaInset(edge: .bottom) {
+                VStack {
+                    TextField($note)
+                        .placeholder("Your notes")
+                }
+                .padding(12)
+            }
+        }
+
+        private func stop(_ number: Int) -> some View {
+            VStack {
+                Text("Stop \(number)")
+                    .font(.size(28))
+                Button("Next stop") { path.append(number + 1) }
+                Button("Close") { presented = false }
+            }
+            .spacing(16)
+            .alignment(horizontal: .center, vertical: .center)
+            .galleryPage("Stop \(number)")
         }
         """#,
         "StackLayoutSample": #"""
         // Sources/Samples/Layout/StackLayoutSample.swift
         @State private var spaced = true
+        @State private var asksAGap = true
         @State private var onBaseline = true
         @State private var wraps = true
+        @State private var vertical = false
+        @State private var widerLines = false
 
-        /// Where a wrapped line shorter than the row stands.
+        /// Where a line shorter than the available space stands along the stack.
         @State private var lines = TextAlignment.start
+
+        /// The folder last opened from either side of the separator.
+        @State private var opened = "nothing"
         static let tags = [
-            "Button", "Toggle", "Slider", "Picker", "Text", "Image", "Stack", "Grid",
-            "Scroll", "List", "Map", "Sheet", "Menu", "Toolbar", "Tab", "Split",
+            "One", "Two", "Three", "Four", "Five", "Six", "Seven",
         ]
 
         var body: some View {
@@ -11425,6 +15785,7 @@ enum Listings {
                     StackCell(text: "Two")
                     StackCell(text: "Three")
                 }
+                .spacing(8)
 
                 SectionTitle("Horizontal")
 
@@ -11433,23 +15794,25 @@ enum Listings {
                     StackCell(text: "Two")
                     StackCell(text: "Three")
                 }
+                .spacing(8)
 
                 SectionTitle("Alignment")
 
                 // Where a child sits in the room its stack gives it.
                 VStack {
                     StackCell(text: "start")
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
 
                     StackCell(text: "center")
-                        .horizontalAlignment(.center)
+                        .alignment(horizontal: .center)
 
                     StackCell(text: "end")
-                        .horizontalAlignment(.end)
+                        .alignment(horizontal: .end)
 
                     StackCell(text: "fill")
-                        .horizontalAlignment(.fill)
+                        .alignment(horizontal: .fill)
                 }
+                .spacing(8)
 
                 SectionTitle("First baseline")
 
@@ -11457,24 +15820,42 @@ enum Listings {
                 // rests its first line of words on the row's baseline.
                 HStack {
                     Text("Total")
-                        .verticalAlignment(onBaseline ? .firstBaseline : .center)
+                        .font(.size(13))
+                        .alignment(vertical: onBaseline ? .firstBaseline : .center)
                     Text("€120")
-                        .fontWeight(.bold)
-                        .verticalAlignment(onBaseline ? .firstBaseline : .center)
+                        .font(.size(34).weight(.bold))
+                        .alignment(vertical: onBaseline ? .firstBaseline : .center)
                 }
+                .spacing(8)
 
-                Switch("On one baseline", isOn: $onBaseline)
+                Toggle("On one baseline", isOn: $onBaseline).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.baseline")
 
-                SectionTitle("Space")
+                SectionTitle("Spacer")
 
-                // A space takes the room the other children leave.
+                // A spacer takes the room the other children leave.
                 HStack {
                     StackCell(text: "Draft")
-                    if spaced { Space() }
+                    if spaced { Spacer() }
                     StackCell(text: "Send")
                 }
+                .spacing(8)
 
-                Switch("Space", isOn: $spaced)
+                Toggle("Spacer", isOn: $spaced).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.spaced")
+
+                // A row only as long as its children: a spacer asking a width
+                // keeps that gap, and gives it back first where room runs short.
+                HStack {
+                    StackCell(text: "Draft")
+                    Spacer().preferredWidth(asksAGap ? 48 : 0)
+                    StackCell(text: "Send")
+                }
+                .spacing(8)
+                .alignment(horizontal: .start)
+
+                Toggle("Ask 48 wide", isOn: $asksAGap).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.asksAGap")
 
                 SectionTitle("Short of room")
 
@@ -11483,47 +15864,81 @@ enum Listings {
                 // line, ends where the room does.
                 HStack {
                     Text("A title longer than the row has room for beside its button")
-                    Button("Open")
+                    Button("Open") {}
                 }
+                .spacing(8)
 
                 HStack {
                     Text("A title longer than the row has room for beside its button")
                         .maximumLines(1)
-                    Button("Open")
+                    Button("Open") {}
                 }
+                .spacing(8)
 
-                SectionTitle("Wraps")
+                SectionTitle("Direction and wrapping")
 
-                // A row that wraps goes on onto the next line where its room
-                // ends; on one line, its words share the room it has.
-                HStack {
-                    ForEach(Self.tags, id: \.self) { StackCell(text: $0) }
-                }
-                .wraps(wraps)
-                .lineAlignment(lines)
+                wrappedCells
+                    .width(220)
+                    .height(160)
+                    .clipsContent(true)
 
-                Switch("Wraps", isOn: $wraps)
+                Toggle("Vertical", isOn: $vertical).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.vertical")
 
-                // Where a line shorter than the row stands.
+                Toggle("Wraps", isOn: $wraps).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.wraps")
+
+                Toggle("Extra space between lines", isOn: $widerLines).kind(.switch)
+                    .accessibilityIdentifier("stackLayout.widerLines")
+
+                // Where a shorter row or column stands along its axis.
                 Picker([TextAlignment.start, .center, .end], selection: $lines) { "\($0)".titled }
-                    .presentation(.segmented)
+                    .accessibilityLabel("Lines")
+                    .kind(.segmented)
 
                 SectionTitle("Separator")
 
-                // The platform's own line, across its stack.
+                // The platform's own line, across its stack: what stands on
+                // either side of it acts as it would without it.
                 VStack {
-                    Text("Inbox")
+                    Button("Inbox") { opened = "Inbox" }
+                        .accessibilityIdentifier("stackLayout.inbox")
                     Separator()
-                    Text("Archive")
+                    Button("Archive") { opened = "Archive" }
+                        .accessibilityIdentifier("stackLayout.archive")
                 }
+                .spacing(8)
+
+                Text("Opened \(opened)")
+                    .accessibilityIdentifier("stackLayout.opened")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
 
                 HStack {
                     Text("Bold")
-                        .fontWeight(.bold)
+                        .font(.weight(.bold))
                     Separator()
                     Text("Italic")
+                        .font(.attributes(.italic))
+                }
+                .spacing(8)
+            }
+            .spacing(12)
+        }
+
+        private var wrappedCells: Stack {
+            // Changing the axis moves the same seven cells. Without a separate
+            // line spacing, the gap is 8 both along and between lines.
+            let stack = Stack(vertical ? .vertical : .horizontal) {
+                ForEach(Self.tags) { tag in
+                    StackCell(text: tag).width(64).height(32)
                 }
             }
+            .wraps(wraps)
+            .lineAlignment(lines)
+            .spacing(8)
+
+            return widerLines ? stack.lineSpacing(16) : stack
         }
 
         /// One block of color with a word in it, so an arrangement is visible.
@@ -11532,6 +15947,12 @@ enum Listings {
 
             var body: some View {
                 Text(text)
+                    .font(.size(13))
+                    .textColor(.white)
+                    .background(Palette.accent)
+                    // A cell is 64 wide: its words keep 48 of it, room for the longest of them.
+                    .padding(horizontal: 8, vertical: 8)
+                    .textAlignment(horizontal: .center)
             }
         }
         """#,
@@ -11573,10 +15994,15 @@ enum Listings {
                     DebugInfoLabel()
 
                     TextField(basket.$note)
+                        .accessibilityIdentifier("stateClass.note")
+                        .accessibilityLabel("A note on the basket")
                         .placeholder("A note on the basket")
 
                     Text(basket.note.isEmpty ? "No note yet" : "Note: \(basket.note)")
+                        .font(.size(17))
+                        .textAlignment(horizontal: .center)
                 }
+                .spacing(14)
             }
         }
 
@@ -11587,25 +16013,29 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(basket.items.count) item(s)")
+                    .font(.size(22))
+                    .textAlignment(horizontal: .center)
 
                 Text(basket.summary)
+                    .font(.size(15))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
 
                 HStack {
-                    Button("Add")
-                        .onClicked { basket.items.append("Item \(basket.items.count + 1)") }
+                    Button("Add") { basket.items.append("Item \(basket.items.count + 1)") }
 
-                    Button("Remove")
+                    Button("Remove") { basket.items.removeLast() }
                         .isEnabled(!basket.items.isEmpty)
-                        .onClicked { basket.items.removeLast() }
                 }
-                .horizontalAlignment(.center)
+                .spacing(12)
+                .alignment(horizontal: .center)
 
                 NoteRow(basket: $basket)
 
-                Button("Tap a plain property (\(basket.plainTaps))")
-                    .onClicked { basket.plainTaps += 1 }
+                Button("Tap a plain property (\(basket.plainTaps))") { basket.plainTaps += 1 }
 
             }
+            .spacing(14)
         }
         """#,
         "StateSample": #"""
@@ -11622,45 +16052,60 @@ enum Listings {
             ZStack {
                 VStack {
                     Text("This closure reads `counter`")
-                        .tracking(1)
+                        .font(.size(11))
+                        .letterSpacing(1)
+                        .textColor(Palette.accent)
 
                     // THIS closure reads `counter`, so a write to it rebuilds THIS
                     // closure - and the reading says `for counter`.
                     DebugInfoLabel()
 
                     Text("Count: \(counter)")
+                        .font(.size(22))
+                        .textAlignment(horizontal: .center)
 
                     HStack {
-                        Button("Increment")
-                            .onClicked { counter += 1 }
+                        Button("Increment") { counter += 1 }
 
-                        Button("Reset")
+                        Button("Reset") { counter = 0 }
                             .isEnabled(counter != 0)
-                            .onClicked { counter = 0 }
                     }
-                    .horizontalAlignment(.center)
+                    .spacing(12)
+                    .alignment(horizontal: .center)
 
                     ZStack {
                         VStack {
                             Text("And this one reads `name`")
-                                .tracking(1)
+                                .font(.size(11))
+                                .letterSpacing(1)
+                                .textColor(Palette.accent)
 
                             DebugInfoLabel()
 
                             TextField($name)
+                                .accessibilityIdentifier("state.name")
+                                .accessibilityLabel("Name")
                                 .placeholder("And the same for text")
 
                             Text(name.isEmpty ? "Hello, stranger" : "Hello, \(name)!")
+                                .font(.size(17))
+                                .textAlignment(horizontal: .center)
                         }
+                        .spacing(14)
                     }
                     .style(.card)
+                    .padding(14)
                     .stroke(Palette.outline)
                     .lineWidth(1)
+                    .shape(.roundedRectangle(10))
                 }
+                .spacing(14)
             }
             .style(.card)
+            .padding(14)
             .stroke(Palette.outline)
             .lineWidth(1)
+            .shape(.roundedRectangle(12))
         }
         """#,
         "StepperSample": #"""
@@ -11673,41 +16118,47 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Servings: \(Int(servings))")
+                    .font(.size(22))
+                    .textAlignment(horizontal: .center)
 
                 Stepper($servings)
+                    .accessibilityIdentifier("stepper.servings")
+                    .accessibilityLabel("Servings")
                     .minimum(1)
                     .maximum(12)
                     .step(1)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("A bigger step")
 
                 // The same value, stepped by five - and written back by hand,
                 // which is what the binding above does for you.
                 Stepper(servings)
+                    .accessibilityIdentifier("stepper.servings.bigStep")
+                    .accessibilityLabel("Servings, five at a time")
                     .minimum(1)
                     .maximum(12)
                     .step(5)
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
                     .onValueChanged { value in servings = value }
 
                 // One write: the value is the new one at once, the motion under
                 // the steppers is smooth, and each shows its steps alone on the way.
-                Button(servings < 7 ? "Twelve" : "One")
-                    .horizontalAlignment(.center)
-                    .onClicked { servings = servings < 7 ? 12 : 1 }
+                Button(servings < 7 ? "Twelve" : "One") { servings = servings < 7 ? 12 : 1 }
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "StyleSample": #"""
         // Sources/Samples/Styles/StyleSample.swift
         @State private var enabled = true
-        @State private var platformLook = false
+        @State private var platformStyle = false
         @State private var span = "Week"
 
         var body: some View {
-            // The gallery's styles, or the platform's own look.
-            let look: StyleKey<Button>? = platformLook ? .platform : nil
+            // The gallery's styles, or the platform's own.
+            let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
             return VStack {
                 DebugInfoLabel()
@@ -11716,44 +16167,61 @@ enum Listings {
                 // corners and the padding come from Style<Button> in AppStyles.swift,
                 // which every button wears.
                 HStack {
-                    Button("Save").style(look)
-                    Button("Cancel").style(look)
+                    Button("Save") {}.style(style)
+                    Button("Cancel") {}.style(style)
                 }
-                .horizontalAlignment(.center)
+                .spacing(12)
+                .alignment(horizontal: .center)
 
                 // A style can say what a control looks like in a STATE; hearing
-                // the control enter one is what .onVisualStateChanged is for, next
-                // door in the Visual states sample.
-                Button(enabled ? "Enabled" : "Disabled")
-                    .style(look)
+                // the control enter one is what .onControlStateChanged is for, next
+                // door in the Control states sample.
+                Button(enabled ? "Enabled" : "Disabled") {}
+                    .style(style)
                     .isEnabled(enabled)
-                    .horizontalAlignment(.center)
-                    .onClicked {}
+                    .alignment(horizontal: .center)
 
-                Switch("Enabled", isOn: $enabled)
-                    .horizontalAlignment(.center)
+                Toggle("Enabled", isOn: $enabled).kind(.switch)
+                    .accessibilityIdentifier("styles.enabled")
+                    .alignment(horizontal: .center)
 
-                Switch("Platform look", isOn: $platformLook)
-                    .horizontalAlignment(.center)
+                Toggle("Platform style", isOn: $platformStyle).kind(.switch)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("A style for a role")
 
                 // Each wears the style its role chooses, over the one every button
                 // wears: the role's style says only what the role changes.
                 HStack {
-                    Button("Keep").style(look).role(.cancel)
-                    Button("Delete").style(look).role(.destructive)
+                    Button("Keep") {}.style(style).role(.cancel)
+                    Button("Delete") {}.style(style).role(.destructive)
                 }
-                .horizontalAlignment(.center)
+                .spacing(12)
+                .alignment(horizontal: .center)
 
-                SectionTitle("A style for a presentation")
+                SectionTitle("A style with a picture")
 
-                // The segments wear the style their presentation chooses, over the
-                // one every picker wears.
+                // The style's picture stands beside the words, a lock while the
+                // button is disabled. A label that says it has none has none.
+                HStack {
+                    Button("Save") {}.style(.picturedSave)
+                    Button {} label: {
+                        Label("No picture", icon: nil)
+                    }
+                    .style(.picturedSave)
+                }
+                .spacing(12)
+                .isEnabled(enabled)
+                .alignment(horizontal: .center)
+
+                SectionTitle("A style for a kind of picker")
+
+                // The segments wear the style their kind chooses, over the one
+                // every picker wears.
                 Picker(["Day", "Week", "Month"], selection: $span) { $0 }
-                    .presentation(.segmented)
-                    .style(platformLook ? .platform : nil)
-                    .horizontalAlignment(.center)
+                    .kind(.segmented)
+                    .style(platformStyle ? .platform : nil)
+                    .alignment(horizontal: .center)
 
                 SectionTitle("A style asked for by name")
 
@@ -11774,6 +16242,7 @@ enum Listings {
                 Text("The same eleven words, and one of these declares a color.")
                     .style(.quoteLoud)
             }
+            .spacing(14)
         }
         """#,
         "SummedOffTheUIThread": #"""
@@ -11785,8 +16254,10 @@ enum Listings {
         var body: some View {
             VStack {
                 Text(result)
+                    .font(.size(15))
+                    .textColor(Palette.accent)
 
-                Button("Sum a million on another thread").onClicked {
+                Button("Sum a million on another thread") {
                     result = "Summing…"
                     let shown = $result
                     #if os(WASI)
@@ -11800,7 +16271,101 @@ enum Listings {
                     #endif
                 }
             }
-            .horizontalAlignment(.start)
+            .spacing(12)
+            .alignment(horizontal: .start)
+        }
+        """#,
+        "SurfaceSample": #"""
+        // Sources/Samples/Layout/SurfaceSample.swift
+        /// Whether the room between the words is a spacer rather than a surface.
+        @State private var spaced = false
+
+        /// How many taps the clear surface heard.
+        @State private var taps = 0
+
+        var body: some View {
+            VStack {
+                SectionTitle("Offered or left")
+
+                // Along a stack a surface is as long as it says: the one between the words says nothing, so it gets no
+                // room and is gone; the one at the foot says 24 and stands 24 tall. A spacer pushes, taking the rest.
+                VStack {
+                    Text("Top")
+                    if spaced {
+                        Spacer()
+                            .background(Palette.accent)
+                            .shape(.roundedRectangle(10))
+                    } else {
+                        Surface(Palette.accent)
+                            .shape(.roundedRectangle(10))
+                    }
+                    Text("Bottom")
+                    Surface(Palette.brand)
+                        .height(24)
+                        .shape(.roundedRectangle(6))
+                }
+                .spacing(8)
+                .height(160)
+
+                Toggle("A spacer, not a surface", isOn: $spaced).kind(.switch)
+                    .accessibilityIdentifier("surface.spaced")
+
+                SectionTitle("Across")
+
+                // As wide as it says, as tall as its row offers.
+                HStack {
+                    Surface(Palette.accent)
+                        .width(4)
+                    Text("Take the room you are given.")
+                        .font(.attributes(.italic))
+                        .padding(horizontal: 0, vertical: 8)
+                }
+                .spacing(10)
+
+                SectionTitle("Made of")
+
+                // Each over a stripe of color, so what it lets through shows.
+                Grid {
+                    tile("Color", Surface(Palette.accent), over: .tomato, words: Palette.onAccent).gridColumn(0)
+                    tile("Gradient", Surface(Palette.identity), over: .gold, words: Palette.onAccent).gridColumn(1)
+                    tile("Blur", Surface(.blur(.regular)), over: .steelBlue).gridColumn(2)
+                    tile("Glass", Surface(.glass(.regular)), over: .white).gridColumn(3)
+                }
+                .columns(.fill, .fill, .fill, .fill)
+                .height(110)
+                .shape(.roundedRectangle(14))
+                .clipsContent(true)
+
+                SectionTitle("For the hand")
+
+                // Clear, only outlined, it still hears a tap anywhere on it.
+                ZStack {
+                    Text(taps == 0 ? "Tap anywhere here" : taps == 1 ? "Tapped once" : "Tapped \(taps) times")
+                        .alignment(horizontal: .center, vertical: .center)
+                    Surface()
+                        .shape(.roundedRectangle(14))
+                        .stroke(Palette.outline)
+                        .lineWidth(1)
+                        .onTapped { taps += 1 }
+                        .accessibilityIdentifier("surface.hand")
+                }
+                .height(80)
+            }
+            .spacing(12)
+        }
+
+        /// A rounded surface with its name in its middle, standing alike on every side in a stripe of `stripe`.
+        private func tile(_ name: String, _ surface: Surface, over stripe: Color, words: Color = Palette.text) -> ZStack {
+            ZStack {
+                Surface(stripe)
+                surface
+                    .shape(.roundedRectangle(10))
+                    .margin(12)
+                Text(name)
+                    .font(.size(12).weight(.bold))
+                    .textColor(words)
+                    .alignment(horizontal: .center, vertical: .center)
+            }
         }
         """#,
         "SwipeSample": #"""
@@ -11816,10 +16381,14 @@ enum Listings {
 
                 ZStack {
                     Text("Swipe across this box")
+                        .font(.size(15))
+                        .padding(32)
+                        .textAlignment(horizontal: .center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 // A recognizer that listens for nothing recognizes nothing, so
                 // `directions` defaults to every way.
                 .onSwiped { direction in
@@ -11827,13 +16396,19 @@ enum Listings {
                 }
 
                 Text(swipe.isEmpty ? "nothing yet" : "Swiped \(swipe)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
                 ZStack {
                     Text("Left or right, and a long way")
+                        .font(.size(15))
+                        .padding(32)
+                        .textAlignment(horizontal: .center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 // Narrowed: two of the four ways, and a finger that must travel
                 // 150 device units before anything fires.
                 .onSwiped(directions: [.left, .right], threshold: 150) { direction in
@@ -11841,10 +16416,13 @@ enum Listings {
                 }
 
                 Text(narrowed.isEmpty ? "nothing yet" : "Swiped \(narrowed)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(12)
         }
 
-        private static func name(of direction: SwipeDirection) -> String {
+        private static func name(of direction: ScreenDirection) -> String {
             switch direction {
             case .left: return "left"
             case .right: return "right"
@@ -11853,54 +16431,33 @@ enum Listings {
             }
         }
         """#,
-        "SwitchSample": #"""
-        // Sources/Samples/BasicInput/SwitchSample.swift
-        @State private var soundOn = true
-        @State private var said = "not thrown yet"
-        @State private var alignment = Alignment.fill
-
-        static let alignments: [Alignment] = [.fill, .start, .center, .end]
-
-        var body: some View {
-            VStack {
-                // The flag is read here, so every flip builds this closure.
-                DebugInfoLabel()
-
-                Switch("Sound", isOn: $soundOn)
-                    // Runs beside the binding's write-back, carrying what the
-                    // switch NOW is rather than what this side guessed.
-                    .onToggled { on in said = on ? "thrown on" : "thrown off" }
-                    // Filling its row, its words stand at the start and the switch
-                    // at the end; aligned, it is as wide as the two together.
-                    .horizontalAlignment($alignment)
-
-                Picker(Self.alignments, selection: $alignment) { "\($0)".titled }
-                    .presentation(.segmented)
-
-                Text(soundOn ? "on" : "off")
-
-                Text(said)
-            }
-        }
-        """#,
         "TabsInASheet": #"""
         // Sources/Samples/Navigation/SheetsSample.swift
         @State private var presented = false
+        @State private var bound = true
         @State private var said = "Nothing done yet."
 
         var body: some View {
             VStack {
-                Text("Present the tabs, change tabs and press each tab's actions.")
+                Text("Present the tabs, change and swap them, press each tab's actions and close Drafts while it shows.")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
 
-                Button("Present the tabs")
-                    .horizontalAlignment(.center)
-                    .onClicked { presented = true }
+                Toggle("Bind the selection", isOn: $bound)
+                    .accessibilityIdentifier("sheets.bound")
+
+                Button("Present the tabs") { presented = true }
+                    .accessibilityIdentifier("sheets.tabs")
+                    .alignment(horizontal: .center)
                     .sheet(isPresented: $presented) {
-                        MailSheet(said: $said)
+                        MailSheet(said: $said, bound: bound)
                     }
 
                 Text(said)
+                    .font(.monospaced.size(13))
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
         }
 
         /// A mailbox's tabs in a sheet, each a stack.
@@ -11908,58 +16465,84 @@ enum Listings {
             enum Tab: Hashable, CaseIterable { case inbox, drafts }
 
             @Binding var said: String
+            let bound: Bool
             @State private var tab: Tab = .inbox
+            @State private var offered = Tab.allCases
             @State private var inbox: [Int] = []
             @State private var drafts: [Int] = []
 
             var body: some View {
-                TabView(Tab.allCases) { tab in
+                if bound {
+                    tabs.selection($tab)
+                        // Heard after the tab the user chose is written: never for one the code selects.
+                        .onSelectionChanged { said = "Opened the \(tab) tab." }
+                } else {
+                    // Unbound, the tab view keeps the tab the user chose itself - swapped too.
+                    tabs.onSelectionChanged { said = "Opened another tab." }
+                }
+            }
+
+            private var tabs: TabView<Tab> {
+                TabView(offered) { tab in
                     switch tab {
                     case .inbox:
                         NavigationStack($inbox) {
                             page("Inbox", path: $inbox)
                                 .toolbar {
-                                    ToolbarButton("Refresh")
+                                    Button("Refresh") { said = "Refreshed the inbox." }
                                         .id("tabs.refresh")
-                                        .onClicked { said = "Refreshed the inbox." }
                                 }
                         } destination: { number in
                             Text("Message \(number)").padding(24).galleryPage("Message \(number)")
                         }
                         .pageTitle("Inbox")
-                        .pageIcon(ImageSource(light: "tab_pages.png", dark: "tab_pages_dark.png"))
+                        .pageIcon("tab_pages.png")
 
                     case .drafts:
                         NavigationStack($drafts) {
                             page("Drafts", path: $drafts)
                                 .toolbar {
                                     ToolbarGroup {
-                                        ToolbarButton("New")
+                                        Button {
+                                            said = "Started a draft."
+                                        } label: {
+                                            Label("New", icon: "menu_duplicate.png")
+                                        }
                                             .id("tabs.new")
-                                            .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                                            .onClicked { said = "Started a draft." }
-                                        ToolbarButton("Send all")
+                                        Button("Send all") { said = "Sent every draft." }
                                             .id("tabs.send")
-                                            .onClicked { said = "Sent every draft." }
                                     }
                                 }
                         } destination: { number in
                             Text("Draft \(number)").padding(24).galleryPage("Draft \(number)")
                         }
                         .pageTitle("Drafts")
-                        .pageIcon(ImageSource(light: "tab_code.png", dark: "tab_code_dark.png"))
+                        .pageIcon("tab_code.png")
                     }
                 }
-                .selection($tab)
             }
 
-            /// A tab's first page: its name, and a button pushing a page onto its stack.
+            private func closeOrOpenDrafts() {
+                if let index = offered.firstIndex(of: .drafts) { offered.remove(at: index) } else { offered.append(.drafts) }
+            }
+
+            /// A tab's first page: its name, a button pushing a page onto its stack and one closing or opening Drafts.
             private func page(_ name: String, path: Binding<[Int]>) -> some View {
                 VStack {
                     Text(said)
-                    Button("Push a page")
-                        .onClicked { path.wrappedValue.append(path.wrappedValue.count + 1) }
+                    if bound { Text("The selection holds \(tab).") }
+                    Button("Push a page") { path.wrappedValue.append(path.wrappedValue.count + 1) }
+                        .accessibilityIdentifier("tabs.push.\(name.lowercased())")
+                    // Closed while it shows, Drafts leaves Inbox shown and the selection follows: nobody chose a tab, so
+                    // `onSelectionChanged` stays silent.
+                    Button(offered.contains(.drafts) ? "Close Drafts" : "Open Drafts", action: closeOrOpenDrafts)
+                        .accessibilityIdentifier("tabs.drafts.\(name.lowercased())")
+                    // Moved, the tab shown stays shown at its new place.
+                    Button("Swap the tabs") { offered.reverse() }
+                        .accessibilityIdentifier("tabs.swap.\(name.lowercased())")
                 }
+                .spacing(16)
+                .padding(24)
                 .galleryPage(name)
             }
         }
@@ -11970,10 +16553,10 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Button("Open the tabs")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.open(.tabs) }
+                Button("Open the tabs") { nav.open(.tabs) }
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "TapSample": #"""
@@ -11987,22 +16570,33 @@ enum Listings {
 
                 ZStack {
                     Text("Tap anywhere on this box")
+                        .font(.size(15))
+                        .padding(24)
+                        .textAlignment(horizontal: .center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .onTapped { taps += 1 }
 
                 ZStack {
                     Text("Double-tap this one to reset")
+                        .font(.size(15))
+                        .padding(24)
+                        .textAlignment(horizontal: .center)
                 }
                 .style(.card)
                 .stroke(Palette.outline)
                 .lineWidth(1)
+                .shape(.roundedRectangle(10))
                 .onTapped(count: 2) { taps = 0 }
 
                 Text("Tapped \(taps) time(s)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "TaskSleepSample": #"""
@@ -12022,60 +16616,99 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\(remaining)")
-                    .fontWeight(.bold)
+                    .font(.size(64).weight(.bold))
+                    .textColor(remaining == 0 ? Palette.subtle : Palette.accent)
+                    .textAlignment(horizontal: .center)
 
                 ProgressBar(total == 0 ? 0 : Double(remaining) / Double(total))
+                    .tint(Palette.accent)
 
                 HStack {
                     // A press while the loop runs cancels it - Stop, or Start
                     // straight after Reset - so no two loops count together.
-                    Button(running ? "Stop" : "Start")
-                        .onClicked(policy: .cancelPrevious) {
-                            if running {
-                                running = false
-                                return
-                            }
-
-                            if remaining == 0 { remaining = total }
-
-                            running = true
-
-                            // Plain Swift concurrency, on every platform: when the
-                            // sleep comes due, the handler resumes on `MainActor` -
-                            // the thread the host draws on - with no `Timer`
-                            // anywhere.
-                            while running && remaining > 0 {
-                                try await Task.sleep(for: .seconds(1))
-
-                                guard running else { return }
-
-                                remaining -= 1
-                            }
-
+                    Button(running ? "Stop" : "Start", policy: .cancelPrevious) {
+                        if running {
                             running = false
+                            return
                         }
 
-                    Button("Reset")
-                        .onClicked {
-                            running = false
-                            remaining = total
+                        if remaining == 0 { remaining = total }
+
+                        running = true
+
+                        // Plain Swift concurrency, on every platform: when the
+                        // sleep comes due, the action resumes on `MainActor` -
+                        // the thread the host draws on - with no `Timer`
+                        // anywhere.
+                        while running && remaining > 0 {
+                            try await Task.sleep(for: .seconds(1))
+
+                            guard running else { return }
+
+                            remaining -= 1
                         }
+
+                        running = false
+                    }
+
+                    Button("Reset") {
+                        running = false
+                        remaining = total
+                    }
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .alignment(horizontal: .center)
 
                 HStack {
                     ForEach([10, 30, 60]) { length in
-                        Button("\(length)s")
-                            .onClicked {
-                                running = false
-                                total = length
-                                remaining = length
-                            }
+                        Button("\(length)s") {
+                            running = false
+                            total = length
+                            remaining = length
+                        }
                     }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
             }
+            .spacing(12)
             .onDestroying { running = false }
+        }
+        """#,
+        "TemperatureReading": #"""
+        // Sources/Samples/Shapes/CanvasAnimationSample.swift
+        @State private var warm = false
+
+        var body: some View {
+            let target = warm ? 24.0 : 6.0
+            VStack {
+                Canvas(value: target) { size, degrees in
+                    Draw.textColor(Palette.text)
+                    Draw.fontSize(42)
+                    Draw.text("\(Int(degrees.rounded()))°", x: 0, y: 0, width: size.width, height: size.height,
+                              horizontalAlignment: .center, verticalAlignment: .center)
+                }
+                .height(72)
+                .accessibilityLabel("Temperature")
+                .accessibilityValue("\(Int(target)) degrees")
+                .motionLaw(.eased(.milliseconds(650), curve: .sineInOut))
+
+                if let series = MotionVector<3>(warm ? [14, 24, 18] : [2, 6, 4]) {
+                    Canvas(value: series) { size, shown in
+                        let step = size.width / 3
+                        Draw.fillColor(Palette.accent)
+                        for (i, value) in shown.values.enumerated() {
+                            let height = size.height * value / 24
+                            Draw.fillRectangle(x: (Double(i) + 0.05) * step, y: size.height - height,
+                                               width: 0.9 * step, height: height)
+                        }
+                    }
+                    .height(80)
+                    .motionLaw(.eased(.milliseconds(650), curve: .sineInOut))
+                }
+                Button("Other day") { warm.toggle() }
+            }
+            .spacing(8)
         }
         """#,
         "TextEditorSample": #"""
@@ -12093,31 +16726,45 @@ enum Listings {
                 Grid {
                     VStack {
                         Text("a stated height")
+                            .font(.size(12))
+                            .textColor(Palette.subtle)
 
                         TextEditor($draft)
+                            .accessibilityIdentifier("editor.notes")
+                            .accessibilityLabel("Notes")
                             .placeholder("Anything worth remembering")
                             .height(110)
                     }
+                    .spacing(4)
 
                     VStack {
                         Text(".growsWithText(true)")
+                            .font(.size(12))
+                            .textColor(Palette.subtle)
 
                         TextEditor($draft)
+                            .accessibilityIdentifier("editor.notes.growsWithText")
+                            .accessibilityLabel("Notes, sized by the text")
                             .placeholder("The same text, sized by it")
                             .growsWithText(true)
                     }
-                    .verticalAlignment(.start)
+                    .spacing(4)
+                    .alignment(vertical: .top)
                     .gridColumn(1)
                 }
                 .columns(.fill, .fill)
+                .columnSpacing(12)
 
                 Text(draft.isEmpty ? "nothing written yet" : "\(draft.count) character(s)")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
 
-                Button("Clear")
-                    .horizontalAlignment(.center)
+                Button("Clear") { draft = "" }
+                    .alignment(horizontal: .center)
                     .isEnabled(!draft.isEmpty)
-                    .onClicked { draft = "" }
             }
+            .spacing(12)
         }
         """#,
         "TextFieldSample": #"""
@@ -12125,7 +16772,8 @@ enum Listings {
         @State private var name = ""
         @State private var editing = false
         @State private var code = ""
-        @State private var selectAll = false
+        @State private var selection = TextSelection()
+        @State private var userSelections = 0
         @State private var email = ""
         @State private var done = 0
         @State private var hidden = true
@@ -12137,58 +16785,81 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // The greeting below reads `name` and the caret below reads `code`,
-                // so a keystroke in either builds this closure; the fields read
+                // The greeting below reads `name` and the words under the serial
+                // number read its selection, so a keystroke in the name or a caret
+                // moved in the number builds this closure; the fields read
                 // nothing - they are handed the state - and typing an address or a
                 // password builds nothing at all.
                 DebugInfoLabel()
 
                 TextField($name)
+                    .accessibilityIdentifier("entry.name")
+                    .accessibilityLabel("Name")
                     .placeholder("Type your name")
                     .showsClearButton(true)
                     .isFocused(into: $editing)
 
                 Text(name.isEmpty ? "Hello, stranger" : "Hello, \(name)!")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
                 Text(editing ? "the field has the focus" : "the field does not have the focus")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
 
                 Text("return pressed \(done)x")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
 
                 // A field for something that is not prose: the platform's
-                // underline and its next-word guesses only get in the way, the
-                // caret can be put where the user did not, and every letter
-                // typed stands in capitals, as a serial number's do.
+                // underline and its next-word guesses only get in the way, every
+                // letter typed stands in capitals, as a serial number's do, and
+                // its selection is a state: the field shows the one written and
+                // writes back the one its user makes.
                 TextField($code)
+                    .accessibilityIdentifier("entry.code")
+                    .accessibilityLabel("Serial number")
                     .placeholder("a serial number")
                     .textCase(.uppercase)
                     .isSpellCheckEnabled(false)
                     .isTextPredictionEnabled(false)
-                    .cursorPosition(selectAll ? 0 : code.count)
-                    .selectionLength(selectAll ? code.count : 0)
+                    .selection($selection)
+                    .onSelectionChanged { _ in userSelections += 1 }
 
-                // SELECTING IS SOMETHING THAT HAPPENS, so it is a button rather
-                // than a switch - and it says which of the two it will do next,
-                // because a press has to WRITE a value the field has not been
-                // given: a value the patch leaves out means unchanged, so a press
-                // that asks for the selection the field already has says nothing.
-                Button(selectAll ? "Clear the selection" : "Select the lot")
-                    .horizontalAlignment(.center)
-                    .onClicked { selectAll.toggle() }
+                Text("\(selection.count) selected from \(selection.start) · \(userSelections) user changes")
+                    .accessibilityIdentifier("entry.selection")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
+
+                // A count past the words' end is held to them: `.max` selects
+                // the lot, and a start at their end puts the caret after them.
+                Button(selection.count == 0 ? "Select the lot" : "Clear the selection", action: selectOrClear)
+                    .alignment(horizontal: .center)
 
                 TextField("read only")
+                    .accessibilityIdentifier("entry.readOnly")
+                    .accessibilityLabel("A field that cannot be typed in")
                     .isReadOnly(true)
 
                 TextField($password)
+                    .accessibilityIdentifier("entry.password")
+                    .accessibilityLabel("Password")
                     .placeholder("a password")
                     .isPassword(hidden)
                     .submitLabel(.done)
 
-                Switch("Hidden", isOn: $hidden)
-                    .horizontalAlignment(.center)
+                Toggle("Hidden", isOn: $hidden).kind(.switch)
+                    .accessibilityIdentifier("entry.hidden")
+                    .alignment(horizontal: .center)
 
                 // The keyboard the platform brings up, a cap on the length, and
                 // what the return key does when it is pressed.
                 TextField($email)
+                    .accessibilityIdentifier("entry.email")
+                    .accessibilityLabel("Email address")
                     .placeholder("an address, capped at 20")
                     .inputPurpose(.email)
                     .maximumLength(20)
@@ -12198,76 +16869,97 @@ enum Listings {
                 // it in with - a name it keeps, a strong password it makes and
                 // keeps, a code it received.
                 TextField($user)
+                    .accessibilityIdentifier("entry.username")
+                    .accessibilityLabel("User name")
                     .placeholder("a user name")
                     .inputPurpose(.username)
 
                 TextField($newPassword)
+                    .accessibilityIdentifier("entry.newPassword")
+                    .accessibilityLabel("New password")
                     .placeholder("a new password")
                     .isPassword(true)
                     .inputPurpose(.newPassword)
 
                 TextField($signInCode)
+                    .accessibilityIdentifier("entry.signInCode")
+                    .accessibilityLabel("Sign-in code")
                     .placeholder("a code sent to you")
                     .inputPurpose(.oneTimeCode)
 
                 // An outline of the application's own, in place of the
                 // platform's frame, and the shape the field stands in.
                 TextField($outlined)
+                    .accessibilityIdentifier("entry.outlined")
+                    .accessibilityLabel("Outlined")
                     .placeholder("an outlined capsule")
                     .stroke(Palette.accent)
                     .lineWidth(1.5)
+                    .shape(.capsule)
             }
+            .spacing(12)
+        }
+
+        private func selectOrClear() {
+            selection = selection.count == 0 ? TextSelection(start: 0, count: code.count) : TextSelection(start: code.count)
         }
         """#,
         "TextSample": #"""
         // Sources/Samples/Text/TextSample.swift
+        @State private var box = HorizontalAlignment.end
+        @State private var across = TextAlignment.start
+        @State private var down = VerticalTextAlignment.center
+        @State private var rightToLeft = false
+
+        static let boxPlaces: [HorizontalAlignment] = [.start, .center, .end]
+        static let acrossPlaces: [TextAlignment] = [.start, .center, .end]
+        static let downPlaces: [VerticalTextAlignment] = [.top, .center, .bottom]
+
         var body: some View {
             VStack {
                 Text("Plain")
-                    .fontSize(16)
+                    .font(.size(16))
 
                 Text("Bold")
-                    .fontSize(16)
-                    .fontWeight(.bold)
+                    .font(.size(16).weight(.bold))
 
                 Text("Italic, and colored")
-                    .fontSize(16)
-                    .fontAttributes(.italic)
+                    .font(.size(16).attributes(.italic))
                     .textColor(Palette.accent)
 
                 Text("Underlined and struck through")
-                    .fontSize(16)
+                    .font(.size(16))
                     .textDecorations([.underline, .strikethrough])
 
                 Text("Centered, with room around it")
-                    .fontSize(16)
-                    .horizontalTextAlignment(.center)
+                    .font(.size(16))
+                    .textAlignment(horizontal: .center)
                     .padding(8)
 
                 Text("A long line that has nowhere left to go, so it is cut short with an ellipsis")
-                    .fontSize(16)
+                    .font(.size(16))
                     .lineBreak(.tailTruncation)
                     .maximumLines(1)
 
                 Text("Held to two lines, words that wrap end the second with an ellipsis where they go on past it")
-                    .fontSize(16)
+                    .font(.size(16))
                     .maximumLines(2)
                     .width(260)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
 
                 Text("Letters spaced out")
-                    .fontSize(16)
-                    .tracking(3)
+                    .font(.size(16))
+                    .letterSpacing(3)
 
                 // The height of a line as a MULTIPLE of the font's own: the same
                 // two lines packed tight, then opened out.
                 HStack {
                     Text("Two lines,\nlineHeight 0.8")
-                        .fontSize(16)
+                        .font(.size(16))
                         .lineHeight(0.8)
 
                     Text("Two lines,\nlineHeight 2")
-                        .fontSize(16)
+                        .font(.size(16))
                         .lineHeight(2)
                 }
                 .spacing(16)
@@ -12275,21 +16967,65 @@ enum Listings {
                 // One string in mixed case, drawn twice. The case is the DRAWING;
                 // the text stays as it was written.
                 Text("One string, drawn in Two Ways")
-                    .fontSize(16)
+                    .font(.size(16))
                     .textCase(.uppercase)
 
                 Text("One string, drawn in Two Ways")
-                    .fontSize(16)
+                    .font(.size(16))
                     .textCase(.lowercase)
 
                 // Text follows the system's text-size setting unless a label says
                 // it does not.
                 Text("Grows with the system text size")
-                    .fontSize(16)
+                    .font(.size(16))
 
                 Text("Stays at 16 whatever the system says")
-                    .fontSize(16)
+                    .font(.size(16))
                     .isFontAutoScalingEnabled(false)
+
+                SectionTitle("Where the letters sit")
+
+                // The row places the box; the box places its letters. Moving one
+                // leaves the other where it was.
+                VStack {
+                    Text("Draft")
+                        .font(.size(16))
+                        .background(Palette.accent.opacity(0.15))
+                        .width(200)
+                        .height(80)
+                        .alignment(horizontal: $box)
+                        .textAlignment(horizontal: $across, vertical: $down)
+                }
+                .layoutDirection(rightToLeft ? .rightToLeft : .inherited)
+
+                HStack {
+                    Text("Box")
+                        .width(64)
+                    Picker(Self.boxPlaces, selection: $box) { "\($0)".titled }
+                        .accessibilityLabel("Box")
+                        .kind(.segmented)
+                }
+                .spacing(8)
+
+                HStack {
+                    Text("Across")
+                        .width(64)
+                    Picker(Self.acrossPlaces, selection: $across) { "\($0)".titled }
+                        .accessibilityLabel("Letters across")
+                        .kind(.segmented)
+                }
+                .spacing(8)
+
+                HStack {
+                    Text("Down")
+                        .width(64)
+                    Picker(Self.downPlaces, selection: $down) { "\($0)".titled }
+                        .accessibilityLabel("Letters down")
+                        .kind(.segmented)
+                }
+                .spacing(8)
+
+                SwitchRow("Right to left", $rightToLeft)
             }
             .spacing(10)
         }
@@ -12297,6 +17033,12 @@ enum Listings {
         "TextSpanSample": #"""
         // Sources/Samples/Text/TextSpanSample.swift
         @State private var highlighted = 1
+
+        /// The words of the pin line's second run, which the run reads itself.
+        @State private var second = "📌"
+
+        /// Whether the pin line shows its second run.
+        @State private var showsSecond = true
 
         /// The line one word of which is colored - the word the button moves.
         private let words = ["A", "Text", "has", "one", "TextColor"]
@@ -12309,115 +17051,68 @@ enum Listings {
 
                 // Three colors in one line, which is what runs are FOR: a label
                 // has one `textColor`, so this is the only way.
-                Text()
-                    .spans {
+                Text {
                         TextSpan("let ").textColor(Palette.brand)
                         TextSpan("counter").textColor(Palette.accent)
                         TextSpan(" = 0")
                     }
-                    .fontSize(17)
-                    .fontFamily("Menlo")
+                    .font(.monospaced.size(17))
 
-                Text()
-                    .spans {
+                Text {
                         TextSpan("Sold ")
-                            .fontSize(17)
+                            .font(.size(17))
                             .textColor(Palette.text)
 
                         TextSpan("out")
-                            .fontSize(17)
-                            .fontWeight(.bold)
+                            .font(.size(17).weight(.bold))
                             .textColor(Palette.onAccent)
                             .background(Palette.accent)
                     }
 
-                Text()
-                    .spans {
+                Text {
                         words.enumerated().map { index, word in
                             TextSpan(word + " ")
-                                .fontSize(17)
+                                .font(.size(17))
                                 .textColor(index == highlighted ? Palette.accent : Palette.text)
-                                .fontWeight(index == highlighted ? .bold : .regular)
+                                .font(.weight(index == highlighted ? .bold : .regular))
                         }
                     }
 
-                Button("Move the highlight")
-                    .onClicked { highlighted = (highlighted + 1) % words.count }
+                Button("Move the highlight") { highlighted = (highlighted + 1) % words.count }
+
+                // Two runs of the same words, each its own look. The second
+                // reads its words from `second` itself, so changing them builds
+                // nothing here; `showsSecond` is read here, so the switch does.
+                Text {
+                        TextSpan("📌").textColor(Palette.brand)
+                        if showsSecond {
+                            TextSpan($second)
+                                .font(.weight(.bold))
+                                .textColor(Palette.accent)
+                        }
+                        TextSpan(" pinned")
+                    }
+                    .font(.size(17))
+
+                Button("Change the second run") { second = second == "📌" ? "e\u{301}📌" : "📌" }
+
+                Toggle("The second run", isOn: $showsSecond).kind(.switch)
+                    .accessibilityIdentifier("textSpan.second")
 
                 // A run takes what its label wears unless it says otherwise:
-                // no decorations and no tracking, said, stand against the
+                // no decorations and no letter spacing, said, stand against the
                 // label's underline and spacing.
-                Text("")
-                    .textDecorations(.underline)
-                    .tracking(3)
-                    .spans {
-                        TextSpan("spaced and underlined, ")
-                        TextSpan("then plain")
-                            .textDecorations([])
-                            .tracking(0)
-                    }
-
-                // `text` and `spans` are MUTUALLY EXCLUSIVE: a label
-                // given both shows the runs.
-                Text("this text never appears")
-                    .spans {
-                        TextSpan("the runs win")
-                            .fontSize(17)
-                            .textColor(Palette.text)
-                    }
+                Text {
+                    TextSpan("spaced and underlined, ")
+                    TextSpan("then plain")
+                        .textDecorations([])
+                        .letterSpacing(0)
+                }
+                .textDecorations(.underline)
+                .letterSpacing(3)
 
             }
             .spacing(12)
-        }
-        """#,
-        "TextStyleSample": #"""
-        // Sources/Samples/Text/TextStyleSample.swift
-        /// The step a line stands at, moved by the buttons and handed to the line as a state.
-        @State private var style = TextStyle.title
-
-        /// The seconds a countdown has left, and whether its digits are all as wide.
-        @State private var seconds = 20
-        @State private var monospaced = true
-
-        var body: some View {
-            VStack {
-                Text("Display").textStyle(.display)
-                Text("Title").textStyle(.title)
-                Text("Subtitle").textStyle(.subtitle)
-                Text("Headline").textStyle(.headline)
-                Text("Body").textStyle(.body)
-                Text("Caption").textStyle(.caption)
-
-                HStack {
-                    Text("Regular").fontWeight(.regular)
-                    Text("Medium").fontWeight(.medium)
-                    Text("Semibold").fontWeight(.semibold)
-                    Text("Bold").fontWeight(.bold)
-                }
-
-                Text("A title, at a weight of its own").textStyle(.title).fontWeight(.regular)
-
-                Text("Stepped through the ramp").textStyle($style)
-
-                HStack {
-                    Button("Larger").onClicked { style = TextStyle(rawValue: style.rawValue - 1) ?? .display }
-                    Button("Smaller").onClicked { style = TextStyle(rawValue: style.rawValue + 1) ?? .caption }
-                }
-
-                // With digits of their own width, the words after the number move as it counts.
-                HStack {
-                    Text("\(seconds) s left").fontAttributes(monospaced ? .monospacedDigits : [])
-                    Button("Count down").onClicked(policy: .cancelPrevious) {
-                        seconds = 20
-                        while seconds > 0 {
-                            try await Task.sleep(for: .milliseconds(300))
-                            seconds -= 1
-                        }
-                    }
-                }
-
-                Switch("Digits of one width", isOn: $monospaced)
-            }
         }
         """#,
         "TickerSample": #"""
@@ -12434,30 +17129,33 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("\((ticker.limit ?? 0) - ticker.ticks)")
-                    .fontWeight(.bold)
+                    .font(.size(64).weight(.bold))
+                    .textColor(ticker.isFinished ? Palette.subtle : Palette.accent)
+                    .textAlignment(horizontal: .center)
 
                 ProgressBar(remaining)
+                    .tint(Palette.accent)
 
                 HStack {
-                    Button(ticker.isRunning ? "Stop" : "Start")
-                        .onClicked { ticker.isRunning ? ticker.stop() : ticker.start() }
+                    Button(ticker.isRunning ? "Stop" : "Start") { ticker.isRunning ? ticker.stop() : ticker.start() }
 
-                    Button("Reset")
-                        .onClicked { ticker.reset() }
+                    Button("Reset") { ticker.reset() }
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .alignment(horizontal: .center)
 
                 HStack {
                     ForEach([10, 30, 60]) { length in
-                        Button("\(length)s")
-                            .onClicked {
-                                ticker.reset()
-                                ticker.limit = length
-                            }
+                        Button("\(length)s") {
+                            ticker.reset()
+                            ticker.limit = length
+                        }
                     }
                 }
-                .horizontalAlignment(.center)
+                .spacing(8)
+                .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
 
         /// How much of the countdown is left, as a fraction for the bar.
@@ -12469,7 +17167,7 @@ enum Listings {
         """#,
         "TimePickerSample": #"""
         // Sources/Samples/DateTime/TimePickerSample.swift
-        @State private var alarm = ClockTime(hour: 7, minute: 30)
+        @State private var alarm = LocalTime(hour: 7, minute: 30)
         @State private var picks = 0
 
         var body: some View {
@@ -12479,27 +17177,32 @@ enum Listings {
                 DebugInfoLabel()
 
                 TimePicker($alarm)
+                    .accessibilityIdentifier("timePicker.alarm")
+                    .accessibilityLabel("Alarm")
                     .format(.short)
 
                 Text("Alarm at \(alarm.text)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
 
                 HStack {
-                    Button("Morning")
-                        .onClicked { alarm = ClockTime(hour: 7, minute: 30) }
+                    Button("Morning") { alarm = LocalTime(hour: 7, minute: 30) }
 
-                    Button("Lunch")
-                        .onClicked { alarm = ClockTime(hour: 12, minute: 0) }
+                    Button("Lunch") { alarm = LocalTime(hour: 12, minute: 0) }
 
-                    Button("Evening")
-                        .onClicked { alarm = ClockTime(hour: 21, minute: 5) }
+                    Button("Evening") { alarm = LocalTime(hour: 21, minute: 5) }
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .wraps(true)
+                .alignment(horizontal: .center)
 
                 SectionTitle("One-way, written back by hand")
 
                 // The same time, one-way: the plain value is what puts it in the
                 // field, and the write back is by hand.
                 TimePicker(alarm)
+                    .accessibilityIdentifier("timePicker.alarm.oneWay")
+                    .accessibilityLabel("Alarm, written back by hand")
                     .format(.short)
                     .onTimeChanged { time in
                         alarm = time
@@ -12509,7 +17212,144 @@ enum Listings {
                 Text(picks == 0
                     ? "onTimeChanged has not fired"
                     : "onTimeChanged: \(alarm.text), \(picks) so far")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(12)
+        }
+        """#,
+        "ToggleSample": #"""
+        // Sources/Samples/BasicInput/ToggleSample.swift
+        @State private var soundOn = true
+        @State private var showsWords = true
+        @State private var boldWords = false
+        @State private var kind = ToggleKind.automatic
+        @State private var alignment = HorizontalAlignment.fill
+        @State private var said = "not flipped yet"
+        @State private var extras = [false, false, false]
+        @State private var locked = false
+        @State private var starred = false
+        @State private var playing = false
+        @State private var pinned = false
+        @State private var fillsWhileOn = false
+
+        static let kinds: [ToggleKind] = [.automatic, .switch, .checkbox, .button]
+        static let alignments: [HorizontalAlignment] = [.fill, .start, .center, .end]
+
+        var body: some View {
+            VStack {
+                // The flag is read here, so every flip builds this closure.
+                DebugInfoLabel()
+
+                Toggle("Sound", isOn: $soundOn)
+                    // Another kind is another control, made anew on the same
+                    // state and words.
+                    .kind(kind)
+                    .accessibilityIdentifier("toggle.sound")
+                    .tint(Palette.accent)
+                    // The keys turn it as a click does, whatever turned it last.
+                    .keyboardShortcut("l", modifiers: [.primary, .shift])
+                    // Its control alone, its words out of sight still naming it.
+                    .shows(showsWords ? .automatic : .iconOnly)
+                    // Its words take a text's look in every kind.
+                    .font(.weight(boldWords ? .semibold : .regular))
+                    // Runs after the binding's write-back, carrying what the
+                    // toggle NOW is.
+                    .onToggled { on in said = on ? "flipped on" : "flipped off" }
+                    // Filling its row, a switch's words stand at the start and
+                    // the switch at the end; aligned, it is as wide as the two.
+                    .alignment(horizontal: $alignment)
+
+                Toggle("Words beside it", isOn: $showsWords)
+                    .accessibilityIdentifier("toggle.words")
+
+                Toggle("Bold words", isOn: $boldWords)
+                    .accessibilityIdentifier("toggle.bold")
+
+                Picker(Self.kinds, selection: $kind) { "\($0)".titled }
+                    .accessibilityIdentifier("toggle.kind")
+                    .accessibilityLabel("Kind")
+                    .kind(.segmented)
+
+                Picker(Self.alignments, selection: $alignment) { "\($0)".titled }
+                    .accessibilityIdentifier("toggle.alignment")
+                    .accessibilityLabel("Alignment")
+                    .kind(.segmented)
+
+                Text(soundOn ? "on" : "off")
+                    .font(.size(15))
+                    .textAlignment(horizontal: .center)
+
+                Text(said)
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
+
+                SectionTitle("With a picture")
+
+                HStack {
+                    // A button shows its picture; a switch or a box leaves it out.
+                    Toggle(isOn: $locked) { Label("Lock", icon: .lock) }
+                        .kind(.button)
+                        .shows(showsWords ? .automatic : .iconOnly)
+                        .accessibilityIdentifier("toggle.lock")
+                    // One picture while on, another while off: the label reads
+                    // the state, and its words name what is set.
+                    Toggle(isOn: $starred) {
+                        Label("Star", icon: starred ? "menu_star_on.png" : "menu_star.png").iconSize(20)
+                    }
+                    .kind(.button)
+                    .shows(.iconOnly)
+                    .accessibilityIdentifier("toggle.star")
+                    // Words that say what a press will do are a button's.
+                    Button {
+                        playing.toggle()
+                    } label: {
+                        playing ? Label("Stop", icon: .pause) : Label("Play", icon: .play)
+                    }
+                    .accessibilityIdentifier("toggle.play")
+                }
+                .spacing(8)
+
+                SectionTitle("In a box of its own")
+
+                HStack {
+                    // The box it is given is its face on and off: the padlock
+                    // shows its state, and a fill only where its look says so
+                    // while on.
+                    Toggle(isOn: $pinned) { Label("Pin", icon: pinned ? .lock : .unlock).iconSize(18) }
+                        .kind(.button)
+                        .shows(.iconOnly)
+                        .background(.transparent)
+                        .shape(.roundedRectangle(6))
+                        .controlState(.on) { $0.background(fillsWhileOn ? Palette.accent.opacity(0.2) : .transparent) }
+                        .accessibilityIdentifier("toggle.pin")
+                }
+
+                Toggle("Filled while on", isOn: $fillsWhileOn)
+                    .accessibilityIdentifier("toggle.fills")
+
+                SectionTitle("Several of them")
+
+                ForEach(Array(["Cheese", "Bacon", "Egg"].enumerated()), id: \.offset) { pair in
+                    let (index, name) = pair
+                    return Toggle(name, isOn: extras[index])
+                        .kind(.checkbox)
+                        .accessibilityIdentifier("toggle.extra.\(index)")
+                        .tint(Palette.accent)
+                        .onToggled { ticked in extras[index] = ticked }
+                        .id(name)
+                }
+
+                Text(chosen.isEmpty ? "Nothing extra" : "With \(chosen.joined(separator: ", "))")
+                    .font(.size(15))
+            }
+            .spacing(12)
+        }
+
+        /// What is ticked, in the order the boxes are drawn.
+        private var chosen: [String] {
+            ["Cheese", "Bacon", "Egg"].enumerated().filter { extras[$0.offset] }.map { $0.element }
         }
         """#,
         "ToolbarLayerPage": #"""
@@ -12532,21 +17372,27 @@ enum Listings {
             var body: some View {
                 VStack {
                     Text("Layer \(depth)")
-                        .fontWeight(.bold)
+                        .font(.size(28).weight(.bold))
 
                     Text("Shared \(shared) time(s)")
+                        .font(.size(14))
+                        .textColor(Palette.subtle)
 
                     Text("Go back and this page's actions leave with it.")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
                 }
+                .spacing(12)
+                .padding(24)
                 .toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Share")
+                        Button("Share") { shared += 1 }
                             .id("layer.share")
-                            .onClicked { shared += 1 }
+                            .accessibilityIdentifier("layer.share")
 
-                        ToolbarButton("Deeper")
+                        Button("Deeper") { path.append(.layer(depth + 1)) }
                             .id("layer.deeper")
-                            .onClicked { path.append(.layer(depth + 1)) }
+                            .accessibilityIdentifier("layer.deeper")
                     }
                 }
                 .galleryPage("Layer \(depth)")
@@ -12566,21 +17412,29 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text("Refreshed \(refreshed) time(s)")
+                    .font(.size(17))
 
                 Text("Open a page, look at the bar, then go back.")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
 
-                Button("Open a page with its own actions")
-                    .onClicked { nav.push(.layer(1)) }
+                Button("Open a page with its own actions") { nav.push(.layer(1)) }
+                    .accessibilityIdentifier("layers.open")
             }
+            .spacing(12)
             .toolbar {
-                ToolbarButton("Refresh")
+                Button("Refresh") { refreshed += 1 }
                     .id("layers.refresh")
-                    .onClicked { refreshed += 1 }
+                    .accessibilityIdentifier("layers.refresh")
             }
         }
         """#,
         "ToolbarSample": #"""
         // Sources/Samples/Navigation/ToolbarSample.swift
+        /// Where the gallery is: this sample stands every sample page's title at
+        /// the bar's start.
+        let nav: Navigation
+
         @State private var saved = 0
         @State private var recent = ["notes.txt", "budget.csv"]
 
@@ -12608,19 +17462,32 @@ enum Listings {
         /// Whether the page is a favorite: a setting on the bar and in the File
         /// menu, one state for both.
         @State private var favorite = false
+        // The size the page is shown at, chosen on the bar.
+        @State private var zoom = 100
 
-        /// Whether Save's menu opens as the button is held rather than from an
+        /// Whether Save's menu opens on a long press of the button rather than from an
         /// arrow of its own.
-        @State private var saveHeld = false
+        @State private var saveMenuOnLongPress = false
 
         /// Whether Sort shows the arrow saying its click opens a menu.
         @State private var sortArrow = true
 
+        /// Whether Sort stands in a group of its own rather than alone.
+        @State private var groupOfOne = false
+
         /// Whether the branch declaring the actions is disabled.
         @State private var locked = false
 
+        /// Whether Clear stands behind More.
+        @State private var offersClear = true
+
         /// Whether the page shows the bar at its foot.
         @State private var atFoot = true
+
+        /// The words typed for the foot's bar, which shows them as they change.
+        @State private var footWords = "Ready"
+        @State private var roomAtFoot = false
+        @State private var statusIcon = true
 
         var body: some View {
             VStack {
@@ -12630,12 +17497,19 @@ enum Listings {
                     DebugInfoLabel()
 
                     Text("Saved \(saved) time(s)")
+                        .font(.size(17))
 
                     Text(recent.isEmpty ? "No recent files" : recent.joined(separator: ", "))
+                        .font(.size(13))
+                        .textColor(Palette.subtle)
 
                     Text(favorite ? "A favorite" : "Not a favorite")
+                        .font(.size(13))
+                        .textColor(Palette.subtle)
 
                     Text("Press Save, Add and the star; Sort and Save's arrow open menus; More holds two sections.")
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
 
                     SectionTitle("Where the actions stand")
 
@@ -12644,161 +17518,148 @@ enum Listings {
                     switchRow($overSidebar, "Over the sidebar", id: "toolbar.overSidebar")
                     switchRow($hidesWithSidebar, "Hidden with the sidebar", id: "toolbar.hidesWithSidebar")
 
+                    SectionTitle("Where the title stands")
+
+                    switchRow(nav.$titleAtStart, "Title at the start", id: "toolbar.titleAtStart")
+
                     SectionTitle("A picture and its words")
 
                     switchRow($addWords, "Add's words beside its picture", id: "toolbar.addWords")
 
                     SectionTitle("A button's menu")
 
-                    switchRow($saveHeld, "Save's menu held", id: "toolbar.saveHeld")
+                    switchRow($saveMenuOnLongPress, "Save's menu on a long press", id: "toolbar.saveHeld")
                     switchRow($sortArrow, "Sort's arrow", id: "toolbar.sortArrow")
+
+                    SectionTitle("A group of one")
+
+                    switchRow($groupOfOne, "Sort in a group of its own", id: "toolbar.groupOfOne")
+                    switchRow($offersClear, "Clear behind More", id: "toolbar.offersClear")
 
                     SectionTitle("At the page's foot")
 
                     switchRow($atFoot, "The bar at the foot", id: "toolbar.atFoot")
+                    switchRow($statusIcon, "Show the status icon", id: "toolbar.statusIcon")
+                    switchRow($roomAtFoot, "Room at the foot", id: "toolbar.roomAtFoot")
+
+                    TextField($footWords)
+                        .accessibilityIdentifier("toolbar.footWords")
+                        .accessibilityLabel("Words on the foot's bar")
+                        .placeholder("Words on the foot's bar")
                 }
+                .spacing(12)
                 // The page's actions, declared where their state lives: they follow
                 // it as the body builds - `saved` decides whether Clear can be pressed,
                 // `recent` whether Duplicate and Forget last can, `addWords` Add's
-                // words, the four switches where the group stands.
+                // words, the four switches where Save and Add's group stands,
+                // `groupOfOne` whether Sort stands in a group of its own.
                 .toolbar {
                     ToolbarGroup {
                         // Its click its own, its menu apart: from an arrow of its
-                        // own, or held.
-                        ToolbarButton("Save")
-                            .id("save")
-                            .onClicked { saved += 1 }
-                            .menu(saveHeld ? .held : .split) {
-                                MenuItem("Save a copy")
-                                    .id("saveCopy")
-                                    .onClicked {
-                                        saved += 1
-                                        added += 1
-                                        recent.append("copy\(added).txt")
-                                    }
-                            }
+                        // own, or held - its context menu.
+                        let save = Button("Save") { saved += 1 }.id("save")
+                        let saveCopy = Button("Save a copy", action: saveACopy).id("saveCopy")
+                        if saveMenuOnLongPress {
+                            save.contextMenu { saveCopy }
+                        } else {
+                            save.menu { saveCopy }
+                        }
 
                         // A picture alone, unless it asks for its words beside it.
-                        ToolbarButton("Add")
+                        Button(action: add) { Label("Add", icon: "menu_duplicate.png") }
                             .id("add")
-                            .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                            .showsText(addWords)
-                            .onClicked {
-                                added += 1
-                                recent.append("file\(added).txt")
-                            }
+                        .shows(addWords ? .textAndIcon : .automatic)
                     }
                     .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
                     .hidesWithSidebar(hidesWithSidebar)
 
-                    // A menu its click opens, an arrow saying so.
-                    ToolbarButton("Sort")
-                        .id("sort")
-                        .showsMenuArrow(sortArrow)
-                        .menu {
-                            MenuItem("A to Z").id("sort.up").onClicked { recent.sort() }
-                            MenuItem("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
-                        }
+                    // Alone, or the one item of a group its author declared.
+                    if groupOfOne {
+                        ToolbarGroup { sort }
+                    } else {
+                        sort
+                    }
 
                     // A setting: on and off, its filled star while on.
-                    ToolbarToggle("Favorite", isOn: $favorite)
+                    Toggle(isOn: $favorite) { Label("Favorite", icon: favorite ? "menu_star_on.png" : "menu_star.png") }
                         .id("favorite")
-                        .icon(
-                            ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
-                            on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
+
+                    // A choice: the bar's button says the size chosen, its menu
+                    // the sizes, the chosen one checked.
+                    Picker([50, 100, 200], selection: $zoom) { "\($0)%" }
+                        .id("zoom")
 
                     // Behind More, each group a section of its menu: these two
-                    // together, Clear apart.
-                    ToolbarGroup {
-                        ToolbarButton("Duplicate")
-                            .id("duplicate")
-                            .isEnabled(!recent.isEmpty)
-                            .onClicked {
-                                added += 1
-                                recent.append("copy\(added).txt")
-                            }
-
-                        ToolbarButton("Forget last")
-                            .id("forgetLast")
-                            .isEnabled(!recent.isEmpty)
-                            .onClicked { recent.removeLast() }
-                    }
-                    .placement(at: .overflow)
-
-                    ToolbarButton("Clear")
-                        .id("clear")
-                        .placement(at: .overflow)
-                        .role(.destructive)
-                        .isEnabled(saved > 0)
-                        .onClicked { saved = 0 }
+                    // together, the link and Clear apart.
+                    overflowCommands()
                 }
                 // The bar at the page's foot, by the same rules: words nobody
                 // chooses at its start, an action at its end - its click its own,
-                // its menu apart, a submenu in it - and its overflow.
+                // its menu apart, a submenu in it - and its overflow; a desktop
+                // stands its buttons bare there.
                 .toolbar(.bottom) {
                     if atFoot {
-                        ToolbarLabel(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
-                            .id("foot.files")
-                            .placement(at: .start)
+                        // The two forms use the toolbarLabel and toolbarText roles in AppStyles.
+                        if statusIcon {
+                            Label($footWords, icon: "menu_duplicate.png")
+                                .id("foot.words")
+                                .placement(at: .start)
+                        } else {
+                            Text($footWords)
+                                .id("foot.words")
+                                .placement(at: .start)
+                        }
 
-                        ToolbarButton("Save")
-                            .id("foot.save")
-                            .onClicked { saved += 1 }
-                            .menu(.split) {
-                                MenuItem("Save a copy")
-                                    .id("foot.save.copy")
-                                    .onClicked { saved += 1 }
+                        // Clear, then the bar's room, which stands Save at the
+                        // far end - where the platform's bar keeps room among
+                        // its items.
+                        if roomAtFoot {
+                            Button("Clear") { saved = 0 }
+                                .id("foot.clear")
 
-                                Menu("Save as") {
-                                    MenuItem("Text")
-                                        .id("foot.save.text")
-                                        .onClicked { saved += 1 }
+                            Spacer()
+                        }
 
-                                    MenuItem("PDF")
-                                        .id("foot.save.pdf")
-                                        .onClicked { saved += 1 }
-                                }
-                            }
+                        footSave
 
                         // In the bar's overflow, its menu a submenu there.
-                        ToolbarButton("Export")
-                            .id("foot.export")
-                            .placement(at: .overflow)
-                            .menu {
-                                MenuItem("As text")
-                                    .id("foot.export.text")
-                                    .onClicked {
-                                        added += 1
-                                        recent.append("export\(added).txt")
-                                    }
+                        Menu("Export") {
+                            Button("As text") { export(as: "txt") }
+                                .id("foot.export.text")
 
-                                MenuItem("As PDF")
-                                    .id("foot.export.pdf")
-                                    .onClicked {
-                                        added += 1
-                                        recent.append("export\(added).pdf")
-                                    }
-                            }
+                            Button("As PDF") { export(as: "pdf") }
+                                .id("foot.export.pdf")
+                        }
+                        .id("foot.export")
+                        .placement(at: .overflow)
                     }
                 }
-                // The desktop File menu, declared the same way: Save, and the recent
-                // files following the state.
+                // The desktop File menu, declared the same way: Save, a line, and
+                // the recent files following the state.
                 .menuBar {
                     Menu("File") {
-                        MenuItem("Save")
+                        Button("Save") { saved += 1 }
                             .id("save")
-                            .onClicked { saved += 1 }
+
+                        // The menu's own line, parting Save from what follows.
+                        Separator()
 
                         // The bar's setting again, checked as the state is.
-                        MenuToggle("Favorite", isOn: $favorite)
+                        Toggle(isOn: $favorite) { Label("Favorite", icon: favorite ? "menu_star_on.png" : "menu_star.png") }
                             .id("favorite")
 
                         Menu("Recent") {
                             recent.map { file in
-                                MenuItem(file)
+                                Button(file) { recent.removeAll { $0 == file } }
                                     .id(file)
-                                    .onClicked { recent.removeAll { $0 == file } }
                             }
+
+                            // A line with an id: the files before it come and go.
+                            Separator()
+                                .id("recent.line")
+
+                            Button("Forget all") { recent.removeAll() }
+                                .id("recent.forgetAll")
                         }
                         .id("recent")
                         .isEnabled(!recent.isEmpty)
@@ -12813,11 +17674,170 @@ enum Listings {
 
                 switchRow($locked, "Lock the switches and actions above", id: "toolbar.locked")
             }
+            .spacing(12)
+        }
+
+        @ToolbarGroupBuilder private func recentCommands() -> ToolbarGroupContent {
+            Button("Duplicate", action: duplicate)
+                .id("duplicate")
+                .isEnabled(!recent.isEmpty)
+            Button("Forget last") { recent.removeLast() }
+                .id("forgetLast")
+                .isEnabled(!recent.isEmpty)
+        }
+
+        @ToolbarBuilder private func overflowCommands() -> ToolbarContent {
+            ToolbarGroup {
+                recentCommands()
+            }
+            .placement(at: .overflow)
+            // A link given its place: the command opening its address in
+            // the browser.
+            Link("StateUI on the Web", address: "https://stateui.dev")
+                .id("web")
+                .placement(at: .overflow)
+            Button("Clear") { saved = 0 }
+                .id("clear")
+                .placement(at: .overflow)
+                .role(.destructive)
+                .isEnabled(saved > 0)
+                // Shown as the switch below says, the bar described
+                // again alone.
+                .isVisible($offersClear)
+            // Words behind More: an entry nobody chooses.
+            Text("Saved \(saved) time(s)")
+                .id("savedCount")
+                .placement(at: .overflow)
+        }
+
+        /// Sort opens its menu on a click.
+        private var sort: Menu {
+            Menu("Sort") {
+                Button("A to Z") { recent.sort() }.id("sort.up")
+                Button("Z to A") { recent.sort(by: >) }.id("sort.down")
+            }
+            .id("sort")
+            .showsMenuArrow(sortArrow)
+        }
+
+        /// The foot's Save: its click its own, its menu apart, a submenu in it.
+        private var footSave: Button {
+            Button("Save") { saved += 1 }
+                .id("foot.save")
+                .menu {
+                    Button("Save a copy") { saved += 1 }
+                        .id("foot.save.copy")
+
+                    Menu("Save as") {
+                        Button("Text") { saved += 1 }
+                            .id("foot.save.text")
+
+                        Button("PDF") { saved += 1 }
+                            .id("foot.save.pdf")
+                    }
+                }
+        }
+
+        private func saveACopy() {
+            saved += 1
+            added += 1
+            recent.append("copy\(added).txt")
+        }
+
+        private func add() {
+            added += 1
+            recent.append("file\(added).txt")
+        }
+
+        private func duplicate() {
+            added += 1
+            recent.append("copy\(added).txt")
+        }
+
+        private func export(as kind: String) {
+            added += 1
+            recent.append("export\(added).\(kind)")
         }
 
         /// A switch and what it says, told apart for scripts by `id`.
         private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-            Switch(words, isOn: value)
+            Toggle(words, isOn: value).kind(.switch)
+                .accessibilityIdentifier(id)
+        }
+        """#,
+        "ToolbarViewSample": #"""
+        // Sources/Samples/Navigation/ToolbarViewSample.swift
+        @Environment(\.device) private var device
+        @State private var list = "Milk, eggs"
+        @State private var locked = false
+        @State private var tools = true
+        @State private var look = BarItemLook.automatic
+
+        // The looks this platform gives a bar's items: the platform's own first.
+        private var looks: [BarItemLook] {
+            [.automatic, .plain, .glass, .rounded].filter {
+                $0 == .automatic || device.honors(BarElementContract.barItemLook, on: ToolbarContract.self, value: $0)
+            }
+        }
+
+        var body: some View {
+            VStack {
+                Text("Add bread, lock the list, clear it from More, turn the tools off.")
+                    .font(.size(14))
+
+                // The items' look, where the platform gives a bar more than its own.
+                if looks.count > 1 {
+                    Picker(looks, selection: $look) { Self.name(of: $0) }
+                        .kind(.segmented)
+                        .accessibilityIdentifier("toolbarView.look")
+                }
+
+                Toggle("Tools", isOn: $tools).kind(.switch)
+                    .accessibilityIdentifier("toolbarView.tools")
+
+                // The list's own bar, as wide as its room. What a page's bar holds stands on it the same way: a
+                // button at its start, a setting, an action behind More.
+                Toolbar {
+                    if tools {
+                        Button("Add bread", action: add)
+                            .isEnabled(!locked)
+                            .placement(at: .start)
+                        Toggle("Lock", isOn: $locked)
+                        Button("Clear", action: clear)
+                            .isEnabled(!locked)
+                            .placement(at: .overflow)
+                            .role(.destructive)
+                    }
+                }
+                .accessibilityIdentifier("toolbarView.bar")
+                .barItemLook(look)
+
+                Text(list.isEmpty ? "Nothing to buy" : list)
+                    .accessibilityIdentifier("toolbarView.list")
+                    .font(.size(17))
+
+                Text(locked ? "Locked" : "Open")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+            }
+            .spacing(16)
+        }
+
+        private static func name(of look: BarItemLook) -> String {
+            switch look {
+            case .automatic: "Automatic"
+            case .plain: "Plain"
+            case .glass: "Glass"
+            case .rounded: "Rounded"
+            }
+        }
+
+        private func add() {
+            list += list.isEmpty ? "bread" : ", bread"
+        }
+
+        private func clear() {
+            list = ""
         }
         """#,
         "TooltipSample": #"""
@@ -12827,27 +17847,32 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Rest the pointer on a button or on the swatch.")
+                    .font(.size(14))
 
                 HStack {
                     // A button that is only a picture says what it does
                     // to the eye under the pointer.
-                    Button("Media")
-                        .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                        .showsText(false)
-                        .style(.iconButton)
-                        .contentMode(.fit)
-                        .width(48)
-                        .height(48)
-                        .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
+                    Button {} label: {
+                        Label("Media", icon: "nav_media.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .contentMode(.fit)
+                    .width(48)
+                    .height(48)
+                    .padding(10)
+                    .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
-                    Button("Layout")
-                        .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-                        .showsText(false)
-                        .style(.iconButton)
-                        .contentMode(.fit)
-                        .width(48)
-                        .height(48)
-                        .tooltip(detailed ? "Opens the stacks, grids and placement" : "Layout")
+                    Button {} label: {
+                        Label("Layout", icon: "nav_layout.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .contentMode(.fit)
+                    .width(48)
+                    .height(48)
+                    .padding(10)
+                    .tooltip(detailed ? "Opens the stacks, grids and placement" : "Layout")
 
                     // Any view takes one, not only a control.
                     Rectangle()
@@ -12856,9 +17881,12 @@ enum Listings {
                         .height(48)
                         .tooltip(detailed ? "The color the gallery marks things with" : "Accent")
                 }
+                .spacing(12)
 
-                Switch("Detailed", isOn: $detailed)
+                Toggle("Detailed", isOn: $detailed).kind(.switch)
+                    .accessibilityIdentifier("tooltip.detailed")
             }
+            .spacing(16)
         }
         """#,
         "TouchThroughSample": #"""
@@ -12880,38 +17908,45 @@ enum Listings {
                         .height(120)
                         .onTapped { below += 1 }
 
-                    // On top. Its own empty area lets taps through to the box below
-                    // while the label inside still answers - or, with "Children too",
-                    // the whole of it ignores input, the label included; disabled,
-                    // the label still takes a tap and answers none.
+                    // On top, on a faint ground of its own. Its empty area - the
+                    // ground included - lets taps through to the box below while the
+                    // label inside still answers - or, with "Children too", the whole
+                    // of it ignores input, the label included; disabled, the label
+                    // still takes a tap and answers none.
                     VStack {
                         // The child wears its own color and its own padding, so
                         // what is the child and what is the empty area around it
                         // can be told apart by eye - and aimed at separately.
                         Text("tap the child")
-                            .horizontalAlignment(.center)
-                            .verticalAlignment(.center)
+                            .textColor(Palette.onBrand)
+                            .background(Palette.brand)
+                            .padding(horizontal: 24, vertical: 12)
+                            .alignment(horizontal: .center, vertical: .center)
                             .onTapped { child += 1 }
                     }
+                    .padding(16)
+                    .background(Palette.raised)
                     .letsInputThrough(!childrenToo)
                     .ignoresInput(childrenToo)
                     .isEnabled(!disabled)
                 }
 
                 Text("below \(below)   child \(child)")
-                    .horizontalAlignment(.center)
+                    .font(.size(13))
+                    .alignment(horizontal: .center)
 
                 HStack {
                     SwitchRow("Children too", $childrenToo)
 
                     SwitchRow("Disabled", $disabled)
                 }
-                .horizontalAlignment(.center)
+                .spacing(16)
+                .alignment(horizontal: .center)
 
-                Button("Reset")
-                    .onClicked { below = 0; child = 0 }
-                    .horizontalAlignment(.center)
+                Button("Reset") { below = 0; child = 0 }
+                    .alignment(horizontal: .center)
             }
+            .spacing(12)
         }
         """#,
         "TrafficLight": #"""
@@ -13009,11 +18044,14 @@ enum Listings {
                 // braces, so each of them is a reader of its own.
                 HStack {
                     Text(transformed ? "every transform on" : "plain squares")
-                        .verticalAlignment(.center)
+                        .font(.size(12))
+                        .textColor(Palette.subtle)
+                        .alignment(vertical: .center)
 
                     DebugInfoLabel()
                 }
-                .horizontalAlignment(.center)
+                .spacing(10)
+                .alignment(horizontal: .center)
 
                 // The same two parts in both chains; only the order differs, so
                 // the only thing the row shows is that order is what a chain MEANS.
@@ -13028,7 +18066,8 @@ enum Listings {
                             .transform(transformed ? .translate(28, 0).rotate(45) : .identity),
                         "move, then rotate")
                 }
-                .horizontalAlignment(.center)
+                .spacing(44)
+                .alignment(horizontal: .center)
 
                 HStack {
                     piece(box(Family.turn).rotation(transformed ? 20 : 0), "rotation")
@@ -13042,13 +18081,15 @@ enum Listings {
                             .pivotY(0),
                         "anchor 0,0")
                 }
-                .horizontalAlignment(.center)
+                .spacing(24)
+                .alignment(horizontal: .center)
 
                 HStack {
                     piece(box(Family.turn).transform(transformed ? .tilt(55) : .identity), "tilt, flat")
                     piece(box(Family.turn).transform(transformed ? .turn(55) : .identity), "turn, flat")
                 }
-                .horizontalAlignment(.center)
+                .spacing(24)
+                .alignment(horizontal: .center)
 
                 // The same square and the same factor three times, so the only
                 // thing the row shows is which axis each modifier reaches - and a
@@ -13060,8 +18101,10 @@ enum Listings {
                     piece(box(Family.size).scaleX(transformed ? 1.6 : 1), "scaleX")
                     piece(box(Family.size).scaleY(transformed ? 1.6 : 1), "scaleY")
                 }
-                .horizontalAlignment(.center)
+                .spacing(44)
+                .alignment(horizontal: .center)
             }
+            .spacing(22)
         }
 
         /// The square every example transforms - sized here, because a transform
@@ -13083,55 +18126,134 @@ enum Listings {
                 view
 
                 Text(caption)
+                    .font(.size(11))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(22)
         }
         """#,
-        "TwoEditors": #"""
-        // Sources/Samples/State/AimSample.swift
-        /// Whether the two editors stand the other way round.
-        @State private var swapped = false
-        @State private var says = "Focus an editor, swap them, focus it again."
+        "TransitionSample": #"""
+        // Sources/Samples/Animation/TransitionSample.swift
+        static let ways = ["Rising", "Growing", "From outside"]
+
+        /// What a note comes from and goes to: faded and lower, faded and
+        /// smaller, or wholly out of sight to the right.
+        static func effect(_ way: Int) -> TransitionEffect {
+            switch way {
+            case 1: .opacity.combined(with: .scale(0.6))
+            case 2: .outside(.right)
+            default: .opacity.combined(with: .translation(y: 24))
+            }
+        }
+
+        @State private var cards: [Int] = []
+        @State private var removed: [Int] = []
+        @State private var next = 1
+        @State private var way = 0
+        @State private var detailed = false
 
         var body: some View {
             VStack {
-                ForEach(swapped ? ["B", "A"] : ["A", "B"]) { name in
-                    Editor(name: name, says: $says)
-                        .id(name)
+                VStack {
+                    // INSIDE these braces, because that is where `cards` and
+                    // `way` are read: Add builds this closure, and the notes
+                    // left standing keep their views.
+                    DebugInfoLabel()
+
+                    ForEach(cards) { number in
+                        ZStack {
+                            Text("Note \(number)")
+                                .font(.size(15))
+                                .alignment(vertical: .center)
+                        }
+                        .style(.card)
+                        .padding(horizontal: 12, vertical: 8)
+                        .background(Palette.raised)
+                        .lineWidth(0)
+                        .height(40)
+                        // HOW IT COMES AND GOES, as the stack gains and drops
+                        // it: from the effect to how it stands, and back to the
+                        // effect. A note already standing is not moved by a
+                        // transition said again.
+                        .transition(.symmetric(Self.effect(way)))
+                        // UNDER ITS OWN MOTION, whatever carries the notes
+                        // below it to their new places.
+                        .motionLaw(.spring(response: .milliseconds(450), damping: 0.7))
+                    }
+                }
+                .spacing(6)
+
+                HStack {
+                    Picker(Array(Self.ways.indices), selection: $way) { Self.ways[$0] }
+                        .accessibilityIdentifier("transition.way")
+                    Spacer()
                 }
 
-                Button("Swap them")
-                    .onClicked { swapped.toggle() }
+                HStack {
+                    Button("Add", action: add)
+                        .accessibilityIdentifier("transition.add")
 
-                Text(says)
+                    // A NOTE REMOVED is no more the stack's at once - the notes
+                    // under it close over its place - and is drawn until it has
+                    // gone where its transition says.
+                    Button("Remove", action: remove)
+                        .accessibilityIdentifier("transition.remove")
+                }
+                .spacing(8)
+
+                HStack {
+                    // THE SAME NOTE PUT BACK while it is still leaving goes on
+                    // from where it is drawn. A list's item is known by its id
+                    // - its number here - as a named view is by its name.
+                    Button("Put back", action: putBack)
+                        .accessibilityIdentifier("transition.putBack")
+
+                    Button("Clear", action: clear)
+                        .accessibilityIdentifier("transition.clear")
+                }
+                .spacing(8)
+
+                SwitchRow("Details", $detailed)
+                    .accessibilityIdentifier("transition.details")
+
+                if detailed {
+                    // A VIEW WITH A NAME that comes back while it is still
+                    // leaving goes on from where it is drawn: off and on again,
+                    // the line neither stands twice nor jumps. It is another
+                    // view all the same - its state starts anew.
+                    Text("A named line, here while the switch is on.")
+                        .font(.size(13))
+                        .id("details")
+                        .transition(Transition(
+                            enter: .opacity.combined(with: .translation(y: -12)),
+                            exit: .opacity.combined(with: .translation(y: 12))))
+                        .motionLaw(.eased(.milliseconds(900), curve: .sineInOut))
+                }
             }
+            .spacing(12)
         }
 
-        /// One editor: its field named `editor` inside it, as the other's is, with an
-        /// aim of its own on it.
-        private struct Editor: View {
-            let name: String
-            @Binding var says: String
-            @Aim(TextField.self) private var field
-            @State private var words = ""
+        private func add() {
+            cards.insert(next, at: 0)
+            next += 1
+        }
 
-            var body: some View {
-                HStack {
-                    TextField($words)
-                        .placeholder("Editor \(name)")
-                        .id("editor")
-                        .aim(field)
+        private func remove() {
+            if !cards.isEmpty { removed.append(cards.removeFirst()) }
+        }
 
-                    Button("Focus \(name)")
-                        .onClicked(policy: .ignoreWhileRunning) {
-                            try await field.focus()
-                            says = "focused editor \(name)"
-                        }
-                }
-            }
+        private func putBack() {
+            if let number = removed.popLast() { cards.insert(number, at: 0) }
+        }
+
+        private func clear() {
+            cards.removeAll()
+            removed.removeAll()
         }
         """#,
         "TwoFingersSample": #"""
-        // Sources/Samples/MotionLayout/TwoFingersSample.swift
+        // Sources/Samples/CustomLayout/TwoFingersSample.swift
         import StateUIFoundation
 
         /// THE PARAMETERS: how far the ring is turned, a card a unit, and how large it
@@ -13144,7 +18266,7 @@ enum Listings {
         }
 
         /// The cards: the gallery's groups' pictures.
-        static let cards = [
+        static let cards: [ImageSource] = [
             "cat_fundamentals.png", "cat_driven.png", "cat_state.png", "cat_animation.png",
             "cat_basicinput.png", "cat_text.png", "cat_layout.png", "cat_styles.png",
         ]
@@ -13157,22 +18279,27 @@ enum Listings {
             let count = Double(Self.cards.count)
 
             return Grid {
-                MotionLayout(Self.cards, parameters: $ring) { art in
-                    ZStack { Image(ImageSource(art)).contentMode(.fill) }
+                Layout(Self.cards, parameters: $ring) { art in
+                    ZStack { Image(art).contentMode(.fill) }
+                        .shape(.roundedRectangle(14))
                         .clipsContent(true)
-                } placements: { room, ring in
-                    Self.cards.indices.map { place($0, ring, room) }
+                } placements: { context, ring in
+                    Self.cards.indices.map { place($0, ring, context.bounds) }
                 }
                 // TWO FINGERS TURNING turn the ring a card every eighth of a
                 // turn, round and round; SPREADING, they grow it from small to
                 // large, resting at either or at its own size - both at once.
-                .axis(
-                    \.turn, input: .rotation(degreesPerUnit: 360 / count), range: 0...count, snaps: .every(1),
-                    periodic: true)
-                .axis(\.size, input: .magnification, range: 0.6...1.5, snaps: [1])
-                .parameterMotion(.spring(response: .milliseconds(420), damping: 0.8))
+                .interaction(.simultaneous([
+                    .value($ring.turn, gesture: .rotation(degreesPerUnit: 360 / count))
+                        .range(0...count).periodic(true).snaps(.every(1)),
+                    .value($ring.size, gesture: .magnification)
+                        .range(0.6...1.5).snaps([1]),
+                ])
+                .release(.projected(.eased(.milliseconds(400)))))
             }
             .clipsContent(true)
+            // THE LAW `ring` TRAVELS UNDER, wherever it is shown.
+            .motionLaw(.spring(response: .milliseconds(420), damping: 0.8), for: $ring)
         }
 
         /// Where the card at `index` stands: round the middle of the room, turned
@@ -13187,7 +18314,7 @@ enum Listings {
             let y = room.height / 2 + sin(angle) * radius
 
             return Placement(
-                Rect(x - width / 2, y - height / 2, width, height),
+                Rect(x: x - width / 2, y: y - height / 2, width: width, height: height),
                 transform: .rotate(angle * 180 / .pi + 90),
                 zIndex: Int(y))
         }
@@ -13203,89 +18330,54 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Send all three, quickly.")
+                    .textColor(Palette.subtle)
 
                 ForEach(files) { file in
-                    Button("Send \(file)")
-                        .onClicked(gate: uploads) {
-                            try await Task.sleep(for: .milliseconds(1500))
-                            sent.append(file)
-                        }
+                    Button("Send \(file)", policy: .through(uploads)) {
+                        try await Task.sleep(for: .milliseconds(1500))
+                        sent.append(file)
+                    }
                 }
 
                 Text(uploads.isBusy ? "Uploading…" : "Sent: \(sent.isEmpty ? "nothing" : sent.joined(separator: ", "))")
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
         }
         """#,
-        "VisualStateSample": #"""
-        // Sources/Samples/Styles/VisualStateSample.swift
-        @State private var enabled = true
-        @State private var presses = 0
-        @State private var entered = "Normal"
-
-        /// How big the button is drawn, and what the state handler moves. DRIVEN:
-        /// the button's scale is read off this state on the host's own frames, so
-        /// the handler has nothing to aim at and no render carries the movement.
-        @State private var press = 1.0
+        "UserLocaleSample": #"""
+        // Sources/Samples/Environment/UserLocaleSample.swift
+        /// The locale, as the host reports it.
+        @Environment(\.locale) var locale
 
         var body: some View {
             VStack {
-                // A state describes the button alone. This closure reads `entered`,
-                // which the handler writes, `presses` and `enabled` - so the count
-                // follows what was heard and pressed, not the look.
+                // The locale is read here, so a change to it builds this
+                // closure.
                 DebugInfoLabel()
 
-                SectionTitle("On the control, not in a style")
+                Text(locale.language?.identifier ?? "the host has not said")
+                    .font(.size(28).weight(.bold))
+                    .textAlignment(horizontal: .center)
 
-                // TWO OF THEM, SIDE BY SIDE, because the difference is the point:
-                // hold each one down and the left crosses to its pressed color
-                // while the right arrives at it.
-                HStack {
-                    // Written on the CONTROL rather than in a style. The states after
-                    // the dot are the ones a Button actually enters: .pressed is there,
-                    // and .on - which is a Switch's - does not compile.
-                    Button(enabled ? "Hold me" : "Disabled")
-                        .scale($press)
-                        .visualState(.pressed) { $0.background(Palette.brand) }
-                        .visualState(.disabled) { $0
-                            .background(Palette.outline)
-                            .textColor(Palette.disabled)
-                        }
-                        // The color is a setter, which travels under the button's
-                        // own motion. The scale is DRIVEN by `press`: the handler
-                        // sends the state there over 90ms, and the button follows it.
-                        .onVisualStateChanged { state in
-                            entered = state.name
-                            $press.journey.move(to: state == .pressed ? 0.94 : 1, .eased(.milliseconds(90)))
-                        }
-                        .onClicked { presses += 1 }
-
-                    // THE SAME STATES, ARRIVING, so the two can be held down side by
-                    // side: a visual state travels under the control's own motion, and
-                    // `.motion(.none)` is what none of it looks like.
-                    Button(enabled ? "Hold me too" : "Disabled")
-                        .motion(.none)
-                        .visualState(.pressed) { $0.background(Palette.brand) }
-                        .visualState(.disabled) { $0
-                            .background(Palette.outline)
-                            .textColor(Palette.disabled)
-                        }
-                        .onClicked { presses += 1 }
-                }
-                // The switch below enables the pair as one branch, through its
-                // state: each button takes its disabled look from the branch.
-                .isEnabled($enabled)
-                .spacing(12)
-                .horizontalAlignment(.center)
-
-                Switch("Enabled", isOn: $enabled)
-                    .horizontalAlignment(.center)
-
-                Text("entered \(entered) · pressed \(presses) times")
-                    .fontSize(13)
-                    .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                Text("language · \(locale.language?.language ?? "not said")")
+                    .font(.size(15))
+                Text("region · \(locale.language?.region ?? "none")")
+                    .font(.size(15))
+                // The user's languages, most wanted first - what a
+                // localization following the system chooses from.
+                Text("languages · \(locale.languages.map(\.identifier).joined(separator: ", "))")
+                    .font(.size(15))
+                Text("zone · \(locale.timeZone?.identifier ?? "not said")")
+                    .font(.size(15))
+                Text("clock · \(locale.uses24HourClock ? "24-hour" : "12-hour")")
+                    .font(.size(15))
+                Text("week starts · \(locale.firstDayOfWeek)")
+                    .font(.size(15))
+                Text(locale.isMetric ? "metric" : "not metric")
+                    .font(.size(15))
             }
-            .spacing(12)
+            .spacing(10)
         }
         """#,
         "WebBrowserPart": #"""
@@ -13295,7 +18387,7 @@ enum Listings {
         @State private var status = "nothing has loaded yet"
         @State private var answer = ""
 
-        @Aim(WebView.self) private var browser
+        @State private var browser = Control<WebView>()
 
         var body: some View {
             Grid {
@@ -13305,25 +18397,25 @@ enum Listings {
                     DebugInfoLabel()
 
                     HStack {
-                        Button("Back")
+                        Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
                             .isEnabled(hasBack)
-                            .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
 
-                        Button("Forward")
+                        Button("Forward", policy: .ignoreWhileRunning) { try await browser.goForward() }
                             .isEnabled(hasForward)
-                            .onClicked(policy: .ignoreWhileRunning) { try await browser.goForward() }
 
-                        Button("Reload")
-                            .onClicked(policy: .ignoreWhileRunning) { try await browser.reload() }
+                        Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
                     }
-                    .horizontalAlignment(.center)
+                    .spacing(8)
+                    .wraps(true)
+                    .alignment(horizontal: .center)
                 }
+                .spacing(4)
                 .gridRow(0)
 
                 // The browser takes the `.fill` row - as tall as the window leaves -
                 // and everything around it keeps its own height.
                 WebView("https://example.com")
-                    .aim(browser)
+                    .control(browser)
                     // What the view calls itself to the server. Left unwritten it
                     // is the platform's own browser string.
                     .userAgent("StateUI Gallery")
@@ -13343,19 +18435,21 @@ enum Listings {
                     .gridRow(1)
 
                 Text(status)
+                    .font(.monospaced.size(12))
+                    .textColor(Palette.accent)
                     .gridRow(2)
 
-                Button("Title?")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        answer = try await browser.evaluateJavaScript("document.title")
-                    }
+                Button("Title?", policy: .ignoreWhileRunning) { answer = try await browser.evaluateJavaScript("document.title") }
+                    .alignment(horizontal: .center)
                     .gridRow(3)
 
                 Text(answer)
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
                     .gridRow(4)
             }
             .rows(.automatic, .fill, .automatic(count: 3))
+            .rowSpacing(12)
         }
         """#,
         "WindowBarSample": #"""
@@ -13371,7 +18465,132 @@ enum Listings {
         let bar: WindowBarState
 
         var body: some View {
-            Switch("Surprise me on every page", isOn: bar.$showsSurprise)
+            Toggle("Surprise me on every page", isOn: bar.$showsSurprise).kind(.switch)
+                .accessibilityIdentifier("windowBar.surprise")
+        }
+        """#,
+        "WindowClosingSample": #"""
+        // Sources/Samples/Windows/WindowClosingSample.swift
+        /// Where the gallery is: whether its window asks before it closes is its state.
+        let nav: Navigation
+
+        /// The window this page stands in, closed from here.
+        @Environment(\.window) private var window
+
+        /// What the last close from here came to.
+        @State private var said = ""
+
+        var body: some View {
+            VStack {
+                Toggle("Ask before closing", isOn: nav.$asksBeforeClosing).kind(.switch)
+                    .accessibilityIdentifier("window.closing.asks")
+
+                Button("Close this window", policy: .ignoreWhileRunning) { await close() }
+                    .accessibilityIdentifier("window.closing.close")
+
+                Text(said)
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+                    .accessibilityIdentifier("window.closing.said")
+            }
+            .spacing(10)
+        }
+
+        /// Closes the window as a program does: its page is asked as it is for the close button, and a refusal is
+        /// thrown here.
+        private func close() async {
+            do {
+                try await window.close()
+            } catch WindowError.closeRefused {
+                said = "WindowError.closeRefused - the window stays."
+            } catch {
+                said = "\(error)"
+            }
+        }
+        """#,
+        "WindowEditors": #"""
+        // Sources/Samples/Windows/WindowEditors.swift
+        /// What the galleries' scene keeps for its windows' editors: the handle of each window's field, by its window.
+        @MainActor
+        final class WindowEditors {
+            enum Failure: Error { case noEditor }
+
+            private var fields: [ObjectIdentifier: Control<TextField>] = [:]
+
+            /// A window's field arrived: its handle answers for that window from now on.
+            func attach(_ field: Control<TextField>, to window: WindowSession) {
+                fields[ObjectIdentifier(window)] = field
+            }
+
+            /// A window's field left. Only the handle that left goes with it: a cleanup that comes late takes nothing of
+            /// the field standing there since.
+            func detach(_ field: Control<TextField>, from window: WindowSession) {
+                let key = ObjectIdentifier(window)
+                if fields[key] === field { fields.removeValue(forKey: key) }
+            }
+
+            /// Focuses the field of `window`, and answers whether it took the focus.
+            func focusEditor(in window: WindowSession) async throws -> Bool {
+                guard let field = fields[ObjectIdentifier(window)] else { throw Failure.noEditor }
+                return try await field.focus()
+            }
+        }
+        """#,
+        "WindowEditorsSample": #"""
+        // Sources/Samples/Windows/WindowEditorsSample.swift
+        /// The scene's: every gallery window is handed the same one.
+        let editors: WindowEditors
+
+        @Environment(\.scene) private var scene
+        @Environment(\.window) private var window
+        @Environment(\.application) private var application
+
+        @State private var draft = ""
+
+        /// This window's handle of its field: a window's state is its view's.
+        @State private var editor = Control<TextField>()
+        @State private var said = "Open another gallery window, show this page in it, and ask from here."
+
+        var body: some View {
+            VStack {
+                // The field tells the scene's model as it arrives and as it leaves.
+                TextField($draft)
+                    .accessibilityIdentifier("windows.editor")
+                    .placeholder("This window's editor")
+                    .control(editor)
+                    .onCreated { [editors, editor, window] in editors.attach(editor, to: window) }
+                    .onDestroying { [editors, editor, window] in editors.detach(editor, from: window) }
+
+                ForEach(Array(scene.windows.enumerated()), id: \.offset) { entry in
+                    Button(entry.element === window ? "Edit in this window" : "Edit in window \(entry.offset + 1)", policy: .ignoreWhileRunning) { await edit(in: entry.element, entry.offset + 1) }
+                        .alignment(horizontal: .center)
+                        .accessibilityIdentifier("windows.edit.\(entry.offset + 1)")
+                }
+
+                Button("New gallery window", policy: .ignoreWhileRunning) { try await application.openWindow() }
+                    .alignment(horizontal: .center)
+                    .accessibilityIdentifier("windows.open")
+
+                Text(said)
+                    .accessibilityIdentifier("windows.said")
+                    .font(.size(13))
+                    .textColor(Palette.subtle)
+                    .textAlignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+
+        /// Asks the scene's model to edit in `window`, and says what it answered.
+        private func edit(in window: WindowSession, _ number: Int) async {
+            do {
+                said = try await editors.focusEditor(in: window)
+                    ? "Window \(number): its editor took the focus."
+                    : "Window \(number): its editor declined it."
+            } catch WindowEditors.Failure.noEditor {
+                said = "Window \(number) shows no editor."
+            } catch {
+                said = "Window \(number): \(error)"
+            }
         }
         """#,
         "WindowLog": #"""
@@ -13438,38 +18657,48 @@ enum Listings {
             VStack {
                 switchRow(nav.$windowNotice, "Over every page", id: "window.overlay")
                 switchRow($onThisPage, "Over this page", id: "window.overlay.page")
-                Button("Open a sheet")
-                    .onClicked { sheetShown = true }
+                Button("Open a sheet") { sheetShown = true }
+                    .accessibilityIdentifier("window.overlay.sheet")
             }
+            .spacing(10)
             .overlays {
                 if onThisPage {
                     WindowNotice(words: "Over this page", shown: $onThisPage)
-                        .verticalAlignment(.end)
+                        .alignment(vertical: .bottom)
                 }
             }
             .sheet(isPresented: $sheetShown) {
-                NoticedSheet()
+                NoticedSheet(shown: $sheetShown)
             }
         }
 
         /// A switch and what it says, told apart for scripts by `id`.
         private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-            Switch(words, isOn: value)
+            Toggle(words, isOn: value).kind(.switch)
+                .accessibilityIdentifier(id)
         }
 
         /// A sheet laying a notice of its own over itself, over the window's notices.
         struct NoticedSheet: View {
+            /// Whether the sheet shows: its Close button closes it, on a touch screen with no key to.
+            @Binding var shown: Bool
+
             @State private var noticed = true
 
             var body: some View {
-                Switch("Over this sheet", isOn: $noticed)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
-                    .overlays {
-                        if noticed {
-                            WindowNotice(words: "Over this sheet", shown: $noticed)
-                        }
+                VStack {
+                    Toggle("Over this sheet", isOn: $noticed).kind(.switch)
+                        .accessibilityIdentifier("window.overlay.sheet.notice")
+                    Button("Close") { shown = false }
+                        .accessibilityIdentifier("window.overlay.sheet.close")
+                }
+                .spacing(16)
+                .alignment(horizontal: .center, vertical: .center)
+                .overlays {
+                    if noticed {
+                        WindowNotice(words: "Over this sheet", shown: $noticed)
                     }
+                }
             }
         }
 
@@ -13483,12 +18712,17 @@ enum Listings {
             var body: some View {
                 HStack {
                     Text(words)
-                        .verticalAlignment(.center)
-                    Button("Dismiss")
-                        .onClicked { shown = false }
+                        .textColor(.white)
+                        .alignment(vertical: .center)
+                    Button("Dismiss") { shown = false }
+                        .accessibilityIdentifier("window.overlay.dismiss")
                 }
-                .horizontalAlignment(.center)
-                .verticalAlignment(.start)
+                .spacing(12)
+                .padding(horizontal: 16, vertical: 8)
+                .background(Palette.accent)
+                .shape(.roundedRectangle(10))
+                .margin(12)
+                .alignment(horizontal: .center, vertical: .top)
             }
         }
         """#,
@@ -13512,7 +18746,11 @@ enum Listings {
                 PhaseRow(name: "this window", value: "\(window.phase)")   // active, inactive or background
 
                 Text(verdict)
+                    .font(.size(14))
+                    .textColor(Palette.accent)
+                    .textAlignment(horizontal: .center)
             }
+            .spacing(10)
         }
 
         /// What the three say together.
@@ -13540,19 +18778,23 @@ enum Listings {
             var body: some View {
                 HStack {
                     Text(name)
+                        .font(.size(13))
+                        .textColor(Palette.subtle)
                         .width(110)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     Text(value)
-                        .fontWeight(.bold)
-                        .verticalAlignment(.center)
+                        .font(.size(24).weight(.bold))
+                        .alignment(vertical: .center)
                 }
-                .horizontalAlignment(.center)
+                .spacing(12)
+                .alignment(horizontal: .center)
             }
         }
         """#,
         "WindowSample": #"""
         // Sources/Samples/Windows/WindowSample.swift
+        @Environment(\.device) private var device
         @Environment(\.window) private var window
 
         @State private var renames = 0
@@ -13567,53 +18809,70 @@ enum Listings {
                 DebugInfoLabel()
 
                 Text(window.title ?? "Platform title")
-                    .fontWeight(.bold)
+                    .font(.size(15).weight(.bold))
 
                 HStack {
                     action("Rename") {
                         renames += 1
                         window.title = "Gallery \(renames)"
                     }
+                    .accessibilityIdentifier("window.rename")
 
-                    action("Move to 80, 80") {
-                        window.x = 80
-                        window.y = 80
+                    if device.honors(WindowContract.x), device.honors(WindowContract.y) {
+                        action("Move to 80, 80") {
+                            window.x = 80
+                            window.y = 80
+                        }
+                        .accessibilityIdentifier("window.move")
                     }
                 }
+                .spacing(10)
 
                 HStack {
                     action("900 × 650") {
                         window.width = 900
                         window.height = 650
                     }
+                    .accessibilityIdentifier("window.compact")
 
                     action("1100 × 800") {
                         window.width = 1100
                         window.height = 800
                     }
+                    .accessibilityIdentifier("window.regular")
+                }
+                .spacing(10)
+
+                if device.honors(WindowContract.isMaximizable) {
+                    option("Can maximize", id: "window.maximize", value: $maximizable)
+                        .onChanged(maximizable) {
+                            window.isMaximizable = maximizable
+                        }
                 }
 
-                option("Can maximize", id: "window.maximize", value: $maximizable)
-                    .onChanged(maximizable) {
-                        window.isMaximizable = maximizable
-                    }
+                if device.honors(WindowContract.isMinimizable) {
+                    option("Can minimize", id: "window.minimize", value: $minimizable)
+                        .onChanged(minimizable) {
+                            window.isMinimizable = minimizable
+                        }
+                }
 
-                option("Can minimize", id: "window.minimize", value: $minimizable)
-                    .onChanged(minimizable) {
-                        window.isMinimizable = minimizable
-                    }
-
-                // A maximum bounds maximizing too: maximized, the window grows to
-                // it at most, and on a Mac it takes no full screen.
-                option("At most 1200 × 900", id: "window.bounded", value: $bounded)
-                    .onChanged(bounded) {
-                        window.maximumWidth = bounded ? 1200 : nil
-                        window.maximumHeight = bounded ? 900 : nil
-                    }
+                if device.honors(WindowContract.maximumWidth), device.honors(WindowContract.maximumHeight) {
+                    // A maximum bounds maximizing too: maximized, the window grows to
+                    // it at most, and on a Mac it takes no full screen.
+                    option("At most 1200 × 900", id: "window.bounded", value: $bounded)
+                        .onChanged(bounded) {
+                            window.maximumWidth = bounded ? 1200 : nil
+                            window.maximumHeight = bounded ? 900 : nil
+                        }
+                }
 
                 Text("Sample frame: \(Int(width)) × \(Int(height))")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
             }
-            .onFrameChanged(in: .global) { frame in
+            .spacing(12)
+            .samples(\.layoutFrame[in: .global]) { frame in
                 width = frame.width
                 height = frame.height
             }
@@ -13621,13 +18880,13 @@ enum Listings {
 
         /// An action that writes the surrounding window session.
         private func action(_ title: String, _ write: @escaping () -> Void) -> some View {
-            Button(title)
-                .onClicked { write() }
+            Button(title) { write() }
         }
 
         /// A native boolean window capability.
         private func option(_ title: String, id: String, value: Binding<Bool>) -> some View {
-            Switch(title, isOn: value)
+            Toggle(title, isOn: value).kind(.switch)
+                .accessibilityIdentifier(id)
         }
         """#,
         "WorkFromCode": #"""
@@ -13653,19 +18912,23 @@ enum Listings {
         var body: some View {
             VStack {
                 Text("Start the autosave, and watch Save dim while it saves.")
+                    .textColor(Palette.subtle)
 
                 HStack {
                     // No await: the press asks the draft, whose own gate decides.
-                    Button("Save")
+                    Button("Save") { draft.save() }
                         .isEnabled(!draft.saving.isBusy)
-                        .onClicked { draft.save() }
+                        .accessibilityIdentifier("gate.draft.save")
 
-                    Button(autosave.isRunning ? "Stop autosave" : "Start autosave")
-                        .onClicked { autosave.isRunning ? autosave.stop() : autosave.start() }
+                    Button(autosave.isRunning ? "Stop autosave" : "Start autosave") { autosave.isRunning ? autosave.stop() : autosave.start() }
+                        .accessibilityIdentifier("gate.draft.autosave")
                 }
+                .spacing(10)
 
                 Text(draft.saving.isBusy ? "Saving…" : "Saves: \(draft.saves)")
+                    .textColor(Palette.accent)
             }
+            .spacing(12)
             .onCreated { autosave.onTick = { draft.save() } }
             .onDestroying { autosave.stop() }
         }
@@ -13705,18 +18968,18 @@ enum Listings {
         """#,
         "extending.md.state": #"""
         // Sources/Samples/Interop/RatingBar.swift
-        /// How many stars are filled, walked by the host from a state.
+        /// How many stars are filled, animated by the host from a state.
         ///
-        ///     try await $stars.journey.move(to: 5, .eased(.milliseconds(1200))).arrived()
+        ///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
         ///
-        /// A `.journey`: the host walks it and reports where the walk has got to,
-        /// which is what `$stars.journey.value` reads. A tap does not arrive this
-        /// way; `.onRatingChanged(_:)` hears it.
+        /// `.animated`: the host animates it on the state's channel, and a tap the
+        /// native bar reports lands on the state before `.onRatingChanged(_:)`
+        /// hears it.
         ///
         /// On the control and not on `RatingBarProperties`: a style wears that
         /// protocol, and a style has no state to follow.
         public func rating(_ state: Binding<Double>) -> Modified {
-            setValue(RatingBarContract.rating, on: state, as: .journey)
+            setValue(RatingBarContract.rating, on: state, as: .animated)
         }
         """#,
     ]
@@ -13746,7 +19009,7 @@ extension Listings {
         void main() { fragment = painted; }
         """#,
         "Cube3DSample.Android.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/Cube3DView.java
+        // Platforms/Android/Java/dev/stateui/gallery/Cube3DView.java
         /**
          * The surface a cube is drawn into by the Swift half, with OpenGL ES: a TextureView, drawn as a view is, so the
          * opacity, transform and clip StateUI puts on every view hold for it. It hands its surface over as it comes and goes,
@@ -13836,7 +19099,7 @@ extension Listings {
             }
         }
 
-        // Platforms/Android/Java/com/stateui/gallery/GalleryNatives.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryNatives.java
         /**
          * What the gallery's own Android views tell its Swift half, each by the number
          * its control was made with. The Swift half answers each, in Host/GalleryNatives.swift.
@@ -13860,9 +19123,9 @@ extension Listings {
             static native void cubeFrame(long control, long nanoseconds);
 
             /** A map's user tapped it, where the place under the finger is. */
-            static native void locationTapped(long control, double latitude, double longitude);
+            static native void locationClicked(long control, double latitude, double longitude);
 
-            /** A map's user chose the marker of {@code number}. */
+            /** A map's user selected the marker of {@code number}. */
             static native void markerSelected(long control, long number);
 
             /** A map's user asked for the details of the marker of {@code number}. */
@@ -13874,7 +19137,7 @@ extension Listings {
         """#,
         "Cube3DSample.Android.swift": #"""
         // Platforms/Android/Swift/Host/GLESCube3DView.swift
-        /// A cube drawn with OpenGL ES 3.0 into the surface of the gallery's own Java view, com.stateui.gallery.Cube3DView -
+        /// A cube drawn with OpenGL ES 3.0 into the surface of the gallery's own Java view, dev.stateui.gallery.Cube3DView -
         /// a TextureView that asks for the display's frames while the cube spins and stands in a window. The Swift half is
         /// Sources/Samples/Interop/Cube3D.swift.
         @MainActor
@@ -13910,7 +19173,7 @@ extension Listings {
             private var angle = 0.0
             private var lastFrame: Int64 = 0
 
-            private static let viewClass = Java.findClass("com/stateui/gallery/Cube3DView")
+            private static let viewClass = Java.findClass("dev/stateui/gallery/Cube3DView")
             private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
             private static let setSpinning = Java.method(viewClass, "setSpinning", "(Z)V")
 
@@ -14704,7 +19967,7 @@ extension Listings {
         /// nothing of StateUI - told what it is through its attributes. The Swift half is Sources/Samples/Interop/Cube3D.swift.
         @MainActor
         final class WebGLCube3DView: WebControl {
-            let element = WebPageElement(tag: "gallery-cube3d")
+            let element = WebDOMElement(tag: "gallery-cube3d")
 
             /// How long the cube's edge is, as a share of the element.
             var cubeSize = 0.6 {
@@ -14932,7 +20195,7 @@ extension Listings {
             }
         """#,
         "InteropActsSample.Android.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/GalleryDevice.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryDevice.java
         /** What the gallery's own acts and events ask of the device: its log and its battery. */
         final class GalleryDevice {
             private GalleryDevice() {}
@@ -14976,7 +20239,7 @@ extension Listings {
             }
         }
 
-        // Platforms/Android/Java/com/stateui/gallery/RatingBarView.java
+        // Platforms/Android/Java/dev/stateui/gallery/RatingBarView.java
         /** Fades the bar out and back, as its act asks. */
         void flash() {
             animate().alpha(0.25f).setDuration(120).withEndAction(() -> animate().alpha(1).setDuration(120));
@@ -15001,7 +20264,7 @@ extension Listings {
         "InteropActsSample.Android.swift": #"""
         // Platforms/Android/Swift/Host/GalleryActs.swift
         /// The acts the gallery performs on this head: its log and its battery, asked of the device through the gallery's
-        /// own Java, com.stateui.gallery.GalleryDevice.
+        /// own Java, dev.stateui.gallery.GalleryDevice.
         enum GalleryActs {
             /// Registers each act with the host. Said once, as the library loads.
             @MainActor
@@ -15029,14 +20292,14 @@ extension Listings {
                 return (reading[0], reading[1] != 0)
             }
 
-            @MainActor private static let device = Java.findClass("com/stateui/gallery/GalleryDevice")
+            @MainActor private static let device = Java.findClass("dev/stateui/gallery/GalleryDevice")
             @MainActor private static let log = Java.staticMethod(device, "log", "(Ljava/lang/String;)V")
             @MainActor private static let batteryNow = Java.staticMethod(device, "battery", "(Landroid/content/Context;)[D")
         }
 
         // Platforms/Android/Swift/Host/RatingBarView.swift
         extension RatingBarView {
-            /// Adds the bar for `RatingBarContract`, and the act aimed at it. Said once, as the library loads.
+            /// Adds the bar for `RatingBarContract`, and the act on it. Said once, as the library loads.
             @MainActor
             static func register() {
                 StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView in
@@ -15054,7 +20317,7 @@ extension Listings {
                     bar.declares(RatingBarContract.ratingChanged)
                 }
 
-                // An act aimed at a control is its control's: the identity the aim sent is turned back into the control
+                // An act on a control is its control's: the place its handle sent is turned back into the control
                 // this host made, and the performer is handed that control.
                 StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
                     // The Java view fades itself, with its own animate().
@@ -15069,7 +20332,7 @@ extension Listings {
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
         /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that
-        /// performs them. An act aimed at a control is its view's, registered beside
+        /// performs them. An act on a control is its view's, registered beside
         /// it: `RatingBarView.register()` performs `flash`. `GalleryContract.nobody` is registered nowhere on purpose: the
         /// "Calling AppKit" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -15080,7 +20343,7 @@ extension Listings {
                 // A performer is handed the arguments its act declares and answers
                 // the values it declares.
                 StateUIActs.add(GalleryContract.log) { line in
-                    Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+                    Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
                 }
 
                 StateUIActs.add(GalleryContract.batteryLevel) {
@@ -15092,12 +20355,12 @@ extension Listings {
 
         // Platforms/AppKit/Host/RatingBarView.swift
         extension RatingBarView {
-            /// Adds the bar for `RatingBarContract`, and performs the act aimed at
-            /// one. Said once, before the application runs.
+            /// Adds the bar for `RatingBarContract`, and performs the act on one.
+            /// Said once, before the application runs.
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the identity the aim sent is turned back into the
+                        // An act on one bar: the place its handle sent is turned back into the
                         // view this host made, and the performer is handed that view.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
                             bar.flash()
@@ -15118,7 +20381,7 @@ extension Listings {
         /// The gallery's own acts, as this host answers them.
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
-        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act aimed at a control
+        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act on a control
         /// is its control's, registered beside it: `RatingBarWidget.register()` performs `flash`. `GalleryContract.nobody` is
         /// registered nowhere on purpose: the "Calling GTK" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -15138,11 +20401,11 @@ extension Listings {
 
         // Platforms/GTK/Host/RatingBarWidget.swift
         extension RatingBarWidget {
-            /// Adds the bar for `RatingBarContract`, and the act aimed at one bar. Said once, before the application runs.
+            /// Adds the bar for `RatingBarContract`, and the act on one bar. Said once, before the application runs.
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+                        // An act on one bar: the place its handle sent is turned back into the control this host made.
                         // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
                             bar.flash()
@@ -15154,7 +20417,7 @@ extension Listings {
         // Name the gallery to the host, then say what this host answers for it before it runs: the controls it realizes,
         // the acts it performs, and the pushes it reports - each in Host/ beside this file.
         GalleryApp.register()
-        // Each control's own register(), at the end of its file: its widget, and any act aimed at it.
+        // Each control's own register(), at the end of its file: its widget, and any act on it.
         GalleryControls.register()
         GalleryActs.register()
         GalleryEventSources.start()
@@ -15165,7 +20428,7 @@ extension Listings {
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
         /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that
-        /// performs them. An act aimed at a control is its view's, registered beside
+        /// performs them. An act on a control is its view's, registered beside
         /// it: `RatingBarView.register()` performs `flash`. `GalleryContract.nobody` is registered nowhere on purpose: the
         /// "Calling UIKit" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -15174,7 +20437,7 @@ extension Listings {
             @MainActor
             static func register() {
                 StateUIActs.add(GalleryContract.log) { line in
-                    Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+                    Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
                 }
 
                 StateUIActs.add(GalleryContract.batteryLevel) {
@@ -15186,12 +20449,12 @@ extension Listings {
 
         // Platforms/UIKit/Host/RatingBarView.swift
         extension RatingBarView {
-            /// Adds the bar for `RatingBarContract`, and performs the act aimed at
-            /// one. Said once, before the application runs.
+            /// Adds the bar for `RatingBarContract`, and performs the act on one.
+            /// Said once, before the application runs.
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the identity the aim sent is turned back into the
+                        // An act on one bar: the place its handle sent is turned back into the
                         // view this host made, and the performer is handed that view.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
                             bar.flash()
@@ -15235,7 +20498,7 @@ extension Listings {
         /// reach the browser's console and battery.
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
-        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act aimed at a control
+        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act on a control
         /// is its control's, registered beside it: `RatingBarElement.register()` performs `flash`. `GalleryContract.nobody` is
         /// registered nowhere on purpose: the "Calling Web" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -15264,7 +20527,7 @@ extension Listings {
             element.call("flash")
         }
 
-        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+        // An act on one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarElement.self) { bar in
             bar.flash()
         }
@@ -15291,7 +20554,7 @@ extension Listings {
         """#,
         "InteropActsSample.WinUI.flash.cpp": #"""
         // Platforms/WinUI/Relay/Controls.cpp
-        // The act aimed at the bar: a Storyboard fading WinUI's RatingControl down and back, twice.
+        // The act on the bar: a Storyboard fading WinUI's RatingControl down and back, twice.
         extern "C" void gallery_rating_bar_flash(GalleryObjectRef bar) {
             try {
                 auto rating = as<controls::RatingControl>(bar);
@@ -15318,7 +20581,7 @@ extension Listings {
         /// The gallery's own acts, as this host answers them.
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
-        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act aimed at a control
+        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act on a control
         /// is its control's, registered beside it: `RatingBarControl.register()` performs `flash`. `GalleryContract.nobody` is
         /// registered nowhere on purpose: the "Calling WinUI" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -15338,11 +20601,11 @@ extension Listings {
 
         // Platforms/WinUI/Host/RatingBarControl.swift
         extension RatingBarControl {
-            /// Adds the bar for `RatingBarContract`, and performs its aimed `flash`. Said once, before the application runs.
+            /// Adds the bar for `RatingBarContract`, and performs the `flash` act on it. Said once, before the application runs.
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+                        // An act on one bar: the place its handle sent is turned back into the control this host made.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
                             // A Storyboard in the relay fades the bar's opacity down and back, twice.
                             bar.flash()
@@ -15367,7 +20630,7 @@ extension Listings {
         }
         """#,
         "InteropControlSample.Android.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/TrafficLightView.java
+        // Platforms/Android/Java/dev/stateui/gallery/TrafficLightView.java
         /** Three lamps in a dark housing, one lit; a tap on a lamp is told, and lights nothing by itself. */
         final class TrafficLightView extends View {
             private static final int[] LAMPS = {0xFFE5484D, 0xFFF5B546, 0xFF46B45F};
@@ -15432,7 +20695,7 @@ extension Listings {
         }
         """#,
         "InteropControlSample.Android.natives.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/GalleryNatives.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryNatives.java
         /**
          * What the gallery's own Android views tell its Swift half, each by the number
          * its control was made with. The Swift half answers each, in Host/GalleryNatives.swift.
@@ -15456,9 +20719,9 @@ extension Listings {
             static native void cubeFrame(long control, long nanoseconds);
 
             /** A map's user tapped it, where the place under the finger is. */
-            static native void locationTapped(long control, double latitude, double longitude);
+            static native void locationClicked(long control, double latitude, double longitude);
 
-            /** A map's user chose the marker of {@code number}. */
+            /** A map's user selected the marker of {@code number}. */
             static native void markerSelected(long control, long number);
 
             /** A map's user asked for the details of the marker of {@code number}. */
@@ -15470,7 +20733,7 @@ extension Listings {
         """#,
         "InteropControlSample.Android.swift": #"""
         // Platforms/Android/Swift/Host/TrafficLightView.swift
-        /// Three lamps in a dark housing, one lit: the gallery's own Java view, com.stateui.gallery.TrafficLightView, which
+        /// Three lamps in a dark housing, one lit: the gallery's own Java view, dev.stateui.gallery.TrafficLightView, which
         /// knows nothing of StateUI. The Swift half is Sources/Samples/Interop/TrafficLight.swift.
         @MainActor
         final class TrafficLightView: AndroidControl {
@@ -15487,7 +20750,7 @@ extension Listings {
 
             private let number: Int64
 
-            private static let viewClass = Java.findClass("com/stateui/gallery/TrafficLightView")
+            private static let viewClass = Java.findClass("dev/stateui/gallery/TrafficLightView")
             private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
             private static let setSignal = Java.method(viewClass, "setSignal", "(I)V")
 
@@ -15734,24 +20997,70 @@ extension Listings {
                 gtk_widget_add_controller(widget, click)
             }
 
-            extension TrafficLightWidget {
-                /// Adds the light for `TrafficLightContract`: `create` makes the control once per element and wires the tap it
-                /// reports, and `property` puts the described signal on it. Said once, before the application runs.
-                @MainActor
-                static func register() {
-                    StateUIControls.add(TrafficLightContract.self, create: { reports -> TrafficLightWidget in
-                        let light = TrafficLightWidget()
-                        light.onLampTapped = { index in reports.raise(TrafficLightContract.lampTapped, index) }
-                        return light
-                    }) { light in
-                        // Handed back typed - a TrafficSignal, not its number.
-                        light.property(TrafficLightContract.signal) { control, signal in
-                            control.signal = signal ?? .stop
-                        }
-                        light.declares(TrafficLightContract.lampTapped)
+            isolated deinit {
+                gtk_drawing_area_set_draw_func(UnsafeMutablePointer<GtkDrawingArea>(OpaquePointer(widget)), nil, nil, nil)
+                gtk_widget_remove_controller(widget, click)
+                g_object_unref(widget)
+            }
+
+            /// Where lamp `index` stands in a widget `width` wide.
+            private func lampCenter(_ index: Int, width: Double) -> (x: Double, y: Double) {
+                (width / 2, Self.padding + Self.lampSide / 2 + Double(index) * (Self.lampSide + Self.spacing))
+            }
+
+            /// The housing, the lit lamp at full color and the others dimmed to embers.
+            private func draw(_ cairo: OpaquePointer?, width: Double, height: Double) {
+                let radius = 18.0
+                cairo_new_sub_path(cairo)
+                cairo_arc(cairo, width - radius, radius, radius, -Double.pi / 2, 0)
+                cairo_arc(cairo, width - radius, height - radius, radius, 0, Double.pi / 2)
+                cairo_arc(cairo, radius, height - radius, radius, Double.pi / 2, Double.pi)
+                cairo_arc(cairo, radius, radius, radius, Double.pi, Double.pi * 3 / 2)
+                cairo_close_path(cairo)
+                cairo_set_source_rgb(cairo, 0.102, 0.090, 0.145)
+                cairo_fill(cairo)
+
+                for (index, color) in Self.lampColors.enumerated() {
+                    let center = lampCenter(index, width: width)
+                    cairo_arc(cairo, center.x, center.y, Self.lampSide / 2, 0, Double.pi * 2)
+                    cairo_set_source_rgba(cairo, color.red, color.green, color.blue, Int32(index) == signal.rawValue ? 1 : 0.18)
+                    cairo_fill(cairo)
+                }
+            }
+
+            /// Which lamp the click landed on, reported - the state decides what is lit next.
+            private func clicked(x: Double, y: Double) {
+                let width = Double(gtk_widget_get_width(widget))
+                for index in Self.lampColors.indices {
+                    let center = lampCenter(index, width: width)
+                    if abs(x - center.x) <= Self.lampSide / 2, abs(y - center.y) <= Self.lampSide / 2 {
+                        onLampTapped?(index)
+                        return
                     }
                 }
             }
+        }
+
+        // MARK: - Registration
+
+        extension TrafficLightWidget {
+            /// Adds the light for `TrafficLightContract`: `create` makes the control once per element and wires the tap it
+            /// reports, and `property` puts the described signal on it. Said once, before the application runs.
+            @MainActor
+            static func register() {
+                StateUIControls.add(TrafficLightContract.self, create: { reports -> TrafficLightWidget in
+                    let light = TrafficLightWidget()
+                    light.onLampTapped = { index in reports.raise(TrafficLightContract.lampTapped, index) }
+                    return light
+                }) { light in
+                    // Handed back typed - a TrafficSignal, not its number.
+                    light.property(TrafficLightContract.signal) { control, signal in
+                        control.signal = signal ?? .stop
+                    }
+                    light.declares(TrafficLightContract.lampTapped)
+                }
+            }
+        }
         """#,
         "InteropControlSample.UIKit.list.swift": #"""
         // Platforms/UIKit/Host/GalleryControls.swift
@@ -15906,7 +21215,7 @@ extension Listings {
         /// bridge. The Swift half is Sources/Samples/Interop/TrafficLight.swift.
         @MainActor
         final class TrafficLightElement: WebControl {
-            let element = WebPageElement(tag: "gallery-traffic-light")
+            let element = WebDOMElement(tag: "gallery-traffic-light")
 
             /// A lamp was tapped; the argument is its index, top to bottom. The control does not switch itself: it reports,
             /// and whoever owns the state decides.
@@ -16054,7 +21363,7 @@ extension Listings {
         }
         """#,
         "InteropEventsSample.Android.java": #"""
-        // Platforms/Android/Java/com/stateui/gallery/GalleryActivity.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryActivity.java
         /** The gallery's activity: the host's own, and the battery watched while it lives, for the gallery's own event. */
         public final class GalleryActivity extends StateUIActivity {
             private BroadcastReceiver battery;
@@ -16072,7 +21381,7 @@ extension Listings {
             }
         }
 
-        // Platforms/Android/Java/com/stateui/gallery/GalleryDevice.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryDevice.java
         /** What the gallery's own acts and events ask of the device: its log and its battery. */
         final class GalleryDevice {
             private GalleryDevice() {}
@@ -16116,7 +21425,7 @@ extension Listings {
             }
         }
 
-        // Platforms/Android/Java/com/stateui/gallery/GalleryNatives.java
+        // Platforms/Android/Java/dev/stateui/gallery/GalleryNatives.java
         /**
          * What the gallery's own Android views tell its Swift half, each by the number
          * its control was made with. The Swift half answers each, in Host/GalleryNatives.swift.
@@ -16140,9 +21449,9 @@ extension Listings {
             static native void cubeFrame(long control, long nanoseconds);
 
             /** A map's user tapped it, where the place under the finger is. */
-            static native void locationTapped(long control, double latitude, double longitude);
+            static native void locationClicked(long control, double latitude, double longitude);
 
-            /** A map's user chose the marker of {@code number}. */
+            /** A map's user selected the marker of {@code number}. */
             static native void markerSelected(long control, long number);
 
             /** A map's user asked for the details of the marker of {@code number}. */
@@ -16178,10 +21487,10 @@ extension Listings {
         }
 
         // Platforms/Android/Swift/Host/GalleryNatives.swift
-        // The native methods of the gallery's Java views, com.stateui.gallery.GalleryNatives - found by their JNI names, each
+        // The native methods of the gallery's Java views, dev.stateui.gallery.GalleryNatives - found by their JNI names, each
         // called on the UI thread, where Swift's main actor runs.
 
-        @_cdecl("Java_com_stateui_gallery_GalleryNatives_batteryChanged")
+        @_cdecl("Java_dev_stateui_gallery_GalleryNatives_batteryChanged")
         public func galleryBatteryChanged(
             _ env: UnsafeMutablePointer<JNIEnv?>?, _ owner: jclass?, _ level: jdouble, _ charging: jboolean
         ) {
@@ -16290,7 +21599,7 @@ extension Listings {
         // Name the gallery to the host, then say what this host answers for it before it runs: the controls it realizes,
         // the acts it performs, and the pushes it reports - each in Host/ beside this file.
         GalleryApp.register()
-        // Each control's own register(), at the end of its file: its widget, and any act aimed at it.
+        // Each control's own register(), at the end of its file: its widget, and any act on it.
         GalleryControls.register()
         GalleryActs.register()
         GalleryEventSources.start()
@@ -16487,7 +21796,7 @@ extension Listings {
         }
 
         // Platforms/Android/Swift/Host/RatingBarView.swift
-        // An act aimed at a control is its control's: the identity the aim sent is turned back into the control
+        // An act on a control is its control's: the place its handle sent is turned back into the control
         // this host made, and the performer is handed that control.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             // The Java view fades itself, with its own animate().
@@ -16515,16 +21824,17 @@ extension Listings {
         // Platforms/Android/Swift/Host/GoogleMapView.swift
         StateUIControls.add(MapContract.self, create: { reports in GoogleMapView(reports) }) { map in
             map.property(MapContract.region) { control, region in control.show(region) }
-            map.property(MapContract.kind) { control, type in control.show(type) }
+            map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
             map.property(MapContract.showsTraffic) { control, on in control.showTraffic(on ?? false) }
             map.property(MapContract.showsUserLocation) { control, on in control.showUserLocation(on ?? false) }
             map.property(MapContract.isZoomEnabled) { control, on in control.allow(zooms: on ?? true) }
             map.property(MapContract.isScrollEnabled) { control, on in control.allow(scrolls: on ?? true) }
-            map.declares(MapContract.locationTapped)
+            map.declares(MapContract.locationClicked)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.location, MarkerContract.kind,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.role,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
             }
@@ -16596,19 +21906,11 @@ extension Listings {
         // A performer is handed the arguments its act declares and answers
         // the values it declares.
         StateUIActs.add(GalleryContract.log) { line in
-            Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+            Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
         }
 
         StateUIActs.add(GalleryContract.batteryLevel) {
             battery()
-        }
-        """#,
-        "appkit.md.aimedAct": #"""
-        // Platforms/AppKit/Host/RatingBarView.swift
-        // Aimed at one bar: the identity the aim sent is turned back into the
-        // view this host made, and the performer is handed that view.
-        StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
-            bar.flash()
         }
         """#,
         "appkit.md.applies": #"""
@@ -16657,6 +21959,14 @@ extension Listings {
                     light.declares(TrafficLightContract.lampTapped)
                 }
             }
+        }
+        """#,
+        "appkit.md.controlAct": #"""
+        // Platforms/AppKit/Host/RatingBarView.swift
+        // An act on one bar: the place its handle sent is turned back into the
+        // view this host made, and the performer is handed that view.
+        StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
+            bar.flash()
         }
         """#,
         "appkit.md.controls": #"""
@@ -16732,7 +22042,7 @@ extension Listings {
         }
 
         // Platforms/GTK/Host/RatingBarWidget.swift
-        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+        // An act on one bar: the place its handle sent is turned back into the control this host made.
         // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
             bar.flash()
@@ -16818,19 +22128,19 @@ extension Listings {
         // Name the gallery to the host, then say what this host answers for it before it runs: the controls it realizes,
         // the acts it performs, and the pushes it reports - each in Host/ beside this file.
         GalleryApp.register()
-        // Each control's own register(), at the end of its file: its widget, and any act aimed at it.
+        // Each control's own register(), at the end of its file: its widget, and any act on it.
         GalleryControls.register()
         GalleryActs.register()
         GalleryEventSources.start()
         // The backends the Gallery shows a library element through: the web view, over WebKitGTK.
-        WebViewGTK.register()
+        GTKWebViewBackend.register()
         // Then GTK holds this thread until the last window closes.
         GTKHost.run()
         """#,
         "uikit.md.acts": #"""
         // Platforms/UIKit/Host/GalleryActs.swift
         StateUIActs.add(GalleryContract.log) { line in
-            Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+            Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
         }
 
         StateUIActs.add(GalleryContract.batteryLevel) {
@@ -16838,7 +22148,7 @@ extension Listings {
         }
 
         // Platforms/UIKit/Host/RatingBarView.swift
-        // Aimed at one bar: the identity the aim sent is turned back into the
+        // An act on one bar: the place its handle sent is turned back into the
         // view this host made, and the performer is handed that view.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             bar.flash()
@@ -16974,16 +22284,17 @@ extension Listings {
         // Platforms/Web/Host/GoogleMapElement.swift
         StateUIControls.add(MapContract.self, create: { reports in GoogleMapElement(reports) }) { map in
             map.property(MapContract.region) { control, region in control.show(region) }
-            map.property(MapContract.kind) { control, type in control.show(type) }
+            map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
             map.property(MapContract.showsTraffic) { control, on in control.set("traffic", on ?? false) }
             map.property(MapContract.showsUserLocation) { control, on in control.set("user-location", on ?? false) }
             map.property(MapContract.isZoomEnabled) { control, on in control.set("no-zoom", on == false) }
             map.property(MapContract.isScrollEnabled) { control, on in control.set("no-scroll", on == false) }
-            map.declares(MapContract.locationTapped)
+            map.declares(MapContract.locationClicked)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.location, MarkerContract.kind,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.role,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
             }
@@ -16995,7 +22306,7 @@ extension Listings {
         /// nothing of StateUI - told what it is through its attributes. The Swift half is Sources/Samples/Interop/Cube3D.swift.
         @MainActor
         final class WebGLCube3DView: WebControl {
-            let element = WebPageElement(tag: "gallery-cube3d")
+            let element = WebDOMElement(tag: "gallery-cube3d")
 
             /// How long the cube's edge is, as a share of the element.
             var cubeSize = 0.6 {
@@ -17054,7 +22365,7 @@ extension Listings {
         }
 
         // Platforms/WinUI/Host/RatingBarControl.swift
-        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+        // An act on one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
             // A Storyboard in the relay fades the bar's opacity down and back, twice.
             bar.flash()
@@ -17146,7 +22457,7 @@ extension Listings {
         // Before WinUIHost.run(): the pushes this host raises, their source wired.
         GalleryEventSources.start()
         // The backends the Gallery shows a library element through: the web view, over WebView2.
-        WebViewWinUI.register()
+        WinUIWebViewBackend.register()
         WinUIHost.run(linkSchemes: ["stateui-gallery"])
         """#,
     ]

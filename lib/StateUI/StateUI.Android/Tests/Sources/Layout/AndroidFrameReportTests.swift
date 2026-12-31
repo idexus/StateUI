@@ -15,6 +15,8 @@ final class AndroidFrameReportTests: XCTestCase {
             ("testAViewSaysNothingBeforeItIsLaidOut", testAViewSaysNothingBeforeItIsLaidOut),
             ("testAViewThatJoinsSaysNothingBeforeItIsLaidOut", testAViewThatJoinsSaysNothingBeforeItIsLaidOut),
             ("testAViewInAListSaysWhereItStandsOnceTheListMoved", testAViewInAListSaysWhereItStandsOnceTheListMoved),
+            ("testAPressedRowOfAListStandsWhereItIsLaidOut", testAPressedRowOfAListStandsWhereItIsLaidOut),
+            ("testAPressedViewInAScrollerStandsWhereItIsLaidOut", testAPressedViewInAScrollerStandsWhereItIsLaidOut),
             ("testARoomAndroidNarrowedPlacesItsLayoutBeforeItIsDrawn", testARoomAndroidNarrowedPlacesItsLayoutBeforeItIsDrawn),
             ("testAViewKeepsItsSizeWhereverItStands", testAViewKeepsItsSizeWhereverItStands),
         ]
@@ -40,16 +42,15 @@ final class AndroidFrameReportTests: XCTestCase {
     func testAViewSaysNothingBeforeItIsLaidOut() {
         onMainActor {
             let heard = Received<[Double]>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.steelBlue)
                         .width(120)
                         .height(60)
-                        .onEvent(ViewContract.frameChanged) { heard.values.append($0) }
+                        .hearsLayoutFrame { heard.values.append($0) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.runtime.frames.laidOut()
             host.frame()
@@ -68,7 +69,7 @@ final class AndroidFrameReportTests: XCTestCase {
         onMainActor {
             let heard = Received<[Double]>()
             let shown = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("above").height(20)
                     if shown.wrappedValue {
@@ -76,11 +77,10 @@ final class AndroidFrameReportTests: XCTestCase {
                             .fill(.steelBlue)
                             .width(120)
                             .height(60)
-                            .onEvent(ViewContract.frameChanged) { heard.values.append($0) }
+                            .hearsLayoutFrame { heard.values.append($0) }
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             shown.wrappedValue = true
@@ -110,15 +110,14 @@ final class AndroidFrameReportTests: XCTestCase {
                             .fill(item == 2 ? .firebrick : .steelBlue)
                             .width(120)
                             .height(60)
-                            .onEvent(ViewContract.frameChanged) { if item == 2 { heard.values.append($0) } }
+                            .hearsLayoutFrame { if item == 2 { heard.values.append($0) } }
                     }
                     .width(200).height(300)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             defer { driver.close() }
-            let host = try XCTUnwrap(driver.renderer)
+            let host = try XCTUnwrap(driver.runtime)
             Self.settleInTheWindow(host) { !heard.values.isEmpty }
             let before = try XCTUnwrap(heard.values.last)
             let list = try XCTUnwrap(host.views(AndroidItemsView.self).first)
@@ -132,16 +131,104 @@ final class AndroidFrameReportTests: XCTestCase {
         }
     }
 
+    /// A VIEW A PRESS MOVES STANDS WHERE IT IS LAID OUT in its scroller, under an inset and in the scroller's padding too.
+    func testAPressedViewInAScrollerStandsWhereItIsLaidOut() throws {
+        try onMainActor {
+            for several in [false, true] {
+                let driver = AndroidDriver()
+                let tree = driver.start(clock: nil, reducesMotion: true) {
+                    Grid {
+                        ScrollView {
+                            Rectangle().fill(.red).height(900)
+                                .interaction(.press(values: .translation) {
+                                    _ in PresentationOffset(
+                                        translation: Point(x: 8, y: 0))
+                                })
+                                .id("row")
+                            if several { Text("Last").height(40) }
+                        }
+                        .padding(12)
+                        .id("scroll")
+                    }
+                    .ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top) {
+                        Text("Heading").height(35)
+                    }
+                    .width(240).height(160)
+                }
+                defer { driver.close() }
+                let host = try XCTUnwrap(driver.runtime)
+                let row = try XCTUnwrap(tree.root?.first(id: .named("row")))
+                let scroll = try XCTUnwrap(tree.root?.first(id: .named("scroll")))
+
+                Self.settleInTheWindow(host) {
+                    guard let a = row.native.cornerAsDrawn,
+                          let b = scroll.native.cornerAsDrawn else {
+                        return false
+                    }
+                    return a.y - b.y > 45
+                }
+
+                let before = try XCTUnwrap(row.native.frameNumbers())
+                let top = try XCTUnwrap(scroll.native.cornerAsDrawn)
+                XCTAssertEqual(before[5] - top.y, 47, accuracy: 1)
+
+                row.hear(.press(.began,
+                    at: Point(x: 50, y: 20),
+                    size: Size(width: before[2], height: before[3]),
+                    byFinger: true), in: host.runtime)
+
+                Self.settleInTheWindow(host) {
+                    row.drawingTransform.translationX == 8
+                }
+                XCTAssertEqual(row.drawingTransform.translationX, 8)
+                let after = try XCTUnwrap(row.native.frameNumbers())
+                XCTAssertEqual(after[5], before[5], accuracy: 1,
+                               "the scroller lost its document, several \(several)")
+                XCTAssertEqual(after[4], before[4], accuracy: 1, "what the press moved was taken for its place")
+            }
+        }
+    }
+
+    /// A ROW THAT GIVES UNDER THE FINGER STANDS WHERE IT IS LAID OUT in its list, all the while it is pressed.
+    func testAPressedRowOfAListStandsWhereItIsLaidOut() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    ItemsView(0..<100) { item in
+                        Rectangle().fill(.steelBlue).width(120).height(60)
+                            .interaction(.press(values: .translation) { _ in PresentationOffset(translation: Point(x: 8, y: 0)) })
+                    }
+                    .width(200).height(300)
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let third = { tree.root?.first(type: .itemsView)?.children.dropFirst(2).first }
+            Self.settleInTheWindow(host) { third()?.native.frameNumbers() != nil }
+            let row = try XCTUnwrap(third())
+            let before = try XCTUnwrap(row.native.frameNumbers())
+            row.hear(.press(.began, at: Point(x: 60, y: 30), size: Size(width: 120, height: 60), byFinger: true), in: host.runtime)
+            Self.settleInTheWindow(host) { row.drawingTransform.translationX == 8 }
+            XCTAssertEqual(row.drawingTransform.translationX, 8, "the press moved nothing")
+            let after = try XCTUnwrap(row.native.frameNumbers())
+            XCTAssertEqual(after[5], before[5], "a pressed row left its place")
+            XCTAssertEqual(after[4], before[4], accuracy: 1, "what the press moved was taken for its place")
+        }
+    }
+
     /// A room Android alone narrowed places its layout in the frame that measured it: what reads a frame says where
     /// it stands before that frame is drawn, and what that moves is laid out again - not a display frame later.
     func testARoomAndroidNarrowedPlacesItsLayoutBeforeItIsDrawn() {
         onMainActor {
-            let host = AndroidRenderer.running {
-                MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+            let host = AndroidRuntime.running {
+                Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                     Rectangle()
                         .fill(.red)
-                } placements: { room, _ in
-                    [Placement(Rect(room.width / 2 - 10, 0, 20, 20))]
+                } placements: { context, _ in
+                    [Placement(Rect(x: context.bounds.width / 2 - 10, y: 0, width: 20, height: 20))]
                 }
             }
             host.followDrawing()
@@ -164,7 +251,7 @@ final class AndroidFrameReportTests: XCTestCase {
 
     /// Runs the window's messages - its traversals, the display's frames - and the host's turns until `done` holds.
     @MainActor
-    private static func settleInTheWindow(_ host: AndroidRenderer, until done: () -> Bool) {
+    private static func settleInTheWindow(_ host: AndroidRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             TestWindow.run(for: 10)

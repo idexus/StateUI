@@ -6,7 +6,7 @@ import StateUI
 struct AppearanceSample: SampleContent, ExampleContent {
     // listing: AppearanceSample
     /// The gallery's look, which every gallery window wears.
-    let style: SessionStyle
+    let appearance: SessionAppearance
 
     /// The application, whose theme is held here.
     @Environment(\.application) private var application
@@ -24,12 +24,12 @@ struct AppearanceSample: SampleContent, ExampleContent {
 
     // listing: AppearanceSample
     /// The themes the application may hold, in the order they are offered.
-    private static let themes: [(name: String, scheme: ColorScheme?)] = [
+    private static let themes: [(name: String, theme: Theme?)] = [
         ("The system's", nil), ("Light", .light), ("Dark", .dark),
     ]
 
-    /// How the bars' buttons may stand, in the order they are offered.
-    private static let toolbarStyles: [(name: String, style: ToolbarStyle)] = [
+    /// How the bars' items may stand, in the order they are offered.
+    private static let barItemLooks: [(name: String, look: BarItemLook)] = [
         ("The Web's own", .automatic), ("Glass", .glass), ("Plain", .plain), ("Rounded", .rounded),
     ]
 
@@ -47,8 +47,8 @@ struct AppearanceSample: SampleContent, ExampleContent {
         return VStack {
             // The theme first: which of the two looks below the gallery wears.
             SectionTitle("The theme")
-            Picker(themes.map(\.scheme), selection: application.$colorScheme) { scheme in
-                themes.first { $0.scheme == scheme }?.name ?? ""
+            Picker(themes.map(\.theme), selection: application.$theme) { theme in
+                themes.first { $0.theme == theme }?.name ?? ""
             }
                 .accessibilityIdentifier("appearance.theme")
                 .accessibilityLabel("Theme")
@@ -62,32 +62,65 @@ struct AppearanceSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("appearance.accent")
                 .accessibilityLabel("Accent")
 
-            #if WEB
-            // The bars' buttons, which the Web draws itself.
-            SectionTitle("The bars' buttons")
-            Picker(Self.toolbarStyles.map(\.style), selection: style.$toolbarStyle) { chosen in
-                Self.toolbarStyles.first { $0.style == chosen }?.name ?? ""
+            // A glyph in the accent, and one in the color the platform
+            // writes words in - the color a panel's tools wear.
+            SectionTitle("The words color")
+            HStack {
+                Button {} label: {
+                    Label("In the accent", icon: .info)
+                }
+                .textColor(.accent)
+                .background(.transparent).lineWidth(0)
+                Button {} label: {
+                    Label("In the words color", icon: .info)
+                }
+                .textColor(.text)
+                .background(.transparent).lineWidth(0)
             }
-                .accessibilityIdentifier("appearance.toolbarStyle")
-                .accessibilityLabel("Buttons")
-            // The application's own look for them: a style for every group and
+            .spacing(8)
+            .wraps(true)
+
+            #if WEB
+            // The bars' items, which the Web draws itself: one look for both
+            // bars, and one for the bar at a page's foot in its place.
+            SectionTitle("The bars' items")
+            Picker(Self.barItemLooks.map(\.look), selection: appearance.$barItemLook) { option in
+                Self.barItemLooks.first { $0.look == option }?.name ?? ""
+            }
+                .accessibilityIdentifier("appearance.barItemLook")
+                .accessibilityLabel("Items on both bars")
+            Toggle("Another look at the foot", isOn: appearance.$footHasItsOwnLook).kind(.switch)
+                .accessibilityIdentifier("appearance.footHasItsOwnLook")
+            if appearance.footHasItsOwnLook {
+                Picker(Self.barItemLooks.map(\.look), selection: appearance.$footItemLook) { option in
+                    Self.barItemLooks.first { $0.look == option }?.name ?? ""
+                }
+                    .accessibilityIdentifier("appearance.footItemLook")
+                    .accessibilityLabel("Items at the foot")
+            }
+            Text("Room between the groups at the foot")
+            Slider(appearance.$footGroupSpacing)
+                .minimum(0).maximum(40)
+                .accessibilityIdentifier("appearance.footGroupSpacing")
+                .accessibilityLabel("Room between the groups at the foot")
+            // The application's own style for them: one for every group and
             // every button on a bar, its states included (AppStyles.bars).
-            Switch("In the gallery's own look", isOn: style.$barsInOwnLook)
-                .accessibilityIdentifier("appearance.barsInOwnLook")
-                .onToggled { owns in application.styles = AppStyles.sheet(barsInOwnLook: owns) }
+            Toggle("In the gallery's own style", isOn: appearance.$barsInOwnStyle).kind(.switch)
+                .accessibilityIdentifier("appearance.barsInOwnStyle")
+                .onToggled { owns in application.styles = AppStyles.sheet(barsInOwnStyle: owns) }
             #endif
 
             // A look for each theme: the gallery wears the one of the theme in
             // force, and changes with it. Side by side where there is room,
             // one under the other on a phone.
             if device.info.formFactor == .phone {
-                LookColumn(title: "Light", dark: false, style: style)
-                LookColumn(title: "Dark", dark: true, style: style)
+                LookColumn(title: "Light", dark: false, appearance: appearance)
+                LookColumn(title: "Dark", dark: true, appearance: appearance)
             } else {
                 Grid {
-                    LookColumn(title: "Light", dark: false, style: style)
+                    LookColumn(title: "Light", dark: false, appearance: appearance)
                         .gridColumn(0)
-                    LookColumn(title: "Dark", dark: true, style: style)
+                    LookColumn(title: "Dark", dark: true, appearance: appearance)
                         .gridColumn(1)
                 }
                 .columns(.fill, .fill)
@@ -95,6 +128,13 @@ struct AppearanceSample: SampleContent, ExampleContent {
             }
         }
         .spacing(10)
+        #if WEB
+        .toolbar(.bottom) {
+            Text("The bar at the foot")
+            Button("Light") { application.theme = .light }
+            Button("Dark") { application.theme = .dark }
+        }
+        #endif
     }
     // listing: end
 
@@ -109,23 +149,28 @@ struct AppearanceSample: SampleContent, ExampleContent {
                 + "and theme. A color, or the gradient the bars offer, paints the bars alone; "
                 + "what the window shows behind the pages is its background. The sidebar stands on one material beside "
                 + "the page and on another as it slides over it - a phone's drawer.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Clear lets the desktop through the window sharp, a blur blurred - "
                 + "where the platform can show it. The theme is the whole application's.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("\"The system's accent\" is the one the user chose, as `app.info.accentColor` "
                 + "reports it - a change in the system's settings repaints the gallery.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("An accent of the application's own draws the controls where the user chooses none for the "
                 + "system - the Web, the iPhone and the iPad, GNOME before 47; elsewhere the user's stands. "
-                + "The bars' buttons - on glass, plain or rounded - are the Web's own to draw.")
-                .fontSize(12)
+                + "The bars' items - on glass, plain or rounded - are the Web's own to draw.")
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Text("`Color.text` is the color the platform writes words in, in the theme in force: a button "
+                + "wearing it reads as the platform's own words, where it would otherwise wear the tint.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -139,44 +184,43 @@ struct AppearanceSample: SampleContent, ExampleContent {
 private struct LookColumn: View {
     let title: String
     let dark: Bool
-    let style: SessionStyle
+    let appearance: SessionAppearance
 
     var body: some View {
-        let (style, dark) = (self.style, self.dark)
+        let (appearance, dark) = (self.appearance, self.dark)
         let name = title.lowercased()
-        let composed = dark ? style.$darkComposed : style.$lightComposed
+        let composed = dark ? appearance.$darkComposed : appearance.$lightComposed
 
         return VStack {
             SectionTitle(title)
 
             // Back to the look this gallery draws on this platform, whatever
             // it was when the user composed another.
-            Button("The gallery's own")
+            Button("The gallery's own") { appearance.wearOwnLook(dark: dark) }
                 .accessibilityIdentifier("appearance.\(name).own")
                 .isEnabled(composed.wrappedValue)
-                .onClicked { style.wearOwnLook(dark: dark) }
 
             SurfacePickers(
                 title: "The bars", label: "Bars", theme: name, part: .bar, composed: composed,
-                material: dark ? style.$darkBarsMaterial : style.$lightBarsMaterial,
-                color: dark ? style.$darkBarsColor : style.$lightBarsColor,
-                blur: dark ? style.$darkBarsBlur : style.$lightBarsBlur)
+                material: dark ? appearance.$darkBarsMaterial : appearance.$lightBarsMaterial,
+                color: dark ? appearance.$darkBarsColor : appearance.$lightBarsColor,
+                blur: dark ? appearance.$darkBarsBlur : appearance.$lightBarsBlur)
             SurfacePickers(
                 title: "The window", label: "Window", theme: name, part: .window, composed: composed,
-                material: dark ? style.$darkWindowMaterial : style.$lightWindowMaterial,
-                color: dark ? style.$darkWindowColor : style.$lightWindowColor,
-                blur: dark ? style.$darkWindowBlur : style.$lightWindowBlur)
+                material: dark ? appearance.$darkWindowMaterial : appearance.$lightWindowMaterial,
+                color: dark ? appearance.$darkWindowColor : appearance.$lightWindowColor,
+                blur: dark ? appearance.$darkWindowBlur : appearance.$lightWindowBlur)
             SurfacePickers(
                 title: "The sidebar", label: "Sidebar", theme: name, part: .sidebar, composed: composed,
-                material: dark ? style.$darkSidebarMaterial : style.$lightSidebarMaterial,
-                color: dark ? style.$darkSidebarColor : style.$lightSidebarColor,
-                blur: dark ? style.$darkSidebarBlur : style.$lightSidebarBlur)
+                material: dark ? appearance.$darkSidebarMaterial : appearance.$lightSidebarMaterial,
+                color: dark ? appearance.$darkSidebarColor : appearance.$lightSidebarColor,
+                blur: dark ? appearance.$darkSidebarBlur : appearance.$lightSidebarBlur)
             SurfacePickers(
                 title: "The sidebar over the page", label: "Overlay", theme: name, part: .sidebarOverlay,
                 composed: composed,
-                material: dark ? style.$darkSidebarOverlayMaterial : style.$lightSidebarOverlayMaterial,
-                color: dark ? style.$darkSidebarOverlayColor : style.$lightSidebarOverlayColor,
-                blur: dark ? style.$darkSidebarOverlayBlur : style.$lightSidebarOverlayBlur)
+                material: dark ? appearance.$darkSidebarOverlayMaterial : appearance.$lightSidebarOverlayMaterial,
+                color: dark ? appearance.$darkSidebarOverlayColor : appearance.$lightSidebarOverlayColor,
+                blur: dark ? appearance.$darkSidebarOverlayBlur : appearance.$lightSidebarOverlayBlur)
         }
         .spacing(10)
     }
@@ -203,7 +247,7 @@ private struct SurfacePickers: View {
 
         return VStack {
             Text(title)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
             Picker(SurfaceMaterial.offered(on: part), selection: material) {
                 $0.name

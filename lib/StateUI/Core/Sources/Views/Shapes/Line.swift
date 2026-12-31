@@ -4,7 +4,7 @@
 /// A straight line between two points, in device units from the top left of the
 /// space the line is given.
 ///
-///     Line(from: Point(0, 0), to: Point(240, 0))
+///     Line(from: Point(x: 0, y: 0), to: Point(x: 240, y: 0))
 ///         .stroke(.lightGray)
 ///         .lineWidth(1)
 ///
@@ -25,8 +25,8 @@ public struct Line: Shape {
         node.write(LineContract.to, end)
     }
 
-    /// A line between two states' points, carried by the host as journeys: a write sends an end there under the
-    /// element's motion, and no view is rebuilt for it.
+    /// A line between two states' points, animated by the host on their channels: a write sends an end there under the
+    /// state's motion, and no view is rebuilt for it.
     public init(from start: Binding<Point>, to end: Binding<Point>) {
         self = Line().from(start).to(end)
     }
@@ -36,7 +36,7 @@ extension Line {
     /// Where the line starts.
     func from(_ value: Point) -> Modified { setValue(LineContract.from, value) }
 
-    /// Where it starts, from a state carried by the host as a journey.
+    /// Where it starts, from a state the host animates on its channel.
     func from(_ state: Binding<Point>) -> Modified {
         twin(LineContract.from, by: state)
     }
@@ -44,7 +44,7 @@ extension Line {
     /// Where the line ends.
     func to(_ value: Point) -> Modified { setValue(LineContract.to, value) }
 
-    /// Where it ends, from a state carried by the host as a journey.
+    /// Where it ends, from a state the host animates on its channel.
     func to(_ state: Binding<Point>) -> Modified {
         twin(LineContract.to, by: state)
     }

@@ -51,17 +51,95 @@ enum GTKStyleSheet {
         return name
     }
 
+    /// The class a button's content wears: the theme writes a button's words heavier, and what stands in a widget
+    /// takes its font - the content's words stand at the weight a page's do.
+    /// Design: docs/design/platforms/gtk/controls.md#a-buttons-content
+    static var buttonContent: String {
+        write("stateui-button-content", "font-weight: normal;")
+        return "stateui-button-content"
+    }
+
+    /// The class a link's content wears besides a button's: the theme colors a link's words, and what stands in a
+    /// widget takes its color - the content's words stand in the window's own.
+    /// Design: docs/design/platforms/gtk/controls.md#a-buttons-content
+    static var linkContent: String {
+        write("stateui-link-content", "color: var(--window-fg-color);")
+        return "stateui-link-content"
+    }
+
+    /// One device pixel on the content side of a page bar. The scroller shows its edge as rows pass it.
+    static func barEdges(scale: Int32) -> String {
+        let name = "stateui-bar-edges-\(scale)"
+        let thickness = css(1 / Double(max(1, scale))) + "px"
+        let line = "alpha(currentColor, 0.10)"
+        let bar = "toolbarview.\(name)"
+        write(name, "", states: """
+            \(bar).undershoot-top scrolledwindow > undershoot.top {
+              background: linear-gradient(to bottom, \(line) \(thickness), transparent \(thickness)); box-shadow: none;
+            }
+            \(bar).undershoot-bottom scrolledwindow > undershoot.bottom {
+              background: linear-gradient(to top, \(line) \(thickness), transparent \(thickness)); box-shadow: none;
+            }
+            \(bar) > .top-bar.raised.border { box-shadow: 0 \(thickness) \(line); }
+            \(bar) > .bottom-bar.raised.border { box-shadow: 0 -\(thickness) \(line); }
+
+            """)
+        return name
+    }
+
+    /// The class a toolbar standing in content wears: its action bar stands on the content's ground and takes the
+    /// content's color, by the rule libadwaita writes for an action bar inside a toolbar view.
+    /// Design: docs/design/platforms/gtk/pages.md#a-toolbar-standing-in-content
+    static var toolbar: String {
+        let band = ".stateui-toolbar > revealer > box"
+        write("stateui-toolbar", "", states: """
+            \(band) { background-color: transparent; color: inherit; box-shadow: none; padding-top: 6px; }
+            \(band):backdrop { background-color: transparent; transition: none; }
+            \(band):backdrop > * { filter: none; transition: none; }
+
+            """)
+        return "stateui-toolbar"
+    }
+
+    /// The class a bar of tabs standing by itself wears: the theme's ground of what floats, a popover's, under a shadow.
+    /// Design: docs/design/platforms/gtk/controls.md#a-choices-picture
+    static var floatingBar: String {
+        write("stateui-floating-bar", """
+            background-color: var(--popover-bg-color); color: var(--popover-fg-color); \
+            box-shadow: 0 0 0 1px rgb(0 0 6 / 7%), 0 2px 8px 2px rgb(0 0 6 / 13%);
+            """)
+        return "stateui-floating-bar"
+    }
+
     /// The class writing a flat button's words in the theme's color for destroying something.
     static var destructiveWords: String {
         write("stateui-destructive", "color: @destructive_color;")
         return "stateui-destructive"
     }
 
+    /// The class squaring a split button's corners where it meets a neighbor in a linked box, as libadwaita squares
+    /// a button's and a menu button's there.
+    /// Design: docs/design/platforms/gtk/pages.md#the-chrome
+    static var linkedSplit: String {
+        let name = "stateui-linked-split"
+        let split = ".linked:not(.vertical) > splitbutton.\(name)"
+        let (first, arrow) = ("> button", "> menubutton > button")
+        // A neighbor at its left, then one at its right: the half standing there, in each direction.
+        let left = "\(split):dir(ltr):not(:first-child) \(first), \(split):dir(rtl):not(:last-child) \(arrow)"
+        let right = "\(split):dir(ltr):not(:last-child) \(arrow), \(split):dir(rtl):not(:first-child) \(first)"
+        write(name, "", states: """
+            \(left) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
+            \(right) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+            """)
+        return name
+    }
+
     /// The class painting a bar with `background` - a color, or a gradient as CSS draws it over a bar `size`
     /// across - what stands on it in `foreground`; nil where neither is given.
     /// Design: docs/design/platforms/gtk/pages.md#the-bars-look
     static func bar(
-        background: HostValue?, over size: (width: Double, height: Double), foreground: GdkRGBA?
+        background: MemberValue?, over size: (width: Double, height: Double), foreground: GdkRGBA?
     ) -> String? {
         let painted = paint(background, over: size)
         guard painted != nil || foreground != nil else { return nil }
@@ -83,7 +161,7 @@ enum GTKStyleSheet {
     /// line's gradient, `-gl`, its angle and each stop's color `at` its place on CSS's line (`CSSGradientLine`); a
     /// point's gradient, `-gr`, a circle as far as the host layer's reach; nil for nothing.
     private static func paint(
-        _ value: HostValue?, over size: (width: Double, height: Double)
+        _ value: MemberValue?, over size: (width: Double, height: Double)
     ) -> (name: String, css: String)? {
         func placed(_ stops: [HostBrush.Stop], at places: [Double]) -> [(color: GdkRGBA, percent: Double)] {
             zip(stops, places).compactMap { stop, place in
@@ -123,8 +201,8 @@ enum GTKStyleSheet {
     /// The class drawing a button's box: its fill - a little fainter under the pointer and fainter again pressed,
     /// which the theme's own states would otherwise lose under it - its outline and its shape; nil where nothing is
     /// given.
-    static func box(fill: GdkRGBA?, stroke: GdkRGBA?, lineWidth: Double?, shape: ContainerShape?) -> String? {
-        guard fill != nil || stroke != nil || shape != nil else { return nil }
+    static func box(fill: GdkRGBA?, stroke: GdkRGBA?, lineWidth: Double?, shape: BoxShape?) -> String? {
+        guard fill != nil || stroke != nil || lineWidth != nil || shape != nil else { return nil }
         var name = "stateui-box"
         var face = ""
         var corners: String?
@@ -135,6 +213,9 @@ enum GTKStyleSheet {
         if let stroke, let lineWidth {
             name += "-s" + hex(stroke) + "-w" + named(lineWidth)
             face += "border: \(css(lineWidth))px solid \(css(stroke)); "
+        } else if let lineWidth {
+            name += "-w" + named(lineWidth)
+            face += "border: none; "
         }
         if let shape {
             let part: String
@@ -169,9 +250,9 @@ enum GTKStyleSheet {
         if var fill {
             let alpha = fill.alpha
             states += "\(split):hover, \(split):active { background: \(css(fill)); }\n"
-            fill.alpha = alpha * Float(PressedFill.underPointer)
+            fill.alpha = alpha * Float(PressedFillArithmetic.underPointer)
             states += ".\(name):hover, \(menu) > button:hover { background: \(css(fill)); }\n"
-            fill.alpha = alpha * Float(PressedFill.pressed)
+            fill.alpha = alpha * Float(PressedFillArithmetic.pressed)
             states += ".\(name):active, \(menu) > button:active { background: \(css(fill)); }\n"
         }
         write(name, face + (corners.map { "border-radius: \($0); " } ?? ""), states: states)
@@ -183,6 +264,25 @@ enum GTKStyleSheet {
         let name = "stateui-fill-" + hex(color)
         write(name, "background: \(css(color));")
         return name
+    }
+
+    /// The class drawing a widget's words in the color the theme names `name`.
+    static func themed(_ name: String) -> String {
+        let wearing = "stateui-themed-" + name.map { $0 == "_" ? "-" : String($0) }.joined()
+        write(wearing, "color: @\(name);")
+        return wearing
+    }
+
+    /// That color under the theme in force, for what a panel draws itself: a label wearing the class, never shown, made
+    /// for each reading as the accent's is (`GTKEnvironment.accent`).
+    static func color(themed name: String) -> GdkRGBA {
+        let probe = gtk_label_new(nil)!
+        g_object_ref_sink(probe)
+        defer { g_object_unref(probe) }
+        gtk_widget_add_css_class(probe, themed(name))
+        var color = GdkRGBA()
+        gtk_widget_get_color(probe, &color)
+        return color
     }
 
     /// The class standing a sheet - libadwaita's dialog - on `color`, laid over the surface its sheet paints.
@@ -206,7 +306,7 @@ enum GTKStyleSheet {
         return name
     }
 
-    /// The class of a split view whose sidebar stands beside the page: the sidebar's pane lets the window through -
+    /// The class of a sidebar view whose sidebar stands beside the page: the sidebar's pane lets the window through -
     /// shaded a breath as GNOME shades where `shaded`, the platform's own; clear under a material of the tree's.
     static func sidebarBeside(shaded: Bool) -> String {
         let name = shaded ? "stateui-sidebar-shaded" : "stateui-sidebar-clear"
@@ -234,16 +334,16 @@ enum GTKStyleSheet {
         return name
     }
 
-    /// The class of a list or a grid: what stands under it shows behind its rows, and an item chosen is shaded in
+    /// The class of a list or a grid: what stands under it shows behind its rows, and an item selected is shaded in
     /// the color of its words, as GNOME's sidebars shade theirs - no hue of the theme's own over the page. A row and
     /// a grid's child keep no padding of the theme's: an item stands where StateUI's spacing puts it.
     static var collection: String {
         let name = "stateui-collection"
-        let chosen = [".\(name) > row:selected", ".\(name) > child:selected"]
+        let selected = [".\(name) > row:selected", ".\(name) > child:selected"]
         write(name, "background: none;",
               states: ".\(name) > row, .\(name) > child { padding: 0; margin: 0; min-height: 0; min-width: 0; }\n"
-                + chosen.joined(separator: ", ") + " { background-color: alpha(currentColor, 0.1); }\n"
-                + chosen.map { $0 + ":hover" }.joined(separator: ", ")
+                + selected.joined(separator: ", ") + " { background-color: alpha(currentColor, 0.1); }\n"
+                + selected.map { $0 + ":hover" }.joined(separator: ", ")
                 + " { background-color: alpha(currentColor, 0.13); }\n")
         return name
     }
@@ -274,7 +374,7 @@ enum GTKStyleSheet {
             name += tabular ? "-dt" : "-dp"
             body += "font-feature-settings: \"tnum\" \(tabular ? 1 : 0); "
         }
-        if let family = look.family, !family.isEmpty {
+        if let family = GTKEnvironment.familyName(look), !family.isEmpty {
             name += "-f" + family.utf8.map { String($0, radix: 16) }.joined()
             body += "font-family: \"\(family.replacing("\\", with: "\\\\").replacing("\"", with: "\\\""))\"; "
         }
@@ -331,7 +431,7 @@ enum GTKStyleSheet {
     }
 
     /// A number as CSS writes it: whole without a point, where it is a whole number Int holds.
-    private static func css(_ number: Double) -> String {
+    static func css(_ number: Double) -> String {
         Int(exactly: number).map(String.init) ?? String(number)
     }
 }

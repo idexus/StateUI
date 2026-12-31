@@ -17,31 +17,42 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     var onScrollStopped: () -> Void = {}
 
     /// The movement under way, and what it says on the display's frames.
-    let movement = ScrollMovement()
+    let userScroll = UserScroll()
 
     /// Where the document stands as the host knows it, the program's move on its way, and the offset the tree
     /// writes (`ScrollerOffset`).
     private var scrollerOffset = ScrollerOffset()
 
+    /// The room its content scrolls in.
+    var room = ScrollerRoom()
+
+    /// Where the scroller stands, within its reach.
+    var offset: Point { scrollerOffset.standing }
+
     init() {
         super.init(arrangement: .single)
         attribute("class", "stateui-scroller")
         listen("scroll") { [weak self] in self?.scrolled() }
-        followSize { [weak self] in self?.laidOut() }
+        followSize { [weak self] in
+            guard let self else { return }
+            laidOut()
+            WebScrollerPadding.keepTheEnd(of: self, in: &room)
+            scrollEdgesChanged()
+        }
         listen("pointerdown") { [weak self] in
             self?.scrollerOffset.userTookHold()
-            self?.movement.holdBegan()
+            self?.userScroll.holdBegan()
         }
-        listen("pointerup") { [weak self] in self?.movement.holdEnded(rests: false) }
-        listen("pointercancel") { [weak self] in self?.movement.holdEnded(rests: false) }
-        apply(axes: .vertical, bars: .automatic, offset: nil)
+        listen("pointerup") { [weak self] in self?.userScroll.holdEnded(rests: false) }
+        listen("pointercancel") { [weak self] in self?.userScroll.holdEnded(rests: false) }
+        apply(orientations: .vertical, bars: .automatic, offset: nil)
     }
 
     /// The ways the document scrolls, whether its bars show, and an offset the tree writes - down, with its bars, as
     /// it is made, before the tree says.
-    func apply(axes: ScrollAxes, bars: ScrollIndicatorVisibility, offset: Point?) {
-        let across = axes.contains(.horizontal)
-        let down = axes.contains(.vertical)
+    func apply(orientations: Orientations, bars: ScrollIndicatorVisibility, offset: Point?) {
+        let across = orientations.contains(.horizontal)
+        let down = orientations.contains(.vertical)
         scrolls = (across, down)
         // Bars always shown stand whether or not there is anything to scroll to.
         let scrolls = bars == .visible ? "scroll" : "auto"
@@ -50,19 +61,24 @@ final class WebScrollView: WebLayoutView, FramedScroller {
         // Its own ways it keeps to itself; across them the user's scrolling goes on to the scroller around it.
         style("overscroll-behavior-x", across ? "contain" : "auto")
         style("overscroll-behavior-y", down ? "contain" : "auto")
-        // At least its content and at least the view: a track grows to its maximum only into room left over.
-        style("grid-template-columns", across ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)")
-        style("grid-template-rows", down ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)")
+        padDocument()
         attribute("data-bars", bars == .never ? "never" : nil)
-        if let target = scrollerOffset.written(offset, axes: axes) {
+        if let target = scrollerOffset.written(offset, orientations: orientations) {
             move(to: target)
         }
     }
 
     /// The browser laid the scroller out: the offset written before, where one waits, is moved to now.
     private func laidOut() {
-        guard WebRelay.isLaidOut(node), let target = scrollerOffset.laidOutNow() else { return }
-        move(to: target)
+        guard WebRelay.isLaidOut(node) else { return }
+        let initial = countsFromRight ? standing.offset : nil
+        if let target = scrollerOffset.laidOutNow(startingAt: initial) { move(to: target) }
+    }
+
+    private var countsFromRight: Bool { isRightToLeft && scrolls.across }
+
+    private var contentOffset: Point {
+        countsFromRight ? standing.offset : WebRelay.scroll(of: node)
     }
 
     /// Moves the scroller to `target`. The browser stops it at the document's end: where it stopped is read at
@@ -70,24 +86,105 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     /// Design: docs/design/host/layout.md#where-a-scroller-stands
     private func move(to target: Point) {
         guard scrollerOffset.programMoves(to: target) else { return }
-        WebRelay.scroll(node, to: target)
-        scrollerOffset.programLanded(at: WebRelay.scroll(of: node))
+        var browser = target
+        if countsFromRight { browser.x -= WebElement.reach(self).x }
+        WebRelay.scroll(node, to: browser)
+        scrollerOffset.programLanded(at: contentOffset)
     }
 
     /// The element scrolled: the user's movement, unless it is the program's move arriving.
     private func scrolled() {
-        guard let moved = scrollerOffset.toolkitMoved(to: WebRelay.scroll(of: node)) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        scrollEdgesChanged()
+        guard let moved = scrollerOffset.toolkitMoved(to: contentOffset) else { return }
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to): onOffsetChanged(from, to)
             case .rested: onScrollStopped()
             }
         }
+    }
+
+    // MARK: - What it keeps clear
+
+    /// The author's padding, and what the scroller keeps clear of what stands over it (`keepClear`).
+    private var padded = WebScrollerPadding()
+
+    override func setPadding(_ padding: Insets?) {
+        padded.authored = padding
+        padDocument()
+    }
+
+    override func setDirection(_ direction: LayoutDirection) {
+        super.setDirection(direction)
+        padDocument(always: true)
+    }
+
+    var scrollClearances = ScrollClearances()
+
+    /// What stands around its document and the tracks that hold it, as written last.
+    private var written: (padded: WebScrollerPadding, rows: String, columns: String)?
+
+    func applyClearance(_ clearance: Clearance) {
+        padded.clearance = clearance
+        padDocument()
+    }
+
+    /// Stands the document among what `padded` says, where anything is otherwise than it was - `always` as its
+    /// direction turns. The document is at least its content and at least the view along the ways it scrolls: a track grows
+    /// to its maximum only into room left over. Several children stand one below another.
+    private func padDocument(always: Bool = false) {
+        let rows = [scrolls.down ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)"] + Array(repeating: "auto", count: max(0, children.count - 1))
+        let next = (padded, rows.joined(separator: " "), scrolls.across ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)")
+        guard always || written.map({ $0 != next }) ?? true else { return }
+        written = next
+        WebScrollerPadding.keepingTheEnd(of: self) {
+            super.setPadding(padded.authored)
+            padded.writeTracks(on: self, rows: next.1, columns: next.2)
+        }
+    }
+
+    override func setItems(
+        _ items: [(view: WebDOMView, values: () -> LayoutValues)],
+        travelers: [(mount: UInt64, enter: ((LayoutEntry) -> Void)?)] = [],
+        leaving kept: [(mount: UInt64, view: WebDOMView)] = [], presented: [UInt64] = []
+    ) {
+        super.setItems(items, travelers: travelers, leaving: kept, presented: presented)
+        padDocument()
+        followTheDocument()
+    }
+
+    /// The document's views, each with what follows its size: rows coming and going move how far the scroller reaches,
+    /// which no scroll tells.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    private var followed: [(view: WebDOMView, follower: Int)] = []
+
+    /// A document moved into another holder outlives its scroller: it is followed no more.
+    override func release() {
+        for each in followed { each.view.stopFollowingSize(each.follower) }
+        followed = []
+        super.release()
+    }
+
+    private func followTheDocument() {
+        guard !followed.map(\.view).elementsEqual(children, by: ===) else { return }
+        for gone in followed where !children.contains(where: { $0 === gone.view }) { gone.view.stopFollowingSize(gone.follower) }
+        followed = children.map { view in
+            followed.first { $0.view === view } ?? (view, view.followSize { [weak self] in self?.scrollEdgesChanged() })
+        }
+        // The last row gone leaves nothing to tell its size.
+        scrollEdgesChanged()
+    }
+
+    /// Each child stands in the document's column, in a row of its own, between the tracks kept clear.
+    override func place(_ view: WebDOMView, _ values: LayoutValues) {
+        super.place(view, values)
+        let row = children.firstIndex { $0 === view } ?? 0
+        view.style("grid-area", "\(row + 2) / 2")
     }
 }

@@ -31,7 +31,7 @@ public struct PinchUpdate: Equatable, Sendable {
     /// How fast the scale changes, a second - at an end, as fast as the
     /// fingers lifted; nought as the pinch begins.
     ///
-    /// Design: docs/design/types/gestures.md#a-gestures-speed
+    /// Design: docs/design/types/gestures.md#a-gestures-velocity
     public var velocity: Double
 
     /// One report, from the four values a pinch carries: phase, scale, the

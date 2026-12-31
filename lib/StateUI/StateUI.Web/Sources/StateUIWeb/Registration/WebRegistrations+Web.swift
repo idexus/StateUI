@@ -8,7 +8,7 @@ extension WebRegistrations {
     /// A WebView: the page it shows, and what the page does - as far as the browser lets the page know.
     static func web(_ registry: Registry<WebDOMView>) {
         registry.add(WebViewContract.self, create: { reports in
-            let frame = WebFrameView()
+            let frame = WebIFrameView()
             frame.onNavigating = { event, address in reports.raise(WebViewContract.navigating, event, address) }
             frame.onNavigated = { result, event, address in
                 reports.raise(WebViewContract.navigated, result, event, address)

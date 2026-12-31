@@ -16,7 +16,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testTabsOnAStackNameTheWindowByTheirOwnTitle() throws {
         let path = State(wrappedValue: [Int]())
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(path.projectedValue) {
                 TitledPage(title: "Items and Cards")
             } destination: { _ in
@@ -30,7 +30,7 @@ final class UIKitPagesTests: XCTestCase {
 
         path.wrappedValue = [1]
         let pushed: () -> UIViewController? = {
-            (host.runtime.tree.root.flatMap { Self.tabView(in: $0) }?.native as? UIKitElement)?.controller
+            (host.runtime.tree.root.flatMap { Self.tabView(in: $0) }?.native as? UIKitElement)?.standingController
         }
         host.settle { pushed() != nil }
         host.runtime.pump.turn()
@@ -44,7 +44,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testSeveralPagesMoveAsOnePushOrOnePop() throws {
         let path = State(wrappedValue: [Int]())
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             NavigationStack(path.projectedValue) {
                 Text("Root")
             } destination: { level in
@@ -78,7 +78,7 @@ final class UIKitPagesTests: XCTestCase {
         let path = State(wrappedValue: [1])
         // Started in a pool of its own, as the application's run loop drains what a launch autoreleased.
         let host = autoreleasepool {
-            UIKitRenderer.running {
+            UIKitRuntime.running {
                 NavigationStack(path.projectedValue) {
                     Text("Root")
                 } destination: { level in
@@ -111,7 +111,7 @@ final class UIKitPagesTests: XCTestCase {
     func testARenderWhileTheUserGoesBackLeavesThePageGone() throws {
         let path = State(wrappedValue: [1])
         let painted = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             NavigationStack(path.projectedValue) {
                 Text("Root")
             } destination: { level in
@@ -138,10 +138,18 @@ final class UIKitPagesTests: XCTestCase {
     /// well as of the screen's bars.
     @MainActor
     func testAPageWithNoBarStandsClearOfTheWindowsControls() throws {
-        let host = UIKitRenderer.running { Text("Words at the top") }
+        let host = UIKitRuntime.running { Text("Words at the top") }
         defer { host.finish() }
         let words = try XCTUnwrap(host.views(UIKitTextView.self).first)
-        host.settle { words.window != nil && words.bounds.width > 0 }
+        let page = try XCTUnwrap(
+            (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement)?.controller)
+        // UIKit tells a page standing in a window already shown its corner's safe area a pass or two after its first
+        // layout: the page is laid out again then, and that is what is read.
+        func clearance(of view: UIView) -> CGFloat { view.edgeInsets(for: .safeArea(cornerAdaptation: .vertical)).top }
+        host.settle {
+            guard let window = words.window, words.bounds.width > 0 else { return false }
+            return clearance(of: page.view) == clearance(of: window)
+        }
         let window = try XCTUnwrap(words.window)
         let clear = window.edgeInsets(for: .safeArea(cornerAdaptation: .vertical))
 
@@ -149,32 +157,79 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(corner.y, clear.top, "below the window's controls")
     }
 
-    /// A field in the title's place keeps its width while the user types into it: a control is not fitted to its
-    /// words again at every render, which cut it and let the bar widen it again, letter by letter.
+    /// The page's search on its bar is the search controller its navigation item holds, the element's view its search
+    /// bar: what the user types lands on the state, the program's words stand in it, and it goes with the page.
     @MainActor
-    func testATitleFieldKeepsItsWidthWhileTheUserTypes() throws {
+    func testTheBarsSearchIsThePagesSearchController() throws {
         let query = State(wrappedValue: "")
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let searching = State(wrappedValue: true)
+        let enabled = State(wrappedValue: false)
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Found \(query.wrappedValue)").titleView {
-                    SearchField(query.projectedValue).placeholder("Search the list").id("query")
+                Text("Found \(query.wrappedValue)").toolbar {
+                    if searching.wrappedValue {
+                        SearchField(query.projectedValue).placeholder("Search").isEnabled(enabled.wrappedValue).id("search")
+                    }
                 }
             } destination: { _ in Text("Pushed") }
         }
         defer { host.finish() }
-        let field = { (host.runtime.tree.root?.first(id: .manual("query"))?.native as? UIKitElement)?.view as? UITextField }
-        host.settle { field()?.window != nil }
-        let search = try XCTUnwrap(field())
-        let width = search.bounds.width
-        XCTAssertTrue(search.becomeFirstResponder())
-
-        for letter in ["b", "e", "t"] {
-            search.insertText(letter)
-            host.runtime.pump.turn()
-            search.window?.layoutIfNeeded()
-            XCTAssertEqual(search.bounds.width, width, "after \(letter)")
+        let bar = { (host.runtime.tree.root?.first(id: .named("search"))?.native as? UIKitElement)?.view as? UIKitBarSearchView }
+        let item = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement)?.controller?.navigationItem }
+        host.settle { item()?.searchController != nil }
+        let search = try XCTUnwrap(bar())
+        XCTAssertTrue(item()?.searchController === search.controller, "the page's own search")
+        XCTAssertTrue(search.controller?.searchBar === search, "its bar the element's view")
+        XCTAssertEqual(search.placeholder, "Search")
+        // A phone stands the search as a button in its toolbar, the bar out of sight until it is pressed.
+        let takesInput = {
+            search.window == nil
+                ? item()?.searchBarPlacementBarButtonItem.isEnabled == true : search.searchTextField.isEnabled
         }
-        XCTAssertEqual(query.wrappedValue, "bet")
+        XCTAssertFalse(takesInput(), "it takes no input while its element says so")
+        enabled.wrappedValue = true
+        host.settle { takesInput() }
+        XCTAssertTrue(takesInput(), "and takes it again")
+
+        search.text = "rain"
+        search.delegate?.searchBar?(search, textDidChange: "rain")
+        host.runtime.pump.turn()
+        XCTAssertEqual(query.wrappedValue, "rain")
+
+        query.wrappedValue = "snow"
+        host.settle { search.text == "snow" }
+        XCTAssertEqual(search.text, "snow", "the program's words")
+
+        searching.wrappedValue = false
+        host.settle { item()?.searchController == nil }
+        XCTAssertNil(item()?.searchController, "gone with its declaration")
+    }
+
+    /// THE SYSTEM'S CANCEL EMPTIES THE STATE TOO: cancelling the search, UIKit empties its bar and tells the bar's
+    /// delegate nothing of it - the search, ending, tells the state the words it holds.
+    @MainActor
+    func testCancellingTheBarsSearchEmptiesItsState() throws {
+        let query = State(wrappedValue: "")
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Found \(query.wrappedValue)").toolbar { SearchField(query.projectedValue).id("search") }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let bar = { (host.runtime.tree.root?.first(id: .named("search"))?.native as? UIKitElement)?.view as? UIKitBarSearchView }
+        host.settle { bar() != nil }
+        let search = try XCTUnwrap(bar())
+        search.text = "Ga"
+        search.delegate?.searchBar?(search, textDidChange: "Ga")
+        host.runtime.pump.turn()
+        XCTAssertEqual(query.wrappedValue, "Ga")
+
+        // What UIKit does as the user cancels: the bar emptied, then the controller dismissed.
+        search.text = ""
+        let controller = try XCTUnwrap(search.controller)
+        controller.delegate?.didDismissSearchController?(controller)
+        host.runtime.pump.turn()
+        XCTAssertEqual(query.wrappedValue, "", "the state follows the emptied field")
     }
 
     /// The main menu is built again when an entry turns checked or is marked destructive, though its words stay:
@@ -182,7 +237,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testTheMenuBarIsBuiltAgainWhenAnEntryTurns() throws {
         let on = State(wrappedValue: false)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             Text("Document").menuBar { Menu("View") { MenuToggle("Grid", isOn: on.wrappedValue) }.id("view") }
         }
         defer { host.finish() }
@@ -200,16 +255,16 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testTheMenuBarIsBuiltAgainWhenAnEntryAnswersAnotherElement() throws {
         let saves = State(wrappedValue: false)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Document").menuBar {
                     Menu("File") {
-                        if saves.wrappedValue { MenuItem("Save").id("save") }
+                        if saves.wrappedValue { Button("Save").id("save") }
                     }
                     .id("file")
                 }
             } destination: { _ in Text("Pushed") }
-            .menuBar { Menu("File") { MenuItem("Save").id("save") }.id("file") }
+            .menuBar { Menu("File") { Button("Save").id("save") }.id("file") }
         }
         defer { host.finish() }
         host.settle { !host.menuBar.isEmpty }
@@ -229,11 +284,10 @@ final class UIKitPagesTests: XCTestCase {
     func testAnEntrysShortcutStandsInTheMenuBarAsAKeyCommand() throws {
         let shifted = State(wrappedValue: false)
         let heard = Received<Int>()
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             Text("Document").menuBar {
                 Menu("File") {
-                    MenuItem("Save").keyboardShortcut("s", modifiers: shifted.wrappedValue ? [.primary, .shift] : .primary)
-                        .onClicked { heard.values.append(1) }.id("save")
+                    Button("Save") { heard.values.append(1) }.keyboardShortcut("s", modifiers: shifted.wrappedValue ? [.primary, .shift] : .primary).id("save")
                 }
                 .id("file")
             }
@@ -241,17 +295,17 @@ final class UIKitPagesTests: XCTestCase {
         defer { host.finish() }
         host.settle { !host.menuBar.isEmpty }
         func command() -> UIKeyCommand? { host.menuBar.first?.children.first as? UIKeyCommand }
-        XCTAssertEqual(command().flatMap(UIKitKeys.shortcut(of:)), KeyboardShortcut("s"))
+        XCTAssertEqual(command().flatMap(UIKitShortcuts.shortcut(of:)), KeyboardShortcut("s"))
         let identified = UIKitMenus.said(host.menuBar, identified: true)
 
         shifted.wrappedValue = true
         host.settle { UIKitMenus.said(host.menuBar, identified: true) != identified }
         XCTAssertNotEqual(UIKitMenus.said(host.menuBar, identified: true), identified, "built again")
-        XCTAssertEqual(command().flatMap(UIKitKeys.shortcut(of:)), KeyboardShortcut("s", modifiers: [.primary, .shift]))
+        XCTAssertEqual(command().flatMap(UIKitShortcuts.shortcut(of:)), KeyboardShortcut("s", modifiers: [.primary, .shift]))
 
         let root = try XCTUnwrap(host.userWindow?.rootViewController as? UIKitRootViewController)
         XCTAssertFalse(
-            root.keyCommands?.contains { UIKitKeys.shortcut(of: $0) == KeyboardShortcut("s", modifiers: [.primary, .shift]) }
+            root.keyCommands?.contains { UIKitShortcuts.shortcut(of: $0) == KeyboardShortcut("s", modifiers: [.primary, .shift]) }
                 ?? false,
             "the main menu's alone: UIKit shows no shortcut on a command another responder's overrides")
         root.chooseMenuEntry(try XCTUnwrap(command()))
@@ -264,16 +318,16 @@ final class UIKitPagesTests: XCTestCase {
     /// way back.
     @MainActor
     func testTheBarsGroupsStandAsThePageDeclaresThem() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Save").accessibilityIdentifier("save")
-                            ToolbarButton("Add").accessibilityIdentifier("add")
+                            Button("Save").accessibilityIdentifier("save")
+                            Button("Add").accessibilityIdentifier("add")
                         }
-                        ToolbarButton("Filter").accessibilityIdentifier("filter").placement(at: .start)
-                        ToolbarButton("Home").accessibilityIdentifier("home")
+                        Button("Filter").accessibilityIdentifier("filter").placement(at: .start)
+                        Button("Home").accessibilityIdentifier("home")
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -288,13 +342,40 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertTrue(bar.leftItemsSupplementBackButton, "the leading group beside the way back")
     }
 
+    /// An item showing its words alone stands on the bar as a button of words, no picture; behind the overflow, an
+    /// entry of its menu, it keeps its picture as every entry there.
+    func testAnItemShowingItsWordsAloneStandsWithoutItsPicture() throws {
+        let host = UIKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root")
+                    .toolbar {
+                        Button {} label: { Label("Save", icon: .download) }.shows(.textOnly).accessibilityIdentifier("save")
+                        Button {} label: { Label("Share", icon: .add) }.shows(.textOnly).placement(at: .overflow)
+                    }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let item = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement)?.controller?.navigationItem }
+        host.settle { item().map { !$0.trailingItemGroups.isEmpty } ?? false }
+        let items = try XCTUnwrap(item()).trailingItemGroups.flatMap(\.barButtonItems)
+        let save = try XCTUnwrap(items.first { $0.accessibilityIdentifier == "save" })
+        func actions(_ menu: UIMenu) -> [UIAction] {
+            menu.children.flatMap { ($0 as? UIMenu).map(actions) ?? [$0 as? UIAction].compactMap { $0 } }
+        }
+        let entries = items.compactMap(\.menu).flatMap(actions)
+
+        XCTAssertNil(save.image, "on the bar, no picture")
+        XCTAssertEqual(save.title, "Save", "its words")
+        XCTAssertNotNil(entries.first { $0.title == "Share" }?.image, "behind the overflow, its picture")
+    }
+
     /// The overflow's button, a picture on the bar, is named More: UIKit's own menu of the items a narrow bar has no
     /// room for, and VoiceOver, say its title.
     @MainActor
     func testTheOverflowIsNamedMore() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Root").toolbar { ToolbarButton("Clear").placement(at: .overflow) }
+                Text("Root").toolbar { Button("Clear").placement(at: .overflow) }
             } destination: { _ in Text("Pushed") }
         }
         defer { host.finish() }
@@ -305,24 +386,90 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(more.title, CoreLink().chromeWords.more)
     }
 
+    @MainActor
+    func testToolbarSymbolsFollowTheMenuTintWhenUIKitMovesThemToMore() throws {
+        for icon in [PlatformIcon.info, .home] {
+            let action = UIKitToolbarAction(
+                title: "Command", icon: .icon(icon), isEnabled: true, isDestructive: false,
+                identifier: nil, perform: {}, element: nil)
+            let item = action.barItem(tint: .white)
+            let images = [item.primaryAction?.image, item.landscapeImagePhone, action.overflowEntry.image]
+            for image in images {
+                let symbol = try XCTUnwrap(image)
+                XCTAssertTrue(symbol.isSymbolImage)
+                XCTAssertEqual(symbol.renderingMode, .alwaysTemplate)
+            }
+        }
+    }
+
+    @MainActor
+    func testPhoneMenusFollowToolbarActionsAndRefreshWithThePage() throws {
+        let saves = State(wrappedValue: false)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root")
+                    .toolbar { Button("Keep").placement(at: .overflow) }
+                    .menuBar {
+                        Menu("File") {
+                            if saves.wrappedValue { Button("Save") {} }
+                            Button("Export") {}
+                        }
+                        .joins(.file)
+                        Menu("Tools") { Button("Clear") {} }
+                    }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? UIKitElement)?.controller)
+        func sections() -> [UIMenu] {
+            let items = page.navigationItem.trailingItemGroups.flatMap(\.barButtonItems)
+            return items.compactMap(\.menu).first?.children.compactMap { $0 as? UIMenu } ?? []
+        }
+        host.settle { !sections().isEmpty }
+        let phone = UIDevice.current.userInterfaceIdiom == .phone
+        let titles = sections().map { $0.children.map(\.title) }
+        XCTAssertEqual(titles, phone ? [["Keep"], ["File", "Tools"]] : [["Keep"]])
+        guard phone else { return }
+        func file() -> [String] {
+            (sections().last?.children.first as? UIMenu)?.children.map(\.title) ?? []
+        }
+        XCTAssertEqual(file(), ["Export"])
+        saves.wrappedValue = true
+        host.settle { file().contains("Save") }
+        XCTAssertEqual(file(), ["Save", "Export"])
+    }
+
+    @MainActor
+    func testAStandalonePhonePageOffersItsMenusWithoutToolbarItems() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Text("Root").menuBar { Menu("File") { Button("Export") {} } }
+        }
+        defer { host.finish() }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? UIKitElement)?.controller)
+        let navigation = try XCTUnwrap(page.navigationController)
+        let phone = UIDevice.current.userInterfaceIdiom == .phone
+        XCTAssertEqual(navigation.isNavigationBarHidden, !phone)
+        XCTAssertEqual(page.navigationItem.trailingItemGroups.flatMap(\.barButtonItems).compactMap(\.menu).count, phone ? 1 : 0)
+    }
+
     /// Groups placed behind a bar's More are sections of its menu, a line between two - on the bar over the page and
     /// on the bar at its foot.
     @MainActor
     func testGroupsBehindTheOverflowAreSectionsOfItsMenu() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Rename")
-                            ToolbarButton("Move")
+                            Button("Rename")
+                            Button("Move")
                         }
                         .placement(at: .overflow)
-                        ToolbarButton("Delete").placement(at: .overflow)
+                        Button("Delete").placement(at: .overflow)
                     }
                     .toolbar(.bottom) {
-                        ToolbarButton("Share").placement(at: .overflow)
-                        ToolbarButton("Print").placement(at: .overflow)
+                        Button("Share").placement(at: .overflow)
+                        Button("Print").placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -339,8 +486,142 @@ final class UIKitPagesTests: XCTestCase {
 
         let top = try XCTUnwrap(controller()?.navigationItem.trailingItemGroups.flatMap(\.barButtonItems).first { $0.menu != nil })
         XCTAssertEqual(sections(top.menu), [["Rename", "Move"], ["Delete"]])
-        let foot = try XCTUnwrap(controller()?.toolbarItems?.first { $0.identifier == UIKitPageToolbar.moreIdentifier })
+        let foot = try XCTUnwrap(controller()?.toolbarItems?.first { $0.identifier == UIKitBottomToolbar.moreIdentifier })
         XCTAssertEqual(sections(foot.menu), [["Share"], ["Print"]])
+    }
+
+    /// A window showing a single page presents each of its toolbars as the page declares it.
+    @MainActor
+    func testAWindowsSinglePageShowsAndHidesItsOwnToolbars() throws {
+        let showsTop = State(wrappedValue: true), showsFoot = State(wrappedValue: true)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Text("Desk")
+                .toolbar { if showsTop.wrappedValue { Button("Keep layout").accessibilityIdentifier("keep") } }
+                .toolbar(.bottom) { if showsFoot.wrappedValue { Text("Saved") } }
+        }
+        defer { host.finish() }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? UIKitElement)?.controller)
+        let navigation = try XCTUnwrap(page.navigationController, "UIKit displays a page's items through its navigation controller")
+        XCTAssertTrue(navigation.topViewController === page)
+        XCTAssertFalse(navigation.isNavigationBarHidden)
+        XCTAssertFalse(navigation.isToolbarHidden)
+        XCTAssertTrue(navigation.navigationBar.topItem?.trailingItemGroups.flatMap(\.barButtonItems).contains {
+            $0.accessibilityIdentifier == "keep"
+        } == true)
+        let saved = try XCTUnwrap(page.toolbarItems?.compactMap { $0.customView as? UIKitBarLabel }.first)
+        XCTAssertEqual(saved.words.text, "Saved")
+        let window = try XCTUnwrap(navigation.view.window)
+        func showsStatus(in view: UIView) -> Bool {
+            guard !view.isHidden, view.alpha > 0 else { return false }
+            if (view as? UILabel)?.text == "Saved" { return true }
+            return view.subviews.contains { showsStatus(in: $0) }
+        }
+        host.settle { showsStatus(in: window) }
+        XCTAssertTrue(showsStatus(in: window), "the status is visible in the window")
+
+        showsTop.wrappedValue = false
+        host.settle { navigation.isNavigationBarHidden }
+        XCTAssertTrue(navigation.isNavigationBarHidden)
+        XCTAssertFalse(navigation.isToolbarHidden)
+        showsFoot.wrappedValue = false
+        host.settle { navigation.isToolbarHidden }
+        XCTAssertTrue(navigation.isToolbarHidden)
+        showsTop.wrappedValue = true
+        host.settle { !navigation.isNavigationBarHidden }
+        XCTAssertFalse(navigation.isNavigationBarHidden)
+        XCTAssertTrue(navigation.isToolbarHidden)
+        XCTAssertTrue(page.navigationController === navigation)
+    }
+
+    /// WORDS ON A BAR AND THEIR PICTURE ARE ONE COLOR, the bar's words', at the top and at the foot: a picture of the
+    /// platform's icons is drawn in it as a button's is, and again as the bar takes another.
+    @MainActor
+    func testABarsWordsAndTheirPictureAreOneColor() throws {
+        let words = State(wrappedValue: Color.white)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Root")
+                    .toolbar { Label("Favorites", icon: .star) }
+                    .toolbar(.bottom) { Label("Saved", icon: .star) }
+            } destination: { _ in Text("Pushed") }
+            .barBackground(.color(.black)).barForegroundColor(words.wrappedValue)
+        }
+        defer { host.finish() }
+        let page = { (host.runtime.tree.root?.first(type: .page)?.native as? UIKitElement)?.controller }
+        let labels = {
+            ((page()?.navigationItem.trailingItemGroups.flatMap(\.barButtonItems) ?? []) + (page()?.toolbarItems ?? []))
+                .compactMap { $0.customView as? UIKitBarLabel }
+        }
+        for color in [Color.white, .red] {
+            words.wrappedValue = color
+            let wanted = try XCTUnwrap(UIColor(stateUI: color.memberValue))
+            host.settle { labels().count == 2 && labels()[0].words.textColor == wanted }
+            XCTAssertEqual(labels().count, 2, "one on each bar")
+            let top = try XCTUnwrap(labels().first)
+            XCTAssertEqual(top.words.textColor, wanted)
+            XCTAssertEqual(Self.drawnColor(of: top.picture), Self.components(wanted), "the picture at the top")
+            let foot = try XCTUnwrap(labels().last)
+            // The words' own gray there is translucent: drawn, it is a shade off, by the system's own.
+            let drawn = Self.drawnColor(of: foot.picture)
+            let own = Self.components(foot.words.textColor.resolvedColor(with: foot.traitCollection))
+            XCTAssertTrue(
+                drawn.count == own.count && zip(drawn, own).allSatisfy { abs($0 - $1) <= 8 },
+                "the picture at the foot: \(drawn) for \(own)")
+        }
+    }
+
+    /// The color of the most opaque pixel `picture` draws, its red, green and blue of 0 to 255.
+    @MainActor
+    private static func drawnColor(of picture: UIImageView) -> [Int] {
+        let size = CGSize(width: 24, height: 24)
+        let drawn = UIImageView(image: picture.image)
+        (drawn.tintColor, drawn.frame, drawn.contentMode) = (picture.tintColor, CGRect(origin: .zero, size: size), .scaleAspectFit)
+        drawn.overrideUserInterfaceStyle = picture.traitCollection.userInterfaceStyle
+        var pixels = [UInt8](repeating: 0, count: 24 * 24 * 4)
+        pixels.withUnsafeMutableBytes { bytes in
+            guard let context = CGContext(
+                data: bytes.baseAddress, width: 24, height: 24, bitsPerComponent: 8, bytesPerRow: 96,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return }
+            drawn.layer.render(in: context)
+        }
+        let best = stride(from: 0, to: pixels.count, by: 4).max { pixels[$0 + 3] < pixels[$1 + 3] } ?? 0
+        let alpha = max(1, Double(pixels[best + 3]))
+        return (0..<3).map { Int((Double(pixels[best + $0]) * 255 / alpha / 5).rounded()) * 5 }
+    }
+
+    private static func components(_ color: UIColor) -> [Int] {
+        var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+        color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return [red, green, blue].map { Int(($0 * 255 / 5).rounded()) * 5 }
+    }
+
+    /// THE FOOT'S BUTTONS ARE UIKIT'S OWN: on a phone and a tablet the bar at a page's foot stands its actions as
+    /// UIKit's bar button items - no view of StateUI's in their place, its glass UIKit's - a desktop's bare foot being
+    /// another platform's.
+    @MainActor
+    func testTheFootsButtonsAreUIKitsOwn() throws {
+        let host = UIKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").toolbar(.bottom) {
+                    ToolbarGroup {
+                        Button(label: { Label("Bold", icon: .share) })
+                        Button("Italic")
+                    }
+                    Button("Save") {}.menu { Button("Save as") }
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let controller = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement)?.controller }
+        host.settle { (controller()?.toolbarItems ?? []).contains { $0.title == "Italic" } }
+        let actions = (controller()?.toolbarItems ?? []).filter { $0.title != nil || $0.image != nil }
+
+        XCTAssertEqual(actions.count, 3, "Bold, Italic, Save")
+        for item in actions {
+            XCTAssertNil(item.customView, "\(item.title ?? "?") UIKit's own item")
+            XCTAssertFalse(item.hidesSharedBackground, "\(item.title ?? "?") on UIKit's glass")
+        }
     }
 
     /// A bar's buttons - an action, and one holding a menu - let go of their elements as the bar drops them: the action
@@ -352,12 +633,12 @@ final class UIKitPagesTests: XCTestCase {
         weak var withMenu: MountedElement?
         weak var actionNative: UIKitElement?
         weak var withMenuNative: UIKitElement?
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar {
                     if shown.wrappedValue {
-                        ToolbarButton("Add")
-                        ToolbarButton("Save").onClicked {}.menu(.split) { MenuItem("Save as") }
+                        Button("Add")
+                        Button("Save") {}.menu { Button("Save as") }
                     }
                 }
             } destination: { _ in Text("Pushed") }
@@ -386,11 +667,11 @@ final class UIKitPagesTests: XCTestCase {
     /// On a painted bar an action wears the bar's words' color, and one that destroys something stays red.
     @MainActor
     func testADestructiveActionStaysRedOnAPaintedBar() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar {
-                    ToolbarButton("Save").accessibilityIdentifier("save")
-                    ToolbarButton("Delete").role(.destructive).accessibilityIdentifier("delete")
+                    Button("Save").accessibilityIdentifier("save")
+                    Button("Delete").role(.destructive).accessibilityIdentifier("delete")
                 }
             } destination: { _ in Text("Pushed") }
             .barBackground(Color(red: 0, green: 0, blue: 128))
@@ -413,10 +694,10 @@ final class UIKitPagesTests: XCTestCase {
     func testABarKeepsItsButtonsWhileItsActionsSayTheSame() throws {
         let title = State(wrappedValue: "One")
         let dark = State(wrappedValue: true)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle(title.wrappedValue).toolbar {
-                    ToolbarButton("Save").accessibilityIdentifier("save")
+                    Button("Save").accessibilityIdentifier("save")
                 }
             } destination: { _ in Text("Pushed") }
             .barBackground(dark.wrappedValue ? Color(red: 0, green: 0, blue: 128) : Color(red: 255, green: 230, blue: 0))
@@ -438,12 +719,12 @@ final class UIKitPagesTests: XCTestCase {
     }
 
     /// Words on a bar the tree paints stand light on a dark bar and dark on a light one, where the tree writes no
-    /// color for them (`BandWords`).
+    /// color for them (`BandTextColor`).
     @MainActor
     func testWordsOnAPaintedBarFollowHowDarkItIs() throws {
         let dark = State(wrappedValue: true)
         let (navy, yellow) = (Color(red: 0, green: 0, blue: 128), Color(red: 255, green: 230, blue: 0))
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 TitledPage(title: "Root")
             } destination: { _ in Text("Pushed") }
@@ -464,12 +745,12 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(words() ?? -1, 0, accuracy: 0.01, "dark on yellow")
     }
 
-    /// A tab the user chooses from UIKit's More list - a phone offers six and more so - is the tab chosen: the
+    /// A tab the user selects from UIKit's More list - a phone offers six and more so - is the tab selected: the
     /// selection follows it.
     @MainActor
-    func testATabChosenFromTheMoreListIsChosen() throws {
+    func testATabSelectedFromTheMoreListIsSelected() throws {
         let tab = State(wrappedValue: 0)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             TabView(0..<7) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }.selection(tab.projectedValue)
         }
         defer { host.finish() }
@@ -489,7 +770,7 @@ final class UIKitPagesTests: XCTestCase {
     /// A tab asked for past every whole number a host holds - a number past `Int` - names none: the first shows.
     @MainActor
     func testATabPastEveryWholeNumberNamesNone() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             TabView([0, 1]) { Text("\($0)").pageTitle("Tab \($0)") }.setValue(TabViewContract.selectedTab, Int.max)
         }
         defer { host.finish() }
@@ -503,7 +784,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testATabBarFollowsTheBarsWordsOnItsPath() throws {
         let white = State(wrappedValue: false)
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 TabView([0, 1]) { Text("\($0)").pageTitle("Tab \($0)") }
             } destination: { _ in Text("Pushed") }
@@ -537,7 +818,7 @@ final class UIKitPagesTests: XCTestCase {
     /// A clear bar is UIKit's transparent bar: nothing under it, and no line between it and the page.
     @MainActor
     func testAClearBarDrawsNoLineUnderIt() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 TitledPage(title: "Root")
             } destination: { _ in Text("Pushed") }
@@ -560,7 +841,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testAPagesContentReachesUnderTheBarsWhereItSaysSo() throws {
         let under = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             ZStack {}.ignoresSafeArea(under.wrappedValue ? .all : [])
         }
         defer { host.finish() }
@@ -581,7 +862,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testAPagesContentReachesUnderAStacksBarWhereItSaysSo() throws {
         let under = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 ZStack {}.ignoresSafeArea(under.wrappedValue ? .all : []).pageTitle("Under the bar")
             } destination: { _ in Text("Next") }
@@ -604,8 +885,8 @@ final class UIKitPagesTests: XCTestCase {
     /// its first row stands clear of the bar at the offset the tree calls nothing.
     @MainActor
     func testAPagesScrollerUnderTheBarKeepsItsFirstRowClear() throws {
-        let offset = State(wrappedValue: Point(0, 0))
-        let host = UIKitRenderer.running {
+        let offset = State(wrappedValue: Point(x: 0, y: 0))
+        let host = UIKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.scrollOffset(offset.projectedValue) }
                     .ignoresSafeArea(.all)
@@ -619,9 +900,9 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertGreaterThan(top, 0, "the bar's depth kept clear")
         let start = Double(try XCTUnwrap(scroller()?.contentOffset.y))
         XCTAssertEqual(start, -top, accuracy: 0.5, "its first row clear of the bar")
-        XCTAssertEqual(offset.wrappedValue, Point(0, 0), "where the tree calls nothing")
+        XCTAssertEqual(offset.wrappedValue, Point(x: 0, y: 0), "where the tree calls nothing")
 
-        offset.wrappedValue = Point(0, 100)
+        offset.wrappedValue = Point(x: 0, y: 100)
         host.settle { abs(Double(scroller()?.contentOffset.y ?? 0) - (100 - top)) < 0.5 }
         let moved = Double(try XCTUnwrap(scroller()?.contentOffset.y))
         XCTAssertEqual(moved, 100 - top, accuracy: 0.5, "counted from its first row")
@@ -632,7 +913,7 @@ final class UIKitPagesTests: XCTestCase {
     @MainActor
     func testAPagesScrollerUnderTheHomeIndicatorKeepsItClearAtItsEnd() throws {
         let under = State(wrappedValue: true)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             Grid { ScrollView { Text("rows") } }
                 .ignoresSafeArea(under.wrappedValue ? .bottom : [])
         }
@@ -655,7 +936,7 @@ final class UIKitPagesTests: XCTestCase {
     /// included - never the system's white there.
     @MainActor
     func testAPagesBackgroundStandsBehindTheWholeScreen() throws {
-        let host = UIKitRenderer.running { PaintedPage() }
+        let host = UIKitRuntime.running { PaintedPage() }
         defer { host.finish() }
         let page = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement) }
         let controller = try XCTUnwrap(page()?.controller)
@@ -669,7 +950,7 @@ final class UIKitPagesTests: XCTestCase {
     /// pages, each controller's view opaque.
     @MainActor
     func testAPageWithNoBackgroundShowsItsWindows() throws {
-        let host = UIKitRenderer.running { WindowPaintedPage() }
+        let host = UIKitRuntime.running { WindowPaintedPage() }
         defer { host.finish() }
         let page = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement) }
         let controller = try XCTUnwrap(page()?.controller)
@@ -696,6 +977,789 @@ final class UIKitPagesTests: XCTestCase {
     private static func all(_ type: NodeType, in element: MountedElement) -> [MountedElement] {
         (element.type == type ? [element] : []) + element.children.flatMap { all(type, in: $0) }
     }
+
+    /// ROWS THAT COME IN PLACE OF WORDS KEEP THE BAR CLEAR, as rows there from the start do.
+    @MainActor
+    func testRowsThatComeInPlaceOfWordsKeepTheBarClear() throws {
+        let loaded = State(wrappedValue: false)
+        let host = UIKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Grid { if loaded.wrappedValue { ScrollView { Text("rows").height(2000) } } else { Text("Loading") } }
+                    .ignoresSafeArea(.all)
+                    .pageTitle("Rows")
+            } destination: { _ in Text("Next") }
+        }
+        defer { host.finish() }
+        let page = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement) }
+        host.settle { page()?.view?.window != nil && (page()?.controller?.view.safeAreaInsets.top ?? 0) > 0 }
+        loaded.wrappedValue = true
+        let scroller = { host.views(UIKitScrollView.self).first?.scroller }
+        host.settle { (scroller()?.contentInset.top ?? 0) > 0 }
+        XCTAssertGreaterThan(try XCTUnwrap(scroller()).contentInset.top, 0, "the bar's depth kept clear")
+    }
+
+    /// A GRADIENT ON THE BAR OF A COLUMN'S PAGE IN NO STACK IS DRAWN AS WIDE AS THE BAR: as the window takes another
+    /// width it is drawn again.
+    func testAColumnsPagesBarDrawsItsGradientAsWideAsItStands() throws {
+        let stops = [GradientStop(.red, 0), GradientStop(.blue, 1)]
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            SidebarView { Text("Menu") } detail: { Text("Desk").id("desk").pageTitle("Desk") }
+                .barBackground(.gradient(.linearGradient(stops, from: Point(x: 0, y: 0.5), to: Point(x: 1, y: 0.5))))
+        }
+        defer { host.finish() }
+        let desk = { (host.runtime.tree.root?.first(id: .named("desk"))?.enclosing(type: .page)?.native as? UIKitElement)?.controller }
+        let widths = { () -> (drawn: CGFloat, bar: CGFloat) in
+            (desk()?.navigationItem.standardAppearance?.backgroundImage?.size.width ?? 0,
+             desk()?.navigationController?.navigationBar.bounds.width ?? -1)
+        }
+        host.settle { widths().drawn == widths().bar }
+        XCTAssertEqual(widths().drawn, widths().bar)
+        let (window, before) = (try XCTUnwrap(desk()?.view.window), widths().bar)
+        window.frame.size.width -= 100
+        host.settle { widths().bar != before && widths().drawn == widths().bar }
+        XCTAssertNotEqual(widths().bar, before)
+        XCTAssertEqual(widths().drawn, widths().bar, "the window narrower")
+    }
+
+    /// THE ROOM BESIDE A STACK'S PAGES IS THEIR GROUND: under an inset around it in a sheet stands the window's color, as
+    /// under the pages - or the stack's own background - and never the system's own sheet.
+    @MainActor
+    func testAnInsetAroundASheetsStackStandsOnItsPagesGround() throws {
+        for own in [nil, Color(hex: 0x204060)] {
+            let host = UIKitRuntime.running(reducesMotion: true) { PaintedWindowsSheet(own: own) }
+            defer { host.finish() }
+            let field = { (host.runtime.tree.root?.first(id: .named("field"))?.native as? UIKitElement)?.view }
+            let stack = { (host.runtime.tree.root?.first(type: .navigationStack)?.native as? UIKitElement)?.controller }
+            host.settle { field()?.window != nil && stack()?.parent?.view.window != nil }
+            let beside = try XCTUnwrap(stack()?.parent?.view, "the frame around the stack")
+            XCTAssertTrue(try XCTUnwrap(field()).isDescendant(of: beside))
+            let wanted = try XCTUnwrap(UIColor(stateUI: (own ?? Color(hex: 0x512BD4)).memberValue))
+            host.settle { beside.backgroundColor == wanted }
+            XCTAssertEqual(beside.backgroundColor, wanted, "its own \(String(describing: own))")
+        }
+    }
+
+    /// THE GROUND UNDER A STACK'S INSET FOLLOWS THE TABS HOLDING IT: their background turned, the room beside the stack's
+    /// pages turns with the pages.
+    @MainActor
+    func testTheGroundUnderAnInsetFollowsTheTabsAround() throws {
+        let ground = State(wrappedValue: Color(hex: 0x204060))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView([0]) { _ in
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Stop") } destination: { _ in Text("Next") }
+                    .safeAreaInset(edge: .bottom) { Text("Around").id("around") }
+            }
+            .background(ground.wrappedValue)
+        }
+        defer { host.finish() }
+        let stack = { (host.runtime.tree.root?.first(type: .navigationStack)?.native as? UIKitElement)?.controller }
+        for color in [Color(hex: 0x204060), Color(hex: 0x602040)] {
+            ground.wrappedValue = color
+            let wanted = try XCTUnwrap(UIColor(stateUI: color.memberValue))
+            host.settle { stack()?.parent?.view.backgroundColor == wanted }
+            XCTAssertEqual(stack()?.parent?.view.backgroundColor, wanted)
+        }
+    }
+
+    /// THE GROUND UNDER A SHEET'S INSET FOLLOWS THE STACK PRESENTING IT, as the sheet's pages do.
+    @MainActor
+    func testASheetsInsetFollowsItsPresentingStacksGround() throws {
+        let color = State(wrappedValue: Color(hex: 0x204060))
+        let visible = State(wrappedValue: true)
+        let outer = State(wrappedValue: [Int]())
+        let inner = State(wrappedValue: [Int]())
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(outer.projectedValue) {
+                Text("Behind")
+            } destination: { _ in Text("Next") }
+            .background(color.wrappedValue)
+            .sheet(isPresented: visible.projectedValue) {
+                NavigationStack(inner.projectedValue) {
+                    Text("Inside")
+                } destination: { _ in Text("Next") }
+                .safeAreaInset(edge: .bottom) {
+                    Text("Player").height(40).id("player")
+                }
+            }
+        }
+        defer { host.finish() }
+        let player = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("player")))
+        let stack = try XCTUnwrap(player.enclosing(type: .navigationStack))
+        let controller = try XCTUnwrap((stack.native as? UIKitElement)?.controller)
+        host.settle { controller.parent?.view.window != nil }
+        let frame = try XCTUnwrap(controller.parent?.view)
+
+        color.wrappedValue = Color(hex: 0x602040)
+        let wanted = try XCTUnwrap(UIColor(stateUI: color.wrappedValue.memberValue))
+        host.settle { frame.backgroundColor == wanted }
+        XCTAssertEqual(frame.backgroundColor, wanted, "the sheet's band follows its pages")
+    }
+
+    /// A PAGE OPENED FROM THE MORE LIST SHOWS ITS OWN BARS: its tabs stand on none, and UIKit's list stands it on its own
+    /// stack, where it stays as the tabs are described again.
+    @MainActor
+    func testAPageOpenedFromTheMoreListShowsItsBar() throws {
+        let name = State(wrappedValue: "Tab")
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(0..<7) { number in
+                Text("Tab \(number)").pageTitle("\(name.wrappedValue) \(number)")
+                    .toolbar { Button("Share") {} }
+                    .toolbar(.bottom) { Button("Reply") {} }
+            }
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+        let seventh = try XCTUnwrap(tabs.viewControllers?.last)
+
+        tabs.selectedViewController = tabs.moreNavigationController
+        tabs.moreNavigationController.pushViewController(seventh, animated: false)
+        host.settle { tabs.selection.selected == 6 }
+        let more = tabs.moreNavigationController
+        for title in ["Tab", "Page"] {
+            name.wrappedValue = title
+            host.settle { more.topViewController?.navigationItem.title == "\(title) 6" }
+            let page = try XCTUnwrap(more.topViewController)
+            XCTAssertEqual(page.navigationItem.title, "\(title) 6", "its title on the More list's bar")
+            XCTAssertFalse(page.navigationItem.trailingItemGroups.isEmpty, "and its action")
+            XCTAssertFalse(more.isNavigationBarHidden)
+            XCTAssertFalse(more.isToolbarHidden, "and the bar at its foot")
+        }
+
+        more.popToRootViewController(animated: false)
+        host.settle { more.isToolbarHidden }
+        XCTAssertTrue(more.isToolbarHidden, "the list itself has none")
+    }
+
+    /// THE GROUND UNDER AN INSET FOLLOWS THE STACK AROUND IT WITH NO PAGE BETWEEN: tabs that hold none yet.
+    @MainActor
+    func testAnEmptyTabsInsetFollowsItsStacksGround() throws {
+        let color = State(wrappedValue: Color(hex: 0x204060))
+        let path = State(wrappedValue: [Int]())
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                TabView([Int]()) { number in
+                    Text("Tab \(number)")
+                }
+                .safeAreaInset(edge: .bottom) {
+                    Text("Status").height(40).id("status")
+                }
+            } destination: { _ in Text("Next") }
+            .background(color.wrappedValue)
+        }
+        defer { host.finish() }
+
+        let tabs = try XCTUnwrap(
+            host.runtime.tree.root?.first(type: .tabView)?.native as? UIKitElement)
+        let frame = try XCTUnwrap(tabs.container?.view)
+        host.settle { frame.window != nil }
+        XCTAssertNotNil(frame.window)
+
+        color.wrappedValue = Color(hex: 0x602040)
+        let wanted = try XCTUnwrap(UIColor(stateUI: color.wrappedValue.memberValue))
+        host.settle { frame.backgroundColor == wanted }
+        XCTAssertEqual(frame.backgroundColor, wanted,
+                       "an inset needs no tab to follow its ground")
+    }
+
+    /// A PAGE OF TABS IN A TAB HAS ITS BARS TOO: it stands alone however deep the tabs, and what it declares is on them.
+    @MainActor
+    func testAPageOfTabsInATabShowsItsBars() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView([0]) { _ in
+                TabView([0, 1]) { number in
+                    Text("Inner \(number)").pageTitle("Inner \(number)")
+                        .toolbar { Button("Share") {} }
+                        .toolbar(.bottom) { Button("Reply") {} }
+                }
+            }
+        }
+        defer { host.finish() }
+        let page = try XCTUnwrap(host.runtime.tree.root.flatMap { Self.first(.page, in: $0) })
+        let controller = try XCTUnwrap((page.native as? UIKitElement)?.controller)
+        host.settle { controller.navigationController?.isNavigationBarHidden == false }
+        let navigation = try XCTUnwrap(controller.navigationController)
+
+        XCTAssertFalse(navigation.isNavigationBarHidden)
+        XCTAssertFalse(controller.navigationItem.trailingItemGroups.isEmpty, "an empty bar stands over the page")
+        XCTAssertFalse(navigation.isToolbarHidden, "and the bar at its foot")
+    }
+
+    /// A STACK OPENED FROM THE MORE LIST STAYS THERE as it is described again: it stands there in its frame, its pages its own.
+    @MainActor
+    func testAStackOpenedFromTheMoreListStaysThere() throws {
+        let (name, path) = (State(wrappedValue: "Tab"), State(wrappedValue: [Int]()))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(0..<7) { number in
+                NavigationStack(path.projectedValue) {
+                    Text("Root").pageTitle("\(name.wrappedValue) \(number)")
+                } destination: { _ in Text("Next") }
+            }
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+        let seventh = try XCTUnwrap(tabs.viewControllers?.last)
+        let stack = try XCTUnwrap(seventh.children.first as? UIKitNavigationController)
+        let more = tabs.moreNavigationController
+
+        tabs.selectedViewController = more
+        more.pushViewController(seventh, animated: false)
+        host.settle { tabs.selection.selected == 6 }
+        name.wrappedValue = "Page"
+        host.settle { stack.topViewController?.navigationItem.title == "Page 6" }
+
+        XCTAssertEqual(stack.topViewController?.navigationItem.title, "Page 6")
+        XCTAssertIdentical(more.topViewController, seventh, "the stack is still on the More list's")
+    }
+
+    /// A PAGE THE MORE LIST SHOWS GOES BACK INTO ITS TAB where the tabs grow few enough for the bar to hold them all.
+    @MainActor
+    func testAPageOnTheMoreListComesBackAsTheTabsGrowFew() throws {
+        let numbers = State(wrappedValue: Array(0..<7))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(numbers.wrappedValue) { number in
+                Text("Tab \(number)").pageTitle("Tab \(number)").toolbar { Button("Share") {} }
+            }
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+        let seventh = try XCTUnwrap(tabs.viewControllers?.last as? UINavigationController)
+        let more = tabs.moreNavigationController
+        tabs.selectedViewController = more
+        more.pushViewController(seventh, animated: false)
+        host.settle { tabs.selection.selected == 6 }
+        let page = try XCTUnwrap(more.topViewController)
+
+        numbers.wrappedValue = [0, 1, 2, 6]
+        host.settle { tabs.viewControllers?.count == 4 && seventh.viewControllers.first === page && page.view.window != nil }
+
+        XCTAssertIdentical(tabs.selectedViewController, seventh, "its tab is shown")
+        XCTAssertIdentical(seventh.viewControllers.first, page, "with the page in it")
+        XCTAssertNotNil(page.view.window)
+        XCTAssertFalse(seventh.isNavigationBarHidden)
+    }
+
+    /// A TAB TAKEN AWAY WHILE THE MORE LIST SHOWS ONE HAS NO PARENT AND NO PLACE LEFT, a page alone or a stack in its frame,
+    /// some tabs staying, none, or others come: UIKit keeps the parent of a tab taken off the list, and one that outlived it
+    /// would be let go into nothing.
+    @MainActor
+    func testATabTakenOffTheMoreListHasNoParentLeft() throws {
+        for (stacked, lefts) in [
+            (false, [[0, 1, 2, 3, 4, 5], [0, 1, 2, 3]]), (true, [[0, 1, 2, 3, 4, 5], [0, 1, 2, 3]]),
+            (false, [[], [7, 8]]), (true, [[], [7, 8]]),
+        ] {
+            let (numbers, path) = (State(wrappedValue: Array(0..<7)), State(wrappedValue: [Int]()))
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                TabView(numbers.wrappedValue) { number in
+                    if stacked {
+                        NavigationStack(path.projectedValue) {
+                            Text("Tab \(number)").pageTitle("Tab \(number)")
+                        } destination: { (route: Int) in
+                            Text("Page \(route)")
+                        }
+                    } else {
+                        Text("Tab \(number)").pageTitle("Tab \(number)")
+                    }
+                }
+            }
+            defer { host.finish() }
+            let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+            let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+            guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+            let stood = try XCTUnwrap(tabs.viewControllers)
+            tabs.selectedViewController = tabs.moreNavigationController
+            tabs.moreNavigationController.pushViewController(stood[6], animated: false)
+            host.settle { tabs.selection.selected == 6 }
+
+            for left in lefts {
+                numbers.wrappedValue = left
+                host.settle { (tabs.viewControllers?.count ?? 0) == left.count }
+                for _ in 0..<5 { host.runtime.pump.turn() }
+
+                let said = "\(left.count) tabs now, \(stacked ? "stacks" : "pages alone")"
+                XCTAssertEqual(stood.map { $0.parent != nil }, (0..<7).map(left.contains), said)
+                XCTAssertFalse(stood[6].viewIfLoaded?.window != nil, "\(said): the tab taken away still shows")
+            }
+        }
+    }
+
+    /// The More list is heard after it went and came: UIKit makes it anew as the tabs grow past the fifth again.
+    @MainActor
+    func testATabOpenedFromAMoreListMadeAnewIsHeard() throws {
+        let numbers = State(wrappedValue: Array(0..<7))
+        let shown = State(wrappedValue: 0)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(numbers.wrappedValue) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }
+                .selection(shown.projectedValue)
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+        for count in [4, 7] {
+            numbers.wrappedValue = Array(0..<count)
+            host.settle { tabs.viewControllers?.count == count }
+        }
+
+        tabs.selectedViewController = tabs.moreNavigationController
+        tabs.moreNavigationController.pushViewController(try XCTUnwrap(tabs.viewControllers?.last), animated: false)
+        host.settle { shown.wrappedValue == 6 }
+        XCTAssertEqual(shown.wrappedValue, 6, "the state follows the tab the user opened")
+    }
+
+    /// A TAB THE MORE LIST SHOWS AND THAT STAYS IS SHOWN WHERE IT STANDS NOW: a page alone or a stack in its frame, the user on
+    /// it or gone to another since, the list staying or going.
+    @MainActor
+    func testATabTheMoreListShowsIsShownWhereItStays() throws {
+        for stacked in [false, true] {
+            for leftIt in [false, true] {
+                for left in [[0, 1, 2, 6], [0, 1, 2, 3, 4, 6]] {
+                    let (numbers, path) = (State(wrappedValue: Array(0..<7)), State(wrappedValue: [Int]()))
+                    let host = UIKitRuntime.running(reducesMotion: true) {
+                        TabView(numbers.wrappedValue) { number in
+                            if stacked {
+                                NavigationStack(path.projectedValue) {
+                                    Text("Tab \(number)").pageTitle("Tab \(number)")
+                                } destination: { (route: Int) in
+                                    Text("Page \(route)")
+                                }
+                            } else {
+                                Text("Tab \(number)").pageTitle("Tab \(number)")
+                            }
+                        }
+                    }
+                    defer { host.finish() }
+                    let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+                    let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+                    guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+                    let stood = try XCTUnwrap(tabs.viewControllers)
+                    tabs.selectedViewController = tabs.moreNavigationController
+                    tabs.moreNavigationController.pushViewController(stood[6], animated: false)
+                    host.settle { tabs.selection.selected == 6 }
+                    let content = try XCTUnwrap(tabs.moreNavigationController.topViewController)
+                    if leftIt {
+                        tabs.selectedIndex = 0
+                        tabs.tabBarController(tabs, didSelect: stood[0])
+                        host.settle { tabs.selection.selected == 0 }
+                    }
+
+                    numbers.wrappedValue = left
+                    host.settle { tabs.viewControllers?.count == left.count }
+                    let place = left.count - 1
+                    if leftIt {
+                        tabs.selectedIndex = place
+                        tabs.tabBarController(tabs, didSelect: stood[6])
+                    }
+                    host.settle { content.viewIfLoaded?.window != nil }
+
+                    let said = "\(left.count) tabs, \(stacked ? "stacks" : "pages alone")\(leftIt ? ", left and come back to" : "")"
+                    XCTAssertEqual(tabs.selection.selected, place, said)
+                    XCTAssertNotNil(content.viewIfLoaded?.window, "\(said): the tab is empty")
+                }
+            }
+        }
+    }
+
+    /// The More list is heard after the window was wide a while, with no tab come or gone.
+    @MainActor
+    func testAMoreListIsHeardAfterTheWindowWasWide() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(0..<7) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        for room in [UIUserInterfaceSizeClass.compact, .regular, .compact] {
+            tabs.traitOverrides.horizontalSizeClass = room
+            tabs.view.setNeedsLayout()
+            tabs.view.layoutIfNeeded()
+            host.runtime.pump.turn()
+        }
+        XCTAssertIdentical(tabs.moreNavigationController.delegate, tabs)
+    }
+
+    /// An action at the top of a sheet's page in no stack stands nowhere, so its key does nothing; the foot's key acts.
+    func testAHiddenSheetsActionTakesNoShortcut() throws {
+        var heard: [String] = []
+        let driver = UIKitDriver()
+        let tree = driver.start(clock: nil, reducesMotion: true) {
+            Text("Under").sheet(
+                isPresented: State(wrappedValue: true).projectedValue
+            ) {
+                Text("Draft").id("draft")
+                    .toolbar {
+                        ToolbarButton("Erase").keyboardShortcut("d")
+                            .onClicked { heard.append("erase") }
+                    }
+                    .toolbar(.bottom) {
+                        ToolbarButton("Keep").keyboardShortcut("k")
+                            .onClicked { heard.append("keep") }
+                    }
+            }
+        }
+        defer { driver.close() }
+        let draft = try XCTUnwrap(tree.root?.first(id: .named("draft")))
+        let host = try XCTUnwrap(driver.runtime)
+        host.settle { UIKitDriver.windowRoot(of: draft) != nil }
+
+        try driver.perform(.pressKeys(KeyboardShortcut("d")), on: draft)
+        try driver.perform(.pressKeys(KeyboardShortcut("k")), on: draft)
+        driver.turn()
+        XCTAssertEqual(heard, ["keep"], "the invisible top action ran")
+    }
+
+    /// A tab opened from the More list goes back to the list: Back there is the list's, never the stack's around the tabs.
+    @MainActor
+    func testATabOpenedFromTheMoreListGoesBackToTheList() throws {
+        let path = State(wrappedValue: [1])
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home")
+            } destination: { _ in
+                TabView(0..<7) { number in
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Tab \(number)").pageTitle("Tab \(number)")
+                    } destination: { _ in
+                        Text("Detail")
+                    }
+                }
+            }
+        }
+        defer { host.finish() }
+        let element = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
+        let tabs = try XCTUnwrap((element.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        host.settle { tabs.viewIfLoaded?.window != nil }
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+
+        tabs.selectedViewController = tabs.moreNavigationController
+        tabs.moreNavigationController.pushViewController(try XCTUnwrap(tabs.viewControllers?.last), animated: false)
+        host.settle { tabs.selection.selected == 6 }
+        host.runtime.pump.turn()
+
+        let stack = try XCTUnwrap(tabs.viewControllers?.last?.children.first as? UIKitNavigationController)
+        XCTAssertFalse(tabs.moreNavigationController.isNavigationBarHidden, "the list's bar has the way back to it")
+        XCTAssertNil(stack.topViewController?.navigationItem.backAction, "a second way back under it takes the tabs away")
+
+        // Back on the list, and the same tab opened again: it has the list's way back alone from the first moment.
+        let (more, seventh) = (tabs.moreNavigationController, try XCTUnwrap(tabs.viewControllers?.last))
+        more.popToRootViewController(animated: false)
+        host.settle { more.viewControllers.count == 1 && seventh.parent !== more }
+        host.runtime.pump.turn()
+        more.pushViewController(seventh, animated: true)
+        host.settle { more.transitionCoordinator != nil }
+        XCTAssertNil(stack.topViewController?.navigationItem.backAction, "a second way back slides in with the tab")
+        host.settle { more.transitionCoordinator == nil }
+
+        // Among the bar's own tabs there is no other.
+        tabs.selectedIndex = 0
+        tabs.tabBarController(tabs, didSelect: try XCTUnwrap(tabs.viewControllers?.first))
+        host.runtime.pump.turn()
+        let first = try XCTUnwrap(tabs.viewControllers?.first?.children.first as? UIKitNavigationController)
+        XCTAssertNotNil(first.topViewController?.navigationItem.backAction)
+    }
+
+    /// The program's choice of one listed tab after another leaves each the list's way back alone.
+    @MainActor
+    func testOneListedTabAfterAnotherHasTheListsWayBack() throws {
+        let (path, tab) = (State(wrappedValue: [1]), State(wrappedValue: 6))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home")
+            } destination: { _ in
+                TabView(0..<7) { number in
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Tab \(number)").pageTitle("Tab \(number)")
+                    } destination: { _ in
+                        Text("Detail")
+                    }
+                }
+                .selection(tab.projectedValue)
+            }
+        }
+        defer { host.finish() }
+        let element = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
+        let tabs = try XCTUnwrap((element.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        host.settle { tabs.viewIfLoaded?.window != nil }
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+        for chosen in [6, 5, 6, 0, 5] {
+            tab.wrappedValue = chosen
+            let shown = try XCTUnwrap(tabs.viewControllers?[chosen])
+            let listed = { shown.parent === tabs.moreNavigationController }
+            host.settle { tabs.selection.selected == chosen && listed() == (chosen > 3) }
+            let stack = try XCTUnwrap(shown.children.first as? UIKitNavigationController)
+            XCTAssertEqual(stack.topViewController?.navigationItem.backAction == nil, listed(), "tab \(chosen)")
+        }
+    }
+
+    /// The same with tabs in the listed tab, each a stack of its own: at the root of the tab's stack the innermost bar's way
+    /// back passes the list by, and tabs pushed there go back to the page they were pushed from.
+    @MainActor
+    func testTabsInAListedTabGoBackAsFarAsTheList() throws {
+        for pushed in [false, true] {
+            let (path, inner) = (State(wrappedValue: [1]), State(wrappedValue: pushed ? [1] : [Int]()))
+            @MainActor @ViewBuilder func tabs(_ number: Int) -> some View {
+                TabView([0]) { _ in
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Tab \(number)").id("innermost\(number)")
+                    } destination: { _ in
+                        Text("Detail")
+                    }
+                }
+            }
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    Text("Home")
+                } destination: { _ in
+                    TabView(0..<7) { number in
+                        NavigationStack(inner.projectedValue) {
+                            if pushed { Text("Start \(number)") } else { tabs(number) }
+                        } destination: { _ in
+                            tabs(number)
+                        }
+                    }
+                }
+            }
+            defer { host.finish() }
+            let element = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
+            let outer = try XCTUnwrap((element.native as? UIKitElement)?.controller as? UIKitTabBarController)
+            host.settle { outer.viewIfLoaded?.window != nil }
+            guard outer.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+
+            outer.selectedViewController = outer.moreNavigationController
+            outer.moreNavigationController.pushViewController(try XCTUnwrap(outer.viewControllers?.last), animated: false)
+            host.settle { outer.selection.selected == 6 }
+            host.runtime.pump.turn()
+
+            let page = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("innermost6")))
+            let stack = try XCTUnwrap(sequence(first: page, next: \.parent).first { $0.type == .navigationStack })
+            let controller = try XCTUnwrap((stack.native as? UIKitElement)?.controller as? UIKitNavigationController)
+            XCTAssertEqual(
+                controller.topViewController?.navigationItem.backAction != nil, pushed,
+                pushed ? "tabs pushed in the listed tab have no way back" : "a second way back under the list's takes the tabs away")
+        }
+    }
+
+    /// A tab has one way back as the window turns: the More list's while the list shows it, its own bar's in a wide one.
+    @MainActor
+    func testATabKeepsOneWayBackAsTheWindowTurns() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("a phone's tab bar is never wide") }
+        let (path, tab) = (State(wrappedValue: [1]), State(wrappedValue: 6))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home")
+            } destination: { _ in
+                TabView(0..<7) { number in
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Tab \(number)").pageTitle("Tab \(number)")
+                    } destination: { _ in
+                        Text("Detail")
+                    }
+                }
+                .selection(tab.projectedValue)
+            }
+        }
+        defer { host.finish() }
+        let element = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
+        let tabs = try XCTUnwrap((element.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        host.settle { tabs.viewIfLoaded?.window != nil }
+        let stack = try XCTUnwrap(tabs.viewControllers?.last?.children.first as? UIKitNavigationController)
+        for room in [UIUserInterfaceSizeClass.regular, .compact, .regular] {
+            tabs.traitOverrides.horizontalSizeClass = room
+            tabs.view.setNeedsLayout()
+            tabs.view.layoutIfNeeded()
+            let listed = { tabs.moreNavigationController.viewControllers.count > 1 }
+            host.settle { listed() == (room == .compact) }
+            XCTAssertEqual(listed(), room == .compact)
+            XCTAssertEqual(stack.topViewController?.navigationItem.backAction == nil, room == .compact,
+                           room == .compact ? "a second way back under the list's" : "no way back on the only bar")
+        }
+    }
+
+    /// The More list lets nobody put the tabs in another order: theirs is the application's, which each description says again,
+    /// and a tab's place is what the selection is told by.
+    @MainActor
+    func testTheMoreListOffersNoOtherOrderOfTheTabs() throws {
+        let numbers = State(wrappedValue: Array(0..<7))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(numbers.wrappedValue) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }
+        }
+        defer { host.finish() }
+        let element = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
+        let tabs = try XCTUnwrap((element.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        host.settle { tabs.viewIfLoaded?.window != nil }
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+
+        for count in [7, 8] {
+            numbers.wrappedValue = Array(0..<count)
+            host.settle { tabs.viewControllers?.count == count }
+            tabs.selectedViewController = tabs.moreNavigationController
+            let list = try XCTUnwrap(tabs.moreNavigationController.viewControllers.first)
+            host.settle { list.viewIfLoaded?.window != nil }
+            XCTAssertNotNil(list.viewIfLoaded?.window)
+            XCTAssertNil(list.navigationItem.rightBarButtonItem, "the list offers to edit the order of \(count) tabs")
+        }
+    }
+
+    /// A tab selected later offers the same way back on its bar, which stood without one until then.
+    @MainActor
+    func testATabSelectedLaterOffersTheOuterPop() throws {
+        let (path, tab) = (State(wrappedValue: [1]), State(wrappedValue: 0))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home")
+            } destination: { _ in
+                TabView([0, 1]) { number in
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Tab \(number)")
+                    } destination: { _ in
+                        Text("Detail")
+                    }
+                }
+                .selection(tab.projectedValue)
+            }
+        }
+        defer { host.finish() }
+        let outer = try XCTUnwrap(host.runtime.tree.root?.first(type: .navigationStack))
+        let stacks = try XCTUnwrap(outer.arrangedChildren.last).arrangedChildren
+        for selected in [1, 0, 1] {
+            tab.wrappedValue = selected
+            host.settle { outer.visibleNavigationStack === stacks[selected] }
+            let inner = try XCTUnwrap(outer.visibleNavigationStack)
+            XCTAssertIdentical(inner, stacks[selected], "the tab was never selected")
+            let bar = try XCTUnwrap((inner.native as? UIKitElement)?.controller as? UIKitNavigationController).navigationBar
+            func back() -> UIControl? {
+                guard bar.window != nil else { return nil }
+                bar.layoutIfNeeded()
+                let hit = bar.hitTest(CGPoint(x: bar.layoutMargins.left + 16, y: 22), with: nil)
+                return sequence(first: hit, next: { $0?.superview }).lazy.compactMap { $0 as? UIControl }.first
+            }
+            host.settle { back() != nil }
+            XCTAssertNotNil(back(), "tab \(selected) offers no button for the outer pop")
+        }
+    }
+
+    /// The one bar in sight, a tab's stack's at its root, offers the way back to the page before the tabs.
+    func testTheInnerRootsBarOffersTheOuterPop() throws {
+        let path = State(wrappedValue: [1])
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home").backButtonTitle("Inbox")
+            } destination: { _ in
+                TabView([0, 1]) { tab in
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Tab \(tab)")
+                    } destination: { _ in
+                        Text("Detail")
+                    }
+                }
+            }
+        }
+        defer { host.finish() }
+
+        let outer = try XCTUnwrap(
+            host.runtime.tree.root?.first(type: .navigationStack))
+        let inner = try XCTUnwrap(outer.visibleNavigationStack)
+        let navigation = try XCTUnwrap(
+            (inner.native as? UIKitElement)?.controller
+                as? UIKitNavigationController)
+        host.settle { navigation.viewIfLoaded?.window != nil }
+
+        XCTAssertTrue(outer.visibleBackStack === outer)
+        XCTAssertFalse(inner === outer)
+        XCTAssertEqual(navigation.viewControllers.count, 1)
+        let bar = navigation.navigationBar
+        host.settle { bar.bounds.width > 0 }
+        bar.layoutIfNeeded()
+        let hit = bar.hitTest(CGPoint(x: bar.layoutMargins.left + 16, y: 22), with: nil)
+        let back = try XCTUnwrap(
+            sequence(first: hit, next: { $0?.superview }).lazy.compactMap { $0 as? UIControl }.first,
+            "the inner root offers no button for the outer pop")
+        let said = navigation.topViewController?.navigationItem.backAction
+        XCTAssertNil(said?.image, "the bar draws the arrow: a second one")
+        XCTAssertEqual(said?.title, "Inbox", "the words the page under the tabs gave its way back")
+        back.sendActions(for: .touchUpInside)
+        back.sendActions(for: .primaryActionTriggered)
+        host.runtime.pump.turn()
+        XCTAssertEqual(path.wrappedValue, [], "the bar's way back left the tabs on the outer stack")
+    }
+
+    /// A plain page opened from the More list goes back to the list alone, the stack's Back around the tabs put away.
+    @MainActor
+    func testAPlainListedTabOffersOnlyTheWayBackToMore() throws {
+        let path = State(wrappedValue: [1])
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Home").pageTitle("Home")
+            } destination: { _ in
+                TabView(0..<7) { number in
+                    Text("Tab \(number)").pageTitle("Tab \(number)")
+                }
+            }
+        }
+        defer { host.finish() }
+
+        let root = try XCTUnwrap(host.runtime.tree.root)
+        let outer = try XCTUnwrap(
+            (root.first(type: .navigationStack)?.native as? UIKitElement)?
+                .controller as? UIKitNavigationController)
+        let tabs = try XCTUnwrap(
+            (root.first(type: .tabView)?.native as? UIKitElement)?
+                .controller as? UIKitTabBarController)
+        host.settle { tabs.viewIfLoaded?.window != nil }
+        guard tabs.traitCollection.horizontalSizeClass == .compact else {
+            throw XCTSkip("requires More")
+        }
+
+        let more = tabs.moreNavigationController
+        let seventh = try XCTUnwrap(tabs.viewControllers?.last)
+        tabs.selectedViewController = more
+        more.pushViewController(seventh, animated: false)
+        host.settle {
+            tabs.selection.selected == 6 && seventh.view.window != nil
+        }
+        host.runtime.pump.turn()
+
+        func back(_ navigation: UINavigationController) -> UIControl? {
+            guard !navigation.isNavigationBarHidden else { return nil }
+            let bar = navigation.navigationBar
+            bar.layoutIfNeeded()
+            let hit = bar.hitTest(
+                CGPoint(x: bar.layoutMargins.left + 16, y: 22), with: nil)
+            return sequence(first: hit, next: { $0?.superview })
+                .lazy.compactMap { $0 as? UIControl }.first
+        }
+
+        XCTAssertNotNil(back(more), "no way back to More")
+        XCTAssertNil(back(outer),
+                     "a second Back takes the whole tab view away")
+
+        // Another tab, and More again: the page is still open on the list.
+        let first = try XCTUnwrap(tabs.viewControllers?.first)
+        tabs.selectedIndex = 0
+        tabs.tabBarController(tabs, didSelect: first)
+        host.settle { back(outer) != nil }
+        XCTAssertNotNil(back(outer), "an ordinary tab has no way back")
+        tabs.selectedViewController = more
+        tabs.tabBarController(tabs, didSelect: more)
+        host.settle { back(outer) == nil }
+        XCTAssertNil(back(outer), "a second Back beside the page still open on the list")
+        host.settle { tabs.selection.selected == 6 }
+        XCTAssertEqual(tabs.selection.selected, 6, "the page in sight is the seventh tab's, the state says another")
+
+        more.popToRootViewController(animated: false)
+        host.settle { more.viewControllers.count == 1 }
+        tabs.selectedIndex = 0
+        tabs.tabBarController(tabs, didSelect: try XCTUnwrap(
+            tabs.viewControllers?.first))
+        host.settle { back(outer) != nil }
+        XCTAssertNotNil(back(outer), "Back did not return to the ordinary tab")
+        XCTAssertEqual(path.wrappedValue, [1])
+    }
 }
 
 /// A page that names itself.
@@ -719,5 +1783,22 @@ private struct WindowPaintedPage: View {
 
     var body: some View {
         Text("Plain").onCreated { window.background = .color(Color(hex: 0x512BD4)) }
+    }
+}
+
+/// A window painted, whose sheet is a stack with a field around it.
+private struct PaintedWindowsSheet: View {
+    let own: Color?
+    @Environment(\.window) private var window
+
+    var body: some View {
+        Text("Plain").onCreated { window.background = .color(Color(hex: 0x512BD4)) }
+            .sheet(isPresented: State(wrappedValue: true).projectedValue) { tour }
+    }
+
+    private var tour: some View {
+        let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Stop") } destination: { _ in Text("Next") }
+            .safeAreaInset(edge: .bottom) { TextField(State(wrappedValue: "").projectedValue).id("field") }
+        return own.map { stack.background($0) } ?? stack
     }
 }

@@ -153,16 +153,18 @@ final class PumpTests: XCTestCase {
     func testARunStandsWithTheViewsTheRenderDealt() throws {
         let runtime = TurnRuntime(DealingApplication())
         runtime.pump.turn()
-        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .motionLayout))
-        _ = runtime.core.report(.lanes([0, 0, 300, 200]), through: try XCTUnwrap(layout.driven[.frame]))
+        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
+        // The room as a host's frame report says it: kept by the element, and told the program.
+        layout.laidOutRoom = (300, 200)
+        try XCTUnwrap(layout.layoutProgram).layOut(300, 200)
         runtime.frame()
-        XCTAssertEqual(layout.placement?.placements.count, 2)
+        XCTAssertEqual(layout.placements?.places.count, 2)
 
         runtime.time += 16
         runtime.pump.dispatch(runtime.add)
 
         XCTAssertEqual(layout.children.count, 3)
-        XCTAssertEqual(layout.placement?.placements.count, 3, "a run of the views it places")
+        XCTAssertEqual(layout.placements?.places.count, 3, "a run of the views it places")
 
         // The layout comes to rest and the clock lets go, then a silence.
         for _ in 0..<100 {
@@ -175,30 +177,78 @@ final class PumpTests: XCTestCase {
         runtime.pump.dispatch(runtime.add)
 
         XCTAssertEqual(layout.children.count, 4)
-        XCTAssertEqual(layout.placement?.placements.count, 4, "after a silence")
+        XCTAssertEqual(layout.placements?.places.count, 4, "after a silence")
     }
 
-    /// A TURN LEAVES AN ENGINE GOING ON TO THE DISPLAY'S FRAME: while a layout's change travels, a turn taken for
-    /// a call that wrote nothing - a hand's move gathered for the next frame - runs no cycle; the frame does.
+    /// A TURN LEAVES AN ENGINE GOING ON TO THE DISPLAY'S FRAME: while an engine asks for its next frame, a turn
+    /// taken for a call that wrote nothing - a hand's move gathered for the next frame - runs no cycle; the frame
+    /// does.
     @MainActor
     func testATurnLeavesAnEngineGoingOnToTheFrame() throws {
+        goingRuns = 0
+        let runtime = TurnRuntime(GoingApplication())
+        runtime.pump.turn()
+        runtime.frame()
+        XCTAssertTrue(runtime.core.cyclesPending, "the engine goes on")
+
+        let before = goingRuns
+        for _ in 0..<5 { runtime.pump.turnIfWanted() }
+        XCTAssertEqual(goingRuns, before, "the turns left it to the frame")
+
+        runtime.time += 16
+        runtime.frame()
+        XCTAssertGreaterThan(goingRuns, before, "and the frame ran it")
+    }
+
+    /// A VIEW DEALT TO A LAYOUT TRAVELS IN ON THE DISPLAY'S FRAMES, the layout's arithmetic run no more for it: the
+    /// host moves the view onto its place, holds the clock while it does, and lets it go once the view stands.
+    @MainActor
+    func testADealtViewTravelsInOnTheFramesAlone() throws {
         let runtime = TurnRuntime(DealingApplication())
         runtime.pump.turn()
-        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .motionLayout))
-        _ = runtime.core.report(.lanes([0, 0, 300, 200]), through: try XCTUnwrap(layout.driven[.frame]))
+        let layout = try XCTUnwrap(runtime.tree.root?.first(type: .layout))
+        // The room as a host's frame report says it: kept by the element, and told the program.
+        layout.laidOutRoom = (300, 200)
+        try XCTUnwrap(layout.layoutProgram).layOut(300, 200)
         runtime.frame()
         runtime.time += 16
         runtime.pump.dispatch(runtime.add)
-        XCTAssertTrue(runtime.core.cyclesPending, "the dealt view travels in")
-
-        let before = dealtRuns
-        for _ in 0..<5 { runtime.pump.turnIfWanted() }
-        XCTAssertEqual(dealtRuns, before, "the turns left it to the frame")
-
-        runtime.time += 16
         runtime.frame()
-        XCTAssertGreaterThan(dealtRuns, before, "and the frame ran it")
+
+        XCTAssertTrue(runtime.tree.layoutBodiesMove, "the dealt view is on its way in")
+        XCTAssertEqual(try XCTUnwrap(layout.placements?.places.last).opacity, 0, accuracy: 0.2, "from nothing")
+        XCTAssertTrue(runtime.held, "and the clock is held for it")
+
+        let ran = dealtRuns
+        for _ in 0..<200 {
+            guard runtime.tree.layoutBodiesMove else { break }
+            runtime.time += 16
+            runtime.frame()
+        }
+        XCTAssertFalse(runtime.tree.layoutBodiesMove, "at its place")
+        XCTAssertEqual(try XCTUnwrap(layout.placements?.places.last).opacity, 1, accuracy: 0.001)
+        XCTAssertLessThanOrEqual(dealtRuns - ran, 1, "the arithmetic ran for the rest it came to, not for its frames")
     }
+}
+
+/// How many times the going page's engine ran.
+@MainActor private var goingRuns = 0
+
+/// A page whose engine asks for every next frame.
+private struct GoingPage: View {
+    @State private var turned = 0.0
+
+    var body: some View {
+        Text("going")
+            .engine(tracking: $turned) { _ in
+                goingRuns += 1
+                return .again
+            }
+    }
+}
+
+private struct GoingApplication: Application {
+    var body: some Scene { WindowGroup { GoingPage() } }
 }
 
 /// A page whose handlers add one, the second also calling an act.
@@ -209,13 +259,11 @@ private struct CountingPage: View {
     var body: some View {
         VStack {
             Text("count \(count)")
-            Button("Add")
-                .onClicked { count += 1 }
-            Button("Add and hide")
-                .onClicked(policy: .runConcurrently) {
-                    count += 1
-                    _ = try? await window.hideOnScreenKeyboard()
-                }
+            Button("Add") { count += 1 }
+            Button("Add and hide", policy: .runConcurrently) {
+                count += 1
+                _ = try? await window.hideOnScreenKeyboard()
+            }
         }
     }
 }
@@ -235,11 +283,10 @@ private struct DealingPage: View {
         let count = cards.count
 
         return VStack {
-            Button("Deal")
-                .onClicked { cards.append(cards.count) }
-            MotionLayout(cards, parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
+            Button("Deal") { cards.append(cards.count) }
+            Layout(cards, parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
                 dealtRuns += 1
-                return (0..<count).map { Placement(Rect(Double($0) * 20, 0, 10, 10)) }
+                return (0..<count).map { Placement(Rect(x: Double($0) * 20, y: 0, width: 10, height: 10)) }
             }
         }
     }
@@ -264,10 +311,10 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
     private(set) var pump: Pump!
     private var displayCycle: DisplayCycle!
 
-    /// The label's words at each render.
+    /// The text's words at each render.
     private(set) var shown: [String] = []
 
-    /// Each act performed, and the label's words when it was.
+    /// Each act performed, and the text's words when it was.
     private(set) var performed: [String] = []
 
     /// What an element's native half does as a patch reaches it.
@@ -287,16 +334,17 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
         Renderer.shared.setApplication(application)
         let animator = Animator()
         let stateChannels = StateChannels(animator: animator)
-        let describedMotion = DescribedMotion(animator: animator)
-        let layoutMotion = LayoutMotion(animator: animator, now: now, reducesMotion: { false })
+        let describedMotions = DescribedMotions(animator: animator)
+        let travelingLayouts = TravelingLayouts(animator: animator, now: now, reducesMotion: { false })
         displayCycle = DisplayCycle(
             core: core, clock: self, animator: animator, stateChannels: stateChannels,
-            describedMotion: describedMotion, layoutMotion: layoutMotion,
-            sidebarSlide: SidebarSlide(animator: animator, now: now, reducesMotion: { false }), reducesMotion: { false })
+            describedMotions: describedMotions, travelingLayouts: travelingLayouts,
+            sidebarSlides: SidebarSlides(animator: animator, now: now,
+                reducesMotion: { false }), reducesMotion: { false })
         tree = MountedTree(
-            core: core, intake: intake, stateChannels: stateChannels, describedMotion: describedMotion,
-            layoutMotion: layoutMotion, now: now, reducesMotion: { false },
-            diagnostics: DiagnosticText(tallies: false, inspects: false) { _ in },
+            core: core, intake: intake, stateChannels: stateChannels, describedMotions: describedMotions,
+            travelingLayouts: travelingLayouts, now: now, reducesMotion: { false },
+            diagnostics: Diagnostics(tallies: false, inspects: false) { _ in },
             makeNative: { [unowned self] in HeldNative($0, runtime: self) })
         pump = Pump(
             core: core, intake: intake, tree: tree, displayCycle: displayCycle, now: now,
@@ -322,7 +370,7 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
     var addAndAct: Int32 { buttons[1] }
 
     private var buttons: [Int32] {
-        tree.root?.first(type: .vStack)?.children.filter { $0.type == .button }.compactMap { $0.handler(.clicked) } ?? []
+        tree.root?.first(type: .stack)?.children.filter { $0.type == .button }.compactMap { $0.handler(.clicked) } ?? []
     }
 
     func presentRendered(touchedChrome: Bool) {
@@ -333,13 +381,19 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
 
     func commitUserReports(now: Double) {}
 
-    func present(states: [Int32: HostStateValue], properties: [UInt64: Set<Prop>]) {
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<PropertyKey>]) {
         _ = tree.present(states: states, properties: properties)
     }
 
     func renderIfNeeded() {
         if core.needsRender { pump.turn() }
     }
+
+    func mount(ofLayout slot: UInt64) -> UInt64? { tree.mount(ofLayout: slot) }
+
+    func stepLayoutBodies() -> [UInt64] { tree.stepLayoutBodies() }
+
+    var layoutBodiesMove: Bool { tree.layoutBodiesMove }
 
     func perform(_ call: HostActCall) {
         performed.append("\(call.act.name) on \(words)")
@@ -354,6 +408,9 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
 /// A native half with no view, telling its runtime when a patch reaches it.
 @MainActor
 private final class HeldNative: NativeElement {
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
+    }
     unowned let element: MountedElement
     unowned let runtime: TurnRuntime
 
@@ -363,14 +420,15 @@ private final class HeldNative: NativeElement {
     }
 
     var presentsView: Bool { true }
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if element.type == .text { runtime.applied() }
     }
-    func presentFrame(_ changed: Set<Prop>) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
+    func layOutAgain() {}
+    func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
-    func leave() {}
+    func deactivate() {}
 }

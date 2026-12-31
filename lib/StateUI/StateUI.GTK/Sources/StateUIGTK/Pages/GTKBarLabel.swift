@@ -6,7 +6,7 @@ import CStateUIGTK
 @_spi(Host) import StateUIHost
 
 /// A bar's words nobody chooses (`ToolbarLabel`): its picture before its words, dimmed as GNOME dims a secondary
-/// label (`dim-label`).
+/// label (`dim-label`), ending short in an ellipsis where the bar has less room than they ask.
 /// Design: docs/design/platforms/gtk/pages.md#the-bar-at-the-foot
 @MainActor
 struct GTKBarLabel {
@@ -29,6 +29,8 @@ struct GTKBarLabel {
         if let picture { gtk_box_append(widget.of(GtkBox.self), picture) }
         words = gtk_label_new(action.title)!
         gtk_widget_add_css_class(words, "dim-label")
+        // Longer than the room, the words end short: they never set the window's least width.
+        gtk_label_set_ellipsize(words.opaque, PANGO_ELLIPSIZE_END)
         gtk_box_append(widget.of(GtkBox.self), words)
         gtk_widget_set_valign(widget, GTK_ALIGN_CENTER)
     }

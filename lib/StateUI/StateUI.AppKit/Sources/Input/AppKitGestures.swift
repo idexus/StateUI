@@ -6,9 +6,6 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// What a recognizer heard, handed to its element, which the host layer turns into its events.
-typealias AppKitHearing = (HeardInput) -> Void
-
 @MainActor
 private final class AppKitGestureAction: NSObject {
     var action: (NSGestureRecognizer) -> Void
@@ -46,14 +43,14 @@ extension GesturePhase {
 /// left.
 @MainActor
 final class AppKitPanRecognizer: NSPanGestureRecognizer {
-    private let hearing: AppKitHearing
+    private let onHeard: (HeardInput) -> Void
     private let actionTarget: AppKitGestureAction
 
     /// The drag as the host was told it.
     private var gesture = ToldGesture()
 
-    init(hearing: @escaping AppKitHearing) {
-        self.hearing = hearing
+    init(onHeard: @escaping (HeardInput) -> Void) {
+        self.onHeard = onHeard
         actionTarget = AppKitGestureAction { _ in }
         super.init(target: actionTarget, action: #selector(AppKitGestureAction.invoke(_:)))
         actionTarget.action = { [weak self] recognizer in
@@ -71,41 +68,42 @@ final class AppKitPanRecognizer: NSPanGestureRecognizer {
     /// A press dragged, at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
     func dragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
         gesture.told(phase)
-        hearing(.drag(phase, x: x, y: y, from: from))
+        onHeard(.drag(phase, x: x, y: y, from: from))
     }
 
     private func recognized(_ recognizer: NSPanGestureRecognizer) {
         recognized(recognizer.state, at: recognizer.location(in: nil), moved: recognizer.translation(in: nil))
     }
 
-    /// AppKit's drag at `state`, the press at `now` of the window, having moved by `moved` there since it began.
+    /// AppKit's drag at `state`, the press at `now` of the window, having moved by `moved` there since it began: told
+    /// as the window measures it, which the view the drag moves does not move, from where it began in the view.
+    /// Design: docs/design/platforms/appkit/input.md#a-press-dragged
     func recognized(_ state: NSGestureRecognizer.State, at now: NSPoint, moved: NSPoint) {
         guard let phase = GesturePhase(state), let view, gesture.tells(phase) else { return }
-        // Where the press is now and where it began, each where the view is drawn, from the view's top left.
-        guard let at = view.drawnPoint(fromWindow: now).map(view.topLeft),
+        guard view.drawnPoint(fromWindow: now) != nil,
               let from = view.drawnPoint(fromWindow: NSPoint(x: now.x - moved.x, y: now.y - moved.y)).map(view.topLeft)
         else {
             // The view is flattened under the drag: the drag under way, if one, is taken away.
             if gesture.takeAway(at: phase) { dragged(.cancelled, x: 0, y: 0, from: .zero) }
             return
         }
-        dragged(phase, x: at.x - from.x, y: at.y - from.y, from: from)
+        dragged(phase, x: Double(moved.x), y: Double(-moved.y), from: from)
     }
 }
 
-/// AppKit's trackpad pinch, each step told by the scale since the last - the host layer's `PinchStep` - and where it
+/// AppKit's trackpad pinch, each step told by the scale since the last - the host layer's `PinchSteps` - and where it
 /// is, as shares of the view's size.
 @MainActor
 final class AppKitPinchRecognizer: NSMagnificationGestureRecognizer {
-    private let hearing: AppKitHearing
+    private let onHeard: (HeardInput) -> Void
     private let actionTarget: AppKitGestureAction
-    private var steps = PinchStep()
+    private var steps = PinchSteps()
 
     /// The pinch as the host was told it.
     private var gesture = ToldGesture()
 
-    init(hearing: @escaping AppKitHearing) {
-        self.hearing = hearing
+    init(onHeard: @escaping (HeardInput) -> Void) {
+        self.onHeard = onHeard
         actionTarget = AppKitGestureAction { _ in }
         super.init(target: actionTarget, action: #selector(AppKitGestureAction.invoke(_:)))
         actionTarget.action = { [weak self] recognizer in
@@ -123,7 +121,7 @@ final class AppKitPinchRecognizer: NSMagnificationGestureRecognizer {
     /// A pinch at `phase`, its magnification since it began `scale`, at `at` in shares of the view's size.
     func pinched(_ phase: GesturePhase, scale: Double, at: Point) {
         gesture.told(phase)
-        hearing(.pinch(phase, scale: steps.step(phase, scale: scale), at: at))
+        onHeard(.pinch(phase, scale: steps.step(phase, scale: scale), at: at))
     }
 
     private func recognized(_ recognizer: NSMagnificationGestureRecognizer) {
@@ -140,24 +138,24 @@ final class AppKitPinchRecognizer: NSMagnificationGestureRecognizer {
             if gesture.takeAway(at: phase) { pinched(.cancelled, scale: 1, at: Point(x: 0.5, y: 0.5)) }
             return
         }
-        let at = PinchStep.share(of: drawn.map { view?.topLeft($0) ?? .zero }, width: width, height: height)
+        let at = PinchSteps.share(of: drawn.map { view?.topLeft($0) ?? .zero }, width: width, height: height)
         pinched(phase, scale: 1 + magnification, at: at)
     }
 }
 
 /// AppKit's trackpad rotation, each step told by the degrees clockwise since the last - the host layer's
-/// `RotationStep`: AppKit measures it counterclockwise, in radians.
+/// `RotationSteps`: AppKit measures it counterclockwise, in radians.
 @MainActor
 final class AppKitRotationRecognizer: NSRotationGestureRecognizer {
-    private let hearing: AppKitHearing
+    private let onHeard: (HeardInput) -> Void
     private let actionTarget: AppKitGestureAction
-    private var steps = RotationStep()
+    private var steps = RotationSteps()
 
     /// The rotation as the host was told it.
     private var gesture = ToldGesture()
 
-    init(hearing: @escaping AppKitHearing) {
-        self.hearing = hearing
+    init(onHeard: @escaping (HeardInput) -> Void) {
+        self.onHeard = onHeard
         actionTarget = AppKitGestureAction { _ in }
         super.init(target: actionTarget, action: #selector(AppKitGestureAction.invoke(_:)))
         actionTarget.action = { [weak self] recognizer in
@@ -175,7 +173,7 @@ final class AppKitRotationRecognizer: NSRotationGestureRecognizer {
     /// A rotation at `phase`, turned `degrees` clockwise since it began.
     func rotated(_ phase: GesturePhase, degrees: Double) {
         gesture.told(phase)
-        hearing(.rotation(phase, degrees: steps.step(phase, degrees: degrees)))
+        onHeard(.rotation(phase, degrees: steps.step(phase, degrees: degrees)))
     }
 
     private func recognized(_ recognizer: NSRotationGestureRecognizer) {
@@ -199,10 +197,10 @@ final class AppKitRotationRecognizer: NSRotationGestureRecognizer {
 /// a pan waits for it to.
 /// Design: docs/design/host/runtime.md#two-fingers-from-one-pointer
 final class AppKitMirroredRecognizer: NSGestureRecognizer {
-    private let hearing: AppKitHearing
+    private let onHeard: (HeardInput) -> Void
 
-    init(hearing: @escaping AppKitHearing) {
-        self.hearing = hearing
+    init(onHeard: @escaping (HeardInput) -> Void) {
+        self.onHeard = onHeard
         super.init(target: nil, action: nil)
     }
 
@@ -218,7 +216,7 @@ final class AppKitMirroredRecognizer: NSGestureRecognizer {
 
     /// The press at `phase`, at `at`, the view's middle at `middle`: the host's entry.
     func mirrored(_ phase: GesturePhase, at: Point, middle: Point) {
-        hearing(.mirrored(phase, at: at, middle: middle))
+        onHeard(.mirrored(phase, at: at, middle: middle))
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -261,7 +259,7 @@ final class AppKitMirroredRecognizer: NSGestureRecognizer {
     private func said(_ phase: GesturePhase, at: Point) {
         guard let view else { return }
         let (width, height) = (Double(view.bounds.width), Double(view.bounds.height))
-        mirrored(phase, at: at, middle: Point(width / 2, height / 2))
+        mirrored(phase, at: at, middle: Point(x: width / 2, y: height / 2))
     }
 }
 
@@ -269,7 +267,7 @@ final class AppKitMirroredRecognizer: NSGestureRecognizer {
 /// pointer coming, moving, pressing, letting go and leaving, where it is from the view's top left.
 @MainActor
 final class AppKitPointerRecognizer: NSGestureRecognizer {
-    private var hearing: AppKitHearing?
+    private var onHeard: ((HeardInput) -> Void)?
     private weak var trackedView: NSView?
     private var trackingArea: NSTrackingArea?
 
@@ -281,9 +279,9 @@ final class AppKitPointerRecognizer: NSGestureRecognizer {
         delaysPrimaryMouseButtonEvents = false
     }
 
-    convenience init(hearing: @escaping AppKitHearing) {
+    convenience init(onHeard: @escaping (HeardInput) -> Void) {
         self.init(target: nil, action: nil)
-        self.hearing = hearing
+        self.onHeard = onHeard
     }
 
     @available(*, unavailable)
@@ -314,50 +312,46 @@ final class AppKitPointerRecognizer: NSGestureRecognizer {
     }
 
     /// The pointer did `event` at `point` of the view, from its top left.
-    func pointed(_ event: Event, at point: Point) {
+    func pointed(_ event: EventKey, at point: Point) {
         if event == .pointerEntered || event == .pointerExited { over = event == .pointerEntered }
-        hearing?(.pointer(event, point))
+        onHeard?(.pointer(event, point))
     }
 
-    @objc func mouseEntered(with event: NSEvent) {
+    @objc(mouseEntered:) func mouseEntered(with event: NSEvent) {
         told(.pointerEntered, event)
     }
 
-    @objc func mouseExited(with event: NSEvent) {
+    @objc(mouseExited:) func mouseExited(with event: NSEvent) {
         told(.pointerExited, event)
     }
 
-    @objc func mouseMoved(with event: NSEvent) {
+    @objc(mouseMoved:) func mouseMoved(with event: NSEvent) {
         told(.pointerMoved, event)
     }
 
+    // Watching, it claims no press: a recognizer that begins takes the press from every other one - a native
+    // button's click, held back by a dragged view's pan, is then cancelled.
+    // Design: docs/design/platforms/appkit/input.md#the-pointer-watched
     override func mouseDown(with event: NSEvent) {
         told(.pointerPressed, event)
-        state = .began
     }
 
     override func mouseDragged(with event: NSEvent) {
         told(.pointerMoved, event)
-        state = .changed
     }
 
     override func mouseUp(with event: NSEvent) {
         told(.pointerReleased, event)
-        state = .ended
     }
 
     /// The pointer did `did` at `event`'s place in the view; where no point lands in the view, flattened by its
     /// drawing, the pointer is not over it: it is told to have left, once, and nothing else.
-    private func told(_ did: Event, _ event: NSEvent) {
+    private func told(_ did: EventKey, _ event: NSEvent) {
         if let at = point(in: event) {
             pointed(did, at: at)
         } else if over {
             pointed(.pointerExited, at: .zero)
         }
-    }
-
-    override func mouseCancelled(with event: NSEvent) {
-        state = .cancelled
     }
 
     override func canPrevent(_ preventedGestureRecognizer: NSGestureRecognizer) -> Bool {

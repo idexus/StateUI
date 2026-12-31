@@ -17,7 +17,7 @@ final class GTKProgressBarView: GTKView {
     var progress: Double { gtk_progress_bar_get_fraction(widget.opaque) }
 
     func setProgress(_ progress: Double) {
-        gtk_progress_bar_set_fraction(widget.opaque, ValueArithmetic.share(progress))
+        gtk_progress_bar_set_fraction(widget.opaque, RangeArithmetic.share(progress))
     }
 
     /// The done part.

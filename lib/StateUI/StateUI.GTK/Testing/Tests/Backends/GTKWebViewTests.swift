@@ -20,19 +20,19 @@ final class GTKWebViewTests: XCTestCase {
     func testAStepThePageTakesIsToldItsWay() throws {
         try onUIThread {
             let second = State(wrappedValue: false)
-            let web = Aim(WebView.self)
+            let web = Control<WebView>()
             let heard = Received<String>()
             let arrived = Received<Bool>()
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
-                    WebView(html: second.wrappedValue ? "<p>Second</p>" : "<p>First</p>").aim(web)
+                    WebView(html: second.wrappedValue ? "<p>Second</p>" : "<p>First</p>").control(web)
                         .onNavigating { heard.values.append("\($0.kind)") }
                         .onNavigated { _ in arrived.values.append(true) }
                         .height(200)
-                    Button("Back").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Back", policy: .ignoreWhileRunning) {
                         _ = try await web.evaluateJavaScript("history.back()")
                     }
-                    Button("Forward").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Forward", policy: .ignoreWhileRunning) {
                         _ = try await web.evaluateJavaScript("history.forward()")
                     }
                 }
@@ -52,7 +52,7 @@ final class GTKWebViewTests: XCTestCase {
     }
 
     /// Steps the host until `done`, or twenty seconds: WebKit's own processes take their time.
-    @MainActor private static func wait(_ host: GTKRenderer, until done: () -> Bool) {
+    @MainActor private static func wait(_ host: GTKRuntime, until done: () -> Bool) {
         for _ in 0..<2000 {
             guard !done() else { break }
             host.step()

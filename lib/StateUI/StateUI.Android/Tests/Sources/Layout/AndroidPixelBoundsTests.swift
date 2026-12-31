@@ -38,26 +38,26 @@ final class AndroidPixelBoundsTests: XCTestCase {
                 XCTAssertEqual(AndroidPixels.size(number), 0)
             }
             XCTAssertEqual(AndroidPixels.size(2.25, density: 2), 5)
-            XCTAssertEqual(ViewConstants.size(ViewConstants.spec(ViewConstants.exactly, 0x4000_0000)), 0)
-            XCTAssertEqual(ViewConstants.size(ViewConstants.spec(ViewConstants.exactly, 123)), 123)
+            XCTAssertEqual(AndroidViewConstants.size(AndroidViewConstants.spec(AndroidViewConstants.exactly, 0x4000_0000)), 0)
+            XCTAssertEqual(AndroidViewConstants.size(AndroidViewConstants.spec(AndroidViewConstants.exactly, 123)), 123)
         }
     }
 
     func testFramesRoundOutwardWithinTheirNativeBounds() {
-        let frame = AndroidPixels.frame(Rect(0.2, -1.25, 3.3, 2), density: 2.625)
+        let frame = AndroidPixels.frame(Rect(x: 0.2, y: -1.25, width: 3.3, height: 2), density: 2.625)
         XCTAssertEqual([frame.left, frame.top, frame.right, frame.bottom], [0, -4, 10, 2])
-        for rectangle in [Rect(0, 0, 1e100, 1), Rect(Double(Int32.max) - 1, 0, 4, 1), Rect(1e100, 0, 4, 1)] {
+        for rectangle in [Rect(x: 0, y: 0, width: 1e100, height: 1), Rect(x: Double(Int32.max) - 1, y: 0, width: 4, height: 1), Rect(x: 1e100, y: 0, width: 4, height: 1)] {
             let frame = AndroidPixels.frame(rectangle, density: 1)
             XCTAssertEqual(frame.right, frame.left, "an unrepresentable extent is empty")
             XCTAssertEqual(frame.bottom - frame.top, 1)
         }
-        let empty = AndroidPixels.frame(Rect(0, 0, .nan, .infinity), density: 2)
+        let empty = AndroidPixels.frame(Rect(x: 0, y: 0, width: .nan, height: .infinity), density: 2)
         XCTAssertEqual([empty.left, empty.top, empty.right, empty.bottom], [0, 0, 0, 0])
     }
 
     func testNonfinitePublicPaddingContributesNoDistance() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button("Padding").padding(start: 3, top: .nan, end: .infinity, bottom: 4)
             }
             let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
@@ -69,7 +69,7 @@ final class AndroidPixelBoundsTests: XCTestCase {
 
     func testPaddingAndMenuRoomCannotOverflowTogether() {
         onMainActor {
-            let host = AndroidRenderer.running { VStack {} }
+            let host = AndroidRuntime.running { VStack {} }
             let view = AndroidTextView()
             view.setPadding(Insets(start: 0, top: 0, end: Double(Int32.max) / view.density, bottom: 0))
             view.rightRoom = 1
@@ -80,12 +80,12 @@ final class AndroidPixelBoundsTests: XCTestCase {
 
     func testExtremeCoordinateMovesReachTheAskedNativeFrame() {
         onMainActor {
-            let host = AndroidRenderer.running { VStack {} }
+            let host = AndroidRuntime.running { VStack {} }
             let view = AndroidView { _ in
                 Java.new(JavaAPI.view, JavaAPI.newView, .object(TestContext.context.reference))
             }
             for coordinate in [Int32.min, Int32.max, -4] {
-                view.layout(Rect(Double(coordinate) / view.density, 0, 0, 0))
+                view.layout(Rect(x: Double(coordinate) / view.density, y: 0, width: 0, height: 0))
                 XCTAssertEqual(Java.callInt(view.reference, JavaAPI.getLeft), coordinate)
                 XCTAssertEqual(Java.callInt(view.reference, JavaAPI.getRight), coordinate)
             }
@@ -95,7 +95,7 @@ final class AndroidPixelBoundsTests: XCTestCase {
 
     func testASlidersNonfiniteInputUsesItsRangeRule() {
         onMainActor {
-            let host = AndroidRenderer.running { VStack {} }
+            let host = AndroidRuntime.running { VStack {} }
             let slider = AndroidSliderView()
             for (input, expected) in [(Double.nan, 0.0), (.infinity, 10), (-.infinity, 0)] {
                 slider.apply(value: input, minimum: 0, maximum: 10)

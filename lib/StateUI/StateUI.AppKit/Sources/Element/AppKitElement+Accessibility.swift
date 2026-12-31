@@ -18,7 +18,7 @@ extension AppKitElement {
                 role: target.accessibilityRole())
         }
         guard let defaults = accessibilityDefaults else { return }
-        let words = element.accessibilityWords
+        let words = element.accessibilityDescription
 
         target.setAccessibilityIdentifier(string(.accessibilityIdentifier))
         if let toggle = view as? AppKitSwitchView {
@@ -33,20 +33,17 @@ extension AppKitElement {
         if said != nil || accessibilityValueSaid { target.setAccessibilityValue(said) }
         accessibilityValueSaid = said != nil
 
-        let excludesChildren = words.presence == .hiddenWithContents
-        if excludesChildren {
-            view.setAccessibilityChildren([])
-            accessibilityChildrenSuppressed = true
-        } else if accessibilityChildrenSuppressed {
-            view.setAccessibilityChildren(nil)
-            accessibilityChildrenSuppressed = false
+        // A view holding others leaves them out by its own answer; a control, by its cell being no element.
+        // Design: docs/design/platforms/appkit/views.md#contents-left-out-of-a-readers-way
+        if view is AppKitHidingContents {
+            AppKitHiddenContents.set(view, hidden: words.presence == .hiddenWithContents)
         }
 
         // Met as the host layer says - by the author, or by words of its own or a tap - else as the view is.
         target.setAccessibilityElement(words.isElement(standing: defaults.isElement))
         // An element that answers a tap is a button to assistive technology,
-        // pressed by the handler a click runs. See `AppKitHitTestView`.
-        let pressable = events[.tapped] != nil && view is AppKitHitTestView
+        // pressed by the handler a click runs. See `AppKitPanelView`.
+        let pressable = events[.tapped] != nil && view is AppKitPanelView
 
         if let role = words.role {
             target.setAccessibilityRole(Self.accessibilityRole(role))
@@ -63,14 +60,22 @@ extension AppKitElement {
     /// The actions VoiceOver offers on the view, and its steps of a view that says it is adjustable - each heard by
     /// the host layer's rule.
     /// Design: docs/design/platforms/appkit/views.md#accessibility-on-the-control
-    private func applyReaderActions(_ words: AccessibilityWords, to target: NSAccessibilityProtocol, of view: NSView) {
-        if !words.actions.isEmpty || accessibilityActionsSaid {
-            target.setAccessibilityCustomActions(words.actions.isEmpty ? nil : words.actions.map { name in
-                NSAccessibilityCustomAction(name: name) { [weak self] in self?.hear(.accessibilityAction(name)) ?? false }
-            })
+    private func applyReaderActions(_ description: AccessibilityDescription, to target: NSAccessibilityProtocol,
+        of view: NSView) {
+        // A split's arrow is an action of the button's beside the author's, heard by no handler: AppKit's own split
+        // is met as two segments of a cell of its own, which a button cannot hold.
+        let button = view as? AppKitButtonView
+        let arrow = button.flatMap { ButtonMenu.arrowWords(for: $0.opening) }.map { words in
+            NSAccessibilityCustomAction(name: words) { [weak button] in button?.arrowAsked() ?? false }
         }
-        accessibilityActionsSaid = !words.actions.isEmpty
-        (view as? AppKitHitTestView)?.stepAction = words.role == .adjustable
+        let actions = description.actions.map { name in
+            NSAccessibilityCustomAction(name: name) { [weak self] in self?.hear(.accessibilityAction(name)) ?? false }
+        } + (arrow.map { [$0] } ?? [])
+        if !actions.isEmpty || accessibilityActionsSaid {
+            target.setAccessibilityCustomActions(actions.isEmpty ? nil : actions)
+        }
+        accessibilityActionsSaid = !actions.isEmpty
+        (view as? AppKitPanelView)?.stepAction = description.role == .adjustable
             ? { [weak self] step in self?.hear(.accessibilityAdjustment(step)) ?? false }
             : nil
     }

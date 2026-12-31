@@ -1,17 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A RUN OF PLACEMENTS ON DRIVEN STATE: where every view of a layout goes, as numbers
-// the host wears on its own frames.
+// A RUN OF PLACEMENTS: where every view of a layout goes, as the layout's program hands it to the host - what the
+// tree says of a custom layout, and how a run ranks its views.
 //
-// The whole of what crosses is one registration and, from then on, lanes -
-// twelve a view and three for the law. So what has to hold is that the twelve
-// are the twelve the host reads by stride, that the law is at the END where a
-// view's own numbers are always at `12 × index`, and that a layout placed this
-// way describes not one property of a placement.
-//
-// The types are in Types/Layout, PlacedRun.swift and Placement.swift; the
-// host layer reads a run through `HostBoundary.placements(from:)`.
+// The types are in Types/Layout, Placements.swift and Placement.swift; the program is
+// Core/Boundary/HostLayoutProgram.swift.
 
 import XCTest
 @_spi(Host) @testable import StateUI
@@ -23,154 +17,31 @@ final class PlacedRunTests: XCTestCase {
         Renderer.shared.clearStates()
     }
 
-    // MARK: - The lanes
-
-    /// A placement carries its twelve numbers in the order a host reads them by stride: the rectangle, the
-    /// transform's move, turn and sizes, the opacity, the z-index and the shade.
-    func testAPlacementCarriesItsTwelveInTheOrderAHostReadsThem() {
-        let placement = Placement(
-            Rect(11, 22, 120, 170),
-            transform: .scaleX(0.5).translate(3, 4),
-            opacity: 0.75,
-            shade: 0.25,
-            zIndex: 3)
-
-        XCTAssertEqual(placement.carried, .lanes([11, 22, 120, 170, 3, 4, 0, 0.5, 1, 0.75, 3, 0.25]))
-        XCTAssertEqual(Placement.lanes, 12)
-    }
-
-    /// And back: the picture those numbers draw is the picture that made them.
-    ///
-    /// A turn survives it, because the five numbers a view wears are enough to
-    /// say one; a chain that never turned comes back to the bit.
-    func testAPlacementComesBackFromItsLanes() throws {
-        let flat = Placement(
-            Rect(11, 22, 120, 170),
-            transform: .translate(3, 4).scale(0.8),
-            opacity: 0.75,
-            shade: 0.25,
-            zIndex: 3)
-
-        let back = try XCTUnwrap(Placement(carried: flat.carried))
-
-        XCTAssertEqual(back.bounds, flat.bounds)
-        XCTAssertEqual(back.opacity, flat.opacity)
-        XCTAssertEqual(back.shade, flat.shade)
-        XCTAssertEqual(back.zIndex, flat.zIndex)
-        // A sizing written after a move sizes the move too, so these are the
-        // numbers the chain actually drew - and they come back exactly.
-        XCTAssertEqual(back.transform.x, flat.transform.x)
-        XCTAssertEqual(back.transform.y, flat.transform.y)
-        XCTAssertEqual(back.transform.width, 0.8, "a sizing comes back to the bit")
-        XCTAssertEqual(back.transform.height, 0.8)
-
-        let turned = Placement(Rect(0, 0, 10, 10), transform: .rotate(30).scale(2))
-        let again = try XCTUnwrap(Placement(carried: turned.carried))
-
-        XCTAssertEqual(again.transform.rotation, 30, accuracy: 1e-9)
-        XCTAssertEqual(again.transform.width, 2, accuracy: 1e-9)
-        XCTAssertEqual(again.transform.height, 2, accuracy: 1e-9)
-    }
-
-    /// TWELVE NUMBERS A VIEW AND NOTHING ELSE, which is what lets the host
-    /// read one view's place by stride and know which view a dirty lane
-    /// belongs to. A run lands as written: it carries no law.
-    func testARunCarriesTwelveNumbersAViewAndNothingElse() {
-        let run = PlacedRun([Placement(Rect(0, 0, 10, 10)), Placement(Rect(20, 0, 10, 10))])
-
-        guard case .lanes(let lanes) = run.carried else {
-            return XCTFail("a run carries lanes")
-        }
-
-        XCTAssertEqual(lanes.count, 2 * Placement.lanes)
-        XCTAssertEqual(lanes[Placement.lanes], 20, "the second view's numbers start at its stride")
-    }
-
-    /// And back, however many views it holds - including none at all, which is
-    /// what a number that has never been written stands at.
-    func testARunComesBackFromItsLanes() throws {
-        let run = PlacedRun([Placement(Rect(1, 2, 3, 4)), Placement(Rect(5, 6, 7, 8), opacity: 0.5)])
-
-        let back = try XCTUnwrap(PlacedRun(carried: run.carried))
-
-        XCTAssertEqual(back.placements.count, 2)
-        XCTAssertEqual(back.placements[0].bounds, Rect(1, 2, 3, 4))
-        XCTAssertEqual(back.placements[1].opacity, 0.5)
-
-        XCTAssertEqual(PlacedRun(carried: .lanes([]))?.placements.count, 0)
-        XCTAssertNil(PlacedRun(carried: .lanes([1, 2, 3, 4, 5])), "a width that is nobody's")
-    }
-
-    /// A RUN IS AS WIDE AS WHAT THE STATE HOLDS, so the type says nothing about
-    /// how many lanes it takes and everything reads the bytes instead.
-    func testARunOnAStateIsReadAtWhateverWidthItWasWritten() {
-        let number = State(wrappedValue: PlacedRun())
-
-        XCTAssertEqual(PlacedRun.lanes, StateValueLanes.own)
-        XCTAssertEqual(number.wrappedValue.placements.count, 0)
-
-        number.wrappedValue = PlacedRun((0..<7).map { Placement(Rect(Double($0), 0, 10, 10)) })
-
-        XCTAssertEqual(number.wrappedValue.placements.count, 7)
-        XCTAssertEqual(number.wrappedValue.placements[6].bounds.x, 6)
-
-        number.wrappedValue = PlacedRun([Placement(Rect(99, 0, 10, 10))])
-
-        XCTAssertEqual(number.wrappedValue.placements.count, 1, "a run that shrank is read short")
-        XCTAssertEqual(number.wrappedValue.placements[0].bounds.x, 99)
-    }
-
-    /// A DIRTY WORD RUNS OUT AT LANE 63, and everything past it shares the
-    /// highest bit - so a run says exactly which of its first views moved and
-    /// tells the rest together.
-    func testARunSaysWhichViewMovedUntilTheBitsRunOut() {
-        func run() -> PlacedRun {
-            PlacedRun((0..<7).map { Placement(Rect(Double($0), 0, 10, 10)) })
-        }
-
-        func dirty(_ change: (inout PlacedRun) -> Void) -> UInt64 {
-            let storage = HostStorage(StateImage.bytes(of: run().carried))
-            var moved = run()
-
-            change(&moved)
-
-            return HostStorage.lay(StateImage.bytes(of: moved.carried), into: &storage.image)
-        }
-
-        // The second view's rectangle starts at lane 12, which has a bit.
-        XCTAssertEqual(dirty { $0.placements[1].bounds.x = 500 }, 1 << 12)
-
-        // The sixth's starts at lane 60, and still does.
-        XCTAssertEqual(dirty { $0.placements[5].bounds.x = 500 }, 1 << 60)
-
-        // The seventh's starts at lane 72, which is past the end of the word.
-        XCTAssertEqual(dirty { $0.placements[6].bounds.x = 500 }, 1 << 63)
-    }
-
     // MARK: - The tree
 
-    /// A MOTION LAYOUT DESCRIBES NO PLACEMENT AT ALL: its own `area` says
-    /// which number carries the run, and not one of the twelve properties is
-    /// on any child - every view wrapped.
-    func testAMotionLayoutDescribesNothingAboutWhereItsViewsGo() {
+    /// A CUSTOM LAYOUT DESCRIBES NO PLACEMENT AT ALL: it runs a layout program
+    /// the host reads the run from, no state carries a place, and not one of
+    /// the twelve properties is on any child - every view wrapped.
+    func testALayoutDescribesNothingAboutWhereItsViewsGo() {
         let renders = Renders()
 
         let patch = renders.render(
-            MotionLayout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            Layout([1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .id("run")
                 .node)
 
         guard let placed = Self.layout(patch) else { return XCTFail("no layout was described") }
 
-        XCTAssertEqual(placed.driven?[.area]?.kind, .placement)
-        XCTAssertEqual(placed.driven?[.area]?.mode, .out)
+        XCTAssertNotNil(placed.program, "the layout runs a program")
+        XCTAssertNil(placed.driven?[.area], "no state carries the run")
+        XCTAssertNil(placed.driven?[.layoutFrame], "nor the room")
         XCTAssertEqual(placed.children.count, 2, "two views")
 
         for wrapper in placed.children.prefix(2) {
             XCTAssertEqual(wrapper.type, .grid, "every face is wrapped, shaded or not")
 
-            for named in [Prop.area, .opacity, .zIndex, .rotation, .scale] {
-                XCTAssertNil(wrapper.props[named], "\(named.name) is the number's to say")
+            for named in [PropertyKey.area, .opacity, .zIndex, .rotation, .scale] {
+                XCTAssertNil(wrapper.properties[named], "\(named.name) is the number's to say")
             }
         }
     }
@@ -181,7 +52,7 @@ final class PlacedRunTests: XCTestCase {
         let renders = Renders()
 
         let patch = renders.render(
-            MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
+            Layout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in [] }
                 .shade {
                     Rectangle()
                         .fill(.black)
@@ -195,12 +66,12 @@ final class PlacedRunTests: XCTestCase {
 
         XCTAssertEqual(wrapper.children.count, 2)
         XCTAssertEqual(wrapper.children[1].type, .rectangle)
-        XCTAssertNil(wrapper.children[1].props[.opacity], "the shade's own fade is the number's")
+        XCTAssertNil(wrapper.children[1].properties[.opacity], "the shade's own fade is the number's")
     }
 
-    /// The motion layout's element in a message.
+    /// The custom layout's element in a message.
     private static func layout(_ patch: HostPatch) -> HostPatch? {
-        if patch.type == .motionLayout { return patch }
+        if patch.type == .layout { return patch }
 
         for child in patch.children {
             if let found = layout(child) { return found }
@@ -209,17 +80,17 @@ final class PlacedRunTests: XCTestCase {
         return nil
     }
 
-    /// A ROOM IS A FEED: the host writes it, this side reads it, and no mode
-    /// is offered because a view's frame is the layout's answer.
-    func testAFrameIsRegisteredAsAFeedTheHostWrites() {
-        let room = State(wrappedValue: Rect(0, 0, 0, 0))
+    /// A FEED IS THE HOST'S TO WRITE: what an element's own host measures is registered into the state one way,
+    /// this side reading it.
+    func testAFeedIsRegisteredAsTheHostsToWrite() {
+        let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
         let renders = Renders()
 
-        let patch = renders.render(Rectangle().frame(into: room.projectedValue).id("box").node)
+        let patch = renders.render(Caliper().measured(into: room.projectedValue).id("caliper").node)
 
         XCTAssertEqual(
-            patch.driven?[.frame],
-            HostStateBinding(state: room.number, mode: .in, kind: .feed, laneKind: .number))
+            patch.driven?[CaliperContract.measured.token],
+            HostStateAttachment(state: room.number, direction: .in, door: .feed, laneKind: .number))
     }
 
     /// A DRAWING ORDER IS WRITTEN AS AN ORDER, never as the number the
@@ -231,12 +102,12 @@ final class PlacedRunTests: XCTestCase {
     /// 305, for the same picture.
     func testARunCarriesTheRankRatherThanTheNumber() {
         func run(_ at: Double) -> [Int] {
-            PlacedRun((0..<3).map { index in
+            Placements((0..<3).map { index in
                 Placement(
-                    Rect(0, 0, 40, 40),
+                    Rect(x: 0, y: 0, width: 40, height: 40),
                     zIndex: 1000 - Int(abs(Double(index) - at) * 100))
             })
-            .placements.map(\.zIndex)
+            .places.map(\.zIndex)
         }
 
         XCTAssertEqual(run(0), [2, 1, 0], """

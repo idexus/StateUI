@@ -8,7 +8,7 @@ import StateUI
 import StateUIAndroid
 
 // listing: Cube3DSample.Android.swift
-/// A cube drawn with OpenGL ES 3.0 into the surface of the gallery's own Java view, com.stateui.gallery.Cube3DView -
+/// A cube drawn with OpenGL ES 3.0 into the surface of the gallery's own Java view, dev.stateui.gallery.Cube3DView -
 /// a TextureView that asks for the display's frames while the cube spins and stands in a window. The Swift half is
 /// Sources/Samples/Interop/Cube3D.swift.
 @MainActor
@@ -44,7 +44,7 @@ final class GLESCube3DView: AndroidControl {
     private var angle = 0.0
     private var lastFrame: Int64 = 0
 
-    private static let viewClass = Java.findClass("com/stateui/gallery/Cube3DView")
+    private static let viewClass = Java.findClass("dev/stateui/gallery/Cube3DView")
     private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
     private static let setSpinning = Java.method(viewClass, "setSpinning", "(Z)V")
 

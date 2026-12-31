@@ -17,6 +17,16 @@ final class GTKImageView: GTKPanelView {
     /// How the picture fills its room.
     private(set) var aspect = ContentMode.fit
 
+    /// The square a button's written icon size makes (`PictureArithmetic.iconRoom`), which the picture measures as in
+    /// place of its own size; nil measures its own.
+    var box: Size? {
+        didSet {
+            guard box != oldValue else { return }
+            placingLayout?.invalidateMeasurements()
+            gtk_widget_queue_resize(widget)
+        }
+    }
+
     /// The color written for the words an icon stands beside; nil draws it in the color the theme gives them.
     var wordsColor: GdkRGBA? {
         didSet { if case .icon = picture { gtk_widget_queue_draw(widget) } }
@@ -24,12 +34,16 @@ final class GTKImageView: GTKPanelView {
 
     /// The file read, its own size in logical pixels, and whether it is an SVG, drawn at the size it shows at.
     private var path: String?
-    private var size = LayoutSize(width: 0, height: 0)
+    private var size = Size(width: 0, height: 0)
     private var isVector = false
 
-    /// The picture's pixels, and the size in device pixels they were drawn at; nil while none are.
+    /// The picture's pixels, and the drawings of an SVG by their device pixels.
     private var texture: OpaquePointer?
-    private var drawn: LayoutSize?
+    private var rasters = PictureRasters()
+
+    override init() {
+        super.init(type: GTKImagePanelType.type)
+    }
 
     isolated deinit {
         if let texture { g_object_unref(UnsafeMutableRawPointer(texture)) }
@@ -41,7 +55,7 @@ final class GTKImageView: GTKPanelView {
         self.aspect = aspect
         path = picture?.file.flatMap(GTKPictures.path(of:))
         replaceTexture(with: nil)
-        drawn = nil
+        rasters = PictureRasters()
 
         var width: Int32 = 0
         var height: Int32 = 0
@@ -59,8 +73,8 @@ final class GTKImageView: GTKPanelView {
             break
         }
         found = picture == nil || width > 0
-        if !found { GTKRenderer.log.error("no picture \(picture?.identity ?? "") among the application's pictures") }
-        size = LayoutSize(width: Double(max(width, 0)), height: Double(max(height, 0)))
+        if !found { GTKRuntime.log.error("no picture \(picture?.identity ?? "") among the application's pictures") }
+        size = Size(width: Double(max(width, 0)), height: Double(max(height, 0)))
         isVector = path?.lowercased().hasSuffix(".svg") == true
         placingLayout?.invalidateMeasurements()
         gtk_widget_queue_resize(widget)
@@ -69,18 +83,20 @@ final class GTKImageView: GTKPanelView {
     /// The picture's own size, whatever room is offered.
     /// Design: docs/design/platforms/gtk/controls.md#pictures
     override func measure(across: Bool, forSize: Int32) -> Double {
-        across ? size.width : size.height
+        let measured = box ?? size
+        return across ? measured.width : measured.height
     }
 
     override func allocate(width: Double, height: Double) {
-        read(for: LayoutSize(width: width, height: height))
+        read(for: Size(width: width, height: height))
     }
 
     /// Reads the picture's pixels for a room: a bitmap once, an SVG at the size it shows at in the room, at the
-    /// display's scale - a stretched one at the room's own, sharp both ways - and again only for more pixels, so a
-    /// size in motion does not read it every frame (`PictureArithmetic.vectorPixels`, `drawsAgain`).
+    /// display's scale - a stretched one at the room's own, sharp both ways - and again only as it crosses a step of
+    /// its pixels, so a size in motion does not read it every frame (`PictureArithmetic.vectorPixels`,
+    /// `PictureRasters`).
     /// Design: docs/design/platforms/gtk/controls.md#pictures
-    private func read(for room: LayoutSize) {
+    private func read(for room: Size) {
         guard let path, size.width > 0, size.height > 0, room.width > 0, room.height > 0 else { return }
         guard isVector else {
             if texture == nil { replaceTexture(with: gdk_texture_new_from_filename(path, nil)) }
@@ -89,37 +105,37 @@ final class GTKImageView: GTKPanelView {
 
         let scale = Double(max(gtk_widget_get_scale_factor(widget), 1))
         let wanted = PictureArithmetic.vectorPixels(size, in: room, aspect: aspect, scale: scale)
-        guard wanted.width > 0, wanted.height > 0, PictureArithmetic.drawsAgain(drawn: drawn, for: wanted) else { return }
+        guard wanted.width > 0, wanted.height > 0, let pixels = rasters.asks(for: wanted) else { return }
 
         let keepsProportions: gboolean = aspect == .stretch ? 0 : 1
-        guard let width = Int32(exactly: wanted.width), let height = Int32(exactly: wanted.height),
+        guard let width = Int32(exactly: pixels.width), let height = Int32(exactly: pixels.height),
               let pixbuf = gdk_pixbuf_new_from_file_at_scale(path, width, height, keepsProportions, nil)
-        else { return }
+        else { return rasters.lost(pixels) }
         // The pixbuf's own pixels, eight bits a channel, its alpha straight where it has one.
-        let pixels = gdk_pixbuf_read_pixel_bytes(pixbuf)
+        let bytes = gdk_pixbuf_read_pixel_bytes(pixbuf)
         let format = gdk_pixbuf_get_has_alpha(pixbuf) != 0 ? GDK_MEMORY_R8G8B8A8 : GDK_MEMORY_R8G8B8
         replaceTexture(with: gdk_memory_texture_new(
-            gdk_pixbuf_get_width(pixbuf), gdk_pixbuf_get_height(pixbuf), format, pixels,
+            gdk_pixbuf_get_width(pixbuf), gdk_pixbuf_get_height(pixbuf), format, bytes,
             gsize(gdk_pixbuf_get_rowstride(pixbuf))))
-        g_bytes_unref(pixels)
+        g_bytes_unref(bytes)
         g_object_unref(UnsafeMutableRawPointer(pixbuf))
-        drawn = wanted
+        _ = rasters.landed(pixels)
         gtk_widget_queue_draw(widget)
     }
 
     /// Where the picture stands in a room at the origin, as the aspect says (`PictureArithmetic.place`).
-    private func place(in room: LayoutSize) -> Rect {
+    private func place(in room: Size) -> Rect {
         PictureArithmetic.place(size, in: room, aspect: aspect)
     }
 
     override func draw(_ snapshot: OpaquePointer, width: Double, height: Double) {
         if case .icon(let icon) = picture {
-            return drawIcon(icon, snapshot, in: place(in: LayoutSize(width: width, height: height)))
+            return drawIcon(icon, snapshot, in: place(in: Size(width: width, height: height)))
         }
-        read(for: LayoutSize(width: width, height: height))
+        read(for: Size(width: width, height: height))
         guard let texture else { return }
 
-        let place = place(in: LayoutSize(width: width, height: height))
+        let place = place(in: Size(width: width, height: height))
         var room = graphene_rect_t(
             origin: graphene_point_t(x: 0, y: 0), size: graphene_size_t(width: Float(width), height: Float(height)))
         var bounds = graphene_rect_t(
@@ -136,7 +152,7 @@ final class GTKImageView: GTKPanelView {
     /// Draws `icon`, the theme's symbolic one, filling `place` in the color of the words the image stands among -
     /// the color written for them, else the theme's.
     /// Design: docs/design/platforms/gtk/drawing.md#icons
-    private func drawIcon(_ icon: Icon, _ snapshot: OpaquePointer, in place: Rect) {
+    private func drawIcon(_ icon: PlatformIcon, _ snapshot: OpaquePointer, in place: Rect) {
         guard place.width > 0, place.height > 0 else { return }
         let theme = gtk_icon_theme_get_for_display(gtk_widget_get_display(widget))
         let scale = max(gtk_widget_get_scale_factor(widget), 1)

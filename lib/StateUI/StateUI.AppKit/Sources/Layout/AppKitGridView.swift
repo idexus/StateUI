@@ -11,10 +11,10 @@ import AppKit
 final class AppKitGridView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     AppKitMeasurementCaching {
     let measurements = MeasurementCache()
-    var rows: [GridLength] = [] {
+    var rows: Thresholds<[GridLength]> = Thresholds([]) {
         didSet { if rows != oldValue { invalidateMeasurements() } }
     }
-    var columns: [GridLength] = [] {
+    var columns: Thresholds<[GridLength]> = Thresholds([]) {
         didSet { if columns != oldValue { invalidateMeasurements() } }
     }
     var rowSpacing: CGFloat = 0 {
@@ -26,22 +26,34 @@ final class AppKitGridView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuri
     var padding = Insets(0) {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
-    private var items: [AppKitLayoutItem] = []
+    private var items: [AppKitLayoutChild] = []
 
     override var isFlipped: Bool { true }
 
-    func setItems(_ items: [AppKitLayoutItem]) {
-        guard !AppKitLayoutItem.sameArrangement(self.items, items) else { return }
+    func setItems(_ items: [AppKitLayoutChild]) {
+        setItems(items, presenting: items.map(\.view))
+    }
 
-        replaceSubviews(with: items.map(\.view))
-        self.items = items
-        invalidateMeasurements()
+    /// Takes `items` to measure and place, and `views` - theirs, and those of children kept as they leave - as its
+    /// subviews in that order: a view no item names stands where it stood.
+    /// Design: docs/design/platforms/appkit/views.md#a-view-kept-as-it-leaves
+    func setItems(_ items: [AppKitLayoutChild], presenting views: [NSView]) {
+        presented = views
+        let same = AppKitLayoutChild.sameArrangement(self.items, items)
+        if !same { self.items = items }
+        orderChildren()
+        if !same { invalidateMeasurements() }
+    }
+
+    /// A grid draws its children in the tree's order - its `zIndex` order - a child a shared entry carries last.
+    override func orderChildren() {
+        standInDrawingOrder(of: items, placedBy: [])
     }
 
     /// Applies a placed layout's shade to its guaranteed second child.
     func setShadeOpacity(_ opacity: Double) {
         guard items.count > 1 else { return }
-        items[1].view.alphaValue = ValueArithmetic.clamped(opacity, lower: 0, upper: 1)
+        items[1].view.alphaValue = RangeArithmetic.clamped(opacity, lower: 0, upper: 1)
     }
 
     override var intrinsicContentSize: NSSize {
@@ -51,13 +63,17 @@ final class AppKitGridView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuri
     /// The grid at its tracks' natural sizes, its rows as tall as their children at the widths the offer
     /// leaves the columns: measured once for each width and kept until something under it changes.
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        measurements.size(offering: availableWidth) { measuredContentSize(width: availableWidth) }
+        fittingContentSize(width: availableWidth, height: nil)
     }
 
-    private func measuredContentSize(width: CGFloat?) -> NSSize {
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        measurements.size(offering: availableWidth, height: height) { measuredContentSize(width: availableWidth, height: height) }
+    }
+
+    private func measuredContentSize(width: CGFloat?, height: CGFloat?) -> NSSize {
         NSSize(GridArithmetic.size(
             of: items, rows: rows, columns: columns, rowSpacing: Double(rowSpacing),
-            columnSpacing: Double(columnSpacing), padding: padding, width: width.map(Double.init)))
+            columnSpacing: Double(columnSpacing), padding: padding, width: width.map(Double.init), height: height.map(Double.init)))
     }
 
     override func layout() {

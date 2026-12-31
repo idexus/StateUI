@@ -1,4 +1,4 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # MenuToggle
 
@@ -9,10 +9,36 @@ One entry in a menu standing checked or not - a setting choosing it turns on and
 
 Text("Draft")
     .contextMenu {
-        MenuToggle("Show Ruler", isOn: $showsRuler)
+        Toggle("Show Ruler", isOn: $showsRuler)
             .keyboardShortcut("r")
     }
 ```
+
+## A setting in a menu
+
+A `Toggle` in a menu is an entry with the platform's check. Choosing it turns the state over, before `.onToggled` hears it:
+
+```swift
+struct Drawing: View {
+    @State private var grid = true
+    @State private var snap = false
+
+    var body: some View {
+        Text(grid ? "Grid shown" : "No grid")
+            .contextMenu {
+                Toggle("Show grid", isOn: $grid)
+                    .keyboardShortcut("g")
+                Toggle("Snap to grid", isOn: $snap)
+                    .isEnabled(grid)
+            }
+    }
+}
+```
+
+It is the page's own [Toggle](Toggle.md): its form and its tint stay behind, its words, picture and shortcut come. One
+value of several is a [Picker](MenuPicker.md).
+
+## On each host
 
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 

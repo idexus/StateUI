@@ -3,7 +3,7 @@ import StateUI
 /// A slider's value and a stepper's - the two properties a USER can move,
 /// both carried by the host. Two sliders and a stepper, and what differs is who
 /// reads the value: the top caption PRINTS it in this body, the two below are
-/// CONVERSIONS worked out on the display's frames.
+/// written from what the control SHOWS, read off it by its key.
 struct AnimatedInputSample: SampleContent, ExampleContent {
     // listing: AnimatedInputSample
     /// The TOP slider's value. The caption above the slider PRINTS it, which
@@ -12,15 +12,18 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
     @State private var volume = 0.2   // printed by this body: a reader
 
     /// The BOTTOM slider's value. Nothing here reads it: it is handed on as
-    /// `$level` - to the slider, and to the caption's own conversion - and a
-    /// binding makes no reader.
+    /// `$level` to the slider, and a binding makes no reader.
     ///
-    /// Its JOURNEY is the second half of what this page shows: `level` is
-    /// where the value is GOING and `$level.journey.value` where it HAS GOT
-    /// TO, so a caption converted off the journey counts its way along it
-    /// where one converted from the state would jump to the destination at
-    /// once.
+    /// `level` is where the value is GOING. What the slider SHOWS on its way
+    /// there is read off the slider, `.samples(\.value)`, so a caption written
+    /// from the reading counts its way along it where one converted from the
+    /// state would jump to the destination at once.
     @State private var level = 0.2   // handed on: no reader
+
+    /// What the two captions say, written by the readings and shown by the
+    /// host: no body reads them.
+    @State private var levelWords = "level · 20%"
+    @State private var countWords = "count · 3"
 
     /// The stepper's value, declared the same way. Its caption matters more
     /// than the slider's: on some platforms a Stepper draws two buttons and
@@ -39,7 +42,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
         VStack {
             VStack {
                 Text("A get")
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
 
                 // A GET. The label below prints `volume`, which makes THIS
@@ -48,7 +51,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 DebugInfoLabel()
 
                 Text("volume · \(percent(volume))")
-                    .fontSize(15)
+                    .font(.size(15))
 
                 Slider($volume)
                     .accessibilityIdentifier("animatedInput.volume")
@@ -58,8 +61,9 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                     .tint(Palette.subtle)
 
                 button("Send the top one") {
-                    // An assignment sends the thumb there under the element's
-                    // law, and costs the one render this line asks for.
+                    // An assignment sends the thumb there under the law
+                    // declared for the binding, and costs the one render this
+                    // line asks for.
                     volume = volume < 0.5 ? 1 : 0
                 }
             }
@@ -67,16 +71,16 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
 
             VStack {
                 Text("A binding")
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
 
                 DebugInfoLabel()
 
-                // A CONVERTED TEXT: an engine works it out from the same image
-                // the thumb is walking, on the display's frames, so the words
-                // keep up with the movement and cost no render.
-                Text($level.journey.convert { "level · \(Int(($0.value * 100).rounded()))%" })
-                    .fontSize(15)
+                // WORDS A READING WRITES: the text shows a state of its own,
+                // handed on, so the words keep up with the thumb and cost no
+                // render.
+                Text($levelWords)
+                    .font(.size(15))
                     .textColor(Palette.accent)
 
                 // THE SAME DECLARATION as above, and the same spelling: what
@@ -87,10 +91,21 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                     .minimum(0)
                     .maximum(1)
                     .tint(Palette.accent)
+                    // WHAT THE SLIDER SHOWS, read off it by its key - under the
+                    // hand or sent. Each value comes once the frame showing it
+                    // is shown, and the words are written only where they
+                    // change.
+                    .samples(\.value) { shown in
+                        let next = "level · \(percent(shown))"
+                        if levelWords != next { levelWords = next }
+                    }
 
                 button("Send the bottom one") {
-                    try await $level.journey.move(to: level < 0.5 ? 1 : 0,
-                                               .eased(.milliseconds(900), curve: .cubicInOut)).arrived()
+                    // A COMMAND GOES TO THE STATE'S CHANNEL, which is there while
+                    // a view shows the state - here the slider.
+                    try await $level.motionChannel?
+                        .move(to: level < 0.5 ? 1 : 0, .eased(.milliseconds(900), curve: .cubicInOut))
+                        .result()
                 }
             }
             .spacing(10)
@@ -98,8 +113,8 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
             VStack {
                 DebugInfoLabel()
 
-                Text($count.journey.convert { "count · \(Int($0.value.rounded()))" })
-                    .fontSize(15)
+                Text($countWords)
+                    .font(.size(15))
                     .textColor(Palette.accent)
 
                 Stepper($count)
@@ -108,10 +123,14 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                     .minimum(0)
                     .maximum(20)
                     .step(1)
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
+                    .samples(\.value) { shown in
+                        let next = "count · \(Int(shown.rounded()))"
+                        if countWords != next { countWords = next }
+                    }
 
                 button("Send the stepper to 12") {
-                    try await $count.journey.move(to: 12, .eased(.milliseconds(800), curve: .cubicOut)).arrived()
+                    try await $count.motionChannel?.move(to: 12, .eased(.milliseconds(800))).result()
                 }
             }
             .spacing(10)
@@ -125,10 +144,10 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
             Text("The build count each half takes is what tells them apart. The top "
                 + "caption PRINTS `volume`, which makes the closure it sits in a "
                 + "reader, so every report the thumb makes builds that closure again, "
-                + "and nothing around it. `level` is handed on as `$level` - to the "
-                + "slider and to the caption's conversion - and a binding makes no "
-                + "reader: a drag and a journey leave the count where it was.")
-                .fontSize(12)
+                + "and nothing around it. `level` is handed on as `$level` to the "
+                + "slider, and a binding makes no reader: a drag and a movement leave "
+                + "the count where it was.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("THAT IS THE WHOLE RULE. A value read in a body - a get - makes the "
@@ -136,30 +155,31 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
                 + "on as `$x` - to a control, a modifier, a child or an engine - makes "
                 + "no reader, and the host carries it with nothing rebuilt. Where a "
                 + "body must show a value that moves, it reads it and pays a render "
-                + "per report, or `.samples($x, into:, .every(.milliseconds(100)))` holds a reading "
-                + "to ten a second; where it need not, a converted text shows it for "
-                + "nothing.")
-                .fontSize(12)
+                + "per report, or `.samples(\\.value, into:, .every(.milliseconds(100)))` holds a "
+                + "reading to ten a second; where it need not, words a reading writes show it "
+                + "for nothing.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("AND A READING THAT MUST KEEP UP READS THE JOURNEY. Every walked "
-                + "state has one: `level` is where it is GOING, from the first "
-                + "millisecond; `$level.journey.value` where it HAS GOT TO this frame - "
-                + "so a caption converted off `$level.journey` counts its way along it "
+            Text("AND A READING THAT MUST KEEP UP READS THE CONTROL. `level` is where "
+                + "the value is GOING, from the first millisecond; what the slider SHOWS "
+                + "on its way is read off the slider by its key, `.samples(\\.value)` - "
+                + "so a caption written from the reading counts its way along it "
                 + "where one converted from the state itself would jump to the "
-                + "destination at once. The journey is also what steers the value: "
-                + "`move(to:)`, `stop()`, `snap(to:)`.")
-                .fontSize(12)
+                + "destination at once. What steers the value is its channel, there "
+                + "while a view shows it: `try $level.motionChannel?.move(to:)` and "
+                + "`.stop()`.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Both readings are CONVERSIONS of the journey - "
-                + "`$level.journey.convert { … }` - which is an engine the differ "
-                + "writes for you: it runs on the display's own frames, from the same "
-                + "image the control is walking, so a drag and a journey both cost the "
-                + "arithmetic and no renders. The stepper needs its caption more than "
+            Text("Both captions are written by A READING OF WHAT THE CONTROL SHOWS - "
+                + "`.samples(\\.value) { shown in … }` - delivered once the frame "
+                + "showing it is shown, and only where the value changed, so a drag "
+                + "and a movement both cost the arithmetic and no "
+                + "renders. The stepper needs its caption more than "
                 + "the slider does: on some platforms a Stepper draws two buttons and "
                 + "no number, and there the caption is what shows the value.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -173,8 +193,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
 
     /// One of the buttons, all of which look the same.
     private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-        Button(caption)
-            .onClicked(policy: .cancelPrevious, act)
+        Button(caption, policy: .cancelPrevious, action: act)
     }
     // listing: end
 }

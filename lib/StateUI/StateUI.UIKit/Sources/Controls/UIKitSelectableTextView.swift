@@ -10,7 +10,7 @@ import UIKit
 /// words as a label does - a `UILabel` selects nothing.
 /// Design: docs/design/platforms/uikit/controls.md#selectable-words
 @MainActor
-final class UIKitSelectableTextView: UITextView, UIKitLabel {
+final class UIKitSelectableTextView: UITextView, UIKitTextWordsView {
     var shown = UIKitLabelWords()
 
     /// The room between the view's edge and its words, as the tree says it.
@@ -63,7 +63,7 @@ final class UIKitSelectableTextView: UITextView, UIKitLabel {
         setNeedsLayout()
     }
 
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         if case .solid(let color) = HostBrush(value) {
             backgroundColor = UIColor(stateUI: color)
             fill = UIKitBrush()
@@ -98,9 +98,9 @@ final class UIKitSelectableTextView: UITextView, UIKitLabel {
             - textContainerInset.top - textContainerInset.bottom
         let free = max(0, bounds.height - padding.top - padding.bottom - natural)
         let lowered: CGFloat = switch shown.vertical {
-        case .start: 0
+        case .top: 0
         case .center: free / 2
-        case .end: free
+        case .bottom: free
         }
         let inset = UIEdgeInsets(
             top: padding.top + lowered, left: padding.left, bottom: padding.bottom, right: padding.right)

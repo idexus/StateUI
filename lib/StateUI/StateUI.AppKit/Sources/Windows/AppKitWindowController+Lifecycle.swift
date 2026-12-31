@@ -28,13 +28,20 @@ extension AppKitWindowController: NSWindowDelegate {
         close()
     }
 
-    func keepSceneValues(_ values: [String: HostValue]) {
-        record.kept = values
+    /// Its user asks to close the window - the close button, ⌘W: it closes where nothing in it is asked, and stays
+    /// where a page of it is asked first, which the tree closes once its pages agree.
+    /// Design: docs/design/platforms/appkit/runtime.md#a-window-asked-before-it-closes
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        host?.windowShouldClose(self) ?? true
+    }
+
+    func keepSceneValues(_ values: [String: MemberValue]) {
+        keptWindow.kept = values
         window?.invalidateRestorableState()
     }
 
     func window(_ window: NSWindow, willEncodeRestorableState state: NSCoder) {
-        state.encode(record.text as NSString, forKey: AppKitWindowRestorer.recordKey)
+        state.encode(keptWindow.text as NSString, forKey: AppKitWindowRestorer.keptWindowKey)
     }
 
     func windowDidBecomeKey(_ notification: Notification) {

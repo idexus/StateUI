@@ -27,7 +27,7 @@ final class AndroidBrushTests: XCTestCase {
     /// middle is red. At two pixels a point; the wide box is a view's background, the tall one a layout's own box.
     func testARadialGradientIsACircleOnABoxNotSquare() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     ZStack {}.background(Self.circle).width(200).height(100)
                     Rectangle()
@@ -40,8 +40,7 @@ final class AndroidBrushTests: XCTestCase {
                         .width(100)
                         .height(200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let boxes = host.views(AndroidZStackView.self)

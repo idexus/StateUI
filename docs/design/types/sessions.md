@@ -19,7 +19,7 @@ A page has no session: what it is, the view it shows says by modifier
 ([What a view says of its page](../views/pages.md#what-a-view-says-of-its-page)).
 
 Every value a session holds is a `@State` - `info` is the provider itself,
-and `scenes`, `windows` and `colorScheme` are worked out from what is held -
+and `scenes`, `windows` and `theme` are worked out from what is held -
 so a view that reads one builds again when it is written, and what a session
 is told stands until it is told otherwise.
 An optional property is nil until written, which leaves the host's own
@@ -49,7 +49,7 @@ a build caused by anything else.
 A session holds values - a phase, a title, a size - and acts. What has a
 body of its own - a view, an element with a handler - is declared in the tree
 instead, where the state it follows lives: a page's actions with
-`.toolbar { }`, the view in its title's place with `.titleView { }`. Built
+`.toolbar { }` and its menu bar with `.menuBar { }`. Built
 with the body declaring it, it follows that state with nothing written by
 hand, and it lives exactly as long as the element declaring it, so a page
 that goes takes its declarations with it and nothing needs restoring.

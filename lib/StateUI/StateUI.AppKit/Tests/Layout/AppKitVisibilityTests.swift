@@ -14,17 +14,17 @@ import XCTest
 @MainActor
 final class AppKitVisibilityTests: XCTestCase {
     /// A label, visible or not, crossing under `motion`.
-    private func label(visible: Bool, motion: Motion = .eased(.milliseconds(100), curve: .linear)) -> HostPatch {
-        var label = HostPatch(id: .manual("label"), type: .text)
+    private func label(visible: Bool, law: MotionLaw = .eased(.milliseconds(100), curve: .linear)) -> HostPatch {
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties[.text] = .string("here")
         label.properties[.isVisible] = .bool(visible)
-        label.motion = HostLayoutMotion(motion: motion, lanes: .all)
+        label.layoutMotion = HostLayoutMotion(law: law, lanes: .all)
         return label
     }
 
     @MainActor
-    private func renderer(_ now: @escaping () -> Double) -> AppKitRenderer {
-        testRenderer(resourceDirectory: nil, presentsWindows: false, clock: now, reducesMotion: { false })
+    private func host(_ now: @escaping () -> Double) -> AppKitRuntime {
+        testRuntime(resourceDirectory: nil, presentsWindows: false, clock: now, reducesMotion: { false })
     }
 
     /// A view hidden fades to nothing, deaf to input on its way, and is hidden
@@ -33,22 +33,22 @@ final class AppKitVisibilityTests: XCTestCase {
     @MainActor
     func testHidingAViewFadesItAndOnlyThenHidesIt() throws {
         var now = 0.0
-        let renderer = renderer { now }
-        defer { renderer.finish() }
-        renderer.applyForTesting(label(visible: true))
-        let view = try XCTUnwrap(renderer.viewForTesting(id: .manual("label")) as? AppKitHitTestView)
+        let host = host { now }
+        defer { host.finish() }
+        host.applyForTesting(label(visible: true))
+        let view = try XCTUnwrap(host.viewForTesting(id: .named("label")) as? AppKitPanelView)
 
-        renderer.applyForTesting(label(visible: false))
+        host.applyForTesting(label(visible: false))
         XCTAssertFalse(view.isHidden, "still there, on its way out")
         XCTAssertTrue(view.inputTransparencyForTesting.transparent, "and answering no input while it goes")
 
         now = 50
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         XCTAssertEqual(view.alphaValue, 0.5, accuracy: 0.001)
         XCTAssertFalse(view.isHidden)
 
         now = 100
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         XCTAssertTrue(view.isHidden, "hidden when the fade landed")
         XCTAssertEqual(view.alphaValue, 1, accuracy: 0.001)
         XCTAssertFalse(view.inputTransparencyForTesting.transparent)
@@ -59,35 +59,35 @@ final class AppKitVisibilityTests: XCTestCase {
     @MainActor
     func testShowingAViewBringsItUpFromNothing() throws {
         var now = 0.0
-        let renderer = renderer { now }
-        defer { renderer.finish() }
-        renderer.applyForTesting(label(visible: false))
-        let view = try XCTUnwrap(renderer.viewForTesting(id: .manual("label")))
+        let host = host { now }
+        defer { host.finish() }
+        host.applyForTesting(label(visible: false))
+        let view = try XCTUnwrap(host.viewForTesting(id: .named("label")))
         XCTAssertTrue(view.isHidden, "a first description has nothing to cross from")
 
-        renderer.applyForTesting(label(visible: true))
+        host.applyForTesting(label(visible: true))
         XCTAssertFalse(view.isHidden)
         XCTAssertEqual(view.alphaValue, 0, accuracy: 0.001)
 
         now = 100
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         XCTAssertEqual(view.alphaValue, 1, accuracy: 0.001)
     }
 
-    /// A view that faded away and is shown again under `.motion(.none)` is
+    /// A view that faded away and is shown again under `.motionLaw(.none)` is
     /// back at once and answers input: the fade's deafness never outlives it.
     @MainActor
     func testAViewShownAgainWithoutTravelingAnswersInput() throws {
         var now = 0.0
-        let renderer = renderer { now }
-        defer { renderer.finish() }
-        renderer.applyForTesting(label(visible: true))
-        let view = try XCTUnwrap(renderer.viewForTesting(id: .manual("label")) as? AppKitHitTestView)
+        let host = host { now }
+        defer { host.finish() }
+        host.applyForTesting(label(visible: true))
+        let view = try XCTUnwrap(host.viewForTesting(id: .named("label")) as? AppKitPanelView)
 
-        renderer.applyForTesting(label(visible: false))
+        host.applyForTesting(label(visible: false))
         now = 100
-        renderer.advanceAnimationsForTesting()
-        renderer.applyForTesting(label(visible: true, motion: Motion.none))
+        host.advanceAnimationsForTesting()
+        host.applyForTesting(label(visible: true, law: MotionLaw.none))
 
         XCTAssertFalse(view.isHidden)
         XCTAssertEqual(view.alphaValue, 1, accuracy: 0.001)
@@ -100,46 +100,46 @@ final class AppKitVisibilityTests: XCTestCase {
     @MainActor
     func testAStackClosesOverARowOnceItsFadeLands() throws {
         var now = 0.0
-        let renderer = renderer { now }
-        defer { renderer.finish() }
+        let host = host { now }
+        defer { host.finish() }
 
         func rows(firstVisible: Bool) -> HostPatch {
-            var stack = HostPatch(id: .manual("stack"), type: .vStack)
-            stack.motion = HostLayoutMotion(motion: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-            var first = HostPatch(id: .manual("first"), type: .rectangle)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
+            stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            var first = HostPatch(id: .named("first"), type: .rectangle)
             first.properties = [
                 VisualElementContract.width.token: .number(100), VisualElementContract.height.token: .number(40), .isVisible: .bool(firstVisible),
             ]
-            first.motion = HostLayoutMotion(motion: .eased(.milliseconds(100), curve: .linear), lanes: .all)
-            var second = HostPatch(id: .manual("second"), type: .rectangle)
+            first.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(100), curve: .linear), lanes: .all)
+            var second = HostPatch(id: .named("second"), type: .rectangle)
             second.properties = [VisualElementContract.width.token: .number(100), VisualElementContract.height.token: .number(40)]
             stack.children = .arranged([first, second])
             return stack
         }
 
-        renderer.applyForTesting(rows(firstVisible: true))
-        let stack = try XCTUnwrap(renderer.viewForTesting(id: .manual("stack")))
-        let second = try XCTUnwrap(renderer.viewForTesting(id: .manual("second")))
+        host.applyForTesting(rows(firstVisible: true))
+        let stack = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
+        let second = try XCTUnwrap(host.viewForTesting(id: .named("second")))
         stack.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         stack.layoutSubtreeIfNeeded()
         XCTAssertEqual(second.frame.minY, 40, accuracy: 0.001)
 
-        renderer.applyForTesting(rows(firstVisible: false))
+        host.applyForTesting(rows(firstVisible: false))
         stack.layoutSubtreeIfNeeded()
         XCTAssertEqual(second.frame.minY, 40, accuracy: 0.001, "the row fades where it stands")
 
         now = 100
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         stack.layoutSubtreeIfNeeded()
         XCTAssertEqual(second.frame.minY, 40, accuracy: 0.001, "the row below starts once it has gone")
 
         now = 200
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         stack.layoutSubtreeIfNeeded()
         XCTAssertEqual(second.frame.minY, 20, accuracy: 0.001, "and travels into its place")
 
         now = 300
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         stack.layoutSubtreeIfNeeded()
         XCTAssertEqual(second.frame.minY, 0, accuracy: 0.001)
     }
@@ -149,20 +149,20 @@ final class AppKitVisibilityTests: XCTestCase {
     @MainActor
     func testAViewShownAgainMidFadeComesBackFromWhereItStands() throws {
         var now = 0.0
-        let renderer = renderer { now }
-        defer { renderer.finish() }
-        renderer.applyForTesting(label(visible: true))
-        let view = try XCTUnwrap(renderer.viewForTesting(id: .manual("label")) as? AppKitHitTestView)
+        let host = host { now }
+        defer { host.finish() }
+        host.applyForTesting(label(visible: true))
+        let view = try XCTUnwrap(host.viewForTesting(id: .named("label")) as? AppKitPanelView)
 
-        renderer.applyForTesting(label(visible: false))
+        host.applyForTesting(label(visible: false))
         now = 50
-        renderer.advanceAnimationsForTesting()
-        renderer.applyForTesting(label(visible: true))
+        host.advanceAnimationsForTesting()
+        host.applyForTesting(label(visible: true))
         XCTAssertEqual(view.alphaValue, 0.5, accuracy: 0.001, "from where it stands")
         XCTAssertFalse(view.inputTransparencyForTesting.transparent)
 
         now = 150
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         XCTAssertFalse(view.isHidden)
         XCTAssertEqual(view.alphaValue, 1, accuracy: 0.001)
     }

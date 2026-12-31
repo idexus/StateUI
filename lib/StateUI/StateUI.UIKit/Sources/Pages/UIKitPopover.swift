@@ -16,30 +16,40 @@ final class UIKitPopover: NSObject, UIPopoverPresentationControllerDelegate {
     private let onClosed: () -> Void
     private weak var root: UIKitRootViewController?
 
+    /// The view it stands by.
+    private weak var anchor: UIView?
+
     /// Whether it stands shown, or passes on its way to.
     private(set) var isShown = false
 
     init(content: UIView, of element: MountedElement, onClosed: @escaping () -> Void) {
         self.onClosed = onClosed
         super.init()
-        controller.view = UIKitPopoverRoom(content: content, of: element)
+        controller.view = UIKitPopoverView(content: content, of: element)
         controller.modalPresentationStyle = .popover
     }
 
     /// Shows the popover by `anchor` at `size`, over what `root`'s window presents.
     func show(by anchor: UIView, size: CGSize, in root: UIKitRootViewController) {
         controller.preferredContentSize = size
-        let popover = controller.popoverPresentationController
-        // Shown by a view made anew - its branch flipped: it stands by the new one.
-        if popover?.sourceView !== anchor {
-            popover?.sourceView = anchor
-            popover?.sourceRect = anchor.bounds
+        let isAnother = self.anchor !== anchor
+        self.anchor = anchor
+        guard !isShown else {
+            // Shown by a view made anew - its branch flipped: it stands by the new one.
+            if isAnother { dress() }
+            return
         }
-        guard !isShown else { return }
         isShown = true
         self.root = root
-        popover?.delegate = self
-        root.pass(controller)
+        root.pass(controller) { [weak self] in self?.dress() }
+    }
+
+    /// Stands the presentation UIKit made by the anchor, and hears it go.
+    private func dress() {
+        guard let popover = controller.popoverPresentationController else { return }
+        popover.delegate = self
+        popover.sourceView = anchor
+        popover.sourceRect = anchor?.bounds ?? .zero
     }
 
     /// A popover on a phone too, by its view: UIKit would make it a sheet where the room is compact.
@@ -66,7 +76,7 @@ final class UIKitPopover: NSObject, UIPopoverPresentationControllerDelegate {
 /// on iOS 26, or under it where its content says so - by the rule every room keeps.
 /// Design: docs/design/host/layout.md#the-safe-area
 @MainActor
-private final class UIKitPopoverRoom: UIView {
+private final class UIKitPopoverView: UIView {
     private let content: UIView
     private weak var element: MountedElement?
 
@@ -85,12 +95,13 @@ private final class UIKitPopoverRoom: UIView {
         super.layoutSubviews()
         let inside = bounds.inset(by: safeAreaInsets)
         let safe = Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height)
-        let room = SafeAreaArithmetic.room(
-            safe: safe, whole: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height),
-            edges: element?.contentIgnoresSafeArea ?? [], direction: element?.layoutDirection ?? .leftToRight)
+        let whole = Rect(x: 0, y: 0, width: bounds.width, height: bounds.height)
+        // The popover's space, a chain at its content standing its bands by it.
+        // Design: docs/design/host/layout.md#a-rooms-chain
+        element?.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let room = element?.contentRoom ?? safe
         content.frame = CGRect(x: room.x, y: room.y, width: room.width, height: room.height)
-        (element?.pageScroller?.uiKit.view as? UIKitPageScroller)?.keepClear(
-            SafeAreaArithmetic.clearance(room: room, safe: safe))
+        element?.keepsScrollerClear(measure: UIKitZStackView.measure)
     }
 
     override func safeAreaInsetsDidChange() {

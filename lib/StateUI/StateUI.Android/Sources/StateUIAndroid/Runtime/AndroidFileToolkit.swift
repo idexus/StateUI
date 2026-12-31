@@ -12,12 +12,12 @@ import CStateUIAndroid
 @MainActor
 final class AndroidFileToolkit: FileToolkit {
     /// The activity standing now, which a picker is shown over: the process's acts outlive each.
-    private var context: jobject { AndroidRenderer.context }
+    private var context: jobject { AndroidRuntime.context }
 
     /// What hears each picker's documents, each document's bytes and each launch's answer, by ticket.
-    private let dialogs = Numbered<(Result<[ChosenFile], ActFailure>) -> Void>()
-    private let reads = Numbered<(Result<[UInt8], ActFailure>) -> Void>()
-    private let launches = Numbered<(Bool) -> Void>()
+    private let dialogs = NumberedTable<(Result<[ChosenFile], ActFailure>) -> Void>()
+    private let reads = NumberedTable<(Result<[UInt8], ActFailure>) -> Void>()
+    private let launches = NumberedTable<(Bool) -> Void>()
 
 
     /// Lets go of the pickers still waiting: their questions were answered as dismissed.
@@ -29,7 +29,7 @@ final class AndroidFileToolkit: FileToolkit {
         _ dialog: HostFileDialog, over asked: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = AndroidRenderer.window(asked: asked) else { return nil }
+        guard let window = AndroidRuntime.window(asked: asked) else { return nil }
         let ticket = dialogs.hold(answered)
         Java.frame {
             switch dialog.kind {
@@ -52,6 +52,14 @@ final class AndroidFileToolkit: FileToolkit {
     func chose(ticket: Int64, addresses: [String], names: [String], failure: String?) {
         let files = zip(addresses, names).map { ChosenFile(address: $0, name: $1) }
         dialogs.take(ticket)?(failure.map { .failure(ActFailure($0)) } ?? .success(files))
+    }
+
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        let ticket = reads.hold { answered(Self.replacementResult($0)) }
+        Java.frame {
+            Java.callStatic(JavaAPI.files, JavaAPI.replaceFile, .object(context), .long(ticket),
+                            .object(Java.string(file.address)), .object(Java.bytes(contents)))
+        }
     }
 
     func read(_ file: ChosenFile, atMost maximum: Int?, answered: @escaping (Result<[UInt8], ActFailure>) -> Void) {

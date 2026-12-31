@@ -7,7 +7,7 @@
 // phase of the run. A checkout's own work: an application's workspace holds no marks.
 
 import { Host } from "./hosts";
-import { ConformanceRequest, SuiteResult } from "./Tooling/protocol";
+import { ConformanceRequest } from "./Tooling/protocol";
 
 /** Which families a rebuild runs: every one, or those whose verdicts are stale. */
 export type Rebuild = "all" | "changed";
@@ -24,9 +24,4 @@ export function conformanceRequest(host: Host, rebuild: Rebuild, device?: string
     return {
         host, selection: rebuild === "changed" ? { changed: true } : { all: true }, record: true, ...(device ? { device } : {}),
     };
-}
-
-/** The phases of a run that failed, by name: none where it passed. */
-export function failedPhases(result: SuiteResult): string[] {
-    return result.phases.filter((each) => !each.passed).map((each) => each.name);
 }

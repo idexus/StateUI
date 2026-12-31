@@ -17,7 +17,7 @@ fun stated(name: String): String =
 layout.buildDirectory.set(file(stated("stateui.build")))
 
 android {
-    namespace = "com.stateui.helloworld"
+    namespace = "dev.stateui.helloworld"
     compileSdk = 36
 
     defaultConfig {
@@ -33,6 +33,7 @@ android {
         getByName("main") {
             manifest.srcFile("AndroidManifest.xml")
             java.srcDir(stated("stateui.java"))
+            java.srcDir("Java")
             jniLibs.srcDir(stated("stateui.libraries"))
             assets.srcDir(stated("stateui.assets"))
             res.srcDir(stated("stateui.res"))

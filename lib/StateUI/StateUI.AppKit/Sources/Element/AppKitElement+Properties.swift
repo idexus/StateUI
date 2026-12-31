@@ -17,11 +17,12 @@ extension AppKitElement {
             made: element.made
         ) {
             // A picture crosses as a file NAME, and the files are the
-            // renderer's: it holds the resource directory and the cache over
+            // runtime's: it holds the resource directory and the cache over
             // it. A registration is made once for the process and has no
-            // renderer to ask, so a view that draws pictures is given the way
+            // runtime to ask, so a view that draws pictures is given the way
             // to resolve one here, where it is made.
-            if let drawing = registered as? any AppKitPictureResolving {
+            if let drawing = (registered as? any AppKitPictureResolving)
+                ?? (registered.standingControl as? any AppKitPictureResolving) {
                 drawing.picture = { [weak self] picture in self?.host?.image(picture) }
             }
 
@@ -37,29 +38,38 @@ extension AppKitElement {
             page.translatesAutoresizingMaskIntoConstraints = true
             return page
 
-        case .sheet, .overlay, .titleView, .bottomBar, .toolbarGroup, .menuBar, .contextMenu,
+        case .sheet, .overlay, .toolbarGroup, .menuBar, .contextMenu,
              .menu, .menuItem, .menuToggle,
              .textSpans, .textSpan:
             return nil
 
         case .navigationStack:
-            return AppKitNavigationView()
+            return AppKitNavigationStackView()
 
         case .tabView:
             return AppKitTabView()
 
-        case .splitView:
-            return AppKitSplitView()
+        case .sidebarView:
+            return AppKitSidebarView()
 
         case .itemsView:
             guard let host else { return nil }
-            return AppKitItemsView(cells: ItemsCells(element, in: host.runtime), reducesMotion: { [weak host] in
+            return AppKitItemsView(holders: ItemHolders(element, in: host.runtime), reducesMotion: { [weak host] in
                 host?.runtime.reducesMotion() ?? false
             })
 
-        case .zStack, .motionLayout:
+        case .zStack, .layout, .safeAreaInset:
             let layers = AppKitZStackView()
-            layers.motionLayout = type == .motionLayout
+            layers.isCustomLayout = type == .layout
+            if type != .layout { layers.chainElement = element }
+            layers.programSize = element.programSize
+            if type == .layout {
+                layers.placementInRoom = element.placementInRoom
+                layers.onLaidOut = { [weak self] in
+                    guard let self, let host else { return }
+                    element.viewsSizedAnew(in: host.runtime)
+                }
+            }
             return layers
 
 
@@ -87,10 +97,10 @@ extension AppKitElement {
         }
     }
 
-    func applyProperties(changed: Set<Prop>) {
+    func applyProperties(changed: Set<PropertyKey>) {
         guard let view else { return }
 
-        if !changed.subtracting(element.ownPlacementRun).isSubset(of: MountedElement.unmeasuredProperties) {
+        if !changed.subtracting(element.ownPlacementProperties).isSubset(of: MountedElement.unmeasuredProperties) {
             view.invalidateMeasurements()
         }
 
@@ -102,9 +112,14 @@ extension AppKitElement {
         if let scroll = view as? AppKitScrollView {
             scroll.boxBackground = paintedColor(value(.background))
         } else if !(view is AppKitTravelingLayout), !AppKitRegistrations.drawOwnBackground.contains(type) {
-            let background = paintedColor(element.drawnBackground)
             view.wantsLayer = true
-            view.layer?.backgroundColor = background?.cgColor
+            if let background = element.drawnBackground, background != .nothing {
+                if backgroundBeforeOverride == nil { backgroundBeforeOverride = .some(view.layer?.backgroundColor) }
+                view.layer?.backgroundColor = paintedColor(background)?.cgColor
+            } else if let original = backgroundBeforeOverride {
+                view.layer?.backgroundColor = original
+                backgroundBeforeOverride = nil
+            }
             if let page = view as? AppKitPageView {
                 let painted = AppKitBrush(HostMaterial(element.drawnBackground).painted)
                 page.gradient = painted.brush.isGradient ? painted : AppKitBrush()
@@ -120,7 +135,7 @@ extension AppKitElement {
             view.setAccessibilityEnabled(element.presented(.isEnabled)?.bool ?? true)
         }
 
-        if let split = view as? AppKitSplitView {
+        if let split = view as? AppKitSidebarView {
             // THE VALUE IS THE REGISTRY'S; THIS REPORT IS THE HOST'S. A change
             // the user makes walks into the first child's page lifetime,
             // which no contract describes, so the closure stays here.
@@ -128,12 +143,14 @@ extension AppKitElement {
         }
 
         if let layers = view as? AppKitZStackView {
-            layers.placement = element.placement
+            layers.takeLocalValues(element.whole(ZStackContract.localDropScope.token) != nil)
+            layers.refusesLocalValue = LocalDropAnswer.refuses(element.bool(ZStackContract.localDropRefused.token))
+            layers.placements = element.placements
             layers.padding = element.insets(.padding)
         }
 
         if let layout = view as? AppKitTravelingLayout {
-            layout.decoration.apply(
+            layout.box.apply(
                 background: element.drawnBackground, stroke: value(BorderElementContract.stroke.token),
                 lineWidth: value(BorderElementContract.lineWidth.token)?.number, shape: value(.shape),
                 clips: value(.clipsContent)?.bool ?? false, to: layout)
@@ -146,13 +163,15 @@ extension AppKitElement {
         widthConstraint = reconciledConstraint(
             widthConstraint,
             value: requested(VisualElementContract.width.token).map {
-                CGFloat(Extent.bounded(Double($0), minimum: minimumWidth.map(Double.init), maximum: maximumWidth.map(Double.init)))
+                CGFloat(ExtentArithmetic.bounded(Double($0), minimum: minimumWidth.map(Double.init),
+                    maximum: maximumWidth.map(Double.init)))
             },
             make: { view.widthAnchor.constraint(equalToConstant: $0).stated })
         heightConstraint = reconciledConstraint(
             heightConstraint,
             value: requested(VisualElementContract.height.token).map {
-                CGFloat(Extent.bounded(Double($0), minimum: minimumHeight.map(Double.init), maximum: maximumHeight.map(Double.init)))
+                CGFloat(ExtentArithmetic.bounded(Double($0), minimum: minimumHeight.map(Double.init),
+                    maximum: maximumHeight.map(Double.init)))
             },
             make: { view.heightAnchor.constraint(equalToConstant: $0).stated })
         minimumWidthConstraint = reconciledConstraint(
@@ -172,7 +191,16 @@ extension AppKitElement {
             value: maximumHeight,
             make: { view.heightAnchor.constraint(lessThanOrEqualToConstant: $0).stated })
 
-        if let button = view as? NSButton, value(.padding) != nil {
+        // A button's room, a toggle's button's too - a check box draws its own control.
+        if let button = view as? AppKitButtonView, button.contentLayout != nil {
+            // A button holding content measures its padding with its content, which comes after its values.
+            (button.cell as? AppKitButtonCell)?.padding = value(.padding) != nil ? nativeInsets(.padding) : NSEdgeInsetsZero
+            button.invalidateMeasurements()
+            buttonWidthConstraint?.isActive = false
+            buttonWidthConstraint = nil
+            buttonHeightConstraint?.isActive = false
+            buttonHeightConstraint = nil
+        } else if let button = view as? NSButton, !(button is AppKitCheckBoxView), value(.padding) != nil {
             let padding = nativeInsets(.padding)
             (button.cell as? AppKitButtonCell)?.padding = padding
             let intrinsic = button.intrinsicContentSize
@@ -233,15 +261,15 @@ extension AppKitElement {
     }
 
     /// Resolves an image-valued property through the host's resource policy.
-    func image(_ property: Prop) -> NSImage? {
+    func image(_ property: PropertyKey) -> NSImage? {
         HostPicture(value(property)).flatMap { host?.image($0) }
     }
 
-    func enumeration(_ property: Prop) -> Int32? {
+    func enumeration(_ property: PropertyKey) -> Int32? {
         value(property)?.enumeration
     }
 
-    /// A label's words: its spans as runs over the label's own look (`MountedElement.textRuns`), else its own words
+    /// A text's words: its spans as runs over the label's own look (`MountedElement.textRuns`), else its own words
     /// in its case.
     /// Design: docs/design/host/tree.md#runs-of-words
     func attributedLabelText() -> NSAttributedString {
@@ -259,12 +287,12 @@ extension AppKitElement {
         return result
     }
 
-    /// The most lines a label's words stand on, by the host layer's rule; none for no bound.
+    /// The most lines a text's words stand on, by the host layer's rule; none for no bound.
     func maximumLines() -> Int {
         lineBreak.lines(maximum: element.whole(.maximumLines)) ?? 0
     }
 
-    func color(_ property: Prop) -> NSColor? {
+    func color(_ property: PropertyKey) -> NSColor? {
         value(property).flatMap(nsColor)
     }
 
@@ -272,7 +300,7 @@ extension AppKitElement {
         host?.image(named: name)
     }
 
-    func transformComponents(_ property: Prop) -> [Double]? {
+    func transformComponents(_ property: PropertyKey) -> [Double]? {
         guard let components = value(property)?.values, components.count == 6 else {
             return nil
         }
@@ -283,7 +311,7 @@ extension AppKitElement {
 
     /// `property`'s insets as a native control is padded by them: left and right by the element's direction.
     /// Design: docs/design/host/layout.md#right-to-left
-    func nativeInsets(_ property: Prop) -> NSEdgeInsets {
+    func nativeInsets(_ property: PropertyKey) -> NSEdgeInsets {
         let sides = element.insets(property).sides(in: element.layoutDirection)
         return NSEdgeInsets(top: sides.top, left: sides.left, bottom: sides.bottom, right: sides.right)
     }
@@ -291,7 +319,7 @@ extension AppKitElement {
     /// A negative request is StateUI's explicit "measure me" sentinel. Keep
     /// it out of both Auto Layout and the frame-based layout algorithms so the
     /// native control's fitting size remains authoritative.
-    func requested(_ property: Prop) -> CGFloat? {
+    func requested(_ property: PropertyKey) -> CGFloat? {
         guard let value = number(property), value.isFinite, value >= 0 else { return nil }
         return CGFloat(value)
     }

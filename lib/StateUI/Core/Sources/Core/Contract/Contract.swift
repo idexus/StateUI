@@ -30,7 +30,7 @@ public protocol Contract: Sendable {
 }
 
 /// A contract an element wears: its own, an `ElementContract`, or a `Tier` many elements share. What an element
-/// writes, hears and is aimed with is a member of one.
+/// writes, hears and is asked to do is a member of one.
 public protocol WornContract: Contract {}
 
 /// A tier: members many elements wear, each element's contract listing it among its `tiers`.

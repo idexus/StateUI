@@ -14,7 +14,7 @@ extension AndroidElement {
 
     private func makeOwnView() -> AndroidView? {
         if type == .itemsView, let host {
-            return AndroidItemsView(cells: ItemsCells(element, in: host.runtime), reducesMotion: { [weak host] in
+            return AndroidItemsView(holders: ItemHolders(element, in: host.runtime), reducesMotion: { [weak host] in
                 host?.runtime.reducesMotion() ?? false
             })
         }
@@ -43,10 +43,10 @@ extension AndroidElement {
             return AndroidPopoverView()
 
         case .navigationStack:
-            return AndroidNavigationView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
+            return AndroidNavigationStackView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
 
-        case .splitView:
-            return AndroidSplitView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
+        case .sidebarView:
+            return AndroidSidebarView()
 
         case .tabView:
             return AndroidTabView()
@@ -59,7 +59,7 @@ extension AndroidElement {
     /// Puts the changed properties on the view as the program's write: its registration's first,
     /// then what every view takes.
     /// Design: docs/design/host/patches.md#program-write
-    func applyProperties(changed: Set<Prop>) {
+    func applyProperties(changed: Set<PropertyKey>) {
         // An arrangement's background is its pages': each that says none stands on it.
         for page in element.pagesGroundedAnew(by: changed) { (page.native as? AndroidElement)?.paintBackground() }
         guard let view else {
@@ -68,6 +68,9 @@ extension AndroidElement {
         }
 
         ProgramWrite.perform {
+            if let field = view as? AndroidDateFieldView {
+                field.shows(element.pickedValue(field.kind == .date ? DatePickerContract.date.token : TimePickerContract.time.token))
+            }
             let taken = AndroidRegistrations.registry.apply(changed, to: view, presenting: element)
 
             let own = changed.subtracting(taken)
@@ -83,20 +86,34 @@ extension AndroidElement {
             }
             if !own.isDisjoint(with: MountedElement.transformProperties) { view.setTransform(element.drawingTransform) }
             if element.changesAccessibility(changed) {
-                view.setAccessibility(element.accessibilityWords) { [weak self] heard in
+                view.setAccessibility(element.accessibilityDescription) { [weak self] heard in
                     guard let self, let host else { return false }
                     return element.hear(heard, in: host.runtime)
                 }
             }
-            if let layers = view as? AndroidZStackView { layers.placement = element.placement }
+            if let picture = view as? AndroidImageView, picture.onSized == nil {
+                picture.onSized = { [weak self] in self?.invalidateMeasurements() }
+            }
+            if let layers = view as? AndroidZStackView {
+                if element.type == .zStack || element.type == .safeAreaInset { layers.chainElement = element }
+                layers.placements = element.placements
+                layers.programSize = element.programSize
+                if layers.onLaidOut == nil, element.type == .layout {
+                    layers.placementInRoom = element.placementInRoom
+                    layers.onLaidOut = { [weak self] in
+                        guard let self, let host else { return }
+                        element.viewsSizedAnew(in: host.runtime)
+                    }
+                }
+            }
         }
 
-        if !changed.subtracting(element.ownPlacementRun).isSubset(of: MountedElement.unmeasuredProperties) {
+        if !changed.subtracting(element.ownPlacementProperties).isSubset(of: MountedElement.unmeasuredProperties) {
             invalidateMeasurements()
         }
     }
 
-    /// Hands the scroller's reports to this element, and its wish for the display's frames to the renderer.
+    /// Hands the scroller's reports to this element, and its wish for the display's frames to the runtime.
     private func follow(_ scroll: AndroidScrollView) {
         scroll.onOffsetChanged = { [weak self] old, new in self?.scrolled(from: old, to: new) }
         scroll.onScrollStopped = { [weak self] in self?.send(.scrollStopped, []) }
@@ -110,7 +127,12 @@ extension AndroidElement {
     /// Design: docs/design/host/layout.md#measured-once
     func invalidateMeasurements() {
         let walk = element.measuredUpward()
-        for each in walk.layouts { (each.android.view as? AndroidLayoutView)?.forgetMeasurements() }
+        for each in walk.layouts {
+            (each.android.view as? AndroidLayoutView)?.forgetMeasurements()
+            each.android.frame?.forgetMeasurements()
+            // A control holding content keeps its content's size in its holder, which is no element's view.
+            (each.android.view as? any AndroidContentFace)?.contentHolder?.forgetMeasurements()
+        }
         if let entry = walk.entry { (entry.parent?.android.view as? AndroidItemsView)?.remeasure(entry) }
         (view ?? parent?.nearestView)?.requestLayout()
     }

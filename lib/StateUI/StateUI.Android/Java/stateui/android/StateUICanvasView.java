@@ -31,7 +31,7 @@ final class StateUICanvasView extends View {
             RESTORE_GRAPHICS = 22;
 
     /** A path command's kinds, as the Swift host numbers them, each followed by its points. */
-    // Swift: HostCurveCommand.Kind
+    // Swift: HostArclessCommand.Kind
     private static final int MOVE = 0, LINE = 1, CUBIC = 2, QUADRATIC = 3, CLOSE = 4;
 
     private final long view;

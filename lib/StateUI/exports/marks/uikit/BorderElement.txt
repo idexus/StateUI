@@ -1,46 +1,52 @@
-# revision 14.1
+# revision 22.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
-Fill.lineWidth: ✅
-Fill.shape: ✅
-Fill.stroke: ✅
 Grid.lineWidth: ✅
 Grid.shape: ✅
 Grid.stroke: ✅
-HStack.lineWidth: ✅
-HStack.shape: ✅
-HStack.stroke: ✅
-MotionLayout.lineWidth: ✅
-MotionLayout.shape: ◐ cannot read shape of MotionLayout - UIKit's driver has no path for it yet
-MotionLayout.stroke: ✅
+Layout.lineWidth: ✅
+Layout.shape: ◐ cannot read shape of Layout - UIKit's driver has no path for it yet
+Layout.stroke: ✅
 ScrollView.lineWidth: ✅
 ScrollView.shape: ✅
 ScrollView.stroke: ✅
 SearchField.lineWidth: ✅
 SearchField.shape: ✅
 SearchField.stroke: ✅
-Space.lineWidth: ✅
-Space.shape: ✅
-Space.stroke: ✅
+Spacer.lineWidth: ✅
+Spacer.shape: ✅
+Spacer.stroke: ✅
+SplitView.lineWidth: ✅
+SplitView.shape: cannot read shape of SplitView - UIKit's driver has no path for it yet
+SplitView.stroke: ✅
+Stack.lineWidth: ✅
+Stack.shape: ✅
+Stack.stroke: ✅
+Surface.lineWidth: ✅
+Surface.shape: ✅
+Surface.stroke: ✅
 TextEditor.lineWidth: ✅
 TextEditor.shape: ✅
 TextEditor.stroke: ✅
 TextField.lineWidth: ✅
 TextField.shape: ✅
 TextField.stroke: ✅
+Toggle.lineWidth: ☑️ UIKit's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.shape: ☑️ UIKit's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.stroke: ☑️ UIKit's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
 ToolbarButton.lineWidth: – A bar's items stand in the system's own look.
 ToolbarButton.shape: – A bar's items stand in the system's own look.
 ToolbarButton.stroke: – A bar's items stand in the system's own look.
 ToolbarGroup.lineWidth: – A bar's items stand in the system's own look.
 ToolbarGroup.shape: – A bar's items stand in the system's own look.
 ToolbarGroup.stroke: – A bar's items stand in the system's own look.
+ToolbarLabel.lineWidth: – A bar's items stand in the system's own look.
+ToolbarLabel.shape: – A bar's items stand in the system's own look.
+ToolbarLabel.stroke: – A bar's items stand in the system's own look.
 ToolbarToggle.lineWidth: – A bar's items stand in the system's own look.
 ToolbarToggle.shape: – A bar's items stand in the system's own look.
 ToolbarToggle.stroke: – A bar's items stand in the system's own look.
-VStack.lineWidth: ✅
-VStack.shape: ✅
-VStack.stroke: ✅
 ZStack.lineWidth: ✅
 ZStack.shape: ✅
 ZStack.stroke: ✅

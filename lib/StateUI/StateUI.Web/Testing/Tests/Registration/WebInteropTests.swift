@@ -16,7 +16,7 @@ enum ProbeContract: ElementContract {
 /// The application's control for it: the page's element it shows, and the value it was handed.
 @MainActor
 final class ProbeControl: WebControl {
-    let element = WebPageElement(tag: "test-probe")
+    let element = WebDOMElement(tag: "test-probe")
     var tone: Double?
 }
 

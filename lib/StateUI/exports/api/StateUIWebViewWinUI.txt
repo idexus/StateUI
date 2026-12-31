@@ -1,3 +1,3 @@
-swift.conformance WebViewWinUI: Swift.Sendable
-swift.enum WebViewWinUI: @MainActor enum WebViewWinUI
-swift.type.method WebViewWinUI.register(): @MainActor static func register()
+swift.conformance WinUIWebViewBackend: Swift.Sendable
+swift.enum WinUIWebViewBackend: @MainActor enum WinUIWebViewBackend
+swift.type.method WinUIWebViewBackend.register(): @MainActor static func register()

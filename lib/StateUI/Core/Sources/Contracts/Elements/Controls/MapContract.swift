@@ -13,7 +13,7 @@ public enum MapContract: ElementContract {
     public static let tiers: [any Tier.Type] = [ViewContract.self]
 
     /// Whether a drag pans it.
-    public static let isScrollEnabled = ElementProperty<Self, Bool>("isScrollEnabled", layer: .native)
+    public static let isScrollEnabled = ElementProperty<Self, Bool>("isScrollEnabled", layer: .provider)
 
     /// Whether the roads are colored by traffic.
     public static let showsTraffic = ElementProperty<Self, Bool>("showsTraffic", layer: .provider)
@@ -21,8 +21,8 @@ public enum MapContract: ElementContract {
     /// Whether a pinch zooms it.
     public static let isZoomEnabled = ElementProperty<Self, Bool>("isZoomEnabled", layer: .provider)
 
-    /// The map itself was tapped - not a marker - at a place.
-    public static let locationTapped = ElementEvent<Self, Location>("locationTapped", layer: .provider)
+    /// The user clicked or tapped the map background at this location.
+    public static let locationClicked = ElementEvent<Self, MapLocation>("locationClicked", layer: .provider)
 
     /// Slides the map until it shows a region.
     public static let moveToRegion = ElementAct<Self, MapRegion, Void>("moveToRegion", layer: .provider)
@@ -35,11 +35,11 @@ public enum MapContract: ElementContract {
     public static let showsUserLocation = ElementProperty<Self, Bool>("showsUserLocation", layer: .provider)
 
     /// How the world is drawn - streets, photography from above, or both.
-    public static let kind = ElementProperty<Self, MapKind>("kind", layer: .provider)
+    public static let imagery = ElementProperty<Self, MapImagery>("imagery", layer: .provider)
 
     /// The element's own members.
     public static let members: [any ContractMember] = [
-        isScrollEnabled, showsTraffic, isZoomEnabled, locationTapped, moveToRegion, region,
-        showsUserLocation, kind,
+        isScrollEnabled, showsTraffic, isZoomEnabled, locationClicked, moveToRegion, region,
+        showsUserLocation, imagery,
     ]
 }

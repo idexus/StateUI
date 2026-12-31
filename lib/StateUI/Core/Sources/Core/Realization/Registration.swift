@@ -8,10 +8,10 @@
 @MainActor
 @_spi(Host) public final class Registration<Realized: ElementContract, Made: AnyObject> {
     /// How each property registered alone reaches the view, by its key.
-    var appliers: [Prop: @MainActor (Made, HostValue?) -> Void] = [:]
+    var appliers: [PropertyKey: @MainActor (Made, MemberValue?) -> Void] = [:]
 
     /// The appliers taking the element whole, each with the keys it reads.
-    var wholes: [(keys: Set<Prop>, apply: @MainActor (Made, ElementValues<Realized>) -> Void)] = []
+    var wholes: [(keys: Set<PropertyKey>, apply: @MainActor (Made, ElementValues<Realized>) -> Void)] = []
 
     /// Every member registered.
     var members: Set<HostRealizedMember> = []
@@ -40,12 +40,12 @@
         _ member: ElementProperty<Owner, Value>,
         _ apply: @escaping @MainActor (Made, Value?) -> Void
     ) {
-        guard Self.wears(Owner.self, for: member.name) else { return }
+        guard WornMembers.takes(Realized.self, member) else { return }
 
         appliers[member.token] = { view, value in
             guard let value else { return apply(view, nil) }
 
-            guard let typed = Value(propValue: value) else {
+            guard let typed = Value(memberValue: value) else {
                 complain("`\(member.name)` reached \(Realized.name) as "
                     + "\(MemberValues.describe([value])), and its contract declares "
                     + "\(Value.self): the view kept what it had.")
@@ -73,14 +73,14 @@
     /// - Parameters:
     ///   - properties: the properties it reads, written with their contracts.
     ///   - apply: puts the element's values on the view.
-    public func applies<each Applied: AppliedProperties>(
+    public func applies<each Applied: PropertyListing>(
         _ properties: repeat each Applied,
         apply: @escaping @MainActor (Made, ElementValues<Realized>) -> Void
     ) {
-        var keys: Set<Prop> = []
+        var keys: Set<PropertyKey> = []
 
         for applied in repeat each properties {
-            for property in applied.applied.properties where Self.wears(property.ownerType, for: property.name) {
+            for property in applied.applied.properties where WornMembers.takes(Realized.self, property) {
                 keys.insert(property.key)
                 members.insert(
                     HostRealizedMember(element: Realized.name, owner: property.ownerType.name, member: property.name))
@@ -95,10 +95,9 @@
     /// registered so has no view of its own. `properties` and `events` are what the view realizes of each child -
     /// members of the child's contract or of a tier it wears; any other is left out, and said once.
     ///
-    ///     registration.children(MarkerContract.self, properties: MarkerContract.title, events: MarkerContract.selected) {
-    ///         map, markers in
-    ///         map.show(markers.map { ($0, $0.value(MarkerContract.title) ?? "") })
-    ///     }
+    /// registration.children(MapMarkerContract.self, properties: TextElementContract.text, events:
+    /// MapMarkerContract.selected) { map, markers in map.show(markers.map { ($0, $0.value(TextElementContract.text) ??
+    /// "") }) }
     ///
     /// - Parameters:
     ///   - contract: the children's contract.
@@ -126,11 +125,7 @@
 
     /// A member the view realizes of each child of a contract - one the child wears; any other is said once.
     private func realizes<Child: ElementContract>(_ member: any OwnedMember, of child: Child.Type) {
-        guard Child.wears(member.ownerType) else {
-            return complain("\(Realized.name)'s children were registered with `\(member.ownerType.name).\(member.name)`, "
-                + "and \(Child.name) wears no \(member.ownerType.name): it was left out.")
-        }
-
+        guard WornMembers.takes(Child.self, member) else { return }
         members.insert(HostRealizedMember(element: Child.name, owner: member.ownerType.name, member: member.name))
     }
 
@@ -141,21 +136,9 @@
     ///
     /// - Parameter event: the member, written with its contract.
     public func declares<Owner: WornContract, Payload>(_ event: ElementEvent<Owner, Payload>) {
-        guard Self.wears(Owner.self, for: event.name) else { return }
+        guard WornMembers.takes(Realized.self, event) else { return }
 
         members.insert(HostRealizedMember(element: Realized.name, owner: Owner.name, member: event.name))
-    }
-
-    /// Whether the element wears the contract a member was declared in - said
-    /// once where it does not.
-    private static func wears(_ owner: any Contract.Type, for member: String) -> Bool {
-        guard Realized.wears(owner) else {
-            complain("\(Realized.name) was registered with `\(owner.name).\(member)`, and "
-                + "\(Realized.name) wears no \(owner.name): it was not registered.")
-            return false
-        }
-
-        return true
     }
 }
 
@@ -169,7 +152,7 @@ extension ElementContract {
 }
 
 /// A property or an event as a registration reads it out of a list: the contract declaring it.
-protocol OwnedMember: ContractMember {
+protocol OwnedMember: KeyedMember {
     /// The contract declaring it.
     var ownerType: any Contract.Type { get }
 }
@@ -178,7 +161,7 @@ protocol OwnedMember: ContractMember {
 /// it, and the key it crosses under.
 protocol RegisteredProperty: OwnedMember {
     /// The key it crosses under.
-    var key: Prop { get }
+    var key: PropertyKey { get }
 }
 
 extension ElementProperty: RegisteredProperty {
@@ -186,7 +169,7 @@ extension ElementProperty: RegisteredProperty {
     var ownerType: any Contract.Type { Owner.self }
 
     /// The key it crosses under.
-    var key: Prop { token }
+    var key: PropertyKey { token }
 }
 
 extension ElementEvent: OwnedMember {

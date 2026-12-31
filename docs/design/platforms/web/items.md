@@ -3,9 +3,9 @@
 An ItemsView is a scroller over one cell for each of its entries, laid out by
 the browser: a column down, a row across, or a grid of as many columns as fit
 items at least the narrowest width - CSS's `auto-fill` over `minmax`, the
-host layer's rule (`ItemsGrid`) in the browser's own terms - with a header
+host layer's rule (`ItemsGridArithmetic`) in the browser's own terms - with a header
 and a footer across the whole grid. What a cell holds, which entries the
-tree builds and what the user chose are the host layer's (`ItemsCells`,
+tree builds and what the user selected are the host layer's (`ItemHolders`,
 `ItemsTap`); the browser scrolls, and says which cells are near the view. The
 list is a room: it asks for none (`contain: size`), and stands where its
 layout puts it.
@@ -47,10 +47,41 @@ the size kept for it: a thousand rows stood in 863 points.
 ## A tap
 
 A tap on a cell, but for one on a control inside it, is the list's
-(`ItemsTap`): it opens the item, or chooses it as the list chooses. A list
-that chooses is a listbox, each item an option, the chosen ones selected
-and tinted in the accent color
-([the chosen band](../../host/items.md#the-chosen-band)).
+(`ItemsTap`): it opens the item, or selects it as the list selects. A
+finger's tap is its press's, each a run of its own; any other is the cell's
+`click` - the pointer's, counted in its run by the event's `detail` as the
+page counts a double-click, so the second click of one opens nothing; the
+keyboard's or a screen reader's, a run of one. A counted click needs a
+pointer press released over the same cell. A finger has already opened the
+item on release. Cancellation, scrolling during a press and release
+outside the cell leave no tap for a later click. A list
+that selects is a listbox, each item an option, the selected ones marked
+`aria-selected` and tinted in the accent color
+([the selection highlight](../../host/items.md#the-selection-highlight)).
+
+## A key
+
+The list takes the keyboard (`tabindex` 0), as a desktop's own list does.
+The relay hears an arrow up or down, or Enter, pressed alone on the list's
+node itself - not on a control inside a row (`listKey`) - and the host
+decides it (`ItemsKey`): Enter is the list's whole and opens the selected
+item of a list selecting one, and an arrow moving a selection of one is
+taken and brings the item into view, nearest. A sheet an item opened is the
+browser's `<dialog>`, which gives the keyboard back to the list as it
+closes.
+
+Each option has a DOM ID derived from its cell's serial number. Reordering
+the list keeps that ID, and the same record in two lists has separate IDs.
+In single selection, `aria-activedescendant` names the selected option
+while it belongs to the list. Clearing the selection or removing the item
+clears the reference. A list left out of the accessibility tree gives up
+its tab stop and its active descendant. Hiding the list alone still lets
+assistive technology reach the controls inside it.
+
+Keyboard focus stays on the list. In single selection the selected option
+shows the focus outline inside its bounds, so it travels with the selection
+and the scroller does not clip it. With no selection or with multiple
+selection, the browser outlines the list itself.
 
 ## Scrolling to an item
 

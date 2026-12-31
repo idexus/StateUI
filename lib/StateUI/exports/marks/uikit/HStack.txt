@@ -1,5 +1,0 @@
-# revision 5.1
-HStack: ✅
-HStack.lineAlignment: ✅
-HStack.rowSpacing: ✅
-HStack.wraps: ✅

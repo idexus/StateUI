@@ -9,19 +9,22 @@ extension WinUIElement {
     /// Gives the view its context menu again once the menu changed or went.
     /// Design: docs/design/platforms/winui/pages.md#menus
     func refreshContextMenu() {
-        // A button holding a menu offers that one: the menu's items' actions are the view's.
+        // A button holding a menu offers that one as its flyout, and its context menu beside it as any view does.
         let button = (view as? WinUIButtonView).flatMap { $0.opening == .none ? nil : $0 }
-        let menu = children.first { $0.type == (button == nil ? .contextMenu : .buttonMenu) }
-        guard contextMenuChanged || (hadContextMenu && menu == nil), let view else { return }
+        let context = children.first { $0.type == .contextMenu }
+        let held = button == nil ? nil : children.first { $0.type == .buttonMenu }
+        guard contextMenuChanged || (hadContextMenu && context == nil && held == nil), let view else { return }
         contextMenuChanged = false
-        hadContextMenu = menu != nil
-        if let button { return button.setMenu(WinUIMenu(entries: ButtonMenu.entries(of: element))) }
-        view.setContextMenu(WinUIMenu(menu))
+        hadContextMenu = context != nil || held != nil
+        guard let button else { return view.setContextMenu(WinUIMenu(context)) }
+        button.setMenu(WinUIMenu(entries: ButtonMenu.entries(of: element)))
+        // A held button's menu is its context menu (setMenu).
+        if button.opening != .longPress { button.setContextMenu(WinUIMenu(context)) }
     }
 
     func makeView() -> WinUIView? {
         if type == .itemsView, let host {
-            return WinUIItemsView(cells: ItemsCells(element, in: host.runtime), reducesMotion: { [weak host] in
+            return WinUIItemsView(holders: ItemHolders(element, in: host.runtime), reducesMotion: { [weak host] in
                 host?.runtime.reducesMotion() ?? false
             })
         }
@@ -36,12 +39,12 @@ extension WinUIElement {
             return registered
         }
         switch type {
-        case .page: return WinUIPageView()
+        case .page: return WinUIPageView(page: element)
         case .overlay: return WinUISingleChildView()
         case .popover: return WinUIPopoverView()
         case .navigationStack:
-            return WinUINavigationView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
-        case .splitView: return WinUISplitView()
+            return WinUINavigationStackView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
+        case .sidebarView: return WinUISidebarView()
         case .tabView: return WinUITabView()
         default: return WinUIUnsupportedView(type)
         }
@@ -50,7 +53,7 @@ extension WinUIElement {
     /// Puts the changed properties on the element - a patch's or a frame's, the program's write either way: its
     /// registration's first, then what every element takes.
     /// Design: docs/design/host/patches.md#program-write
-    func applyProperties(changed: Set<Prop>) {
+    func applyProperties(changed: Set<PropertyKey>) {
         // An arrangement's background is its pages': each that says none stands on it.
         for page in element.pagesGroundedAnew(by: changed) {
             (page.native as? WinUIElement)?.applyProperties(changed: [.background])
@@ -60,6 +63,9 @@ extension WinUIElement {
             return
         }
 
+        if changed.contains(ViewContract.splitLength.token) {
+            (layoutParent?.view as? WinUISplitView)?.invalidateMeasurements()
+        }
         let taken = WinUIRegistrations.registry.apply(changed, to: view, presenting: element)
         if view.replacedNative {
             // Another native element stands in the view's place: it takes every value the element holds.
@@ -79,17 +85,28 @@ extension WinUIElement {
             case .tooltip: view.setTooltip(element.string(.tooltip))
             case .background:
                 view.setBackground(HostMaterial(element.drawnBackground).painted)
-                (parent?.view as? WinUISplitView)?.paintPane()
+                (parent?.view as? WinUISidebarView)?.paintPane()
             default: break
             }
         }
         if !own.isDisjoint(with: MountedElement.transformProperties) { view.setTransform(element.drawingTransform) }
         if element.changesAccessibility(changed) {
-            view.setAccessibility(element.accessibilityWords)
+            view.setAccessibility(element.accessibilityDescription)
         }
-        if let layers = view as? WinUIZStackView { layers.placement = element.placement }
+        if let layers = view as? WinUIZStackView {
+            if element.type == .zStack || element.type == .safeAreaInset { layers.chainElement = element }
+            layers.placements = element.placements
+            layers.programSize = element.programSize
+            if layers.onLaidOut == nil, element.type == .layout {
+                layers.placementInRoom = element.placementInRoom
+                layers.onLaidOut = { [weak self] in
+                    guard let self, let host else { return }
+                    element.viewsSizedAnew(in: host.runtime)
+                }
+            }
+        }
 
-        if !changed.subtracting(element.ownPlacementRun).isSubset(of: MountedElement.unmeasuredProperties) {
+        if !changed.subtracting(element.ownPlacementProperties).isSubset(of: MountedElement.unmeasuredProperties) {
             invalidateMeasurements()
         }
     }
@@ -99,12 +116,18 @@ extension WinUIElement {
     /// Design: docs/design/host/layout.md#measured-once
     func invalidateMeasurements() {
         let walk = element.measuredUpward()
-        for each in walk.layouts { (each.winUI.view as? WinUILayoutView)?.forgetMeasurements() }
+        for each in walk.layouts {
+            (each.winUI.view as? WinUILayoutView)?.forgetMeasurements()
+            each.winUI.frame?.forgetMeasurements()
+            // A button holding content keeps its content's size in a layout of its own, which is no element's view.
+            (each.winUI.view as? WinUIButtonView)?.contentLayout?.forgetMeasurements()
+            (each.winUI.view as? WinUIToggleView)?.contentLayout?.forgetMeasurements()
+        }
         if let entry = walk.entry { (entry.parent?.winUI.view as? WinUIItemsView)?.remeasure(entry) }
         (view ?? parent?.nearestView)?.invalidateMeasure()
     }
 
-    /// Hands the scroller's reports to this element, and its wish for the display's frames to the renderer.
+    /// Hands the scroller's reports to this element, and its wish for the display's frames to the runtime.
     private func follow(_ scroll: WinUIScrollView) {
         scroll.onOffsetChanged = { [weak self] old, new in self?.scrolled(from: old, to: new) }
         scroll.onScrollStopped = { [weak self] in self?.send(.scrollStopped, []) }

@@ -1,0 +1,12 @@
+􀟈  Test run started.
+􀄵  Testing Library Version: 2084
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite Judgment8WarningTests started.
+􀙟  Test offline() skipped: "offline"
+􀟈  Test "check totals" started.
+􀇿  Test "check totals" recorded a warning at Judgment8WarningTests.swift:9:56: Issue recorded
+􀄵  first
+   second
+􁁛  Test "check totals" passed after 0.001 seconds with 1 warning.
+􁁛  Suite Judgment8WarningTests passed after 0.001 seconds with 1 warning.
+􁁛  Test run with 2 tests in 1 suite passed after 0.001 seconds with 1 warning.

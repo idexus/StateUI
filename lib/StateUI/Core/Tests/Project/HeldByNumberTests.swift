@@ -15,15 +15,15 @@ final class HeldByNumberTests: XCTestCase {
     func testEveryNumberAHostHandsOutIsTheOneCounts() throws {
         try XCTAssertEqual(
             Self.offenders(#"static var \w+: Int(32|64)? = [01]\b"#, allowed: Self.counting), [],
-            "take the number from `Numbered.reserve()`, `LiveViews.reserve()` or `HostNumbers.next()`")
+            "take the number from `NumberedTable.reserve()`, `LiveViews.reserve()` or `HostNumbers.next()`")
     }
 
-    /// What a host holds by a number it handed out stands in `Numbered` or `LiveViews`, which take out and let go
+    /// What a host holds by a number it handed out stands in `NumberedTable` or `LiveViews`, which take out and let go
     /// alike everywhere and which a test counts.
     func testWhatAHostHoldsByNumberStandsInTheSharedTables() throws {
         try XCTAssertEqual(
             Self.offenders(#"\[Int64: "#, allowed: Self.keyedByNumber), [],
-            "hold it in a `Numbered` (or a view weakly in `LiveViews`)")
+            "hold it in a `NumberedTable` (or a view weakly in `LiveViews`)")
     }
 
     /// Each file a match is allowed in, with why; the matches anywhere else, and a file listed that holds none.
@@ -55,7 +55,7 @@ final class HeldByNumberTests: XCTestCase {
     ]
 
     private static let keyedByNumber: [String: String] = [
-        "Numbered.swift": "the table itself",
+        "NumberedTable.swift": "the table itself",
         "FrameFollowers.swift": "views ordered by the numbers they were made under, not numbers it hands out",
         "GTKWindow.swift": "each window's last frame told, by the window's number",
     ]

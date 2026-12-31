@@ -30,10 +30,10 @@ func DebugInfoLabel() -> Text {
     // running, never about the view it is asked through, which is what lets
     // this be a function at all rather than a view.
     Text(BuildCount.of(Text("").debugInfo()))
-        .fontSize(12)
+        .font(.size(12))
         .textColor(Palette.accent)
-        .horizontalAlignment(.end)
-        .horizontalTextAlignment(.end)
+        .alignment(horizontal: .end)
+        .textAlignment(horizontal: .end)
         .ignoresInput(true)
 }
 

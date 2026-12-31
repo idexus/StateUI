@@ -22,7 +22,12 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     /// How the children travel to their places, by the host layer's rule.
     let places = TravelingPlaces()
 
-    private(set) var items: [UIKitLayoutItem] = []
+    private(set) var items: [UIKitLayoutChild] = []
+
+    /// The views of children kept as they leave, by their mounts: drawn where they stood, and no item's; and every
+    /// view the layout presents, by mount, in the order they stand.
+    private(set) var leaving: [(mount: UInt64, view: UIView)] = []
+    private var presented: [UInt64] = []
 
     /// What the layout says once it has placed its children: whoever reads a frame may have moved.
     var laidOut: (() -> Void)?
@@ -47,20 +52,36 @@ class UIKitLayoutView: UIView, UIKitSteppable {
         fatalError("UIKitLayoutView is made in code")
     }
 
-    /// The children, in the tree's order: views that left are taken out, new ones put in.
-    func setItems(_ items: [UIKitLayoutItem]) {
+    /// Says the views of children kept as they leave, before the items are set: one kept no more is taken out, and
+    /// the kept stand where they stood - no item's, so no layout pass places them.
+    /// Design: docs/design/platforms/uikit/layout.md#a-view-kept-as-it-leaves
+    func keep(_ leaving: [(mount: UInt64, view: UIView)], presented: [UInt64]) {
+        for gone in self.leaving
+        where !leaving.contains(where: { $0.view === gone.view }) && !items.contains(where: { $0.view === gone.view }) {
+            gone.view.removeFromSuperview()
+        }
+        self.leaving = leaving
+        self.presented = presented
+    }
+
+    /// The children, in the tree's order: views that left are taken out - but those kept as they leave - and new
+    /// ones put in. Answers whether they differ from those it held.
+    @discardableResult
+    func setItems(_ items: [UIKitLayoutChild]) -> Bool {
         guard items.count != self.items.count || !zip(items, self.items).allSatisfy({ $0.arranges(like: $1) })
-        else { return }
+        else { return false }
 
         let hosts = [self, box.backdropView?.contentView]
         for gone in self.items
-        where hosts.contains(where: { $0 === gone.view.superview }) && !items.contains(where: { $0.view === gone.view }) {
+        where hosts.contains(where: { $0 === gone.view.superview }) && !items.contains(where: { $0.view === gone.view })
+            && !leaving.contains(where: { $0.view === gone.view }) {
             gone.view.removeFromSuperview()
         }
         self.items = items
         standChildren()
         forgetMeasurements()
         setNeedsLayout()
+        return true
     }
 
     /// Where the children stand: in the box's interactive glass, so a touch on them is the glass's as well - else in
@@ -70,45 +91,101 @@ class UIKitLayoutView: UIView, UIKitSteppable {
         box.backdropView.flatMap { $0.holdsChildren ? $0.contentView : nil } ?? self
     }
 
-    /// Stands each child in the children's host in the tree's order - the backdrop beneath them in the layout - then
+    /// The views the layout holds beneath its children, back to front: its box's backdrop.
+    var beneath: [UIView] { box.backdropView.map { [$0] } ?? [] }
+
+    /// Stands each child in the children's host in the tree's order - what stands beneath them in the layout - then
     /// in the order the layout draws them (`orderChildren`).
-    private func standChildren() {
+    func standChildren() {
         let host = childrenHost
-        let first = host === self && box.backdropView != nil ? 1 : 0
+        let first = host === self ? beneath.count : 0
         for (index, item) in items.enumerated()
         where item.view.superview !== host || host.subviews.firstIndex(of: item.view) != first + index {
+            take(item.view)
             host.insertSubview(item.view, at: first + index)
         }
         orderChildren()
     }
 
+    /// Takes `view` to stand in this layout: one view stands in one layout, so the layout holding it lets it go, or the
+    /// two would take it back in turn. Every way a layout stands a child goes through here.
+    /// Design: docs/design/platforms/uikit/layout.md#one-view-one-layout
+    func take(_ view: UIView) {
+        if let former = Self.holding(view), former !== self { former.letGo(view) }
+    }
+
+    /// The layout holding `view` as one of its children - in itself, its box's glass or a pane of its own; nil for none.
+    private static func holding(_ view: UIView) -> UIKitLayoutView? {
+        var each = view.superview
+        while let ancestor = each {
+            if let layout = ancestor as? UIKitLayoutView { return layout.items.contains { $0.view === view } ? layout : nil }
+            each = ancestor.superview
+        }
+        return nil
+    }
+
+    /// Lets go of `view`, another layout taking it: no item of this layout's names it any more.
+    func letGo(_ view: UIView) {
+        items.removeAll { $0.view === view }
+        forgetMeasurements()
+        setNeedsLayout()
+    }
+
     /// Stands the children again where their host changed - the box's interactive glass came or went - their order
     /// otherwise left as it is.
-    private func followChildrenHost() {
+    func followChildrenHost() {
         let host = childrenHost
         guard items.contains(where: { $0.view.superview !== host }) else { return }
         standChildren()
     }
 
-    /// Orders the children back to front as the layout draws them; most draw them in the tree's order.
-    func orderChildren() {}
+    /// Orders the children back to front as the layout draws them: most in the tree's order, a child a shared
+    /// transition carries last.
+    func orderChildren() {
+        standInDrawingOrder(placedBy: [])
+    }
+
+    /// Brings the children and the views kept as they leave to the front in the order the layout draws them, where
+    /// they stand otherwise - a run's ranks where `placements` say them, each kept view after the one it stood after.
+    /// Design: docs/design/host/layout.md#drawing-order
+    func standInDrawingOrder(placedBy placements: [HostPlacement]) {
+        var views: [UInt64: UIView] = [:]
+        for item in items { views[item.mount] = item.view }
+        for kept in leaving { views[kept.mount] = kept.view }
+        let host = childrenHost
+        let ordered = mountsInDrawingOrder(placedBy: placements).compactMap { views[$0] }.filter { $0.superview === host }
+        stand(ordered, in: host)
+    }
+
+    func mountsInDrawingOrder(placedBy placements: [HostPlacement]) -> [UInt64] {
+        let mounts = leaving.isEmpty ? items.map(\.mount) : presented
+        return places.drawingOrder(of: mounts, kept: Set(leaving.map(\.mount)), placedBy: placements).map { mounts[$0] }
+    }
+
+    func stand(_ ordered: [UIView], in host: UIView) {
+        let wanted = Set(ordered.map(ObjectIdentifier.init))
+        guard host.subviews.filter({ wanted.contains(ObjectIdentifier($0)) }) != ordered else { return }
+        for view in ordered { host.bringSubviewToFront(view) }
+    }
 
     func forgetMeasurements() {
         measurements.invalidate()
     }
 
     /// The size the children ask for, offered `width`.
-    func measuredSize(width: Double?) -> LayoutSize {
-        measurements.size(offering: width) { contentSize(width: width) }
+    func measuredSize(width: Double?, height: Double? = nil) -> Size {
+        measurements.size(offering: width, height: height) { contentSize(width: width, height: height) }
     }
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
-        let measured = measuredSize(width: size.width.isFinite ? size.width : nil)
+        let measured = measuredSize(
+            width: size.width.isFinite && size.width < .greatestFiniteMagnitude ? size.width : nil,
+            height: size.height.isFinite && size.height < .greatestFiniteMagnitude ? size.height : nil)
         return CGSize(width: measured.width, height: measured.height)
     }
 
     /// What this layout's arithmetic asks for, offered `width`.
-    func contentSize(width: Double?) -> LayoutSize {
+    func contentSize(width: Double?, height: Double? = nil) -> Size {
         .zero
     }
 
@@ -121,6 +198,9 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     /// Stands every child in `bounds`, by this layout's arithmetic.
     func arrange(in bounds: Rect) {}
 
+    /// Whether child placement is driven directly by the user's hand.
+    var placingUnderHand: Bool { false }
+
     /// The size the layout is bound for while its place travels: its children stand there meanwhile, as they will
     /// once it lands, its own box traveling around them. Design: docs/design/host/motion.md#a-layout-bound-for-a-size
     var arrangementRoom: CGSize? {
@@ -132,14 +212,14 @@ class UIKitLayoutView: UIView, UIKitSteppable {
         box.paint(on: self)
         followChildrenHost()
         let room = arrangementRoom ?? bounds.size
-        places.begin(width: room.width)
+        places.begin(width: room.width, height: room.height, underHand: placingUnderHand)
         arrange(in: Rect(x: 0, y: 0, width: room.width, height: room.height))
         laidOut?()
     }
 
     /// The box's background, its outline's stroke, its shape, and whether it cuts what the layout shows to that
     /// shape.
-    func setBox(background: HostValue?, stroke: HostValue?, width: Double?, shape: HostValue?, clips: Bool) {
+    func setBox(background: MemberValue?, stroke: MemberValue?, width: Double?, shape: MemberValue?, clips: Bool) {
         box.set(background: background, stroke: stroke, width: width, shape: shape, clips: clips)
         box.paint(on: self)
         followChildrenHost()
@@ -157,14 +237,14 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     }
 
     /// Stands `item` at `place`, or on its way there.
-    func place(_ item: UIKitLayoutItem, at place: Rect) {
+    func place(_ item: UIKitLayoutChild, at place: Rect) {
         guard let placed = item.placed else {
             item.view.frame = CGRect(x: place.x, y: place.y, width: place.width, height: place.height)
             return
         }
         places.place(
-            placed, mount: item.mount, at: place, values: item.values, natural: { item.size(offered: nil) },
-            fadeIn: item.fadeIn)
+            placed, mount: item.mount, at: place, values: item.values, natural: { item.size(offered: $0) },
+            enter: item.enter)
     }
 }
 #endif

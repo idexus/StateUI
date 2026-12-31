@@ -25,6 +25,9 @@
     /// not say.
     public let isVirtual: Bool?
 
+    /// The edge whose bar the platform stands a page's search on.
+    public let searchEdge: ToolbarEdge
+
     /// A complete device report.
     public init(
         formFactor: FormFactor,
@@ -33,7 +36,8 @@
         manufacturer: String,
         name: String,
         platformVersion: String,
-        isVirtual: Bool?
+        isVirtual: Bool?,
+        searchEdge: ToolbarEdge = .top
     ) {
         self.formFactor = formFactor
         self.platform = platform
@@ -42,5 +46,6 @@
         self.name = name
         self.platformVersion = platformVersion
         self.isVirtual = isVirtual
+        self.searchEdge = searchEdge
     }
 }

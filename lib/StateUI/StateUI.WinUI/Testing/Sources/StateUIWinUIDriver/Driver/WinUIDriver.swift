@@ -26,6 +26,11 @@ final class WinUIDriver: HostDriver {
     let host = "WinUI 3"
     let cannot: [String: String] = [:]
     let platformHasNone = [
+        "stand a page under what stands over it":
+            "A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content",
+        "stand the window under a keyboard": "Windows docks no keyboard over a desktop window",
+        "notch on Layout":
+            "A wheel reaches the layout as WinUI's own scroller takes it, its tracker's: the tracker tells no notch",
         "read submitLabel of TextField": WinUIDriver.noReturnWord,
         "read what the platform fills in of TextField": WinUIDriver.nothingFilledIn,
         "read what the platform fills in of SearchField": WinUIDriver.nothingFilledIn,
@@ -35,20 +40,23 @@ final class WinUIDriver: HostDriver {
         "read isEnabled of Capsule": WinUIDriver.noEnabledState,
         "read isEnabled of Separator": WinUIDriver.noEnabledState,
         "read isEnabled of Ellipse": WinUIDriver.noEnabledState,
-        "read isEnabled of Fill": WinUIDriver.noEnabledState,
+        "read isEnabled of Surface": WinUIDriver.noEnabledState,
         "read isEnabled of Grid": WinUIDriver.noEnabledState,
-        "read isEnabled of HStack": WinUIDriver.noEnabledState,
+        "read isEnabled of SplitView": WinUIDriver.noEnabledState,
+
+        "read isEnabled of Stack": WinUIDriver.noEnabledState,
         "read isEnabled of Image": WinUIDriver.noEnabledState,
         "read isEnabled of Line": WinUIDriver.noEnabledState,
         "read isEnabled of Path": WinUIDriver.noEnabledState,
         "read isEnabled of Polygon": WinUIDriver.noEnabledState,
         "read isEnabled of Polyline": WinUIDriver.noEnabledState,
         "read isEnabled of Rectangle": WinUIDriver.noEnabledState,
-        "read isEnabled of Space": WinUIDriver.noEnabledState,
+        "read isEnabled of Spacer": WinUIDriver.noEnabledState,
         "read isEnabled of Text": WinUIDriver.noEnabledState,
-        "read isEnabled of VStack": WinUIDriver.noEnabledState,
         "read isEnabled of ZStack": WinUIDriver.noEnabledState,
-        "read isEnabled of MotionLayout": WinUIDriver.noEnabledState,
+        "read isEnabled of SafeAreaInset": WinUIDriver.noEnabledState,
+        "read isEnabled of Toolbar": WinUIDriver.noEnabledState,
+        "read isEnabled of Layout": WinUIDriver.noEnabledState,
         "read growsWithText of TextEditor":
             "an editor's growing is StateUI's measuring, which no property of WinUI's holds; its frames prove it",
         "read contentMode of Rectangle": "WinUI places a shape's figure itself, and holds no aspect; its drawing proves it",
@@ -74,16 +82,41 @@ final class WinUIDriver: HostDriver {
         "read maximumLength of SearchField":
             "WinUI bounds UTF-16 units, not characters, so the host cuts what is typed; typing proves it",
         "read padding of Grid": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
-        "read padding of HStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
-        "read padding of VStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
+        "read padding of SplitView": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
+        "read padding of Stack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
         "read padding of ZStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
         "read padding of ScrollView": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
-        "read spacing of HStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
-        "read spacing of VStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
+        "read spacing of Stack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
     ]
 
     /// The host the driver started last.
-    var renderer: WinUIRenderer?
+    var runtime: WinUIRuntime? {
+        didSet { layoutFailure = nil }
+    }
+
+    // Design: docs/design/platforms/winui/layout.md#a-layout-that-does-not-settle
+    private var layoutFailure: LayoutFailure?
+
+    func didLayOut(_ result: Int32) {
+        if result != 0, layoutFailure == nil { layoutFailure = LayoutFailure(code: result) }
+    }
+
+    func checkLayout() throws {
+        if let layoutFailure { throw layoutFailure }
+    }
+
+    private struct LayoutFailure: Error, CustomStringConvertible {
+        let code: Int32
+
+        var description: String {
+            let value = UInt32(bitPattern: code)
+            let cause = value == 0x88000fa8 || value == 0x802b0014 ? " (XAML layout cycle)" : ""
+            return "WinUI UpdateLayout failed with 0x" + String(value, radix: 16) + cause
+        }
+    }
+
+    /// The press the driver holds on a view that carries a value.
+    var valuePress = ValuePress()
 
     /// What the host wrote to its log since the driver started it.
     let written = WinUILogLines()
@@ -91,18 +124,18 @@ final class WinUIDriver: HostDriver {
     var register: HostRegister { WinUIRealization.register.and(backendRecords) }
 
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         written.listen()
         Self.emptyStore()
         Self.emptyFiles()
         WinUITestHost.closeFileDialogs()
-        let renderer = WinUIRenderer.running(clock: clock, reducesMotion: reducesMotion, page)
-        renderer.actToolkit.holdsShareForTesting = true
-        renderer.actToolkit.announcedForTesting = []
-        renderer.fileToolkit.holdsLaunchesForTesting = true
-        self.renderer = renderer
-        return renderer.runtime.tree
+        let runtime = WinUIRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
+        runtime.actToolkit.holdsShareForTesting = true
+        runtime.actToolkit.announcedForTesting = []
+        runtime.fileToolkit.holdsLaunchesForTesting = true
+        self.runtime = runtime
+        return runtime.runtime.tree
     }
 
     func forgetWhatIsKept() {
@@ -110,7 +143,7 @@ final class WinUIDriver: HostDriver {
     }
 
     func step() {
-        if let renderer { renderer.step() }
+        if let runtime { didLayOut(runtime.step()) }
         else {
             WinUITestHost.pump(0.002)
             _ = HostBoundary.runJobs()
@@ -118,38 +151,42 @@ final class WinUIDriver: HostDriver {
     }
 
     func close() {
-        renderer?.finish()
-        renderer = nil
+        runtime?.finish()
+        runtime = nil
     }
 
     func turn() {
-        renderer?.runtime.pump.turn()
+        runtime?.runtime.pump.turn()
     }
 
     func frame() {
-        renderer?.frame()
+        if let runtime { didLayOut(runtime.frame()) }
     }
 
-    func perform(_ act: UserAct, on element: MountedElement) throws {
+    func perform(_ act: DriverAction, on element: MountedElement) throws {
         if try backendPerforms(act, on: element) { return }
         let view = (element.native as? WinUIElement)?.view
         switch (act, view) {
         case (.activate, _) where element.parent?.type == .itemsView:
             guard let items = (element.parent?.native as? WinUIElement)?.view as? WinUIItemsView,
-                  case .manual(let identity) = element.id, items.activateForTesting(identity)
+                  case .named(let identity) = element.id, items.activateForTesting(identity)
+            else { throw DriverCannot(act, on: element) }
+        case (.tap(let count), _) where element.parent?.type == .itemsView:
+            guard let items = (element.parent?.native as? WinUIElement)?.view as? WinUIItemsView,
+                  case .named(let identity) = element.id, items.clickForTesting(identity, count: count)
             else { throw DriverCannot(act, on: element) }
         case (.choose(let place), let items as WinUIItemsView): items.chooseForTesting(place)
         case (.scroll(let target), let items as WinUIItemsView): scroll(items, to: target)
         case (.activate, _): try activate(element, view)
         case (.pressKeys(let shortcut), _):
             // The keys sent as the system sends them, to the window in front.
-            guard let spelled = WinUIKeys.spelled(shortcut) else { throw DriverCannot(act, on: element) }
+            guard let spelled = WinUIShortcuts.spelled(shortcut) else { throw DriverCannot(act, on: element) }
             try send(spelled, to: window(of: element))
         case (.openMenu, let view?):
             // WinUI's own `ShowAt`, as the element's context request opens its menu.
             guard stateui_winui_menu_open(view.handle) else { throw DriverCannot(act, on: element) }
         case (.toggle, let toggle as WinUIToggleView): toggle.toggle()
-        case (.toggle, _) where element.type == .splitView: try window(of: element).titleBar.chose(-2)
+        case (.toggle, _) where element.type == .sidebarView: try window(of: element).titleBar.chose(-2)
         case (.slide(let value), let slider as WinUISliderView): slider.move(to: value)
         case (.step(let up), let stepper as WinUIStepperView): stateui_winui_stepper_step_as_user(stepper.handle, up)
         case (.enterWords(let words), let stepper as WinUIStepperView):
@@ -163,11 +200,19 @@ final class WinUIDriver: HostDriver {
                 step()
             }
         case (.type(let words), let field as WinUITextInputView): type(words, into: field)
+        // The text box's own undo and redo, as the host's Edit menu does them; its other entries touch the clipboard,
+        // which a run leaves be.
+        case (.edit(let command), let field as WinUITextInputView) where command == .undo || command == .redo:
+            stateui_winui_field_edit(field.handle, Int32(EditCommand.allCases.firstIndex(of: command) ?? 0))
+        // A selection made as the keyboard and the pointer make it: the range put, which the text box tells.
+        case (.selectText(let selection), let field as WinUITextInputView) where !(field is WinUISearchFieldView):
+            let units = InputWordsArithmetic.utf16Selection(start: selection.start, length: selection.count, in: field.text)
+            stateui_winui_field_select(field.handle, Int32(clamping: units.start), Int32(clamping: units.length))
         case (.submit, let search as WinUISearchFieldView): stateui_winui_search_submit_as_user(search.handle)
         case (.submit, let field as WinUITextInputView) where element.type == .textField:
             // Enter as the system sends it, to the field holding the keyboard: WinUI raises a text box's KeyDown from
             // the keyboard alone.
-            guard let enter = WinUIKeys.spelled(KeyboardShortcut(.return, modifiers: [])) else {
+            guard let enter = WinUIShortcuts.spelled(KeyboardShortcut(.return, modifiers: [])) else {
                 throw DriverCannot(act, on: element)
             }
             _ = stateui_winui_focus(field.handle, true)
@@ -175,6 +220,26 @@ final class WinUIDriver: HostDriver {
         case (.choose(let place), let picker as WinUIPickerView):
             stateui_winui_picker_choose_as_user(picker.handle, Int32(place))
         case (.choose(let place), _) where element.type == .tabView: try chooseTab(place, of: element)
+        case (.choose(let place), _) where element.type == .menuPicker && barMenuRow(of: element) != nil:
+            // A group in a bar button's menu: its row chosen in the bar's own menu of that button.
+            guard let (button, first) = barMenuRow(of: element), (0..<Self.items(of: element)).contains(place) else {
+                throw DriverCannot(act, on: element)
+            }
+            if let (foot, slot) = footPlace(of: button) {
+                let before = Self.itemsBefore(button, behindMore: foot.drawnBehindMore[slot])
+                stateui_winui_bottom_toolbar_action_menu_choose(foot.handle, Int32(slot), Int32(before + first + place))
+            } else if let slot = try actionPlace(of: button) {
+                let bar = try window(of: button).titleBar
+                let before = Self.itemsBefore(button, behindMore: bar.drawnBehindMore[slot])
+                stateui_winui_title_bar_action_menu_choose(bar.handle, Int32(slot), Int32(before + first + place))
+            } else {
+                throw DriverCannot(act, on: element)
+            }
+        case (.choose(let place), _) where element.type == .menuPicker:
+            // The row chosen in the menu holding it, as assistive technology chooses an item there.
+            let (owner, places) = try rowPlaces(of: element)
+            guard places.contains(places.lowerBound + place) else { throw DriverCannot(act, on: element) }
+            stateui_winui_menus_choose(owner.handle, Int32(places.lowerBound + place))
         case (.open, let picker as WinUIPickerView): stateui_winui_picker_open_as_user(picker.handle, true)
         case (.close, let picker as WinUIPickerView): stateui_winui_picker_open_as_user(picker.handle, false)
         case (.open, let picker as WinUIDatePickerView): stateui_winui_date_set_open(picker.handle, true)
@@ -184,7 +249,7 @@ final class WinUIDriver: HostDriver {
         case (.pickTime(let time), let picker as WinUITimePickerView):
             stateui_winui_time_pick_as_user(picker.handle, Int32(time.hour), Int32(time.minute))
         case (.pickColor(let color), let picker as WinUIColorPickerView):
-            stateui_winui_color_pick_as_user(picker.handle, color.propValue.argb ?? 0xFF00_0000)
+            stateui_winui_color_pick_as_user(picker.handle, color.memberValue.argb ?? 0xFF00_0000)
         // A press over a layout reaches the host's entry as the relay would hand it: the finger down where it went,
         // each move, its lift - ✓.
         case (.pressDown(let point), let view?) where view.hearing.contains(.hand):
@@ -196,10 +261,26 @@ final class WinUIDriver: HostDriver {
         case (.lift(let point), let view?) where view.hearing.contains(.hand):
             _ = view.heardFinger(
                 phase: Int32(StateUIPressPhase.letGo.rawValue), pointer: 1, at: point, inView: point, time: nil)
+        case (.cancelPress, let view?) where view.hearing.contains(.hand):
+            _ = view.heardFinger(
+                phase: Int32(StateUIPressPhase.takenAway.rawValue), pointer: 1, at: .zero, inView: .zero, time: nil)
+        // A private value: its drag and drop's way, told as the relay tells it, step by step.
+        case (.pressDown, let view?) where view.carriesPart, (.drag, let view?) where view.carriesPart,
+             (.lift, let view?) where view.carriesPart, (.cancelPress, let view?) where view.carriesPart:
+            if let heard = valuePress.heard(act, on: element) { view.onDragHeard?(heard) }
+        // A press on a view that hears a drag is the press the relay tells, at its point of the window's content and of
+        // the view, which the host layer's rule makes a tap or a drag - ✓.
+        case (.pressDown(let point), let view?) where view.hearing.contains(.drags):
+            view.heardPress(.down, at: windowPoint(point, of: view, element), inView: point)
+        case (.drag(let point), let view?) where view.hearing.contains(.drags):
+            view.heardPress(.moved, at: windowPoint(point, of: view, element), inView: point)
+        case (.lift(let point), let view?) where view.hearing.contains(.drags):
+            view.heardPress(.letGo, at: windowPoint(point, of: view, element), inView: point)
+        case (.cancelPress, let view?): try takeAway(view, element)
         case (.pressDown(let point), let view?): try press(view, down: true, at: point, element)
         case (.lift(let point), let view?): try press(view, down: false, at: point, element)
-        case (.drag(let point), let view?) where view.hearing.contains(.taps) || view.hearing.contains(.pointer):
-            if view.hearing.contains(.taps) { view.heardButtonPress(.changed, at: point, byFinger: false) }
+        case (.drag(let point), let view?) where Self.hearsPresses(view) || view.hearing.contains(.pointer):
+            if Self.hearsPresses(view) { view.heardButtonPress(.changed, at: point, byFinger: false) }
             if view.hearing.contains(.pointer) { view.heard(.pointer(.pointerMoved, point)) }
         case (.hover(let point), let view?) where view.hearing.contains(.pointer):
             view.heard(.pointer(.pointerEntered, point))
@@ -210,15 +291,15 @@ final class WinUIDriver: HostDriver {
         case (.tap(let count), let view?) where view.hearing.contains(.taps):
             let middle = Point(x: (view.placed?.width ?? 0) / 2, y: (view.placed?.height ?? 0) / 2)
             for run in 1...max(count, 1) {
-                if view.countsRuns {
+                if view.tapRun != nil {
                     view.heard(.tap(run: run))
                 } else {
                     view.heardButtonPress(.began, at: middle, byFinger: false)
                     view.heardButtonPress(.ended, at: middle, byFinger: false)
                 }
             }
-        case (.hold, let view?) where view.hearing.contains(.holds):
-            view.heardHold()
+        case (.longPress, let view?) where view.hearing.contains(.longPresses):
+            view.heardLongPress()
         case (.pan(let offset), let view?) where view.hearing.contains(.drags):
             // The press the relay tells from the view's middle - at its point of the window's content and of the
             // view - which the host layer's rule makes a drag.
@@ -231,10 +312,10 @@ final class WinUIDriver: HostDriver {
             view.heardPress(.letGo, at: on(offset), inView: inView(offset))
         // A throw's speed is the pointer's times, which no input a driver sends carries: the hand reaches the
         // host's entry as the relay would hand it, with the speed - ✓.
-        case (.sweep(let offset, let speed), let view?) where view.hearing.contains(.hand):
+        case (.sweep(let offset, let velocity), let view?) where view.hearing.contains(.hand):
             _ = view.heardHand(phase: GesturePhase.began.rawValue, moved: Point(x: 0, y: 0))
             _ = view.heardHand(phase: GesturePhase.changed.rawValue, moved: offset)
-            _ = view.heardHand(phase: GesturePhase.ended.rawValue, moved: Point(x: 0, y: 0), speed: speed)
+            _ = view.heardHand(phase: GesturePhase.ended.rawValue, moved: Point(x: 0, y: 0), velocity: velocity)
         // A view that hears no hand - an axis of keyframes alone - is told none: the relay reports a hand only where
         // the host listens for one, so a user's sweep reaches nothing there.
         case (.sweep, let view?) where !view.hearing.contains(.hand):
@@ -261,28 +342,34 @@ final class WinUIDriver: HostDriver {
             // As a click beside it: the flyout hidden while it is wanted, which tells its closing.
             guard let flyout = popover.flyout else { throw DriverCannot(act, on: element) }
             stateui_winui_popover_hide(flyout)
-        case (.close, _) where element.type == .window: stateui_winui_window_close(try window(of: element).handle)
+        // The close button, as its user presses it: the system's close command, which asks before the window goes.
+        case (.close, _) where element.type == .window:
+            stateui_winui_window_close_as_user(try window(of: element).handle)
         case (.close, _) where element.type == .page: try sheet(of: element).chose(-2)
-        case (.minimize, _) where element.type == .window: try state(of: element, minimized: true, activated: false)
-        case (.restore, _) where element.type == .window: try state(of: element, minimized: false, activated: true)
+        case (.minimize, _) where element.type == .window: try state(of: element, inBackground: true, activated: false)
+        case (.restore, _) where element.type == .window: try state(of: element, inBackground: false, activated: true)
         case (.openLink(let address), _):
             address.withCString { WinUICallbacks.table.linkOpened($0) }
         case (.switchAway, _) where element.type == .window:
-            for window in renderer?.windows ?? [] {
+            for window in runtime?.windows ?? [] {
                 WinUICallbacks.table.windowStateChanged(window.window.number, false, false)
             }
-        case (.switchBack, _) where element.type == .window: try state(of: element, minimized: false, activated: true)
+        case (.switchBack, _) where element.type == .window: try state(of: element, inBackground: false, activated: true)
         case (.bringToFront, _) where element.type == .window:
             let front = try window(of: element)
-            for window in renderer?.windows ?? [] where window.window !== front {
+            for window in runtime?.windows ?? [] where window.window !== front {
                 WinUICallbacks.table.windowStateChanged(window.window.number, false, false)
             }
-            try state(of: element, minimized: false, activated: true)
+            try state(of: element, inBackground: false, activated: true)
         case (.answer(let button, let words), _): try answer(button, typing: words, over: element)
         case (.answerFiles(let names), _): try answerFiles(names)
+        case (.lockFiles(let names), _):
+            for name in names {
+                try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: Self.files + "\\" + name)
+            }
         case (.answerShare(let shared), _):
-            guard renderer?.actToolkit.sharing != nil else { throw DriverCannot("answer a share sheet: none shows") }
-            renderer?.actToolkit.answerShareForTesting(shared: shared)
+            guard runtime?.actToolkit.sharing != nil else { throw DriverCannot("answer a share sheet: none shows") }
+            runtime?.actToolkit.answerShareForTesting(shared: shared)
         case (.accessibilityPress, let view?):
             // Narrator's press: the Invoke of the view's automation peer.
             _ = stateui_winui_press(view.handle)
@@ -297,17 +384,28 @@ final class WinUIDriver: HostDriver {
 
     /// Where the element's view stands in its window's content, as WinUI laid it out - an item in its cell included.
     func place(of element: MountedElement) throws -> Rect {
+        try checkLayout()
         guard let view = (element.native as? WinUIElement)?.view else {
             throw DriverCannot("read where \(element.type.name) stands")
         }
+        guard stateui_winui_is_loaded(view.handle) else { throw NotPlaced(element) }
         let (corner, size) = (view.origin, view.laidOutFrame)
         return Rect(x: corner.x, y: corner.y, width: size.width, height: size.height)
+    }
+
+    func drawnRect(of element: MountedElement) throws -> Rect {
+        guard let view = (element.native as? WinUIElement)?.view else {
+            throw DriverCannot("read where \(element.type.name) is drawn")
+        }
+        var bounds = [Double](repeating: 0, count: 4)
+        stateui_winui_drawn_bounds(view.handle, &bounds)
+        return Rect(x: bounds[0], y: bounds[1], width: bounds[2], height: bounds[3])
     }
 
     /// The sheet `element` stands in, on its window.
     func sheet(of element: MountedElement) throws -> WinUISheetView {
         guard let presented = element.enclosing(type: .sheet)?.children.first,
-              let sheet = renderer?.controller(of: element)?.sheetForTesting(presenting: presented)
+              let sheet = runtime?.controller(of: element)?.sheetForTesting(presenting: presented)
         else { throw DriverCannot("find the sheet") }
         return sheet
     }
@@ -321,19 +419,14 @@ final class WinUIDriver: HostDriver {
               stateui_winui_send_keys(window.handle, keys.key, keys.modifiers) else { throw NotInFront() }
     }
 
-    /// The case's window did not come in front of the others, so the system's keys were not sent.
-    struct NotInFront: Error, CustomStringConvertible {
-        var description: String { "the window did not come in front of the others; the system's keys were not sent" }
-    }
-
     func window(of element: MountedElement) throws -> WinUIWindow {
-        guard let window = renderer?.controller(of: element)?.window else { throw DriverCannot("find the window") }
+        guard let window = runtime?.controller(of: element)?.window else { throw DriverCannot("find the window") }
         return window
     }
 
     /// Tells the state of the window `element` stands in as its own events do.
-    private func state(of element: MountedElement, minimized: Bool, activated: Bool) throws {
-        WinUICallbacks.table.windowStateChanged(try window(of: element).number, minimized, activated)
+    private func state(of element: MountedElement, inBackground: Bool, activated: Bool) throws {
+        WinUICallbacks.table.windowStateChanged(try window(of: element).number, inBackground, activated)
     }
 
     /// A click on a button or a link, a menu's item chosen, a toolbar's action chosen, a view that hears taps pressed as
@@ -343,9 +436,6 @@ final class WinUIDriver: HostDriver {
         case let button as WinUIButtonView:
             stateui_winui_button_invoke(button.handle)
             return
-        case let link as WinUILinkView:
-            stateui_winui_button_invoke(link.handle)
-            return
         case let view? where view.hearing.contains(.taps):
             guard stateui_winui_press(view.handle) else { throw DriverCannot(.activate, on: element) }
             return
@@ -354,7 +444,7 @@ final class WinUIDriver: HostDriver {
         if Self.menuEntries.contains(element.type), let (button, index) = barMenuPlace(of: element) {
             if let (foot, place) = footPlace(of: button) {
                 let before = Self.itemsBefore(button, behindMore: foot.drawnBehindMore[place])
-                return stateui_winui_foot_bar_action_menu_choose(foot.handle, Int32(place), Int32(before + index))
+                return stateui_winui_bottom_toolbar_action_menu_choose(foot.handle, Int32(place), Int32(before + index))
             }
             if let place = try actionPlace(of: button) {
                 let bar = try window(of: button).titleBar
@@ -367,21 +457,53 @@ final class WinUIDriver: HostDriver {
             return
         }
         if [.toolbarButton, .toolbarToggle].contains(element.type), let (foot, index) = footPlace(of: element) {
-            foot.chose(index)
+            if foot.drawn[index].isEnabled, !stateui_winui_bar_action_press(foot.handle, Int32(index)) { foot.chose(index) }
             return
         }
         if [.toolbarButton, .toolbarToggle].contains(element.type), let index = try actionPlace(of: element) {
-            try window(of: element).titleBar.chose(index)
+            let bar = try window(of: element).titleBar
+            if bar.drawn[index].isEnabled, !stateui_winui_bar_action_press(bar.handle, Int32(index)) { bar.chose(index) }
             return
         }
         throw DriverCannot(.activate, on: element)
     }
 
+    /// Whether the relay tells `view` a press: it hears taps, or presses with no tap.
+    private static func hearsPresses(_ view: WinUIView) -> Bool {
+        !view.hearing.isDisjoint(with: [.taps, .presses])
+    }
+
+    /// The press under way taken away, as the relay reports a pointer WinUI cancelled or whose capture it lost: a
+    /// view that hears a press told it is cancelled, a button and a slider's thumb let go.
+    private func takeAway(_ view: WinUIView, _ element: MountedElement) throws {
+        var done = false
+        if Self.hearsPresses(view) {
+            view.heardButtonPress(.cancelled, at: .zero, byFinger: false)
+            done = true
+        }
+        switch view {
+        case let button as WinUIButtonView:
+            WinUICallbacks.table.held(button.number, false)
+            done = true
+        case let slider as WinUISliderView:
+            WinUICallbacks.table.held(slider.number, false)
+            done = true
+        default: break
+        }
+        if !done { throw DriverCannot(.cancelPress, on: element) }
+    }
+
     /// A pointer pressed down or let go: a button held, a slider's thumb taken, and a view that hears the pointer
     /// told.
+    /// `point` of `view` as a point of its window's content, where the relay tells a press.
+    private func windowPoint(_ point: Point, of view: WinUIView, _ element: MountedElement) -> Point {
+        let corner = (element.native as? WinUIElement)?.windowCorner ?? view.origin
+        return Point(x: corner.x + point.x, y: corner.y + point.y)
+    }
+
     private func press(_ view: WinUIView, down: Bool, at point: Point, _ element: MountedElement) throws {
         var done = false
-        if view.hearing.contains(.taps) {
+        if Self.hearsPresses(view) {
             view.heardButtonPress(down ? .began : .ended, at: point, byFinger: false)
             done = true
         }
@@ -416,8 +538,9 @@ final class WinUIDriver: HostDriver {
     private func scroll(_ items: WinUIItemsView, to target: Point) {
         let reach = items.standing.reach
         let landing = Point(x: min(max(target.x, 0), reach.x), y: min(max(target.y, 0), reach.y))
+        items.userScrolled()
         items.scrollForTesting(to: target)
-        renderer?.settle {
+        runtime?.settle {
             let offset = items.standing.offset
             return abs(offset.x - landing.x) < 0.5 && abs(offset.y - landing.y) < 0.5
         }
@@ -465,12 +588,12 @@ final class WinUIDriver: HostDriver {
         throw DriverCannot("answer a file dialog by \(names)")
     }
 
-    /// Types `words` as the whole of a field's words: written outside a program's write, which WinUI reports through
-    /// the keyboard's `TextChanging`; a box WinUI holds read only takes none, as its keyboard takes none.
+    /// Types `words` as the whole of a field's words, as its user does - selected all, then replaced: a step the
+    /// box's undo takes back; a box WinUI holds read only takes none, as its keyboard takes none.
     /// Design: docs/design/platforms/winui/conformance.md#typing
     private func type(_ words: String, into field: WinUITextInputView) {
         guard takesTyping(field) else { return }
-        stateui_winui_field_set_text(field.handle, words)
+        stateui_winui_field_type_as_user(field.handle, words)
     }
 
     /// Whether the keyboard reaches `field`: none reaches a text box WinUI holds read only.
@@ -505,7 +628,7 @@ final class WinUIDriver: HostDriver {
     }
 
     private static func emptyStore() {
-        for file in [WinUIPersistence.valuesFile, WinUIPersistence.scenesFile] {
+        for file in [WinUIKeptValues.valuesFile, WinUIKeptValues.scenesFile] {
             try? FileManager.default.removeItem(atPath: store + "\\" + file)
         }
     }
@@ -513,9 +636,9 @@ final class WinUIDriver: HostDriver {
     /// `element` dragged onto the view of id `target` - across the one of id `across` first - as the relay tells a
     /// drag: it starts, comes over the view crossed and goes, comes over the target and is let go there, and ends.
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
-        let act = UserAct.dragAndDrop(onto: target, across: across)
+        let act = DriverAction.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> WinUIView {
-            let found = (renderer?.runtime.tree.root?.first(id: .manual(id))?.native as? WinUIElement)?.view
+            let found = (runtime?.runtime.tree.root?.first(id: .named(id))?.native as? WinUIElement)?.view
             guard let found, found.offered.takesWords else { throw DriverCannot(act, on: element) }
             return found
         }
@@ -530,7 +653,7 @@ final class WinUIDriver: HostDriver {
         }
         let landing = try taking(target)
         landing.heardDrag(.dragOver)
-        landing.heardDrag(.dropped(words))
+        landing.heardDrag(.textDropped(words))
         source.heardDrag(.dragEnded)
     }
 }

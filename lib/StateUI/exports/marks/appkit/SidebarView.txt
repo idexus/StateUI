@@ -1,0 +1,8 @@
+# revision 10.1
+SidebarView: ✅
+SidebarView.showsSidebar: ✅
+SidebarView.showsSidebarChanged: ✅
+SidebarView.showsSidebarToggle: ✅
+SidebarView.sidebarBackground: ✅
+SidebarView.sidebarOverlayBackground: – A Mac sidebar always stands beside the detail: a window too narrow for both hides it.
+SidebarView.sidebarOverlays: ✅

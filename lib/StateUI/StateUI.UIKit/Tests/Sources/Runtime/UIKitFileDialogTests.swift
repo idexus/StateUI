@@ -16,7 +16,7 @@ private struct Saving: View {
 
     var body: some View {
         VStack {
-            Button("Save").onClicked(policy: .ignoreWhileRunning) {
+            Button("Save", policy: .ignoreWhileRunning) {
                 let text = FileType("Text", extensions: ["txt"])
                 answer = try await window.saveFile(Array("Kept".utf8), name: name, types: [text])?.name ?? "nothing"
             }
@@ -30,7 +30,7 @@ private struct Opening: View {
     @Environment(\.window) private var window
 
     var body: some View {
-        Button("Open").onClicked(policy: .ignoreWhileRunning) {
+        Button("Open", policy: .ignoreWhileRunning) {
             _ = try await window.openFiles(types: [
                 FileType("Text", extensions: ["txt", "md"]), FileType("Web page", extensions: ["html"]),
             ])
@@ -44,7 +44,7 @@ private struct Opening: View {
 final class UIKitFileDialogTests: XCTestCase {
     @MainActor
     func testAPickerThatSavesExportsAFileOfItsNameHoldingItsContents() throws {
-        let host = UIKitRenderer.running { Saving() }
+        let host = UIKitRuntime.running { Saving() }
         defer { host.finish() }
         host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
         host.settle { host.fileToolkit.showing?.picker?.presentingViewController != nil }
@@ -68,15 +68,15 @@ final class UIKitFileDialogTests: XCTestCase {
     @MainActor
     func testASaveNamedNothingExportsAFileNamedInTheSystemsLanguage() throws {
         let locale = StandardEnvironment.locale
-        let before = HostLocaleInfo(
+        let before = HostUserLocale(
             language: locale.language, timeZone: locale.timeZone,
             uses24HourClock: locale.uses24HourClock, firstDayOfWeek: locale.firstDayOfWeek,
             isMetric: locale.isMetric, writingDirection: locale.writingDirection, languages: locale.languages)
-        defer { HostBoundary.setLocaleInfo(before) }
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        defer { HostBoundary.setUserLocale(before) }
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
-        let host = UIKitRenderer.running { Saving(name: "") }
+        let host = UIKitRuntime.running { Saving(name: "") }
         defer { host.finish() }
         host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
         host.settle { host.fileToolkit.showing?.picker?.presentingViewController != nil }
@@ -87,7 +87,7 @@ final class UIKitFileDialogTests: XCTestCase {
 
     @MainActor
     func testAPickerThatOpensOffersEveryKindsFilesSeveralWhereAsked() throws {
-        let host = UIKitRenderer.running { Opening() }
+        let host = UIKitRuntime.running { Opening() }
         defer { host.finish() }
         host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
         host.settle { host.fileToolkit.showing?.picker?.presentingViewController != nil }

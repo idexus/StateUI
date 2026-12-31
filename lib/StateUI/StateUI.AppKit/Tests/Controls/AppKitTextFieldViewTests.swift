@@ -13,18 +13,18 @@ import XCTest
 final class AppKitTextFieldViewTests: XCTestCase {
     /// The render that follows a keystroke carries the typed text back. It
     /// must not move the caret the user is typing at, even when the entry
-    /// describes a caret position: only a change of that position moves it.
+    /// describes a selection: only a change of that selection moves it.
     @MainActor
     func testReapplyingTheTypedTextKeepsTheUsersCaret() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        var entry = HostPatch(id: .manual("entry"), type: .textField)
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.text] = .string("")
-        entry.properties[.cursorPosition] = .number(0)
-        renderer.applyForTesting(tree(entry))
+        entry.properties[.selection] = TextSelection().memberValue
+        host.applyForTesting(tree(entry))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("entry")) as? AppKitTextFieldView)
+            host.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 80),
             styleMask: .titled,
@@ -36,9 +36,9 @@ final class AppKitTextFieldViewTests: XCTestCase {
         let editor = try XCTUnwrap(view.textField.currentEditor() as? NSTextView)
         editor.insertText("abc", replacementRange: editor.selectedRange())
 
-        var typed = HostPatch(id: .manual("entry"), type: .textField)
+        var typed = HostPatch(id: .named("entry"), type: .textField)
         typed.properties[.text] = .string("abc")
-        renderer.applyForTesting(changedTree(typed))
+        host.applyForTesting(changedTree(typed))
 
         XCTAssertEqual(view.textField.stringValue, "abc")
         XCTAssertEqual(editor.selectedRange(), NSRange(location: 3, length: 0))
@@ -210,9 +210,9 @@ final class AppKitTextFieldViewTests: XCTestCase {
     /// A field's font family reaches its native field.
     @MainActor
     func testATextFieldsFontFamilyComesThroughTheHost() throws {
-        let renderer = AppKitRenderer.running { TextField("Ada").fontFamily("Menlo") }
-        defer { renderer.finish() }
-        let field = try XCTUnwrap(renderer.nativeViews(AppKitTextFieldView.self).first)
+        let host = AppKitRuntime.running { TextField("Ada").font(.family("Menlo")) }
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.nativeViews(AppKitTextFieldView.self).first)
 
         XCTAssertEqual(field.textField.font?.familyName, "Menlo")
     }
@@ -223,7 +223,7 @@ final class AppKitTextFieldViewTests: XCTestCase {
     /// all three on.
     @MainActor
     func testATextFieldsEditingSettingsComeThroughTheHost() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
                 TextField("Plain")
                 TextField("Kept").isReadOnly(true)
@@ -231,8 +231,8 @@ final class AppKitTextFieldViewTests: XCTestCase {
                 TextField("Unchecked").isSpellCheckEnabled(false).isTextPredictionEnabled(false)
             }
         }
-        defer { renderer.finish() }
-        let fields = renderer.nativeViews(AppKitTextFieldView.self).map { $0.textField }
+        defer { host.finish() }
+        let fields = host.nativeViews(AppKitTextFieldView.self).map { $0.textField }
         XCTAssertEqual(fields.count, 4)
         guard fields.count == 4 else { return }
 
@@ -249,11 +249,11 @@ final class AppKitTextFieldViewTests: XCTestCase {
     @MainActor
     func testReturnInATextFieldReachesItsSubmitHandler() throws {
         let submitted = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             TextField("Ada").onSubmitted { submitted.values.append("submitted") }
         }
-        defer { renderer.finish() }
-        let field = try XCTUnwrap(renderer.nativeViews(AppKitTextFieldView.self).first)
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.nativeViews(AppKitTextFieldView.self).first)
 
         try pressReturn(in: field.textField)
 
@@ -265,11 +265,11 @@ final class AppKitTextFieldViewTests: XCTestCase {
     @MainActor
     func testTypingInATextFieldReachesItsTextHandler() throws {
         let texts = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             TextField("").onTextChanged { texts.values.append($0) }
         }
-        defer { renderer.finish() }
-        let field = try XCTUnwrap(renderer.nativeViews(AppKitTextFieldView.self).first)
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.nativeViews(AppKitTextFieldView.self).first)
 
         field.typeForTesting("a")
         field.typeForTesting("ad")
@@ -308,9 +308,19 @@ final class AppKitTextFieldViewTests: XCTestCase {
             secure: secure,
             maximumLength: maximumLength,
             traits: traits,
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false)
+    }
+
+    /// An outline nought wide is none at all: the bezel steps aside, as for an outline drawn; a field nothing
+    /// outlines keeps it.
+    @MainActor
+    func testAnOutlineNoughtWideTakesTheBezelAway() {
+        let plain = AppKitTextFieldView(), own = AppKitTextFieldView()
+        plain.setOutline(stroke: nil, lineWidth: 0, shape: nil)
+        own.setOutline(stroke: nil, lineWidth: nil, shape: nil)
+        XCTAssertFalse(plain.textField.isBezeled, "no frame")
+        XCTAssertTrue(own.textField.isBezeled, "the platform's own")
     }
 }
 

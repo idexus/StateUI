@@ -9,7 +9,7 @@ import CStateUIGTK
 /// Design: docs/design/platforms/gtk/controls.md#a-pickers-segments-and-radio-buttons
 @MainActor
 final class GTKChoiceGroupView: GTKView, GTKChoosing {
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
 
     /// Whether the values stand as segments rather than as radio buttons.
     private let segmented: Bool
@@ -17,8 +17,8 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
     /// A button for each value, in order.
     private var buttons: [GTKWidget] = []
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     private var wordsClass: String?
 
@@ -30,23 +30,21 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
         if segmented { gtk_widget_add_css_class(widget, "linked") }
     }
 
-    var chosen: Int? { buttons.firstIndex(where: isActive) }
+    var selectedIndex: Int? { buttons.firstIndex(where: isActive) }
 
-    var offered: [String] { written.choices }
+    var options: [String] { written.options.map(\.words) }
 
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool) {
-        let write = written.write(choices, chosen: chosen, choiceChanged: writeChosen)
-        if let shown = write.choices { offer(shown) }
-        guard write.writesChoice else { return }
-        for (place, button) in buttons.enumerated() { setActive(button, place == write.chosen) }
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+        if let shown = write.options { offer(shown) }
+        guard write.writesSelection else { return }
+        for (place, button) in buttons.enumerated() { setActive(button, place == write.selectedIndex) }
     }
 
     /// A button for each of `shown`, in order, the first leading the group the others join.
-    private func offer(_ shown: [String]) {
+    private func offer(_ shown: [ShownChoice]) {
         for button in buttons { gtk_box_remove(widget.of(GtkBox.self), button) }
-        buttons = shown.map { caption in
-            segmented ? gtk_toggle_button_new_with_label(caption)! : gtk_check_button_new_with_label(caption)!
-        }
+        buttons = shown.map(button)
         for button in buttons {
             if let leader = buttons.first, button != leader {
                 if segmented {
@@ -65,10 +63,27 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
         }
     }
 
-    /// A button turned on or off: the one now on is the choice.
+    /// The button showing `option`: GTK's own label where it is words alone.
+    private func button(_ option: ShownChoice) -> GTKWidget {
+        guard let padded = GTKChoiceFace.buttonClass(option) else {
+            return segmented
+                ? gtk_toggle_button_new_with_label(option.words)! : gtk_check_button_new_with_label(option.words)!
+        }
+        let button = segmented ? gtk_toggle_button_new()! : gtk_check_button_new()!
+        let face = GTKChoiceFace.make(option)
+        if segmented {
+            gtk_button_set_child(button.of(GtkButton.self), face)
+            gtk_widget_add_css_class(button, padded)
+        } else {
+            gtk_check_button_set_child(button.of(GtkCheckButton.self), face)
+        }
+        return button
+    }
+
+    /// A button turned on or off: the one now on is the selection.
     private func toggled() {
-        guard let chosen else { return }
-        onChosen?(chosen)
+        guard let selectedIndex else { return }
+        onSelectionChanged?(selectedIndex)
     }
 
     func choose(_ place: Int) {
@@ -97,6 +112,6 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

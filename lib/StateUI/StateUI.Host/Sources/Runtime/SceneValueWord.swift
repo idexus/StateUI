@@ -6,14 +6,14 @@
 /// A value a scene keeps as the words a host writes it in: its kind's letter, then its words.
 enum SceneValueWord {
     /// A value as its words, its kind's letter first; nil for a value no scene keeps.
-    static func word(of value: HostValue) -> String? {
+    static func word(of value: MemberValue) -> String? {
         if let bool = value.bool { return bool ? "btrue" : "bfalse" }
         if let number = value.number { return "n\(number)" }
         return value.string.map { "s\($0)" }
     }
 
     /// The value words of `word`'s kind read as; nil for words of no kind.
-    static func value(_ word: String) -> HostValue? {
+    static func value(_ word: String) -> MemberValue? {
         let words = String(word.dropFirst())
         switch word.first {
         case "b": return .bool(words == "true")

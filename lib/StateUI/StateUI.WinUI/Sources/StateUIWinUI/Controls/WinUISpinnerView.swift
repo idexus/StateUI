@@ -6,7 +6,7 @@ import CStateUIWinUI
 
 /// An Spinner: WinUI's `ProgressRing`, turning while its work runs.
 @MainActor
-final class WinUIActivityIndicatorView: WinUIView {
+final class WinUISpinnerView: WinUIView {
     init() {
         super.init { _ in stateui_winui_progress_ring_make() }
     }
@@ -21,5 +21,5 @@ final class WinUIActivityIndicatorView: WinUIView {
 
     /// None: WinUI paints a progress ring's Background as its track, which a color there would recolor - its
     /// register's `notPlanned`.
-    override func setBackground(_ value: HostValue?) {}
+    override func setBackground(_ value: MemberValue?) {}
 }

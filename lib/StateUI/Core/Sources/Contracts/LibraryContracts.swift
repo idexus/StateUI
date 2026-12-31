@@ -11,8 +11,8 @@
         AutomationElementContract.self,
         VisualElementContract.self,
         ViewContract.self,
-        LayoutContract.self,
-        StackContract.self,
+        LayoutElementContract.self,
+        StackElementContract.self,
         TextInputContract.self,
         ShapeContract.self,
         FilledShapeContract.self,
@@ -30,20 +30,25 @@
         ClickElementContract.self,
         RangeElementContract.self,
         SubmitElementContract.self,
+        TextFieldElementContract.self,
         SessionElementContract.self,
         HoverElementContract.self,
         PressElementContract.self,
+        ControlContentElementContract.self,
         PresentedElementContract.self,
         PopupElementContract.self,
         ToggleElementContract.self,
+        ChoiceElementContract.self,
         TextColorElementContract.self,
         FontElementContract.self,
         TextAlignmentElementContract.self,
         LineHeightElementContract.self,
-        TrackingElementContract.self,
-        DecorableTextElementContract.self,
+        LetterSpacingElementContract.self,
+        TextDecorationsElementContract.self,
         PaddingElementContract.self,
         BorderElementContract.self,
+        SafeAreaElementContract.self,
+        DividedElementContract.self,
         ContentModeElementContract.self,
         TintElementContract.self,
         LanguageElementContract.self,
@@ -51,33 +56,39 @@
         FocusElementContract.self,
         RefreshElementContract.self,
         BarElementContract.self,
+        BottomBarElementContract.self,
         ActionElementContract.self,
         ButtonMenuElementContract.self,
         TextAndIconElementContract.self,
+        IconPlacementElementContract.self,
         PageElementContract.self,
         OpenedLinkElementContract.self,
+        WindowCloseElementContract.self,
     ]
 
     /// Every element: one contract per node type the library declares.
     public static let elements: [any ElementContract.Type] = [
-        SpinnerContract.self, AnchorContract.self, ApplicationContract.self, BottomBarContract.self,
-        ButtonContract.self, ButtonMenuContract.self, CanvasContract.self, CapsuleContract.self, CheckBoxContract.self,
+        SpinnerContract.self, AnchorContract.self, ApplicationContract.self,
+        SafeAreaInsetContract.self, ScrollEdgeContract.self,
+        ButtonContract.self, ButtonMenuContract.self, CanvasContract.self, CapsuleContract.self,
         ColorPickerContract.self, ContextMenuContract.self, DatePickerContract.self,
-        EllipseContract.self, FillContract.self, GridContract.self, HStackContract.self, ImageContract.self,
+        EllipseContract.self, SurfaceContract.self, GridContract.self, ImageContract.self,
         ItemsViewContract.self,
         TextContract.self,
-        MotionLayoutContract.self, LineContract.self, LinkContract.self, MapContract.self, MenuBarContract.self,
-        MenuContract.self, MenuItemContract.self, MenuToggleContract.self, MenuSeparatorContract.self, SeparatorContract.self,
+        LayoutContract.self, LineContract.self, MapContract.self, MenuBarContract.self,
+        MenuContract.self, MenuItemContract.self, MenuToggleContract.self, MenuPickerContract.self, MenuHeadingContract.self, MenuSeparatorContract.self, SeparatorContract.self,
         NavigationStackContract.self, OverlayContract.self, PageContract.self, PathContract.self,
-        PickerContract.self, PopoverContract.self, SheetContract.self, MarkerContract.self, PolygonContract.self, PolylineContract.self,
+        PickerContract.self, PopoverContract.self, SheetContract.self, MapMarkerContract.self, PolygonContract.self,
+        PolylineContract.self,
         ProgressBarContract.self,
         RectangleContract.self, SceneContract.self, ScrollViewContract.self,
-        SearchFieldContract.self, SliderContract.self, SpaceContract.self, TextSpanContract.self,
-        TextSpansContract.self, SplitViewContract.self, StepperContract.self, SwitchContract.self,
+        SearchFieldContract.self, SliderContract.self, SpacerContract.self, TextSpanContract.self,
+        TextSpansContract.self, SidebarViewContract.self, StepperContract.self, ToggleContract.self,
         TabViewContract.self, TextEditorContract.self, TextFieldContract.self, TimePickerContract.self,
-        TitleViewContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self, ToolbarLabelContract.self,
-        ToolbarToggleContract.self,
-        VStackContract.self, WebViewContract.self,
+        ControlContentContract.self, ToolbarContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self,
+        ToolbarLabelContract.self,
+        ToolbarSearchFieldContract.self, ToolbarSpacerContract.self, ToolbarToggleContract.self,
+        SplitDividerContract.self, SplitViewContract.self, StackContract.self, WebViewContract.self,
         WindowContract.self, ZStackContract.self,
     ]
 
@@ -87,12 +98,12 @@
     /// Every property's facts, by the key it crosses under - what the differ
     /// asks of a property it holds only a token for.
     /// Design: docs/design/contracts/member-facts.md#one-key-one-set-of-facts
-    static let facts: [Prop: MemberFacts] = {
-        var facts: [Prop: MemberFacts] = [:]
+    static let facts: [PropertyKey: MemberFacts] = {
+        var facts: [PropertyKey: MemberFacts] = [:]
 
         for contract in all {
             for case let member as any PropertyMember in contract.members {
-                facts[Prop(key: member.memberKey)] = member.facts
+                facts[PropertyKey(key: member.memberKey)] = member.facts
             }
         }
 
@@ -103,10 +114,10 @@
 extension LibraryContracts {
     /// The properties another value of which makes the element anew, in their names' order.
     /// Design: docs/design/core/identity-and-diffing.md#another-kind-of-view
-    static let remaking: [Prop] = facts.filter { $0.value.remakes }.keys.sorted()
+    static let remaking: [PropertyKey] = facts.filter { $0.value.remakes }.keys.sorted()
 }
 
-extension Prop {
+extension PropertyKey {
     /// What the members of this name say: whether a change animates, whether a
     /// lost value is cleared, which of a view's values it is. A name no library
     /// contract declares - an application's own - animates, is cleared, and

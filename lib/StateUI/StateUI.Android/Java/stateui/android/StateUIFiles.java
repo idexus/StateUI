@@ -97,7 +97,7 @@ final class StateUIFiles {
         }
     }
 
-    /** The MIME type of the files ending in `extension`; any where none is known. */
+    /** The MIME type of the files ending in `extension`; `application/octet-stream` where none is known. */
     private static String type(String extension) {
         String type = extension == null ? null : MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
         return type == null ? "application/octet-stream" : type;
@@ -159,6 +159,36 @@ final class StateUIFiles {
 
     private static void answer(long ticket, String[] addresses, String[] names, String failure) {
         ui.post(() -> StateUIHost.filesChosen(ticket, addresses, names, failure));
+    }
+
+    /** Whether the document at `address` opens for reading. */
+    private static boolean opensToRead(ContentResolver resolver, String address) {
+        try (InputStream stream = resolver.openInputStream(Uri.parse(address))) {
+            return stream != null;
+        } catch (Exception gone) {
+            return false;
+        }
+    }
+
+    static void replaceContents(Context context, long ticket, String address, byte[] contents) {
+        ContentResolver resolver = context.getContentResolver();
+        new Thread(() -> {
+            String error = null;
+            boolean started = false;
+            try (OutputStream stream = resolver.openOutputStream(Uri.parse(address), "wt")) {
+                if (stream == null) throw new java.io.FileNotFoundException();
+                started = true;
+                stream.write(contents);
+            } catch (SecurityException | java.io.FileNotFoundException refused) {
+                // A document that still opens for reading is there and denies writing; one that opens for nothing -
+                // its grant gone - is lost.
+                error = started ? "outcomeUnknown" : opensToRead(resolver, address) ? "readOnly" : "accessLost";
+            } catch (Exception failed) {
+                error = "outcomeUnknown";
+            }
+            String result = error;
+            ui.post(() -> StateUIHost.fileRead(ticket, new byte[0], result));
+        }).start();
     }
 
     /**

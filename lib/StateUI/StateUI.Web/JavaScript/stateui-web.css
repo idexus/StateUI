@@ -13,6 +13,8 @@
   --stateui-accent: light-dark(#4f46e5, #8b85ff);
   --stateui-surface: light-dark(#ffffff, #111216);
   --stateui-raised: light-dark(#f6f7f9, #191b21);
+  /* What stands over the shade - a question - lighter in the dark than the page the shade darkens around it. */
+  --stateui-elevated: light-dark(#ffffff, #2a2b31);
   /* A sidebar beside the page lets the window through, a breath lighter or darker. */
   --stateui-sidebar-own: light-dark(rgb(255 255 255 / 0.45), rgb(0 0 0 / 0.22));
   --stateui-text: light-dark(#17181c, #eceef2);
@@ -29,7 +31,9 @@
   --stateui-slide: 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
   --stateui-raised-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.14);
   --stateui-focus: 0 0 0 3px color-mix(in srgb, var(--stateui-accent) 38%, transparent);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* The words' own family, named so what stands inside a control can ask for the page's again. */
+  --stateui-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--stateui-family);
 }
 
 /* The words stand at the sizes the page gives them: a phone's browser enlarges none it finds in a wide block. */
@@ -49,11 +53,16 @@ body {
 *, *::before, *::after { box-sizing: border-box; }
 /* A button is pressed, never read: a finger held on one selects none of its words, nor offers their callout. */
 button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* A control shows its own press: the gray box a phone's browser flashes as a finger lifts lies over none of them - a
+   link's words alone keep it, having no press of their own. */
+button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-highlight-color: transparent; }
 /* The width the layout gives a view is its own: a child does not take it. */
 @property --stateui-width { syntax: "*"; inherits: false; }
 [hidden] { display: none !important; }
 
-/* While the application loads: its name, a ring turning and a bar of how much has come, in the page's middle. */
+/* While the application loads: its name, a ring turning and a bar of how much has come, in the page's middle - on the
+   page's own ground: Safari's bars keep the first color of an opaque ground over the page's edges
+   (pages.md#the-color-under-the-window). */
 .stateui-loading {
   position: fixed;
   inset: 0;
@@ -62,7 +71,6 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   place-content: center;
   justify-items: center;
   gap: 18px;
-  background: var(--stateui-page, var(--stateui-surface));
   transition: opacity 0.3s ease;
 }
 .stateui-loading[data-done] { opacity: 0; pointer-events: none; }
@@ -111,16 +119,19 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-window:has(> .stateui-bar:not([hidden])) > :is(.stateui-room, .stateui-overlays) {
   --stateui-over-top: calc(var(--stateui-bar-height) + env(safe-area-inset-top, 0px));
 }
-/* What a page stands its content clear of is nothing more to what stands in it - but its bottom bar, over the foot of
+/* What a page stands its content clear of is nothing more to what stands in it - but its bar at its foot, over the foot of
    the page's whole room, which stands on what stands under the room. */
-[data-pads~="top"] > :not(.stateui-bottom-bar) { --stateui-over-top: 0px; }
-[data-pads~="left"] > :not(.stateui-bottom-bar) { --stateui-over-left: 0px; }
-[data-pads~="bottom"] > :not(.stateui-bottom-bar) { --stateui-over-bottom: 0px; }
-[data-pads~="right"] > :not(.stateui-bottom-bar) { --stateui-over-right: 0px; }
-/* A page's bottom bar over the foot of its room, as the window's bar is over its top: the page stands clear of it, its
+[data-pads~="top"] > :not(.stateui-foot-bar, .stateui-safe-area) { --stateui-over-top: 0px; }
+[data-pads~="left"] > :not(.stateui-foot-bar, .stateui-safe-area) { --stateui-over-left: 0px; }
+[data-pads~="bottom"] > :not(.stateui-foot-bar, .stateui-safe-area) { --stateui-over-bottom: 0px; }
+[data-pads~="right"] > :not(.stateui-foot-bar, .stateui-safe-area) { --stateui-over-right: 0px; }
+/* What of a page is safe, read by the host: two boxes as large as the depths the page pads by, which nothing sees
+   or hits. */
+.stateui-safe-area { position: absolute; visibility: hidden; pointer-events: none; }
+/* A page's bar at its foot, over the foot of its room, as the window's bar is over its top: the page stands clear of it, its
    rows scrolling under it where the page says so. It stands on the page while nothing passes under it, and on a blur
    while the rows do, a line along it where the edge is hard (data-under, data-edge, layout.md#a-bar-at-the-foot). */
-.stateui-bottom-bar {
+.stateui-foot-bar {
   position: absolute;
   left: 0;
   right: 0;
@@ -129,32 +140,66 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   display: grid;
   padding: 0 var(--stateui-over-right) var(--stateui-over-bottom) var(--stateui-over-left);
 }
-.stateui-bottom-bar[hidden] { display: none; }
-.stateui-bottom-bar[data-under]::before {
+.stateui-foot-bar[hidden] { display: none; }
+.stateui-foot-bar[data-under]::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* The page's own hue over the blur in BottomBarPlace.tint's share. */
+  /* The page's own hue over the blur in InsetGround.tint's share. */
   background: color-mix(in srgb, var(--stateui-page, var(--stateui-surface)) 50%, transparent);
   backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
 }
 /* A hard edge draws a line along the top. */
-.stateui-bottom-bar[data-under][data-edge="hard"]::before { border-top: 0.5px solid var(--stateui-separator); }
+.stateui-foot-bar[data-under][data-edge="hard"]::before { border-top: 0.5px solid var(--stateui-separator); }
+/* What an inset's layer draws while content passes under it, as a page's bars do: a blur in the page's hue under the
+   inset, and a line over it along a hard edge (layout.md#a-scrolling-boundary). */
+.stateui-inset-ground, .stateui-inset-line { position: absolute; pointer-events: none; }
+.stateui-inset-ground[hidden], .stateui-inset-line[hidden] { display: none; }
+.stateui-inset-ground {
+  z-index: -1;
+  background: color-mix(in srgb, var(--stateui-page, var(--stateui-surface)) 50%, transparent);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+}
+.stateui-inset-line { z-index: 2147483647; background: var(--stateui-separator); }
 /* A page's bar at its foot (.toolbar(.bottom)), under its view: its groups at either edge, in the window's bar's
    buttons. */
 .stateui-bottom-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   min-height: 52px;
   padding: 0 12px;
   color: var(--stateui-text);
 }
 .stateui-bottom-toolbar[hidden] { display: none; }
+/* The end group keeps its edge even when the empty start group is hidden. */
+.stateui-bottom-toolbar > .stateui-bar-actions:not([data-edge="start"]) { margin-inline-start: auto; }
+/* A toolbar standing in content: the same bar as a view, on the ground and in the color it is given - its view's
+   own background where its bar is given none, and nothing where neither is said. */
+.stateui-toolbar {
+  background: var(--stateui-bar-background, var(--stateui-view-background, transparent));
+  backdrop-filter: var(--stateui-bar-filter, none);
+  -webkit-backdrop-filter: var(--stateui-bar-filter, none);
+  color: var(--stateui-bar-foreground, var(--stateui-text));
+}
+/* It stands as wide as its room, whatever its words ask: they take the room its actions leave, ending short in an
+   ellipsis, so the actions it can hold stay on it (`BarFit`). */
+.stateui-bottom-toolbar { min-width: 0; }
+.stateui-bottom-toolbar > .stateui-bar-actions:not(:has(.stateui-bar-label)),
+.stateui-bottom-toolbar .stateui-bar-group:not(:has(.stateui-bar-label)),
+.stateui-bottom-toolbar button { flex-shrink: 0; }
+.stateui-bottom-toolbar .stateui-bar-label { min-width: 0; }
+.stateui-bottom-toolbar .stateui-bar-label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.stateui-bottom-toolbar .stateui-bar-label > :not(span) { flex: none; }
+/* The bar's room (a Spacer on the bar): flexible room takes the free room of its edge, an edge holding it taking the
+   bar's; fixed room stands as wide as it says. */
+.stateui-bar-room { flex: 1 1 0; min-width: 0; align-self: stretch; }
+.stateui-bar-room[data-width] { flex: none; }
+.stateui-bottom-toolbar > .stateui-bar-actions[data-flexes] { flex-grow: 1; }
 
 /* The window: its bar over the room its pages stand in. */
 .stateui-window {
@@ -185,9 +230,9 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   -webkit-backdrop-filter: var(--stateui-bar-filter, saturate(180%) blur(18px));
 }
 /* A clear bar stands on what is under it while nothing of the page is, and on a blur in the page's hue while the
-   page's rows pass under it - the bottom bar's automatic edge (data-under, layout.md#a-bar-at-the-top); a hard edge
-   adds a line along its foot, and none shows the rows as they are (data-edge). */
-.stateui-bar[data-clear][data-under]:not([data-edge="none"])::before {
+   page's rows pass under it - an edge (data-under, layout.md#a-bar-at-the-top); a hard edge
+   adds a line along its foot (data-edge). */
+.stateui-bar[data-clear][data-under]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -198,13 +243,11 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
 }
 .stateui-bar[data-clear][data-under][data-edge="hard"]::before { border-bottom: 0.5px solid var(--stateui-separator); }
-/* The room between the bar's parts, its own buttons and its groups: the application's (toolbarSpacing), else these. */
+/* The room between the bar's parts, its own buttons and its groups: the application's (barGroupSpacing), else these. */
 .stateui-bar-lead, .stateui-bar-side, .stateui-bar-start {
   display: flex; align-items: center; gap: var(--stateui-bar-spacing, 10px); min-width: 0;
 }
 .stateui-bar:not([data-sidebar]) .stateui-bar-title[data-repeats] { display: none; }
-/* A view a page declares in place of its title stands where the title would, at its own size. */
-.stateui-bar-title[data-holds-view] { display: grid; justify-items: center; overflow: visible; font-weight: inherit; font-size: inherit; }
 .stateui-bar-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 /* The application's mark before its name: as tall as the name and the line under it, as wide as its picture is at
    that height - its own size held for no room. */
@@ -228,8 +271,31 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-bar[data-crowded] { grid-template-columns: auto minmax(0, 1fr) auto; }
 .stateui-bar[data-crowded] .stateui-bar-title { text-align: center; }
 .stateui-bar-title[data-squeezed] { visibility: hidden; }
+/* A title the page stands at the bar's start takes the room the actions leave, never the middle (BarFit), its words
+   at that room's start. */
+.stateui-bar[data-title-position="start"] .stateui-bar-title { text-align: start; }
+/* The page's search at the bar's end: a field as wide as a search box stands, folded into its magnifier where the
+   bar has no room for it, and - opened from there - in the room of the title and the actions, beside the way back:
+   the end's part takes the title's column through the bar's end, the title and the other actions leave the line
+   while the field holds it, so nothing of the bar stands under the field (pages.md#a-search-with-no-room). A
+   sheet's button closing it stays beside the field: it is the way out of the sheet. */
+.stateui-bar-search, .stateui-bar-search-part { display: flex; align-items: center; min-width: 0; }
+.stateui-bar-search > .stateui-field { width: 200px; min-width: 0; }
+.stateui-bar[data-search="opened"] .stateui-bar-title { display: none; }
+.stateui-bar[data-search="opened"] > .stateui-bar-actions { grid-column: 2 / -1; justify-self: stretch; min-width: 0; }
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] > .stateui-bar-actions > :not(.stateui-bar-search-part, [data-closes]) { display: none; }
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] :is(.stateui-bar-search, .stateui-bar-search-part) { flex: 1 1 auto; }
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] .stateui-bar-search > .stateui-field { width: 100%; }
+/* On a strip the field takes the free room, no narrower than a few words. */
+.stateui-bottom-toolbar[data-search="field"] .stateui-bar-search-part { flex: 1 1 160px; min-width: 160px; }
+.stateui-bottom-toolbar[data-search="field"] .stateui-bar-search { flex: 1 1 auto; }
+.stateui-bottom-toolbar[data-search="field"] .stateui-bar-search > .stateui-field { width: 100%; }
+/* It asks for no least width of its own, as a field in a page's room does; opened, the other end leaves it the strip. */
+.stateui-bottom-toolbar[data-search] .stateui-bar-search > input.stateui-field { min-width: 0; field-sizing: fixed; }
+.stateui-bottom-toolbar[data-search="opened"] > .stateui-bar-actions { flex: 1 1 0; }
+.stateui-bottom-toolbar[data-search="opened"] > .stateui-bar-actions:not(:has(> .stateui-bar-search-part)) { display: none; }
 
-/* With a split view, five columns: the part over the sidebar - the toggle alone while the sidebar is hidden - what
+/* With a sidebar view, five columns: the part over the sidebar - the toggle alone while the sidebar is hidden - what
    leads the detail, the title, the trailing actions, and a last part as wide as the first while the sidebar is
    hidden and none beside it shown, so the title stands centered over the detail beside a sidebar shown and over the
    whole bar else. The first and last widths move as the sidebar does (`data-moves`); the columns between follow
@@ -246,6 +312,9 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-bar[data-sidebar][data-moves] {
   transition: --stateui-bar-first var(--stateui-slide), --stateui-bar-last var(--stateui-slide);
 }
+/* A hidden sidebar's part holds nothing where its toggle is hidden: the way back stands at the bar's start. */
+.stateui-bar[data-sidebar="hidden"][data-toggle="none"] { --stateui-bar-first: 12px; --stateui-bar-last: 12px; }
+.stateui-bar[data-sidebar="hidden"][data-toggle="none"] .stateui-bar-side { padding-inline: 0; }
 .stateui-bar[data-sidebar] .stateui-bar-lead { display: contents; }
 .stateui-bar[data-sidebar] .stateui-bar-side {
   position: relative;
@@ -267,9 +336,38 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-bar[data-sidebar][data-moves] .stateui-bar-start { transition: padding var(--stateui-slide); }
 .stateui-bar[data-sidebar] .stateui-bar-title { grid-column: 3; padding-inline: 10px; }
 .stateui-bar[data-sidebar] > .stateui-bar-actions { grid-column: 4 / 6; margin-inline-end: 12px; }
+/* Its columns stand with no gap of their own: the opened search keeps the bar's spacing from the way back. */
+.stateui-bar[data-sidebar][data-search="opened"] > .stateui-bar-actions {
+  grid-column: 3 / -1;
+  margin-inline-start: var(--stateui-bar-spacing, 10px);
+}
 .stateui-bar[data-sidebar][data-crowded] { grid-template-columns: var(--stateui-bar-first) auto minmax(0, 1fr) auto 0px; }
-/* Over a drawer the part over the sidebar is as wide as what it holds. */
+/* Over a drawer the part over the sidebar is as wide as what it holds. An open drawer's top is the bar's part over
+   it, as a sidebar beside a page has: the bar stands over the drawer and its shade, that part as wide as the drawer
+   on the drawer's ground, the application's name in it and the toggle that closes the drawer; what the bar holds for
+   the page stands under the shade with the page. */
 @media (max-width: 899.98px) {
+  .stateui-window > .stateui-bar[data-sidebar="shown"] {
+    z-index: 31;
+    --stateui-bar-first: min(86vw, var(--stateui-sidebar-width));
+    --stateui-bar-last: 0px;
+  }
+  .stateui-bar[data-sidebar="shown"] .stateui-bar-side {
+    background: var(--stateui-sidebar-overlay-layer, var(--stateui-sidebar-overlay-ground, var(--stateui-raised)));
+    backdrop-filter: var(--stateui-sidebar-overlay-filter, none);
+    -webkit-backdrop-filter: var(--stateui-sidebar-overlay-filter, none);
+  }
+  .stateui-bar[data-sidebar="shown"] .stateui-bar-brand {
+    position: static;
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    padding-inline-start: 8px;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease 0.1s;
+  }
+  .stateui-bar[data-sidebar="shown"] :is(.stateui-bar-start, .stateui-bar-title),
+  .stateui-bar[data-sidebar="shown"] > .stateui-bar-actions { visibility: hidden; }
   .stateui-bar[data-sidebar="shown"][data-side-acts] {
     grid-template-columns: minmax(var(--stateui-bar-first), max-content) minmax(0, 1fr) auto minmax(0, 1fr) var(--stateui-bar-last);
   }
@@ -290,7 +388,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
     -webkit-backdrop-filter: var(--stateui-sidebar-filter, none);
   }
   .stateui-bar[data-sidebar="shown"][data-clear][data-under]::before { inset-inline-start: var(--stateui-sidebar-width); }
-  .stateui-bar[data-sidebar="shown"][data-clear][data-side-under]:not([data-edge="none"]) .stateui-bar-side::before {
+  .stateui-bar[data-sidebar="shown"][data-clear][data-side-under] .stateui-bar-side::before {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -301,7 +399,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
     backdrop-filter: blur(20px) saturate(1.6);
     -webkit-backdrop-filter: blur(20px) saturate(1.6);
   }
-  .stateui-bar[data-sidebar="shown"][data-clear][data-side-under][data-edge="hard"] .stateui-bar-side::before {
+  .stateui-bar[data-sidebar="shown"][data-clear][data-side-under][data-side-edge="hard"] .stateui-bar-side::before {
     border-bottom: 0.5px solid var(--stateui-separator);
   }
   .stateui-bar[data-sidebar="shown"] .stateui-bar-start { padding-inline-start: 10px; }
@@ -345,9 +443,37 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
     color-mix(in srgb, currentColor 13%, transparent));
   --stateui-glass-edge: inset 0 0.5px 0 color-mix(in srgb, white 28%, transparent), 0 1px 4px rgb(0 0 0 / 0.08);
 }
+/* A search field on the bar stands as its buttons do: a glass capsule as tall as they are, its magnifier at its start
+   and its words the bar's. Named by the part holding it, it stands over the look of the room's fields, which a bar in the
+   room is among. */
+:is(.stateui-bar, .stateui-bottom-toolbar) .stateui-bar-search > input[type="search"] {
+  box-sizing: border-box;
+  min-height: 42px;
+  padding-block: 0;
+  padding-inline: 34px 14px;
+  border: 0;
+  border-radius: 999px;
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: var(--stateui-glass);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 12px center;
+  background-size: 16px;
+  box-shadow: var(--stateui-glass-edge);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9375rem;
+}
+[dir="rtl"] :is(.stateui-bar, .stateui-bottom-toolbar) .stateui-bar-search > input[type="search"] { background-position: right 12px center; }
+:is(.stateui-bar, .stateui-bottom-toolbar) input[type="search"]::placeholder { color: color-mix(in srgb, currentColor 55%, transparent); }
+:is(.stateui-bar, .stateui-bottom-toolbar) input[type="search"]:focus-visible {
+  outline: none;
+  box-shadow: var(--stateui-glass-edge), 0 0 0 2px var(--stateui-accent);
+}
 /* The actions at an edge of the bar: each group of them together on a glass of its own, apart from the next. */
 .stateui-bar-actions { display: flex; align-items: center; gap: var(--stateui-bar-spacing, 8px); min-width: 0; }
-.stateui-bar-group, .stateui-bar-actions > button {
+.stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button {
   display: flex;
   align-items: center;
   min-width: 0;
@@ -383,33 +509,45 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 }
 :is(.stateui-bar, .stateui-bottom-toolbar) button:focus-visible { outline: none; box-shadow: var(--stateui-focus); }
 :is(.stateui-bar, .stateui-bottom-toolbar) button:disabled { opacity: 0.4; cursor: default; }
-/* A setting on the bar standing on: tinted in the accent, as a two-state button pressed. */
-:is(.stateui-bar, .stateui-bottom-toolbar) button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--stateui-accent) 24%, transparent);
-  color: var(--stateui-accent);
-}
 :is(.stateui-bar, .stateui-bottom-toolbar) button img { width: 22px; height: 22px; }
-/* Plain buttons: no background at rest, one under the pointer - the Web's own look for a bar's buttons. */
-.stateui-bar[data-toolbar-style="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
+/* Plain buttons: no background at rest, one under the pointer - the Web's own look for a bar's buttons, a desktop's
+   bar at a page's foot wearing it where its page says no other. */
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button) {
   background: transparent;
   box-shadow: none;
   border-radius: 6px;
 }
 @media (hover: hover) {
-  .stateui-bar[data-toolbar-style="plain"] button:hover:where(:not(:disabled)) {
+  :is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] button:hover:where(:not(:disabled)) {
     background: color-mix(in srgb, currentColor 10%, transparent);
   }
 }
-.stateui-bar[data-toolbar-style="plain"] button:active:where(:not(:disabled)) {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] button:active:where(:not(:disabled)) {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
+/* A setting on the bar standing on: tinted in the accent, as a two-state button pressed, whatever the bar's look - a
+   file keeps its own colors, so the ground alone says it. */
+:is(.stateui-bar, .stateui-bottom-toolbar) button[aria-pressed="true"],
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--stateui-accent) 24%, transparent);
+  color: var(--stateui-accent);
+}
+/* A search field among plain buttons stands on the ground a plain button wears under the pointer, shaped as they are. */
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="plain"] input[type="search"] {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+  box-shadow: none;
+  border-radius: 6px;
+}
 /* Rounded buttons: a flat rounded rectangle behind each, a group of them sharing one. */
-.stateui-bar[data-toolbar-style="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button, input[type="search"]) {
   border-radius: 8px;
   box-shadow: none;
 }
-.stateui-bar[data-toolbar-style] button:focus-visible { box-shadow: var(--stateui-focus); }
-.stateui-glyph {
+/* Where the keyboard is shows whatever the look. */
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-item-look] :is(button, input[type="search"]):focus-visible {
+  box-shadow: var(--stateui-focus);
+}
+.stateui-glyph, .stateui-bar-search > button::before {
   display: block;
   width: 22px;
   height: 22px;
@@ -427,7 +565,10 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-glyph[data-glyph="more"] {
   --stateui-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='5' cy='12' r='1.9'/%3E%3Ccircle cx='12' cy='12' r='1.9'/%3E%3Ccircle cx='19' cy='12' r='1.9'/%3E%3C/svg%3E");
 }
-.stateui-glyph[data-glyph="close"] {
+.stateui-glyph[data-glyph="search"] {
+  --stateui-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5'/%3E%3C/svg%3E");
+}
+.stateui-glyph[data-glyph="close"], .stateui-bar-search > button::before {
   --stateui-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
 }
 
@@ -450,7 +591,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   box-shadow: var(--stateui-raised-shadow);
 }
 .stateui-menu:popover-open { display: grid; animation: stateui-fade-in 0.12s ease; }
-.stateui-menu > button {
+:is(.stateui-menu, .stateui-menu [role="group"]) > button {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -465,19 +606,24 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   cursor: pointer;
 }
 @media (hover: hover) {
-  .stateui-menu > button:hover:not(:disabled) { background: var(--stateui-raised); outline: none; }
+  :is(.stateui-menu, .stateui-menu [role="group"]) > button:hover:not(:disabled) { background: var(--stateui-raised); outline: none; }
 }
-.stateui-menu > button:focus-visible { background: var(--stateui-raised); outline: none; }
-.stateui-menu > button:disabled { opacity: 0.45; cursor: default; }
-.stateui-menu > button[data-destructive] { color: #d92d20; }
-.stateui-menu > button[aria-haspopup]::after { content: "›"; margin-inline-start: auto; opacity: 0.6; }
-.stateui-menu > button kbd { margin-inline-start: auto; padding-inline-start: 24px; font: inherit; opacity: 0.6; }
-.stateui-menu > button img { width: 18px; height: 18px; }
-.stateui-menu > [role="menuitemcheckbox"]::before { content: ""; width: 1em; text-align: center; }
-.stateui-menu > [role="menuitemcheckbox"][aria-checked="true"]::before { content: "✓"; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > button:focus-visible { background: var(--stateui-raised); outline: none; box-shadow: none; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > button:disabled { opacity: 0.45; cursor: default; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > button[data-destructive] { color: #d92d20; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > button[aria-haspopup]::after { content: "›"; margin-inline-start: auto; opacity: 0.6; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > button kbd { margin-inline-start: auto; padding-inline-start: 24px; font: inherit; opacity: 0.6; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > button img { width: 18px; height: 18px; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > [role="menuitemcheckbox"]::before { content: ""; width: 1em; text-align: center; }
+/* A mark drawn, never said - the item's checked state says it; a browser taking no words after `/` keeps the first. */
+:is(.stateui-menu, .stateui-menu [role="group"]) > [role="menuitemcheckbox"][aria-checked="true"]::before { content: "✓"; content: "✓" / ""; }
+.stateui-menu [role="group"] { display: contents; }
+.stateui-menu-heading { padding: 8px 12px 2px; font-size: 12px; font-weight: 600; opacity: 0.6; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > [role="menuitemradio"]::before { content: ""; width: 1em; text-align: center; }
+:is(.stateui-menu, .stateui-menu [role="group"]) > [role="menuitemradio"][aria-checked="true"]::before { content: "•"; content: "•" / ""; }
 .stateui-menu > [role="separator"] { height: 1px; margin: 5px 6px; background: var(--stateui-line); }
 
-/* A view whose menu a held finger opens: the hold is the menu's, not a choice of the view's words nor the browser's
+/* A view whose menu a held finger opens: the long press is the menu's, not a choice of the view's words nor the browser's
    callout. */
 [data-holds-menu], [data-holds] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
@@ -549,8 +695,38 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
     width: 100vw; min-width: 0; max-width: 100vw; height: calc(100dvh - 48px); min-height: 0; max-height: none;
     margin: auto 0 0; border-radius: 16px 16px 0 0;
   }
+  /* A finger pulls a phone's sheet down where nothing under it scrolls: the page behind pans none of it. A scroller
+     in the sheet keeps its own pan, as a touch-action counts up to the nearest scroller alone. */
+  .stateui-sheet { touch-action: none; }
+  .stateui-sheet :is(.stateui-sheet-room, .stateui-scroller) { overscroll-behavior: contain; }
+  /* A phone's sheet comes up from below the screen, as a phone's own, and goes back down there. */
+  .stateui-sheet[open] { animation: stateui-rise-whole 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .stateui-sheet[open][data-closing] { animation: stateui-fall 0.3s cubic-bezier(0.4, 0, 1, 1) forwards; }
 }
 @keyframes stateui-rise { from { transform: translateY(24px); opacity: 0; } }
+/* A sheet closing moves out before its dialog closes - its page kept by the tree meanwhile - below the screen on a
+   phone's, fading elsewhere, its shade going with it; it takes no input on its way. */
+.stateui-sheet[data-closing] { pointer-events: none; animation: stateui-sink 0.22s cubic-bezier(0.4, 0, 1, 1) forwards; }
+.stateui-sheet[data-closing]::backdrop { animation: stateui-fade-out 0.22s ease-in forwards; }
+@keyframes stateui-sink { to { opacity: 0; transform: translateY(24px); } }
+@keyframes stateui-fall { to { transform: translateY(100%); } }
+@keyframes stateui-fade-out { to { opacity: 0; } }
+/* A sheet over a sheet: the shade is the first sheet's alone; the newer stands a little lower and the one under it
+   draws back, its top showing above. A newer sheet stands before the older in the page; one closing counts for none,
+   so the one under it comes forward as it moves out. */
+.stateui-sheet {
+  transform-origin: top center;
+  transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.stateui-sheet[open]:has(~ .stateui-sheet[open]:not([data-closing]))::backdrop { background: transparent; }
+/* A sheet or a question given the focus back - the one over it closed - is no control: the browser's ring round the
+   dialog would outline it whole; what it holds keeps its own. */
+:is(.stateui-sheet, .stateui-question):focus-visible { outline: none; }
+.stateui-sheet[open]:has(~ .stateui-sheet[open]:not([data-closing])) { translate: 0 12px; }
+@media (max-width: 600px) {
+  .stateui-sheet[open]:has(~ .stateui-sheet[open]:not([data-closing])) { translate: none; height: calc(100dvh - 60px); }
+}
+.stateui-sheet[open]:not([data-closing]) ~ .stateui-sheet[open] { scale: 0.94; translate: 0 -6px; }
 
 /* A question for the user: the browser's modal dialog, its words over its buttons, as tall as they are - WebKit
    stretches a modal dialog with no height of its own over the window, and its rows and buttons with it. */
@@ -560,7 +736,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   padding: 24px;
   border: 0;
   border-radius: 16px;
-  background: var(--stateui-surface);
+  background: var(--stateui-elevated);
   color: var(--stateui-text);
   box-shadow: var(--stateui-raised-shadow);
 }
@@ -582,7 +758,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-question button[data-role="destructive"] { color: #d92d20; }
 .stateui-question button:focus-visible { outline: none; box-shadow: var(--stateui-focus); }
 
-/* A split view: its sidebar beside the detail, sliding out as its column closes, or over it as a drawer where the
+/* A sidebar view: its sidebar beside the detail, sliding out as its column closes, or over it as a drawer where the
    page is narrow. A change the user or the tree makes moves; the first room's does not. */
 .stateui-split {
   display: grid;
@@ -650,6 +826,12 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 
 /* A stack shows its top page. */
 .stateui-stack { display: grid; min-height: 0; min-width: 0; }
+/* An arrangement's own insets around it, each in its track (WebArrangementFrame). On an edge with no inset an inset stands
+   clear of what is over the room there, and the arrangement keeps the depth for its pages. */
+.stateui-arrangement-frame { display: grid; min-height: 0; min-width: 0; isolation: isolate; }
+.stateui-arrangement-frame > * { min-height: 0; min-width: 0; }
+.stateui-arrangement-frame > [data-side="across"] { margin: 0 var(--stateui-over-right) 0 var(--stateui-over-left); }
+.stateui-arrangement-frame > [data-side="down"] { margin: var(--stateui-over-top) 0 var(--stateui-over-bottom) 0; }
 .stateui-stack > [data-covered] { display: none !important; }
 
 /* A collection: a scroller asking for no room of its own, over a cell an entry - down, across or in columns - one
@@ -665,7 +847,14 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-item:empty { min-height: var(--stateui-item-down); }
 .stateui-items[data-layout="row"] .stateui-item:empty { min-height: 0; min-width: var(--stateui-item-across); }
 .stateui-item[aria-selected] { cursor: pointer; border-radius: 8px; }
-.stateui-item[aria-selected="true"] { background: color-mix(in srgb, var(--stateui-accent) var(--stateui-chosen-band), transparent); }
+.stateui-item[aria-selected="true"] { background: color-mix(in srgb, var(--stateui-accent) var(--stateui-selection-highlight), transparent); }
+.stateui-items:focus-visible:not([aria-multiselectable="true"]):has(> .stateui-items-content > .stateui-item[aria-selected="true"]) {
+  outline: none;
+}
+.stateui-items:focus-visible:not([aria-multiselectable="true"]) > .stateui-items-content > .stateui-item[aria-selected="true"] {
+  outline: 2px solid var(--stateui-accent);
+  outline-offset: -2px;
+}
 
 /* A web view: the browser's own frame over the room its layout gives it, the box taking no room of its own. */
 .stateui-frame { position: relative; min-width: 0; min-height: 0; background: white; }
@@ -679,7 +868,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-canvas { position: relative; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; }
 .stateui-canvas > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* A tabbed view: the strip of its tabs' names over the one cell its pages share, the chosen one shown. */
+/* A tabbed view: the strip of its tabs' names over the one cell its pages share, the selected one shown. */
 .stateui-tabs { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
 /* The row of tabs stands under what stands over the top of the tabs - the window's bar - and the pages under it clear
    of nothing at their top. */
@@ -714,18 +903,29 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   filter: none;
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-strip > button { display: inline-flex; align-items: center; gap: 6px; }
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-strip > button > img { width: 18px; height: 18px; contain: none; }
 @media (hover: hover) {
   :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-strip > button:hover { color: var(--stateui-text); }
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-strip > button[aria-selected="true"] { color: var(--stateui-accent); border-bottom-color: var(--stateui-accent); }
-/* A covered tab is laid out unseen, so a page sized by its own frame knows it before it shows. */
+/* A covered tab is laid out unseen, so a page sized by its own frame knows it before it shows; nothing in it is drawn,
+   whatever its own rule shows. */
 .stateui-tab-pages > [data-covered] { visibility: hidden !important; overflow: clip; }
+.stateui-tab-pages > [data-covered] * { visibility: hidden !important; }
 .stateui-stack > [data-arriving] { animation: stateui-arrive 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .stateui-stack > [data-returning] { animation: stateui-return 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* A phone's stack slides: a page pushed comes in from the trailing edge over the one under it, and the page a pop
+   goes back to comes in from a little before the leading edge, as a phone's own navigation moves. */
+@media (max-width: 600px) {
+  .stateui-stack { overflow-x: clip; }
+  [dir="rtl"] .stateui-stack { --stateui-side: -1; }
+  .stateui-stack > [data-arriving] { animation: stateui-slide-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .stateui-stack > [data-returning] { animation: stateui-slide-back 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
 
-/* A scroller. */
+/* A scroller. Its offset counts from its first content clear and moves by a hand or the program alone: a browser
+   anchoring its rows as what it keeps clear grows over them would move it itself (layout.md#a-scrollers-own-size). */
 .stateui-scroller {
+  overflow-anchor: none;
   min-height: 0;
   min-width: 0;
   scrollbar-width: thin;
@@ -734,8 +934,9 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-scroller[data-bars="never"] { scrollbar-width: none; }
 .stateui-scroller[data-bars="never"]::-webkit-scrollbar { display: none; }
 
-/* Controls, where the application gives them no look of their own. */
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button {
+/* Controls, where the application gives them no look of their own - a bar's buttons at a page's foot the bar's. */
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)),
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) a.stateui-button:where(:not(.stateui-link)) {
   font: inherit;
   font-weight: 550;
   min-height: 36px;
@@ -754,17 +955,42 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-button[data-role="destructive"] { color: #d92d20; }
 /* A button's picture stands beside its words, the two in its middle; alone, it fills the button. */
 .stateui-button { display: inline-flex; align-items: center; justify-content: center; }
-.stateui-button > span { min-width: 0; }
+/* A toggle as a button that stays pressed while it is on: a button's look, the accent's ground and white words while
+   on (aria-pressed) - but in a box the application draws (data-boxed), which is its face on and off. */
+.stateui-toggle-button[aria-pressed="true"]:not([data-boxed]) { background: var(--stateui-on, var(--stateui-accent)); color: white; }
+/* While a button's box travels, its row reaches past the box at both ends by what the words' frame does: the words'
+   own margins, else a menu's ▾ at the row's end. */
+.stateui-button > span { min-width: 0; margin-inline: var(--stateui-words-reach, 0px); }
+.stateui-button[data-menu="opens"]:not([data-bare]) > span { margin-inline-end: 0; }
+/* A button's content takes the room the button is given: its layout grows across the button's inside and stands its
+   whole height, so what it holds is placed in that room as its own layout says. Its views are the application's own:
+   they wear the page's words' look again, none of what the button gives its words. */
+.stateui-button > div {
+  flex: 1 1 auto; align-self: stretch; min-width: 0;
+  color: var(--stateui-text);
+  font: normal 400 var(--stateui-words)/1.4 var(--stateui-family);
+  letter-spacing: normal; text-align: start; text-transform: none;
+}
 .stateui-button > img { contain: none; }
 .stateui-button[data-alone] > span { display: none; }
-.stateui-button[data-alone] > img { width: 100%; height: 100%; }
+/* A picture alone fills the room the button is given; its own size - not its width's - is the button's own. */
+.stateui-button[data-alone] > img { width: 100%; height: 100%; contain: size; }
 /* A link in the color the page's theme gives links, underlined as a link is. */
 .stateui-link { color: LinkText; text-decoration: underline; cursor: pointer; }
 .stateui-link[aria-disabled="true"] { color: GrayText; cursor: default; }
+/* A button in a link's form: the page's `<a>`, or the browser's button with none of a button's box - a link's look,
+   no room of its own, its words where they stand. A link standing as a button keeps a button's look and no underline. */
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button.stateui-link {
+  min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; font-weight: inherit;
+  color: LinkText; text-decoration: underline;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button.stateui-link:disabled { color: GrayText; opacity: 1; }
+a.stateui-button:where(:not(.stateui-link)) { text-decoration: none; box-sizing: border-box; }
 /* A button opening its menu says so, as a menu button does - a bar's too. */
 :is(.stateui-button, :is(.stateui-bar, .stateui-bottom-toolbar) button)[data-menu="opens"]:not([data-bare])::after {
   content: "▾";
   margin-inline-start: 6px;
+  margin-inline-end: var(--stateui-words-reach, 0px);
 }
 .stateui-split-arrow {
   align-self: stretch;
@@ -775,11 +1001,52 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   border-inline-start: 1px solid color-mix(in srgb, currentColor 35%, transparent);
 }
 .stateui-split-arrow::before { content: "▾"; }
-@media (hover: hover) {
-  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:hover { filter: brightness(0.97); border-color: color-mix(in srgb, currentColor 30%, transparent); }
+/* A split button: the button and its arrow, two of the browser's buttons standing as one in an element wearing the
+   button's look - each part its whole height, every point of the box one of them, the arrow's line between them; it
+   dims whole once, disabled. */
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button {
+  display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 550;
+  min-height: 36px;
+  border: 1px solid var(--stateui-line-strong);
+  border-radius: var(--stateui-radius);
+  background: var(--stateui-raised);
+  color: var(--stateui-text);
 }
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:active { filter: brightness(0.92); }
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:disabled { opacity: 0.45; cursor: default; filter: none; }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button > button {
+  font: inherit;
+  color: inherit;
+  min-height: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button > .stateui-button {
+  flex: 1 1 auto;
+  padding: 7px 10px 7px 14px;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button > .stateui-split-arrow {
+  padding: 0 14px 0 8px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button[data-role="primary"] {
+  background: var(--stateui-accent); border-color: transparent; color: white;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button[data-role="destructive"] { color: #d92d20; }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button:has(> button:disabled) { opacity: 0.45; }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button > button:disabled { opacity: 1; filter: none; }
+@media (hover: hover) {
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):hover,
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) a.stateui-button:where(:not(.stateui-link)):hover:where(:not([aria-disabled="true"])) { filter: brightness(0.97); border-color: color-mix(in srgb, currentColor 30%, transparent); }
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):active,
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) a.stateui-button:where(:not(.stateui-link)):active:where(:not([aria-disabled="true"])) { filter: brightness(0.92); }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):disabled,
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) a.stateui-button:where(:not(.stateui-link))[aria-disabled="true"] { opacity: 0.45; cursor: default; filter: none; }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input:not([type="checkbox"], [type="radio"], [type="range"]), :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea, :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) select {
   font: inherit;
   min-height: 38px;
@@ -791,11 +1058,41 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 /* A field is as wide as its words or its placeholder, and at least twenty digits beside its padding and border
-   (FieldWidth); a size its layout gives it writes its own least over this one. */
+   (FieldWidthArithmetic); a size its layout gives it writes its own least over this one. */
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input.stateui-field { field-sizing: content; min-width: calc(20ch + 26px); }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input.stateui-field[type="search"] { min-width: calc(20ch + 48px); }
+/* Safari paints the contact icon black even in dark mode. Keep its own hover and press colors. */
+input.stateui-field::-webkit-contacts-auto-fill-button:not(:hover):not(:active) { background-color: currentColor; }
+/* Keep the visible circle inside the field and the hit area as large as a bar button. */
+[data-search="opened"] .stateui-bar-search { position: relative; }
+[data-search="opened"] .stateui-bar-search > input[type="search"] { padding-inline-end: 42px; }
+[data-search="opened"] .stateui-bar-search > button::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+}
+[data-search="opened"] .stateui-bar-search > button {
+  position: absolute;
+  inset-inline-end: 7px;
+  min-width: 0;
+  min-height: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+}
+[data-search="opened"] .stateui-bar-search > button::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+/* A search field with its own Close button or no clear button hides the browser's. */
+[data-search="opened"] .stateui-bar-search input::-webkit-search-cancel-button,
+input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input::placeholder, :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea::placeholder { color: var(--stateui-placeholder, var(--stateui-muted)); }
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea { min-height: 88px; line-height: 1.45; resize: vertical; }
+/* An editor's size is its layout's, as on every host: no handle resizes it to a size the tree does not know. */
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea { min-height: 88px; line-height: 1.45; resize: none; }
 /* An editor given a ground of its own stands in it with no frame, focused or not: the platforms' editors draw none. */
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea[data-ground],
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea[data-ground]:focus-visible {
@@ -805,11 +1102,13 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 /* An editor growing with its words is as tall as they are, from one line. */
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) textarea[data-grows] { min-height: 0; }
 /* A select's and a search field's padding - 12 and 34 points either side - yields to a narrower room the layout gives
-   it (--stateui-width), each side in its share, so the field stands as wide as its room. */
+   it (--stateui-width), each side in its share, so the field stands as wide as its room. It is whole where 100% is
+   nothing: Safari counts a percentage so while it asks how wide the field would be.
+   Design: docs/design/platforms/web/look.md#a-fields-padding */
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) :is(select, input[type="search"]) { --stateui-field-room: calc(var(--stateui-width, 100vw) - 2px); }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input[type="search"] {
-  padding-inline-start: min(34px, calc(var(--stateui-field-room) * 0.7391));
-  padding-inline-end: min(12px, calc(var(--stateui-field-room) * 0.2609));
+  padding-inline-start: max(min(34px, calc(var(--stateui-field-room) * 0.7391)), calc(34px - 100% * 99));
+  padding-inline-end: max(min(12px, calc(var(--stateui-field-room) * 0.2609)), calc(12px - 100% * 99));
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: 11px center;
@@ -857,7 +1156,21 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-toggle[data-words] { display: inline-flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; }
 .stateui-toggle[data-words] > span { flex: 1; min-width: 0; }
 .stateui-toggle[aria-disabled] > span { opacity: 0.45; }
-/* A picker's segments: a row of buttons in one rounded frame, the one chosen in the accent; its radio buttons, a
+/* A toggle's content stands where its words stand, beside its switch or its box, and takes the room the toggle is
+   given; a click on it is the label's, which turns the toggle. Its views wear the page's words' look. */
+.stateui-toggle[data-content] { display: inline-flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; }
+.stateui-link[data-content] { display: inline-flex; align-items: center; text-decoration: none; }
+.stateui-link[data-content] > div {
+  flex: 1 1 auto; align-self: stretch; min-width: 0;
+  color: var(--stateui-text);
+  font: normal 400 var(--stateui-words)/1.4 var(--stateui-family);
+}
+.stateui-toggle[data-content] > div {
+  flex: 1 1 auto; align-self: stretch; min-width: 0;
+  color: var(--stateui-text);
+  font: normal 400 var(--stateui-words)/1.4 var(--stateui-family);
+}
+/* A picker's segments: a row of buttons in one rounded frame, the selected one in the accent; its radio buttons, a
    column. */
 /* Segments: one frame, rounded at its ends, split by lines - each segment a part of it, sharing the room it is
    given, none a button of its own look (the room's rule for a button stands under these). */
@@ -865,10 +1178,21 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   display: inline-flex;
   border: 1px solid var(--stateui-line-strong);
   border-radius: var(--stateui-radius);
-  overflow: hidden;
+}
+/* Choices that do not fit the room scroll across it, as a tabbed view's strip does: none stands out of reach. */
+.stateui-segments, .stateui-tab-bar {
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-segment {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   flex: 1 1 0;
   min-height: 32px;
   margin: 0;
@@ -888,14 +1212,52 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   color: #ffffff;
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-segment:disabled { opacity: 0.45; cursor: default; }
+/* A choice's picture beside its words: a segment's, a radio button's, a tab's. */
+.stateui-choice { display: inline-flex; align-items: center; }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-choice > img { width: 18px; height: 18px; contain: none; }
+/* A picker's bar of tabs stands by itself, over what scrolls under it: the window bar's material, round at its ends, its
+   tabs sharing its width, the selected one in the accent. */
+.stateui-tab-bar {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stateui-surface) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  box-shadow: 0 0 0 1px var(--stateui-line), 0 4px 16px rgb(0 0 0 / 0.14);
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-bar > .stateui-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-bar > .stateui-tab[aria-checked="true"] {
+  background: color-mix(in srgb, var(--stateui-accent) 16%, transparent);
+  color: var(--stateui-accent);
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-bar > .stateui-tab:disabled { opacity: 0.45; cursor: default; }
 .stateui-radios { display: inline-flex; flex-direction: column; gap: 6px; }
 .stateui-radio { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .stateui-radio[aria-disabled] { opacity: 0.45; cursor: default; }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) select {
   appearance: none;
   -webkit-appearance: none;
-  padding-inline-start: min(12px, calc(var(--stateui-field-room) * 0.2609));
-  padding-inline-end: min(34px, calc(var(--stateui-field-room) * 0.7391));
+  padding-inline-start: max(min(12px, calc(var(--stateui-field-room) * 0.2609)), calc(12px - 100% * 99));
+  padding-inline-end: max(min(34px, calc(var(--stateui-field-room) * 0.7391)), calc(34px - 100% * 99));
   cursor: pointer;
   /* A picker's menu lets what lies behind it through, lit a breath, as the platforms' pickers do. */
   background-color: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.08));
@@ -977,6 +1339,9 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 [data-lets-through] > :not([data-lets-through]) { pointer-events: auto; }
 /* A view ignoring input lets a press through, and so does everything in it, a layout's children included. */
 [data-ignores-input], [data-ignores-input] * { pointer-events: none !important; }
+/* A view a layout only measures keeps its box to be measured, and is neither drawn nor reached - nor is anything in it,
+   whatever its own rule shows. */
+[data-measured-only], [data-measured-only] * { visibility: hidden !important; pointer-events: none !important; }
 
 /* A picture: as large as itself, its proportions binding neither length. */
 .stateui-picture { contain: size; }
@@ -1002,6 +1367,9 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 @keyframes stateui-turn { to { transform: rotate(1turn); } }
 @keyframes stateui-arrive { from { opacity: 0; transform: translateY(6px); } }
 @keyframes stateui-return { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes stateui-slide-in { from { transform: translateX(calc(100% * var(--stateui-side, 1))); } }
+@keyframes stateui-slide-back { from { transform: translateX(calc(-30% * var(--stateui-side, 1))); } }
+@keyframes stateui-rise-whole { from { transform: translateY(100%); } }
 /* What the page tells a screen reader, which nobody sees. */
 .stateui-announcer { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

@@ -6,10 +6,10 @@
 @MainActor
 final class MenuKeys {
     final class Key {
-        let identity: ElementIdentity
+        let identity: AuthoredIdentity
         let host: HostMenuKey
 
-        init(identity: ElementIdentity, host: HostMenuKey) {
+        init(identity: AuthoredIdentity, host: HostMenuKey) {
             self.identity = identity
             self.host = host
         }
@@ -22,7 +22,7 @@ final class MenuKeys {
     private var buckets: [Int: [Weak]] = [:]
     private var next = 1
 
-    func key(for identity: ElementIdentity) -> Key {
+    func key(for identity: AuthoredIdentity) -> Key {
         var bucket = buckets[identity.number, default: []].filter { $0.key != nil }
         if let existing = bucket.compactMap(\.key).first(where: { $0.identity == identity }) { return existing }
 

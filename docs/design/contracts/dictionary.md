@@ -11,6 +11,7 @@ the hosts' test runs write, so the handbook cannot drift from the code.
   an element contract
       first paragraph of its doc  ------------->  the opening of its page
       its example  ---------------------------->  a Swift block under that paragraph
+      its guide, where it has one  ------------>  the sections under the example
       layer  ---------------------------------->  the "Layer:" line; the meaning comes
                                                   from ElementLayer's case docs
       tiers, as worn  ------------------------->  "Inherits:", and a table per tier
@@ -57,7 +58,7 @@ that declares it (`.toolbar { }`, `.overlays { }`, `.sheet { }`); a tier's
 example writes its members on one of the elements wearing it.
 
 The examples are written once, in the dictionary's own source,
-`ControlDictionaryExamples.swift` beside `ControlDictionary.swift` in the
+`ControlDictionary+Examples.swift` beside `ControlDictionary.swift` in the
 core's tests: one entry per contract, keyed by the contract type, so an
 example of a contract that is gone does not compile.
 `ControlDictionaryTests` refuses a contract with no example or with two, and
@@ -80,6 +81,44 @@ example what an application registers with such a host
 where the Gallery's registration is cut from its heads - code written against a
 host's facade, which that host's build compiles.
 
+## Guides
+
+Every element's page has a guide, and so has every tier's: what it is for, how
+an application gives it its values, what its forms are for, what it is heard
+by, what a reader is likely to write wrongly, and where the platforms differ,
+each step with an example. It stands under the page's example and above the
+tables, in the order an application meets the steps, and is as long as the
+element needs ([where each thing is
+written](../../internals/documentation.md)). The guides stand a file a group in
+`Core/Tests/Support/Guides`, and are rendered with the page, so the page has one
+source and `stateui repo docs check` refuses a line changed in the page alone.
+Their Swift blocks are compiled as the examples are. `testEveryElementHasAGuide`
+holds that none is missing but for the parts no application writes
+(`unguided`). A guide says nothing of a member's marks, which the tables below
+it carry.
+
+## What a member is
+
+Under the guide each member stands with how it is written, the values it takes
+and what it is (`ControlDictionary+Members.swift`). The modifiers are those whose
+bodies in `Views/` name the member, or a method of its name on the element, its
+handle or a session, or the key it is read by where the element is what the key
+asks for. A member written by a road no body names - an argument beside another, a
+binding, a session's method - has its spelling in `writtenByAnotherRoad`, by hand,
+and `testEverySpellingOfAMemberIsInTheAPI` holds each to the recorded API: its name,
+its labels, the type of the member. The values of a
+closed vocabulary are the cases in the recorded API; the words are the first
+paragraph over the member in its contract. So a new member needs that
+paragraph, written for whoever uses the element, and its page follows.
+
+## A view with no contract
+
+`Label`, `PositionDots` and `CarouselView` are composed of other views, and a
+`Link` is a button in a link's form: none has a contract, and an author looks
+them up as any control. Their pages stand among the others (`ControlDictionary+Compositions.swift`)
+with a guide and their own modifiers, whose words are the first sentence of
+each one's documentation.
+
 ## Marks
 
 A mark is a test's verdict. A host's column shows only what its own suite's
@@ -96,7 +135,7 @@ a host writes by hand and what its runtime registers - and by the case:
   DatePicker.format: ☑️ <missing>  proved, while the register says what is missing
   Image.rotation: ✓ <why>          proved only through the host's own entry or read
   Map: – <why>                     the host's family never has it
-  Marker.label: 🧩                    the host leaves it to the application, which
+  MapMarker.title: 🧩                 the host leaves it to the application, which
                                    registers its own control for it
   Line.from: not realized           empty: the host has no realization yet
   TextField.submitted: cannot ...  ·: the driver cannot do or read it, and why
@@ -104,9 +143,9 @@ a host writes by hand and what its runtime registers - and by the case:
                                    ·: the host's platform holds nothing the case
                                    reads, and why - beside any other case's word,
                                    that word stands
-  SplitView: waits on <member>     ⏸: realized, its case stopped by a member
+  SidebarView: waits on <member>     ⏸: realized, its case stopped by a member
                                    the host does not realize yet
-  Switch.toggled: ❌ <failure>      a case proving it failed, its first failure
+  Toggle.toggled: ❌ <failure>      a case proving it failed, its first failure
   Text.lineBreak: ◐ <why>         one case proved it, another could not run or read
 ```
 
@@ -156,8 +195,37 @@ toolbar item AppKit holds as no view - the element's own record says so,
 ToolbarButtonContract.self, why:)`, and stands over the tier's: the member's
 case does not run there and its cell stays empty. Only an element's record
 says unrealized, which its type keeps. A text span has no view of its own on
-any host - it is a run of its label's words - so no tier's record reaches it
+any host - it is a run of its text's words - so no tier's record reaches it
 (`HostRegister.viewless`): only its own records speak for it.
+
+### A form never having a member
+
+An element whose `kind` makes another control - a toggle, a switch, a check
+box or a button that stays pressed - stands in each tier's cases once a form,
+every form its host layer's `ToggleForm` names: `Toggle(switch)`,
+`Toggle(checkbox)` and `Toggle(button)`, so every host runs every case on
+each control. Where
+one form never has a member its other forms have - AppKit's switch takes
+the user's accent color, its check box a tint - the host records it on that
+form alone, typed by the element's kind:
+
+```text
+.notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
+            reason: "The switch takes the user's accent color.")
+```
+
+A form the host does not realize the member in yet says so the same way,
+`.unrealized(_:where:is:why:)` - Android's switch takes no tint yet - and
+its cell stays empty. The case does not run in that form, which marks the
+member – where it is never there; in every
+other form the member is realized in part, missing what the form's record
+says - joined to what a record written for every form already says is
+missing - and the ☑️ its case proves there outweighs the –, so the
+element's cell is ☑️ and names the form. A verdict is the element's:
+the form is cut off before the register is asked, and a verdict's subject
+never names it. A driver's own road taken in one form alone - UIKit reads
+its check box's state from its own flag - says the form in its reason,
+`read isOn of Toggle(checkbox)`; a road every form shares says the element.
 
 A host checks its own register in its suite (`HostRegister.problems`): a
 record naming a member its owner does not wear, one written twice, a partial
@@ -210,7 +278,9 @@ needs: `needs:` holds the button whose click makes the change, and the case
 runs only where the host realizes it too. The verdicts of one subject from all
 its cases combine into the worst: a case that does not apply gives way to any
 other word, and "not realized" to any word of a case; a failure stands over
-everything, and a proof beside a case that could not run or read makes ◐; of
+everything, and a proof beside a case that could not run or read makes ◐,
+saying the first reason in the order of its words of every case that did not
+prove it - so a family run in parts says what it says run whole; of
 proofs, ☑️ stands over ✅ and ✅ over ✓, so a proof is whole only where every
 case proved it. The verdicts combine in the order of their text, not of the
 cases: two at a time is not associative, and a mark must not move because a
@@ -222,12 +292,37 @@ lists in `platformHasNone` or its read throws with `because:` - does not
 apply there: the member's other cases judge it, and only a member no other
 case judges stays `·` with why.
 
+### A mark the register moves
+
+Not every mark is a run's word. "Not realized", ⏸, 🧩, a – by the host's
+family and what a ☑️ misses come from the host's register, and a register
+changes with no change to a family's cases: a host registers an element it
+drew all along, a record written as never becomes one realized in part. The
+revision stands, so the file still reads as fresh while no run would write it
+again.
+
+So each host's own tests hold its verdict files to its register as it is
+today, running no case (`Conformance.outdated`): a member no case runs for
+carries the register's word whole; one a case runs for carries nothing only a
+register says, and the ☑️ its register gives. What only a run can say stands: ❌,
+· of the driver, ◐ of a case that could not read, ✓ of a member realized whole, a
+member a case proved absent - where the case says it may (`mayProveAbsence`). A –
+beside any other case, a ✓ beside a member now realized in part, a ◐ that waited on
+a member and a case stopped by one never had are the register's. A line it names is a family to run
+again on that host with `--record`; no revision is raised, as no case changed.
+The driver's word moves a mark the same way (`HostDriver.byHost`): what it now reads by the
+host's own record is no ✅ of the one case that reads it back, though another case may prove
+the member by the toolkit; and a ✓ whose reason the driver gives no more is none.
+A file at another revision is left out: its marks show ⌛ already. An Android
+device reads no repository, so the tool lays the files beside the tests.
+
 ## Rendering again
 
-`STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests` writes the
-pages and the matrix's blocks again. Without the variable, the suite refuses
+`stateui repo docs update` renders the pages and matrix blocks.
+`stateui repo docs check` rejects
 a document that differs from what the contracts render, a line that is no
 verdict, and a verdict on what no contract of its element declares. A change
 to a contract's first paragraph, its example, a member or a layer is committed together
-with the pages it renders; a host's verdicts are written again through that
-host's own suite, with `STATEUI_UPDATE_EXPORTS=1`, and the pages after them.
+with the pages it renders. Use
+[the conformance command](../../internals/development.md#conformance-and-marks)
+with `--record` to refresh host verdicts and regenerate the pages.

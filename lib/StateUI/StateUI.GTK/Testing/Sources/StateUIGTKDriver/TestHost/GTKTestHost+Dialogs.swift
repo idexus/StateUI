@@ -10,7 +10,7 @@ struct GTKNoDialog: Error, CustomStringConvertible {
     let description: String
 }
 
-extension GTKRenderer {
+extension GTKRuntime {
     /// The dialog showing over `window` - the host's window where nil - now; nil while none shows.
     func visibleDialog(over window: GTKWindow? = nil) -> GTKWidget? {
         guard let window = window ?? self.window else { return nil }

@@ -16,8 +16,10 @@ that wraps the control and holds a reference of its own to the element
 placed, sized, shown and listened to like any the host makes, its own measure
 is what the host measures, and the control is held for as long as its
 element lives. The registration's appliers are handed the application's own
-class, so a property of the wrong type, or an event of a contract the element
-does not wear, does not compile. A registered control holds no views of
+class, so a property or an event's values of the wrong type do not compile;
+an event of a contract the element does not wear compiles - its owner need
+only be a contract an element can wear - and is refused as it is registered,
+and said once (`Registration.declares`). A registered control holds no views of
 children: this host arranges children only in the layouts it makes itself,
 and a control drawing children of its own - a map's markers - is handed them
 as values (`children(_:properties:events:apply:)`), each with no view.
@@ -31,9 +33,9 @@ weakly by that number. A relay no C++ exception leaves, as the host's.
 An act the application registers is performed where no act of the library's
 answers the call, by the host layer's rule ([an application's own
 acts](../../host/runtime.md#an-applications-own-acts)): an act of its own is
-handed the values its contract declares, and an act aimed at one of its
-elements is handed that element's control, the aim's identity turned back
-into what is on screen. A performer may await, so it runs as a task on the
+handed the values its contract declares, and an act on one of its
+elements is handed that element's control, the place its handle sent turned
+back into what is on screen. A performer may await, so it runs as a task on the
 main actor and the call is answered once it returns. What a performer throws
 fails the call with its reason; an act nobody registered is refused by name.
 An event of the application's is raised through the core from any thread,

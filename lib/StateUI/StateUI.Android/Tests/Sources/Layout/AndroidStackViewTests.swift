@@ -19,8 +19,7 @@ struct TurningRow: View {
             .spacing(4)
             .padding(horizontal: 6, vertical: 0)
 
-            Button("Turn")
-                .onClicked { rightToLeft.toggle() }
+            Button("Turn") { rightToLeft.toggle() }
         }
         .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
     }
@@ -41,10 +40,10 @@ final class AndroidStackViewTests: XCTestCase {
     /// Points become pixels at the host's density - two here - and nothing else moves them.
     func testAStackPlacesItsChildrenWhereTheArithmeticSays() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
-                    Text("A").width(100).height(40).horizontalAlignment(.start)
-                    Text("B").width(80).height(60).horizontalAlignment(.end)
+                    Text("A").width(100).height(40).alignment(horizontal: .start)
+                    Text("B").width(80).height(60).alignment(horizontal: .end)
                 }
                 .spacing(10)
                 .padding(20)
@@ -61,11 +60,11 @@ final class AndroidStackViewTests: XCTestCase {
 
     func testAStackWrapsItsChildrenWhereThePageCentersIt() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("A").width(100).height(40)
                 }
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
             }
 
             host.layOut(width: 1080, height: 1920)
@@ -80,13 +79,12 @@ final class AndroidStackViewTests: XCTestCase {
     func testAStatedWidthIsMeasuredWithinItsRoom() {
         onMainActor {
             let words = "Words enough to wrap onto more than one line at either of these widths, and some more."
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     VStack { Text(words).width(400) }.width(200)
                     VStack { Text(words).width(200) }.width(200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut(width: 1080, height: 1920)
 
@@ -100,7 +98,7 @@ final class AndroidStackViewTests: XCTestCase {
     /// A child on its way, turned or moved, is drawn past its layout's edges: a layout cuts off only where told to.
     func testALayoutDoesNotCutItsChildrenOff() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { VStack { Text("moving").translationX(500) } }
+            let host = AndroidRuntime.running { VStack { Text("moving").translationX(500) } }
             let stack = try XCTUnwrap(host.views(AndroidStackView.self).first)
 
             XCTAssertFalse(Java.callBool(stack.reference, TestJava.getClipChildren))
@@ -112,10 +110,10 @@ final class AndroidStackViewTests: XCTestCase {
     func testAButtonWhoseWordsGrowIsMeasuredWider() throws {
         try onMainActor {
             let count = State(wrappedValue: 0)
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button(count.wrappedValue == 0 ? "Go" : "Gone a long way").onClicked { count.wrappedValue += 1 }
-                        .horizontalAlignment(.center)
+                    Button(count.wrappedValue == 0 ? "Go" : "Gone a long way") { count.wrappedValue += 1 }
+                        .alignment(horizontal: .center)
                 }
             }
             host.layOut()
@@ -130,10 +128,11 @@ final class AndroidStackViewTests: XCTestCase {
     }
 
     /// A row whose direction is right to left fills from the right; the direction is its parent's, and the
-    /// parent turning lays the row out again.
+    /// parent turning lays the row out again - under less motion, so its places are read where they arrive rather
+    /// than on the way a turn carries them.
     func testARowRightToLeftFillsFromTheRightAndFollowsItsParentsTurn() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { TurningRow() }
+            let host = AndroidRuntime.running(reducesMotion: true) { TurningRow() }
             host.layOut(width: 1080, height: 1920)
             let labels = host.views(AndroidTextView.self)
             XCTAssertEqual(labels.map { $0.frame.x }, [1080 - 12 - 60, 1080 - 80 - 20], "\(labels.map(\.frame))")

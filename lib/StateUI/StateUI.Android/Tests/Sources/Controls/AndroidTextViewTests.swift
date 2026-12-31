@@ -10,6 +10,8 @@ final class AndroidTextViewTests: XCTestCase {
     static var allTests: [(String, (AndroidTextViewTests) -> () throws -> Void)] {
         [
             ("testATextsSpansAreRunsOfItsWords", testATextsSpansAreRunsOfItsWords),
+            ("testNeighborsOfOneLookShareItsSpan", testNeighborsOfOneLookShareItsSpan),
+            ("testWordsInTheWordsColorDrawAsWordsGivenNone", testWordsInTheWordsColorDrawAsWordsGivenNone),
             ("testALinkThatCannotBeChosenIsDimmed", testALinkThatCannotBeChosenIsDimmed),
             ("testATextShowsAsManyLinesAsItsBreakAllows", testATextShowsAsManyLinesAsItsBreakAllows),
             ("testWrappedWordsHeldToSomeLinesEndWithAnEllipsis", testWrappedWordsHeldToSomeLinesEndWithAnEllipsis),
@@ -25,7 +27,7 @@ final class AndroidTextViewTests: XCTestCase {
     func testAPaddingsStartStandsWhereTheDirectionStarts() throws {
         try onMainActor {
             let rightToLeft = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("Ada").padding(start: 16, top: 0, end: 2, bottom: 0)
                     Button("Go").padding(start: 16, top: 0, end: 2, bottom: 0)
@@ -51,14 +53,14 @@ final class AndroidTextViewTests: XCTestCase {
     /// A link that cannot be chosen shows its words dimmed, as the theme dims what cannot be chosen.
     func testALinkThatCannotBeChosenIsDimmed() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Link("On", address: "https://www.swift.org")
                     Link("Off", address: "https://www.swift.org").isEnabled(false)
                 }
             }
             host.layOut()
-            let links = host.views(AndroidLinkView.self)
+            let links = host.views(AndroidButtonView.self)
             XCTAssertEqual(links.count, 2)
             let alpha = links.map { UInt32(bitPattern: Java.callInt($0.reference, AndroidDriver.getCurrentTextColor)) >> 24 }
 
@@ -67,18 +69,34 @@ final class AndroidTextViewTests: XCTestCase {
         }
     }
 
+    /// Words in the platform's words color (`Color.text`) draw as words no color is given for: the theme's own.
+    func testWordsInTheWordsColorDrawAsWordsGivenNone() {
+        onMainActor {
+            let host = AndroidRuntime.running {
+                VStack {
+                    Text("Plain")
+                    Text("Worded").textColor(.text)
+                }
+            }
+            host.layOut()
+            let texts = host.views(AndroidTextView.self)
+            XCTAssertEqual(texts.count, 2)
+            let colors = texts.map { UInt32(bitPattern: Java.callInt($0.reference, TestJava.getCurrentTextColor)) }
+            XCTAssertEqual(colors.count == 2 ? String(colors[1], radix: 16) : "", colors.first.map { String($0, radix: 16) })
+        }
+    }
+
     /// The runs' words are the label's, one after another, and a larger run makes the line taller.
     func testATextsSpansAreRunsOfItsWords() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
-                    Text()
-                        .spans {
-                            TextSpan("small ").textColor(.red).fontSize(12)
-                            TextSpan("large").fontSize(36).fontWeight(.bold)
+                    Text {
+                            TextSpan("small ").textColor(.red).font(.size(12))
+                            TextSpan("large").font(.size(36).weight(.bold))
                         }
-                        .horizontalAlignment(.start)
-                    Text("small large").fontSize(12).horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
+                    Text("small large").font(.size(12)).alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -89,12 +107,41 @@ final class AndroidTextViewTests: XCTestCase {
         }
     }
 
+    /// Neighbors sharing a part of their look stand under one Java span of it - a listing of one size and many colors
+    /// under one size - and each run keeps the whole of its own look.
+    func testNeighborsOfOneLookShareItsSpan() {
+        onMainActor {
+            let host = AndroidRuntime.running {
+                Text {
+                    TextSpan("let ").textColor(.red).font(.size(13))
+                    TextSpan("size").textColor(.blue).font(.size(13))
+                    TextSpan("").textColor(.red).font(.size(20))
+                    TextSpan(" = ").textColor(.blue).font(.size(13).weight(.bold))
+                    TextSpan("13").textColor(.red).font(.size(13).weight(.bold)).textDecorations(.underline)
+                    TextSpan(" pt").textColor(.red).font(.size(20))
+                }
+            }
+            host.layOut()
+
+            let label = host.views(AndroidTextView.self)[0].reference
+            XCTAssertEqual(host.views(AndroidTextView.self)[0].text, "let size = 13 pt")
+            let count = Java.staticMethod(AndroidDriver.testSpans, "count", "(Landroid/widget/TextView;)I")
+            XCTAssertEqual(Java.callStaticInt(AndroidDriver.testSpans, count, .object(label)), 7, "two sizes, a weight, three colors, a line")
+            @MainActor func looks(at place: Int32) -> [Double] {
+                [Double(Java.callStaticFloat(AndroidDriver.testSpans, AndroidDriver.spanPoints, .object(label), .int(place))).rounded(),
+                 Double(Java.callStaticInt(AndroidDriver.testSpans, AndroidDriver.spanWeight, .object(label), .int(place))),
+                 Double(Java.callStaticInt(AndroidDriver.testSpans, AndroidDriver.spanLines, .object(label), .int(place)))]
+            }
+            XCTAssertEqual([0, 5, 9, 11, 14].map(looks), [[13, 400, 0], [13, 400, 0], [13, 700, 0], [13, 700, 1], [20, 400, 0]])
+        }
+    }
+
     /// The same words, too long for one line: wrapping shows them all, two lines at most shows two, and a
     /// truncated line one.
     func testATextShowsAsManyLinesAsItsBreakAllows() {
         onMainActor {
             let words = "one two three four five six seven eight nine ten eleven twelve"
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text(words).width(100)
                     Text(words).width(100).maximumLines(2)
@@ -115,7 +162,7 @@ final class AndroidTextViewTests: XCTestCase {
     /// truncated line keeps its own.
     func testWrappedWordsHeldToSomeLinesEndWithAnEllipsis() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("Words held to two lines").maximumLines(2)
                     Text("Words free of a limit")
@@ -138,8 +185,8 @@ final class AndroidTextViewTests: XCTestCase {
     /// Upper case throughout, and letter spacing in points drawn as Android's share of the text size.
     func testATextsCaseAndLetterSpacingAreItsOwn() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                Text("Hello").textCase(.uppercase).fontSize(20).tracking(2)
+            let host = AndroidRuntime.running {
+                Text("Hello").textCase(.uppercase).font(.size(20)).letterSpacing(2)
             }
 
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
@@ -152,16 +199,15 @@ final class AndroidTextViewTests: XCTestCase {
     /// A gradient runs across the whole view, from its first color at the start point to its last at the end.
     func testABackgroundBrushIsDrawnAcrossTheView() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Text("")
                     .background(Brush.linearGradient(
                         [GradientStop(Color(hex: 0xFF0000), 0), GradientStop(Color(hex: 0x0000FF), 1)],
-                        from: Point(0, 0),
-                        to: Point(1, 0)))
+                        from: Point(x: 0, y: 0),
+                        to: Point(x: 1, y: 0)))
                     .width(100)
                     .height(20)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -177,15 +223,15 @@ final class AndroidTextViewTests: XCTestCase {
     /// A label whose color the tree states not stands in the theme's primary words color.
     func testALabelsWordsStandInTheThemesPrimaryColor() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                Text("Words").horizontalAlignment(.start).verticalAlignment(.start)
+            let host = AndroidRuntime.running {
+                Text("Words").alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
             let shown = UInt32(bitPattern: Java.callInt(label.reference, AndroidDriver.getCurrentTextColor))
             let primary = UInt32(bitPattern: Java.callStaticInt(
-                AndroidDriver.testText, AndroidDriver.primaryWords, .object(AndroidRenderer.context)))
+                AndroidDriver.testText, AndroidDriver.primaryWords, .object(AndroidRuntime.context)))
             XCTAssertEqual(String(shown, radix: 16), String(primary, radix: 16))
         }
     }

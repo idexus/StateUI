@@ -13,12 +13,12 @@
 import XCTest
 @_spi(Host) @testable import StateUI
 
-enum TestLanguage: LocaleTag, CaseIterable {
+enum TestLanguage: LanguageTag, CaseIterable {
     case english = "en"
     case polish = "pl"
 }
 
-enum TestCatalog: LocalizationCatalog {
+enum TestCatalog: LanguageCatalog {
     static let defaultLanguage = TestLanguage.english
 }
 
@@ -52,12 +52,12 @@ struct TestWords: LocalizedResources {
         })
 }
 
-enum Serbian: LocaleTag, CaseIterable {
+enum Serbian: LanguageTag, CaseIterable {
     case cyrillic = "sr-Cyrl"
     case latin = "sr-Latn"
 }
 
-enum SerbianCatalog: LocalizationCatalog {
+enum SerbianCatalog: LanguageCatalog {
     static let defaultLanguage = Serbian.cyrillic
 }
 
@@ -112,7 +112,7 @@ final class LocalizationTests: XCTestCase {
     }
 
     override func tearDown() async throws {
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: nil, timeZone: nil, uses24HourClock: false, firstDayOfWeek: .sunday,
             isMetric: true, writingDirection: .leftToRight))
         Renderer.shared.clearInvalidation()
@@ -121,11 +121,11 @@ final class LocalizationTests: XCTestCase {
     private var changed: Set<ObjectIdentifier> { Renderer.shared.pendingChanges }
 
     private func system(_ name: String, languages: [String] = []) {
-        let tag = LocaleTag(name)
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        let tag = LanguageTag(name)
+        HostBoundary.setUserLocale(HostUserLocale(
             language: tag, timeZone: "Europe/Warsaw",
             uses24HourClock: true, firstDayOfWeek: .monday, isMetric: true, writingDirection: .leftToRight,
-            languages: languages.map { LocaleTag($0) }))
+            languages: languages.map { LanguageTag($0) }))
     }
 
     // MARK: - Which language
@@ -176,7 +176,7 @@ final class LocalizationTests: XCTestCase {
         let patch = renders.render(stack(
             [Provider(builds: Builds(), reader: Builds(), localization: localization).node], id: "root"))
 
-        XCTAssertEqual(patch.child(.auto(1))?.child(.auto(2))?.props["text"], .string("Zapisz"))
+        XCTAssertEqual(patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("Zapisz"))
     }
 
     func testAChangeOfLanguageRebuildsTheReaderAndNotTheProvider() {
@@ -190,7 +190,7 @@ final class LocalizationTests: XCTestCase {
 
         XCTAssertEqual(owner.count, 1, "the provider passes a reference and reads nothing of it")
         XCTAssertEqual(reader.count, 2)
-        XCTAssertEqual(patch.child(.auto(1))?.child(.auto(2))?.props["text"], .string("Zapisz"))
+        XCTAssertEqual(patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("Zapisz"))
     }
 
     func testTheSystemsChangeReachesTheReader() {
@@ -202,7 +202,7 @@ final class LocalizationTests: XCTestCase {
         system("pl-PL")
         let patch = renders.revisit(changed: changed)
 
-        XCTAssertEqual(patch.child(.auto(1))?.child(.auto(2))?.props["text"], .string("Zapisz"))
+        XCTAssertEqual(patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("Zapisz"))
     }
 
     func testADocumentKeepsItsOwnLanguage() {
@@ -214,8 +214,8 @@ final class LocalizationTests: XCTestCase {
             interfaceReader: interfaceReader, documentReader: documentReader, interface: interface,
             document: document)
         let first = renders.render(stack([view.node], id: "root"))
-        XCTAssertEqual(first.child(.auto(1))?.child(.auto(2))?.props["text"], .string("Save"))
-        XCTAssertEqual(first.child(.auto(1))?.child(.auto(3))?.props["text"], .string("Zapisz"))
+        XCTAssertEqual(first.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("Save"))
+        XCTAssertEqual(first.child(.numbered(1))?.child(.numbered(3))?.properties["text"], .string("Zapisz"))
 
         interface.language = .polish
         renders.revisit(changed: changed)
@@ -225,7 +225,7 @@ final class LocalizationTests: XCTestCase {
 
         XCTAssertEqual(interfaceReader.count, 3)
         XCTAssertEqual(documentReader.count, 1, "the document reads its own localization")
-        XCTAssertEqual(patch.child(.auto(1))?.child(.auto(2))?.props["text"], .string("Save"))
+        XCTAssertEqual(patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("Save"))
     }
 
     // MARK: - The language a branch is written in
@@ -237,13 +237,13 @@ final class LocalizationTests: XCTestCase {
         let owner = Builds(), reader = Builds()
         let localization = Localization(TestCatalog.self)
         let first = renders.render(stack([Provider(builds: owner, reader: reader, localization: localization).node], id: "root"))
-        XCTAssertEqual(first.child(.auto(1))?.child(.auto(2))?.props["language"], .name("en"))
+        XCTAssertEqual(first.child(.numbered(1))?.child(.numbered(2))?.properties["language"], .name("en"))
 
         localization.language = .polish
         let patch = renders.revisit(changed: changed)
 
         XCTAssertEqual(owner.count, 1, "the provider reads nothing of it")
-        XCTAssertEqual(patch.child(.auto(1))?.child(.auto(2))?.props["language"], .name("pl"))
+        XCTAssertEqual(patch.child(.numbered(1))?.child(.numbered(2))?.properties["language"], .name("pl"))
     }
 
     /// A document with a localization of its own says its own language under the interface's.
@@ -254,9 +254,9 @@ final class LocalizationTests: XCTestCase {
             document: Localization(TestCatalog.self, language: .polish))
         let first = renders.render(stack([view.node], id: "root"))
 
-        XCTAssertEqual(first.child(.auto(1))?.props["language"], .name("en"))
-        XCTAssertNil(first.child(.auto(1))?.child(.auto(2))?.props["language"], "the interface's, held from above")
-        XCTAssertEqual(first.child(.auto(1))?.child(.auto(3))?.props["language"], .name("pl"))
+        XCTAssertEqual(first.child(.numbered(1))?.properties["language"], .name("en"))
+        XCTAssertNil(first.child(.numbered(1))?.child(.numbered(2))?.properties["language"], "the interface's, held from above")
+        XCTAssertEqual(first.child(.numbered(1))?.child(.numbered(3))?.properties["language"], .name("pl"))
     }
 
     // MARK: - A fragment in another language

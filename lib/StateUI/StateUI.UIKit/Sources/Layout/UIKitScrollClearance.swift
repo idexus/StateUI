@@ -10,7 +10,7 @@ import UIKit
 /// the clearance as its content inset and its indicators', its offsets counted from its first content clear, and its
 /// end kept where the clearance changes (`ScrollArithmetic.keptAtEnd`). A class: moving the scroller tells its
 /// delegate at once, which reads where it stands while the clearance is being kept.
-/// Design: docs/design/host/layout.md#a-bar-at-the-foot
+/// Design: docs/design/host/layout.md#a-scrollers-end
 @MainActor
 final class UIKitScrollClearance {
     /// What the scroller keeps clear on each edge.
@@ -38,6 +38,11 @@ final class UIKitScrollClearance {
         scroller.horizontalScrollIndicatorInsets = UIEdgeInsets(top: 0, left: left, bottom: 0, right: right)
     }
 
+    /// Where `scroller` stands and the farthest it stands, counted from its first content kept clear.
+    func stands(_ scroller: UIScrollView) -> ScrollerRoom.Standing {
+        (standing(of: scroller), reach(of: scroller, keeping: clearance))
+    }
+
     /// The farthest `scroller` stands keeping `clearance` clear: its content and the clearance past its viewport.
     func reach(of scroller: UIScrollView, keeping clearance: Clearance) -> Point {
         Point(
@@ -59,14 +64,24 @@ final class UIKitScrollClearance {
 }
 
 /// A view a page scrolls by - a ScrollView's, an ItemsView's: kept clear of the bars over it, its scroll view showing
-/// the edge a bottom bar asks for.
-/// Design: docs/design/host/layout.md#a-bar-at-the-foot
+/// the edges its page's words ask for.
+/// Design: docs/design/host/layout.md#a-scrollers-end
 @MainActor
-protocol UIKitPageScroller: AnyObject {
+protocol UIKitPageScroller: InsetScroller {
     /// UIKit's scroll view it moves.
     var scroller: UIScrollView { get }
 
-    /// Keeps `clearance` clear of what stands over it.
-    func keepClear(_ clearance: Clearance)
+}
+
+extension UIKitPageScroller {
+    /// Where it stands and the farthest it stands, counted from its first content kept clear, in points.
+    var standing: (offset: Point, reach: Point) {
+        let (inset, size, room) = (scroller.adjustedContentInset, scroller.contentSize, scroller.bounds.size)
+        let kept = Clearance(top: inset.top, left: inset.left, bottom: inset.bottom, right: inset.right)
+        return (
+            SafeAreaArithmetic.offset(native: Point(x: scroller.contentOffset.x, y: scroller.contentOffset.y), clearance: kept),
+            Point(x: max(0, size.width + inset.left + inset.right - room.width),
+                  y: max(0, size.height + inset.top + inset.bottom - room.height)))
+    }
 }
 #endif

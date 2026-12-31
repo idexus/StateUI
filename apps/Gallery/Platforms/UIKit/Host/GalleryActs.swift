@@ -12,7 +12,7 @@ import os
 ///
 /// `GalleryContract` declares each name with what it takes and answers - see
 /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that
-/// performs them. An act aimed at a control is its view's, registered beside
+/// performs them. An act on a control is its view's, registered beside
 /// it: `RatingBarView.register()` performs `flash`. `GalleryContract.nobody` is registered nowhere on purpose: the
 /// "Calling UIKit" sample calls it to show what a missing registration does.
 enum GalleryActs {
@@ -22,7 +22,7 @@ enum GalleryActs {
     static func register() {
         // listing: uikit.md.acts
         StateUIActs.add(GalleryContract.log) { line in
-            Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+            Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
         }
 
         StateUIActs.add(GalleryContract.batteryLevel) {

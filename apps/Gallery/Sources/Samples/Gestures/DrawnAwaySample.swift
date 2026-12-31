@@ -28,9 +28,9 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
                 .onTapped { turned += 1 }
                 .accessibilityIdentifier("drawnAway.turned")
 
-            // Moved 120 points to the right: a tap where it stands counts, one where its frame lies does not.
+            // Moved 50 points to the right: a tap where it stands counts, one where its frame lies does not.
             card("Tap the moved card")
-                .translationX(120)
+                .translationX(50)
                 .onTapped { moved += 1 }
                 .accessibilityIdentifier("drawnAway.moved")
 
@@ -41,8 +41,8 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("drawnAway.grown")
 
             Text("Turned \(turned), moved \(moved), grown \(grown)")
-                .fontSize(17)
-                .horizontalTextAlignment(.center)
+                .font(.size(17))
+                .textAlignment(horizontal: .center)
                 .accessibilityIdentifier("drawnAway.counts")
         }
         .spacing(36)
@@ -51,12 +51,14 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
     private func card(_ words: String) -> some View {
         ZStack {
             Text(words)
-                .fontSize(15)
-                .padding(20)
-                .horizontalTextAlignment(.center)
+                .font(.size(15))
+                .padding(horizontal: 12, vertical: 20)
+                .textAlignment(horizontal: .center)
         }
-        .width(220)
+        .width(180)
         .style(.card)
+        // Lit while pressed, so a tap shows where it landed.
+        .controlState(.pressed) { $0.background(Palette.selected) }
         .stroke(Palette.outline)
         .lineWidth(1)
         .shape(.roundedRectangle(10))
@@ -66,7 +68,7 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
     var notes: (any View)? {
         Text("Every view of StateUI's own takes a press where it is drawn. A control the platform tracks itself - "
             + "a button of the Mac's - is found where it is drawn and follows its click by the frame it was laid out in.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

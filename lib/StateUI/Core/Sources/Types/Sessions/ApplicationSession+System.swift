@@ -10,10 +10,10 @@ extension ApplicationSession {
     ///
     ///     @Environment(\.application) private var application
     ///
-    ///     Button("Swift").onClicked(policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
+    ///     Button("Swift", policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
     ///
     /// - Parameter address: the address, its scheme included.
-    /// - Returns: whether an application took it; false where none opens its scheme.
+    /// - Returns: whether an application took it; false where none opens its scheme, and where it names none.
     @discardableResult
     public func launch(_ address: String) async throws -> Bool {
         try await callAct(ApplicationContract.launchAddress, address)

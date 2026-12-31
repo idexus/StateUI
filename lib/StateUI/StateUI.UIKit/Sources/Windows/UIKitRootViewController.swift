@@ -24,7 +24,7 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// The shortcuts the window's tree states - those giving way to typing left out while a field is typed into
     /// - and what a pressed one does: UIKit holds a key command on a responder, not on a control, so the window's
     /// root offers every one of them.
-    var shortcuts: (_ typing: Bool) -> [KeyboardShortcut] = { _ in [] }
+    var shortcuts: (_ typing: Typing) -> [KeyboardShortcut] = { _ in [] }
     var onShortcut: ((KeyboardShortcut) -> Void)?
 
     /// The keys the views holding the keyboard take (`KeyPresses`), and what a pressed one does: offered before the
@@ -34,17 +34,17 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
 
     override var keyCommands: [UIKeyCommand]? {
         let taken = keys().flatMap { key in [KeyModifiers(), .shift].map { KeyboardShortcut(key, modifiers: $0) } }
-        return taken.map { UIKitKeys.command($0, action: #selector(pressedKey(_:))) }
-            + shortcuts(UIKitFirstResponder.isTyping).filter { !taken.contains($0) }
-                .map { UIKitKeys.command($0, action: #selector(pressedShortcut(_:))) }
+        return taken.map { UIKitShortcuts.command($0, action: #selector(pressedKey(_:))) }
+            + shortcuts(UIKitFocus.typing).filter { !taken.contains($0) }
+                .map { UIKitShortcuts.command($0, action: #selector(pressedShortcut(_:))) }
     }
 
     @objc func pressedKey(_ command: UIKeyCommand) {
-        UIKitKeys.shortcut(of: command).map { onKey?($0) }
+        UIKitShortcuts.shortcut(of: command).map { onKey?($0) }
     }
 
     @objc func pressedShortcut(_ command: UIKeyCommand) {
-        UIKitKeys.shortcut(of: command).map { onShortcut?($0) }
+        UIKitShortcuts.shortcut(of: command).map { onShortcut?($0) }
     }
 
     /// What a menu's entry stating a shortcut does, chosen from its menu or pressed on the menu bar: the entry the
@@ -63,6 +63,9 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// controller only once it stands, and over none whose sheet is still coming or going.
     /// Design: docs/design/platforms/uikit/pages.md#sheets
     private var waiting: (sheets: [UIViewController], animated: Bool)?
+
+    /// The sheets asked for, whole, while they are presented one by one; nil once the last of them stands.
+    private var requested: [UIViewController]?
     private var appeared = false
 
     /// Whether a presentation or a dismissal this controller asked for has not ended.
@@ -71,8 +74,8 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// What passes over the sheets - a question, a file dialog, a preview - asked for and not yet shown, and the one
     /// presented or on its way, with whether it has its answer: the root presents everything over its window, one
     /// thing at a time. Design: docs/design/platforms/uikit/pages.md#what-passes-over-the-sheets
-    private var passing: [UIViewController] = []
-    private var standing: (controller: UIViewController, answered: Bool)?
+    private var passing: [(controller: UIViewController, dress: () -> Void)] = []
+    private var standing: (controller: UIViewController, dress: () -> Void, answered: Bool)?
 
     /// Counts the windows the root stood in: a movement's end counts only in the one it began in. And whether it
     /// comes back into one with what UIKit kept presented over it.
@@ -115,6 +118,7 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// presents over a controller only then.
     func present(_ sheets: [UIViewController], animated: Bool) {
         guard appeared, !moving, standing == nil else { return waiting = (sheets, animated) }
+        requested = sheets
         let change = SheetChange(from: self.sheets, to: sheets) { $0 === $1 }
         let (common, coming) = (change.kept, change.coming)
         guard common < self.sheets.count else { return presentEach(coming, animated: animated) }
@@ -128,7 +132,10 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     }
 
     private func presentEach(_ coming: [UIViewController], animated: Bool) {
-        guard let sheet = coming.first else { return presentPassing() }
+        guard let sheet = coming.first else {
+            requested = nil
+            return presentPassing()
+        }
         let presenter = sheets.last ?? self
         sheet.modalPresentationStyle = .formSheet
         sheet.presentationController?.delegate = self
@@ -158,15 +165,16 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     }
 
     /// Presents `controller` - a question, a file dialog, a preview - over the top sheet once nothing moves and what
-    /// passed before has gone; sheets asked for while it stands come once it has gone (`passed`).
-    func pass(_ controller: UIViewController) {
-        passing.append(controller)
+    /// passed before has gone; sheets asked for while it stands come once it has gone (`passed`). `dress` runs before each
+    /// presentation - a scene brought back presents again: UIKit makes a popover's presentation controller anew for every one.
+    func pass(_ controller: UIViewController, dress: @escaping () -> Void = {}) {
+        passing.append((controller, dress))
         if !moving { presentPassing() }
     }
 
     /// `controller` has its answer: it goes, or went, and what waits comes once it has gone.
     func passed(_ controller: UIViewController) {
-        passing.removeAll { $0 === controller }
+        passing.removeAll { $0.controller === controller }
         guard standing?.controller === controller else { return }
         standing?.answered = true
         if !moving { letPassingGo() }
@@ -175,14 +183,15 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// The first thing passing, over the top sheet - centered where it stands as a popover with no anchor of its own.
     private func presentPassing() {
         guard appeared, !moving, standing == nil, waiting == nil, !passing.isEmpty else { return }
-        let next = passing.removeFirst()
+        let (next, dress) = passing.removeFirst()
         let presenter = sheets.last ?? self
+        dress()
         if let popover = next.popoverPresentationController, popover.sourceView == nil, popover.barButtonItem == nil {
             popover.sourceView = presenter.view
             popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0, height: 0)
             popover.permittedArrowDirections = []
         }
-        standing = (next, false)
+        standing = (next, dress, false)
         moving = true
         presenter.present(next, animated: true, completion: ending { root in
             root.moving = false
@@ -211,8 +220,9 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// passes - comes again once the window stands in the next scene, over nothing (`clearWhatStands`).
     func windowLeft() {
         generation += 1
-        let asked = waiting?.sheets ?? sheets
-        if let standing, !standing.answered { passing.insert(standing.controller, at: 0) }
+        let asked = waiting?.sheets ?? requested ?? sheets
+        requested = nil
+        if let standing, !standing.answered { passing.insert((standing.controller, standing.dress), at: 0) }
         standing = nil
         sheets = []
         moving = false
@@ -224,9 +234,15 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// Takes away what UIKit kept presented over the root as it came back with the window - UIKit takes it away
     /// itself, in its own time, and drops what is presented over it meanwhile.
     private func clearWhatStands() {
-        guard presentedViewController != nil else { return }
+        guard let kept = presentedViewController else { return }
         moving = true
-        dismiss(animated: false, completion: ending { root in root.moved {} })
+        let next = ending { root in root.moved {} }
+        // UIKit's own taking away goes on past this one's completion: presented again before it ends, a popover would be
+        // dressed on the presentation that goes. Design: docs/design/platforms/uikit/pages.md#what-passes-over-the-sheets
+        dismiss(animated: false) {
+            guard kept.isBeingDismissed, let coordinator = kept.transitionCoordinator else { return next() }
+            coordinator.animate(alongsideTransition: nil) { _ in next() }
+        }
     }
 
     /// Tells nobody of its sheets any more: they leave with the window.
@@ -234,6 +250,7 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
         onSheetDismissed = nil
         sheets = []
         waiting = nil
+        requested = nil
     }
 
     /// The user took the top sheet away - swiped it down: the window hears how many stay.

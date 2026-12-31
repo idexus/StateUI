@@ -7,7 +7,7 @@
 @MainActor
 enum StandardEnvironment {
     static let device = Device()
-    static let locale = LocaleInfo()
+    static let locale = UserLocale()
     static let application = ApplicationSession()
 
     // What a view outside every scene or window reads; each of those offers its own, nearer.
@@ -17,7 +17,7 @@ enum StandardEnvironment {
     /// What every render starts its scope with, keyed as `.environment()` keys.
     static let scope: [(key: ObjectIdentifier, object: AnyObject)] = [
         (key: ObjectIdentifier(Device.self), object: device),
-        (key: ObjectIdentifier(LocaleInfo.self), object: locale),
+        (key: ObjectIdentifier(UserLocale.self), object: locale),
         (key: ObjectIdentifier(ApplicationSession.self), object: application),
         (key: ObjectIdentifier(SceneSession.self), object: scene),
         (key: ObjectIdentifier(WindowSession.self), object: window),
@@ -26,7 +26,7 @@ enum StandardEnvironment {
     /// The name each is read by, `@Environment(\.window)` - `EnvironmentValues`' members.
     static let names: [ObjectIdentifier: String] = [
         ObjectIdentifier(Device.self): "device",
-        ObjectIdentifier(LocaleInfo.self): "locale",
+        ObjectIdentifier(UserLocale.self): "locale",
         ObjectIdentifier(ApplicationSession.self): "application",
         ObjectIdentifier(SceneSession.self): "scene",
         ObjectIdentifier(WindowSession.self): "window",

@@ -12,9 +12,10 @@ extension TextProperties {
         setValue(TextContract.maximumLines, value)
     }
 
-    /// Where the text sits within the control's own height.
-    public func verticalTextAlignment(_ value: TextAlignment) -> Modified {
-        setValue(TextContract.verticalTextAlignment, value)
+    /// Where the lines sit down the text's own height: at its top, center or bottom. The width keeps where its
+    /// lines sit.
+    public func textAlignment(vertical: VerticalTextAlignment) -> Modified {
+        setValue(TextContract.verticalTextAlignment, vertical)
     }
 
     /// Whether the user can select the words and copy them - an address, a
@@ -27,20 +28,50 @@ extension TextProperties {
     }
 }
 
+extension TextProperties where Self: TextAlignmentElement {
+    /// Where the lines sit across and down the text's own box: each axis as its own form sets it.
+    ///
+    ///     Text("Draft").textAlignment(horizontal: .start, vertical: .center)
+    public func textAlignment(horizontal: TextAlignment, vertical: VerticalTextAlignment) -> Modified {
+        writing {
+            $0.setValue(TextAlignmentElementContract.horizontalTextAlignment, horizontal)
+                .setValue(TextContract.verticalTextAlignment, vertical)
+        }
+    }
+}
+
 /// A read-only piece of text.
 ///
 ///     Text("Total")
-///         .fontSize(20)
-///         .fontWeight(.bold)
-///         .horizontalTextAlignment(.center)
+///         .font(.size(20).weight(.bold))
+///         .textAlignment(horizontal: .center)
 public struct Text: ElementView, TextualElement, FontElement, TextAlignmentElement,
-    PaddingElement, LineHeightElement, TrackingElement, DecorableTextElement, TextProperties, LineBreakElement {
+    PaddingElement, LineHeightElement, LetterSpacingElement, TextDecorationsElement, TextProperties, LineBreakElement {
     /// The node this control describes.
     public var node: Node
 
-    /// Text with no words of its own, which `.spans` gives it.
-    public init() {
+    /// Text with no words of its own, made by a host or a conformance case; an application gives a text its words or
+    /// its runs.
+    @_spi(Host) public init() {
         node = Node(contract: TextContract.self)
+    }
+
+    /// Text made of runs, each with a look of its own.
+    ///
+    ///     Text {
+    ///         TextSpan("let ").textColor(.purple)
+    ///         TextSpan("counter").textColor(.steelBlue)
+    ///         TextSpan(" = 0")
+    ///     }
+    ///
+    /// The one way to color part of the words: text in two colors is two runs. A list of runs goes in whole, each
+    /// matched by where it sits, since two tokens may read the same:
+    ///
+    ///     let tokens = [(text: "let ", color: Color.purple), (text: "counter", color: Color.steelBlue)]
+    ///     Text { tokens.map { TextSpan($0.text).textColor($0.color) } }
+    public init(@TextSpanBuilder _ spans: () -> [TextSpan]) {
+        node = Node(contract: TextContract.self, children: [Node(contract: TextSpansContract.self,
+            children: spans().map { $0.node })])
     }
 
     /// Words showing `text`.
@@ -60,43 +91,17 @@ public struct Text: ElementView, TextualElement, FontElement, TextAlignmentEleme
     public init(_ state: Binding<String>) {
         self = Text().text(state)
     }
-
-    /// Text made of runs, each with a look of its own.
-    ///
-    ///     Text()
-    ///         .spans {
-    ///             TextSpan("let ").textColor(.purple)
-    ///             TextSpan("counter").textColor(.steelBlue)
-    ///             TextSpan(" = 0")
-    ///         }
-    ///
-    /// The one way to color part of the words: text in two colors is two runs.
-    /// A list of runs goes in whole, each matched by where it sits, since two
-    /// tokens may read the same:
-    ///
-    ///     Text().spans {
-    ///         highlighted(code).map { TextSpan($0.text).textColor($0.color) }
-    ///     }
-    ///
-    /// A Text given both runs and a `text` shows the runs.
-    public func spans(@TextSpanBuilder _ spans: () -> [TextSpan]) -> Modified {
-        // The runs it had give way, and nothing else: a menu or a toolbar written on it stays.
-        modified {
-            $0.children.removeAll { $0.type == TextSpansContract.nodeType }
-            $0.children.insert(Node(contract: TextSpansContract.self, children: spans().map { $0.node }), at: 0)
-        }
-    }
 }
 
 /// One run of text inside a Text, with its own color, size and weight.
 ///
 ///     TextSpan("Sold out")
 ///         .textColor(.firebrick)
-///         .fontWeight(.bold)
+///         .font(.weight(.bold))
 ///
 /// Not a view: a run has text and font properties and nothing else, and it
 /// goes only in a Text's `spans`.
-public struct TextSpan: ModifiableElement, TextualElement, FontElement, TrackingElement, DecorableTextElement {
+public struct TextSpan: ModifiableElement, TextualElement, FontElement, LetterSpacingElement, TextDecorationsElement {
     /// The node this run describes.
     public var node: Node
 
@@ -104,6 +109,24 @@ public struct TextSpan: ModifiableElement, TextualElement, FontElement, Tracking
     public init(_ text: String) {
         node = Node(contract: TextSpanContract.self)
         node.write(TextElementContract.text, text)
+    }
+
+    /// A run showing the words of a state, read as the run is shown: a write
+    /// changes this run's words and builds no view again.
+    ///
+    ///     @State private var status = "Saved"
+    ///
+    ///     Text {
+    ///         TextSpan("Status: ")
+    ///         TextSpan($status).font(.weight(.semibold))
+    ///     }
+    ///
+    /// - Parameter state: the state the words are read from.
+    public init(_ state: Binding<String>) {
+        node = Node(contract: TextSpanContract.self)
+        node.readsWhenDescribed(writing: TextElementContract.text.token) {
+            $0.write(TextElementContract.text, state.wrappedValue)
+        }
     }
 
     /// What is drawn behind this run - a highlight over part of a line; a blur
@@ -125,9 +148,35 @@ extension Text {
         twin(TextContract.maximumLines, by: state)
     }
 
-    /// `verticalTextAlignment` from a state, `$x`: the host sets each new value
-    /// as it stands, and no view is rebuilt for it.
-    public func verticalTextAlignment(_ state: Binding<TextAlignment>) -> Modified {
-        twin(TextContract.verticalTextAlignment, by: state)
+    /// `textAlignment(vertical:)` from a state, `$x`: the host sets each new value as it stands, and no view is
+    /// rebuilt for it.
+    public func textAlignment(vertical: Binding<VerticalTextAlignment>) -> Modified {
+        twin(TextContract.verticalTextAlignment, by: vertical)
+    }
+
+    /// Both axes, the width from a state.
+    public func textAlignment(horizontal: Binding<TextAlignment>, vertical: VerticalTextAlignment) -> Modified {
+        writing {
+            $0.twin(TextAlignmentElementContract.horizontalTextAlignment, by: horizontal)
+                .setValue(TextContract.verticalTextAlignment, vertical)
+        }
+    }
+
+    /// Both axes, the height from a state.
+    public func textAlignment(horizontal: TextAlignment, vertical: Binding<VerticalTextAlignment>) -> Modified {
+        writing {
+            $0.setValue(TextAlignmentElementContract.horizontalTextAlignment, horizontal)
+                .twin(TextContract.verticalTextAlignment, by: vertical)
+        }
+    }
+
+    /// Both axes, each from a state.
+    public func textAlignment(
+        horizontal: Binding<TextAlignment>, vertical: Binding<VerticalTextAlignment>
+    ) -> Modified {
+        writing {
+            $0.twin(TextAlignmentElementContract.horizontalTextAlignment, by: horizontal)
+                .twin(TextContract.verticalTextAlignment, by: vertical)
+        }
     }
 }

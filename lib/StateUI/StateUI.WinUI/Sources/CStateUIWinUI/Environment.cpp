@@ -116,28 +116,63 @@ namespace {
         facts << access << static_cast<double>(kinds);
     }
 
+    uint32_t argb(winrt::Windows::UI::Color const &color) {
+        return uint32_t(color.A) << 24 | uint32_t(color.R) << 16 | uint32_t(color.G) << 8 | color.B;
+    }
+
+    // The color words no color is given for stand in, in one of the controls' themes - "Light", or "Default", the
+    // dark one - as ARGB: the primary text fill of the application's resources; where no theme dictionary holds it,
+    // the one in force when `inForce`; 0 where none is found.
+    uint32_t words(wchar_t const *theme, bool inForce) {
+        try {
+            auto key = winrt::box_value(L"TextFillColorPrimary");
+            auto resources = xaml::Application::Current().Resources();
+            for (auto const &merged : resources.MergedDictionaries()) {
+                auto dictionary = merged.ThemeDictionaries().TryLookup(winrt::box_value(theme))
+                    .try_as<xaml::ResourceDictionary>();
+                if (auto found = dictionary ? dictionary.TryLookup(key) : nullptr) {
+                    return argb(winrt::unbox_value<winrt::Windows::UI::Color>(found));
+                }
+            }
+            if (auto found = inForce ? resources.TryLookup(key) : nullptr) {
+                return argb(winrt::unbox_value<winrt::Windows::UI::Color>(found));
+            }
+        } catch (...) {
+        }
+        return 0;
+    }
+
     void theme(Facts &facts) {
         winrt::Windows::UI::ViewManagement::UISettings settings;
         auto background = settings.GetColorValue(winrt::Windows::UI::ViewManagement::UIColorType::Background);
-        facts << (0.299 * background.R + 0.587 * background.G + 0.114 * background.B < 128);
+        bool dark = 0.299 * background.R + 0.587 * background.G + 0.114 * background.B < 128;
+        facts << dark;
         // The accent the user chose, as ARGB in one whole number.
-        auto accent = settings.GetColorValue(winrt::Windows::UI::ViewManagement::UIColorType::Accent);
-        facts << std::to_string(uint32_t(accent.A) << 24 | uint32_t(accent.R) << 16 | uint32_t(accent.G) << 8 | accent.B);
+        facts << std::to_string(argb(settings.GetColorValue(winrt::Windows::UI::ViewManagement::UIColorType::Accent)));
+        // The words color of the light theme and of the dark one.
+        facts << std::to_string(words(L"Light", !dark)) << std::to_string(words(L"Default", dark));
     }
 
     void display(Facts &facts, StateUIObjectRef handle) {
+        // The screen the window stands on - its size, scale, refresh and turn - else, with no window, the main one's.
         double width = GetSystemMetrics(SM_CXSCREEN), height = GetSystemMetrics(SM_CYSCREEN);
+        double density = GetDpiForSystem() / 96.0;
+        std::optional<std::wstring> device;
         if (handle) {
+            auto id = borrow<xaml::Window>(handle).AppWindow().Id();
             auto area = winrt::Microsoft::UI::Windowing::DisplayArea::GetFromWindowId(
-                borrow<xaml::Window>(handle).AppWindow().Id(), winrt::Microsoft::UI::Windowing::DisplayAreaFallback::Primary);
+                id, winrt::Microsoft::UI::Windowing::DisplayAreaFallback::Primary);
             width = area.OuterBounds().Width;
             height = area.OuterBounds().Height;
+            auto window = reinterpret_cast<HWND>(id.Value);
+            if (auto dpi = GetDpiForWindow(window)) density = dpi / 96.0;
+            MONITORINFOEXW monitor{};
+            monitor.cbSize = sizeof monitor;
+            if (GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) device = monitor.szDevice;
         }
-        // The system's scale: the main screen's, which a window on another screen may not share.
-        double density = GetDpiForSystem() / 96.0;
         DEVMODEW mode{};
         mode.dmSize = sizeof mode;
-        EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &mode);
+        EnumDisplaySettingsW(device ? device->c_str() : nullptr, ENUM_CURRENT_SETTINGS, &mode);
         // Its turn from its natural orientation, in quarters the way the picture turns - clockwise, as DMDO_90 says.
         facts << width << height << density << static_cast<double>(mode.dmDisplayFrequency)
               << static_cast<double>(mode.dmDisplayOrientation);

@@ -9,11 +9,11 @@ import UIKit
 /// A Grid: its children in rows and columns (`GridArithmetic`).
 @MainActor
 final class UIKitGridView: UIKitLayoutView {
-    var rows: [GridLength] = [] {
+    var rows: Thresholds<[GridLength]> = Thresholds([]) {
         didSet { if rows != oldValue { invalidate() } }
     }
 
-    var columns: [GridLength] = [] {
+    var columns: Thresholds<[GridLength]> = Thresholds([]) {
         didSet { if columns != oldValue { invalidate() } }
     }
 
@@ -35,7 +35,7 @@ final class UIKitGridView: UIKitLayoutView {
     /// Design: docs/design/platforms/uikit/drawing.md#a-placed-child
     func setShadeOpacity(_ opacity: Double) {
         guard items.count > 1 else { return }
-        items[1].drawing?.placedOpacity = ValueArithmetic.clamped(opacity, lower: 0, upper: 1)
+        items[1].drawing?.placedOpacity = RangeArithmetic.clamped(opacity, lower: 0, upper: 1)
     }
 
     private func invalidate() {
@@ -43,10 +43,10 @@ final class UIKitGridView: UIKitLayoutView {
         setNeedsLayout()
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
         GridArithmetic.size(
             of: items, rows: rows, columns: columns,
-            rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width)
+            rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

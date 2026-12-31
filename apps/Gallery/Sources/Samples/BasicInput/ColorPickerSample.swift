@@ -18,7 +18,7 @@ struct ColorPickerSample: SampleContent, ExampleContent {
             ColorPicker($tint)
                 .choosesOpacity(seeThrough)
                 .accessibilityLabel("Tint")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
                 .onColorChanged { _ in changes += 1 }
 
             // The swatch wears the same state: the color chosen reaches it
@@ -30,16 +30,15 @@ struct ColorPickerSample: SampleContent, ExampleContent {
                 .height(80)
 
             Text("Changed \(changes) time\(changes == 1 ? "" : "s")")
-                .fontSize(14)
-                .horizontalTextAlignment(.center)
+                .font(.size(14))
+                .textAlignment(horizontal: .center)
 
             SwitchRow("Chooses opacity", $seeThrough)
 
             // A color the program writes is shown, and heard by nobody: the
             // count stays where it is.
-            Button("Back to steel blue")
-                .horizontalAlignment(.center)
-                .onClicked { tint = .steelBlue }
+            Button("Back to steel blue") { tint = .steelBlue }
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

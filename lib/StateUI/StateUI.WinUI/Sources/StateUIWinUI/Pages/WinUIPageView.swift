@@ -4,86 +4,50 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A page: its content under its title where the window heads it; its bottom bar beneath the content above its bar at
-/// its foot, beside the content as Windows' bars stand (`BottomBarPlace`); and the line along each bar's edge while
-/// rows go on past it.
+/// A page: its content under its title where the window heads it; its bar at its foot beneath the content, beside it as
+/// Windows' bars stand (`FootBarPlace`). The foot shares the inset's acrylic while rows continue beyond it.
 /// Design: docs/design/platforms/winui/pages.md#a-pages-view
 @MainActor
 final class WinUIPageView: WinUISingleChildView {
-    /// The page's bottom bar beneath its content; nil for none.
-    private var bottomBar: WinUILayoutItem?
+    private weak var page: MountedElement?
 
-    /// The line along the bar's top while rows go on past it - its hard edge, which WinUI draws for none.
-    private let line = WinUIStackPartView.separator()
+    private let topLine = WinUISeparatorView.separator()
+    private var foot: (bar: WinUIBottomToolbarView, ground: WinUIInsetGround)?
 
-    /// The edge the bar shows while rows go on past it.
-    private(set) var edge = ScrollEdge.automatic
+    /// The page's bar at its foot; nil while it holds no action.
+    var toolbar: WinUIBottomToolbarView? { foot?.bar }
 
-    /// The page's scroller, whose rows going on the lines follow.
-    private weak var scroller: WinUIPageScroller?
-
-    /// The line along the page's top, under the bar standing over it, while rows go on past the bar's foot - its edge
-    /// (`barScrollEdge`), the hard one where the edge is the platform's.
-    private let topLine = WinUIStackPartView.separator()
-
-    /// The edge the bar over the page shows while rows go on past its foot.
-    private(set) var topEdge = ScrollEdge.automatic
-
-    /// The page's bar at its foot, beneath its bottom bar; nil while it holds no action.
-    private(set) var toolbar: WinUIFootBarView?
-
-    override init() {
+    /// The view of `page`; of none, a page's alone.
+    init(page: MountedElement? = nil) {
+        self.page = page
         super.init()
-        showLines()
+        show(page?.barEdges ?? [:])
     }
 
-    /// Shows `bar` - the page's bottom bar - beneath its content, with `edge` while `scroller`'s rows go on past it;
-    /// nil for none.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    func showBottomBar(_ bar: WinUILayoutItem?, edge: ScrollEdge, scroller: WinUIPageScroller?) {
-        let held = bar?.view !== bottomBar?.view
-        (bottomBar, self.edge) = (bar, edge)
-        follow(scroller)
-        guard held else { return }
-        holdChildren()
-        invalidateMeasurements()
+    /// The page owns the line at its head and the material and line at its foot.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func show(_ edges: [RoomSide: BarEdge]) {
+        topLine.setShown(edges[.top]?.holdsLine == true)
+        if let foot {
+            foot.ground.show(edges[.bottom]?.ground(over: foot.bar.placedFrame, at: .bottom))
+            invalidateArrange()
+        }
     }
 
-    /// Shows `edge` under the bar over the page while `scroller`'s rows go on past its foot.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-top
-    func showTopEdge(_ edge: ScrollEdge, scroller: WinUIPageScroller?) {
-        topEdge = edge
-        follow(scroller)
-    }
-
-    /// Shows `actions` on the bar at the page's foot, beneath its bottom bar; none takes the bar away.
+    /// Shows `actions` on the bar at the page's foot; none takes the bar away.
     func showToolbar(_ actions: ChromeActions) {
-        let made = actions.isEmpty ? nil : toolbar ?? WinUIFootBarView()
+        let made = actions.holdsNothing ? nil : toolbar ?? WinUIBottomToolbarView()
         made?.show(actions)
         guard made !== toolbar else { return }
         toolbar?.detach()
-        toolbar = made
+        foot = made.map { ($0, WinUIInsetGround()) }
+        show(page?.barEdges ?? [:])
         holdChildren()
         invalidateMeasurements()
     }
 
-    /// Follows `scroller`'s rows with the lines.
-    private func follow(_ scroller: WinUIPageScroller?) {
-        self.scroller = scroller
-        scroller?.standingChanged = { [weak self] in self?.showLines() }
-        showLines()
-    }
-
-    /// Shows each line while its bar shows an edge and rows go on past it.
-    private func showLines() {
-        line.setShown(
-            (bottomBar != nil || toolbar != nil) && edge != .none && BottomBarPlace.continues(scroller: scroller?.standing))
-        topLine.setShown(topEdge != .none && TopBarEdge.continues(scrollerOffset: scroller?.standing.offset))
-    }
-
     override func heldViews() -> [WinUIView] {
-        super.heldViews() + (bottomBar.map { [$0.view] } ?? []) + (toolbar.map { [$0] } ?? [])
-            + (bottomBar != nil || toolbar != nil ? [line] : []) + [topLine]
+        super.heldViews() + (foot.map { [$0.ground.acrylic, $0.bar, $0.ground.line] } ?? []) + [topLine]
     }
 
     override func detach() {
@@ -91,41 +55,37 @@ final class WinUIPageView: WinUISingleChildView {
         toolbar?.detach()
     }
 
-    /// How tall the bottom bar and the bar at the foot stand at `width`; nought for neither.
+    /// How tall the bar at the foot stands at `width`; nought for none.
     private func footHeight(width: Double?) -> Double {
-        (shownBar.map { SingleChildArithmetic.size(of: $0, width: width).height } ?? 0)
-            + (toolbar?.measured(width: width).height ?? 0)
+        if let width, !Self.inArrangement { toolbar?.fit(width: width) }
+        return toolbar?.measured(width: width).height ?? 0
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
-        var size = super.contentSize(width: width)
-        let foot = footHeight(width: width)
-        if foot > 0 { size = RowEdge.size(page: size, row: foot) }
-        guard let heading else { return size }
-        return RowEdge.size(page: size, row: heading.height(width: width))
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        let bars = footHeight(width: width) + (heading?.height(width: width) ?? 0)
+        return RowEdge.size(page: super.contentSize(width: width, height: RowEdge.pageHeight(in: height, row: bars)),
+            row: bars)
     }
 
+    /// Stands the content between its title and the bar at its foot, its room saying what a chain at the content stands
+    /// its bands by and its scroller keeps clear.
+    /// Design: docs/design/host/layout.md#a-rooms-chain
     override func arrange(in bounds: Rect) {
         var room = heading?.place(in: bounds) ?? bounds
         topLine.layout(Rect(x: room.x, y: room.y, width: room.width, height: 1))
         // Measured at the width the measure offered, which WinUI answers inside an arrangement from what it kept.
-        let foot = footHeight(width: room.width)
-        if foot > 0 {
-            let place = BottomBarPlace(height: foot, safe: room, whole: room)
-            let barHeight = shownBar.map { SingleChildArithmetic.size(of: $0, width: room.width).height } ?? 0
-            if let bar = shownBar {
-                let barRoom = Rect(x: place.bar.x, y: place.bar.y, width: place.bar.width, height: barHeight)
-                bar.view.layout(SingleChildArithmetic.place(of: bar, in: barRoom, direction: direction))
+        let height = footHeight(width: room.width)
+        if let foot, height > 0 {
+            let place = FootBarPlace(height: height, safe: room, whole: room)
+            foot.bar.layout(place.bar)
+            if let edge = page?.barEdges[.bottom], foot.ground.shown?.frame != place.bar {
+                foot.ground.show(edge.ground(over: place.bar, at: .bottom))
             }
-            toolbar?.layout(Rect(x: room.x, y: place.bar.y + barHeight, width: room.width, height: foot - barHeight))
-            line.layout(Rect(x: room.x, y: place.bar.y, width: room.width, height: 1))
+            foot.ground.place()
             room = place.above
         }
+        page?.standsContent(in: LayoutSpace(whole: room, safe: room, ground: room))
         super.arrange(in: room)
-    }
-
-    /// The bottom bar while it shows.
-    private var shownBar: WinUILayoutItem? {
-        bottomBar.flatMap { $0.isShown ? $0 : nil }
+        page?.keepsScrollerClear(measure: WinUIZStackView.measure)
     }
 }

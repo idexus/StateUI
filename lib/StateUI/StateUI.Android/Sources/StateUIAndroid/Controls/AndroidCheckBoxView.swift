@@ -5,17 +5,17 @@
 @_spi(Host) import StateUIHost
 import CStateUIAndroid
 
-/// A CheckBox: an `android.widget.CheckBox`, its words beside its box.
+/// A toggle as a check box: an `android.widget.CheckBox`, its words beside its box.
 @MainActor
 final class AndroidCheckBoxView: AndroidToggleView {
     private var madeTint: JavaObject??
 
-    init() {
-        super.init { _ in Java.new(JavaAPI.checkBox, JavaAPI.newCheckBox, .object(AndroidRenderer.context)) }
+    init(holdsContent: Bool = false) {
+        super.init(form: .checkbox, holdsContent: holdsContent) { _ in Java.new(JavaAPI.checkBox, JavaAPI.newCheckBox, .object(AndroidRuntime.context)) }
     }
 
     /// The box's color; nil puts back the platform's.
-    func setTint(_ color: HostValue?) {
+    func setTint(_ color: MemberValue?) {
         if madeTint == nil {
             madeTint = .some(Java.callObject(reference, JavaAPI.getButtonTintList).map(JavaObject.init))
         }

@@ -14,6 +14,10 @@ struct DrivenSample: SampleContent, ExampleContent {
 
     /// The rail's color, which the HOST carries with no engine at all.
     @State private var tint = Palette.outline
+
+    /// How far the marker has got, in words the engine below writes and the
+    /// host shows: no body reads them.
+    @State private var percent = "0%"
     // listing: end
 
     static let id = "driven"
@@ -40,15 +44,14 @@ struct DrivenSample: SampleContent, ExampleContent {
                         .fill($tint)
                         .height(6)
                         .cornerRadius(3)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     Rectangle()
                         .fill(Palette.brand)
                         .width(20)
                         .height(20)
                         .cornerRadius(10)
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.center)
+                        .alignment(horizontal: .start, vertical: .center)
                         .translationX($offset)
                 }
                 .width(260)
@@ -59,34 +62,41 @@ struct DrivenSample: SampleContent, ExampleContent {
             .background(Palette.well)
             .stroke(.transparent)
             .shape(.roundedRectangle(12))
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
-            // A CONVERSION of the same driven value: the host works the words
-            // out on its own frames, from where the marker HAS GOT TO, and
-            // nothing here reads anything.
-            Text($offset.journey.convert { "\(Int(($0.value / Self.run * 100).rounded()))%" })
-                .fontSize(28)
-                .fontWeight(.bold)
-                .horizontalAlignment(.center)
+            // WORDS AN ENGINE WRITES, sampling the same value: before each
+            // frame is shown it is handed where the marker HAS GOT TO and
+            // writes the percentage, and nothing here reads anything.
+            Text($percent)
+                .font(.size(28).weight(.bold))
+                .alignment(horizontal: .center)
+                .engine(sampling: $offset) { _, offset in
+                    percent = "\(Int((offset.value / Self.run * 100).rounded()))%"
+                    return .wait
+                }
 
             // Off ordinary state: described again each time the switch is
             // thrown.
             Text("Sent under \(law)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             HStack {
-                button("Empty") { go(to: 0) }
-                button("Half") { go(to: 0.5) }
-                button("Full") { go(to: 1) }
+                button("Empty") { try go(to: 0) }
+                button("Half") { try go(to: 0.5) }
+                button("Full") { try go(to: 1) }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SwitchRow("Take the long way", $slowly)
         }
         .spacing(12)
+        // THE LAW BOTH VALUES TRAVEL UNDER, declared for each: the switch
+        // gives the next destination its way.
+        .motionLaw(Self.law(slowly: slowly), for: $offset)
+        .motionLaw(Self.law(slowly: slowly), for: $tint)
     }
     // listing: end
 
@@ -96,61 +106,61 @@ struct DrivenSample: SampleContent, ExampleContent {
                 + "described and which value for. Press the buttons and watch the marker "
                 + "cross, the color change and the percentage count up: the count does "
                 + "not move. Throw the switch, which changes one caption, and it goes up "
-                + "by one and says `for slowly`. The percentage is written off a driven "
-                + "value by a conversion; the caption under it is described from "
-                + "`slowly`, which is ordinary `@State`.")
-                .fontSize(12)
+                + "by one and says `for slowly`. The percentage is written by an engine "
+                + "sampling a driven value; the caption under it is described "
+                + "from `slowly`, which is ordinary `@State`.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A value the host holds is worn by a property the way a plain value is: "
                 + "`.translationX($offset)`, `.fill($tint)`. Send it somewhere from a "
-                + "handler - `offset = 240`, under `$offset.journey.motion` - and the host "
-                + "walks the property there on the display's own frames, which the tree "
-                + "does not have. A journey is part of every `@State` the host can walk, "
-                + "so both values here are ordinary `@State`; nothing reads either in a "
+                + "handler - `offset = 240`, under the law the page declares for it with "
+                + "`.motionLaw(_:for: $offset)` - and the host "
+                + "animates the property there on the display's own frames, which the tree "
+                + "does not have. Every `@State` the host can animate has a channel while a view "
+                + "shows it, so both values here are ordinary `@State`; nothing reads either in a "
                 + "body, and the run costs no render at all.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("`$offset.journey` holds where the value is going, where it is and how "
-                + "fast: `offset` itself is the destination, `$offset.journey.value` where "
-                + "it is, and `$offset.journey.velocity` how fast. Writing the state asks the "
-                + "host for a journey; `$offset.journey.snap(to:)` puts the value there at "
-                + "once, while a write to `$offset.journey.value` moves only what is shown "
-                + "and the host goes straight back to the destination. `$offset.journey.convert "
-                + "{ … }` writes the percentage from where the marker has got to, and a "
-                + "converted text is written only when its letters change, so a reading "
-                + "that rounds to the same number costs nothing.")
-                .fontSize(12)
+            Text("`offset` itself is where the value is going. Where the host shows it is "
+                + "the channel's sample: where it stands on this frame, where the host "
+                + "is taking it and how fast - or nothing, while nothing consumes the state. "
+                + "`$offset.motionChannel?.move(to: 0, .none)` puts the value there at once. "
+                + "`.engine(sampling: $offset)` runs on "
+                + "every frame the marker moves, handed that frame's sample, and writes "
+                + "the percentage; words that come out the same are no write, so a reading that "
+                + "rounds to the same number costs nothing.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("A conversion rewrites one value as another; an engine is for arithmetic "
-                + "that keeps state of its own between frames, which Engine shows. The "
+            Text("A conversion rewrites where one value is going as another; an engine "
+                + "sampling a state reads where it has got to, and one may keep state "
+                + "of its own between frames, which Engine shows. The "
                 + "marker moves rather than resizing: a translation is a drawing field and "
                 + "costs no layout, while a width written per frame measures the layout again "
                 + "every time. Wherever a value moves quickly, reach for the transform.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
     }
 
     // listing: DrivenSample
-    /// One place to be sent to, under whichever law the switch asks for.
-    private func go(to place: Double) {
-        let law: Motion = slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
+    /// The law the switch asks for.
+    private static func law(slowly: Bool) -> MotionLaw {
+        slowly ? .eased(.milliseconds(1600), curve: .cubicInOut) : .eased(.milliseconds(350), curve: .cubicOut)
+    }
 
-        $offset.journey.motion = law
+    /// One place to be sent to: written, and traveling under the law declared for each value.
+    private func go(to place: Double) throws {
         offset = Self.run * place
-
-        $tint.journey.motion = law
         tint = place > 0 ? Palette.accent : Palette.outline
     }
 
     /// One of the buttons, all of which look the same.
     private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-        Button(caption)
-            .onClicked(act)
+        Button(caption, action: act)
     }
     // listing: end
 }

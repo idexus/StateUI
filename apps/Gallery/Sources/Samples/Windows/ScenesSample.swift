@@ -25,28 +25,25 @@ struct ScenesSample: SampleContent, ExampleContent {
     // listing: ScenesSample
     var body: some View {
         VStack {
-            Button("New scratchpad")
-                .horizontalAlignment(.center)
+            Button("New scratchpad", policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("scene.scratchpad")
-                .onClicked(policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
 
-            Button("About")
-                .horizontalAlignment(.center)
+            Button("About", policy: .ignoreWhileRunning) { await open(.about, "About") }
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("scene.about")
-                .onClicked(policy: .ignoreWhileRunning) { await open(.about, "About") }
 
             VStack {
                 DebugInfoLabel()
 
                 Text(said)
-                    .fontSize(13)
-                    .fontFamily("Menlo")
+                    .font(.monospaced.size(13))
                     .textColor(Palette.accent)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 Text("Scenes open: \(application.scenes.count)")
-                    .fontSize(13)
-                    .horizontalTextAlignment(.center)
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
             }
             .spacing(4)
         }

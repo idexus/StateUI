@@ -13,9 +13,33 @@ measure to the arithmetic's size for the width offered, the placement to the
 arithmetic's rectangles. A child is measured through Android's own
 `measure`, so a text measures its words and a nested layout answers through
 the same arithmetic. Each child is measured again at exactly its rectangle
-before it is placed, as Android expects of every view it lays out; one laid
-out at that size already, with nothing in it asking to be laid out again, is
-only moved there.
+before placement. A view can move without another layout pass when its
+measured size and its bounds both match the target size and no layout is
+pending. An intermediate measurement can change the measured height alone.
+Android uses that height to center the lines of a `TextView`.
+
+## A view kept as it leaves
+
+A stack, a grid and a ZStack keep a child that left
+(`AndroidElement.keepsExits`). The tree hands a layout its active children
+as items and, apart from them, the views of those kept as they leave
+([a view kept as it leaves](../../host/tree.md#a-view-kept-as-it-leaves));
+the layout is told the kept first (`keep(_:)`), then its items, and its
+group holds both - the items' views, then the kept (`holdChildren`). A kept
+view is no item's, so nothing lays it out again: it stands at the frame it
+last had while its opacity, its move and its scale travel to its exit's
+effect and the rows around it close over its place. Found leaving, it takes
+no touch - one goes to whatever stands behind it - and assistive technology
+meets nothing of it. As its exit ends the tree arranges its holder again,
+and the group holds it no more. The group draws the kept, held after
+the items', each after the view it stood after
+([drawing order](../../host/layout.md#drawing-order)).
+
+The trap is the early return of an arrangement of the same items: an exit
+ending changes no item, so a change of the kept alone holds the children
+again. There is one `setItems`: a scroller, a sidebar view and a stack of
+pages set their own, and a second way past them would hold their children
+in the wrong group.
 
 ## Points and pixels
 
@@ -110,13 +134,13 @@ the swipe to refresh whole: it holds its own spinner beside the scroller.
 
 ## Where a view stands
 
-A view whose frame the tree reads - a state its frame drives, or a handler
-for its changes - says where it stands on the display's next frame after
+A view whose frame the tree reads - a handler for its changes, or a reading
+by key - says where it stands on the display's next frame after
 Android laid the window out or scrolled it: its frame in its parent as the
 view holds it (`getLeft`, `getTop`, `getRight`, `getBottom`), its place in the
-window, and that place from the safe area's corner - the corner of the page it
-stands on, under the page's stack's bar, or the window content's where no page
-holds it - all in points. The host hears every layout pass and scroll of the window once, and
+window, and that place from [where its page's safe area
+begins](../../host/runtime.md#where-the-safe-area-begins), or the window
+content's where no page holds it - all in points. The host hears every layout pass and scroll of the window once, and
 asks only the views that are read; a view that did not move says nothing. A
 view reports on a frame rather than inside Android's layout pass, so what a
 handler renders is laid out in a pass of its own. A view not laid out yet, by

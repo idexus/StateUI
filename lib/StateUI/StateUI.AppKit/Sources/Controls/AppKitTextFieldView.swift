@@ -9,7 +9,10 @@ import AppKit
 /// A native single-line text field that can change between ordinary and
 /// secure AppKit editors without changing the StateUI element's identity.
 @MainActor
-final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
+final class AppKitTextFieldView: NSView, AppKitHidingContents, NSTextFieldDelegate {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     private(set) var textField: NSTextField
     private(set) var isSecure = false
     private(set) var maximumLength: Int?
@@ -19,15 +22,19 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
 
     var onTextChanged: ((String) -> Void)?
     var onSubmitted: (() -> Void)?
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    var selectionReports = SelectionReports()
+    var editedText: NSText? { textField.currentEditor() }
 
     /// What the field's keyboard and its checking of the words do.
     private var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
-    private var cursorPosition: Int?
-    private var selectionLength: Int?
+    private var selection: TextSelection?
 
     override init(frame frameRect: NSRect) {
-        textField = AppKitWordsField()
+        let field = AppKitWordsField()
+        textField = field
         super.init(frame: frameRect)
+        field.selectionMoved = { [weak self] in self?.selectionMoved() }
         install(textField)
     }
 
@@ -72,7 +79,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
 
     /// Outlines and shapes the field as the tree says, its bezel stepping aside while it is.
     /// Design: docs/design/platforms/appkit/registrations.md#a-fields-outline
-    func setOutline(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         outline.set(stroke: stroke, lineWidth: lineWidth, shape: shape)
         textField.isBordered = false
         textField.isBezeled = !boxed
@@ -96,8 +103,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
         secure: Bool,
         maximumLength: Int?,
         traits: InputTraits,
-        cursorPosition: Int?,
-        selectionLength: Int?,
+        selection: TextSelection?,
         writeSelection: Bool
     ) {
         if secure != isSecure {
@@ -107,8 +113,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
         self.maximumLength = maximumLength.map { max(0, $0) }
         self.traits = traits
         (textField as? AppKitWordsField)?.traits = traits
-        self.cursorPosition = cursorPosition
-        self.selectionLength = selectionLength
+        self.selection = selection
 
         textField.placeholderString = nil
         textField.placeholderAttributedString = nil
@@ -164,6 +169,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
             }
 
         }
+        selectionReports.wordsWritten(text)
         invalidateMeasurements()
     }
 
@@ -174,7 +180,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
     func controlTextDidChange(_ notification: Notification) {
         guard !ProgramWrite.isWriting else { return }
 
-        let typed = InputWords.held(
+        let typed = InputWordsArithmetic.held(
             textField.stringValue, in: textCase, toBound: maximumLength,
             composing: (textField.currentEditor() as? NSTextView)?.hasMarkedText() == true) ?? textField.stringValue
 
@@ -191,6 +197,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
         }
 
         onTextChanged?(typed)
+        selectionAfter(typed)
     }
 
     @objc func submitted(_ sender: NSTextField) {
@@ -236,14 +243,7 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
     /// including the one that carries the user's own typing back, leaves
     /// the caret where the user put it.
     private func applySelection() {
-        guard let editor = textField.currentEditor(),
-              cursorPosition != nil || selectionLength != nil
-        else { return }
-
-        let text = editor.string
-        let selection = InputWords.utf16Selection(
-            start: cursorPosition ?? 0, length: selectionLength ?? 0, in: text)
-        editor.selectedRange = NSRange(location: selection.start, length: selection.length)
+        if let selection { write(selection) }
     }
 
     func typeForTesting(_ text: String) {
@@ -251,6 +251,8 @@ final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
         controlTextDidChange(Notification(name: NSControl.textDidChangeNotification))
     }
 }
+
+extension AppKitTextFieldView: AppKitSelectionTelling {}
 
 extension AppKitTextFieldView: AppKitAccessibilityPresenting {
     var presentedControl: NSView { textField }

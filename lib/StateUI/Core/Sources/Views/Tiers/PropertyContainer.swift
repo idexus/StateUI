@@ -26,8 +26,11 @@ public protocol PropertyContainer {
 extension PropertyContainer {
     /// Sets a property by its token - what the typed `setValue` is written
     /// over, and every modifier that writes a value it built itself.
-    func setValue(_ property: Prop, _ value: PropValue) -> Modified {
-        modified { $0.props[property] = value }
+    func setValue(_ property: PropertyKey, _ value: MemberValue) -> Modified {
+        modified {
+            $0.givesUp(property)
+            $0.properties[property] = value
+        }
     }
 
     /// Sets one of this element's properties to a value of the type its
@@ -45,8 +48,8 @@ extension PropertyContainer {
         _ property: ElementProperty<Owner, Value>,
         _ value: Value
     ) -> Modified {
-        Wearing.takes(node.declaration, property)
-        return setValue(property.token, value.propValue)
+        guard WornMembers.takes(node.writtenContract, property) else { return modified { _ in } }
+        return setValue(property.token, value.memberValue)
     }
 }
 

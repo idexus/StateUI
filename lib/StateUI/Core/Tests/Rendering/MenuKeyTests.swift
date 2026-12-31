@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import Synchronization
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -14,14 +13,19 @@ private final class MenuKeyOwner: Hashable {
 
 @MainActor
 final class MenuKeyTests: XCTestCase {
+    /// The menu `menu` is one level down in another menu or on the menu bar: the element whose key these tests read.
+    private func submenu(_ menu: Menu) -> Node {
+        Menu.entry(of: menu.node).made
+    }
+
     func testMenuKeysAccompanyCompleteDescriptionsAndNotPartialChanges() throws {
         let renders = Renders()
-        let first = renders.render(Menu("One") {}.id(1).node)
+        let first = renders.render(submenu(Menu("One") {}.id(1)))
         let key = try XCTUnwrap(first.menuKey)
-        let changed = renders.render(Menu("Two") {}.id(1).node)
+        let changed = renders.render(submenu(Menu("Two") {}.id(1)))
         XCTAssertNil(changed.menuKey)
         XCTAssertEqual(first.merging(changed).menuKey, key)
-        XCTAssertEqual(renders.renderFromScratch(Menu("Two") {}.id(1).node).menuKey, key)
+        XCTAssertEqual(renders.renderFromScratch(submenu(Menu("Two") {}.id(1))).menuKey, key)
 
         let replaced = renders.render(MenuItem("Entry").id(1).node)
         XCTAssertTrue(replaced.replace)
@@ -39,7 +43,7 @@ final class MenuKeyTests: XCTestCase {
         func tree(_ owner: MenuKeyOwner?, count: Int) -> Node {
             let bars = owner.map { owner in
                 (0..<count).map { index in
-                    Node(contract: MenuBarContract.self, id: "bar\(index)", children: [Menu("Menu") {}.id(owner).node])
+                    Node(contract: MenuBarContract.self, id: "bar\(index)", children: [submenu(Menu("Menu") {}.id(owner))])
                 }
             } ?? []
             return Node(contract: PageContract.self, id: "page", children: bars)
@@ -63,7 +67,7 @@ final class MenuKeyTests: XCTestCase {
     func testEqualLiveSetMenuIdentitiesProduceTheSameSemanticKey() throws {
         let values = (0..<64).map { _ in Set(0..<16) }
         let keys = try values.map { value in
-            try XCTUnwrap(Renders().render(Menu("Menu") {}.id(value).node).menuKey)
+            try XCTUnwrap(Renders().render(submenu(Menu("Menu") {}.id(value))).menuKey)
         }
         XCTAssertEqual(Set(keys).count, 1)
     }
@@ -71,24 +75,23 @@ final class MenuKeyTests: XCTestCase {
     /// A menu joins the platform's by `.joins` alone: a `StandardMenu` given to `.id` is a value like any other, and
     /// `.id` after a join is said and leaves the join standing.
     func testOnlyAJoinNamesThePlatformsMenu() throws {
-        let heard = Mutex<[String]>([])
-        Complaints.route { words in heard.withLock { $0.append(words) } }
-        defer { Complaints.route(to: nil) }
-
-        XCTAssertEqual(Renders().render(Menu("Plik") {}.joins(.file).node).menuKey, .standard(.file))
-        let byId = try XCTUnwrap(Renders().render(Menu("Plik") {}.id(StandardMenu.file).node).menuKey)
+        XCTAssertEqual(Renders().render(submenu(Menu("Plik") {}.joins(.file))).menuKey, .standard(.file))
+        let byId = try XCTUnwrap(Renders().render(submenu(Menu("Plik") {}.id(StandardMenu.file))).menuKey)
         XCTAssertNotEqual(byId, .standard(.file), "an id joins none of the platform's menus")
 
-        XCTAssertEqual(Renders().render(Menu("Plik") {}.joins(.file).id("plik").node).menuKey, .standard(.file))
-        XCTAssertEqual(heard.withLock { $0.count }, 1, "the id beside the join is said")
+        let heard = WindowDiagnostics()
+        let joined = heard.observing { Renders().render(submenu(Menu("Plik") {}.joins(.file).id("plik"))) }
+        XCTAssertEqual(joined.menuKey, .standard(.file))
+        XCTAssertEqual(heard.complaints.count, 1)
+        XCTAssertTrue(try XCTUnwrap(heard.complaints.first).message.contains("`.id`"))
     }
 
-    func testAnUnbuiltListAimDoesNotInventAnItemToken() async throws {
+    func testAHandleOnNoListInventsNoItemToken() async throws {
         _ = drainedActs()
         do {
-            try await Aim(ItemsView<Int>.self).scroll(to: 500)
+            try await Control<ItemsView<Int>>().scroll(to: 500)
             XCTFail("an unbuilt list has no target")
-        } catch StateUIError.aimOnNoView {
+        } catch StateUIError.controlOnNoView {
         } catch {
             XCTFail("unexpected error: \(error)")
         }

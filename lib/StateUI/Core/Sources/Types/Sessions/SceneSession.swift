@@ -38,7 +38,7 @@ public final class SceneSession {
 
     /// The scene it is the session of - nothing for the one a view outside
     /// every scene reads, and nothing once that scene has ended.
-    weak var record: SceneRecord?
+    weak var scene: OpenScene?
 
     /// A scene's own, made by the scene it describes.
     init(id: String) {
@@ -51,24 +51,26 @@ public final class SceneSession {
         self.init(id: "")
     }
 
-    /// Closes every window of the scene, ending it.
+    /// Closes every window the scene has open, ending it, once the pages of each that are asked agree
+    /// (`onWindowCloseRequested`): all of them, or none.
     ///
-    /// - Throws: `WindowError.noScene` for a scene that has ended already, and `WindowError.unsupported` where the
-    ///   platform opens no second window, a phone's one window being the application's.
+    /// - Throws: `WindowError.noScene` for a scene that has ended already, `WindowError.unsupported` where the
+    ///   platform opens no second window, a phone's one window being the application's, and
+    ///   `WindowError.closeRefused` where a page keeps its window open.
     public func close() async throws {
         let record = try standing()
         guard OpenScenes.opensWindows else { throw WindowError.unsupported }
 
-        OpenScenes.shared.ended(record)
+        try await record.close(record.windows.map(\.key))
     }
 
     /// The scene while the application still lists it; `WindowError.noScene`
     /// after it ended, whoever keeps its record alive.
-    private func standing() throws -> SceneRecord {
-        guard let record, OpenScenes.shared.record(id: record.id) === record else {
+    private func standing() throws -> OpenScene {
+        guard let scene, OpenScenes.shared.openScene(id: scene.id) === scene else {
             throw WindowError.noScene
         }
 
-        return record
+        return scene
     }
 }

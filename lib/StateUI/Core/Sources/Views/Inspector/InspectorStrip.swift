@@ -14,33 +14,33 @@ struct InspectorStrip: View {
         _ = model.revision
 
         let element = ElementID.scene(scene)
-        let all = Inspection.passes
+        let all = InspectorModel.shared.shownPasses
         let last = all.last { pass in pass.entries.contains { $0.scene == element } }
 
         return Grid {
             Grid {
                 if let last {
-                    Row(pass: last, scene: element, index: OpenScenes.shared.index(of: scene), chosen: false)
+                    Row(pass: last, scene: element, index: OpenScenes.shared.index(of: scene), selected: false)
                 } else {
                     Text(InspectorView.waiting(all.count))
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Look.subtle)
                         .lineBreak(.tailTruncation)
                         .margin(horizontal: 8, vertical: 4)
                 }
             }
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
             .gridColumn(0)
 
             HStack {
                 Look.icon(Look.expanding, "Expand") { model.expand(scene) }
                 Look.icon(Look.closing, "Close") {
-                    if let record = OpenScenes.shared.record(id: scene) {
-                        Inspector.hide(in: record)
+                    if let openScene = OpenScenes.shared.openScene(id: scene) {
+                        Inspector.hide(in: openScene)
                     }
                 }
             }
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
             .gridColumn(1)
         }
         .columns(.fill, .automatic)

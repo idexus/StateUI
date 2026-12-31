@@ -8,8 +8,8 @@
 ///     static let batteryLevel = ElementAct<Self, Void, (Double, Bool)>("batteryLevel")
 ///
 /// Declared in an element's contract, it is performed on one element of that
-/// kind: `Aim.call` puts the aimed element first. Declared in an
-/// `ApplicationTier`, it aims at nothing: `application.call`.
+/// kind: `Control.call` puts the handle's element first. Declared in an
+/// `ApplicationTier`, it names no element: `application.call`.
 public struct ElementAct<Owner: Contract, Arguments, Answer>: ContractMember {
     /// The act's name: what crosses the boundary.
     public let name: String
@@ -25,14 +25,14 @@ public struct ElementAct<Owner: Contract, Arguments, Answer>: ContractMember {
     public init(_ name: String, layer: ElementLayer = .provider) {
         self.name = name
         self.layer = layer
-        token = Act("\(Owner.name).\(name)")
-        owner = KeyName(Owner.name)
+        token = ActKey("\(Owner.name).\(name)")
+        owner = InternedName(Owner.name)
         ContractNames.claim(Owner.self, named: owner)
     }
 
     /// The key the act crosses the boundary under, made once: its owner's name, a dot, and its own.
-    @_spi(Host) public let token: Act
+    @_spi(Host) public let token: ActKey
 
     /// The key of the contract declaring it, made once.
-    @_spi(Host) public let owner: KeyName
+    @_spi(Host) public let owner: InternedName
 }

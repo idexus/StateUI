@@ -12,13 +12,12 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 extension HostPatch {
-    var props: [Prop: HostValue] { properties }
-    var cleared: [Prop] { clearedProperties }
+    var cleared: [PropertyKey] { clearedProperties }
     var arranged: Bool {
         if case .arranged = children { return true }
         return false
     }
-    var lanes: MotionLanes { motion?.lanes ?? .all }
+    var lanes: MotionLanes { layoutMotion?.lanes ?? .all }
 
     /// The patch at a path of identities below this one, or nil where the
     /// message says nothing about one of them.
@@ -42,40 +41,43 @@ extension HostPatch {
     }
 
     /// The events this element's handlers answer to.
-    var eventNames: Set<Event> {
+    var eventNames: Set<EventKey> {
         events.map { Set($0.keys) } ?? []
     }
 
-    /// The six reports every page hears.
-    static let pageEvents: Set<Event> = [
-        "appearing", "disappearing", "linkOpened", "navigatedFrom", "navigatedTo", "navigatingFrom",
+    /// Everything a page hears: its six reports, and the question whether its window may close.
+    static let pageEvents: Set<EventKey> = [
+        "appearing", "disappearing", "linkOpened", "navigatedFrom", "navigatedTo",
+        "windowCloseRequested",
     ]
 
     /// The five reports every window hears.
-    static let windowEvents: Set<Event> = ["activated", "created", "deactivated", "destroying", "stopped"]
+    static let windowEvents: Set<EventKey> = ["activated", "created", "deactivated", "destroying", "stopped", WindowContract.keyboardVisibilityChanged.token]
 }
 
 extension HostDrivenUpdate {
-    var bindings: [Prop: HostStateBinding] {
+    /// The ties a replacement names; none where it only says which stand covered.
+    var attachments: [PropertyKey: HostStateAttachment] {
         switch self {
-        case .replace(let bindings): bindings
+        case .replace(let bindings, _): bindings
+        case .cover: [:]
         }
     }
 
-    var isEmpty: Bool { bindings.isEmpty }
-    subscript(property: Prop) -> HostStateBinding? { bindings[property] }
+    var isEmpty: Bool { attachments.isEmpty }
+    subscript(property: PropertyKey) -> HostStateAttachment? { attachments[property] }
 }
 
 extension HostEventUpdate {
-    var handlers: [Event: Int32] {
+    var handlers: [EventKey: Int32] {
         switch self {
         case .replace(let handlers): handlers
         }
     }
 
-    var keys: Dictionary<Event, Int32>.Keys { handlers.keys }
+    var keys: Dictionary<EventKey, Int32>.Keys { handlers.keys }
     var isEmpty: Bool { handlers.isEmpty }
-    subscript(event: Event) -> Int? { handlers[event].map(Int.init) }
+    subscript(event: EventKey) -> Int? { handlers[event].map(Int.init) }
 }
 
 extension Node {
@@ -147,17 +149,90 @@ final class Renders {
     func render(
         _ tree: Node,
         styles: StyleSheet? = nil,
-        motion: Motion = .standard,
+        law: MotionLaw = .standard,
         changed: Set<ObjectIdentifier> = []
     ) -> HostPatch {
-        differ.motion = motion
+        differ.law = law
         differ.written = Renderer.shared.pendingWrites
 
         let result = differ.reconcile(rendered, with: tree, styles: styles, changed: changed)
         rendered = result.node
+        checkSummaries()
         runFired()
         return result.patch
     }
+
+    /// Where each handle stands by the standing tree alone - every element wearing one, by the keys from the root
+    /// down - whatever the handle itself holds: what its pins are held to.
+    func wearing() -> [ObjectIdentifier: [[ElementID]]] {
+        var worn: [ObjectIdentifier: [[ElementID]]] = [:]
+        func walk(_ node: RenderedNode, under path: [ElementID]) {
+            let place = path + [node.id]
+            var seen = Set<ObjectIdentifier>()
+            for handle in [node.placeholder?.control, node.ownControl] + node.views.dropFirst().map(\.placeholder.control) {
+                guard let handle, seen.insert(ObjectIdentifier(handle)).inserted else { continue }
+                worn[ObjectIdentifier(handle), default: []].append(place)
+            }
+            node.children.forEach { walk($0, under: place) }
+        }
+        rendered.map { walk($0, under: []) }
+        return worn
+    }
+
+    /// Every element of the standing tree, parents first.
+    var elements: [RenderedNode] {
+        func walk(_ node: RenderedNode) -> [RenderedNode] { [node] + node.children.flatMap(walk) }
+        return rendered.map(walk) ?? []
+    }
+
+    /// Fails where an element of the standing tree says of its subtree something other than what the subtree comes
+    /// to, worked out again from the leaves, or a scope's entry standing in the tree does not say it is one. Run
+    /// after every render, so every test rendering here guards what a walk skips by.
+    private func checkSummaries() {
+        guard let rendered else { return }
+
+        // The states read at and below, nil past the limit; and whether something there is visited by every walk.
+        func check(_ node: RenderedNode) -> (reads: Set<ObjectIdentifier>?, always: Bool) {
+            var reads: Set<ObjectIdentifier>? = node.reads
+            var always = node.refused || node.scopedEntries != nil || node.isScopeEntry || node.holdsSlots
+            for child in node.children {
+                let below = check(child)
+                reads = below.reads.flatMap { reads?.union($0) }
+                always = always || below.always
+            }
+            if let all = reads, all.count > SubtreeReads.limit { reads = nil }
+            let comes = reads.map(SubtreeReads.states) ?? .many
+            if node.readBelow != comes || node.visitedAlways != always {
+                XCTFail("the element \(node.id) says \(node.readBelow), always visited: \(node.visitedAlways); "
+                    + "its subtree comes to \(comes), always visited: \(always)")
+            }
+            return (reads, always)
+        }
+        _ = check(rendered)
+
+        let standing = elements
+        let inTree = Set(standing.map(ObjectIdentifier.init))
+        for holder in standing {
+            for entry in (holder.scopedEntries ?? [:]).values
+            where inTree.contains(ObjectIdentifier(entry.rendered)) && !entry.rendered.isScopeEntry {
+                XCTFail("the element \(entry.rendered.id) is an entry of the scope \(holder.id) and does not say so")
+            }
+        }
+    }
+
+    /// The words every element of the standing tree says, in the tree's order: what a sparse patch leaves out.
+    func words() -> [String] {
+        var said: [String] = []
+        func walk(_ node: RenderedNode) {
+            if let text = node.properties[TextElementContract.text.token]?.string { said.append(text) }
+            node.children.forEach(walk)
+        }
+        rendered.map(walk)
+        return said
+    }
+
+    /// The id the standing element `id` returns as, as a render hands it to the host; nil where its own says it.
+    func returnsAs(_ id: ElementID) -> ElementID? { differ.departures.returned[id] }
 
     /// How many times each composed view of the type named `name` - its generic arguments left off - has been
     /// described, one number a view, in the tree's order.
@@ -190,13 +265,14 @@ final class Renders {
         styles: StyleSheet? = nil,
         changed: Set<ObjectIdentifier> = []
     ) -> HostPatch {
-        differ.motion = .standard
+        differ.law = .standard
         differ.written = Renderer.shared.pendingWrites
 
         let result = differ.settling(
             differ.reconcile(rendered, with: tree, styles: styles, changed: changed))
 
         rendered = result.node
+        checkSummaries()
         return result.patch
     }
 
@@ -208,6 +284,7 @@ final class Renders {
         differ.written = Renderer.shared.pendingWrites
         let result = differ.revisit(rendered!, changed: changed)
         rendered = result.node
+        checkSummaries()
         runFired()
         return result.patch
     }
@@ -220,6 +297,7 @@ final class Renders {
     func renderFromScratch(_ tree: Node) -> HostPatch {
         let result = differ.reconcile(rendered, with: tree, describeAll: true)
         rendered = result.node
+        checkSummaries()
         runFired()
         return result.patch
     }
@@ -229,9 +307,28 @@ final class Renders {
     /// differ's view alone: the renderer also walks what these write into the
     /// same message, which a test of that renders through `Renderer.renderHost`.
     private func runFired() {
-        for handler in differ.takeFired() {
+        for handler in differ.takeFoundHandlers() {
             Renderer.shared.run(handler)
         }
+    }
+
+    /// The views reading their frame by key, in the tree's order: where the layout puts them, or where they are `drawn`.
+    func frameReaders(drawn: Bool = false) -> [RenderedNode] {
+        var found: [RenderedNode] = []
+        func walk(_ node: RenderedNode) {
+            if node.reads(frameOf: drawn) { found.append(node) }
+            node.children.forEach(walk)
+        }
+        rendered.map(walk)
+        return found
+    }
+
+    /// Tells the view reading its frame, the one at `index` among them, that its frame is `numbers`, as a host does once
+    /// a frame shows it.
+    func stands(_ numbers: MemberValue, reader index: Int = 0, drawn: Bool = false) {
+        let readers = frameReaders(drawn: drawn)
+        guard readers.indices.contains(index) else { return XCTFail("no view reads its frame at \(index)") }
+        readers[index].stands(numbers, drawn: drawn)
     }
 
     /// Runs the closure an id refers to, the way a dispatched event does.
@@ -242,7 +339,7 @@ final class Renders {
     /// that path is: a handler with no `await` in it finishes before this
     /// returns, exactly as it did when handlers could not suspend at all.
     @discardableResult
-    func fire(_ id: Int, with payload: [PropValue] = []) -> Bool {
+    func fire(_ id: Int, with payload: [MemberValue] = []) -> Bool {
         XCTAssertTrue(Thread.isMainThread, "A host fires an event on its UI thread; a test does too.")
 
         guard let registration = differ.handler(id) else { return false }
@@ -256,13 +353,23 @@ final class Renders {
 
     /// Runs a handler id carried by the typed host contract.
     @discardableResult
-    func fire(_ id: Int32, with payload: [PropValue] = []) -> Bool {
+    func fire(_ id: Int32, with payload: [MemberValue] = []) -> Bool {
         fire(Int(id), with: payload)
+    }
+
+    /// Fires an event as a host waiting for its runs does: `ended` is said once every run it started has ended.
+    @discardableResult
+    func fire(_ id: Int, with payload: [MemberValue] = [], ended: @escaping @MainActor () -> Void) -> Bool {
+        guard let registration = differ.handler(id) else { return false }
+
+        EventBuffer.current = payload
+        Renderer.shared.start(registration, ended: ended)
+        return true
     }
 
     /// Tells the `index`th page of the tree, in its order, the phase `event`, as a host does: the core hears it, and
     /// its handlers run.
-    func tell(_ event: Event, page index: Int) {
+    func tell(_ event: EventKey, page index: Int) {
         var pages: [RenderedNode] = []
         func walk(_ node: RenderedNode) {
             if node.type == .page { pages.append(node) }
@@ -300,7 +407,7 @@ extension Differ {
         var patch = walked.patch
 
         for _ in 0..<Renderer.settleLimit {
-            let handlers = takeFired()
+            let handlers = takeFoundHandlers()
 
             guard !handlers.isEmpty else { break }
 
@@ -319,7 +426,7 @@ extension Differ {
             patch = patch.merging(again.patch)
         }
 
-        for handler in takeFired() {
+        for handler in takeFoundHandlers() {
             Renderer.shared.run(handler)
         }
 
@@ -327,15 +434,14 @@ extension Differ {
     }
 }
 
-/// An aim filled BY HAND from a named element, for acts that must be sent
-/// without a render: what an act sends is where the element stands, and this
-/// is the named kind - what ActCallShapeTests checks. The differ's own
-/// filling of one is AimTests' business.
+/// A handle pinned BY HAND on an element of `view`'s kind standing at `place`, for acts that must be sent without a
+/// render: what an act sends is where the element stands - what HostActCallShapeTests checks. The differ's own
+/// pinning is ControlHandleTests' business.
 @MainActor
-func named<Target>(_ name: String, _ type: Target.Type) -> Aim<Target> {
-    let aim = Aim(type)
-    aim.box.attach([.manual(name)], walk: 1)
-    return aim
+func pinned<Target: View>(_ view: Target, at place: ElementID...) -> Control<Target> {
+    let handle = Control<Target>()
+    handle.address.pin(on: ElementRuns(), at: place, type: view.node.type, items: nil)
+    return handle
 }
 
 /// One turn of the UI thread, taken by a test that stands on it - a
@@ -476,15 +582,15 @@ enum SourceTree {
     ///
     /// THREE ways a property is written, and each is read: a modifier chaining
     /// `setValue`; a modifier setting two things at once, which writes
-    /// `props[…]` inside `modified`; and a type that is not a
-    /// `PropertyContainer` - a session, a menu item - writing into `props`
+    /// `properties[…]` inside `modified`; and a type that is not a
+    /// `PropertyContainer` - a session, a menu item - writing into `properties`
     /// directly, so the subscript is read without a leading dot as well. A Prop
     /// token's member spelling IS the property name, so the scan reads the
     /// member.
     ///
     /// A member written with its contract counts in the same places -
     /// `setValue(VisualElementContract.opacity, …)`, `$0.write(ViewContract.tapCount, …)`,
-    /// `$0.describe(…)`, `props[….token]` - resolved against the library's
+    /// `$0.describe(…)`, `properties[….token]` - resolved against the library's
     /// contracts, so the kind a contract declares, not the spelling, says it
     /// is a property.
     static func propertyKeys(in file: String) throws -> Set<String> {
@@ -505,9 +611,9 @@ enum SourceTree {
 
         return Set(source.occurrences(between: "setValue(.", and: ","))
             .union(source.words(before: "set(.", upTo: ","))
-            .union(source.occurrences(between: "props[.", and: "]"))
+            .union(source.occurrences(between: "properties[.", and: "]"))
             .union(members(of: .property, in: source,
-                           after: #"\b(?:setValue|set|write|describe)\(\s*|props\[\s*"#))
+                           after: #"\b(?:setValue|set|write|describe)\(\s*|properties\[\s*"#))
     }
 
     /// Every EVENT a source file subscribes - `addHandler(.scrollStopped)`,
@@ -632,7 +738,7 @@ enum SourceTree {
 
     /// The names one vocabulary's tokens stand for, read off Tokens.swift:
     /// a token stands under its member's name, and a node type's is that name
-    /// capitalized - `"Prop"` answers `fontSize`, `"NodeType"` answers `Text`.
+    /// capitalized - `"PropertyKey"` answers `fontSize`, `"NodeType"` answers `Text`.
     static func tokenNames(of vocabulary: String) throws -> Set<String> {
         tokenNames(of: vocabulary, in: try text(in: "Tokens.swift"))
     }
@@ -730,9 +836,11 @@ enum SourceTree {
         return found.sorted { $0.path < $1.path }
     }
 
-    /// Every active test source, so a guard can ask whether some test names a
-    /// thing across the core, Gallery, AppKit, UIKit, Android, WinUI and GTK host suites
-    /// and the conformance suite they share.
+    /// The test sources of the library, its foundation, the Gallery, the host
+    /// layer and its benchmarks, every host's suite and driver, and the
+    /// conformance suite they share, so a guard can ask whether some test names
+    /// a thing there; the tool's, the editor's, HelloWorld's and application
+    /// testing's suites stand apart.
     static func testSources() throws -> [(path: String, text: String)] {
         var found: [(path: String, text: String)] = []
 
@@ -747,6 +855,7 @@ enum SourceTree {
             ("StateUIWinUIDriver", repository.appendingPathComponent("lib/StateUI/StateUI.WinUI/Testing/Sources/StateUIWinUIDriver")),
             ("StateUIGTKTests", repository.appendingPathComponent("lib/StateUI/StateUI.GTK/Testing/Tests")),
             ("StateUIGTKDriver", repository.appendingPathComponent("lib/StateUI/StateUI.GTK/Testing/Sources/StateUIGTKDriver")),
+            ("StateUIWebTests", repository.appendingPathComponent("lib/StateUI/StateUI.Web/Testing/Tests")),
             ("StateUIHostTests", repository.appendingPathComponent("lib/StateUI/StateUI.Host/Tests")),
             ("StateUIHostBenchmarks", repository.appendingPathComponent("lib/StateUI/StateUI.Host/Benchmarks")),
             ("StateUIConformance", repository.appendingPathComponent("lib/StateUI/StateUI.Conformance/Sources")),
@@ -796,10 +905,10 @@ enum SourceTree {
     /// Map case, which builds both.
     static let notViews: Set<String> = [
         "TextSpans", "TextSpan",
-        "ToolbarGroup", "ToolbarButton", "ToolbarLabel", "ToolbarToggle", "TitleView", "BottomBar", "MenuBar", "Menu", "Overlay",
-        "MenuItem", "MenuToggle", "MenuSeparator", "ButtonMenu",
+        "ToolbarGroup", "ToolbarButton", "ToolbarLabel", "ToolbarSearchField", "ToolbarToggle", "ToolbarSpacer", "ControlContent", "MenuBar",
+        "Menu", "Overlay", "MenuItem", "MenuToggle", "MenuSeparator", "MenuPicker", "MenuHeading", "ButtonMenu",
         "ContextMenu", "Popover", "Sheet",
-        "Marker",
+        "MapMarker", "ScrollEdge",
     ]
 
     /// The files of the shared view tier: the tiers every view wears, whose
@@ -808,7 +917,7 @@ enum SourceTree {
     static let sharedTier = [
         "PropertyContainer.swift", "ModifiableElement.swift", "VisualElement.swift",
         "VisualElement+Properties.swift", "VisualElement+Accessibility.swift", "View.swift",
-        "View+Placement.swift", "View+Gestures.swift", "Layout.swift", "Stack.swift",
+        "View+Placement.swift", "View+Gestures.swift", "LayoutElement.swift", "StackElement.swift",
         "Shape.swift", "FilledShape.swift", "CorneredShape.swift", "TextInput.swift",
     ]
 
@@ -840,9 +949,9 @@ enum SourceTree {
         let skipped: Set = [
             "Application.swift", "Node+Page.swift", "Node+Window.swift", "ViewBuilder.swift",
             "Style.swift", "Styling+Properties.swift", "StyleBuilder.swift", "StyleSheet.swift",
-            "StyleTarget.swift", "VisualState.swift", "VisualStateList.swift",
-            "VisualElement+VisualStates.swift",
-            "NavigationStack.swift", "TabView.swift", "SplitView.swift",
+            "StyleTarget.swift", "ControlState.swift",
+            "StyleTarget+ControlStates.swift",
+            "NavigationStack.swift", "TabView.swift", "SidebarView.swift",
         ]
 
         guard let walk = FileManager.default.enumerator(atPath: views.path) else {
@@ -933,16 +1042,16 @@ extension HostPatch {
         children.first { $0.id == id }
     }
 
-    func child(_ id: String) -> HostPatch? { child(.manual(id)) }
+    func child(_ id: String) -> HostPatch? { child(.named(id)) }
 
-    var propNames: [Prop] { props.keys.sorted() }
+    var propertyKeys: [PropertyKey] { properties.keys.sorted() }
 }
 
 extension ElementID: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .auto(let value): return "\(value)"
-        case .manual(let value): return "\"\(value)\""
+        case .numbered(let value): return "\(value)"
+        case .named(let value): return "\"\(value)\""
         }
     }
 }
@@ -950,20 +1059,20 @@ extension ElementID: CustomStringConvertible {
 /// A label, as short as the tests need one.
 @MainActor
 func label(_ text: String, id: String? = nil) -> Node {
-    Node(type: "Text", id: id, props: ["text": .string(text)])
+    Node(type: "Text", id: id, properties: ["text": .string(text)])
 }
 
 /// A button with a click handler, for the tests about handler ids.
 @MainActor
 func button(_ text: String, id: String? = nil, onClicked: @escaping @MainActor () throws -> Void) -> Node {
-    var node = Node(type: "Button", id: id, props: ["text": .string(text)])
+    var node = Node(type: "Button", id: id, properties: ["text": .string(text)])
     node.addHandler("clicked", onClicked)
     return node
 }
 
 @MainActor
 func stack(_ children: [Node], id: String? = nil) -> Node {
-    Node(type: "VStack", id: id, children: children)
+    Node(type: "Stack", id: id, children: children)
 }
 
 /// Runs the closure with the system theme set to `theme`, and puts back
@@ -974,49 +1083,49 @@ func stack(_ children: [Node], id: String? = nil) -> Node {
 /// The provider is the one the host pushes into, which is exactly what a real
 /// theme change writes.
 @MainActor
-func withTheme(_ theme: ColorScheme, _ body: () -> Void) {
-    let held = StandardEnvironment.application.info.colorScheme
-    StandardEnvironment.application.info.colorScheme = theme
-    defer { StandardEnvironment.application.info.colorScheme = held }
+func withTheme(_ theme: Theme, _ body: () -> Void) {
+    let held = StandardEnvironment.application.info.theme
+    StandardEnvironment.application.info.theme = theme
+    defer { StandardEnvironment.application.info.theme = held }
 
     body()
 }
 
 /// Says where a number stands, the way the HOST says it: through the typed
 /// boundary, on the channel the state rides - a whole value on a plain state or
-/// a feed, the named parts of a journey on a moving property - so a test walks
+/// a feed, the named parts of a channel on a moving property - so a test walks
 /// the path a report walks rather than a shortcut of its own.
 ///
 /// - Parameters:
 ///   - number: which number, by the number it was issued.
-///   - lanes: the value, lane by lane; a journey's value, destination and
+///   - lanes: the value, lane by lane; a channel's value, destination and
 ///     velocity in that order.
 ///   - mask: which of those lanes are being said. All of them, unless said; a
-///     journey's are said a part at a time.
+///     channel's are said a part at a time.
 @MainActor
 func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
-    guard let binding = hostBinding(of: number) else {
+    guard let attachment = hostAttachment(of: number) else {
         return XCTFail("state \(number) rides no host channel")
     }
 
-    guard binding.kind == .property else {
+    guard attachment.door == .animated else {
         XCTAssertTrue(
-            HostBoundary.report(.lanes(lanes), through: binding),
+            HostBoundary.report(.lanes(lanes), through: attachment),
             "the host's report of state \(number) was refused")
         return
     }
 
-    guard let standing = HostBoundary.value(for: binding).flatMap(HostBoundary.journey(from:)) else {
-        return XCTFail("state \(number) holds no journey")
+    guard let standing = HostBoundary.value(for: attachment).flatMap(HostBoundary.channelLanes(from:)) else {
+        return XCTFail("state \(number) holds no channel lanes")
     }
 
-    // A journey's lanes are its value, destination and velocity, one group each.
+    // A channel's lanes are its value, destination and velocity, one group each.
     let width = standing.value.count
-    let groups: [(part: HostJourneyUpdate, standing: [Double])] = [
+    let groups: [(named: HostChannelLaneGroups, standing: [Double])] = [
         (.value, standing.value), (.destination, standing.destination), (.velocity, standing.velocity),
     ]
     var said: [[Double]] = []
-    var update: HostJourneyUpdate = []
+    var update: HostChannelLaneGroups = []
 
     for (index, group) in groups.enumerated() {
         let range = (index * width)..<((index + 1) * width)
@@ -1024,7 +1133,7 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
 
         if named, range.upperBound <= lanes.count {
             said.append(Array(lanes[range]))
-            update.insert(group.part)
+            update.insert(group.named)
         } else {
             said.append(group.standing)
         }
@@ -1032,19 +1141,21 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
 
     XCTAssertEqual(
         mask & ~((UInt64(1) << UInt64(width * 3)) - 1), 0,
-        "a host reports a journey's value, destination and velocity, never its law")
+        "a host reports a channel's value, destination and velocity, never its law")
 
-    let journey = HostJourney(
+    let reported = HostChannelLanes(
         value: said[0], destination: said[1], velocity: said[2],
-        motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
+        law: standing.law, completion: standing.completion, stopped: standing.stopped)
 
     XCTAssertTrue(
-        HostBoundary.report(journey, updating: update, through: binding),
+        HostBoundary.report(reported, updating: update, through: attachment),
         "the host's report of state \(number) was refused")
+    // The host shows the frame it reported: the readings of it are taken then.
+    HostBoundary.frameApplied(at: Renderer.shared.board.frameTime)
 }
 
 /// Says where the user SCROLLED a scroller to, the way the HOST says it for a
-/// journey the user moved: where it is AND where it is going, and standing
+/// channel the user moved: where it is AND where it is going, and standing
 /// still - with the law, the waiter and the stop counter left as they were.
 ///
 /// - Parameters:
@@ -1063,22 +1174,22 @@ func slid(_ number: Int32, to point: Point) {
 ///   - text: what was typed.
 @MainActor
 func typed(_ number: Int32, _ text: String) {
-    guard let binding = hostBinding(of: number) else {
+    guard let attachment = hostAttachment(of: number) else {
         return XCTFail("state \(number) rides no host channel")
     }
 
     XCTAssertTrue(
-        HostBoundary.report(.string(text), through: binding),
+        HostBoundary.report(.string(text), through: attachment),
         "the host's report of state \(number) was refused")
 }
 
 /// The channel a host would be handed a state on, both ways, or nil where no
 /// host rides it.
 @MainActor
-private func hostBinding(of number: Int32) -> HostStateBinding? {
+private func hostAttachment(of number: Int32) -> HostStateAttachment? {
     guard let storage = Renderer.shared.storage(of: number), let kind = storage.door else { return nil }
 
-    return HostStateBinding(state: number, mode: .inOut, kind: kind, laneKind: storage.laneKind)
+    return HostStateAttachment(state: number, direction: .inOut, door: kind, laneKind: storage.laneKind)
 }
 
 /// The same, for a value of one lane.
@@ -1088,7 +1199,7 @@ func moved(_ number: Int32, to value: Double) {
 }
 
 /// Says where a THUMB was dragged to, the way the host's tie says it for a
-/// value it walks as a journey: the value and its destination together, and a
+/// value it walks: the value and its destination together, and a
 /// speed of nought - so nothing is left to travel.
 @MainActor
 func dragged(_ number: Int32, to value: Double) {
@@ -1103,8 +1214,21 @@ func dragged(_ number: Int32, to value: Double) {
 /// - Returns: the value, or nothing where the state has gone, rides no host
 ///   channel, or does not make one.
 @MainActor
-func standing<Value: StateValue>(_ number: Int32, as kind: Value.Type) -> Value? {
-    hostBinding(of: number)
+func standing<Value: CarriedValue>(_ number: Int32, as kind: Value.Type) -> Value? {
+    hostAttachment(of: number)
         .flatMap(HostBoundary.value(for:))
         .flatMap(Value.init(carried:))
+}
+
+extension RenderedNode {
+    /// Whether the view reads where its layout puts it, or where it is `drawn`.
+    func reads(frameOf drawn: Bool) -> Bool {
+        shown.contains { $0.property == (drawn ? .presentationFrame : .layoutFrame) }
+    }
+
+    /// Tells the view's readings of its frame that it is `numbers`, and takes them.
+    func stands(_ numbers: MemberValue, drawn: Bool = false) {
+        for reading in shown where reading.property == (drawn ? .presentationFrame : .layoutFrame) { reading.tell(numbers) }
+        HostBoundary.frameApplied(at: 0)
+    }
 }

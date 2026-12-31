@@ -42,40 +42,42 @@ final class AndroidDriver: HostDriver {
             }
         }
         for member in ["stroke", "lineWidth", "shape"] {
-            for region in ["Fill", "Space"] {
+            for region in ["Surface", "Spacer"] {
                 none["read \(member) of \(region)"] =
                     "StateUI draws a box in a drawable of its own, which holds none of its \(member); its drawing proves it"
             }
         }
-        for layout in ["Grid", "HStack", "VStack", "ZStack", "ScrollView"] {
+        for layout in ["Grid", "Stack", "ZStack", "ScrollView"] {
             for member in ["stroke", "lineWidth", "shape"] {
                 none["read \(member) of \(layout)"] =
                     "StateUI draws a layout's box in a drawable of its own, which holds none of its \(member); its drawing proves it"
             }
+        }
+        for layout in ["Grid", "SplitView", "Stack", "ZStack", "ScrollView"] {
             none["read padding of \(layout)"] =
                 "Android's view group places its children where StateUI's layout says; their frames prove it"
         }
         for member in ["stroke", "lineWidth", "shape"] {
-            none["read \(member) of Button"] =
-                "StateUI draws a button's box in a drawable of its own, which holds none of its \(member); its drawing proves it"
+            for button in ["Button", "Toggle"] {
+                none["read \(member) of \(button)"] =
+                    "StateUI draws a button's box in a drawable of its own, which holds none of its \(member); its drawing proves it"
+            }
         }
         none["read a background of no one color"] =
             "StateUI draws the box in a drawable of its own, which holds no one color; its drawing proves it"
-        for stack in ["HStack", "VStack"] {
-            none["read spacing of \(stack)"] =
-                "Android's view group places its children where StateUI's layout says; their frames prove it"
-        }
+        none["read spacing of Stack"] =
+            "Android's view group places its children where StateUI's layout says; their frames prove it"
         return none
     }
 
-    /// What the families ask of a driver that Android's has no path for yet says so, and stays empty in Android's
-    /// column with why, rather than failing.
+    /// What the families ask of a driver that Android's has no path for yet says so, and stands as a dot (`·`) in
+    /// Android's column with why, rather than failing.
     func reason(cannot ability: String) -> String? {
         cannot[ability] ?? "Android's driver has no path for it yet"
     }
 
     /// The host the driver started last.
-    private(set) var renderer: AndroidRenderer?
+    private(set) var runtime: AndroidRuntime?
 
     /// What the hosts wrote to their log since the last one started.
     private let written = AndroidLogLines()
@@ -86,60 +88,68 @@ final class AndroidDriver: HostDriver {
     /// The context menu the driver opened last, as `menu(of:)` said it as it opened.
     var openedMenu = ""
 
+    /// The press the driver holds on a view that carries a value.
+    var valuePress = ValuePress()
+
     var register: HostRegister { AndroidRealization.register }
 
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         started(clock: clock, reducesMotion: reducesMotion) { OneWindowApplication(page: page) }
     }
 
     /// Runs `application` in the test's activity: its window, the one an activity has.
-    func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
+    func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         started(clock: clock, reducesMotion: false, application)
     }
 
     /// Runs `application` on a new host in the test's activity, as an activity's start does.
     private func started(
-        clock: TestClock?, reducesMotion: Bool, _ application: @escaping @MainActor () -> any Application
+        clock: DriverClock?, reducesMotion: Bool, _ application: @escaping @MainActor () -> any Application
     ) -> MountedTree {
         close()
+        // Every case stands in touch mode, the state a finger leaves: a key sent from outside the test takes the
+        // whole system out of it, and there a focus taken away comes back.
+        if !TestWindow.inTouchMode { TestWindow.touchMode(true) }
+        TestWindow.putKeyboardAway()
         written.listen()
         Renderer.shared.setApplication(application())
         let window = TestContext.window!
         let root = Java.new(TestJava.frameLayout, TestJava.newFrameLayout, .object(window.reference))
-        let renderer = AndroidRenderer(
+        let runtime = AndroidRuntime(
             context: window, root: root, density: 2, clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
-        AndroidRenderer.shared = renderer
-        self.renderer = renderer
-        renderer.actToolkit.announcedForTesting = []
-        renderer.actToolkit.holdsShareForTesting = true
+        AndroidRuntime.shared = runtime
+        self.runtime = runtime
+        runtime.actToolkit.announcedForTesting = []
+        runtime.actToolkit.holdsShareForTesting = true
         Java.call(window.reference, Self.setContentView, .object(root.reference))
+        runtime.watchFocus()
         Java.callStatic(Self.testPixels, Self.paintNothing, .object(window.reference))
-        AndroidPersistence.writeScenes("", context: window.reference)  // no scenes an earlier case kept
+        AndroidKeptValues.writeScenes("", context: window.reference)  // no scenes an earlier case kept
         Java.callStatic(Self.files, Self.holdForTesting)
         filesFolder = Java.frame { Java.text(Java.callStaticObject(Self.testFiles, Self.emptied, .object(window.reference))) }
-        renderer.start()
+        runtime.start()
         layOut()
         // The activity comes to the front: onResume.
-        renderer.setPhase(.active)
-        return renderer.runtime.tree
+        runtime.setPhase(.active)
+        return runtime.runtime.tree
     }
 
     /// Lays the root out in the room its window gives it, and tells the host so, as the window's traversal does - at
     /// once, so a case acts on what it shows and reads what a frame changed without waiting for the display's next.
     /// Design: docs/design/platforms/android/conformance.md#layout
     private func layOut() {
-        guard let renderer else { return }
+        guard let runtime else { return }
         // A root just shown stands at no size until the window's traversal: its window's content frame gives it.
-        let frame = Java.callObject(renderer.root.reference, Self.getParent)
-        let room = frame ?? renderer.root.reference
+        let frame = Java.callObject(runtime.root.reference, Self.getParent)
+        let room = frame ?? runtime.root.reference
         let width = Java.callInt(room, TestJava.getWidth)
         let height = Java.callInt(room, TestJava.getHeight)
         Java.release(local: frame)
-        if width > 0, height > 0 { renderer.layOut(width: width, height: height) }
-        renderer.runtime.frames.laidOut()
+        if width > 0, height > 0 { runtime.layOut(width: width, height: height) }
+        runtime.runtime.frames.laidOut()
     }
 
     /// What the hosts wrote to their log since the driver last started one.
@@ -154,27 +164,30 @@ final class AndroidDriver: HostDriver {
     /// Lets the last host's tree go - the questions it put over the window, the keyboard and the focus with it - as
     /// an activity's end does: each case starts in a window as a new activity's.
     func close() {
-        renderer?.finish()
-        renderer = nil
+        runtime?.finish()
+        runtime = nil
         told = (0, 0, 0)
     }
 
     func step() {
         Self.runLooper(10)
         _ = HostBoundary.runJobs()
-        guard let renderer else { return }
-        renderer.runtime.pump.turn()
+        guard let runtime else { return }
+        runtime.runtime.pump.turn()
         layOut()
-        if renderer.frameClock.held { renderer.frame() }
+        if runtime.frameClock.held { runtime.frame() }
     }
 
     func turn() {
-        renderer?.runtime.pump.turn()
+        runtime?.runtime.pump.turn()
     }
 
     func frame() {
-        renderer?.frame()
+        runtime?.frame()
         layOut()
+        // As the window is about to be drawn, what reads a frame says where it stands, and what that changed is laid out
+        // again (`StateUIDrawing`).
+        if runtime?.runtime.frames.reportLaidOut() == true { layOut() }
     }
 
     /// Runs the UI thread's own messages for `millis` milliseconds: a web page's client, a choreographer's frame, a
@@ -184,7 +197,7 @@ final class AndroidDriver: HostDriver {
         Java.callStatic(looper, runLooperFor, .long(millis))
     }
 
-    func question(over element: MountedElement) throws -> Question? {
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         let words = Java.frame { () -> [String?]? in
             guard let asked = Java.callStaticObject(Self.dialogs, Self.question) else { return nil }
             let count = Java.jni.GetArrayLength(Java.env, asked)
@@ -193,13 +206,13 @@ final class AndroidDriver: HostDriver {
             }
         }
         guard let words, words.count >= 3 else { return nil }
-        return Question(
+        return ShownQuestion(
             title: words[0] ?? "", message: words[1] ?? "", buttons: words.dropFirst(3).compactMap { $0 },
             field: words[2])
     }
 
     /// The document picker the relay holds: one that opens or one that saves.
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         switch Java.callStaticInt(Self.files, Self.heldForTesting) {
         case 0: .open
         case 1: .save
@@ -225,25 +238,25 @@ final class AndroidDriver: HostDriver {
 
     /// Tells the host what the driver says stands over the window, in pixels, as Android reports a window's insets.
     private func tellInsets() {
-        guard let renderer else { return }
-        func pixels(_ points: Double) -> Int32 { Int32((points * renderer.density).rounded()) }
-        renderer.insetsChanged(
+        guard let runtime else { return }
+        func pixels(_ points: Double) -> Int32 { Int32((points * runtime.density).rounded()) }
+        runtime.insetsChanged(
             left: 0, top: pixels(told.top), right: 0, bottom: pixels(told.bottom), keyboard: pixels(told.keyboard))
     }
 
     /// The night mode the activity's configuration stands in: the application's where it holds one.
-    func theme() throws -> ColorScheme {
+    func theme() throws -> Theme {
         Java.callStaticBool(JavaAPI.environment, Self.night, .object(TestContext.window.reference)) ? .dark : .light
     }
 
     /// What the chooser the host holds offers: its words, then its address on a line of its own.
     func shared(over element: MountedElement) throws -> String? {
-        renderer?.actToolkit.sharing?.shared.together
+        runtime?.actToolkit.sharing?.shared.together
     }
 
     /// What the host handed Android to say to the screen reader, in order.
     func announced() throws -> [String] {
-        renderer?.actToolkit.announcedForTesting ?? []
+        runtime?.actToolkit.announcedForTesting ?? []
     }
 
     /// What the relay handed the system to launch, in order: an address as written, a document by its name.
@@ -262,29 +275,29 @@ final class AndroidDriver: HostDriver {
         guard let view = (element.native as? AndroidElement)?.view else {
             throw DriverCannot("read the color of \(element.type.name)")
         }
-        let argbs: [Int32] = Java.frame {
-            let pixels = points.flatMap { [Int32($0.x * 2), Int32($0.y * 2)] }
-            guard let shown = Java.callStaticObject(
-                Self.testPixels, Self.pixels, .object(view.reference), .object(Java.ints(pixels)))
-            else { return [] }
-            return Java.intsOf(shown)
-        }
-        guard argbs.count == points.count else { throw DriverCannot("read the colors of \(element.type.name)") }
-        return argbs.map { argb in
-            let argb = UInt32(bitPattern: argb)
-            return argb >> 24 > 0x80 ? Self.color(argb | 0xFF00_0000) : nil
+        let pixels = points.flatMap { [Int32($0.x * 2), Int32($0.y * 2)] }
+        return try completedARGB(of: element, at: points, premultiplied: false) {
+            let frame = DrawingFrame(width: Double(Java.callInt(view.reference, JavaAPI.getWidth)) / 2,
+                                     height: Double(Java.callInt(view.reference, JavaAPI.getHeight)) / 2)
+            guard frame.covers(points, of: element.type) else { return [] }
+            return Java.frame {
+                guard let shown = Java.callStaticObject(
+                    Self.testPixels, Self.pixels, .object(view.reference), .object(Java.ints(pixels)))
+                else { return nil }
+                return Java.intsOf(shown).map { UInt32(bitPattern: $0) }
+            }
         }
     }
 
     /// Whether a press at `point` of the view reaches it or what stands in it, by the rule Android's layouts hand a
     /// touch by (`StateUIViewGroup.reaches`): from the window's root, the frontmost view under it at each level.
     func reaches(_ element: MountedElement, at point: Point) throws -> Bool {
-        guard let renderer, let native = element.native as? AndroidElement, let view = native.view else {
+        guard let runtime, let native = element.native as? AndroidElement, let view = native.view else {
             throw DriverCannot("read what reaches \(element.type.name)")
         }
         layOut()
         let window = Java.ints([0, 0])
-        Java.call(renderer.root.reference, JavaAPI.getLocationInWindow, .object(window))
+        Java.call(runtime.root.reference, JavaAPI.getLocationInWindow, .object(window))
         let origin = window.map(Java.intsOf) ?? [0, 0]
         Java.release(local: window)
         // The point is of the element's laid-out rectangle, no transform in it.
@@ -292,7 +305,7 @@ final class AndroidDriver: HostDriver {
         let x = Float((corner.x + point.x) * view.density) - Float(origin[0])
         let y = Float((corner.y + point.y) * view.density) - Float(origin[1])
         return Java.callStaticBool(
-            JavaAPI.viewGroupHost, Self.reachesAt, .object(renderer.root.reference), .float(x), .float(y),
+            JavaAPI.viewGroupHost, Self.reachesAt, .object(runtime.root.reference), .float(x), .float(y),
             .object(view.outermost))
     }
 
@@ -308,24 +321,33 @@ final class AndroidDriver: HostDriver {
         return Java.callBool(view.reference, Self.isAccessibilityHeading)
     }
 
+    /// The color the inset's layer stands on, shown.
+    func showsEdge(under view: MountedElement) throws -> Bool {
+        guard let layer = (view.parent?.native as? AndroidElement)?.view as? AndroidZStackView else {
+            throw DriverCannot("read the edge under an inset")
+        }
+        return layer.insetGround?.surface.isShown == true
+    }
+
     /// The layout's children by where each one's view stands in the order its group draws them
     /// (`TestDrawing.drawingOrder`), the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         let cannot = DriverCannot("read the drawing order of \(layout.type.name)")
-        guard let group = (layout.native as? AndroidElement)?.view else { throw cannot }
+        guard let view = (layout.native as? AndroidElement)?.view else { throw cannot }
+        let group = (view as? AndroidSplitView)?.panes ?? view
         let places: [Int?] = Java.frame {
             guard let order = Java.callStaticObject(Self.testDrawing, Self.drawingOrderOf, .object(group.reference))
             else { return [] }
             let drawn = Java.intsOf(order).compactMap { Java.callObject(group.reference, TestJava.getChildAt, .int($0)) }
-            return layout.children.map { (child: MountedElement) -> Int? in
+            return layout.presentedChildren.map { (child: MountedElement) -> Int? in
                 guard let view = (child.native as? AndroidElement)?.view else { return nil }
                 return drawn.firstIndex { (holder: jobject) in
                     Java.callStaticBool(Self.testDrawing, Self.isWithin, .object(view.reference), .object(holder))
                 }
             }
         }
-        guard places.count == layout.children.count else { throw cannot }
-        return try zip(layout.children, places).map { child, place in
+        guard places.count == layout.presentedChildren.count else { throw cannot }
+        return try zip(layout.presentedChildren, places).map { child, place in
             guard let place else { throw cannot }
             return (child, place)
         }
@@ -342,11 +364,29 @@ final class AndroidDriver: HostDriver {
             x: corner.x, y: corner.y, width: Double(size.width) / view.density, height: Double(size.height) / view.density)
     }
 
+    func drawnRect(of element: MountedElement) throws -> Rect {
+        guard let view = (element.native as? AndroidElement)?.view else {
+            throw DriverCannot("read where \(element.type.name) is drawn")
+        }
+        let pixels: [Int32] = Java.frame {
+            guard let bounds = Java.callStaticObject(Self.testDrawing, Self.drawnBoundsOf, .object(view.outermost))
+            else { return [] }
+            return Java.intsOf(bounds)
+        }
+        guard pixels.count == 4 else { throw DriverCannot("read where \(element.type.name) is drawn") }
+        let density = view.density
+        return Rect(
+            x: Double(pixels[0]) / density, y: Double(pixels[1]) / density,
+            width: Double(pixels[2] - pixels[0]) / density, height: Double(pixels[3] - pixels[1]) / density)
+    }
+
     func focused(_ element: MountedElement) throws -> Bool {
         guard let view = (element.native as? AndroidElement)?.view else {
             throw DriverCannot("read the focus of \(element.type.name)")
         }
+        // Android gives a field behind its magnifier the focus too, where no user meets it.
         return Java.callBool(view.reference, TestJava.hasFocus)
+            && (element.type != .toolbarSearchField || Self.isInWindow(view))
     }
 
     static let clearFocus = Java.method(JavaAPI.view, "clearFocus", "()V")
@@ -365,6 +405,7 @@ final class AndroidDriver: HostDriver {
     static let isAccessibilityHeading = Java.method(JavaAPI.view, "isAccessibilityHeading", "()Z")
     static let testDrawing = Java.findClass("stateui/android/test/TestDrawing")
     static let drawingOrderOf = Java.staticMethod(testDrawing, "drawingOrder", "(Landroid/view/ViewGroup;)[I")
+    static let drawnBoundsOf = Java.staticMethod(testDrawing, "drawnBounds", "(Landroid/view/View;)[I")
     static let isWithin = Java.staticMethod(
         testDrawing, "isWithin", "(Landroid/view/View;Landroid/view/View;)Z")
     static let emptied = Java.staticMethod(testFiles, "emptied", "(Landroid/content/Context;)Ljava/lang/String;")
@@ -385,9 +426,9 @@ final class AndroidLogLines: @unchecked Sendable {
     /// Listens to the host's log from now on.
     @MainActor func listen() {
         lines = []
-        AndroidRenderer.log = HostLog(host: "Android") { [self] line in
+        AndroidRuntime.log = HostLog(host: "Android") { [self] line in
             lines.append(line)
-            AndroidStandardStreams.log(line)
+            AndroidLog.log(line)
         }
     }
 }

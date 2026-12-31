@@ -12,7 +12,7 @@ public enum ScrollViewContract: ElementContract {
     /// A scroller is a view, padded around what it holds, pulled to refresh it.
     public static let tiers: [any Tier.Type] = [
         ViewContract.self, PaddingElementContract.self, BorderElementContract.self, FocusElementContract.self,
-        RefreshElementContract.self,
+        RefreshElementContract.self, SafeAreaElementContract.self,
     ]
 
     /// Whether the bar along the bottom is drawn.
@@ -20,10 +20,10 @@ public enum ScrollViewContract: ElementContract {
         "horizontalScrollIndicator", layer: .adaptive)
 
     /// Which ways it scrolls; down where it says none.
-    public static let axes = ElementProperty<Self, ScrollAxes>("axes", layer: .native)
+    public static let orientations = ElementProperty<Self, Orientations>("orientations", layer: .native)
 
     /// Where the scroller stands, in device units from the content's top-left
-    /// corner: one point, so a diagonal scroll arrives on both axes together.
+    /// corner: one point, so a diagonal scroll arrives on both orientations together.
     public static let scrollOffset = ElementProperty<Self, Point>(
         "scrollOffset", layer: .structure, travels: false)
 
@@ -36,6 +36,6 @@ public enum ScrollViewContract: ElementContract {
 
     /// The element's own members.
     public static let members: [any ContractMember] = [
-        axes, horizontalScrollIndicator, scrollOffset, scrollStopped, verticalScrollIndicator,
+        orientations, horizontalScrollIndicator, scrollOffset, scrollStopped, verticalScrollIndicator,
     ]
 }

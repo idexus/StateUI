@@ -26,54 +26,50 @@ struct ModalPage: View {
             SectionTitle("Over everything")
 
             Text("Native modal page")
-                .fontSize(20)
-                .fontWeight(.bold)
-                .horizontalTextAlignment(.center)
+                .font(.size(20).weight(.bold))
+                .textAlignment(horizontal: .center)
 
             Text("Present a stack: its bar comes with it.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
-            // The field holds the keyboard in the sheet; the stack holding it takes the arrows.
+            // The field holds the keyboard in the sheet and takes the arrows itself.
             VStack {
                 TextField($query)
                     .placeholder("Type here: Up and Down move the mark")
+                    .isTextPredictionEnabled(false)
+                    .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
                 Text(mark == 0 ? "▸ One    Two" : "One    ▸ Two")
-                    .fontSize(13)
-                    .horizontalTextAlignment(.center)
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
             }
             .spacing(6)
-            .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
-            Button("Close")
-                .horizontalAlignment(.center)
-                .onClicked { shown = false }
+            Button("Close") { shown = false }
+                .alignment(horizontal: .center)
 
-            Button("Present another")
-                .horizontalAlignment(.center)
-                .onClicked { presentsAnother = true }
+            Button("Present another") { presentsAnother = true }
+                .alignment(horizontal: .center)
                 .sheet(isPresented: $presentsAnother) {
                     ModalPage(shown: $presentsAnother, depth: depth + 1)
                 }
 
-            Button("Present a stack")
-                .horizontalAlignment(.center)
-                .onClicked { presentsStack = true }
+            Button("Present a stack") { presentsStack = true }
+                .alignment(horizontal: .center)
                 .sheet(isPresented: $presentsStack) {
                     StackSheet(shown: $presentsStack)
                 }
 
             Text("Depth: \(depth)")
-                .fontSize(12)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(16)
         .padding(24)
-        .verticalAlignment(.center)
+        .alignment(vertical: .center)
     }
 }
 
@@ -86,9 +82,9 @@ struct StackSheet: View {
     var body: some View {
         NavigationStack($path) {
             VStack {
-                Switch("Close button", isOn: $offersClose)
-                Button("Push").onClicked { path.append(path.count + 1) }
-                Button("Close").onClicked { shown = false }
+                Toggle("Close button", isOn: $offersClose).kind(.switch)
+                Button("Push") { path.append(path.count + 1) }
+                Button("Close") { shown = false }
             }
             .spacing(16)
             .padding(24)

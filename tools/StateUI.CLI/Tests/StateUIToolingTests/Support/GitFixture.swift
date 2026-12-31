@@ -29,8 +29,8 @@ enum GitFixture {
     static func git(_ arguments: [String], in folder: URL) async throws {
         let request = ProcessRequest(.name("git"), arguments: ["-C", folder.path] + arguments, timeout: .seconds(120))
         do {
-            let outcome = try await ProcessRunner().run(request)
-            XCTAssertTrue(outcome.succeeded, "git \(arguments.joined(separator: " ")) failed")
+            let result = try await ProcessRunner().run(request)
+            XCTAssertTrue(result.succeeded, "git \(arguments.joined(separator: " ")) failed")
         } catch ProcessFailure.notFound {
             throw XCTSkip("no git here")
         }

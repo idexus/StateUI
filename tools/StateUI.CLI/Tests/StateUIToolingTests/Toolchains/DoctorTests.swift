@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import Foundation
-import StateUITooling
+@testable import StateUITooling
 import StateUIToolingProtocol
 import XCTest
 
@@ -37,6 +37,18 @@ final class DoctorTests: XCTestCase {
         let web = await Doctor().check().findings.filter { $0.hosts.contains(.web) }.map(\.component)
         XCTAssertEqual(web, ["Swift 6.4 or newer", "the Swift SDK for WebAssembly of Swift's release"])
         #endif
+    }
+
+    /// The doctor asks for every library the GTK host's manifest links: one it left out would fail the build it blessed.
+    func testEveryLibraryTheGTKHostLinksIsAskedFor() throws {
+        let package = (0..<6).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+            .appendingPathComponent("lib/StateUI/StateUI.GTK/Package.swift")
+        let linked = try String(contentsOf: package, encoding: .utf8).matches(of: /pkgConfig: "([a-z]+)-[\d.]+"/).map { String($0.1) }
+        XCTAssertGreaterThan(linked.count, 1, "the scan read the manifest")
+        let asked = Doctor().linuxChecks().filter { $0.hosts.contains(.gtk) }.map(\.component)
+        for library in linked {
+            XCTAssertTrue(asked.contains { $0.hasPrefix("\(library) ") }, "the doctor says nothing of \(library), which the host links")
+        }
     }
 
     /// A program on the search path is found by its name - with Windows' own extensions there.

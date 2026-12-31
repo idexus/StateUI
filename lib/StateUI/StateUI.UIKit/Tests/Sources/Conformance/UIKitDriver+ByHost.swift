@@ -10,8 +10,14 @@
 extension UIKitDriver {
     func byHost(_ ability: String) -> String? {
         let taken = Ability(ability)
+        if taken.element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(taken.act) {
+            return "the drag interaction's phases told by the driver, no drag session"
+        }
         switch taken.act {
-        case "tap", "hold", "pan", "sweep", "notch", "pinch", "rotate", "hover", "leave", "drag", "pressDown", "lift":
+        case "tap" where taken.element == "an item of ItemsView":
+            return "the collection's delegate told, no touch"
+        case "tap", "longPress", "pan", "sweep", "notch", "pinch", "rotate", "hover", "leave", "drag", "pressDown", "lift",
+             "cancelPress":
             return "the view's listening handed the recognizer's states, no touch sent"
         case "accessibilityPress":
             return "VoiceOver's activation, else a tap the view's listening is handed, no touch sent"
@@ -39,21 +45,22 @@ extension UIKitDriver {
             return "the window's or the main menu's key command performed, no key pressed"
         case "choose" where taken.element == "ItemsView", "activate" where taken.element == "an item of ItemsView":
             return "the collection's delegate told, no touch"
-        case "open" where taken.element == "Marker":
+        case "open" where taken.element == "MapMarker":
             return "the map's delegate told of the callout's button, no touch"
         default: break
         }
         switch ability {
-        case "read isOn of CheckBox":
+        case "read isOn of Toggle(checkbox)":
             return "the host's own flag, not the button's state"
-        case "read selectedIndex of Picker", "read options of Picker", "read title of Picker":
-            return "the host's own choice, not the menu's"
+        case "read selectedIndex of Picker": return "the selection the host keeps, not the menu's"
+        case "read options of Picker": return "the options the host wrote, not the menu's"
+        case "read placeholder of Picker": return "the placeholder the host wrote, not the button's caption"
         case "read the menu of Window": return "the host's menu bar entries, not UIKit's main menu"
         case "read keyboardShortcut of ToolbarButton": return "the host's own record; UIKit holds no shortcut on a bar's item"
-        case "read showsSidebarToggle of SplitView":
-            return "the visibility the host gave UIKit's own sidebar button, which the split view hands out bare"
-        case "read sidebarBackground of SplitView":
-            return "the split view's material for a sidebar beside the detail, which an iPhone's room never shows"
+        case "read showsSidebarToggle of SidebarView":
+            return "the visibility the host gave UIKit's own sidebar button, which the sidebar view hands out bare"
+        case "read sidebarBackground of SidebarView":
+            return "the sidebar view's material for a sidebar beside the detail, which an iPhone's room never shows"
         case "read what the screen reader said": return "the host's own list of what it announced"
         case "read a question": return "the buttons' captions the host keeps"
         case "read a file dialog": return "the host's own record of the picker it presented"
@@ -65,7 +72,7 @@ extension UIKitDriver {
         if ability.hasPrefix("read fill of ") {
             return "a figure's blur or glass as the host gave its effect, which UIKit reads no style of"
         }
-        if ability.hasPrefix("read background of "), ["Fill", "Grid", "HStack", "Space", "VStack", "ZStack"].contains(taken.element) {
+        if ability.hasPrefix("read background of "), ["Surface", "Grid", "Stack", "Spacer", "ZStack"].contains(taken.element) {
             return "a blur's or glass's effect as the host gave it, which UIKit reads no style of"
         }
         return nil

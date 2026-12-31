@@ -34,7 +34,7 @@ extension AndroidDriver {
     }
 
     /// The title or the icon of the tab the page or arrangement `element` stands on, as its tab shows it.
-    func tabHolds(_ property: Prop, of element: MountedElement, in tabs: MountedElement) throws -> HostValue? {
+    func tabHolds(_ property: PropertyKey, of element: MountedElement, in tabs: MountedElement) throws -> MemberValue? {
         guard let view = (tabs.native as? AndroidElement)?.view as? AndroidTabView, let row = Self.row(of: view),
               let place = tabs.children.firstIndex(where: { $0 === element })
         else { throw DriverCannot(reading: property, of: element) }

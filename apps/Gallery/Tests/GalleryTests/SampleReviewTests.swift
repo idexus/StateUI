@@ -45,9 +45,8 @@ final class SampleReviewTests: XCTestCase {
         XCTAssertTrue(unread.isEmpty && gone.isEmpty, """
             These samples changed since their notes were last read against them:
             \((unread + gone).joined(separator: "\n"))
-            Read each one's notes, and the comments inside its listings, against what changed; correct what no \
-            longer holds; then record it: STATEUI_UPDATE_SAMPLES=1 swift test --package-path apps/Gallery \
-            --filter SampleReviewTests
+            Check each sample's notes and listing comments against the changes. Correct anything outdated, \
+            then run stateui repo samples update.
             """)
     }
 

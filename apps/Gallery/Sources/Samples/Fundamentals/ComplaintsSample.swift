@@ -20,43 +20,45 @@ struct ComplaintsSample: SampleContent, ExampleContent {
     // listing: ComplaintsSample
     var body: some View {
         VStack {
-            Button("Write past the end of a list")
-                .horizontalAlignment(.center)
-                .onClicked {
-                    // A binding to the third element of a list of two: the write is dropped.
-                    let third = $pair[2]
-                    third.wrappedValue = 3
-                }
+            Button("Write past the end of a list", action: writePastTheEnd)
+                .alignment(horizontal: .center)
 
             // The second press supersedes the first, whose write is refused.
-            Button("Press twice, quickly")
-                .horizontalAlignment(.center)
-                .onClicked(policy: .cancelPrevious) {
-                    try? await Task.sleep(for: .seconds(1))
-                    presses += 1
-                }
+            Button("Press twice, quickly", policy: .cancelPrevious, action: pressLate)
+                .alignment(horizontal: .center)
 
             Text("\(presses) press(es) landed")
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             ForEach(Array(heard.enumerated()), id: \.offset) { item in
                 Text(item.element)
-                    .fontSize(12)
+                    .font(.size(12))
             }
         }
         .spacing(10)
         .onCreated {
-            // Each complaint comes on the thread that complained, and is posted here.
+            // Each complaint comes on the thread that complained, and is posted here: its code, then its words.
             let heard = $heard
-            Complaints.route { words in heard.post { $0 + [words] } }
+            Complaints.route { complaint in heard.post { $0 + ["\(complaint)"] } }
         }
         .onDestroying { Complaints.route(to: nil) }
+    }
+
+    private func writePastTheEnd() {
+        // A binding to the third element of a list of two: the write is dropped.
+        let third = $pair[2]
+        third.wrappedValue = 3
+    }
+
+    private func pressLate() async throws {
+        try? await Task.sleep(for: .seconds(1))
+        presses += 1
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Each is said once a process; the Inspector's Complaints list them all.")
-            .fontSize(12)
+        Text("Each is said once a process, its code before its words; the Inspector's Complaints list them all.")
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

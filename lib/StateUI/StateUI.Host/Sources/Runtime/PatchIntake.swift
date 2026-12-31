@@ -18,6 +18,13 @@
     /// The generation of the message being applied; nil between messages.
     private(set) var generationBeingApplied: Int32?
 
+    /// Whether the message of `generation` came after the one of `other`. The core's counter wraps and skips zero,
+    /// so later is told by the wrapped distance - true to the order while fewer than 2^31 messages lie between.
+    /// Design: docs/design/host/patches.md#the-order-of-two-messages
+    public static func isLater(_ generation: Int32, than other: Int32) -> Bool {
+        generation &- other > 0
+    }
+
     private var depth = 0
     private var interrupted = false
     private var drift: String?

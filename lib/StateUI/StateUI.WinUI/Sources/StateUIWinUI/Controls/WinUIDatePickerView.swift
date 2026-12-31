@@ -13,15 +13,14 @@ final class WinUIDatePickerView: WinUIView {
     override var takesDirection: Bool { true }
 
     /// What the picker does as the user picks a day, opens the calendar and closes it.
-    var onChosen: ((CalendarDate) -> Void)?
+    var onSelectionChanged: ((LocalDate) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
     private var showing = PickerOpening()
 
-    /// The day the tree gave, and the range the calendar offers, as the host layer reads them.
-    private var asked: CalendarDate?
-    private var range: (earliest: CalendarDate?, latest: CalendarDate?) = (nil, nil)
+    /// The day the picker holds and its range.
+    private var held = HeldDay()
 
     init() {
         super.init { number in stateui_winui_date_make(number) }
@@ -29,25 +28,36 @@ final class WinUIDatePickerView: WinUIView {
 
     /// The day shown, within the range (`CalendarArithmetic`); nil for none. A day not in the calendar leaves the
     /// day shown.
-    func setDate(_ date: CalendarDate?) {
-        asked = date
-        guard let date else { return stateui_winui_date_set(handle, false, 0, 0, 0) }
-        guard let held = CalendarArithmetic.held(date, earliest: range.earliest, latest: range.latest) else { return }
-        stateui_winui_date_set(
-            handle, true, Int32(clamping: held.year), Int32(clamping: held.month), Int32(clamping: held.day))
+    func setDate(_ date: LocalDate?) {
+        guard let date else {
+            held.clear()
+            return stateui_winui_date_set(handle, false, 0, 0, 0)
+        }
+        held.ask(date)
+        show()
+    }
+
+    private func show() {
+        guard let day = held.shown else { return }
+        ProgramWrite.perform {
+            stateui_winui_date_set(
+                handle, true, Int32(clamping: day.year), Int32(clamping: day.month), Int32(clamping: day.day))
+        }
     }
 
     /// The earliest and the latest day the calendar offers; nil for WinUI's own.
-    func setRange(earliest: CalendarDate?, latest: CalendarDate?) {
-        func parts(_ date: CalendarDate?) -> [Int32]? {
+    func setRange(earliest: LocalDate?, latest: LocalDate?) {
+        func parts(_ date: LocalDate?) -> [Int32]? {
             date.map { [Int32(clamping: $0.year), Int32(clamping: $0.month), Int32(clamping: $0.day)] }
         }
-        range = CalendarArithmetic.range(earliest, latest)
-        let first = parts(range.earliest), last = parts(range.latest)
-        first.withOptionalBuffer { first in
-            last.withOptionalBuffer { last in stateui_winui_date_set_range(handle, first, last) }
+        held.bound(earliest: earliest, latest: latest)
+        let first = parts(held.earliest), last = parts(held.latest)
+        ProgramWrite.perform {
+            first.withOptionalBuffer { first in
+                last.withOptionalBuffer { last in stateui_winui_date_set_range(handle, first, last) }
+            }
         }
-        if asked != nil { setDate(asked) }
+        show()
     }
 
     /// How much of the day is written out: the long form, else the short.
@@ -64,14 +74,16 @@ final class WinUIDatePickerView: WinUIView {
     var isOpen: Bool { stateui_winui_date_is_open(handle) }
 
     /// The day WinUI shows; nil for none.
-    var date: CalendarDate? {
+    var date: LocalDate? {
         var parts: [Int32] = [0, 0, 0]
         guard stateui_winui_date(handle, &parts) else { return nil }
-        return CalendarDate(year: Int(parts[0]), month: Int(parts[1]), day: Int(parts[2]))
+        return LocalDate(year: Int(parts[0]), month: Int(parts[1]), day: Int(parts[2]))
     }
 
     override func picked(_ first: Int32, _ second: Int32, _ third: Int32) {
-        onChosen?(CalendarDate(year: Int(first), month: Int(second), day: Int(third)))
+        // WinUI says every change of its day, the one it makes as a new range pushes the day in included.
+        guard !ProgramWrite.isWriting else { return }
+        onSelectionChanged?(held.pick(LocalDate(year: Int(first), month: Int(second), day: Int(third))))
     }
 
     override func presented(_ open: Bool) {
@@ -81,7 +93,7 @@ final class WinUIDatePickerView: WinUIView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
         onOpened = nil
         onClosed = nil
     }

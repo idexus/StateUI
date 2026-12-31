@@ -10,25 +10,23 @@ private struct RefreshingList: ExampleContent {
     var body: some View {
         Grid {
             HStack {
-                // Where the platform has no pull, a command refreshes - its spinner showing where it has one.
-                Button("Refresh")
+                // A command refreshes too, the list's spinner showing as it does for a pull.
+                Button("Refresh", policy: .ignoreWhileRunning) { try await fetch() }
                     .isEnabled(!refreshing)
-                    .onClicked(policy: .ignoreWhileRunning) { try await fetch() }
 
-                Button("Clear")
-                    .onClicked { items = [] }
+                Button("Clear") { items = [] }
 
                 Text(refreshing ? "Refreshing" : items.count == 1 ? "1 item" : "\(items.count) items")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.accent)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
             .gridRow(0)
 
-            ItemsView(items, id: \.self) { item in
+            ItemsView(items) { item in
                 Text(item)
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 14, vertical: 10)
             }
             // An empty list keeps its pull.
@@ -53,7 +51,7 @@ private struct RefreshingList: ExampleContent {
 
     var notes: (any View)? {
         Text("Pull the list down - or press Refresh: what is new arrives at its top.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -66,6 +64,11 @@ struct RefreshSample: SampleContent {
 
     static let scrolls = false
     static let fills = true
+
+    /// Listed where the platform pulls a list to refresh it: a desktop's list, and a page's on the Web, has no pull.
+    static func shows(_ device: Device) -> Bool {
+        device.honors(RefreshElementContract.isRefreshEnabled, on: ItemsViewContract.self)
+    }
 
     var examples: [Example] {
         [Example(RefreshingList())]

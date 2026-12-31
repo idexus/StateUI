@@ -20,13 +20,15 @@ hangs off them, `Styles` the styles and `Inspector` the inspector.
 | [composition.md](composition.md) | composed views as placeholders, their modifiers, container content, watchers, state and items in composed views |
 | [builders.md](builders.md) | result builders, the path key every statement records, `ForEach` keys, menus, windows and styles |
 | [tiers.md](tiers.md) | the two halves of the tier hierarchy, the mixin tiers, each control's own properties |
-| [modifiers.md](modifiers.md) | how a modifier writes, handlers, slot children, motion, keys and aims, transforms, accessibility, gestures, placement |
+| [modifiers.md](modifiers.md) | how a modifier writes, handlers, slot children, motion, keys and handles, transforms, accessibility, gestures, placement |
 | [bindings.md](bindings.md) | binding twins, carried states, modes, driven text, two-way controls, feeds, sampling |
 | [controls.md](controls.md) | the shape of a control, closed vocabularies, and each control's own rules |
 | [pages.md](pages.md) | application, scenes, windows, pages, the arrangements and their keys |
-| [styles.md](styles.md) | styles resolved before the patch, visual states, the sheet |
-| [measured-layouts.md](measured-layouts.md) | frame reports, bounded arithmetic and the gallery |
-| [motion-layout.md](motion-layout.md) | the motion layout: its element, its run of placements, its parameters and the hand that moves them |
+| [styles.md](styles.md) | styles resolved before the patch, control states, the sheet |
+| [measured-layouts.md](measured-layouts.md) | frame reports, bounded arithmetic and the carousel |
+| [layout.md](layout.md) | the custom layout: its element, its run of placements, its parameters and the hand that moves them |
+| [interaction.md](interaction.md) | what the hand moves on a view: the one declaration, its input, unit and release, and how a custom layout reads it |
+| [transitions.md](transitions.md) | how a view comes as the tree gains it: an effect's steps and their fold, a transition and what it moves under |
 | [items.md](items.md) | the items view: identities in order, entries built when a cell asks, a source a build, the empty view |
 | [inspector.md](inspector.md) | the in-app inspector of renders |
 
@@ -40,7 +42,7 @@ An application declares types; the tree under a window is views.
   ApplicationSession   SceneSession            WindowSession         │
                                                                      │
           ┌──────────────────────────────────────────────────────────┤
-          │ an arrangement - NavigationStack, TabView, SplitView -  │ any other view
+          │ an arrangement - NavigationStack, TabView, SidebarView -  │ any other view
           │ written there or built by the view's body - is the     │ goes on a page element
           ▼ page itself, and keys the pages it holds                 ▼ that says what it says of it
       pages (each a view on a page element, or another arrangement)
@@ -48,7 +50,7 @@ An application declares types; the tree under a window is views.
 
 A window's node carries its page and the library's overlay - the inspector's
 panel - and a page's node carries the view, its one child, whose node carries
-what it declares for the page - its toolbar, menus, title view and overlays -
+what it declares for the page - its toolbar, menus and overlays -
 as slot children after its own. See pages.md.
 
 ## What a view is
@@ -59,7 +61,7 @@ Everything a view builder collects is `Views`: something that answers
 
 ```text
   a control              struct Text: ElementView { var node: Node }
-    Text("Total")         body is its node: Node(Text, props: [text: "Total"])
+    Text("Total")         body is its node: Node(Text, properties: [text: "Total"])
 
   a container            VStack { … }
                            Node(VStack) whose content closure runs only when
@@ -70,7 +72,7 @@ Everything a view builder collects is `Views`: something that answers
                            `body` into it, keeping the view's @State - or
                            carries the view whole
 
-  a modifier             .fontSize(20)        props[fontSize] = 20
+  a modifier             .font(.size(20))     properties[fontSize] = 20
   (a modified copy)      .onTapped { … }      events[tapped] gains a handler
                          .opacity($fade)      driven[opacity] = the state's registration
                          .id("total")         the node's key
@@ -101,7 +103,7 @@ differ turns what they describe into a patch.
   a composed view: its @State boxes adopted, its content built - or carried whole
   a container: its content run in its own read scope
   styled(node, with: sheet): the style merged under the node's own values
-  themed values resolved: Color(light:dark:), ImageSource(light:dark:)
+  themed values resolved: Color(light:dark:), a picture's file and its dark file
      │
      ▼
   HostPatch, typed and sparse ──▶ the host, Swift in the same process
@@ -125,7 +127,7 @@ through those members, never through spelled tokens.
          ├─ Node(contract: TextContract.self)           the control's node type
          ├─ setValue(TextContract.maximumLines, 3)      a property: its token, a typed value
          ├─ onEvent(ClickElementContract.clicked) { … }        an event: a typed payload, or none
-         └─ aim.call(MapContract.moveToRegion, …)        an act, called through an aim
+         └─ map.call(MapContract.moveToRegion, …)        an act, called through a handle
          │
          ▼
     the Swift tier protocols wear the same tiers:   VisualElementContract  ↔  VisualElementProperties

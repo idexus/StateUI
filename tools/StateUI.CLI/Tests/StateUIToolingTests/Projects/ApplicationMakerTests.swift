@@ -69,6 +69,118 @@ final class ApplicationMakerTests: XCTestCase {
         XCTAssertTrue(head.contains(".package(name: \"ProbeUI\", path: \"../..\", traits: [\"AppKit\"])"), head)
     }
 
+    func testNotesShowsTheSectionAStandaloneApplicationReceives() throws {
+        let checkout = ProjectReaderTests.repository
+        let notes = checkout.appendingPathComponent("apps/Notes")
+        let change = try AuthorInstructions.enable(checkout).change(in: notes)
+        XCTAssertNil(change, """
+            apps/Notes/AGENTS.md shows another section than `stateui new` writes. No command renews it in a \
+            workspace's application, so write the file as it should read:
+            \(change?.1 ?? "")
+            """)
+    }
+
+    func testOnlyAnOptOutInsideTheSectionSurvivesALibraryChange() throws {
+        let project = try folder()
+        let file = project.appendingPathComponent("AGENTS.md")
+        let off = "<!-- stateui:authoring=off -->"
+        let marked = "\(AuthorInstructions.start)\n\(off)\nLocal workflow\n\(AuthorInstructions.end)"
+        try marked.write(to: file, atomically: true, encoding: .utf8)
+        XCTAssertNil(try AuthorInstructions.refresh(ProjectReaderTests.repository).change(in: project))
+
+        let custom = "\(off)\n\(AuthorInstructions.start)\n\(AuthorInstructions.end)"
+        try custom.write(to: file, atomically: true, encoding: .utf8)
+        let updated = try XCTUnwrap(try AuthorInstructions.refresh(ProjectReaderTests.repository).change(in: project))
+        XCTAssertTrue(updated.1.hasPrefix(off + "\n"))
+        XCTAssertTrue(updated.1.contains("docs/authoring/README.md"))
+    }
+
+    func testAnAuthoringChoiceKeepsTheProjectsWordsAndSurvivesRefresh() throws {
+        let project = try folder()
+        let file = project.appendingPathComponent("AGENTS.md")
+        let own = "My rules\n\(AuthorInstructions.start)\n\(AuthorInstructions.end)\nMy links\n"
+        try own.write(to: file, atomically: true, encoding: .utf8)
+        try AuthorInstructions.disable.write(in: project)
+        let off = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(off.hasPrefix("My rules\n") && off.hasSuffix("My links\n"))
+        XCTAssertNil(try AuthorInstructions.disable.change(in: project))
+        XCTAssertNil(try AuthorInstructions.refresh(ProjectReaderTests.repository).change(in: project))
+        try AuthorInstructions.enable(ProjectReaderTests.repository).write(in: project)
+        let on = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(on.hasPrefix("My rules\n") && on.hasSuffix("My links\n"))
+        XCTAssertTrue(on.contains("docs/authoring/README.md"))
+        XCTAssertFalse(on.contains("stateui:authoring=off"))
+        XCTAssertNil(try AuthorInstructions.enable(ProjectReaderTests.repository).change(in: project))
+    }
+
+    func testAnExplicitChoiceRefusesUnmarkedOrBrokenInstructions() throws {
+        let project = try folder()
+        let file = project.appendingPathComponent("AGENTS.md")
+        let start = AuthorInstructions.start, end = AuthorInstructions.end
+        for original in ["My rules", start, end, end + start, start + start + end, start + end + end] {
+            try original.write(to: file, atomically: true, encoding: .utf8)
+            XCTAssertThrowsError(try AuthorInstructions.disable.write(in: project))
+            XCTAssertThrowsError(try AuthorInstructions.enable(ProjectReaderTests.repository).write(in: project))
+            XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), original)
+        }
+    }
+
+    func testQuotingMarkersInASentenceDoesNotMarkASection() throws {
+        let project = try folder()
+        let file = project.appendingPathComponent("AGENTS.md")
+        let example = "Start with `\(AuthorInstructions.start)`.\nOur rules\nEnd with `\(AuthorInstructions.end)`."
+        try example.write(to: file, atomically: true, encoding: .utf8)
+        XCTAssertThrowsError(try AuthorInstructions.disable.write(in: project))
+        XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), example)
+        XCTAssertNil(try AuthorInstructions.refresh(ProjectReaderTests.repository).change(in: project))
+
+        let marked = example + "\r\n\(AuthorInstructions.start)\r\n\(AuthorInstructions.end)\r\n"
+        try marked.write(to: file, atomically: true, encoding: .utf8)
+        try AuthorInstructions.disable.write(in: project)
+        let result = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(result.hasPrefix(example + "\r\n"))
+        XCTAssertTrue(result.contains("\r\n<!-- stateui:authoring=off -->\r\n"))
+    }
+
+    #if !os(Windows)
+    func testAnExplicitChoiceLeavesLinkedInstructionsAlone() throws {
+        let project = try folder()
+        let target = try folder()
+        let own = target.appendingPathComponent("rules.md")
+        let link = project.appendingPathComponent("AGENTS.md")
+        let text = "\(AuthorInstructions.start)\n\(AuthorInstructions.end)\n"
+        try text.write(to: own, atomically: true, encoding: .utf8)
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: own)
+        XCTAssertThrowsError(try AuthorInstructions.disable.write(in: project))
+        XCTAssertNil(try AuthorInstructions.refresh(ProjectReaderTests.repository).change(in: project))
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: link.path), own.path)
+        XCTAssertEqual(try String(contentsOf: own, encoding: .utf8), text)
+    }
+    #endif
+
+    func testUpdatingInstructionsPreservesTheProjectsOwnText() async throws {
+        let parent = try folder()
+        _ = try await ToolingService().createApplication("Draft", in: parent, from: ProjectReaderTests.repository)
+        let target = RealPath.of(parent).appendingPathComponent("Draft")
+        let file = target.appendingPathComponent("AGENTS.md")
+        let generated = try String(contentsOf: file, encoding: .utf8)
+        XCTAssertTrue(generated.contains("stateui explain TextEditor.selection"))
+        XCTAssertTrue(generated.contains("\"As the project grows\""), generated)
+        XCTAssertFalse(generated.contains("`docs/"), "a new project has no docs/, so its section names no page of one")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: target.appendingPathComponent("docs").path))
+        let authored = "Custom vocabulary\n" + generated + "My tests\n"
+        try Data(authored.utf8).write(to: file)
+        XCTAssertNil(try AuthorInstructions.refresh(ProjectReaderTests.repository).change(in: target))
+        let other = try folder()
+        let replacement = try XCTUnwrap(try AuthorInstructions.refresh(other).change(in: target))
+        XCTAssertTrue(replacement.1.hasPrefix("Custom vocabulary\n"))
+        XCTAssertTrue(replacement.1.hasSuffix("My tests\n"))
+        XCTAssertTrue(replacement.1.contains("`\(ApplicationMaker.relativePath(from: target, to: other))/docs/authoring/README.md`"),
+                      "the section names the other checkout")
+        try Data("Manual".utf8).write(to: file)
+        XCTAssertNil(try AuthorInstructions.refresh(ProjectReaderTests.repository).change(in: target))
+    }
+
     /// An application made for some platforms has their heads alone, and the project says those hosts; none at all
     /// makes nothing.
     func testANewApplicationHasTheHeadsOfItsPlatforms() async throws {

@@ -17,9 +17,10 @@ The core's sources stand in one folder per topic, one element to a file, and
 | [invalidation.md](invalidation.md) | reads and changes, live readers, writes during a render, `debugInfo()` |
 | [identity-and-diffing.md](identity-and-diffing.md) | keys, state surviving a rebuild, carrying a view, the clean walk, what a patch carries |
 | [state.md](state.md) | storage and box, bindings and their parts, posting, model state, carried state, kept and scene-kept state, the environment |
-| [journeys.md](journeys.md) | the journey lanes, the law on the image, moving and waiting, readings, conversions, motion laws |
+| [layout-program.md](layout-program.md) | a layout's program in the patch, its slot, the room the host says and what works the arithmetic out again |
+| [channels.md](channels.md) | the channel lanes, the law on the image, moving and waiting, readings, conversions, motion laws |
 | [cycle.md](cycle.md) | the board, where a write lands, host reports, engines, state numbers, the ticker |
-| [acts.md](acts.md) | acts, completion ids, aims, focus, dialogs, host events |
+| [acts.md](acts.md) | acts, completion ids, handles, focus, dialogs, host events |
 | [runs.md](runs.md) | the runs of a handler, `GatePolicy` and `Gate`, work started from code (`Task(gate:)`), a superseded run, the library's own tasks, a write built on a value gone, what a walk runs |
 | [concurrency.md](concurrency.md) | `MainActor` on every platform, the doorbell, draining jobs, what stands behind a lock |
 | [contracts.md](contracts.md) | contracts and tiers, member facts, values that cross, tokens, realizations |
@@ -47,11 +48,11 @@ The core's sources stand in one folder per topic, one element to a file, and
   |                     RenderedNode tree  +  HostPatch (sparse)      |     |
   |                                                                  |     |
   |   handed on as $x ---------------------------------------------- +     |
-  |     HostStorage image  --  CycleBoard: latch, engines, publish         |
+  |     CarriedImage image  --  CycleBoard: latch, engines, publish        |
   |                                                                        |
   |   act queue, completions        UIThreadExecutor (MainActor), doorbell |
   +------------------------------------------------------------------------+
-        |  typed: HostRender, HostCycle, HostActCall (HostBoundary)
+        |  typed: HostRender, HostCycleResult, HostActCall (HostBoundary)
         v
   a Swift host in this process
 ```
@@ -67,7 +68,7 @@ Every host is Swift in the application's process. On a native platform it
 links the core's dynamic library; a Web build is one WebAssembly module holding
 the application, the core and its host. It calls `HostBoundary`, behind
 `@_spi(Host)`: `render(baseline:)` answers a typed `HostRender` holding the
-sparse `HostPatch`, `cycle` a `HostCycle`, `takeActCalls` typed
+sparse `HostPatch`, `cycle` a `HostCycleResult`, `takeActCalls` typed
 `HostActCall`s, and the reports come back the same way - `dispatch`, `report`,
 `reply`, `raise`, one setter per standard provider. One process holds one copy of StateUI's types, and nothing
 serializes the patch between the core and a host. Code in a platform's own
@@ -107,7 +108,7 @@ relay beneath the Swift host and never calls the core.
           children matched by .id(), builder path, position
      |
      v  settle passes: .onDestroying, .onCreated, .onChanged,
-     |  .onVisualStateChanged run now, what they write is walked and
+     |  .onControlStateChanged run now, what they write is walked and
      |  merged - up to three passes
      v
   HostPatch -> HostRender
@@ -120,22 +121,24 @@ relay beneath the Swift host and never calls the core.
 ```text
   host frame tick (now, ms)
      |
-     |  the host animates carried values with HostMotionLaw and reports
+     |  the host animates carried values with MotionLawArithmetic and reports
      |  the user's changes and its frames, lane by lane
      v                                    HostBoundary.report
   CycleBoard.cycle(now:reducesMotion:)
-     1  latch     pending writes -> image; reported lanes are never echoed
-     2  engines   by ascending priority - a conversion's back (-2) and
-                  forward (-1) engines ahead of the author's (0 unless said) -
-                  each only with a reason: armed by a render, stirred by a
-                  followed write, or awake after answering .again
+     1  latch     pending writes -> image; reported lanes are never echoed;
+                  the conversions' graph carries the destinations written to
+                  what is derived from them
+     2  engines   by ascending priority (0 unless said), each only with a
+                  reason: armed by a render, stirred by a followed write, or
+                  awake after answering .again; the graph carries what they
+                  wrote
      3  publish   image -> published; dirty lanes collected
      |
-     v                                    HostCycle.changes
+     v                                    HostCycleResult.changes
   the host writes each moved value onto every control bound to that state
      |
-     |  a state some body read asks for a render; a journey's frame asks only
-     |  the bodies that read the journey
+     |  a state some body read asks for a render; a channel's frame asks no
+     |  body - an engine sampling it runs, a reading is told
      v
   the frame clock stays held while an engine answers .again or anything waits
 ```
@@ -147,7 +150,7 @@ relay beneath the Swift host and never calls the core.
   -----------------------------------------    ----------------------------------
   event   HostBoundary.dispatch(id, payload)    a Task.detached or a group's child
           Renderer.dispatch -> each handler      posts to a @State ($x.post):
-          through its gate (RunSlot.start):      one job booked on MainActor
+          through its gate (GateRuns.start):     one job booked on MainActor
           Task.immediate on MainActor                |  its enqueue posts, outside
           -> it runs to its first await              |  the executor's lock
              inside the event, unless its            v
@@ -172,27 +175,27 @@ and stand in the folder of the topic they serve, usually the type's own.
 
 ```text
   Core/State        @State and its storage, Binding and its parts,        state
-                    posting, kept state, @Environment, the @Observable
-                    warning
-  Core/Carried      what a carried value is: StateValue and its image,    state, cycle
-                    the attachments, HostStorage's three copies
-  Core/Journey      Journey and its lanes, the law on the image, the      journeys
+                    posting, kept state, @Environment, the hearing of
+                    an @Observable model
+  Core/Carried      what a carried value is: CarriedValue and its image,  state, cycle
+                    the attachments, CarriedImage's three copies
+  Core/Channel      the channel's lanes, the law on the image, the        channels
                     three motion laws, readings, conversions, .multi
   Core/Cycle        the board, engines, the ticker                        cycle
   Core/Render       the renderer, with its cycle, act queue and dispatch; render, acts,
                     read scopes, debugInfo()                              invalidation
   Core/Diff         the differ, Node, RenderedNode, placeholders and      identity-and-diffing
                     inputs, .onChanged, .onCreated, .onDestroying,
-                    visual states and their listeners, page values
-  Core/Acts         acts and replies, aims, focus, dialogs, the screen    acts
-                    reader, host events
+                    control states and their listeners, page values
+  Core/Acts         acts and replies, handles, focus, dialogs, the        acts
+                    screen reader, host events
   Core/Runs         a handler's runs and the gate they pass               runs
                     through, Gate, Task(gate:), the run a
                     task belongs to, a walk's runs
   Core/Threads      the UI thread's executor, the doorbell, the           concurrency
                     timetable of jobs kept for later
   Core/Boundary     the typed SPI: HostBoundary, HostRender, HostPatch     (this note)
-                    and the values it carries, SVG path data, the tally
+                    and the values it carries, path geometry, the tally
   Core/Contract     contracts and tiers, members, their facts and         contracts
                     values, the tokens
   Core/Realization  a host's registry and reports, realizations and       contracts

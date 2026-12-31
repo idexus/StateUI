@@ -32,6 +32,7 @@ extern "C" StateUIObjectRef stateui_winui_progress_ring_make(void) {
     try {
         controls::ProgressRing ring;
         ring.IsActive(false);
+        holdPresence(ring);
         return detach(ring);
     } catch (...) {
         report("making a spinner");

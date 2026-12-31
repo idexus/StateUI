@@ -13,12 +13,12 @@ public struct NodeType: Hashable, Comparable, Sendable,
     /// The type's stable StateUI name, or the application's own.
     public var name: String { key.name }
 
-    /// The name and the number the key is worked by (`KeyName`).
-    @_spi(Host) public let key: KeyName
+    /// The name and the number the key is worked by (`InternedName`).
+    @_spi(Host) public let key: InternedName
 
     /// A node type from its name.
     public init(_ name: String) {
-        key = KeyName(name)
+        key = InternedName(name)
     }
 
     /// The literal form, which is how a contract names its node type:

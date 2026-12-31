@@ -9,8 +9,10 @@
 extension AppKitDriver {
     func byHost(_ ability: String) -> String? {
         let (act, element) = (Ability(ability).act, Ability(ability).element)
+        if element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(act) { return "the drag source's phases told by the driver, no dragging session" }
         switch act {
-        case "tap", "hold", "pan", "sweep", "notch", "pinch", "rotate", "hover", "leave", "drag", "pressDown", "lift":
+        case "tap", "longPress", "pan", "sweep", "notch", "pinch", "rotate", "hover", "leave", "drag", "pressDown", "lift",
+             "cancelPress":
             return "handed to the host's recognizer or handler, no NSEvent sent"
         case "open" where element == "Picker", "close" where element == "Picker":
             return "the host's menu delegate told, no menu opened"
@@ -22,7 +24,7 @@ extension AppKitDriver {
             return nil
         case "scroll":
             return "the host's movement moved, not the clip view"
-        case "choose" where element == "ItemsView", "activate" where element == "an item of ItemsView":
+        case "choose" where element == "ItemsView":
             return "the collection's delegate told, no click"
         case "answer":
             return "the host's response called, no alert shown"
@@ -49,8 +51,9 @@ extension AppKitDriver {
         default: break
         }
         switch ability {
-        case "read selectedTab of TabView": return "the host's tab choice, not the tab view's"
+        case "read selectedTab of TabView": return "the host's tab selection, not the tab view's"
         case "read isAnimating of Spinner": return "the host's own flag; the indicator holds none to read"
+        case "read tint of Toggle(button)": return "the color the host keeps for the button's face, its bezel's only while on"
         case "read inputPurpose of TextField", "read inputPurpose of SearchField", "read inputPurpose of TextEditor":
             return "the traits the host keeps; a Mac shows no keys a purpose picks"
         case "read keyboardShortcut of ToolbarButton": return "the host's own record; AppKit holds no shortcut on a toolbar's item"

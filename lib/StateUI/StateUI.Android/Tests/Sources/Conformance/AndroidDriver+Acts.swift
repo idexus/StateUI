@@ -13,27 +13,52 @@ import CStateUIAndroid
 /// dispatched to the view, in its pixels.
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-does
 extension AndroidDriver {
-    func perform(_ act: UserAct, on element: MountedElement) throws {
+    /// Opens a bar's search from behind its magnifier before anything is done in it, as the user reaches its field; typing and
+    /// submitting take the keyboard there too.
+    private func reach(_ field: AndroidView, of element: MountedElement, for act: DriverAction) throws {
+        guard element.type == .toolbarSearchField, !Self.isInWindow(field) else { return }
+        switch act {
+        case .focus:
+            guard Self.openSearch(holding: field, of: element) else { throw DriverCannot(act, on: element) }
+            step()
+        case .type, .submit, .selectText, .edit: try perform(.focus, on: element)
+        default: return
+        }
+    }
+
+    func perform(_ act: DriverAction, on element: MountedElement) throws {
         let view = (element.native as? AndroidElement)?.view
+        if let view { try reach(view, of: element, for: act) }
         if let field = view as? AndroidDateFieldView, try performOnDateField(act, field) { return }
         switch (act, view) {
-        case (.activate, _) where element.parent?.type == .itemsView:
+        case (.pressKeys(let shortcut), _ as AndroidItemsView) where shortcut.key == .return && shortcut.modifiers.isEmpty:
+            throw DriverCannot(
+                "\(act) on ItemsView",
+                because: "Return is a desktop list's key: a list on Android opens an item by a tap")
+        case (.tap(let count), _) where element.parent?.type == .itemsView && count > 1:
+            throw DriverCannot(
+                "\(act) on an item of ItemsView",
+                because: "Android clicks a list's item on every tap: a touch's tap starts its own run")
+        case (.activate, _) where element.parent?.type == .itemsView, (.tap, _) where element.parent?.type == .itemsView:
             // A tap on the cell showing the item: its click, as the recycler's cell takes it.
             guard let items = (element.parent?.native as? AndroidElement)?.view as? AndroidItemsView,
-                  case .manual(let identity) = element.id, let cell = items.cellForTesting(identity)
+                  case .named(let identity) = element.id, let cell = items.cellForTesting(identity)
             else { throw DriverCannot(act, on: element) }
             _ = Java.callBool(cell.reference, JavaAPI.performClick)
         case (.choose(let place), let items as AndroidItemsView):
-            let identities = items.cells.entries.sections.flatMap(\.items)
+            let identities = items.holders.entries.sections.flatMap(\.items)
             guard identities.indices.contains(place), let cell = items.cellForTesting(identities[place]) else {
                 throw DriverCannot(act, on: element)
             }
             _ = Java.callBool(cell.reference, JavaAPI.performClick)
-        case (.scroll(let target), let items as AndroidItemsView): items.scrollForTesting(to: target)
+        case (.scroll(let target), let items as AndroidItemsView):
+            items.holders.userScrolled()
+            items.scrollForTesting(to: target)
         case (.endContent, let web as AndroidWebView): try Self.endContent(of: web)
         case (.activate, _) where [.menuItem, .menuToggle, .toolbarButton, .toolbarToggle].contains(element.type): try choose(element)
+        case (.choose(let place), _) where element.type == .menuPicker: try heldRow(place, of: element).choose()
         case (.openMenu, let view?):
-            // The view's own `showContextMenu`, as a press held asks for it.
+            // The view's own `showContextMenu`, as a long press asks for it.
             let said = try menu(of: element)
             guard Java.callStaticBool(Self.testMenus, Self.showContextMenu, .object(view.reference)) else {
                 throw DriverCannot(act, on: element)
@@ -41,18 +66,28 @@ extension AndroidDriver {
             openedMenu = said
         // A touch clicks no view that is not enabled; `performClick` would.
         case (.activate, let button as AndroidButtonView): if Java.callBool(button.reference, JavaAPI.isEnabled) { button.click() }
-        case (.activate, let link as AndroidLinkView): if Java.callBool(link.reference, JavaAPI.isEnabled) { link.click() }
         case (.toggle, let toggle as AndroidToggleView): toggle.click()
-        case (.toggle, let split as AndroidSplitView):
+        case (.toggle, let split as AndroidSidebarView):
             // The scrim's tap hides the sidebar, the bar's button shows it: both the host's own entry.
             (element.native as? AndroidElement)?.changeSidebarVisibility(to: !split.isPresented)
-        case (.type(let words), let field as AndroidTextFieldView): Self.type(words, into: field)
-        case (.submit, let field as AndroidTextFieldView):
+        case (.type(let words), let field as AndroidTextInputView): Self.type(words, into: field)
+        // The field's own undo and redo, the entries of the menu Android gives a field's words; its other entries
+        // touch the clipboard, which a run leaves be.
+        case (.edit(.undo), let field as AndroidTextInputView):
+            guard Java.callBool(field.reference, Self.textMenuItem, .int(Self.undoItem)) else {
+                throw DriverCannot(act, on: element)
+            }
+        case (.edit(.redo), let field as AndroidTextInputView):
+            guard Java.callBool(field.reference, Self.textMenuItem, .int(Self.redoItem)) else {
+                throw DriverCannot(act, on: element)
+            }
+        case (.selectText(let selection), let field as AndroidTextInputView): Self.select(selection, in: field)
+        case (.submit, let field as AndroidTextInputView):
             // The keyboard's own action, as the field's return key says it - done where it says nothing.
             let action = Java.callInt(field.reference, Self.getImeOptions) & 0xff
             Java.call(field.reference, Self.onEditorAction, .int(action == 0 ? 6 : action))
         case (.answer(let button, let words), _):
-            let (role, place): (AndroidAnswer, Int32) = switch button {
+            let (role, place): (AndroidQuestionAnswer, Int32) = switch button {
             case .accept: (.accept, -1)
             case .cancel: (.cancel, -1)
             case .action(let place): (.action, Int32(place))
@@ -74,8 +109,12 @@ extension AndroidDriver {
                     .object(Java.strings(names.map { filesFolder + $0 })))
             }
             guard answered else { throw DriverCannot("answer a file dialog: none is held") }
-        case (.choose(let place), let picker as AndroidPickerView) where picker.presentation != .menu:
-            Java.callStatic(Self.testPicker, Self.chooseRadio, .object(picker.reference), .int(Int32(place)))
+        case (.lockFiles(let names), _):
+            // The folder is the address of a file's document: its path follows the scheme.
+            let folder = filesFolder.hasPrefix("file://") ? String(filesFolder.dropFirst(7)) : filesFolder
+            for name in names where chmod(folder + name, 0o444) != 0 { throw DriverCannot(act, on: element) }
+        case (.choose(let place), let picker as AndroidPickerView) where picker.kind != .menu:
+            Java.callStatic(Self.testPicker, Self.tapChoice, .object(picker.reference), .int(Int32(place)))
         case (.choose(let place), let picker as AndroidPickerView):
             // The row after the title's, as the user's tap on it in the open list chooses it.
             Java.callStatic(Self.testPicker, Self.choosePicker, .object(picker.reference), .int(Int32(place + 1)))
@@ -97,19 +136,19 @@ extension AndroidDriver {
         case (.choose(let place), let tabs as AndroidTabView):
             guard Self.tap(tab: place, of: tabs) else { throw DriverCannot(act, on: element) }
         case (.tap(let count), let view?): Self.tap(view, count: count)
-        case (.hold, let view?): Self.hold(view)
+        case (.longPress, let view?): Self.longPress(view)
         case (.pan(let offset), let view?): Self.pan(view, by: offset)
-        case (.sweep(let offset, let speed), let view?):
-            // One finger as the listener tells it, lifted at `speed`: a sweep shorter than the slop goes past it its
+        case (.sweep(let offset, let velocity), let view?):
+            // One finger as the listener tells it, lifted at `velocity`: a sweep shorter than the slop goes past it its
             // way first, as a finger begins a hand only there, and back.
             let (down, move, up) = (AndroidPressPhase.down, AndroidPressPhase.move, AndroidPressPhase.letGo)
             let length = (offset.x * offset.x + offset.y * offset.y).squareRoot()
             let past = Self.pastTheSlop(offset, length: length, of: view)
-            _ = view.heardFinger(phase: down.rawValue, finger: 0, at: .zero, inView: .zero, speed: .zero)
+            _ = view.heardFinger(phase: down.rawValue, finger: 0, at: .zero, inView: .zero, velocity: .zero)
             for point in past == offset ? [offset] : [past, offset] {
-                _ = view.heardFinger(phase: move.rawValue, finger: 0, at: point, inView: point, speed: .zero)
+                _ = view.heardFinger(phase: move.rawValue, finger: 0, at: point, inView: point, velocity: .zero)
             }
-            _ = view.heardFinger(phase: up.rawValue, finger: 0, at: offset, inView: offset, speed: speed)
+            _ = view.heardFinger(phase: up.rawValue, finger: 0, at: offset, inView: offset, velocity: velocity)
         case (.notch(let notches), let view?):
             _ = view.heardNotches(notches)
         case (.pinch(let scale, let point), let view?):
@@ -118,9 +157,22 @@ extension AndroidDriver {
         case (.rotate(let degrees, let point), let view?):
             let (width, height) = (Float(view.frame.width), Float(view.frame.height))
             TestTouches.rotate(view, x: Float(point.x) * width, y: Float(point.y) * height, by: Float(degrees))
+        // A private value: its drag and drop's way, told as the listener tells it, step by step.
+        case (.pressDown, let view?) where view.carriesPart, (.drag, let view?) where view.carriesPart,
+             (.lift, let view?) where view.carriesPart, (.cancelPress, let view?) where view.carriesPart:
+            if let heard = valuePress.heard(act, on: element) { view.onDragHeard?(heard) }
+        // What a view hearing the pointer is pressed by is a pen: a finger moves over nothing.
+        case (.pressDown(let point), let view?) where element.hearing.contains(.pointer):
+            TestTouches.touch(view, Self.down, x: Self.pixels(point.x), y: Self.pixels(point.y), by: .pen)
+        case (.drag(let point), let view?) where element.hearing.contains(.pointer):
+            TestTouches.touch(view, Self.move, x: Self.pixels(point.x), y: Self.pixels(point.y), by: .pen)
+        case (.lift(let point), let view?) where element.hearing.contains(.pointer):
+            TestTouches.touch(view, Self.up, x: Self.pixels(point.x), y: Self.pixels(point.y), by: .pen)
         case (.pressDown(let point), let view?): view.touch(Self.down, x: Self.pixels(point.x), y: Self.pixels(point.y))
         case (.drag(let point), let view?): view.touch(Self.move, x: Self.pixels(point.x), y: Self.pixels(point.y))
         case (.lift(let point), let view?): view.touch(Self.up, x: Self.pixels(point.x), y: Self.pixels(point.y))
+        // Android taking the touch away: its own cancel, dispatched as a parent taking the touch dispatches it.
+        case (.cancelPress, let view?): view.touch(Self.takenAway, x: 0, y: 0)
         case (.hover(let point), let view?):
             TestTouches.hover(view, action: Self.hoverEnter, x: Self.pixels(point.x), y: Self.pixels(point.y))
             TestTouches.hover(view, action: Self.hoverMove, x: Self.pixels(point.x), y: Self.pixels(point.y))
@@ -133,24 +185,24 @@ extension AndroidDriver {
         case (.pressKeys(let shortcut), _):
             // The key as the activity hands it on: to a view taking it, then to the views, then - none taking it -
             // to the host's shortcuts; its going up after.
-            guard let pressed = AndroidKeys.pressed(shortcut) else { throw DriverCannot(act, on: element) }
+            guard let pressed = AndroidShortcuts.pressed(shortcut) else { throw DriverCannot(act, on: element) }
             let character = shortcut.key.character?.unicodeScalars.first.map { Int32($0.value) } ?? 0
-            if renderer?.taken(down: true, code: pressed.code, character: character, meta: pressed.meta) == true {
-                _ = renderer?.taken(down: false, code: pressed.code, character: character, meta: pressed.meta)
+            if runtime?.taken(down: true, code: pressed.code, character: character, meta: pressed.meta) == true {
+                _ = runtime?.taken(down: false, code: pressed.code, character: character, meta: pressed.meta)
                 return
             }
             guard !TestWindow.dispatch(code: pressed.code, meta: pressed.meta) else { return }
-            _ = renderer?.pressed(code: pressed.code, character: character, meta: pressed.meta)
+            _ = runtime?.pressed(code: pressed.code, character: character, meta: pressed.meta)
         case (.goBack, _) where element.type == .window || element.type == .navigationStack:
             // The system's back, as the activity hands it on; what it reached, the case reads.
-            _ = renderer?.goBack()
-        case (.openLink(let address), _): renderer?.runtime.openLink(address)
-        case (.switchAway, _) where element.type == .window: renderer?.setPhase(.inactive)
-        case (.switchBack, _) where element.type == .window: renderer?.setPhase(.active)
+            _ = runtime?.goBack()
+        case (.openLink(let address), _): runtime?.runtime.openLink(address)
+        case (.switchAway, _) where element.type == .window: runtime?.setPhase(.inactive)
+        case (.switchBack, _) where element.type == .window: runtime?.setPhase(.active)
         case (.minimize, _) where element.type == .window:
-            renderer?.setPhase(.inactive)
-            renderer?.setPhase(.background)
-        case (.restore, _) where element.type == .window: renderer?.setPhase(.active)
+            runtime?.setPhase(.inactive)
+            runtime?.setPhase(.background)
+        case (.restore, _) where element.type == .window: runtime?.setPhase(.active)
         case (.close, let popover as AndroidPopoverView):
             // As a touch beside it: Android's popup window dismissed, which tells its listener.
             guard let window = popover.window else { throw DriverCannot(act, on: element) }
@@ -159,12 +211,14 @@ extension AndroidDriver {
             // The close button on the bar over the page, as a touch presses it.
             guard Self.pressNavigation(over: element) else { throw DriverCannot(act, on: element) }
         case (.close, _) where element.type == .window:
-            renderer?.setPhase(.inactive)
-            renderer?.setPhase(.background)
-            renderer?.destroying()
+            // Back is how its user closes a window a page of which is asked first: the system's entry, as pressed.
+            if HostRuntime.isAskedToClose(element), runtime?.goBack() == true { return }
+            runtime?.setPhase(.inactive)
+            runtime?.setPhase(.background)
+            runtime?.destroying()
         case (.answerShare(let shared), _):
-            guard renderer?.actToolkit.sharing != nil else { throw DriverCannot("answer a share sheet: none shows") }
-            renderer?.actToolkit.answerShareForTesting(shared: shared)
+            guard runtime?.actToolkit.sharing != nil else { throw DriverCannot("answer a share sheet: none shows") }
+            runtime?.actToolkit.answerShareForTesting(shared: shared)
         case (.performAccessibilityAction(let name), let view?):
             // The action TalkBack offers on the view's node, performed as TalkBack performs it.
             _ = TestAccessibility.perform(name, on: view)
@@ -187,7 +241,7 @@ extension AndroidDriver {
     }
 
     /// A finger put down in the middle of `view`, held there through Android's long-press time, and lifted.
-    private static func hold(_ view: AndroidView) {
+    private static func longPress(_ view: AndroidView) {
         let (x, y) = (Float(view.frame.width) / 2, Float(view.frame.height) / 2)
         let held = Int64(Java.callStaticInt(JavaAPI.viewConfiguration, longPressTimeout)) + 100
         view.touch(down, x: x, y: y, at: 0)
@@ -225,7 +279,7 @@ extension AndroidDriver {
 
     /// Whether each of the view's scrollers, the outermost first, moves across rather than down.
     static func ways(of scroll: AndroidScrollView) -> [Bool] {
-        switch scroll.axes {
+        switch scroll.orientations {
         case .horizontal: [true]
         case .all: [false, true]
         default: [false]
@@ -242,9 +296,15 @@ extension AndroidDriver {
     static let testPicker = Java.findClass("stateui/android/test/TestPicker")
     static let choosePicker = Java.staticMethod(testPicker, "choose", "(Landroid/widget/Spinner;I)V")
     static let pickerRows = Java.staticMethod(testPicker, "rows", "(Landroid/widget/Spinner;)[Ljava/lang/String;")
-    static let radios = Java.staticMethod(testPicker, "radios", "(Landroid/widget/RadioGroup;)[Ljava/lang/String;")
-    static let checkedRadio = Java.staticMethod(testPicker, "checked", "(Landroid/widget/RadioGroup;)I")
-    static let chooseRadio = Java.staticMethod(testPicker, "chooseRadio", "(Landroid/widget/RadioGroup;I)V")
+    static let shownWords = Java.staticMethod(testPicker, "shown", "(Landroid/view/ViewGroup;)[Ljava/lang/String;")
+    static let choiceNames = Java.staticMethod(testPicker, "names", "(Landroid/view/ViewGroup;)[Ljava/lang/String;")
+    static let choiceShows = Java.staticMethod(
+        testPicker, "shows", "(Landroid/view/ViewGroup;ILandroid/graphics/Bitmap;)Z")
+    static let choiceSide = Java.staticMethod(testPicker, "side", "(Landroid/view/ViewGroup;I)I")
+    static let spare = Java.staticMethod(testPicker, "spare", "(Landroid/view/ViewGroup;I)I")
+    static let cut = Java.staticMethod(testPicker, "cut", "(Landroid/widget/Spinner;)I")
+    static let chosenPlace = Java.staticMethod(testPicker, "chosen", "(Landroid/view/ViewGroup;)I")
+    static let tapChoice = Java.staticMethod(testPicker, "tap", "(Landroid/view/ViewGroup;I)V")
     static let getSelectedItemPosition = Java.method(
         Java.findClass("android/widget/AdapterView"), "getSelectedItemPosition", "()I")
 
@@ -252,13 +312,13 @@ extension AndroidDriver {
     private static let longPressTimeout = Java.staticMethod(JavaAPI.viewConfiguration, "getLongPressTimeout", "()I")
 
     /// A motion event's actions, as Android numbers them.
-    private static let (down, up, move) = (Int32(0), Int32(1), Int32(2))
+    private static let (down, up, move, takenAway) = (Int32(0), Int32(1), Int32(2), Int32(3))
     private static let (hoverMove, hoverEnter, hoverExit) = (Int32(7), Int32(9), Int32(10))
 
     /// Types `words` as the whole of a field's words, as a keyboard does: through the input connection the field
     /// gives a keyboard - none where it is read only - its words selected and the new ones committed over them,
     /// which its watcher hears as it hears a key.
-    private static func type(_ words: String, into field: AndroidTextFieldView) {
+    private static func type(_ words: String, into field: AndroidTextInputView) {
         Java.frame {
             let info = Java.new(editorInfo, newEditorInfo)
             guard let connection = Java.callObject(field.reference, onCreateInputConnection, .object(info.reference)),
@@ -269,7 +329,25 @@ extension AndroidDriver {
         }
     }
 
+    /// Selects in a field as a keyboard does: through the input connection the field gives a keyboard, in the
+    /// UTF-16 units Android counts in.
+    private static func select(_ selection: TextSelection, in field: AndroidTextInputView) {
+        Java.frame {
+            let info = Java.new(editorInfo, newEditorInfo)
+            guard let connection = Java.callObject(field.reference, onCreateInputConnection, .object(info.reference))
+            else { return }
+            let units = InputWordsArithmetic.utf16Selection(start: selection.start, length: selection.count, in: field.text)
+            _ = Java.callBool(
+                connection, setSelection, .int(Int32(units.start)), .int(Int32(units.start + units.length)))
+        }
+    }
+
     static let editorInfo = Java.findClass("android/view/inputmethod/EditorInfo")
+    /// A text view's menu entry done as the user chooses it, and the numbers of its undo and redo
+    /// (`android.R.id.undo`, `android.R.id.redo`).
+    static let textMenuItem = Java.method(JavaAPI.textView, "onTextContextMenuItem", "(I)Z")
+    static let undoItem: Int32 = 0x0102_0032
+    static let redoItem: Int32 = 0x0102_0033
     static let newEditorInfo = Java.method(editorInfo, "<init>", "()V")
     static let onCreateInputConnection = Java.method(
         JavaAPI.view, "onCreateInputConnection",
@@ -283,9 +361,9 @@ extension AndroidDriver {
     /// listeners tell it (`StateUIDrags`): the drag starts, comes over the view crossed and goes, comes over the
     /// target and is let go there, and ends.
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
-        let act = UserAct.dragAndDrop(onto: target, across: across)
+        let act = DriverAction.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> AndroidView {
-            let found = (renderer?.runtime.tree.root?.first(id: .manual(id))?.native as? AndroidElement)?.view
+            let found = (runtime?.runtime.tree.root?.first(id: .named(id))?.native as? AndroidElement)?.view
             guard let found, found.offered.takesWords else { throw DriverCannot(act, on: element) }
             return found
         }

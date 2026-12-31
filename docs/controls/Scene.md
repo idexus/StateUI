@@ -1,4 +1,4 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # Scene
 
@@ -21,6 +21,92 @@ struct NotesScene: Scene {
     }
 }
 ```
+
+## Windows that share something
+
+A scene is a set of windows and the state they share. An application whose windows share nothing writes a `WindowGroup` in
+its own body and no scene.
+
+```swift
+extension WindowKind where Value == Void {
+    static let inspector = WindowKind("notes.inspector")
+}
+
+extension WindowKind where Value == Int {
+    static let note = WindowKind("notes.note")
+}
+
+final class Notebook {
+    @State var titles = [10: "Groceries", 20: "Trip"]
+}
+
+struct NotesScene: Scene {
+    @State private var notebook = Notebook()
+
+    var body: some Scene {
+        WindowGroup { NoteList() }
+            .environment(notebook)
+        WindowGroup(.note) { $number in NoteWindow(number: number) }
+            .environment(notebook)
+        Window(.inspector) { Text("Inspector") }
+            .floatsOnTop(true)
+    }
+}
+
+struct NoteList: View {
+    @Environment(\.application) private var application
+    @Environment private var notebook: Notebook
+
+    var body: some View {
+        VStack {
+            ForEach(notebook.titles.keys.sorted()) { number in
+                Button(notebook.titles[number] ?? "", policy: .ignoreWhileRunning) {
+                    try await application.openWindow(.note, value: number)
+                }
+            }
+        }
+    }
+}
+
+struct NoteWindow: View {
+    let number: Int
+    @Environment private var notebook: Notebook
+
+    var body: some View {
+        Text(notebook.titles[number] ?? "This note is gone.")
+            .pageTitle(notebook.titles[number] ?? "")
+    }
+}
+```
+
+A window comes back at the next launch by its value, so the value names the note itself, 10 or 20, and never its place
+in a list ([restoration](../interface/application-and-sessions.md#restoration)).
+
+| Written | Makes |
+| --- | --- |
+| `WindowGroup { … }` | the window launch opens, and one more for *File ▸ New Window*; one in the application |
+| `WindowGroup(.kind) { … }` | as many windows of a kind as are opened |
+| `WindowGroup(.kind) { $value in … }` | one window for each value |
+| `Window(.kind) { … }` | one window |
+
+## What is whose
+
+| State of | Lives as long as | Seen by |
+| --- | --- | --- |
+| a view | the view | its window |
+| a scene | a window of the scene is open | every window of the scene |
+| the application | the application runs | everything |
+
+`@State(sceneKey:)` keeps a value with the scene until the next launch. An object goes to the windows by
+`.environment(_:)`. An About window is a scene of its own: `Window(.about) { … }` in the application's body.
+
+## Where platforms differ
+
+- A desktop and an iPad open more windows. A phone, an Android tablet and a browser show one: `openWindow` throws
+  `WindowError.unsupported` there, so offer the same thing as a page.
+- `.floatsOnTop` is the Mac's and Windows'; `.hidesWhenInactive` a desktop's.
+
+## On each host
 
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
@@ -55,6 +141,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/SceneContract.swift`.
 
 ## Scene's own members
+
+| Member | Written | Contract value | What it is |
+| --- | --- | --- | --- |
+| `windowClosed` |  | `String` | The user closed one of the scene's windows, which the key names. |
+
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

@@ -10,6 +10,16 @@ import CStateUIAndroid
 class AndroidTextualView: AndroidView {
     private var made: (size: Float, colors: JavaObject)?
 
+    /// The platform's gap between a picture and the words, read before the first is written over it.
+    private var platformGap: Int32?
+
+    /// The gap between a picture and the words, in pixels: `written`, in points, else the platform's own again.
+    func iconGap(_ written: Double?) -> Int32 {
+        let own = platformGap ?? Java.callInt(reference, JavaAPI.getCompoundDrawablePadding)
+        platformGap = own
+        return written.map(pixels) ?? own
+    }
+
     /// The slant, as last set.
     private(set) var fontAttributes: FontAttributes?
 
@@ -35,10 +45,10 @@ class AndroidTextualView: AndroidView {
 
     /// The language the words are written in, which Android sets them by - their breaks, their hyphens, the typeface
     /// a script falls back to; nil for the system's.
-    private(set) var language: LocaleTag?
+    private(set) var language: LanguageTag?
 
     /// Sets the words by the rules of `language`; nil, the system's.
-    func setLanguage(_ language: LocaleTag?) {
+    func setLanguage(_ language: LanguageTag?) {
         guard language != self.language else { return }
         self.language = language
         let tag = language.flatMap { Java.string($0.identifier) }
@@ -67,11 +77,11 @@ class AndroidTextualView: AndroidView {
     /// nothing.
     func setLook(_ look: TextLook) {
         scales = look.scales
-        let (size, weight) = look.standing(styleSize: look.style?.androidSize, styleWeight: look.style?.androidWeight)
+        let (size, weight) = look.standing(roleSize: look.role?.androidSize, roleWeight: look.role?.androidWeight)
         setFontSize(size)
         fontWeight = weight
         fontAttributes = look.attributes
-        fontFamily = look.family
+        fontFamily = AndroidTypeRamp.familyName(look)
         applyTypeface()
         setTextColor(look.color)
     }
@@ -83,7 +93,7 @@ class AndroidTextualView: AndroidView {
         // The platform's own size is read before the first size written over it.
         let made = madeWith
         let points = size ?? Double(made.size) / Self.pixels(perPoint: true)
-        let unit = scales ? ViewConstants.scaledPixels : ViewConstants.independentPixels
+        let unit = scales ? AndroidViewConstants.scaledPixels : AndroidViewConstants.independentPixels
         Java.call(reference, JavaAPI.setTextSize, .int(unit), .float(Float(points)))
         setLetterSpacing(letterSpacing)
     }
@@ -92,9 +102,9 @@ class AndroidTextualView: AndroidView {
     /// density-independent pixel where not.
     static func pixels(perPoint scaled: Bool) -> Double {
         Java.frame {
-            let resources = Java.callObject(AndroidRenderer.context, JavaAPI.getResources)!
+            let resources = Java.callObject(AndroidRuntime.context, JavaAPI.getResources)!
             let metrics = Java.callObject(resources, JavaAPI.getDisplayMetrics)!
-            let unit = scaled ? ViewConstants.scaledPixels : ViewConstants.independentPixels
+            let unit = scaled ? AndroidViewConstants.scaledPixels : AndroidViewConstants.independentPixels
             return Double(Java.callStaticFloat(JavaAPI.typedValue, JavaAPI.applyDimension, .int(unit), .float(1), .object(metrics)))
         }
     }
@@ -115,12 +125,12 @@ class AndroidTextualView: AndroidView {
     /// platform's typeface.
     func applyTypeface() {
         let italic = fontAttributes?.contains(.italic) == true
-        let face = AndroidTypeface.local(family: fontFamily, weight: fontWeight, italic: italic)
+        let face = AndroidTypeRamp.local(family: fontFamily, weight: fontWeight, italic: italic)
         // A weighted face carries its slant; the platform's takes it from the style bits.
-        let style = fontWeight == nil && italic ? AndroidTypeface.italicStyle : 0
+        let style = fontWeight == nil && italic ? AndroidTypeRamp.italicStyle : 0
         Java.call(reference, JavaAPI.setTypeface, .object(face), .int(style))
         Java.release(local: face)
-        let features = AndroidTypeface.features(fontAttributes)
+        let features = AndroidTypeRamp.features(fontAttributes)
         Java.call(reference, JavaAPI.setFontFeatureSettings, .object(features))
         Java.release(local: features)
     }
@@ -143,13 +153,13 @@ class AndroidTextualView: AndroidView {
     }
 
     /// The words' color; nil puts back the platform's (`plainWordColors`).
-    func setTextColor(_ color: HostValue?) {
+    func setTextColor(_ color: MemberValue?) {
         // The platform's colors are read before the first written over them - a role's included.
         _ = madeWith
         writtenTextColor = color
         if let argb = color.flatMap(Self.argb) {
             let colors = Java.callStaticObject(
-                JavaAPI.views, JavaAPI.textColors, .object(AndroidRenderer.context), .int(argb))
+                JavaAPI.views, JavaAPI.textColors, .object(AndroidRuntime.context), .int(argb))
             Java.call(reference, JavaAPI.setTextColors, .object(colors))
             Java.release(local: colors)
         } else {
@@ -159,7 +169,7 @@ class AndroidTextualView: AndroidView {
     }
 
     /// The color the tree wrote for the words; nil for none.
-    private(set) var writtenTextColor: HostValue?
+    private(set) var writtenTextColor: MemberValue?
 
     /// The words' colors where none is written: the platform's, as the view was made.
     var plainWordColors: JavaObject { madeWith.colors }
@@ -196,8 +206,66 @@ class AndroidTextualView: AndroidView {
         let platform = platformPadding
         let sides = padding.map { $0.sides(in: direction) }
             .map { (pixels($0.left), pixels($0.top), pixels($0.right), pixels($0.bottom)) } ?? platform
-        let right = Int32(exactly: Int64(sides.2) + Int64(rightRoom)) ?? 0
-        Java.call(reference, JavaAPI.setPadding, .int(sides.0), .int(sides.1), .int(right), .int(sides.3))
+        let reach = framedReach
+        appliedReach = reach
+        func plus(_ side: Int32, _ more: Int32) -> Int32 { Int32(exactly: Int64(side) + Int64(more)) ?? 0 }
+        Java.call(
+            reference, JavaAPI.setPadding, .int(plus(sides.0, reach.left)), .int(plus(sides.1, reach.top)),
+            .int(plus(plus(sides.2, rightRoom), reach.right)), .int(plus(sides.3, reach.bottom)))
+    }
+
+    override var takesWordsFrame: Bool { true }
+
+    /// What the words' frame adds to its padding on each side, in pixels: negative where it reaches past the box.
+    /// Design: docs/design/host/motion.md#words-on-the-way
+    var framedReach: (left: Int32, top: Int32, right: Int32, bottom: Int32) {
+        guard let wordsFrame, let box = placedSize else { return (0, 0, 0, 0) }
+        let (left, top) = (pixels(wordsFrame.x), pixels(wordsFrame.y))
+        // Words as large as the box they are bound for take the pixels that box will be laid out at.
+        let bound = destination.flatMap { place in
+            abs(place.width - wordsFrame.width) < 0.5 && abs(place.height - wordsFrame.height) < 0.5
+                ? AndroidPixels.frame(place, density: density) : nil
+        }
+        let width = bound.map { $0.right - $0.left } ?? pixels(wordsFrame.width)
+        let height = bound.map { $0.bottom - $0.top } ?? pixels(wordsFrame.height)
+        return (left, top, box.width - left - width, box.height - top - height)
+    }
+
+    /// Where its place travels, as it set out; nil standing.
+    private var destination: Rect?
+
+    override func travels(to destination: Rect?) {
+        self.destination = destination
+    }
+
+    /// The words laid out for their frame's size, standing in it, cut to the box while it travels: laid out again
+    /// where it stands, as its padding changed.
+    override func frameWords() {
+        applyPadding()
+        guard let box = placedSize else { return }
+        Java.frame {
+            guard wordsFrame != nil else { return Java.call(reference, JavaAPI.setClipBounds, .object(nil)) }
+            let bounds = Java.new(JavaAPI.graphicsRect, JavaAPI.newGraphicsRect, .int(0), .int(0), .int(box.width), .int(box.height))
+            withExtendedLifetime(bounds) { Java.call(reference, JavaAPI.setClipBounds, .object(bounds.reference)) }
+        }
+        layout(placedFrame)
+    }
+
+    /// The reach its padding holds now: a box placed anew is measured before its frame follows it.
+    private(set) var appliedReach: (left: Int32, top: Int32, right: Int32, bottom: Int32) = (0, 0, 0, 0)
+
+    /// Measured as it stands with no words' frame: the padding the frame added taken back.
+    override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
+        let reach = appliedReach
+        let (across, down) = (Int64(reach.left) + Int64(reach.right), Int64(reach.top) + Int64(reach.bottom))
+        guard across != 0 || down != 0 else { return super.measure(width: width, height: height) }
+        func widened(_ spec: Int32, by more: Int64) -> Int32 {
+            let mode = spec & AndroidViewConstants.modes
+            guard mode != AndroidViewConstants.unspecified else { return spec }
+            return AndroidViewConstants.spec(mode, AndroidPixels.size(Double(Int64(AndroidViewConstants.size(spec)) + more)))
+        }
+        let measured = super.measure(width: widened(width, by: across), height: widened(height, by: down))
+        return (AndroidPixels.size(Double(Int64(measured.width) - across)), AndroidPixels.size(Double(Int64(measured.height) - down)))
     }
 
     /// The padding the view was made with, the platform's, read before the first change.

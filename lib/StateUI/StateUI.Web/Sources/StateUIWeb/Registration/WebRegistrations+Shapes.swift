@@ -11,7 +11,7 @@ extension WebRegistrations {
         registry.add(RectangleContract.self, create: { _ in WebShapeView() }) { shape in
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
                 paint(view, values)
-                view.draw(.rectangle(BoxArithmetic.clockwise(values[RectangleContract.cornerRadius]), transform: moved(values)))
+                view.draw(.rectangle(values.clockwiseCorners, transform: moved(values)))
             }
         }
         registry.add(EllipseContract.self, create: { _ in WebShapeView() }) { shape in
@@ -34,9 +34,9 @@ extension WebRegistrations {
             }
         }
         registry.add(PathContract.self, create: { _ in WebShapeView() }) { shape in
-            shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
+            shape.applies(ShapeMembers.corneredMembers, PathContract.geometry) { view, values in
                 paint(view, values)
-                let curves = HostPath(svg: values[PathContract.data] ?? "")?.arcsAsCubics ?? []
+                let curves = values[PathContract.geometry]?.arcsAsCubics ?? []
                 view.draw(authored(curves.flatMap(\.numbers), evenOdd: false, values))
             }
         }
@@ -65,8 +65,8 @@ extension WebRegistrations {
 
     private static func paint<Realized: ElementContract>(_ view: WebShapeView, _ values: ElementValues<Realized>) {
         view.paint(
-            fill: values[FilledShapeContract.fill]?.propValue,
-            stroke: values[ShapeContract.stroke]?.propValue,
+            fill: values[FilledShapeContract.fill]?.memberValue,
+            stroke: values[ShapeContract.stroke]?.memberValue,
             width: values[ShapeContract.lineWidth] ?? 1,
             dashes: values[ShapeContract.dash] ?? [],
             dashOffset: values[ShapeContract.dashPhase] ?? 0,
@@ -84,6 +84,6 @@ extension WebRegistrations {
 
     /// The shape's own transform, by the host layer's rule.
     private static func moved<Realized: ElementContract>(_ values: ElementValues<Realized>) -> [Double]? {
-        ShapeArithmetic.transform(values[ShapeContract.geometryTransform]?.propValue)
+        ShapeArithmetic.transform(values[ShapeContract.geometryTransform]?.memberValue)
     }
 }

@@ -11,15 +11,16 @@ extension Node {
         inspector: (() -> DebugInspector.Place?)? = nil
     ) -> Node {
         var window = composed(Shown(docks: inspector != nil), type: windowType) {
-            let overlay = Node.overlay(inspector: inspector?(), of: session.record?.id)
+            let overlay = Node.overlay(inspector: inspector?(), of: session.scene?.id)
 
             // Its page, then the library's overlay: one order.
             // Design: docs/design/views/pages.md#the-children-of-a-window
             var node = Node(contract: WindowContract.self, children: [page()] + (overlay.map { [$0] } ?? []))
-            node.props = session.props
+            node.properties = session.properties
 
             // One handler per lifecycle report, each moving the session's phase.
             // Design: docs/design/views/pages.md#lifecycle-reports-one-by-one
+            node.addHandler(WindowContract.keyboardVisibilityChanged) { session.isOnScreenKeyboardVisible = $0 }
             node.addHandler(WindowContract.created.token) { session.phase = .inactive }
             node.addHandler(SessionElementContract.activated.token) { session.phase = .active }
             node.addHandler(SessionElementContract.deactivated.token) { session.phase = .inactive }
@@ -33,7 +34,7 @@ extension Node {
     }
 
     /// One type for every window's placeholder, each told by its key.
-    private static let windowType = KeyName("StateUI.Window")
+    private static let windowType = InternedName("StateUI.Window")
 
     /// The scene's inspector docked at `place`, laid over every overlay a page declares; nil where none is.
     /// Design: docs/design/views/pages.md#the-children-of-a-window

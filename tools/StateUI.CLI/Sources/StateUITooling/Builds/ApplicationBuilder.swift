@@ -22,7 +22,7 @@ public struct BuildReporter: Sendable {
 /// Design: docs/design/tooling/builds.md#an-application-build
 public struct ApplicationBuilder: Sendable {
     private let environment: [String: String]
-    private let permit: BuildPermit
+    let permit: BuildPermit
     private let tools: ToolResolver
     private let destinations: @Sendable (HostFamily) async -> [Destination]
 
@@ -142,11 +142,9 @@ public struct ApplicationBuilder: Sendable {
             application: folderOfApplication, product: "\(application.name)\(host.folder)", host: host,
             configuration: configuration, architecture: target.architecture,
             compiler: (await ToolOutput.text(compiler, ["--version"]))?.split(separator: "\n").first.map(String.init) ?? "",
-            sdk: target.sdkIdentity, library: try FileURI.url(libraryUri))
+            sdk: target.sdkIdentity, library: try FileURI.url(libraryUri), traits: request.traits ?? [])
 
-        let lease = try await permit.acquire(for: "\(application.name) for \(host.rawValue), stateui \(ProcessInfo.processInfo.processIdentifier)") {
-            reporter.progress("waiting for \($0)")
-        }
+        let lease = try await permit.hold(.folder(context.scratch), for: "\(application.name) for \(host.rawValue)", reporter: reporter)
         defer { lease.release() }
 
         let root = try project.workspaceUri.map(FileURI.url) ?? folderOfApplication
@@ -172,18 +170,21 @@ public struct ApplicationBuilder: Sendable {
         _ context: BuildContext, _ target: BuildTarget, name: String, identity: ApplicationFile, operation: String,
         entry: OperationJournal.Entry, reporter: BuildReporter
     ) async throws -> BuildResult {
+        let traits = context.traits.isEmpty ? [] : ["--traits", context.traits.joined(separator: ",")]
         let common = ["--package-path", context.head.path, "--scratch-path", context.scratch.path,
-                      "--configuration", context.configuration.rawValue] + target.arguments
-        let environment = target.environment.reduce(ProcessEnvironment.inherited) { $0.setting($1.key, to: $1.value) }
+                      "--configuration", context.configuration.rawValue] + traits + target.arguments
+        var environment = target.environment.reduce(ProcessEnvironment.inherited) { $0.setting($1.key, to: $1.value) }
         let compiler = target.compiler ?? tools.swift
         if context.host == .winui {
             // A running head holds its executable, which publishing writes again: it stops first.
             RunningPrograms.stop(runningFrom: ArtifactStore(application: context.application).folder(of: context.artifact))
-            try await WinUIProjection(library: context.library, packages: WinUIPackages(environment: self.environment)).ready(reporter: reporter)
+            let projection = WinUIProjection(library: context.library, packages: WinUIPackages(environment: self.environment), permit: permit)
+            environment = try await projection.environment(
+                for: context.architecture, configuration: context.configuration, tools: tools, in: environment, reporter: reporter)
         }
         reporter.progress("building \(context.product)")
         let said = Gathered()
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             ProcessRequest(compiler, arguments: ["build", "--product", context.product] + common, environment: environment),
             output: { line in
                 said.add(line)
@@ -191,7 +192,7 @@ public struct ApplicationBuilder: Sendable {
                 reporter.output(line)
             })
         try Task.checkCancellation()
-        guard outcome.succeeded else {
+        guard result.succeeded else {
             let last = (said.lines(of: .standardOutput) + said.lines(of: .standardError)).suffix(12).joined(separator: "\n")
             throw ToolingError(.toolFailed, "\(context.product) did not build; nothing was published:\n\(last)")
         }
@@ -270,7 +271,7 @@ public struct ApplicationBuilder: Sendable {
             try head.assemble(in: staging)
             return Head(bundle: nil, program: context.product, signing: .none, identifier: identity.identifier)
         }
-        if context.host == .android, let (swiftSDK, ndk) = target.android {
+        if context.host == .android, let sdk = target.android {
             let head = AndroidHead(
                 application: context.application, name: name, identity: identity, product: context.product, library: context.library,
                 configuration: context.configuration, work: context.scratch.appendingPathComponent("stateui"),
@@ -279,7 +280,7 @@ public struct ApplicationBuilder: Sendable {
                 throw ToolingError(.invalidConfiguration, "No Android ABI is \(context.architecture.rawValue).")
             }
             let package = try await head.assemble(
-                abi: abi, binaries: binaries, swiftSDK: swiftSDK, ndk: ndk, in: staging, reporter: reporter)
+                abi: abi, binaries: binaries, sdk: sdk, in: staging, reporter: reporter)
             return Head(bundle: package.apk, program: package.apk, signing: .development, identifier: package.package, symbols: "symbols/\(abi)")
         }
         #if canImport(AppKit)
@@ -326,8 +327,14 @@ public struct ApplicationBuilder: Sendable {
     /// `request` with what was chosen for its application where it names nothing: the host, and that host's device.
     /// Design: docs/design/tooling/projects.md#what-was-chosen
     ///
-    /// - Throws: ``ToolingError`` - the project's, and `INVALID_CONFIGURATION` for no host named or chosen.
+    /// - Throws: ``ToolingError`` - the project's, and `INVALID_CONFIGURATION` for no host named or chosen, or for a
+    ///   trait not named as SwiftPM names one.
     public static func chosen(_ request: BuildRequest, in folder: URL) throws -> BuildRequest {
+        if let name = (request.traits ?? []).first(where: { !isTraitName($0) }) {
+            throw ToolingError(
+                .invalidConfiguration,
+                "\"\(name)\" names no trait: a trait's name is a letter or `_`, then letters, digits and `_`.")
+        }
         var chosen = request
         let application = try ProjectReader.applicationFolder(
             named: request.application, containing: try request.projectUri.map(FileURI.url) ?? folder)
@@ -341,6 +348,14 @@ public struct ApplicationBuilder: Sendable {
         // A machine paired picks its own device where none is named: the one chosen here is of this machine.
         chosen.device = request.device ?? (request.machine == nil ? settings.device(for: host) : nil)
         return chosen
+    }
+
+    /// Whether `name` is named as SwiftPM names a trait: a letter or `_`, then letters, digits and `_`.
+    static func isTraitName(_ name: String) -> Bool {
+        guard let first = name.unicodeScalars.first, first == "_" || (first.isASCII && first.properties.isAlphabetic) else {
+            return false
+        }
+        return name.unicodeScalars.allSatisfy { $0 == "_" || ($0.isASCII && $0.properties.isAlphabetic) || ("0"..."9").contains($0) }
     }
 
     /// The project `request` names - its `projectUri`, else `folder` - the application in it it means

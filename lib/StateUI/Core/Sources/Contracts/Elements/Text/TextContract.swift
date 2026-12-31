@@ -13,8 +13,8 @@ public enum TextContract: ElementContract {
     /// padded.
     public static let tiers: [any Tier.Type] = [
         ViewContract.self, TextualElementContract.self, FontElementContract.self,
-        TextAlignmentElementContract.self, LineHeightElementContract.self, TrackingElementContract.self,
-        DecorableTextElementContract.self, PaddingElementContract.self,
+        TextAlignmentElementContract.self, LineHeightElementContract.self, LetterSpacingElementContract.self,
+        TextDecorationsElementContract.self, PaddingElementContract.self,
         LineBreakElementContract.self,
     ]
 
@@ -24,7 +24,7 @@ public enum TextContract: ElementContract {
 
     /// Where the text sits down its element - a field's or a picker's text
     /// sits where its control puts it.
-    public static let verticalTextAlignment = ElementProperty<Self, TextAlignment>(
+    public static let verticalTextAlignment = ElementProperty<Self, VerticalTextAlignment>(
         "verticalTextAlignment", layer: .native)
 
     /// Whether the user can select the words and copy them. Another value

@@ -22,7 +22,7 @@ final class AndroidInputTests: XCTestCase {
     func testATapReachesItsHandlerAndLeavesWithIt() throws {
         try onMainActor {
             let taps = Received<Int>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     ZStack { Text("card") }.onTapped { taps.values.append(1) }
                 }
@@ -44,9 +44,9 @@ final class AndroidInputTests: XCTestCase {
     /// the layer holds.
     func testALayoutThatIgnoresInputLetsTheTouchThroughToWhatIsBehind() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Grid {
-                    Button("behind").onClicked {}
+                    Button("behind") {}
                     VStack {
                         ZStack { Text("over") }.onTapped {}
                     }
@@ -54,8 +54,7 @@ final class AndroidInputTests: XCTestCase {
                 }
                 .width(200)
                 .height(100)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
             let page = try XCTUnwrap(host.views(AndroidSingleChildView.self).first)
@@ -76,15 +75,14 @@ extension AndroidInputTests {
     func testAViewScaledToNothingTakesNoTouch() throws {
         try onMainActor {
             for (scale, cardTakes) in [(0.0, false), (1.0, true)] {
-                let host = AndroidRenderer.running {
+                let host = AndroidRuntime.running {
                     Grid {
-                        Button("behind").onClicked {}
+                        Button("behind") {}
                         ZStack { Text("over") }.onTapped {}.scale(scale)
                     }
                     .width(200)
                     .height(100)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 host.layOut()
                 let page = try XCTUnwrap(host.views(AndroidSingleChildView.self).first)
@@ -103,13 +101,13 @@ extension AndroidInputTests {
     func testAFieldSaysWhenItTakesTheFocusAndLosesIt() throws {
         try onMainActor {
             let focused = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     TextField("").isFocused(into: focused.projectedValue)
                     TextField("")
                 }
             }
-            let fields = host.views(AndroidTextFieldView.self)
+            let fields = host.views(AndroidTextInputView.self)
             XCTAssertEqual(fields.count, 2)
 
             XCTAssertTrue(Java.callBool(try XCTUnwrap(fields.first).reference, TestJava.requestFocus))
@@ -126,8 +124,8 @@ extension AndroidInputTests {
     func testTheKeypadsEnterPressesWhatReturnDoes() {
         onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
-                Button("Send").keyboardShortcut(.return, modifiers: []).onClicked { heard.values.append("send") }
+            let host = AndroidRuntime.running {
+                Button("Send") { heard.values.append("send") }.keyboardShortcut(.return, modifiers: [])
             }
             // KEYCODE_NUMPAD_ENTER, writing a new line.
             XCTAssertTrue(host.pressed(code: 160, character: 10, meta: 0), "the shortcut took the key")

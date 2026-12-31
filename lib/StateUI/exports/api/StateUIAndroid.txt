@@ -35,8 +35,8 @@ swift.type.method @SwiftInt32.answer(of:_:_:): @MainActor static func answer(of 
 swift.type.method @SwiftInt32.answer(ofStatic:_:_:): @MainActor static func answer(ofStatic owner: jclass, _ method: jmethodID, _ arguments: UnsafePointer<jvalue>?) -> Int32
 swift.type.method @SwiftInt64.answer(of:_:_:): @MainActor static func answer(of object: jobject, _ method: jmethodID, _ arguments: UnsafePointer<jvalue>?) -> Int64
 swift.type.method @SwiftInt64.answer(ofStatic:_:_:): @MainActor static func answer(ofStatic owner: jclass, _ method: jmethodID, _ arguments: UnsafePointer<jvalue>?) -> Int64
-swift.type.method @SwiftOptional.answer(of:_:_:): @MainActor static func answer(of object: jobject, _ method: jmethodID, _ arguments: UnsafePointer<jvalue>?) -> jobject?
-swift.type.method @SwiftOptional.answer(ofStatic:_:_:): @MainActor static func answer(ofStatic owner: jclass, _ method: jmethodID, _ arguments: UnsafePointer<jvalue>?) -> jobject?
+swift.type.method @SwiftOptional.answer(of:_:_:): @MainActor static func answer(of object: jobject, _ method: jmethodID, _ arguments: UnsafePointer<jvalue>?) -> jobject? in extension where Wrapped == UnsafeMutableRawPointer
+swift.type.method @SwiftOptional.answer(ofStatic:_:_:): @MainActor static func answer(ofStatic owner: jclass, _ method: jmethodID, _ arguments: UnsafePointer<jvalue>?) -> jobject? in extension where Wrapped == UnsafeMutableRawPointer
 swift.type.method @jnijvalue.bool(_:): static func bool(_ value: Bool) -> jvalue
 swift.type.method @jnijvalue.double(_:): static func double(_ value: Double) -> jvalue
 swift.type.method @jnijvalue.float(_:): static func float(_ value: Float) -> jvalue

@@ -1,6 +1,81 @@
+// listing: RecordEditingSample
+import Observation
+// listing: end
 import StateUI
 
 // listing: RecordEditingSample
+/// A record kept as a value.
+private struct Draft {
+    var title = "Untitled"
+    var progress = 0.4
+}
+
+/// A form that borrows two fields, whoever's they are.
+private struct DraftFields: View {
+    @Binding var title: String
+    @Binding var progress: Double
+
+    var body: some View {
+        VStack {
+            TextField($title)
+                .accessibilityLabel("Title")
+            Slider($progress)
+                .accessibilityLabel("Progress")
+            // A second view of the same field: it fades as the thumb moves.
+            Rectangle()
+                .fill(Palette.brand)
+                .height(6)
+                .opacity($progress)
+        }
+        .spacing(8)
+    }
+}
+
+/// The fields of a value: each control is lent one field of the record and
+/// writes it there, and nothing here is built again.
+private struct LentDraft: View {
+    @State private var draft = Draft()
+
+    var body: some View {
+        VStack {
+            SectionTitle("A value and its fields")
+            DebugInfoLabel()
+
+            DraftFields(title: $draft.title, progress: $draft.progress)
+
+            // The whole record written at once: both controls follow.
+            Button("Start over") { draft = Draft() }
+        }
+        .spacing(8)
+    }
+}
+
+/// A model of the kind another package ships: nothing of StateUI in it.
+@MainActor @Observable
+private final class Player {
+    var title = "Untitled"
+    var progress = 0.4
+}
+
+/// The properties of a model: the same form, lent the model's properties as a
+/// record's fields are lent. What the model writes itself arrives too.
+private struct LentPlayer: View {
+    @State private var player = Player()
+
+    var body: some View {
+        VStack {
+            SectionTitle("A model of another package")
+            DebugInfoLabel()
+
+            DraftFields(title: $player.title, progress: $player.progress)
+
+            // The model's own write, with nobody's binding in it: the slider is sent there.
+            Button("The model plays on") { player.progress = player.progress < 0.9 ? 1 : 0.1 }
+        }
+        .spacing(8)
+    }
+}
+
 /// A row edited live: each field a state of its own, which the host carries.
 @MainActor
 private final class Todo {
@@ -23,7 +98,7 @@ private struct TodoRow: View {
     var body: some View {
         // The field takes what the check box leaves.
         Grid {
-            CheckBox($done)
+            Toggle($done).kind(.checkbox)
                 .accessibilityLabel("Done")
             TextField($title)
                 .accessibilityLabel("Todo")
@@ -52,101 +127,41 @@ private struct LiveTodos: View {
     }
 }
 
-/// A row kept as a value - what a file holds, or a scene keeps.
-private struct Chore {
-    let id: Int
-    var title: String
-    var done = false
-}
-
-/// The rows of a value: every control shows its value, and its event writes
-/// the user's change into the whole list - which builds this again.
-private struct KeptChores: View {
-    @State private var chores = [Chore(id: 1, title: "Dishes"), Chore(id: 2, title: "Laundry", done: true)]
-    @State private var chosen: Int? = 1
-    @State private var refreshing = false
-
-    var body: some View {
-        Grid {
-            VStack {
-                SectionTitle("A value and its event")
-                DebugInfoLabel()
-            }
-            .spacing(8)
-            .gridRow(0)
-
-            ItemsView(chores, id: \.id) { chore in
-                Text(chore.done ? "\(chore.title) ✓" : chore.title)
-                    .padding(horizontal: 14, vertical: 10)
-            }
-            .selection($chosen)
-            .isRefreshing($refreshing)
-            .onRefreshRequested(policy: .ignoreWhileRunning) {
-                defer { refreshing = false }
-                try await Task.sleep(for: .seconds(1))
-            }
-            .gridRow(1)
-
-            VStack {
-                if let chore = chores.first(where: { $0.id == chosen }) {
-                    TextField(chore.title)
-                        .accessibilityLabel("Chore")
-                        .onTextChanged { title in edit(chore.id) { $0.title = title } }
-
-                    CheckBox("Done", isOn: chore.done)
-                        .onToggled { done in edit(chore.id) { $0.done = done } }
-                }
-            }
-            .spacing(8)
-            .gridRow(2)
-        }
-        .rows(.automatic, .fill, .automatic)
-        .rowSpacing(10)
-    }
-
-    /// The chore of `id`, changed in place - found by its identity, never by
-    /// where it stands.
-    private func edit(_ id: Int, _ change: (inout Chore) -> Void) {
-        if let row = chores.firstIndex(where: { $0.id == id }) { change(&chores[row]) }
-    }
-}
 // listing: end
 
-/// One record edited two ways: a class whose fields are states, carried by the
-/// host, and a value whose controls write it from their events.
+/// One record edited three ways: a value whose fields are lent to the controls,
+/// a model of another package whose properties are, and a class whose fields
+/// are states of their own.
 struct RecordEditingSample: SampleContent, ExampleContent {
     static let id = "recordEditing"
     static let title = "Editing a record"
-    static let summary = "A record edited live as a class of states, or kept as a value and written from each control's event."
-
-    // The list is moved by a hand of its own, so the example is not put in a
-    // scroller, and it takes the whole cell.
-    static let scrolls = false
-    static let fills = true
+    static let summary = "The fields of a value, of another package's model and of a class of states, lent to controls."
 
     // listing: RecordEditingSample
     var body: some View {
-        Grid {
-            LiveTodos()
-                .gridRow(0)
+        VStack {
+            LentDraft()
 
-            KeptChores()
-                .gridRow(1)
+            LentPlayer()
+
+            LiveTodos()
         }
-        .rows(.automatic, .fill)
-        .rowSpacing(16)
+        .spacing(16)
     }
     // listing: end
 
     var notes: (any View)? {
         VStack {
-            Text("Type in a todo: its counter stands. Type in a chore or choose another: its counter moves.")
-                .fontSize(12)
+            Text("Type a title or drag a slider, start over, let the model play on: no counter moves. Type in a "
+                + "todo: its counter stands too.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("A todo's fields are states of its own, handed to the controls whole; a chore is a value, "
-                + "each control given its field and the change written by its event, by the chore's identity.")
-                .fontSize(12)
+            Text("A record's field is lent as the record is - `$draft.title` - and a control writes it into the "
+                + "record, which is written once and keeps its other fields. An `@Observable` model's property "
+                + "is lent the same way, `$player.title`, and heard when the model writes it. A todo's fields "
+                + "are states of their own, handed over as `todo.$title`.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

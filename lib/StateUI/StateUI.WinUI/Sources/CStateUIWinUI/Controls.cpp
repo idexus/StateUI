@@ -22,6 +22,23 @@ namespace {
     xaml::Media::SolidColorBrush clearGround() {
         return xaml::Media::SolidColorBrush(winrt::Windows::UI::Color{0, 0, 0, 0});
     }
+
+    /// A toggle's button standing on its own look, `plain`: its words while on the theme's words, as off - not those
+    /// drawn on the accent; on the theme's look, the accent's again. Named for the light theme and the dark, and
+    /// read by the template as its theme is read again.
+    void wordsPlainWhileOn(controls::Control const &button, bool plain) {
+        if (namesThemedBrush(button, L"ToggleButtonForegroundChecked") == plain) return;
+        if (plain) {
+            nameThemedBrushes(button, {
+                {L"ToggleButtonForegroundChecked", L"{ThemeResource TextFillColorPrimary}"},
+                {L"ToggleButtonForegroundCheckedPointerOver", L"{ThemeResource TextFillColorPrimary}"},
+                {L"ToggleButtonForegroundCheckedPressed", L"{ThemeResource TextFillColorSecondary}"},
+            });
+        } else {
+            forgetThemedBrushes(button, L"ToggleButtonForegroundChecked");
+        }
+        readThemeAgain(button);
+    }
 }
 
 controls::TextBlock stateui::wordsOf(IInspectable const &element) {
@@ -36,10 +53,19 @@ controls::TextBlock stateui::labelWords(StateUIObjectRef handle) {
     return words;
 }
 
+std::wstring stateui::buttonKeys(IInspectable const &button) {
+    if (button.try_as<controls::HyperlinkButton>()) return L"HyperlinkButton";
+    if (button.try_as<controls::SplitButton>()) return L"SplitButton";
+    if (winrt::get_class_name(button) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton") return L"ToggleButton";
+    return L"Button";
+}
+
 controls::TextBlock stateui::captionOf(IInspectable const &element) {
-    // A button's, a split button's or a link's, each showing its words as a button does.
+    // A button's, a split button's, a link's or a toggle's button's - not a check box's, a toggle button too - each
+    // showing its words as a button does.
     auto button = element.try_as<controls::Button>() || element.try_as<controls::SplitButton>()
             || element.try_as<controls::HyperlinkButton>()
+            || winrt::get_class_name(element) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton"
         ? element.try_as<controls::ContentControl>() : nullptr;
     if (!button) return nullptr;
     auto content = button.Content();
@@ -53,9 +79,11 @@ controls::TextBlock stateui::captionOf(IInspectable const &element) {
 xaml::UIElement stateui::metOf(IInspectable const &element) {
     if (auto border = element.try_as<controls::Border>()) {
         if (auto block = border.Child().try_as<controls::TextBlock>()) return block;
-        // A picture's image, or its icon's glyph in a box.
-        if (auto image = border.Child().try_as<controls::Image>()) return image;
-        if (auto box = border.Child().try_as<controls::Viewbox>()) return box.Child();
+    }
+    // A picture's image shown, or its icon's glyph in a box: not one drawing under it.
+    if (auto shown = pictureShown(element)) {
+        if (auto box = shown.try_as<controls::Viewbox>()) return box.Child();
+        return shown;
     }
     return element.as<xaml::UIElement>();
 }
@@ -125,13 +153,11 @@ extern "C" StateUIObjectRef stateui_winui_button_make(int64_t view, StateUIButto
                 }));
             return detach(split);
         }
-        if (kind == StateUIButtonKindLink) {
-            controls::HyperlinkButton link;
-            link.Click(guarded("handling Click",
-                [view](IInspectable const &, xaml::RoutedEventArgs const &) { callbacks.clicked(view); }));
-            return detach(link);
-        }
-        controls::Button button = kind == StateUIButtonKindDropDown ? controls::DropDownButton() : controls::Button();
+        // A link's form is WinUI's HyperlinkButton, a button as the others: chosen and held alike.
+        controls::Primitives::ButtonBase button{nullptr};
+        if (kind == StateUIButtonKindLink) button = controls::HyperlinkButton();
+        else if (kind == StateUIButtonKindDropDown) button = controls::DropDownButton();
+        else button = controls::Button();
         button.Click(guarded("handling Click",
             [view](IInspectable const &, xaml::RoutedEventArgs const &) { callbacks.clicked(view); }));
         // Held down by a pointer or a key, and let go: what WinUI's own pressed look follows.
@@ -149,50 +175,67 @@ extern "C" StateUIObjectRef stateui_winui_button_make(int64_t view, StateUIButto
 
 extern "C" void stateui_winui_button_set_look(
     StateUIObjectRef handle, StateUIBrush background, StateUIBrush stroke, double lineWidth, double cornerRadius,
-    bool drawsOval, double width, double height, double underPointer, double pressed
+    bool drawsOval, double width, double height, double underPointer, double pressed, bool whileOnToo
 ) {
     try {
-        // A Button or a SplitButton: one QueryInterface finds the control either way.
+        // A Button, a SplitButton or a toggle's ToggleButton: one QueryInterface finds the control either way.
         auto button = as<controls::Control>(handle);
-        // A split button's style reads keys of its own; what its template reads is written as one, so a brush that
-        // comes or goes has its template read it again.
-        std::wstring kind = button.try_as<controls::SplitButton>() ? L"SplitButton" : L"Button";
+        // A split button's style reads keys of its own, and so does a toggle's button, on and off; what its template
+        // reads is written as one, so a brush that comes or goes has its template read it again.
+        auto kind = buttonKeys(button);
+        auto toggles = kind == L"ToggleButton";
+        // The accent's style reads its own keys: a main action's button wears the look written for it too. A toggle's
+        // button wears its look while on where it says so; its on look is its tint's else. A link has no accent.
+        std::vector<std::wstring> styles = toggles || kind == L"HyperlinkButton"
+            ? std::vector<std::wstring>{L""} : std::vector<std::wstring>{L"", L"Accent"};
+        std::vector<std::wstring> states = toggles && whileOnToo ? std::vector<std::wstring>{L"", L"Checked"}
+                                                                 : std::vector<std::wstring>{L""};
         std::vector<std::pair<std::wstring, xaml::Media::Brush>> brushes;
         auto keep = [&](std::wstring const &key, xaml::Media::Brush const &value) { brushes.emplace_back(key, value); };
         // Under the pointer and pressed, the fill is drawn a little fainter each time, as WinUI's own buttons draw it.
         // An oval, which the button's corners cannot draw, is a brush of its own holding the outline too.
         auto faded = [&](double opacity) -> xaml::Media::Brush {
-            if (drawsOval) return oval(background, stroke, lineWidth, opacity, width, height);
+            if (drawsOval) return oval(background, stroke, std::max(0.0, lineWidth), opacity, width, height);
             auto made = brush(background);
             if (made) made.Opacity(opacity);
             return made;
         };
+        // The fill and the outline are the keys alone, never the button's own: its template's disabled state stands,
+        // the look written again while it cannot be chosen.
+        // Design: docs/design/platforms/winui/controls.md#a-buttons-words
         auto fill = faded(1);
-        if (fill) button.Background(fill);
-        else button.ClearValue(controls::Control::BackgroundProperty());
-        // The accent's style reads its own keys: a main action's button wears the look written for it too.
-        for (std::wstring style : {L"", L"Accent"}) {
-            keep(style + kind + L"Background", fill);
-            keep(style + kind + L"BackgroundPointerOver", faded(underPointer));
-            keep(style + kind + L"BackgroundPressed", faded(pressed));
+        button.ClearValue(controls::Control::BackgroundProperty());
+        for (auto const &style : styles) {
+            for (auto const &state : states) {
+                keep(style + kind + L"Background" + state, fill);
+                keep(style + kind + L"Background" + state + L"PointerOver", faded(underPointer));
+                keep(style + kind + L"Background" + state + L"Pressed", faded(pressed));
+            }
         }
 
         auto outline = lineWidth > 0 && !drawsOval ? brush(stroke) : xaml::Media::Brush{nullptr};
+        button.ClearValue(controls::Control::BorderBrushProperty());
         if (outline) {
-            button.BorderBrush(outline);
             button.BorderThickness({lineWidth, lineWidth, lineWidth, lineWidth});
-        } else if (drawsOval) {
+        } else if (drawsOval || lineWidth >= 0) {
+            // An outline nought wide is none at all, WinUI's own neither; below nothing, the platform's own stands.
             button.BorderThickness({0, 0, 0, 0});
         } else {
-            button.ClearValue(controls::Control::BorderBrushProperty());
             button.ClearValue(controls::Control::BorderThicknessProperty());
         }
-        for (std::wstring style : {L"", L"Accent"}) {
-            keep(style + kind + L"BorderBrush", outline);
-            keep(style + kind + L"BorderBrushPointerOver", outline);
-            keep(style + kind + L"BorderBrushPressed", outline);
+        // A toggle's button's outline while on is its look's alone: none written where it wears the tint's.
+        if (toggles && !whileOnToo) states.push_back(L"Checked");
+        for (auto const &style : styles) {
+            for (auto const &state : states) {
+                auto drawn = state == L"Checked" && !whileOnToo ? xaml::Media::Brush{nullptr} : outline;
+                keep(style + kind + L"BorderBrush" + state, drawn);
+                keep(style + kind + L"BorderBrush" + state + L"PointerOver", drawn);
+                keep(style + kind + L"BorderBrush" + state + L"Pressed", drawn);
+            }
         }
         writeResources(button, brushes);
+        // On its own look its words stand as off while on, the theme's, not those drawn on the accent.
+        if (toggles) wordsPlainWhileOn(button, whileOnToo);
 
         if (cornerRadius >= 0) button.CornerRadius({cornerRadius, cornerRadius, cornerRadius, cornerRadius});
         else button.ClearValue(controls::Control::CornerRadiusProperty());
@@ -221,22 +264,10 @@ extern "C" void stateui_winui_button_set_critical(StateUIObjectRef handle, bool 
         // The theme's critical color under the button's words, as a destructive entry's: a color the tree writes
         // in the button's own resources stands over it.
         auto button = as<controls::Control>(handle);
-        std::wstring name = button.try_as<controls::SplitButton>() ? L"SplitButtonForeground" : L"ButtonForeground";
+        auto name = buttonKeys(button) + L"Foreground";
         if (critical == isDestructive(button, name.c_str())) return;
-        auto merged = button.Resources().MergedDictionaries();
-        if (critical) {
-            markDestructive(button, {name, name + L"PointerOver", name + L"Pressed"});
-        } else {
-            for (uint32_t index = merged.Size(); index-- > 0;) {
-                for (auto const &theme : merged.GetAt(index).ThemeDictionaries()) {
-                    auto dictionary = theme.Value().try_as<xaml::ResourceDictionary>();
-                    if (dictionary && ownBrush(dictionary, name)) {
-                        merged.RemoveAt(index);
-                        break;
-                    }
-                }
-            }
-        }
+        if (critical) markDestructive(button, {name, name + L"PointerOver", name + L"Pressed"});
+        else unmarkDestructive(button, name.c_str());
         readThemeAgain(button);
     } catch (...) {
         report("marking a button destructive");
@@ -246,7 +277,7 @@ extern "C" void stateui_winui_button_set_critical(StateUIObjectRef handle, bool 
 extern "C" bool stateui_winui_button_critical(StateUIObjectRef handle) {
     try {
         auto button = as<controls::Control>(handle);
-        return isDestructive(button, button.try_as<controls::SplitButton>() ? L"SplitButtonForeground" : L"ButtonForeground");
+        return isDestructive(button, (buttonKeys(button) + L"Foreground").c_str());
     } catch (...) {
         report("reading whether a button is marked destructive");
         return false;
@@ -265,7 +296,7 @@ extern "C" bool stateui_winui_button_accent(StateUIObjectRef handle) {
 
 extern "C" void stateui_winui_button_set_content(
     StateUIObjectRef handle, char const *words, char const *icons, int32_t position, double spacing, int32_t aspect,
-    bool wraps, bool trims
+    double size, bool wraps, bool trims
 ) {
     try {
         auto button = as<controls::ContentControl>(handle);
@@ -283,7 +314,11 @@ extern "C" void stateui_winui_button_set_content(
         // Words beside a picture are no content WinUI names the button by: they label it.
         if (picture && block) xaml::Automation::AutomationProperties::SetLabeledBy(button, block);
         else button.ClearValue(xaml::Automation::AutomationProperties::LabeledByProperty());
-        if (alone) {
+        if (alone && size > 0) {
+            // A size StateUI writes: the picture in its square, in the button's middle.
+            button.HorizontalContentAlignment(xaml::HorizontalAlignment::Center);
+            button.VerticalContentAlignment(xaml::VerticalAlignment::Center);
+        } else if (alone) {
             button.HorizontalContentAlignment(xaml::HorizontalAlignment::Stretch);
             button.VerticalContentAlignment(xaml::VerticalAlignment::Stretch);
         } else {
@@ -298,6 +333,12 @@ extern "C" void stateui_winui_button_set_content(
         // center. Beside words it stands at its own size, smaller where the button is.
         controls::Viewbox box;
         box.Child(picture);
+        // A path fits a bar's 16-DIP slot. Beside words it takes the same square as a symbol.
+        if (!alone && size <= 0 && picture.try_as<controls::PathIcon>()) size = controls::FontIcon().FontSize();
+        if (size > 0) {
+            box.Width(size);
+            box.Height(size);
+        }
         if (alone) {
             box.Stretch(aspect == 1 ? xaml::Media::Stretch::UniformToFill
                         : aspect == 2 ? xaml::Media::Stretch::Fill
@@ -305,8 +346,8 @@ extern "C" void stateui_winui_button_set_content(
             button.Content(box);
             return;
         }
-        box.StretchDirection(controls::StretchDirection::DownOnly);
-        // StateUI's IconPosition: before the words (0), above (1), after (2), below (3), apart by the spacing given
+        if (size <= 0) box.StretchDirection(controls::StretchDirection::DownOnly);
+        // StateUI's IconSide: before the words (0), above (1), after (2), below (3), apart by the spacing given
         // or WinUI Gallery's 8.
         auto across = position == 0 || position == 2;
         controls::StackPanel both;
@@ -322,6 +363,42 @@ extern "C" void stateui_winui_button_set_content(
         button.Content(both);
     } catch (...) {
         report("setting what a button shows");
+    }
+}
+
+extern "C" void stateui_winui_button_set_view(StateUIObjectRef handle, StateUIObjectRef content) {
+    try {
+        auto button = as<controls::ContentControl>(handle);
+        button.ClearValue(xaml::Automation::AutomationProperties::LabeledByProperty());
+        button.HorizontalContentAlignment(xaml::HorizontalAlignment::Stretch);
+        button.VerticalContentAlignment(xaml::VerticalAlignment::Stretch);
+        button.Content(as<xaml::UIElement>(content));
+        // A link hands its accent down to what stands in it: holding content, its keys name the theme's words'
+        // color, so the content's words stand as the page's own.
+        // Design: docs/design/platforms/winui/controls.md#a-link
+        if (auto link = button.try_as<controls::HyperlinkButton>()) {
+            nameThemedBrushes(link, {
+                {L"HyperlinkButtonForeground", L"{ThemeResource TextFillColorPrimary}"},
+                {L"HyperlinkButtonForegroundPointerOver", L"{ThemeResource TextFillColorPrimary}"},
+                {L"HyperlinkButtonForegroundPressed", L"{ThemeResource TextFillColorSecondary}"},
+            });
+            readThemeAgain(link);
+        }
+    } catch (...) {
+        report("standing a button's content");
+    }
+}
+
+extern "C" void stateui_winui_toggle_set_view(StateUIObjectRef handle, StateUIObjectRef content) {
+    try {
+        // A switch says its words over its track, its header; a box and a button hold theirs as their content.
+        if (auto toggle = as<xaml::DependencyObject>(handle).try_as<controls::ToggleSwitch>()) {
+            toggle.Header(as<xaml::UIElement>(content));
+            return;
+        }
+        stateui_winui_button_set_view(handle, content);
+    } catch (...) {
+        report("standing a toggle's content");
     }
 }
 

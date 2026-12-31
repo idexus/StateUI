@@ -9,11 +9,11 @@
 /// Design: docs/design/types/drawing.md#three-lists-for-a-relay
 @_spi(Host) public struct HostDrawing: Equatable, Sendable {
     /// Each instruction's kind, as `DrawCommand` numbers it, then its whole numbers: a color as ARGB, words' edge
-    /// across their box (`TextEdge`) and their alignment down it as its member's number, a text's index in
+    /// across their box (`TextSide`) and their alignment down it as its member's number, a text's index in
     /// `strings`, a path's count of curves.
     public private(set) var ints: [Int32] = []
 
-    /// Each instruction's numbers in order, a path's curves among them as `HostCurveCommand.numbers` lays them.
+    /// Each instruction's numbers in order, a path's curves among them as `HostArclessCommand.numbers` lays them.
     public private(set) var numbers: [Double] = []
 
     /// What the instructions write.
@@ -63,7 +63,7 @@
         case .fillPath(let curves): path(Kind.fillPath, curves)
         case .text(let text, let rect, let horizontal, let vertical):
             ints += [
-                Kind.text.rawValue, CanvasArithmetic.wordsEdge(horizontal).rawValue, vertical.rawValue,
+                Kind.text.rawValue, CanvasArithmetic.wordsSide(horizontal).rawValue, vertical.rawValue,
                 Int32(strings.count),
             ]
             numbers += Self.numbers(rect)
@@ -81,14 +81,14 @@
         numbers += values
     }
 
-    private mutating func color(_ kind: Kind, _ color: HostValue) {
+    private mutating func color(_ kind: Kind, _ color: MemberValue) {
         guard let argb = color.argb else { return }
         ints += [kind.rawValue, Int32(bitPattern: argb)]
     }
 
-    private mutating func path(_ kind: Kind, _ curves: [HostCurveCommand]) {
-        ints += [kind.rawValue, Int32(curves.count)]
-        numbers += curves.flatMap(\.numbers)
+    private mutating func path(_ kind: Kind, _ commands: [HostArclessCommand]) {
+        ints += [kind.rawValue, Int32(commands.count)]
+        numbers += commands.flatMap(\.numbers)
     }
 
     private static func numbers(_ rect: Rect) -> [Double] {

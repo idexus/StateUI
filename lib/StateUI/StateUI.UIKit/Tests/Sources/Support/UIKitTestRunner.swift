@@ -6,9 +6,9 @@ import UIKit
 import XCTest
 @_spi(Host) import StateUIHost
 
-/// The application the tests run in: once its first scene connects, every test of this module whose "Case.test"
-/// name holds one of `STATEUI_FILTER`'s names runs on the main thread, one a turn of the main run loop, each said as
-/// it ends; the process ends with the report.
+/// The application the tests run in: once its first scene connects, every test of this module `STATEUI_FILTER`'s
+/// names select (`TestSelection`) runs on the main thread, one a turn of the main run loop, each said as it ends;
+/// the process ends with the report.
 /// Design: docs/design/platforms/uikit/conformance.md#an-application-of-tests
 @main
 @MainActor
@@ -32,12 +32,11 @@ enum UIKitTestRunner {
     static func begin(in scene: UIWindowScene) {
         guard !begun, scene.activationState == .foregroundActive else { return }
         begun = true
-        let filter = ProcessInfo.processInfo.environment["STATEUI_FILTER"] ?? ""
-        let names = filter.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let selection = TestSelection(ProcessInfo.processInfo.environment["STATEUI_FILTER"] ?? "")
         planned = testCases().flatMap { testCase in
             XCTestSuite(forTestCaseClass: testCase).tests.map { (title: title(of: $0), test: $0) }
         }
-        .filter { item in names.isEmpty || names.contains { item.title.contains($0) } }
+        .filter { selection.selects($0.title) }
         count = planned.count
         next()
     }
@@ -91,10 +90,11 @@ enum UIKitTestRunner {
 
     /// "Case.test" for XCTest's "-[Module.Case test]".
     private static func title(of test: XCTest) -> String {
-        let bare = test.name.trimmingCharacters(in: CharacterSet(charactersIn: "-[]"))
-        let parts = bare.split(separator: " ")
-        let testCase = parts.first.map { $0.split(separator: ".").last.map(String.init) ?? String($0) } ?? bare
-        return parts.count == 2 ? "\(testCase).\(parts[1])" : bare
+        let name = test.name.unicodeScalars
+        guard name.starts(with: "-[".unicodeScalars), name.last == "]" else { return test.name }
+        let parts = name.dropFirst(2).dropLast().split(separator: " ")
+        guard parts.count == 2, let type = parts[0].split(separator: ".").last else { return test.name }
+        return String(type) + "." + String(parts[1])
     }
 }
 

@@ -42,12 +42,17 @@ enum GTKExports {
     }
 
     /// The revision file's lines.
-    private static var revisions: String {
+    static var revisions: String {
         // No file is no revision: every family would read as standing at 1, whatever was raised.
         guard let text = try? String(contentsOf: revisionFile, encoding: .utf8) else {
             preconditionFailure("no \(revisionFile.path)")
         }
         return text
+    }
+
+    /// This host's verdict file named `name`; nil where there is none.
+    static func marks(_ name: String) -> String? {
+        try? String(contentsOf: folder.appendingPathComponent("marks/gtk/\(name).txt"), encoding: .utf8)
     }
 
     /// Holds `text` to `path` here - or writes it there, where the run is asked to.
@@ -67,13 +72,18 @@ enum GTKExports {
             file: file, line: line)
     }
 
+    /// The families whose cases write the selection or the clipboard, which own them only in an active window.
+    /// Design: docs/design/platforms/gtk/conformance.md#a-cases-window-comes-active-late
+    static let writesSelections: Set<String> = ["TextInput", "Application"]
+
     /// Runs `family` on GTK, and holds its verdicts to the family's file of GTK's marks here.
     @MainActor
     static func conform(_ family: any ConformanceFamily.Type, file: StaticString = #filePath, line: UInt = #line) {
         let path = "marks/gtk/\(family.name).txt"
         guard !skips(family.name, at: path) else { return }
         let verdicts = Conformance.run(
-            family, on: GTKDriver(), report: { XCTFail($0.message, file: $0.file, line: $0.line) })
+            family, on: GTKDriver(awaitsActivity: writesSelections.contains(family.name)),
+            report: { XCTFail($0.message, file: $0.file, line: $0.line) })
         XCTAssertNoThrow(
             try hold(HostVerdict.text(verdicts, revision: revision(of: family.name)), at: path), file: file, line: line)
     }

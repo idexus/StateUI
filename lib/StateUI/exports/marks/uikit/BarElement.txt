@@ -1,16 +1,17 @@
-# revision 15.1
+# revision 21.1
 NavigationStack.barBackground: ✅
 NavigationStack.barForegroundColor: ✅
-NavigationStack.barScrollEdge: ✅
-NavigationStack.toolbarSpacing: – A bar's items stand in the system's own look.
-NavigationStack.toolbarStyle: – The bar's buttons keep iOS's own look.
-SplitView.barBackground: ✅
-SplitView.barForegroundColor: ✅
-SplitView.barScrollEdge: ✅
-SplitView.toolbarSpacing: – A bar's items stand in the system's own look.
-SplitView.toolbarStyle: – The bar's buttons keep iOS's own look.
+NavigationStack.barGroupSpacing: – A bar's items stand in the system's own look.
+NavigationStack.barItemLook: – The bar's buttons keep iOS's own look.
+SidebarView.barBackground: ✅
+SidebarView.barForegroundColor: ✅
+SidebarView.barGroupSpacing: – A bar's items stand in the system's own look.
+SidebarView.barItemLook: – The bar's buttons keep iOS's own look.
 TabView.barBackground: ✅
 TabView.barForegroundColor: ✅
-TabView.barScrollEdge: ✅
-TabView.toolbarSpacing: – A bar's items stand in the system's own look.
-TabView.toolbarStyle: – The bar's buttons keep iOS's own look.
+TabView.barGroupSpacing: – A bar's items stand in the system's own look.
+TabView.barItemLook: – The bar's buttons keep iOS's own look.
+Toolbar.barBackground: ✅
+Toolbar.barForegroundColor: ✅
+Toolbar.barGroupSpacing: – A bar's items stand in the system's own look.
+Toolbar.barItemLook: ☑️ Inline toolbars support plain and shared glass. The rounded style uses UIKit’s standard appearance.

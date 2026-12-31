@@ -1,1333 +1,1666 @@
-# revision 28.1
+# revision 72.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.area: ✅
+Button.dismissed: ✅
 Button.dragEnded: ✓ dragAndDrop on Button: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.dragStarting: ✓ dragAndDrop on Button: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.dragText: ✓ dragAndDrop on Button: the DOM's drag events dispatched by the driver, no drag the browser began
-Button.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.droppedFileTypes: ✓ dropFiles on Button: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Button.filesDropped: ✓ dropFiles on Button: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Button.frameChanged: ✅
 Button.gridColumn: ✅
 Button.gridColumnSpan: ✅
 Button.gridRow: ✅
 Button.gridRowSpan: ✅
-Button.held: ✅
-Button.holdDuration: ✓ read holdDuration of Button: the relay's own wait: a page holds no hold of the browser's
+Button.heldChanged: ✅
 Button.horizontalAlignment: ✅
+Button.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Button.isDraggable: ✓ dragAndDrop on Button: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.layoutBody: ✅
+Button.layoutFrame: ✅
+Button.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Button.longPressDuration: ✓ read longPressDuration of Button: the relay's own wait: a page hears no long press of the browser's
+Button.longPressed: ✅
 Button.margin: ✅
 Button.panTouchCount: ✅
 Button.panUpdated: ✅
-Button.panXChannel: ✅
-Button.panYChannel: ✅
 Button.pinchUpdated: ✅
 Button.pointerMoved: ✅
 Button.pointerPressed: ✅
 Button.pointerReleased: ✅
+Button.presentationFrame: ✅
+Button.presentationSample: ✅
 Button.rotationUpdated: ✅
+Button.splitLength: ✅
 Button.swipeDirections: ✅
 Button.swipeThreshold: ✅
 Button.swiped: ✅
+Button.takesOneTapPerRun: ✅
 Button.tapCount: ✅
 Button.tapped: ✅
+Button.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Button.transition: ✅
+Button.transitionID: ✅
+Button.transitionScope: ✅
 Button.verticalAlignment: ✅
 Canvas.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Canvas.area: ✅
+Canvas.dismissed: ✅
 Canvas.dragEnded: ✓ dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began
 Canvas.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Canvas.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Canvas.dragStarting: ✓ dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began
 Canvas.dragText: ✓ dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began
-Canvas.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Canvas.droppedFileTypes: ✓ dropFiles on Canvas: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Canvas.filesDropped: ✓ dropFiles on Canvas: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Canvas.frameChanged: ✅
 Canvas.gridColumn: ✅
 Canvas.gridColumnSpan: ✅
 Canvas.gridRow: ✅
 Canvas.gridRowSpan: ✅
-Canvas.held: ✅
-Canvas.holdDuration: ✓ read holdDuration of Canvas: the relay's own wait: a page holds no hold of the browser's
+Canvas.heldChanged: ✅
 Canvas.horizontalAlignment: ✅
+Canvas.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Canvas.isDraggable: ✓ dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began
 Canvas.layoutBody: ✅
+Canvas.layoutFrame: ✅
+Canvas.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Canvas.longPressDuration: ✓ read longPressDuration of Canvas: the relay's own wait: a page hears no long press of the browser's
+Canvas.longPressed: ✅
 Canvas.margin: ✅
 Canvas.panTouchCount: ✅
 Canvas.panUpdated: ✅
-Canvas.panXChannel: ✅
-Canvas.panYChannel: ✅
 Canvas.pinchUpdated: ✅
 Canvas.pointerMoved: ✅
 Canvas.pointerPressed: ✅
 Canvas.pointerReleased: ✅
+Canvas.presentationFrame: ✅
+Canvas.presentationSample: ✅
 Canvas.rotationUpdated: ✅
+Canvas.splitLength: ✅
 Canvas.swipeDirections: ✅
 Canvas.swipeThreshold: ✅
 Canvas.swiped: ✅
+Canvas.takesOneTapPerRun: ✅
 Canvas.tapCount: ✅
 Canvas.tapped: ✅
+Canvas.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Canvas.transition: ✅
+Canvas.transitionID: ✅
+Canvas.transitionScope: ✅
 Canvas.verticalAlignment: ✅
 Capsule.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Capsule.area: ✅
+Capsule.dismissed: ✅
 Capsule.dragEnded: ✓ dragAndDrop on Capsule: the DOM's drag events dispatched by the driver, no drag the browser began
 Capsule.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Capsule.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Capsule.dragStarting: ✓ dragAndDrop on Capsule: the DOM's drag events dispatched by the driver, no drag the browser began
 Capsule.dragText: ✓ dragAndDrop on Capsule: the DOM's drag events dispatched by the driver, no drag the browser began
-Capsule.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Capsule.droppedFileTypes: ✓ dropFiles on Capsule: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Capsule.filesDropped: ✓ dropFiles on Capsule: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Capsule.frameChanged: ✅
 Capsule.gridColumn: ✅
 Capsule.gridColumnSpan: ✅
 Capsule.gridRow: ✅
 Capsule.gridRowSpan: ✅
-Capsule.held: ✅
-Capsule.holdDuration: ✓ read holdDuration of Capsule: the relay's own wait: a page holds no hold of the browser's
+Capsule.heldChanged: ✅
 Capsule.horizontalAlignment: ✅
+Capsule.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Capsule.isDraggable: ✓ dragAndDrop on Capsule: the DOM's drag events dispatched by the driver, no drag the browser began
 Capsule.layoutBody: ✅
+Capsule.layoutFrame: ✅
+Capsule.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Capsule.longPressDuration: ✓ read longPressDuration of Capsule: the relay's own wait: a page hears no long press of the browser's
+Capsule.longPressed: ✅
 Capsule.margin: ✅
 Capsule.panTouchCount: ✅
 Capsule.panUpdated: ✅
-Capsule.panXChannel: ✅
-Capsule.panYChannel: ✅
 Capsule.pinchUpdated: ✅
 Capsule.pointerMoved: ✅
 Capsule.pointerPressed: ✅
 Capsule.pointerReleased: ✅
+Capsule.presentationFrame: ✅
+Capsule.presentationSample: ✅
 Capsule.rotationUpdated: ✅
+Capsule.splitLength: ✅
 Capsule.swipeDirections: ✅
 Capsule.swipeThreshold: ✅
 Capsule.swiped: ✅
+Capsule.takesOneTapPerRun: ✅
 Capsule.tapCount: ✅
 Capsule.tapped: ✅
+Capsule.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Capsule.transition: ✅
+Capsule.transitionID: ✅
+Capsule.transitionScope: ✅
 Capsule.verticalAlignment: ✅
-CheckBox.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.area: ✅
-CheckBox.dragEnded: ✓ dragAndDrop on CheckBox: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.dragStarting: ✓ dragAndDrop on CheckBox: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.dragText: ✓ dragAndDrop on CheckBox: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.droppedFileTypes: ✓ dropFiles on CheckBox: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-CheckBox.filesDropped: ✓ dropFiles on CheckBox: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-CheckBox.frameChanged: ✅
-CheckBox.gridColumn: ✅
-CheckBox.gridColumnSpan: ✅
-CheckBox.gridRow: ✅
-CheckBox.gridRowSpan: ✅
-CheckBox.held: ✅
-CheckBox.holdDuration: ✓ read holdDuration of CheckBox: the relay's own wait: a page holds no hold of the browser's
-CheckBox.horizontalAlignment: ✅
-CheckBox.isDraggable: ✓ dragAndDrop on CheckBox: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.layoutBody: ✅
-CheckBox.margin: ✅
-CheckBox.panTouchCount: ✅
-CheckBox.panUpdated: ✅
-CheckBox.panXChannel: ✅
-CheckBox.panYChannel: ✅
-CheckBox.pinchUpdated: ✅
-CheckBox.pointerMoved: ✅
-CheckBox.pointerPressed: ✅
-CheckBox.pointerReleased: ✅
-CheckBox.rotationUpdated: ✅
-CheckBox.swipeDirections: ✅
-CheckBox.swipeThreshold: ✅
-CheckBox.swiped: ✅
-CheckBox.tapCount: ✅
-CheckBox.tapped: ✅
-CheckBox.verticalAlignment: ✅
 ColorPicker.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ColorPicker.area: ✅
+ColorPicker.dismissed: ✅
 ColorPicker.dragEnded: ✓ dragAndDrop on ColorPicker: the DOM's drag events dispatched by the driver, no drag the browser began
 ColorPicker.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ColorPicker.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ColorPicker.dragStarting: ✓ dragAndDrop on ColorPicker: the DOM's drag events dispatched by the driver, no drag the browser began
 ColorPicker.dragText: ✓ dragAndDrop on ColorPicker: the DOM's drag events dispatched by the driver, no drag the browser began
-ColorPicker.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ColorPicker.droppedFileTypes: ✓ dropFiles on ColorPicker: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 ColorPicker.filesDropped: ✓ dropFiles on ColorPicker: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-ColorPicker.frameChanged: ✅
 ColorPicker.gridColumn: ✅
 ColorPicker.gridColumnSpan: ✅
 ColorPicker.gridRow: ✅
 ColorPicker.gridRowSpan: ✅
-ColorPicker.held: ✅
-ColorPicker.holdDuration: ✓ read holdDuration of ColorPicker: the relay's own wait: a page holds no hold of the browser's
+ColorPicker.heldChanged: ✅
 ColorPicker.horizontalAlignment: ✅
+ColorPicker.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ColorPicker.isDraggable: ✓ dragAndDrop on ColorPicker: the DOM's drag events dispatched by the driver, no drag the browser began
 ColorPicker.layoutBody: ✅
+ColorPicker.layoutFrame: ✅
+ColorPicker.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+ColorPicker.longPressDuration: ✓ read longPressDuration of ColorPicker: the relay's own wait: a page hears no long press of the browser's
+ColorPicker.longPressed: ✅
 ColorPicker.margin: ✅
 ColorPicker.panTouchCount: ✅
 ColorPicker.panUpdated: ✅
-ColorPicker.panXChannel: ✅
-ColorPicker.panYChannel: ✅
 ColorPicker.pinchUpdated: ✅
 ColorPicker.pointerMoved: ✅
 ColorPicker.pointerPressed: ✅
 ColorPicker.pointerReleased: ✅
+ColorPicker.presentationFrame: ✅
+ColorPicker.presentationSample: ✅
 ColorPicker.rotationUpdated: ✅
+ColorPicker.splitLength: ✅
 ColorPicker.swipeDirections: ✅
 ColorPicker.swipeThreshold: ✅
 ColorPicker.swiped: ✅
+ColorPicker.takesOneTapPerRun: ✅
 ColorPicker.tapCount: ✅
 ColorPicker.tapped: ✅
+ColorPicker.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+ColorPicker.transition: ✅
+ColorPicker.transitionID: ✅
+ColorPicker.transitionScope: ✅
 ColorPicker.verticalAlignment: ✅
 DatePicker.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 DatePicker.area: ✅
+DatePicker.dismissed: ✅
 DatePicker.dragEnded: ✓ dragAndDrop on DatePicker: the DOM's drag events dispatched by the driver, no drag the browser began
 DatePicker.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 DatePicker.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 DatePicker.dragStarting: ✓ dragAndDrop on DatePicker: the DOM's drag events dispatched by the driver, no drag the browser began
 DatePicker.dragText: ✓ dragAndDrop on DatePicker: the DOM's drag events dispatched by the driver, no drag the browser began
-DatePicker.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 DatePicker.droppedFileTypes: ✓ dropFiles on DatePicker: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 DatePicker.filesDropped: ✓ dropFiles on DatePicker: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-DatePicker.frameChanged: ✅
 DatePicker.gridColumn: ✅
 DatePicker.gridColumnSpan: ✅
 DatePicker.gridRow: ✅
 DatePicker.gridRowSpan: ✅
-DatePicker.held: ✅
-DatePicker.holdDuration: ✓ read holdDuration of DatePicker: the relay's own wait: a page holds no hold of the browser's
+DatePicker.heldChanged: ✅
 DatePicker.horizontalAlignment: ✅
+DatePicker.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 DatePicker.isDraggable: ✓ dragAndDrop on DatePicker: the DOM's drag events dispatched by the driver, no drag the browser began
 DatePicker.layoutBody: ✅
+DatePicker.layoutFrame: ✅
+DatePicker.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+DatePicker.longPressDuration: ✓ read longPressDuration of DatePicker: the relay's own wait: a page hears no long press of the browser's
+DatePicker.longPressed: ✅
 DatePicker.margin: ✅
 DatePicker.panTouchCount: ✅
 DatePicker.panUpdated: ✅
-DatePicker.panXChannel: ✅
-DatePicker.panYChannel: ✅
 DatePicker.pinchUpdated: ✅
 DatePicker.pointerMoved: ✅
 DatePicker.pointerPressed: ✅
 DatePicker.pointerReleased: ✅
+DatePicker.presentationFrame: ✅
+DatePicker.presentationSample: ✅
 DatePicker.rotationUpdated: ✅
+DatePicker.splitLength: ✅
 DatePicker.swipeDirections: ✅
 DatePicker.swipeThreshold: ✅
 DatePicker.swiped: ✅
+DatePicker.takesOneTapPerRun: ✅
 DatePicker.tapCount: ✅
 DatePicker.tapped: ✅
+DatePicker.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+DatePicker.transition: ✅
+DatePicker.transitionID: ✅
+DatePicker.transitionScope: ✅
 DatePicker.verticalAlignment: ✅
 Ellipse.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Ellipse.area: ✅
+Ellipse.dismissed: ✅
 Ellipse.dragEnded: ✓ dragAndDrop on Ellipse: the DOM's drag events dispatched by the driver, no drag the browser began
 Ellipse.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Ellipse.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Ellipse.dragStarting: ✓ dragAndDrop on Ellipse: the DOM's drag events dispatched by the driver, no drag the browser began
 Ellipse.dragText: ✓ dragAndDrop on Ellipse: the DOM's drag events dispatched by the driver, no drag the browser began
-Ellipse.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Ellipse.droppedFileTypes: ✓ dropFiles on Ellipse: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Ellipse.filesDropped: ✓ dropFiles on Ellipse: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Ellipse.frameChanged: ✅
 Ellipse.gridColumn: ✅
 Ellipse.gridColumnSpan: ✅
 Ellipse.gridRow: ✅
 Ellipse.gridRowSpan: ✅
-Ellipse.held: ✅
-Ellipse.holdDuration: ✓ read holdDuration of Ellipse: the relay's own wait: a page holds no hold of the browser's
+Ellipse.heldChanged: ✅
 Ellipse.horizontalAlignment: ✅
+Ellipse.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Ellipse.isDraggable: ✓ dragAndDrop on Ellipse: the DOM's drag events dispatched by the driver, no drag the browser began
 Ellipse.layoutBody: ✅
+Ellipse.layoutFrame: ✅
+Ellipse.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Ellipse.longPressDuration: ✓ read longPressDuration of Ellipse: the relay's own wait: a page hears no long press of the browser's
+Ellipse.longPressed: ✅
 Ellipse.margin: ✅
 Ellipse.panTouchCount: ✅
 Ellipse.panUpdated: ✅
-Ellipse.panXChannel: ✅
-Ellipse.panYChannel: ✅
 Ellipse.pinchUpdated: ✅
 Ellipse.pointerMoved: ✅
 Ellipse.pointerPressed: ✅
 Ellipse.pointerReleased: ✅
+Ellipse.presentationFrame: ✅
+Ellipse.presentationSample: ✅
 Ellipse.rotationUpdated: ✅
+Ellipse.splitLength: ✅
 Ellipse.swipeDirections: ✅
 Ellipse.swipeThreshold: ✅
 Ellipse.swiped: ✅
+Ellipse.takesOneTapPerRun: ✅
 Ellipse.tapCount: ✅
 Ellipse.tapped: ✅
+Ellipse.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Ellipse.transition: ✅
+Ellipse.transitionID: ✅
+Ellipse.transitionScope: ✅
 Ellipse.verticalAlignment: ✅
-Fill.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.area: ✅
-Fill.dragEnded: ✓ dragAndDrop on Fill: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dragStarting: ✓ dragAndDrop on Fill: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dragText: ✓ dragAndDrop on Fill: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.droppedFileTypes: ✓ dropFiles on Fill: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Fill.filesDropped: ✓ dropFiles on Fill: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Fill.frameChanged: ✅
-Fill.gridColumn: ✅
-Fill.gridColumnSpan: ✅
-Fill.gridRow: ✅
-Fill.gridRowSpan: ✅
-Fill.held: ✅
-Fill.holdDuration: ✓ read holdDuration of Fill: the relay's own wait: a page holds no hold of the browser's
-Fill.horizontalAlignment: ✅
-Fill.isDraggable: ✓ dragAndDrop on Fill: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.layoutBody: ✅
-Fill.margin: ✅
-Fill.panTouchCount: ✅
-Fill.panUpdated: ✅
-Fill.panXChannel: ✅
-Fill.panYChannel: ✅
-Fill.pinchUpdated: ✅
-Fill.pointerMoved: ✅
-Fill.pointerPressed: ✅
-Fill.pointerReleased: ✅
-Fill.rotationUpdated: ✅
-Fill.swipeDirections: ✅
-Fill.swipeThreshold: ✅
-Fill.swiped: ✅
-Fill.tapCount: ✅
-Fill.tapped: ✅
-Fill.verticalAlignment: ✅
 Grid.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Grid.area: ✅
+Grid.dismissed: ✅
 Grid.dragEnded: ✓ dragAndDrop on Grid: the DOM's drag events dispatched by the driver, no drag the browser began
 Grid.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Grid.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Grid.dragStarting: ✓ dragAndDrop on Grid: the DOM's drag events dispatched by the driver, no drag the browser began
 Grid.dragText: ✓ dragAndDrop on Grid: the DOM's drag events dispatched by the driver, no drag the browser began
-Grid.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Grid.droppedFileTypes: ✓ dropFiles on Grid: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Grid.filesDropped: ✓ dropFiles on Grid: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Grid.frameChanged: ✅
 Grid.gridColumn: ✅
 Grid.gridColumnSpan: ✅
 Grid.gridRow: ✅
 Grid.gridRowSpan: ✅
-Grid.held: ✅
-Grid.holdDuration: ✓ read holdDuration of Grid: the relay's own wait: a page holds no hold of the browser's
+Grid.heldChanged: ✅
 Grid.horizontalAlignment: ✅
+Grid.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Grid.isDraggable: ✓ dragAndDrop on Grid: the DOM's drag events dispatched by the driver, no drag the browser began
 Grid.layoutBody: ✅
+Grid.layoutFrame: ✅
+Grid.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Grid.longPressDuration: ✓ read longPressDuration of Grid: the relay's own wait: a page hears no long press of the browser's
+Grid.longPressed: ✅
 Grid.margin: ✅
 Grid.panTouchCount: ✅
 Grid.panUpdated: ✅
-Grid.panXChannel: ✅
-Grid.panYChannel: ✅
 Grid.pinchUpdated: ✅
 Grid.pointerMoved: ✅
 Grid.pointerPressed: ✅
 Grid.pointerReleased: ✅
+Grid.presentationFrame: ✅
+Grid.presentationSample: ✅
 Grid.rotationUpdated: ✅
+Grid.splitLength: ✅
 Grid.swipeDirections: ✅
 Grid.swipeThreshold: ✅
 Grid.swiped: ✅
+Grid.takesOneTapPerRun: ✅
 Grid.tapCount: ✅
 Grid.tapped: ✅
+Grid.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Grid.transition: ✅
+Grid.transitionID: ✅
+Grid.transitionScope: ✅
 Grid.verticalAlignment: ✅
-HStack.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.area: ✅
-HStack.dragEnded: ✓ dragAndDrop on HStack: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.dragStarting: ✓ dragAndDrop on HStack: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.dragText: ✓ dragAndDrop on HStack: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.droppedFileTypes: ✓ dropFiles on HStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-HStack.filesDropped: ✓ dropFiles on HStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-HStack.frameChanged: ✅
-HStack.gridColumn: ✅
-HStack.gridColumnSpan: ✅
-HStack.gridRow: ✅
-HStack.gridRowSpan: ✅
-HStack.held: ✅
-HStack.holdDuration: ✓ read holdDuration of HStack: the relay's own wait: a page holds no hold of the browser's
-HStack.horizontalAlignment: ✅
-HStack.isDraggable: ✓ dragAndDrop on HStack: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.layoutBody: ✅
-HStack.margin: ✅
-HStack.panTouchCount: ✅
-HStack.panUpdated: ✅
-HStack.panXChannel: ✅
-HStack.panYChannel: ✅
-HStack.pinchUpdated: ✅
-HStack.pointerMoved: ✅
-HStack.pointerPressed: ✅
-HStack.pointerReleased: ✅
-HStack.rotationUpdated: ✅
-HStack.swipeDirections: ✅
-HStack.swipeThreshold: ✅
-HStack.swiped: ✅
-HStack.tapCount: ✅
-HStack.tapped: ✅
-HStack.verticalAlignment: ✅
 Image.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Image.area: ✅
+Image.dismissed: ✅
 Image.dragEnded: ✓ dragAndDrop on Image: the DOM's drag events dispatched by the driver, no drag the browser began
 Image.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Image.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Image.dragStarting: ✓ dragAndDrop on Image: the DOM's drag events dispatched by the driver, no drag the browser began
 Image.dragText: ✓ dragAndDrop on Image: the DOM's drag events dispatched by the driver, no drag the browser began
-Image.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Image.droppedFileTypes: ✓ dropFiles on Image: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Image.filesDropped: ✓ dropFiles on Image: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Image.frameChanged: ✅
 Image.gridColumn: ✅
 Image.gridColumnSpan: ✅
 Image.gridRow: ✅
 Image.gridRowSpan: ✅
-Image.held: ✅
-Image.holdDuration: ✓ read holdDuration of Image: the relay's own wait: a page holds no hold of the browser's
+Image.heldChanged: ✅
 Image.horizontalAlignment: ✅
+Image.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Image.isDraggable: ✓ dragAndDrop on Image: the DOM's drag events dispatched by the driver, no drag the browser began
 Image.layoutBody: ✅
+Image.layoutFrame: ✅
+Image.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Image.longPressDuration: ✓ read longPressDuration of Image: the relay's own wait: a page hears no long press of the browser's
+Image.longPressed: ✅
 Image.margin: ✅
 Image.panTouchCount: ✅
 Image.panUpdated: ✅
-Image.panXChannel: ✅
-Image.panYChannel: ✅
 Image.pinchUpdated: ✅
 Image.pointerMoved: ✅
 Image.pointerPressed: ✅
 Image.pointerReleased: ✅
+Image.presentationFrame: ✅
+Image.presentationSample: ✅
 Image.rotationUpdated: ✅
+Image.splitLength: ✅
 Image.swipeDirections: ✅
 Image.swipeThreshold: ✅
 Image.swiped: ✅
+Image.takesOneTapPerRun: ✅
 Image.tapCount: ✅
 Image.tapped: ✅
+Image.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Image.transition: ✅
+Image.transitionID: ✅
+Image.transitionScope: ✅
 Image.verticalAlignment: ✅
 ItemsView.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ItemsView.area: ✅
+ItemsView.dismissed: ✅
 ItemsView.dragEnded: ✓ dragAndDrop on ItemsView: the DOM's drag events dispatched by the driver, no drag the browser began
 ItemsView.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ItemsView.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ItemsView.dragStarting: ✓ dragAndDrop on ItemsView: the DOM's drag events dispatched by the driver, no drag the browser began
 ItemsView.dragText: ✓ dragAndDrop on ItemsView: the DOM's drag events dispatched by the driver, no drag the browser began
-ItemsView.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ItemsView.droppedFileTypes: ✓ dropFiles on ItemsView: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 ItemsView.filesDropped: ✓ dropFiles on ItemsView: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-ItemsView.frameChanged: ✅
 ItemsView.gridColumn: ✅
 ItemsView.gridColumnSpan: ✅
 ItemsView.gridRow: ✅
 ItemsView.gridRowSpan: ✅
-ItemsView.held: ✅
-ItemsView.holdDuration: ✓ read holdDuration of ItemsView: the relay's own wait: a page holds no hold of the browser's
+ItemsView.heldChanged: ✅
 ItemsView.horizontalAlignment: ✅
+ItemsView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the DOM's drag events dispatched by the driver, no drag the browser began
 ItemsView.layoutBody: ✅
+ItemsView.layoutFrame: ✅
+ItemsView.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+ItemsView.longPressDuration: ✓ read longPressDuration of ItemsView: the relay's own wait: a page hears no long press of the browser's
+ItemsView.longPressed: ✅
 ItemsView.margin: ✅
 ItemsView.panTouchCount: ✅
 ItemsView.panUpdated: ✅
-ItemsView.panXChannel: ✅
-ItemsView.panYChannel: ✅
 ItemsView.pinchUpdated: ✅
 ItemsView.pointerMoved: ✅
 ItemsView.pointerPressed: ✅
 ItemsView.pointerReleased: ✅
+ItemsView.presentationFrame: ✅
+ItemsView.presentationSample: ✅
 ItemsView.rotationUpdated: ✅
+ItemsView.splitLength: ✅
 ItemsView.swipeDirections: ✅
 ItemsView.swipeThreshold: ✅
 ItemsView.swiped: ✅
+ItemsView.takesOneTapPerRun: ✅
 ItemsView.tapCount: ✅
 ItemsView.tapped: ✅
+ItemsView.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+ItemsView.transition: ✅
+ItemsView.transitionID: ✅
+ItemsView.transitionScope: ✅
 ItemsView.verticalAlignment: ✅
+Layout.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Layout.area: ✅
+Layout.dismissed: ✅
+Layout.dragEnded: ✓ dragAndDrop on Layout: the DOM's drag events dispatched by the driver, no drag the browser began
+Layout.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Layout.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Layout.dragStarting: ✓ dragAndDrop on Layout: the DOM's drag events dispatched by the driver, no drag the browser began
+Layout.dragText: ✓ dragAndDrop on Layout: the DOM's drag events dispatched by the driver, no drag the browser began
+Layout.droppedFileTypes: ✓ dropFiles on Layout: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Layout.filesDropped: ✓ dropFiles on Layout: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Layout.gridColumn: ✅
+Layout.gridColumnSpan: ✅
+Layout.gridRow: ✅
+Layout.gridRowSpan: ✅
+Layout.heldChanged: ✅
+Layout.horizontalAlignment: ✅
+Layout.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Layout.isDraggable: ✓ dragAndDrop on Layout: the DOM's drag events dispatched by the driver, no drag the browser began
+Layout.layoutBody: ✅
+Layout.layoutFrame: ✅
+Layout.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Layout.longPressDuration: ✓ read longPressDuration of Layout: the relay's own wait: a page hears no long press of the browser's
+Layout.longPressed: ✅
+Layout.margin: ✅
+Layout.panTouchCount: ✅
+Layout.panUpdated: ✅
+Layout.pinchUpdated: ✅
+Layout.pointerMoved: ✅
+Layout.pointerPressed: ✅
+Layout.pointerReleased: ✅
+Layout.presentationFrame: ✅
+Layout.presentationSample: ✅
+Layout.rotationUpdated: ✅
+Layout.splitLength: ✅
+Layout.swipeDirections: ✅
+Layout.swipeThreshold: ✅
+Layout.swiped: ✅
+Layout.takesOneTapPerRun: ✅
+Layout.tapCount: ✅
+Layout.tapped: ✅
+Layout.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Layout.transition: ✅
+Layout.transitionID: ✅
+Layout.transitionScope: ✅
+Layout.verticalAlignment: ✅
 Line.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Line.area: ✅
+Line.dismissed: ✅
 Line.dragEnded: ✓ dragAndDrop on Line: the DOM's drag events dispatched by the driver, no drag the browser began
 Line.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Line.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Line.dragStarting: ✓ dragAndDrop on Line: the DOM's drag events dispatched by the driver, no drag the browser began
 Line.dragText: ✓ dragAndDrop on Line: the DOM's drag events dispatched by the driver, no drag the browser began
-Line.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Line.droppedFileTypes: ✓ dropFiles on Line: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Line.filesDropped: ✓ dropFiles on Line: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Line.frameChanged: ✅
 Line.gridColumn: ✅
 Line.gridColumnSpan: ✅
 Line.gridRow: ✅
 Line.gridRowSpan: ✅
-Line.held: ✅
-Line.holdDuration: ✓ read holdDuration of Line: the relay's own wait: a page holds no hold of the browser's
+Line.heldChanged: ✅
 Line.horizontalAlignment: ✅
+Line.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Line.isDraggable: ✓ dragAndDrop on Line: the DOM's drag events dispatched by the driver, no drag the browser began
 Line.layoutBody: ✅
+Line.layoutFrame: ✅
+Line.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Line.longPressDuration: ✓ read longPressDuration of Line: the relay's own wait: a page hears no long press of the browser's
+Line.longPressed: ✅
 Line.margin: ✅
 Line.panTouchCount: ✅
 Line.panUpdated: ✅
-Line.panXChannel: ✅
-Line.panYChannel: ✅
 Line.pinchUpdated: ✅
 Line.pointerMoved: ✅
 Line.pointerPressed: ✅
 Line.pointerReleased: ✅
+Line.presentationFrame: ✅
+Line.presentationSample: ✅
 Line.rotationUpdated: ✅
+Line.splitLength: ✅
 Line.swipeDirections: ✅
 Line.swipeThreshold: ✅
 Line.swiped: ✅
+Line.takesOneTapPerRun: ✅
 Line.tapCount: ✅
 Line.tapped: ✅
+Line.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Line.transition: ✅
+Line.transitionID: ✅
+Line.transitionScope: ✅
 Line.verticalAlignment: ✅
-Link.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Link.area: ✅
-Link.dragEnded: ✓ dragAndDrop on Link: the DOM's drag events dispatched by the driver, no drag the browser began
-Link.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Link.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Link.dragStarting: ✓ dragAndDrop on Link: the DOM's drag events dispatched by the driver, no drag the browser began
-Link.dragText: ✓ dragAndDrop on Link: the DOM's drag events dispatched by the driver, no drag the browser began
-Link.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Link.droppedFileTypes: ✓ dropFiles on Link: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Link.filesDropped: ✓ dropFiles on Link: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Link.frameChanged: ✅
-Link.gridColumn: ✅
-Link.gridColumnSpan: ✅
-Link.gridRow: ✅
-Link.gridRowSpan: ✅
-Link.held: ✅
-Link.holdDuration: ✓ read holdDuration of Link: the relay's own wait: a page holds no hold of the browser's
-Link.horizontalAlignment: ✅
-Link.isDraggable: ✓ dragAndDrop on Link: the DOM's drag events dispatched by the driver, no drag the browser began
-Link.layoutBody: ✅
-Link.margin: ✅
-Link.panTouchCount: ✅
-Link.panUpdated: ✅
-Link.panXChannel: ✅
-Link.panYChannel: ✅
-Link.pinchUpdated: ✅
-Link.pointerMoved: ✅
-Link.pointerPressed: ✅
-Link.pointerReleased: ✅
-Link.rotationUpdated: ✅
-Link.swipeDirections: ✅
-Link.swipeThreshold: ✅
-Link.swiped: ✅
-Link.tapCount: ✅
-Link.tapped: ✅
-Link.verticalAlignment: ✅
 Map.allowsDrop: 🧩
 Map.area: 🧩
+Map.dismissed: 🧩
 Map.dragEnded: 🧩
 Map.dragEntered: 🧩
 Map.dragExited: 🧩
 Map.dragStarting: 🧩
 Map.dragText: 🧩
-Map.dropped: 🧩
 Map.droppedFileTypes: 🧩
 Map.filesDropped: 🧩
-Map.frameChanged: 🧩
 Map.gridColumn: 🧩
 Map.gridColumnSpan: 🧩
 Map.gridRow: 🧩
 Map.gridRowSpan: 🧩
-Map.held: 🧩
-Map.holdDuration: 🧩
+Map.heldChanged: 🧩
 Map.horizontalAlignment: 🧩
+Map.interaction: 🧩
 Map.isDraggable: 🧩
 Map.layoutBody: 🧩
+Map.layoutFrame: 🧩
+Map.localDragScope: 🧩
+Map.longPressDuration: 🧩
+Map.longPressed: 🧩
 Map.margin: 🧩
 Map.panTouchCount: 🧩
 Map.panUpdated: 🧩
-Map.panXChannel: 🧩
-Map.panYChannel: 🧩
 Map.pinchUpdated: 🧩
 Map.pointerMoved: 🧩
 Map.pointerPressed: 🧩
 Map.pointerReleased: 🧩
+Map.presentationFrame: 🧩
+Map.presentationSample: 🧩
 Map.rotationUpdated: 🧩
+Map.splitLength: 🧩
 Map.swipeDirections: 🧩
 Map.swipeThreshold: 🧩
 Map.swiped: 🧩
+Map.takesOneTapPerRun: 🧩
 Map.tapCount: 🧩
 Map.tapped: 🧩
+Map.textDropped: 🧩
+Map.transition: 🧩
+Map.transitionID: 🧩
+Map.transitionScope: 🧩
 Map.verticalAlignment: 🧩
-MotionLayout.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-MotionLayout.area: ✅
-MotionLayout.dragEnded: ✓ dragAndDrop on MotionLayout: the DOM's drag events dispatched by the driver, no drag the browser began
-MotionLayout.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-MotionLayout.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-MotionLayout.dragStarting: ✓ dragAndDrop on MotionLayout: the DOM's drag events dispatched by the driver, no drag the browser began
-MotionLayout.dragText: ✓ dragAndDrop on MotionLayout: the DOM's drag events dispatched by the driver, no drag the browser began
-MotionLayout.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-MotionLayout.droppedFileTypes: ✓ dropFiles on MotionLayout: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-MotionLayout.filesDropped: ✓ dropFiles on MotionLayout: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-MotionLayout.frameChanged: ✅
-MotionLayout.gridColumn: ✅
-MotionLayout.gridColumnSpan: ✅
-MotionLayout.gridRow: ✅
-MotionLayout.gridRowSpan: ✅
-MotionLayout.held: ✅
-MotionLayout.holdDuration: ✓ read holdDuration of MotionLayout: the relay's own wait: a page holds no hold of the browser's
-MotionLayout.horizontalAlignment: ✅
-MotionLayout.isDraggable: ✓ dragAndDrop on MotionLayout: the DOM's drag events dispatched by the driver, no drag the browser began
-MotionLayout.layoutBody: ✅
-MotionLayout.margin: ✅
-MotionLayout.panTouchCount: ✅
-MotionLayout.panUpdated: ✅
-MotionLayout.panXChannel: ✅
-MotionLayout.panYChannel: ✅
-MotionLayout.pinchUpdated: ✅
-MotionLayout.pointerMoved: ✅
-MotionLayout.pointerPressed: ✅
-MotionLayout.pointerReleased: ✅
-MotionLayout.rotationUpdated: ✅
-MotionLayout.swipeDirections: ✅
-MotionLayout.swipeThreshold: ✅
-MotionLayout.swiped: ✅
-MotionLayout.tapCount: ✅
-MotionLayout.tapped: ✅
-MotionLayout.verticalAlignment: ✅
 Path.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Path.area: ✅
+Path.dismissed: ✅
 Path.dragEnded: ✓ dragAndDrop on Path: the DOM's drag events dispatched by the driver, no drag the browser began
 Path.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Path.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Path.dragStarting: ✓ dragAndDrop on Path: the DOM's drag events dispatched by the driver, no drag the browser began
 Path.dragText: ✓ dragAndDrop on Path: the DOM's drag events dispatched by the driver, no drag the browser began
-Path.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Path.droppedFileTypes: ✓ dropFiles on Path: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Path.filesDropped: ✓ dropFiles on Path: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Path.frameChanged: ✅
 Path.gridColumn: ✅
 Path.gridColumnSpan: ✅
 Path.gridRow: ✅
 Path.gridRowSpan: ✅
-Path.held: ✅
-Path.holdDuration: ✓ read holdDuration of Path: the relay's own wait: a page holds no hold of the browser's
+Path.heldChanged: ✅
 Path.horizontalAlignment: ✅
+Path.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Path.isDraggable: ✓ dragAndDrop on Path: the DOM's drag events dispatched by the driver, no drag the browser began
 Path.layoutBody: ✅
+Path.layoutFrame: ✅
+Path.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Path.longPressDuration: ✓ read longPressDuration of Path: the relay's own wait: a page hears no long press of the browser's
+Path.longPressed: ✅
 Path.margin: ✅
 Path.panTouchCount: ✅
 Path.panUpdated: ✅
-Path.panXChannel: ✅
-Path.panYChannel: ✅
 Path.pinchUpdated: ✅
 Path.pointerMoved: ✅
 Path.pointerPressed: ✅
 Path.pointerReleased: ✅
+Path.presentationFrame: ✅
+Path.presentationSample: ✅
 Path.rotationUpdated: ✅
+Path.splitLength: ✅
 Path.swipeDirections: ✅
 Path.swipeThreshold: ✅
 Path.swiped: ✅
+Path.takesOneTapPerRun: ✅
 Path.tapCount: ✅
 Path.tapped: ✅
+Path.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Path.transition: ✅
+Path.transitionID: ✅
+Path.transitionScope: ✅
 Path.verticalAlignment: ✅
 Picker.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Picker.area: ✅
+Picker.dismissed: does not apply - its case covers Picker.interaction too, which this host never has
 Picker.dragEnded: ✓ dragAndDrop on Picker: the DOM's drag events dispatched by the driver, no drag the browser began
 Picker.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Picker.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Picker.dragStarting: ✓ dragAndDrop on Picker: the DOM's drag events dispatched by the driver, no drag the browser began
 Picker.dragText: ✓ dragAndDrop on Picker: the DOM's drag events dispatched by the driver, no drag the browser began
-Picker.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Picker.droppedFileTypes: ✓ dropFiles on Picker: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Picker.filesDropped: ✓ dropFiles on Picker: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Picker.frameChanged: ✅
 Picker.gridColumn: ✅
 Picker.gridColumnSpan: ✅
 Picker.gridRow: ✅
 Picker.gridRowSpan: ✅
-Picker.held: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
-Picker.holdDuration: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
+Picker.heldChanged: does not apply - its case covers Picker.interaction too, which this host never has
 Picker.horizontalAlignment: ✅
+Picker.interaction: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
 Picker.isDraggable: ✓ dragAndDrop on Picker: the DOM's drag events dispatched by the driver, no drag the browser began
 Picker.layoutBody: ✅
+Picker.layoutFrame: ✅
+Picker.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Picker.longPressDuration: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
+Picker.longPressed: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
 Picker.margin: ✅
-Picker.panTouchCount: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
-Picker.panUpdated: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
-Picker.panXChannel: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
-Picker.panYChannel: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
+Picker.panTouchCount: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
+Picker.panUpdated: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
 Picker.pinchUpdated: ✅
 Picker.pointerMoved: does not apply - its case covers Picker.pointerReleased too, which this host never has
 Picker.pointerPressed: does not apply - its case covers Picker.pointerReleased too, which this host never has
-Picker.pointerReleased: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
+Picker.pointerReleased: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
+Picker.presentationFrame: ✅
+Picker.presentationSample: ✅
 Picker.rotationUpdated: ✅
-Picker.swipeDirections: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
-Picker.swipeThreshold: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
-Picker.swiped: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
+Picker.splitLength: ✅
+Picker.swipeDirections: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
+Picker.swipeThreshold: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
+Picker.swiped: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
+Picker.takesOneTapPerRun: does not apply - its case covers Picker.tapped too, which this host never has
 Picker.tapCount: does not apply - its case covers Picker.tapped too, which this host never has
-Picker.tapped: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no hold, drag or swipe of it, and its release only where it was pressed.
+Picker.tapped: – The browser's select opens its list at the user's press, and the list keeps the pointer until it closes: the page hears no long press, drag or swipe of it, and its release only where it was pressed.
+Picker.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Picker.transition: ✅
+Picker.transitionID: ✅
+Picker.transitionScope: ✅
 Picker.verticalAlignment: ✅
 Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Polygon.area: ✅
+Polygon.dismissed: ✅
 Polygon.dragEnded: ✓ dragAndDrop on Polygon: the DOM's drag events dispatched by the driver, no drag the browser began
 Polygon.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Polygon.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Polygon.dragStarting: ✓ dragAndDrop on Polygon: the DOM's drag events dispatched by the driver, no drag the browser began
 Polygon.dragText: ✓ dragAndDrop on Polygon: the DOM's drag events dispatched by the driver, no drag the browser began
-Polygon.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Polygon.droppedFileTypes: ✓ dropFiles on Polygon: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Polygon.filesDropped: ✓ dropFiles on Polygon: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Polygon.frameChanged: ✅
 Polygon.gridColumn: ✅
 Polygon.gridColumnSpan: ✅
 Polygon.gridRow: ✅
 Polygon.gridRowSpan: ✅
-Polygon.held: ✅
-Polygon.holdDuration: ✓ read holdDuration of Polygon: the relay's own wait: a page holds no hold of the browser's
+Polygon.heldChanged: ✅
 Polygon.horizontalAlignment: ✅
+Polygon.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Polygon.isDraggable: ✓ dragAndDrop on Polygon: the DOM's drag events dispatched by the driver, no drag the browser began
 Polygon.layoutBody: ✅
+Polygon.layoutFrame: ✅
+Polygon.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Polygon.longPressDuration: ✓ read longPressDuration of Polygon: the relay's own wait: a page hears no long press of the browser's
+Polygon.longPressed: ✅
 Polygon.margin: ✅
 Polygon.panTouchCount: ✅
 Polygon.panUpdated: ✅
-Polygon.panXChannel: ✅
-Polygon.panYChannel: ✅
 Polygon.pinchUpdated: ✅
 Polygon.pointerMoved: ✅
 Polygon.pointerPressed: ✅
 Polygon.pointerReleased: ✅
+Polygon.presentationFrame: ✅
+Polygon.presentationSample: ✅
 Polygon.rotationUpdated: ✅
+Polygon.splitLength: ✅
 Polygon.swipeDirections: ✅
 Polygon.swipeThreshold: ✅
 Polygon.swiped: ✅
+Polygon.takesOneTapPerRun: ✅
 Polygon.tapCount: ✅
 Polygon.tapped: ✅
+Polygon.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Polygon.transition: ✅
+Polygon.transitionID: ✅
+Polygon.transitionScope: ✅
 Polygon.verticalAlignment: ✅
 Polyline.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Polyline.area: ✅
+Polyline.dismissed: ✅
 Polyline.dragEnded: ✓ dragAndDrop on Polyline: the DOM's drag events dispatched by the driver, no drag the browser began
 Polyline.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Polyline.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Polyline.dragStarting: ✓ dragAndDrop on Polyline: the DOM's drag events dispatched by the driver, no drag the browser began
 Polyline.dragText: ✓ dragAndDrop on Polyline: the DOM's drag events dispatched by the driver, no drag the browser began
-Polyline.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Polyline.droppedFileTypes: ✓ dropFiles on Polyline: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Polyline.filesDropped: ✓ dropFiles on Polyline: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Polyline.frameChanged: ✅
 Polyline.gridColumn: ✅
 Polyline.gridColumnSpan: ✅
 Polyline.gridRow: ✅
 Polyline.gridRowSpan: ✅
-Polyline.held: ✅
-Polyline.holdDuration: ✓ read holdDuration of Polyline: the relay's own wait: a page holds no hold of the browser's
+Polyline.heldChanged: ✅
 Polyline.horizontalAlignment: ✅
+Polyline.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Polyline.isDraggable: ✓ dragAndDrop on Polyline: the DOM's drag events dispatched by the driver, no drag the browser began
 Polyline.layoutBody: ✅
+Polyline.layoutFrame: ✅
+Polyline.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Polyline.longPressDuration: ✓ read longPressDuration of Polyline: the relay's own wait: a page hears no long press of the browser's
+Polyline.longPressed: ✅
 Polyline.margin: ✅
 Polyline.panTouchCount: ✅
 Polyline.panUpdated: ✅
-Polyline.panXChannel: ✅
-Polyline.panYChannel: ✅
 Polyline.pinchUpdated: ✅
 Polyline.pointerMoved: ✅
 Polyline.pointerPressed: ✅
 Polyline.pointerReleased: ✅
+Polyline.presentationFrame: ✅
+Polyline.presentationSample: ✅
 Polyline.rotationUpdated: ✅
+Polyline.splitLength: ✅
 Polyline.swipeDirections: ✅
 Polyline.swipeThreshold: ✅
 Polyline.swiped: ✅
+Polyline.takesOneTapPerRun: ✅
 Polyline.tapCount: ✅
 Polyline.tapped: ✅
+Polyline.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Polyline.transition: ✅
+Polyline.transitionID: ✅
+Polyline.transitionScope: ✅
 Polyline.verticalAlignment: ✅
 ProgressBar.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ProgressBar.area: ✅
+ProgressBar.dismissed: ✅
 ProgressBar.dragEnded: ✓ dragAndDrop on ProgressBar: the DOM's drag events dispatched by the driver, no drag the browser began
 ProgressBar.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ProgressBar.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ProgressBar.dragStarting: ✓ dragAndDrop on ProgressBar: the DOM's drag events dispatched by the driver, no drag the browser began
 ProgressBar.dragText: ✓ dragAndDrop on ProgressBar: the DOM's drag events dispatched by the driver, no drag the browser began
-ProgressBar.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ProgressBar.droppedFileTypes: ✓ dropFiles on ProgressBar: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 ProgressBar.filesDropped: ✓ dropFiles on ProgressBar: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-ProgressBar.frameChanged: ✅
 ProgressBar.gridColumn: ✅
 ProgressBar.gridColumnSpan: ✅
 ProgressBar.gridRow: ✅
 ProgressBar.gridRowSpan: ✅
-ProgressBar.held: ✅
-ProgressBar.holdDuration: ✓ read holdDuration of ProgressBar: the relay's own wait: a page holds no hold of the browser's
+ProgressBar.heldChanged: ✅
 ProgressBar.horizontalAlignment: ✅
+ProgressBar.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ProgressBar.isDraggable: ✓ dragAndDrop on ProgressBar: the DOM's drag events dispatched by the driver, no drag the browser began
 ProgressBar.layoutBody: ✅
+ProgressBar.layoutFrame: ✅
+ProgressBar.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+ProgressBar.longPressDuration: ✓ read longPressDuration of ProgressBar: the relay's own wait: a page hears no long press of the browser's
+ProgressBar.longPressed: ✅
 ProgressBar.margin: ✅
 ProgressBar.panTouchCount: ✅
 ProgressBar.panUpdated: ✅
-ProgressBar.panXChannel: ✅
-ProgressBar.panYChannel: ✅
 ProgressBar.pinchUpdated: ✅
 ProgressBar.pointerMoved: ✅
 ProgressBar.pointerPressed: ✅
 ProgressBar.pointerReleased: ✅
+ProgressBar.presentationFrame: ✅
+ProgressBar.presentationSample: ✅
 ProgressBar.rotationUpdated: ✅
+ProgressBar.splitLength: ✅
 ProgressBar.swipeDirections: ✅
 ProgressBar.swipeThreshold: ✅
 ProgressBar.swiped: ✅
+ProgressBar.takesOneTapPerRun: ✅
 ProgressBar.tapCount: ✅
 ProgressBar.tapped: ✅
+ProgressBar.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+ProgressBar.transition: ✅
+ProgressBar.transitionID: ✅
+ProgressBar.transitionScope: ✅
 ProgressBar.verticalAlignment: ✅
 Rectangle.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Rectangle.area: ✅
+Rectangle.dismissed: ✅
 Rectangle.dragEnded: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Rectangle.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Rectangle.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Rectangle.dragStarting: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Rectangle.dragText: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Rectangle.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Rectangle.droppedFileTypes: ✓ dropFiles on Rectangle: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Rectangle.filesDropped: ✓ dropFiles on Rectangle: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Rectangle.frameChanged: ✅
 Rectangle.gridColumn: ✅
 Rectangle.gridColumnSpan: ✅
 Rectangle.gridRow: ✅
 Rectangle.gridRowSpan: ✅
-Rectangle.held: ✅
-Rectangle.holdDuration: ✓ read holdDuration of Rectangle: the relay's own wait: a page holds no hold of the browser's
+Rectangle.heldChanged: ✅
 Rectangle.horizontalAlignment: ✅
+Rectangle.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Rectangle.isDraggable: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Rectangle.layoutBody: ✅
+Rectangle.layoutFrame: ✅
+Rectangle.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Rectangle.longPressDuration: ✓ read longPressDuration of Rectangle: the relay's own wait: a page hears no long press of the browser's
+Rectangle.longPressed: ✅
 Rectangle.margin: ✅
 Rectangle.panTouchCount: ✅
 Rectangle.panUpdated: ✅
-Rectangle.panXChannel: ✅
-Rectangle.panYChannel: ✅
 Rectangle.pinchUpdated: ✅
 Rectangle.pointerMoved: ✅
 Rectangle.pointerPressed: ✅
 Rectangle.pointerReleased: ✅
+Rectangle.presentationFrame: ✅
+Rectangle.presentationSample: ✅
 Rectangle.rotationUpdated: ✅
+Rectangle.splitLength: ✅
 Rectangle.swipeDirections: ✅
 Rectangle.swipeThreshold: ✅
 Rectangle.swiped: ✅
+Rectangle.takesOneTapPerRun: ✅
 Rectangle.tapCount: ✅
 Rectangle.tapped: ✅
+Rectangle.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Rectangle.transition: ✅
+Rectangle.transitionID: ✅
+Rectangle.transitionScope: ✅
 Rectangle.verticalAlignment: ✅
+SafeAreaInset.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SafeAreaInset.area: ✅
+SafeAreaInset.dismissed: ✅
+SafeAreaInset.dragEnded: ✓ dragAndDrop on SafeAreaInset: the DOM's drag events dispatched by the driver, no drag the browser began
+SafeAreaInset.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SafeAreaInset.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SafeAreaInset.dragStarting: ✓ dragAndDrop on SafeAreaInset: the DOM's drag events dispatched by the driver, no drag the browser began
+SafeAreaInset.dragText: ✓ dragAndDrop on SafeAreaInset: the DOM's drag events dispatched by the driver, no drag the browser began
+SafeAreaInset.droppedFileTypes: ✓ dropFiles on SafeAreaInset: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+SafeAreaInset.filesDropped: ✓ dropFiles on SafeAreaInset: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+SafeAreaInset.gridColumn: ✅
+SafeAreaInset.gridColumnSpan: ✅
+SafeAreaInset.gridRow: ✅
+SafeAreaInset.gridRowSpan: ✅
+SafeAreaInset.heldChanged: ✅
+SafeAreaInset.horizontalAlignment: ✅
+SafeAreaInset.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+SafeAreaInset.isDraggable: ✓ dragAndDrop on SafeAreaInset: the DOM's drag events dispatched by the driver, no drag the browser began
+SafeAreaInset.layoutBody: ✅
+SafeAreaInset.layoutFrame: ✅
+SafeAreaInset.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+SafeAreaInset.longPressDuration: ✓ read longPressDuration of SafeAreaInset: the relay's own wait: a page hears no long press of the browser's
+SafeAreaInset.longPressed: ✅
+SafeAreaInset.margin: ✅
+SafeAreaInset.panTouchCount: ✅
+SafeAreaInset.panUpdated: ✅
+SafeAreaInset.pinchUpdated: ✅
+SafeAreaInset.pointerMoved: ✅
+SafeAreaInset.pointerPressed: ✅
+SafeAreaInset.pointerReleased: ✅
+SafeAreaInset.presentationFrame: ✅
+SafeAreaInset.presentationSample: ✅
+SafeAreaInset.rotationUpdated: ✅
+SafeAreaInset.splitLength: ✅
+SafeAreaInset.swipeDirections: ✅
+SafeAreaInset.swipeThreshold: ✅
+SafeAreaInset.swiped: ✅
+SafeAreaInset.takesOneTapPerRun: ✅
+SafeAreaInset.tapCount: ✅
+SafeAreaInset.tapped: ✅
+SafeAreaInset.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SafeAreaInset.transition: ✅
+SafeAreaInset.transitionID: ✅
+SafeAreaInset.transitionScope: ✅
+SafeAreaInset.verticalAlignment: ✅
 ScrollView.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ScrollView.area: ✅
+ScrollView.dismissed: ✅
 ScrollView.dragEnded: ✓ dragAndDrop on ScrollView: the DOM's drag events dispatched by the driver, no drag the browser began
 ScrollView.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ScrollView.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ScrollView.dragStarting: ✓ dragAndDrop on ScrollView: the DOM's drag events dispatched by the driver, no drag the browser began
 ScrollView.dragText: ✓ dragAndDrop on ScrollView: the DOM's drag events dispatched by the driver, no drag the browser began
-ScrollView.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ScrollView.droppedFileTypes: ✓ dropFiles on ScrollView: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 ScrollView.filesDropped: ✓ dropFiles on ScrollView: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-ScrollView.frameChanged: ✅
 ScrollView.gridColumn: ✅
 ScrollView.gridColumnSpan: ✅
 ScrollView.gridRow: ✅
 ScrollView.gridRowSpan: ✅
-ScrollView.held: ✅
-ScrollView.holdDuration: ✓ read holdDuration of ScrollView: the relay's own wait: a page holds no hold of the browser's
+ScrollView.heldChanged: ✅
 ScrollView.horizontalAlignment: ✅
+ScrollView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ScrollView.isDraggable: ✓ dragAndDrop on ScrollView: the DOM's drag events dispatched by the driver, no drag the browser began
 ScrollView.layoutBody: ✅
+ScrollView.layoutFrame: ✅
+ScrollView.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+ScrollView.longPressDuration: ✓ read longPressDuration of ScrollView: the relay's own wait: a page hears no long press of the browser's
+ScrollView.longPressed: ✅
 ScrollView.margin: ✅
 ScrollView.panTouchCount: ✅
 ScrollView.panUpdated: ✅
-ScrollView.panXChannel: ✅
-ScrollView.panYChannel: ✅
 ScrollView.pinchUpdated: ✅
 ScrollView.pointerMoved: ✅
 ScrollView.pointerPressed: ✅
 ScrollView.pointerReleased: ✅
+ScrollView.presentationFrame: ✅
+ScrollView.presentationSample: ✅
 ScrollView.rotationUpdated: ✅
+ScrollView.splitLength: ✅
 ScrollView.swipeDirections: ✅
 ScrollView.swipeThreshold: ✅
 ScrollView.swiped: ✅
+ScrollView.takesOneTapPerRun: ✅
 ScrollView.tapCount: ✅
 ScrollView.tapped: ✅
+ScrollView.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+ScrollView.transition: ✅
+ScrollView.transitionID: ✅
+ScrollView.transitionScope: ✅
 ScrollView.verticalAlignment: ✅
 SearchField.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 SearchField.area: ✅
+SearchField.dismissed: ✅
 SearchField.dragEnded: ✓ dragAndDrop on SearchField: the DOM's drag events dispatched by the driver, no drag the browser began
 SearchField.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 SearchField.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 SearchField.dragStarting: ✓ dragAndDrop on SearchField: the DOM's drag events dispatched by the driver, no drag the browser began
 SearchField.dragText: ✓ dragAndDrop on SearchField: the DOM's drag events dispatched by the driver, no drag the browser began
-SearchField.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 SearchField.droppedFileTypes: ✓ dropFiles on SearchField: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 SearchField.filesDropped: ✓ dropFiles on SearchField: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-SearchField.frameChanged: ✅
 SearchField.gridColumn: ✅
 SearchField.gridColumnSpan: ✅
 SearchField.gridRow: ✅
 SearchField.gridRowSpan: ✅
-SearchField.held: ✅
-SearchField.holdDuration: ✓ read holdDuration of SearchField: the relay's own wait: a page holds no hold of the browser's
+SearchField.heldChanged: ✅
 SearchField.horizontalAlignment: ✅
+SearchField.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 SearchField.isDraggable: ✓ dragAndDrop on SearchField: the DOM's drag events dispatched by the driver, no drag the browser began
 SearchField.layoutBody: ✅
+SearchField.layoutFrame: ✅
+SearchField.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+SearchField.longPressDuration: ✓ read longPressDuration of SearchField: the relay's own wait: a page hears no long press of the browser's
+SearchField.longPressed: ✅
 SearchField.margin: ✅
 SearchField.panTouchCount: ✅
 SearchField.panUpdated: ✅
-SearchField.panXChannel: ✅
-SearchField.panYChannel: ✅
 SearchField.pinchUpdated: ✅
 SearchField.pointerMoved: ✅
 SearchField.pointerPressed: ✅
 SearchField.pointerReleased: ✅
+SearchField.presentationFrame: ✅
+SearchField.presentationSample: ✅
 SearchField.rotationUpdated: ✅
+SearchField.splitLength: ✅
 SearchField.swipeDirections: ✅
 SearchField.swipeThreshold: ✅
 SearchField.swiped: ✅
+SearchField.takesOneTapPerRun: ✅
 SearchField.tapCount: ✅
 SearchField.tapped: ✅
+SearchField.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SearchField.transition: ✅
+SearchField.transitionID: ✅
+SearchField.transitionScope: ✅
 SearchField.verticalAlignment: ✅
 Separator.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Separator.area: ✅
+Separator.dismissed: ✅
 Separator.dragEnded: ✓ dragAndDrop on Separator: the DOM's drag events dispatched by the driver, no drag the browser began
 Separator.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Separator.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Separator.dragStarting: ✓ dragAndDrop on Separator: the DOM's drag events dispatched by the driver, no drag the browser began
 Separator.dragText: ✓ dragAndDrop on Separator: the DOM's drag events dispatched by the driver, no drag the browser began
-Separator.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Separator.droppedFileTypes: ✓ dropFiles on Separator: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Separator.filesDropped: ✓ dropFiles on Separator: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Separator.frameChanged: ✅
 Separator.gridColumn: ✅
 Separator.gridColumnSpan: ✅
 Separator.gridRow: ✅
 Separator.gridRowSpan: ✅
-Separator.held: ✅
-Separator.holdDuration: ✓ read holdDuration of Separator: the relay's own wait: a page holds no hold of the browser's
+Separator.heldChanged: ✅
 Separator.horizontalAlignment: ✅
+Separator.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Separator.isDraggable: ✓ dragAndDrop on Separator: the DOM's drag events dispatched by the driver, no drag the browser began
 Separator.layoutBody: ✅
+Separator.layoutFrame: ✅
+Separator.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Separator.longPressDuration: ✓ read longPressDuration of Separator: the relay's own wait: a page hears no long press of the browser's
+Separator.longPressed: ✅
 Separator.margin: ✅
 Separator.panTouchCount: ✅
 Separator.panUpdated: ✅
-Separator.panXChannel: ✅
-Separator.panYChannel: ✅
 Separator.pinchUpdated: ✅
 Separator.pointerMoved: ✅
 Separator.pointerPressed: ✅
 Separator.pointerReleased: ✅
+Separator.presentationFrame: ✅
+Separator.presentationSample: ✅
 Separator.rotationUpdated: ✅
+Separator.splitLength: ✅
 Separator.swipeDirections: ✅
 Separator.swipeThreshold: ✅
 Separator.swiped: ✅
+Separator.takesOneTapPerRun: ✅
 Separator.tapCount: ✅
 Separator.tapped: ✅
+Separator.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Separator.transition: ✅
+Separator.transitionID: ✅
+Separator.transitionScope: ✅
 Separator.verticalAlignment: ✅
 Slider.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Slider.area: ✅
+Slider.dismissed: ✅
 Slider.dragEnded: ✓ dragAndDrop on Slider: the DOM's drag events dispatched by the driver, no drag the browser began
 Slider.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Slider.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Slider.dragStarting: ✓ dragAndDrop on Slider: the DOM's drag events dispatched by the driver, no drag the browser began
 Slider.dragText: ✓ dragAndDrop on Slider: the DOM's drag events dispatched by the driver, no drag the browser began
-Slider.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Slider.droppedFileTypes: ✓ dropFiles on Slider: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Slider.filesDropped: ✓ dropFiles on Slider: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Slider.frameChanged: ✅
 Slider.gridColumn: ✅
 Slider.gridColumnSpan: ✅
 Slider.gridRow: ✅
 Slider.gridRowSpan: ✅
-Slider.held: ✅
-Slider.holdDuration: ✓ read holdDuration of Slider: the relay's own wait: a page holds no hold of the browser's
+Slider.heldChanged: ✅
 Slider.horizontalAlignment: ✅
+Slider.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Slider.isDraggable: ✓ dragAndDrop on Slider: the DOM's drag events dispatched by the driver, no drag the browser began
 Slider.layoutBody: ✅
+Slider.layoutFrame: ✅
+Slider.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Slider.longPressDuration: ✓ read longPressDuration of Slider: the relay's own wait: a page hears no long press of the browser's
+Slider.longPressed: ✅
 Slider.margin: ✅
 Slider.panTouchCount: ✅
 Slider.panUpdated: ✅
-Slider.panXChannel: ✅
-Slider.panYChannel: ✅
 Slider.pinchUpdated: ✅
 Slider.pointerMoved: ✅
 Slider.pointerPressed: ✅
 Slider.pointerReleased: ✅
+Slider.presentationFrame: ✅
+Slider.presentationSample: ✅
 Slider.rotationUpdated: ✅
+Slider.splitLength: ✅
 Slider.swipeDirections: ✅
 Slider.swipeThreshold: ✅
 Slider.swiped: ✅
+Slider.takesOneTapPerRun: ✅
 Slider.tapCount: ✅
 Slider.tapped: ✅
+Slider.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Slider.transition: ✅
+Slider.transitionID: ✅
+Slider.transitionScope: ✅
 Slider.verticalAlignment: ✅
-Space.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.area: ✅
-Space.dragEnded: ✓ dragAndDrop on Space: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dragStarting: ✓ dragAndDrop on Space: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dragText: ✓ dragAndDrop on Space: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.droppedFileTypes: ✓ dropFiles on Space: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Space.filesDropped: ✓ dropFiles on Space: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Space.frameChanged: ✅
-Space.gridColumn: ✅
-Space.gridColumnSpan: ✅
-Space.gridRow: ✅
-Space.gridRowSpan: ✅
-Space.held: ✅
-Space.holdDuration: ✓ read holdDuration of Space: the relay's own wait: a page holds no hold of the browser's
-Space.horizontalAlignment: ✅
-Space.isDraggable: ✓ dragAndDrop on Space: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.layoutBody: ✅
-Space.margin: ✅
-Space.panTouchCount: ✅
-Space.panUpdated: ✅
-Space.panXChannel: ✅
-Space.panYChannel: ✅
-Space.pinchUpdated: ✅
-Space.pointerMoved: ✅
-Space.pointerPressed: ✅
-Space.pointerReleased: ✅
-Space.rotationUpdated: ✅
-Space.swipeDirections: ✅
-Space.swipeThreshold: ✅
-Space.swiped: ✅
-Space.tapCount: ✅
-Space.tapped: ✅
-Space.verticalAlignment: ✅
+Spacer.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.area: ✅
+Spacer.dismissed: ✅
+Spacer.dragEnded: ✓ dragAndDrop on Spacer: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.dragStarting: ✓ dragAndDrop on Spacer: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.dragText: ✓ dragAndDrop on Spacer: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.droppedFileTypes: ✓ dropFiles on Spacer: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Spacer.filesDropped: ✓ dropFiles on Spacer: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Spacer.gridColumn: ✅
+Spacer.gridColumnSpan: ✅
+Spacer.gridRow: ✅
+Spacer.gridRowSpan: ✅
+Spacer.heldChanged: ✅
+Spacer.horizontalAlignment: ✅
+Spacer.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Spacer.isDraggable: ✓ dragAndDrop on Spacer: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.layoutBody: ✅
+Spacer.layoutFrame: ✅
+Spacer.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Spacer.longPressDuration: ✓ read longPressDuration of Spacer: the relay's own wait: a page hears no long press of the browser's
+Spacer.longPressed: ✅
+Spacer.margin: ✅
+Spacer.panTouchCount: ✅
+Spacer.panUpdated: ✅
+Spacer.pinchUpdated: ✅
+Spacer.pointerMoved: ✅
+Spacer.pointerPressed: ✅
+Spacer.pointerReleased: ✅
+Spacer.presentationFrame: ✅
+Spacer.presentationSample: ✅
+Spacer.rotationUpdated: ✅
+Spacer.splitLength: ✅
+Spacer.swipeDirections: ✅
+Spacer.swipeThreshold: ✅
+Spacer.swiped: ✅
+Spacer.takesOneTapPerRun: ✅
+Spacer.tapCount: ✅
+Spacer.tapped: ✅
+Spacer.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.transition: ✅
+Spacer.transitionID: ✅
+Spacer.transitionScope: ✅
+Spacer.verticalAlignment: ✅
 Spinner.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Spinner.area: ✅
+Spinner.dismissed: ✅
 Spinner.dragEnded: ✓ dragAndDrop on Spinner: the DOM's drag events dispatched by the driver, no drag the browser began
 Spinner.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Spinner.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Spinner.dragStarting: ✓ dragAndDrop on Spinner: the DOM's drag events dispatched by the driver, no drag the browser began
 Spinner.dragText: ✓ dragAndDrop on Spinner: the DOM's drag events dispatched by the driver, no drag the browser began
-Spinner.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Spinner.droppedFileTypes: ✓ dropFiles on Spinner: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Spinner.filesDropped: ✓ dropFiles on Spinner: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Spinner.frameChanged: ✅
 Spinner.gridColumn: ✅
 Spinner.gridColumnSpan: ✅
 Spinner.gridRow: ✅
 Spinner.gridRowSpan: ✅
-Spinner.held: ✅
-Spinner.holdDuration: ✓ read holdDuration of Spinner: the relay's own wait: a page holds no hold of the browser's
+Spinner.heldChanged: ✅
 Spinner.horizontalAlignment: ✅
+Spinner.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Spinner.isDraggable: ✓ dragAndDrop on Spinner: the DOM's drag events dispatched by the driver, no drag the browser began
 Spinner.layoutBody: ✅
+Spinner.layoutFrame: ✅
+Spinner.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Spinner.longPressDuration: ✓ read longPressDuration of Spinner: the relay's own wait: a page hears no long press of the browser's
+Spinner.longPressed: ✅
 Spinner.margin: ✅
 Spinner.panTouchCount: ✅
 Spinner.panUpdated: ✅
-Spinner.panXChannel: ✅
-Spinner.panYChannel: ✅
 Spinner.pinchUpdated: ✅
 Spinner.pointerMoved: ✅
 Spinner.pointerPressed: ✅
 Spinner.pointerReleased: ✅
+Spinner.presentationFrame: ✅
+Spinner.presentationSample: ✅
 Spinner.rotationUpdated: ✅
+Spinner.splitLength: ✅
 Spinner.swipeDirections: ✅
 Spinner.swipeThreshold: ✅
 Spinner.swiped: ✅
+Spinner.takesOneTapPerRun: ✅
 Spinner.tapCount: ✅
 Spinner.tapped: ✅
+Spinner.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Spinner.transition: ✅
+Spinner.transitionID: ✅
+Spinner.transitionScope: ✅
 Spinner.verticalAlignment: ✅
+SplitView.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitView.area: ✅
+SplitView.dismissed: ✅
+SplitView.dragEnded: ✓ dragAndDrop on SplitView: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitView.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitView.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitView.dragStarting: ✓ dragAndDrop on SplitView: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitView.dragText: ✓ dragAndDrop on SplitView: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitView.droppedFileTypes: ✓ dropFiles on SplitView: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+SplitView.filesDropped: ✓ dropFiles on SplitView: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+SplitView.gridColumn: ✅
+SplitView.gridColumnSpan: ✅
+SplitView.gridRow: ✅
+SplitView.gridRowSpan: ✅
+SplitView.heldChanged: ✅
+SplitView.horizontalAlignment: ✅
+SplitView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+SplitView.isDraggable: ✓ dragAndDrop on SplitView: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitView.layoutBody: ✅
+SplitView.layoutFrame: ✅
+SplitView.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+SplitView.longPressDuration: ✓ read longPressDuration of SplitView: the relay's own wait: a page hears no long press of the browser's
+SplitView.longPressed: ✅
+SplitView.margin: ✅
+SplitView.panTouchCount: ✅
+SplitView.panUpdated: ✅
+SplitView.pinchUpdated: ✅
+SplitView.pointerMoved: ✅
+SplitView.pointerPressed: ✅
+SplitView.pointerReleased: ✅
+SplitView.presentationFrame: ✅
+SplitView.presentationSample: ✅
+SplitView.rotationUpdated: ✅
+SplitView.splitLength: ✅
+SplitView.swipeDirections: ✅
+SplitView.swipeThreshold: ✅
+SplitView.swiped: ✅
+SplitView.takesOneTapPerRun: ✅
+SplitView.tapCount: ✅
+SplitView.tapped: ✅
+SplitView.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitView.transition: ✅
+SplitView.transitionID: ✅
+SplitView.transitionScope: ✅
+SplitView.verticalAlignment: ✅
+Stack.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.area: ✅
+Stack.dismissed: ✅
+Stack.dragEnded: ✓ dragAndDrop on Stack: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.dragStarting: ✓ dragAndDrop on Stack: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.dragText: ✓ dragAndDrop on Stack: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.droppedFileTypes: ✓ dropFiles on Stack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Stack.filesDropped: ✓ dropFiles on Stack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Stack.gridColumn: ✅
+Stack.gridColumnSpan: ✅
+Stack.gridRow: ✅
+Stack.gridRowSpan: ✅
+Stack.heldChanged: ✅
+Stack.horizontalAlignment: ✅
+Stack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Stack.isDraggable: ✓ dragAndDrop on Stack: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.layoutBody: ✅
+Stack.layoutFrame: ✅
+Stack.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Stack.longPressDuration: ✓ read longPressDuration of Stack: the relay's own wait: a page hears no long press of the browser's
+Stack.longPressed: ✅
+Stack.margin: ✅
+Stack.panTouchCount: ✅
+Stack.panUpdated: ✅
+Stack.pinchUpdated: ✅
+Stack.pointerMoved: ✅
+Stack.pointerPressed: ✅
+Stack.pointerReleased: ✅
+Stack.presentationFrame: ✅
+Stack.presentationSample: ✅
+Stack.rotationUpdated: ✅
+Stack.splitLength: ✅
+Stack.swipeDirections: ✅
+Stack.swipeThreshold: ✅
+Stack.swiped: ✅
+Stack.takesOneTapPerRun: ✅
+Stack.tapCount: ✅
+Stack.tapped: ✅
+Stack.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.transition: ✅
+Stack.transitionID: ✅
+Stack.transitionScope: ✅
+Stack.verticalAlignment: ✅
 Stepper.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Stepper.area: ✅
+Stepper.dismissed: ✅
 Stepper.dragEnded: ✓ dragAndDrop on Stepper: the DOM's drag events dispatched by the driver, no drag the browser began
 Stepper.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Stepper.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Stepper.dragStarting: ✓ dragAndDrop on Stepper: the DOM's drag events dispatched by the driver, no drag the browser began
 Stepper.dragText: ✓ dragAndDrop on Stepper: the DOM's drag events dispatched by the driver, no drag the browser began
-Stepper.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Stepper.droppedFileTypes: ✓ dropFiles on Stepper: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Stepper.filesDropped: ✓ dropFiles on Stepper: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Stepper.frameChanged: ✅
 Stepper.gridColumn: ✅
 Stepper.gridColumnSpan: ✅
 Stepper.gridRow: ✅
 Stepper.gridRowSpan: ✅
-Stepper.held: ✅
-Stepper.holdDuration: ✓ read holdDuration of Stepper: the relay's own wait: a page holds no hold of the browser's
+Stepper.heldChanged: ✅
 Stepper.horizontalAlignment: ✅
+Stepper.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Stepper.isDraggable: ✓ dragAndDrop on Stepper: the DOM's drag events dispatched by the driver, no drag the browser began
 Stepper.layoutBody: ✅
+Stepper.layoutFrame: ✅
+Stepper.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Stepper.longPressDuration: ✓ read longPressDuration of Stepper: the relay's own wait: a page hears no long press of the browser's
+Stepper.longPressed: ✅
 Stepper.margin: ✅
 Stepper.panTouchCount: ✅
 Stepper.panUpdated: ✅
-Stepper.panXChannel: ✅
-Stepper.panYChannel: ✅
 Stepper.pinchUpdated: ✅
 Stepper.pointerMoved: ✅
 Stepper.pointerPressed: ✅
 Stepper.pointerReleased: ✅
+Stepper.presentationFrame: ✅
+Stepper.presentationSample: ✅
 Stepper.rotationUpdated: ✅
+Stepper.splitLength: ✅
 Stepper.swipeDirections: ✅
 Stepper.swipeThreshold: ✅
 Stepper.swiped: ✅
+Stepper.takesOneTapPerRun: ✅
 Stepper.tapCount: ✅
 Stepper.tapped: ✅
+Stepper.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Stepper.transition: ✅
+Stepper.transitionID: ✅
+Stepper.transitionScope: ✅
 Stepper.verticalAlignment: ✅
-Switch.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.area: ✅
-Switch.dragEnded: ✓ dragAndDrop on Switch: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.dragStarting: ✓ dragAndDrop on Switch: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.dragText: ✓ dragAndDrop on Switch: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.droppedFileTypes: ✓ dropFiles on Switch: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Switch.filesDropped: ✓ dropFiles on Switch: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Switch.frameChanged: ✅
-Switch.gridColumn: ✅
-Switch.gridColumnSpan: ✅
-Switch.gridRow: ✅
-Switch.gridRowSpan: ✅
-Switch.held: ✅
-Switch.holdDuration: ✓ read holdDuration of Switch: the relay's own wait: a page holds no hold of the browser's
-Switch.horizontalAlignment: ✅
-Switch.isDraggable: ✓ dragAndDrop on Switch: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.layoutBody: ✅
-Switch.margin: ✅
-Switch.panTouchCount: ✅
-Switch.panUpdated: ✅
-Switch.panXChannel: ✅
-Switch.panYChannel: ✅
-Switch.pinchUpdated: ✅
-Switch.pointerMoved: ✅
-Switch.pointerPressed: ✅
-Switch.pointerReleased: ✅
-Switch.rotationUpdated: ✅
-Switch.swipeDirections: ✅
-Switch.swipeThreshold: ✅
-Switch.swiped: ✅
-Switch.tapCount: ✅
-Switch.tapped: ✅
-Switch.verticalAlignment: ✅
+Surface.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.area: ✅
+Surface.dismissed: ✅
+Surface.dragEnded: ✓ dragAndDrop on Surface: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.dragStarting: ✓ dragAndDrop on Surface: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.dragText: ✓ dragAndDrop on Surface: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.droppedFileTypes: ✓ dropFiles on Surface: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Surface.filesDropped: ✓ dropFiles on Surface: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Surface.gridColumn: ✅
+Surface.gridColumnSpan: ✅
+Surface.gridRow: ✅
+Surface.gridRowSpan: ✅
+Surface.heldChanged: ✅
+Surface.horizontalAlignment: ✅
+Surface.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Surface.isDraggable: ✓ dragAndDrop on Surface: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.layoutBody: ✅
+Surface.layoutFrame: ✅
+Surface.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Surface.longPressDuration: ✓ read longPressDuration of Surface: the relay's own wait: a page hears no long press of the browser's
+Surface.longPressed: ✅
+Surface.margin: ✅
+Surface.panTouchCount: ✅
+Surface.panUpdated: ✅
+Surface.pinchUpdated: ✅
+Surface.pointerMoved: ✅
+Surface.pointerPressed: ✅
+Surface.pointerReleased: ✅
+Surface.presentationFrame: ✅
+Surface.presentationSample: ✅
+Surface.rotationUpdated: ✅
+Surface.splitLength: ✅
+Surface.swipeDirections: ✅
+Surface.swipeThreshold: ✅
+Surface.swiped: ✅
+Surface.takesOneTapPerRun: ✅
+Surface.tapCount: ✅
+Surface.tapped: ✅
+Surface.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.transition: ✅
+Surface.transitionID: ✅
+Surface.transitionScope: ✅
+Surface.verticalAlignment: ✅
 Text.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Text.area: ✅
+Text.dismissed: ✅
 Text.dragEnded: ✓ dragAndDrop on Text: the DOM's drag events dispatched by the driver, no drag the browser began
 Text.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Text.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Text.dragStarting: ✓ dragAndDrop on Text: the DOM's drag events dispatched by the driver, no drag the browser began
 Text.dragText: ✓ dragAndDrop on Text: the DOM's drag events dispatched by the driver, no drag the browser began
-Text.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Text.droppedFileTypes: ✓ dropFiles on Text: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 Text.filesDropped: ✓ dropFiles on Text: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Text.frameChanged: ✅
 Text.gridColumn: ✅
 Text.gridColumnSpan: ✅
 Text.gridRow: ✅
 Text.gridRowSpan: ✅
-Text.held: ✅
-Text.holdDuration: ✓ read holdDuration of Text: the relay's own wait: a page holds no hold of the browser's
+Text.heldChanged: ✅
 Text.horizontalAlignment: ✅
+Text.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 Text.isDraggable: ✓ dragAndDrop on Text: the DOM's drag events dispatched by the driver, no drag the browser began
 Text.layoutBody: ✅
+Text.layoutFrame: ✅
+Text.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Text.longPressDuration: ✓ read longPressDuration of Text: the relay's own wait: a page hears no long press of the browser's
+Text.longPressed: ✅
 Text.margin: ✅
 Text.panTouchCount: ✅
 Text.panUpdated: ✅
-Text.panXChannel: ✅
-Text.panYChannel: ✅
 Text.pinchUpdated: ✅
 Text.pointerMoved: ✅
 Text.pointerPressed: ✅
 Text.pointerReleased: ✅
+Text.presentationFrame: ✅
+Text.presentationSample: ✅
 Text.rotationUpdated: ✅
+Text.splitLength: ✅
 Text.swipeDirections: ✅
 Text.swipeThreshold: ✅
 Text.swiped: ✅
+Text.takesOneTapPerRun: ✅
 Text.tapCount: ✅
 Text.tapped: ✅
+Text.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Text.transition: ✅
+Text.transitionID: ✅
+Text.transitionScope: ✅
 Text.verticalAlignment: ✅
 TextEditor.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TextEditor.area: ✅
+TextEditor.dismissed: ✅
 TextEditor.dragEnded: ✓ dragAndDrop on TextEditor: the DOM's drag events dispatched by the driver, no drag the browser began
 TextEditor.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TextEditor.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TextEditor.dragStarting: ✓ dragAndDrop on TextEditor: the DOM's drag events dispatched by the driver, no drag the browser began
 TextEditor.dragText: ✓ dragAndDrop on TextEditor: the DOM's drag events dispatched by the driver, no drag the browser began
-TextEditor.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TextEditor.droppedFileTypes: ✓ dropFiles on TextEditor: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 TextEditor.filesDropped: ✓ dropFiles on TextEditor: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-TextEditor.frameChanged: ✅
 TextEditor.gridColumn: ✅
 TextEditor.gridColumnSpan: ✅
 TextEditor.gridRow: ✅
 TextEditor.gridRowSpan: ✅
-TextEditor.held: ✅
-TextEditor.holdDuration: ✓ read holdDuration of TextEditor: the relay's own wait: a page holds no hold of the browser's
+TextEditor.heldChanged: ✅
 TextEditor.horizontalAlignment: ✅
+TextEditor.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 TextEditor.isDraggable: ✓ dragAndDrop on TextEditor: the DOM's drag events dispatched by the driver, no drag the browser began
 TextEditor.layoutBody: ✅
+TextEditor.layoutFrame: ✅
+TextEditor.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+TextEditor.longPressDuration: ✓ read longPressDuration of TextEditor: the relay's own wait: a page hears no long press of the browser's
+TextEditor.longPressed: ✅
 TextEditor.margin: ✅
 TextEditor.panTouchCount: ✅
 TextEditor.panUpdated: ✅
-TextEditor.panXChannel: ✅
-TextEditor.panYChannel: ✅
 TextEditor.pinchUpdated: ✅
 TextEditor.pointerMoved: ✅
 TextEditor.pointerPressed: ✅
 TextEditor.pointerReleased: ✅
+TextEditor.presentationFrame: ✅
+TextEditor.presentationSample: ✅
 TextEditor.rotationUpdated: ✅
+TextEditor.splitLength: ✅
 TextEditor.swipeDirections: ✅
 TextEditor.swipeThreshold: ✅
 TextEditor.swiped: ✅
+TextEditor.takesOneTapPerRun: ✅
 TextEditor.tapCount: ✅
 TextEditor.tapped: ✅
+TextEditor.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+TextEditor.transition: ✅
+TextEditor.transitionID: ✅
+TextEditor.transitionScope: ✅
 TextEditor.verticalAlignment: ✅
 TextField.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TextField.area: ✅
+TextField.dismissed: ✅
 TextField.dragEnded: ✓ dragAndDrop on TextField: the DOM's drag events dispatched by the driver, no drag the browser began
 TextField.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TextField.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TextField.dragStarting: ✓ dragAndDrop on TextField: the DOM's drag events dispatched by the driver, no drag the browser began
 TextField.dragText: ✓ dragAndDrop on TextField: the DOM's drag events dispatched by the driver, no drag the browser began
-TextField.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TextField.droppedFileTypes: ✓ dropFiles on TextField: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 TextField.filesDropped: ✓ dropFiles on TextField: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-TextField.frameChanged: ✅
 TextField.gridColumn: ✅
 TextField.gridColumnSpan: ✅
 TextField.gridRow: ✅
 TextField.gridRowSpan: ✅
-TextField.held: ✅
-TextField.holdDuration: ✓ read holdDuration of TextField: the relay's own wait: a page holds no hold of the browser's
+TextField.heldChanged: ✅
 TextField.horizontalAlignment: ✅
+TextField.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 TextField.isDraggable: ✓ dragAndDrop on TextField: the DOM's drag events dispatched by the driver, no drag the browser began
 TextField.layoutBody: ✅
+TextField.layoutFrame: ✅
+TextField.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+TextField.longPressDuration: ✓ read longPressDuration of TextField: the relay's own wait: a page hears no long press of the browser's
+TextField.longPressed: ✅
 TextField.margin: ✅
 TextField.panTouchCount: ✅
 TextField.panUpdated: ✅
-TextField.panXChannel: ✅
-TextField.panYChannel: ✅
 TextField.pinchUpdated: ✅
 TextField.pointerMoved: ✅
 TextField.pointerPressed: ✅
 TextField.pointerReleased: ✅
+TextField.presentationFrame: ✅
+TextField.presentationSample: ✅
 TextField.rotationUpdated: ✅
+TextField.splitLength: ✅
 TextField.swipeDirections: ✅
 TextField.swipeThreshold: ✅
 TextField.swiped: ✅
+TextField.takesOneTapPerRun: ✅
 TextField.tapCount: ✅
 TextField.tapped: ✅
+TextField.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+TextField.transition: ✅
+TextField.transitionID: ✅
+TextField.transitionScope: ✅
 TextField.verticalAlignment: ✅
 TimePicker.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TimePicker.area: ✅
+TimePicker.dismissed: ✅
 TimePicker.dragEnded: ✓ dragAndDrop on TimePicker: the DOM's drag events dispatched by the driver, no drag the browser began
 TimePicker.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TimePicker.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TimePicker.dragStarting: ✓ dragAndDrop on TimePicker: the DOM's drag events dispatched by the driver, no drag the browser began
 TimePicker.dragText: ✓ dragAndDrop on TimePicker: the DOM's drag events dispatched by the driver, no drag the browser began
-TimePicker.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 TimePicker.droppedFileTypes: ✓ dropFiles on TimePicker: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 TimePicker.filesDropped: ✓ dropFiles on TimePicker: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-TimePicker.frameChanged: ✅
 TimePicker.gridColumn: ✅
 TimePicker.gridColumnSpan: ✅
 TimePicker.gridRow: ✅
 TimePicker.gridRowSpan: ✅
-TimePicker.held: ✅
-TimePicker.holdDuration: ✓ read holdDuration of TimePicker: the relay's own wait: a page holds no hold of the browser's
+TimePicker.heldChanged: ✅
 TimePicker.horizontalAlignment: ✅
+TimePicker.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 TimePicker.isDraggable: ✓ dragAndDrop on TimePicker: the DOM's drag events dispatched by the driver, no drag the browser began
 TimePicker.layoutBody: ✅
+TimePicker.layoutFrame: ✅
+TimePicker.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+TimePicker.longPressDuration: ✓ read longPressDuration of TimePicker: the relay's own wait: a page hears no long press of the browser's
+TimePicker.longPressed: ✅
 TimePicker.margin: ✅
 TimePicker.panTouchCount: ✅
 TimePicker.panUpdated: ✅
-TimePicker.panXChannel: ✅
-TimePicker.panYChannel: ✅
 TimePicker.pinchUpdated: ✅
 TimePicker.pointerMoved: ✅
 TimePicker.pointerPressed: ✅
 TimePicker.pointerReleased: ✅
+TimePicker.presentationFrame: ✅
+TimePicker.presentationSample: ✅
 TimePicker.rotationUpdated: ✅
+TimePicker.splitLength: ✅
 TimePicker.swipeDirections: ✅
 TimePicker.swipeThreshold: ✅
 TimePicker.swiped: ✅
+TimePicker.takesOneTapPerRun: ✅
 TimePicker.tapCount: ✅
 TimePicker.tapped: ✅
+TimePicker.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+TimePicker.transition: ✅
+TimePicker.transitionID: ✅
+TimePicker.transitionScope: ✅
 TimePicker.verticalAlignment: ✅
-VStack.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.area: ✅
-VStack.dragEnded: ✓ dragAndDrop on VStack: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.dragStarting: ✓ dragAndDrop on VStack: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.dragText: ✓ dragAndDrop on VStack: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.droppedFileTypes: ✓ dropFiles on VStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-VStack.filesDropped: ✓ dropFiles on VStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-VStack.frameChanged: ✅
-VStack.gridColumn: ✅
-VStack.gridColumnSpan: ✅
-VStack.gridRow: ✅
-VStack.gridRowSpan: ✅
-VStack.held: ✅
-VStack.holdDuration: ✓ read holdDuration of VStack: the relay's own wait: a page holds no hold of the browser's
-VStack.horizontalAlignment: ✅
-VStack.isDraggable: ✓ dragAndDrop on VStack: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.layoutBody: ✅
-VStack.margin: ✅
-VStack.panTouchCount: ✅
-VStack.panUpdated: ✅
-VStack.panXChannel: ✅
-VStack.panYChannel: ✅
-VStack.pinchUpdated: ✅
-VStack.pointerMoved: ✅
-VStack.pointerPressed: ✅
-VStack.pointerReleased: ✅
-VStack.rotationUpdated: ✅
-VStack.swipeDirections: ✅
-VStack.swipeThreshold: ✅
-VStack.swiped: ✅
-VStack.tapCount: ✅
-VStack.tapped: ✅
-VStack.verticalAlignment: ✅
+Toggle.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toggle.area: ✅
+Toggle.dismissed: ✅
+Toggle.dragEnded: ✓ dragAndDrop on Toggle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toggle.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toggle.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toggle.dragStarting: ✓ dragAndDrop on Toggle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toggle.dragText: ✓ dragAndDrop on Toggle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toggle.droppedFileTypes: ✓ dropFiles on Toggle: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Toggle.filesDropped: ✓ dropFiles on Toggle: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Toggle.gridColumn: ✅
+Toggle.gridColumnSpan: ✅
+Toggle.gridRow: ✅
+Toggle.gridRowSpan: ✅
+Toggle.heldChanged: ✅
+Toggle.horizontalAlignment: ✅
+Toggle.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Toggle.isDraggable: ✓ dragAndDrop on Toggle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toggle.layoutBody: ✅
+Toggle.layoutFrame: ✅
+Toggle.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Toggle.longPressDuration: ✓ read longPressDuration of Toggle: the relay's own wait: a page hears no long press of the browser's
+Toggle.longPressed: ✅
+Toggle.margin: ✅
+Toggle.panTouchCount: ✅
+Toggle.panUpdated: ✅
+Toggle.pinchUpdated: ✅
+Toggle.pointerMoved: ✅
+Toggle.pointerPressed: ✅
+Toggle.pointerReleased: ✅
+Toggle.presentationFrame: ✅
+Toggle.presentationSample: ✅
+Toggle.rotationUpdated: ✅
+Toggle.splitLength: ✅
+Toggle.swipeDirections: ✅
+Toggle.swipeThreshold: ✅
+Toggle.swiped: ✅
+Toggle.takesOneTapPerRun: ✅
+Toggle.tapCount: ✅
+Toggle.tapped: ✅
+Toggle.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toggle.transition: ✅
+Toggle.transitionID: ✅
+Toggle.transitionScope: ✅
+Toggle.verticalAlignment: ✅
+Toolbar.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.area: ✅
+Toolbar.dismissed: ✅
+Toolbar.dragEnded: ✓ dragAndDrop on Toolbar: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.dragStarting: ✓ dragAndDrop on Toolbar: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.dragText: ✓ dragAndDrop on Toolbar: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.droppedFileTypes: ✓ dropFiles on Toolbar: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Toolbar.filesDropped: ✓ dropFiles on Toolbar: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Toolbar.gridColumn: ✅
+Toolbar.gridColumnSpan: ✅
+Toolbar.gridRow: ✅
+Toolbar.gridRowSpan: ✅
+Toolbar.heldChanged: ✅
+Toolbar.horizontalAlignment: ✅
+Toolbar.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Toolbar.isDraggable: ✓ dragAndDrop on Toolbar: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.layoutBody: ✅
+Toolbar.layoutFrame: ✅
+Toolbar.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+Toolbar.longPressDuration: ✓ read longPressDuration of Toolbar: the relay's own wait: a page hears no long press of the browser's
+Toolbar.longPressed: ✅
+Toolbar.margin: ✅
+Toolbar.panTouchCount: ✅
+Toolbar.panUpdated: ✅
+Toolbar.pinchUpdated: ✅
+Toolbar.pointerMoved: ✅
+Toolbar.pointerPressed: ✅
+Toolbar.pointerReleased: ✅
+Toolbar.presentationFrame: ✅
+Toolbar.presentationSample: ✅
+Toolbar.rotationUpdated: ✅
+Toolbar.splitLength: ✅
+Toolbar.swipeDirections: ✅
+Toolbar.swipeThreshold: ✅
+Toolbar.swiped: ✅
+Toolbar.takesOneTapPerRun: ✅
+Toolbar.tapCount: ✅
+Toolbar.tapped: ✅
+Toolbar.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Toolbar.transition: ✅
+Toolbar.transitionID: ✅
+Toolbar.transitionScope: ✅
+Toolbar.verticalAlignment: ✅
 WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.area: ✅
+WebView.dismissed: ✅
 WebView.dragEnded: ✓ dragAndDrop on WebView: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.dragStarting: ✓ dragAndDrop on WebView: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.dragText: ✓ dragAndDrop on WebView: the DOM's drag events dispatched by the driver, no drag the browser began
-WebView.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.droppedFileTypes: ✓ dropFiles on WebView: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 WebView.filesDropped: ✓ dropFiles on WebView: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-WebView.frameChanged: ✅
 WebView.gridColumn: ✅
 WebView.gridColumnSpan: ✅
 WebView.gridRow: ✅
 WebView.gridRowSpan: ✅
-WebView.held: ✅
-WebView.holdDuration: ✓ read holdDuration of WebView: the relay's own wait: a page holds no hold of the browser's
+WebView.heldChanged: ✅
 WebView.horizontalAlignment: ✅
+WebView.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 WebView.isDraggable: ✓ dragAndDrop on WebView: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.layoutBody: ✅
+WebView.layoutFrame: ✅
+WebView.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+WebView.longPressDuration: ✓ read longPressDuration of WebView: the relay's own wait: a page hears no long press of the browser's
+WebView.longPressed: ✅
 WebView.margin: ✅
 WebView.panTouchCount: ✅
 WebView.panUpdated: ✅
-WebView.panXChannel: ✅
-WebView.panYChannel: ✅
 WebView.pinchUpdated: ✅
 WebView.pointerMoved: ✅
 WebView.pointerPressed: ✅
 WebView.pointerReleased: ✅
+WebView.presentationFrame: ✅
+WebView.presentationSample: ✅
 WebView.rotationUpdated: ✅
+WebView.splitLength: ✅
 WebView.swipeDirections: ✅
 WebView.swipeThreshold: ✅
 WebView.swiped: ✅
+WebView.takesOneTapPerRun: ✅
 WebView.tapCount: ✅
 WebView.tapped: ✅
+WebView.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+WebView.transition: ✅
+WebView.transitionID: ✅
+WebView.transitionScope: ✅
 WebView.verticalAlignment: ✅
 ZStack.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ZStack.area: ✅
+ZStack.dismissed: ✅
 ZStack.dragEnded: ✓ dragAndDrop on ZStack: the DOM's drag events dispatched by the driver, no drag the browser began
 ZStack.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ZStack.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ZStack.dragStarting: ✓ dragAndDrop on ZStack: the DOM's drag events dispatched by the driver, no drag the browser began
 ZStack.dragText: ✓ dragAndDrop on ZStack: the DOM's drag events dispatched by the driver, no drag the browser began
-ZStack.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ZStack.droppedFileTypes: ✓ dropFiles on ZStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
 ZStack.filesDropped: ✓ dropFiles on ZStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-ZStack.frameChanged: ✅
 ZStack.gridColumn: ✅
 ZStack.gridColumnSpan: ✅
 ZStack.gridRow: ✅
 ZStack.gridRowSpan: ✅
-ZStack.held: ✅
-ZStack.holdDuration: ✓ read holdDuration of ZStack: the relay's own wait: a page holds no hold of the browser's
+ZStack.heldChanged: ✅
 ZStack.horizontalAlignment: ✅
+ZStack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
 ZStack.isDraggable: ✓ dragAndDrop on ZStack: the DOM's drag events dispatched by the driver, no drag the browser began
 ZStack.layoutBody: ✅
+ZStack.layoutFrame: ✅
+ZStack.localDragScope: ✓ pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began
+ZStack.longPressDuration: ✓ read longPressDuration of ZStack: the relay's own wait: a page hears no long press of the browser's
+ZStack.longPressed: ✅
 ZStack.margin: ✅
 ZStack.panTouchCount: ✅
 ZStack.panUpdated: ✅
-ZStack.panXChannel: ✅
-ZStack.panYChannel: ✅
 ZStack.pinchUpdated: ✅
 ZStack.pointerMoved: ✅
 ZStack.pointerPressed: ✅
 ZStack.pointerReleased: ✅
+ZStack.presentationFrame: ✅
+ZStack.presentationSample: ✅
 ZStack.rotationUpdated: ✅
+ZStack.splitLength: ✅
 ZStack.swipeDirections: ✅
 ZStack.swipeThreshold: ✅
 ZStack.swiped: ✅
+ZStack.takesOneTapPerRun: ✅
 ZStack.tapCount: ✅
 ZStack.tapped: ✅
+ZStack.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+ZStack.transition: ✅
+ZStack.transitionID: ✅
+ZStack.transitionScope: ✅
 ZStack.verticalAlignment: ✅

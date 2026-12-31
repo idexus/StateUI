@@ -19,33 +19,46 @@ extension AppKitRegistrations {
         registry.add(ButtonContract.self, create: { reports in
             // A button holding a menu is made as it opens it from the first; another opening is made again.
             let button = AppKitButtonView(
-                menu: ButtonMenu.opening(made: reports.made), showsArrow: ButtonMenu.showsArrow(made: reports.made))
+                kind: ButtonForm.made(reports.made),
+                menu: ButtonMenu.opening(made: reports.made), showsArrow: ButtonMenu.showsArrow(made: reports.made),
+                holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.onPressed = { reports.raise(PressElementContract.pressed) }
             button.onReleased = { reports.raise(PressElementContract.released) }
             return button
         }, members: { button in
+            button.property(IconPlacementElementContract.iconSpacing) { view, spacing in
+                (view.cell as? AppKitButtonCell)?.iconSpacing = spacing
+            }
             button.applies(
                 TextElementContract.text, TextualElementContract.textCase, IconElementContract.icon,
-                ButtonContract.iconPosition, ContentModeElementContract.contentMode, LineBreakElementContract.lineBreak,
+                IconPlacementElementContract.iconSide, IconPlacementElementContract.iconSize, ContentModeElementContract.contentMode,
+                LineBreakElementContract.lineBreak,
                 TextColorElementContract.textColor, BackgroundElementContract.background, BorderElementContract.shape,
                 BorderElementContract.stroke, BorderElementContract.lineWidth, EnabledElementContract.isEnabled,
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
-                FontElementContract.fontWeight, FontElementContract.textStyle, TrackingElementContract.tracking,
-                ButtonContract.role, TextAndIconElementContract.showsText) { view, values in
+                FontElementContract.fontWeight, FontElementContract.textRole,
+                LetterSpacingElementContract.letterSpacing,
+                ButtonContract.role, TextAndIconElementContract.shows) { view, values in
                 // Each value is read into a name of its own: twelve arguments
                 // of `flatMap` and `??` in one call is more than the type
                 // checker will take.
                 let caption = (values[TextualElementContract.textCase] ?? .none)
                     .applied(to: values[TextElementContract.text] ?? "")
-                let source = values[IconElementContract.icon].flatMap { HostPicture($0.propValue) }
-                let icon: NSImage? = source.flatMap { view.picture?($0) }
-                // Words left out of sight stay the title, which names the button to assistive technology.
-                let alone = caption.isEmpty || !TextAndIcon.showsText(
-                    values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true)
-                let position: NSControl.ImagePosition = alone
-                    ? .imageOnly
-                    : Self.imagePosition(values[ButtonContract.iconPosition] ?? .start)
+                let source = HostPicture(values[IconElementContract.icon], dark: false)
+                let aspect = values[ContentModeElementContract.contentMode] ?? .fit
+                let icon: NSImage? = source.flatMap { view.picture?($0) }.map { image in
+                    PictureArithmetic.iconRoom(values[IconPlacementElementContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }
+                        ?? image
+                }
+                // Words left out of sight stay the title, which names the button to assistive technology; a picture
+                // left out stands nowhere.
+                let shown = TextAndIconArithmetic.shown(
+                    values[TextAndIconElementContract.shows], hasText: !caption.isEmpty, hasPicture: icon != nil,
+                    onABar: false)
+                let alone = caption.isEmpty || !shown.text
+                let position: NSControl.ImagePosition = alone ? .imageOnly
+                    : shown.icon ? Self.imagePosition(.standing(values[IconPlacementElementContract.iconSide])) : .noImage
                 // Beside words a picture stands at its own size, smaller where the button is; so does an icon alone.
                 let scaling: NSImageScaling = if alone, case .icon? = source {
                     .scaleProportionallyDown
@@ -54,14 +67,15 @@ extension AppKitRegistrations {
                 } else {
                     .scaleProportionallyDown
                 }
-                let background = paintedColor(values[BackgroundElementContract.background]?.propValue)
+                let background = paintedColor(values[BackgroundElementContract.background]?.memberValue)
                 // A destructive action's words in the system's red where the tree colors them not.
                 let look = ButtonRoleLook(
                     values[ButtonContract.role], fills: background != nil,
                     colorsWords: values[TextColorElementContract.textColor] != nil)
                 let textColor: NSColor = values[TextColorElementContract.textColor]
-                    .flatMap { nsColor($0.propValue) } ?? (look.wordsInCritical ? .systemRed : .controlTextColor)
-                let stroke = values[BorderElementContract.stroke]?.propValue
+                    .flatMap { nsColor($0.memberValue) }
+                    ?? (look.wordsInCritical ? .systemRed : view.kind == .link ? .linkColor : .controlTextColor)
+                let stroke = values[BorderElementContract.stroke]?.memberValue
                 let lineWidth = BoxArithmetic.outlineWidth(
                     stroke: stroke, width: values[BorderElementContract.lineWidth])
                 let strokeColor = lineWidth > 0 ? AppKitBrush(stroke).lineColor : nil
@@ -69,16 +83,16 @@ extension AppKitRegistrations {
 
                 view.apply(
                     text: caption,
-                    image: icon,
+                    image: shown.icon ? icon : nil,
                     imagePosition: position,
                     imageScaling: scaling,
                     font: Self.font(values),
                     textColor: textColor,
-                    tracking: values[TrackingElementContract.tracking] ?? 0,
+                    letterSpacing: values[LetterSpacingElementContract.letterSpacing] ?? 0,
                     backgroundColor: background,
                     strokeColor: strokeColor,
                     lineWidth: lineWidth,
-                    shape: BoxArithmetic.outline(values[BorderElementContract.shape]?.propValue),
+                    shape: BoxArithmetic.outline(values[BorderElementContract.shape]?.memberValue),
                     lineBreakMode: breaking,
                     wraps: values[LineBreakElementContract.lineBreak]?.wraps == true,
                     enabled: values[EnabledElementContract.isEnabled] ?? true)
@@ -90,6 +104,9 @@ extension AppKitRegistrations {
                 let shortcut = KeyboardShortcuts.pressing(stated: values[ShortcutElementContract.keyboardShortcut], role: role)
                 control.applyKeys(shortcut, role: role)
             }
+            // Its form is read as it is made, and its address is the host layer's to open as it is chosen.
+            button.property(ButtonContract.kind) { _, _ in }
+            button.property(ButtonContract.address) { _, _ in }
             button.declares(ClickElementContract.clicked)
             button.declares(PressElementContract.pressed)
             button.declares(PressElementContract.released)
@@ -97,12 +114,25 @@ extension AppKitRegistrations {
     }
 
     /// Where an icon sits beside its caption.
-    private static func imagePosition(_ position: IconPosition) -> NSControl.ImagePosition {
-        switch position {
+    /// `image` standing in `room`: a picture that size, `image` placed in it as `aspect` says; a template stays one.
+    static func fitted(_ image: NSImage, in room: Size, _ aspect: ContentMode) -> NSImage {
+        let place = PictureArithmetic.place(
+            Size(width: Double(image.size.width), height: Double(image.size.height)), in: room, aspect: aspect)
+        let sized = NSImage(size: NSSize(width: room.width, height: room.height), flipped: false) { _ in
+            image.draw(in: NSRect(x: place.x, y: place.y, width: place.width, height: place.height))
+            return true
+        }
+        sized.isTemplate = image.isTemplate
+        sized.accessibilityDescription = image.accessibilityDescription
+        return sized
+    }
+
+    static func imagePosition(_ side: IconSide) -> NSControl.ImagePosition {
+        switch side {
         case .top: .imageAbove
         case .end: .imageTrailing
         case .bottom: .imageBelow
-        case .start: .imageLeading
+        case .automatic, .start: .imageLeading
         }
     }
 

@@ -11,137 +11,249 @@
 # Raise a family's revision where a change changes what its cases prove - the
 # cases, or what every host decides alike - and a host's own where that host's
 # change alone does. A change that proves nothing new raises nothing.
-TextEditor 3
-SplitView 10
+SafeAreaInset 9
+SafeAreaElement 2
+ScrollEdge 5
+TextEditor 4
+SidebarView 10
 android TextAlignmentElement 2
-appkit TextInput 3
+appkit TextInput 5
 android TextInput 2
-ToolbarButton 6
-ToolbarToggle 3
-ToolbarGroup 10
-TitleView 3
-MenuBar 4
+ToolbarButton 11
+ToolbarToggle 5
+ToolbarGroup 20
+ToolbarSearchField 6
+MenuBar 5
 MenuItem 4
-Window 16
+winui MenuItem 2
+MenuSeparator 3
+Window 18
 Scene 4
 Overlay 6
-BarElement 15
+BarElement 21
+appkit BarElement 2
+BottomBarElement 2
 android BarElement 2
 NavigationStack 3
 uikit WebView 2
 android WebView 3
 winui WebView 2
-Button 15
-ButtonMenu 3
-ButtonMenuElement 2
+Button 22
+ButtonMenu 6
+ButtonMenuElement 6
 appkit Button 2
 uikit Button 2
-winui Button 3
-FontElement 5
+winui Button 4
+FontElement 9
 winui PageElement 2
-DatePicker 6
-TimePicker 6
-Picker 8
-Image 4
-Page 10
-PageElement 7
-IconElement 2
-BackgroundElement 2
-View 28
+DatePicker 8
+TimePicker 7
+Picker 18
+ChoiceElement 10
+Image 10
+Page 12
+PageElement 8
+IconElement 11
+BackgroundElement 16
+View 72
 RefreshElement 2
-VisualElement 31
+EnabledElement 20
+VisualElement 51
 Shape 6
-BorderElement 14
-TextInput 10
-Application 16
-TextSpan 5
+BorderElement 22
+TextInput 15
+Application 23
+TextSpan 6
+TextSpans 3
 Separator 4
-Canvas 4
-Rectangle 3
+Canvas 10
+Rectangle 8
 Stepper 8
-KeyboardElement 7
-LineBreakElement 2
+KeyboardElement 22
+LineBreakElement 3
+winui LineBreakElement 2
 LineHeightElement 2
 TextAlignmentElement 2
 Text 6
-TextColorElement 4
-TintElement 3
-ContextMenu 4
-winui VisualElement 4
-winui Layout 2
-gtk Layout 2
-TextField 6
+TextColorElement 9
+winui TextColorElement 2
+TintElement 7
+ContextMenu 8
+winui VisualElement 6
+gtk VisualElement 3
+winui LayoutElement 3
+gtk LayoutElement 3
+gtk TextInput 2
+gtk Application 2
+TextField 8
+TextFieldElement 3
+uikit TextFieldElement 2
+web TextFieldElement 2
+android TextFieldElement 2
+gtk TextFieldElement 2
+winui TextFieldElement 2
+appkit TextFieldElement 3
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 8
-Layout 4
-PaddingElement 3
-MotionLayout 16
-FocusElement 5
-ScrollView 5
+AutomationElement 22
+LayoutElement 26
+PaddingElement 12
+Layout 35
+FocusElement 17
+ScrollView 13
 Slider 5
-Switch 4
-Spinner 2
+Spinner 3
 Capsule 2
-CheckBox 3
+Toggle 3
+ToggleElement 10
+TextElement 10
+web TextElement 2
 Ellipse 2
-Grid 2
-HStack 5
-ItemsView 7
+Grid 9
+Stack 8
+StackElement 2
+ItemsView 28
+uikit ItemsView 2
 Line 3
-Map 4
-Path 2
+Map 7
+Path 3
 Polygon 3
 ProgressBar 3
-TabView 4
-VStack 3
-WebView 5
-ZStack 3
+TabView 8
+WebView 6
+ZStack 6
 Popover 6
-TextualElement 4
-Link 3
-TextAndIconElement 2
-BottomBar 7
-appkit MotionLayout 2
-gtk MotionLayout 2
-web MotionLayout 2
-Marker 2
-MenuToggle 2
-Sheet 2
+TextualElement 8
+TextAndIconElement 12
+appkit Layout 3
+gtk Layout 2
+web Layout 3
+MapMarker 6
+MenuToggle 5
+Sheet 5
 ActionElement 2
-Menu 3
+winui ActionElement 2
+Menu 4
 ToolbarLabel 3
-ContentModeElement 2
-RangeElement 2
-HoverElement 2
+ContentModeElement 3
+winui ContentModeElement 2
+RangeElement 10
+HoverElement 14
 PresentedElement 2
 Anchor 2
 CorneredShape 2
-winui TextEditor 2
+winui TextEditor 3
 winui Map 2
-winui MotionLayout 2
+winui Layout 3
 winui Anchor 2
 winui NavigationStack 2
 winui Page 2
 winui Scene 2
-winui SplitView 2
-winui ToolbarButton 2
-winui ToolbarGroup 2
+winui SidebarView 2
+winui ToolbarButton 3
+winui ToolbarGroup 3
 winui ToolbarToggle 2
 winui Window 3
 winui ButtonMenuElement 2
 winui PopupElement 2
 winui PresentedElement 2
-winui PressElement 2
+winui PressElement 3
 winui SessionElement 2
-winui TextAndIconElement 2
+winui TextAndIconElement 3
+android ToggleElement 2
 winui ToggleElement 2
-winui View 2
-winui BackgroundElement 2
-winui EnabledElement 2
-winui HoverElement 2
-winui IconElement 2
+winui View 4
+winui BackgroundElement 5
+winui FilledShape 2
+winui EnabledElement 3
+winui HoverElement 3
+winui IconElement 3
+android IconElement 2
 winui ShortcutElement 2
-winui StyledElement 2
+winui StyledElement 3
 winui TextElement 2
+OpenedLinkElement 2
+LanguageElement 11
+StyledElement 13
+SplitView 13
+DividedElement 4
+SplitDivider 5
+uikit ContentModeElement 2
+ShortcutElement 10
+Spacer 3
+ToolbarSpacer 2
+IconPlacementElement 3
+appkit IconPlacementElement 2
+winui IconPlacementElement 2
+PlaceholderElement 2
+SubmitElement 2
+ControlContentElement 12
+uikit ControlContentElement 2
+winui ControlContentElement 3
+android ControlContentElement 2
+web ControlContentElement 2
+ControlContent 8
+winui ControlContent 3
+web ControlContent 2
+ClickElement 2
+LetterSpacingElement 2
+PressElement 2
+appkit TextSpans 3
+appkit ControlContentElement 3
+appkit ControlContent 3
+winui TextSpans 2
+appkit VisualElement 3
+appkit AutomationElement 2
+appkit BackgroundElement 2
+appkit BorderElement 2
+appkit ChoiceElement 2
+appkit DatePicker 2
+appkit EnabledElement 2
+appkit FocusElement 2
+appkit FontElement 2
+appkit HoverElement 2
+appkit KeyboardElement 2
+appkit LanguageElement 2
+appkit Picker 2
+appkit PlaceholderElement 2
+appkit PressElement 2
+appkit RangeElement 2
+appkit SearchField 2
+appkit Slider 2
+appkit Stepper 2
+appkit StyledElement 2
+appkit SubmitElement 3
+appkit TextAlignmentElement 2
+appkit TextColorElement 2
+appkit TextElement 2
+appkit TextualElement 3
+appkit TimePicker 2
+appkit TintElement 2
+appkit View 2
+appkit PopupElement 2
+appkit SplitDivider 2
+appkit TextAndIconElement 2
+appkit ToggleElement 2
+appkit TextField 2
+appkit TextEditor 2
+appkit ToolbarSearchField 2
+uikit TextualElement 2
+uikit Layout 2
+uikit TextField 2
+uikit TextEditor 2
+uikit SubmitElement 2
+winui TextualElement 2
+winui TextField 2
+web TextualElement 2
+web TextField 2
+web TextEditor 2
+web SubmitElement 2
+web ToolbarSearchField 2
+winui ToolbarSearchField 2
+gtk ToolbarSearchField 2
+gtk ToolbarGroup 2
+web Stepper 2
+MenuPicker 6
+gtk PageElement 2
+gtk IconElement 2

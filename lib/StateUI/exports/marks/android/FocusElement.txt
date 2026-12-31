@@ -1,10 +1,7 @@
-# revision 5.1
+# revision 17.1
 Button.focus: – Button takes no keyboard focus here: it refuses it, and nothing is heard
 Button.isFocusedChanged: – Button takes no keyboard focus here: it refuses it, and nothing is heard
 Button.unfocus: – Button takes no keyboard focus here: it refuses it, and nothing is heard
-CheckBox.focus: – CheckBox takes no keyboard focus here: it refuses it, and nothing is heard
-CheckBox.isFocusedChanged: – CheckBox takes no keyboard focus here: it refuses it, and nothing is heard
-CheckBox.unfocus: – CheckBox takes no keyboard focus here: it refuses it, and nothing is heard
 ColorPicker.focus: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.isFocusedChanged: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.unfocus: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
@@ -14,9 +11,6 @@ DatePicker.unfocus: – DatePicker takes no keyboard focus here: it refuses it, 
 ItemsView.focus: ✅
 ItemsView.isFocusedChanged: ✅
 ItemsView.unfocus: ✅
-Link.focus: – Link takes no keyboard focus here: it refuses it, and nothing is heard
-Link.isFocusedChanged: – Link takes no keyboard focus here: it refuses it, and nothing is heard
-Link.unfocus: – Link takes no keyboard focus here: it refuses it, and nothing is heard
 Picker.focus: – Picker takes no keyboard focus here: it refuses it, and nothing is heard
 Picker.isFocusedChanged: – Picker takes no keyboard focus here: it refuses it, and nothing is heard
 Picker.unfocus: – Picker takes no keyboard focus here: it refuses it, and nothing is heard
@@ -29,12 +23,12 @@ SearchField.unfocus: ✅
 Slider.focus: – Slider takes no keyboard focus here: it refuses it, and nothing is heard
 Slider.isFocusedChanged: – Slider takes no keyboard focus here: it refuses it, and nothing is heard
 Slider.unfocus: – Slider takes no keyboard focus here: it refuses it, and nothing is heard
+SplitDivider.focus: ✅
+SplitDivider.isFocusedChanged: ✅
+SplitDivider.unfocus: ✅
 Stepper.focus: – Stepper takes no keyboard focus here: it refuses it, and nothing is heard
 Stepper.isFocusedChanged: – Stepper takes no keyboard focus here: it refuses it, and nothing is heard
 Stepper.unfocus: – Stepper takes no keyboard focus here: it refuses it, and nothing is heard
-Switch.focus: – Switch takes no keyboard focus here: it refuses it, and nothing is heard
-Switch.isFocusedChanged: – Switch takes no keyboard focus here: it refuses it, and nothing is heard
-Switch.unfocus: – Switch takes no keyboard focus here: it refuses it, and nothing is heard
 TextEditor.focus: ✅
 TextEditor.isFocusedChanged: ✅
 TextEditor.unfocus: ✅
@@ -44,6 +38,12 @@ TextField.unfocus: ✅
 TimePicker.focus: – TimePicker takes no keyboard focus here: it refuses it, and nothing is heard
 TimePicker.isFocusedChanged: – TimePicker takes no keyboard focus here: it refuses it, and nothing is heard
 TimePicker.unfocus: – TimePicker takes no keyboard focus here: it refuses it, and nothing is heard
+Toggle.focus: – Toggle takes no keyboard focus here: it refuses it, and nothing is heard
+Toggle.isFocusedChanged: – Toggle takes no keyboard focus here: it refuses it, and nothing is heard
+Toggle.unfocus: – Toggle takes no keyboard focus here: it refuses it, and nothing is heard
+ToolbarSearchField.focus: ✅
+ToolbarSearchField.isFocusedChanged: ✅
+ToolbarSearchField.unfocus: ✅
 WebView.focus: – WebView takes no keyboard focus here: it refuses it, and nothing is heard
 WebView.isFocusedChanged: – WebView takes no keyboard focus here: it refuses it, and nothing is heard
 WebView.unfocus: – WebView takes no keyboard focus here: it refuses it, and nothing is heard

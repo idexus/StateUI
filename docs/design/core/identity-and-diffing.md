@@ -1,16 +1,16 @@
 # Identity and diffing
 
 The differ (`Differ`, Differ.swift) walks the tree a render built
-against the tree the host holds (`RenderedNode`, Tree.swift) and
+against the tree the host holds (`RenderedNode`, RenderedNode.swift) and
 packs only the differences into a `HostPatch`. A `Node` is what an author wrote
 this render and is thrown away after it; a `RenderedNode` is one element as it
 stands on the host, and it persists.
 
 ```text
   Node (this render)          RenderedNode (what the host holds)
-  type, id, key, props,  -->  id, type, props, handler ids, reads, views,
-  events, children,           placeholder, watched values, engines,
-  placeholders                driven states, children
+  type, id, key,         -->  id, type, properties, handler ids, reads,
+  properties, events,         views, placeholder, watched values, engines,
+  children, placeholders      driven states, children
                   \               /
                    Differ.element
                          |
@@ -39,16 +39,25 @@ than quietly adopting the one the path had. The builder path exists because
 position is not identity once a closure has an `if`: an `if` that produces one
 child in one state and none in the other would otherwise hand the next view
 the control, focus and caret of the one that left. Hand-written nodes, such as
-a page's appended title view, are matched by position among themselves, so a
-conditional beside them does not shift them.
+a page's appended toolbar group, are matched by position among themselves, so a
+conditional beside them does not shift them, nor does a named sibling put in or
+taken out by hand - a stack's page before what the stack declares.
 
-`ElementID` has two namespaces: `.manual` preserves a literal string name,
-including a structural name StateUI writes; `.auto` numbers every other
+An id is who a view is, never what it is drawn as: what a view's presentation
+is shared by is its transition id
+([a shared presentation](../views/transitions.md#a-shared-presentation)), which
+`transitionID(_:)` writes as a number (`ViewContract.transitionID`) and
+`.id()`, `ForEach`'s stamp and the identities StateUI gives its own views never
+do. Among the same siblings, of one kind, an `.id()` still continues one
+element, whatever transition id it wears.
+
+`ElementID` has two namespaces: `.named` preserves a literal string name,
+including a structural name StateUI writes; `.numbered` numbers every other
 element. An authored value can have either representation. Position matches
 only an element with no authored identity, whatever its runtime key looks
 like. The root uses the same value equality when it has an authored identity.
 
-An identity is matched as the value it is (`ElementIdentity`): the value, and
+An identity is matched as the value it is (`AuthoredIdentity`): the value, and
 its hash worked out once as it is written, so siblings are looked up by a
 number and two values compared only where their numbers meet. Its
 description is used only for diagnostics. A non-string identity receives a
@@ -59,7 +68,7 @@ among siblings, no further: two parents may each hold an `editor`, a stack
 describes one declaration into each of its pages, two lists hold items `1`,
 and a scene is keyed by its record as a view is by its id - the key tells
 siblings apart, and what reaches one element among many of a name reaches it
-by where it stands ([aims](#aims-and-readings-on-an-element)).
+by where it stands ([handles](#handles-and-readings-on-an-element)).
 
 ## Menu identities
 
@@ -92,7 +101,7 @@ element are part of what it is: another kind of view there, or the same kind
 in another order, replaces the element, as another host type does. The host
 makes the control anew, the elements under it are created, and nothing the
 view before it watched, wrote or was told carries over - its page, its
-`onChanged` readings, its focus; the visual state it arrives in is not heard.
+`onChanged` readings, its focus; the control state it arrives in is not heard.
 A composed view keeps state only from a view of its own kind ([state survives
 a rebuild](#state-survives-a-rebuild)).
 
@@ -111,8 +120,13 @@ one type too (`StateUI.Window`), told by its key, which carries its kind.
 Another value of a member that says it remakes its element
 ([remakes](../contracts/member-facts.md#remakes)) replaces the element too
 (`LibraryContracts.remaking`), as a button another kind of control makes does
-(`Node.buttonMenuOpening`): the host makes its control by the value, from the
-first patch it is made with.
+(`Node.menuOpening`): the host makes its control by the value, from the
+first patch it is made with. A link written where a button stood, or a button
+where a link stood, replaces the element whatever form either stands in -
+an action and an address to open are two meanings, and a host may stand
+another native control for each, the page's own link on the Web - while
+another address replaces nothing (`Node.holdsAddress`, written or from a
+state).
 
 ## What a walk keeps
 
@@ -121,8 +135,6 @@ walks is what no walk can work out again:
 
 ```text
   the element and handler counters   never reset (ids are never reused)
-  the walk's number                  an aim put on two views in one walk
-                                     attaches once; the next walk afresh
   the style sheet                    a clean walk does not read it
   the handler registry               a carried subtree is not walked, and
                                      its handlers must go on working
@@ -147,7 +159,7 @@ it on the stack until its subtree is done. Those frames are kept SMALL: the
 element's work is done in steps that return before its children are walked
 (`expand` - its composed views unwrapped or carried, `describePage`,
 `prepare` - its description compared and its patch made, `finish`), their
-values handed on behind one reference (`ElementPass`), and the children's
+values handed on behind one reference (`ElementWork`), and the children's
 matching likewise (`identified`, `arranged`, `ChildMatching`); what stays on
 the stack across the recursion is little more than pointers. Every step is
 `@inline(never)`, so an optimizer folding it back cannot grow the frame
@@ -158,9 +170,18 @@ desktop's - overflows some fifteen levels down a WebAssembly Gallery, before
 its first frame (`RangeError: Maximum call stack size exceeded`).
 `DifferStackTests` holds a level under eight kilobytes.
 
+### A node stays small
+
+A `Node` is copied several times on every level of the walk, so each byte it
+gains costs a level that byte many times over: a sixteen-byte closure added
+to it once cost a debug level 176 bytes and put Windows over its budget. A
+field only a few elements carry stands behind one reference - a split view's
+divider drawing and a workspace's arrangement are one `SplitDescription` -
+and a new field asks whether every node needs it.
+
 The element walk and expansion live in `Differ+Element.swift`; preparation
 and final assembly live in `Differ+Prepare.swift` and `Differ+Finish.swift`.
-`ElementPass.swift` owns their shared working values: authored inputs, the
+`ElementWork.swift` owns their shared working values: authored inputs, the
 scope entered while expanding them, the prepared registration and patch,
 and the result assembled after walking children. Each bounded step completes
 before the walk descends into the children.
@@ -171,6 +192,45 @@ Element ids and handler ids come from counters that are never reset, not even
 by a resync. A stale host control can never be mistaken for a new one that
 lands on the same number, and an event arriving late never reaches the wrong
 closure.
+
+## An identity that comes back
+
+A view an author identified that leaves and is written again is another
+element: its state starts anew and its handlers are new. A host may still
+be drawing the one that left
+([a view kept as it leaves](../host/tree.md#a-view-kept-as-it-leaves)), and
+the new one goes on from how that one is drawn only if the host can tell
+they are one view. A name tells it by itself - `.named` is the same id in
+every life. Any other identity - a number, a UUID, a list's item - is a
+number never given again, so the differ says it (`Departures`):
+
+```text
+  a child is dropped         of an identity that is no name, declaring a transition
+                             its holder remembers the identity, and the id it is known by
+  a child is born            under that holder, of an equal identity
+                             a number of its own, as ever; the render names the id the one
+                             that left is known by (`HostRender.returnsAs`)
+  it leaves again            remembered by that same id, not its own
+```
+
+The render carries the table beside the patch - every standing element that
+came back, with the id it returns as - and a host reads it as it makes an
+element. A patch is copied at every level a host's mount goes down
+([the mount's stack](../host/runtime.md#the-mounts-stack)), so a fact one
+element in thousands has is not a field of every patch.
+
+The id a line of lives is known by is the one its earliest remembered life
+had: a host that never saw a life in between - born and dropped within one
+message - still finds the one it keeps. A holder remembers as many as a
+window keeps leaving at once (`Transition.keptAtOnce`, which the host
+layer's budget reads), the oldest forgotten first, and nothing of a child
+that declared no transition, which no host keeps. A holder forgotten
+forgets what left it, so one made again - under the same name too - starts
+with nothing.
+
+The trap is giving the returning view its old number. The control of that
+number is still alive on the host, which is exactly what
+[ids never reused](#ids-are-never-reused) rules out.
 
 ## Repeated ids
 
@@ -188,9 +248,9 @@ repeat is said once.
 
 ## State survives a rebuild
 
-A composed view is a value rebuilt on every render, so a `@State` on it comes
-back as a fresh box holding the initial value. The view is not built when the
-tree is written: it goes into the tree as a placeholder (`Node.Stateful`)
+A composed view is a value made anew each time the body that writes it is
+built, so a `@State` on it comes back as a fresh box holding the initial value. The view is not built when the
+tree is written: it goes into the tree as a placeholder (`Node.Composed`)
 carrying the view's type, its state boxes and a closure that builds the real
 subtree. The differ, on reaching the placeholder, knows the element's key and
 whether the same kind of view stood there last render. If it did, the fresh
@@ -254,11 +314,11 @@ initial value. The view's type is part of the path because one property can
 hold a different view each render, and naming only the property would hand the
 newcomer its predecessor's state.
 
-The walk stops at a `Binding` (the storage is its lender's), at an aim the view
-was handed (its parent's), at a `Node` (built interface), at an `Equatable`
-value that owns no state (compared whole - one that does is read part by
-part, [below](#a-type-learned-once)) and at any class (a reference keeps
-itself alive).
+The walk stops at a `Binding` (the storage is its lender's), at a `Node`
+(built interface), at an `Equatable` value that owns no state (compared
+whole - one that does is read part by part, [below](#a-type-learned-once))
+and at any class (a reference keeps itself alive - a handle the view was
+handed is one).
 
 ### A path is a number
 
@@ -287,13 +347,13 @@ toolchain the library is built with offers: the standard library's walk of a
 struct's fields by key paths is an interface Apple's SDKs do not ship, so a
 library calling it builds for no iPhone. A library view standing once an item
 of a layout and generic over what it holds names its parts itself
-(`WalkedView`: a motion layout's holder): a mirror of a generic type works
+(`WalkedView`: a custom layout's holder): a mirror of a generic type works
 its fields' types out at every reading. A view held in an optional is named
 on the optional's part (`.header.some(StateUI.Text)`), never on the optional
 itself, whose value says what it holds: the paths stand the same whatever
 value of a type the process met first. A type that is `Equatable` is compared
-whole unless a value of it holds a state, a binding, an environment value or
-an aim of its own (`ownsState`, learned with its kind): its author's equality
+whole unless a value of it holds a state, a binding or an environment value
+of its own (`ownsState`, learned with its kind): its author's equality
 cannot pair those with a predecessor's, so such a view is read part by part
 however it compares, and an author's `Equatable` only speeds up a view that
 owns none.
@@ -332,7 +392,13 @@ one stateful list, gallery or layout - the views outside it stand as they
 were built, with their state, what they made and the environments they
 provided, and the walk builds from that view, from the node that held it.
 The outer body is built for a state it read, never for one only a view inside
-it read.
+it read. The controls holding a view are part of what it compares
+(`BranchKey`): one disabled by a stated value or enabled as a bound state
+says, and a toggle holding it in its content, on or off by a stated value or
+as a bound state says - another key describes the views in it again, a bound
+state's writes reaching its readers by their reads. A view holding one its
+identity scope has shown elsewhere in this walk is not carried either
+(`ScopedIdentities.wouldRepeat`): it is built again without that one.
 
 ## What a view was built with
 
@@ -342,9 +408,8 @@ one way it can be:
 ```text
   value       by ==, opened on the first value's type
   borrowed    a @Binding by the storage it lends and the part of it
-              (StatePart), never by the value in it
-  box         a @State or declared @Aim by the storage/box held after adoption
-  aim handed  by the box it aims through, never adopted
+              (PartPath), never by the value in it
+  box         a @State by the storage held after adoption
   slot        an @Environment by the object it resolved to
   reference   an object by identity
   parts       a container's count, so collections of different length differ
@@ -355,25 +420,41 @@ It errs toward building: what it cannot see through it does not assume.
 
 ## What the parent wrote
 
-`sameWriting` compares the placeholder as the parent wrote it: properties, the
-motion plan, driven ties, the objects `.environment()` provided on it, the
-watched values, what the view says of its page, and the names of the handlers.
-What runs as the view comes and goes is compared by count, the closures being
-taken fresh by the carry. A slot child, an engine, a reading or a driven tie
-through a conversion written on the view makes it build as it always did.
+`sameWriting(as:)` compares the placeholder as the parent wrote it, every
+field `land` folds onto the view's root and in the same order, beside it in
+one file: properties, driven ties, the motion plan, the laws declared for
+bindings, the names of the handlers, the watched values, the control states,
+what the view says of its page, and the objects `.environment()` provided on
+it. What runs as the view comes and goes is compared by count, the closures
+being taken fresh by the carry. A read as the element is described is
+compared by the one object it reads - the language an `.environment()`
+localization speaks - so a view handed the same object is carried with it.
+What a carry can neither compare nor take fresh makes the view build as it
+always did, written at all: a slot child, an engine, a reading, a program of
+the hand, a listener of control states, a handler of a control state's fact,
+a closure read as the element is described of no one object, a driven tie
+through a conversion.
+`AnchorTests` names every field of a node by its road - landed and weighed,
+kept on an anchor, or the element's own - so a new one is placed before it
+can be carried stale.
 
 A carried view takes the handlers the parent wrote on it afresh, under the ids
 it keeps: the parent's closure ran again, so what those handlers captured is
 what the parent computed this time. Its body's own handlers of the same event
 stand before them and stay, with their runs: the carry replaces only as many
 as the parent wrote last time, counted on the kept placeholder, because the
-names are compared and the counts are not. The placeholder is kept fresh for the same
-reason, so a later clean walk that builds the view from it runs the newest
-inputs.
+names are compared and the counts are not. What the element hears of a fact
+itself - a control state's press, hover, hold or focus - comes after what was
+written on it, so a handler the parent writes for one of those events
+(`EventKey.controlStateFacts`) refuses the carry, whoever declared the state: a
+count from the end would take the fact's handler in its place. A phase the
+view says of its page refuses the carry: the page takes its handlers from what
+its view built, which a carry builds nothing of. The placeholder is kept fresh for the same reason, so a
+later clean walk that builds the view from it runs the newest inputs.
 
 ## A view's anchor
 
-A view that keeps no node of its own - a composed view, a `Group`, an
+A view that keeps no node of its own - a composed view, a `ViewScope`, an
 `if/else` a builder made, an `AnyView` - stands for what it builds, and what
 it builds may be one branch or another: a flip replaces that root. What is
 written on such a view to outlive a branch stands on the view's anchor
@@ -393,18 +474,29 @@ child alone. It takes the environments provided on the view, so what it
 presents sees them. An identity written on the view - before the anchor was
 made or after - stays with the view it is written on, so `.id("list")` finds
 the list and not its anchor, and the anchor stands under an identity made from
-it (`AnchorIdentity`), which matches it among its siblings as they reorder; a
+it (`AnchorIdentity`), which matches it among its siblings as they reorder - a key an
+arrangement gives a page too, a tab's value or a route (`Node.identify`), which hosts read
+off the page and not its anchor. An identity scope keeps the anchor by the author's identity
+(`AuthoredIdentity.written`), and the view with it; a split knows a panel by the id it has among
+the panels (`placedID`), as two components may give their own views one name; a
 branch's own identity stays the branch's. Every modifier written after it lands
 through it (`Node.writing`): what outlives a branch on the anchor, the rest -
-values, handlers, motion, engines, aims, readings, a context menu, what the
-view says of its page - on what it holds, so a look never waits on an element
-of no view. A composed view folds what is written on it onto its body's root
-the same way, through an anchor its body stands on (`Node.land`).
+values, handlers, motion, the laws declared for bindings, engines,
+readings, control states, a context menu, what the view says of its page - on
+what it holds, once, so a look never waits on an element of no view. A
+composed view folds what is written on it onto its body's root the same way,
+through an anchor its body stands on (`Node.land`): what an anchor keeps is
+one list (`keep(outliving:)`) and what lands is the other. A handle is the
+one road apart: a composed view's names its element from the view's own place,
+so `land` leaves it there, and an anchor hands its own to what it holds.
+What is written on an anchor is judged by the contract of the view it holds
+(`Node.writtenContract`), so a member that view takes is neither complained of
+nor, an interaction, refused.
 
 An anchor is made only where the view's root may change, which its type tells
 (`Node.flips`): an `if/else`, an `AnyView`, a modifier or a composed view over
-one of them. A view whose body is a `VStack`, a control or a `Group` of one
-view keeps one root while it stands, and what is written on it lands on that
+one of them. A view whose body is a `VStack`, a control or a `ViewScope` of
+one view keeps one root while it stands, and what is written on it lands on that
 root - no element is added where nothing could be lost. An optional `if` and a
 `ForEach` are content alone: no modifier is written on them.
 
@@ -433,15 +525,69 @@ the values it wears read it - which is correct precisely because the walk got
 there: the parent was left alone, so nobody computed newer inputs. A parent that is rebuilt writes fresh
 placeholders for its children, and those go through the full `element` path.
 A clean walk moves nothing: a child's place among its siblings is its
-parent's business.
+parent's business. It enters only the elements a write can reach
+([a subtree nobody reads](#a-subtree-nobody-reads)).
 
 An element keeps what the clean walk needs to build it without its parent:
 a composed view keeps its placeholder, a container keeps its node with the
 content still to run, the environment it provided, the scene it is in, and
-whether its sizes arrive. A leaf keeps nothing, unless it declares visual
+whether its sizes arrive. A leaf keeps nothing, unless it declares control
 states or wears a themed value: then it keeps its authored node, so the clean
 walk can resolve them again ([themes](#themes)). Its properties were computed
 by an ancestor's closure, and a change to them starts at that ancestor.
+
+An element a composed view returns keeps the node its views made where it
+reads something itself: a state it was handed, or what its control states
+follow - the user's press, the pointer, a bound enablement - whether the
+states are its own or its style's, known once the style is applied. A change
+of those starts at the element, and the view that returned it is not built:
+a press or a bound `isEnabled` handed on describes the control alone.
+
+## A subtree nobody reads
+
+A walk enters a kept element only where something at or below it can ask for
+work. Every element says two things of its subtree (`RenderedNode.readBelow`,
+`visitedAlways`):
+
+```text
+  the states read at and below it   exactly, as a set, while they are no
+                                    more than eight (`SubtreeReads.limit`);
+                                    past that, `many`
+  whether every walk visits it      it, or something below it, is one of
+                                    the three every walk asks again
+```
+
+A child whose set holds none of the written states, and which not every walk
+visits, stands as it is: the walk does not enter it, pushes nothing for it and
+makes no patch of it. A view is asked the same as it is carried, so a parent
+built again over carried views enters none that nothing was written below. An
+element whose set is `many` is entered, and its children asked one by one.
+
+The set is exact, so the same write enters the same elements on every run and
+every machine, and the tally's `visited` (diagnostics.md) is a number a test
+asserts. A hashed mask would not give that: nearly every element of a themed
+application reads the theme, and a state sharing the theme's bit would enter
+nearly all of them, in one launch and not the next.
+
+Three things are visited by every walk, whatever was written, so the path to
+each is always entered:
+
+- a view refused its place, asked again
+  ([one value in two places](#one-value-in-two-places));
+- a view holding an `@Environment` slot: its place goes on record again, in
+  the tree's order, for a view built later in the walk to be checked against;
+- an identity scope's holder, built again by every walk, and each entry of
+  the scope, claimed as the walk reaches it - an entry not reached would be
+  parked while it stands on screen.
+
+The summary is said in two places. An element is made in one (`finish`),
+which works it out from the element's reads and its children's summaries. Its
+reads are fixed for its life, so afterwards only a child can change it, and
+children change only as a clean walk writes back the ones it entered: every
+element the walk entered a child of says its summary again on the way back
+up. All the way up, not at the parent of what was built alone - an element two
+levels above a view that came to read another state says so too, or a write
+of that state never reaches the view.
 
 ## Containers run their own content
 
@@ -497,7 +643,7 @@ element too.
 
 ## Transitions
 
-A property that changed on a continuing element carries a `HostTransition`
+A property that changed on a continuing element carries a `HostDescribedMotion`
 beside its new value: the value is the destination and the host animates the
 control to it. An element described for the first time - built, replaced,
 resynced or adopted under a new key - has no before to animate from, so the
@@ -505,29 +651,28 @@ first frame anyone sees is always the value itself. Nothing is written for a
 value with no half way (text, a flag, an enumeration member) or when the
 motion resolves to none.
 
-A value taken away - a visual state left, whose scale the control never
+A value taken away - a control state left, whose scale the control never
 stated - carries the same transition beside its clearing, by the value it was:
 the host knows where the property rests and travels it back there, as it
 traveled out from there ([standing values](../host/tree.md#standing-values)).
 
-A size somebody measures is never animated. Where an element reports its own
-frame, or the layout it stands in is measured, a size comes from a report, and
-animating it would lay the page out at sizes nobody chose, growing from
-nothing on the first report.
+A transition is the element's own: its motion, or the application's. What
+reads the element's frame, or a frame beside it, changes none
+([two rectangles](../host/runtime.md#two-rectangles)).
 
 ## Layout motion
 
 Where children go is the host's own arithmetic - a placement comes from a
 measurement - so it has no property for a transition to ride beside. A layout
-that places children, and an element that answered `.motion(_:)` for itself,
-say how their children animate in `HostPatch.motion`.
+that places children, and an element that answered `.motionLaw(_:)` for itself,
+say how their children animate in `HostPatch.layoutMotion`.
 
 `.inherited` is what a layout is until told otherwise, on both sides, so a
 layout that animates the way the application does says nothing on any message.
 What crosses is an override and its going away; the application always says
 its own motion once. The lanes say which parts of a child's place animate: a
-layout told `.motion(.none, .size)` moves children to new places but gives them
-new sizes at once, and a measured layout's children take their sizes at once.
+layout told `.motionLaw(.none, .size)` moves children to new places but gives them
+new sizes at once.
 
 ## Themes
 
@@ -551,13 +696,35 @@ render; nothing about it crosses to the host. Its rules:
   a composed view's watch stays      written on the view, it stands on the
                                      view's anchor while the view stands -
                                      whichever branch its body shows; a
-                                     `Group` is such a view, in place
+                                     `ViewScope` is such a view, in place
   handlers run after the walk        a write mid-walk would be cleared
 ```
 
 A handler that moves the very value it watches is fired again by the walk of
 its own write; one that moves it every time is a loop, merged into the message
 a few times and then a render per step.
+
+## A number for each value
+
+A picker offers values the hosts never see: they are handed captions, and two
+values may share one. A host that keeps a menu open as it was opened needs to know
+all the same which value a row was shown for. So each value crosses as a number
+(`ValueNumbers`, `Node.valueNumbers`). The differ keeps the values of the element's
+last build with their numbers (`RenderedNode.valueNumbers`) and compares by `==`:
+
+- a value that is still offered keeps its number, wherever it stands now;
+- a value that came takes a number none had, one that went before included;
+- a value offered twice has two numbers, so each row is one.
+
+What stands where it stood at either end is not looked for, so a value put in or
+taken out costs a walk of the list and not a search for each. The numbers alone
+change where captions stand the same, so two documents of one name that swapped
+places still change the patch.
+
+A row is told by the number and the host finds its place among the numbers it holds
+now: the user's choice is the value they saw, though others came before it, and none
+once it is gone. One number for the whole list refused every row of an open menu as
+soon as one printer more was found.
 
 ## Created and destroying
 
@@ -575,10 +742,12 @@ An element's engines are registered under numbers it keeps, so a render hands
 the newest closure - this render's captures - and its priority to the engine
 that already has a number, which moves in the board's order where the priority
 changed, ties still by number. A different count is a different set of engines and starts over, as
-with watches. The engines a conversion needs are armed beside the author's
-own, ahead of them, in property order: every conversion of its chain, the one
-nearest the sources first, each once however many properties share it ([a
-chain of conversions](journeys.md#a-chain-of-conversions)). A board that has
+with watches. An engine that animates a state claims the state's `AnimatingEngine` as it is
+armed and lets it go as it is forgotten; one a state refuses stands inert
+([an engine that animates](channels.md#an-engine-that-animates)). The
+conversions whose results the element wears are worn in the conversions'
+graph, every conversion of each chain once, and let go as the element leaves
+([the graph of destinations](channels.md#the-graph-of-destinations)). A board that has
 forgotten an element's engines, as after a session claimed afresh, gets them
 again under fresh numbers, which the element keeps from then on. A replaced
 element arms its engines only after the old one is let go, under fresh
@@ -594,28 +763,26 @@ the walk and two runs of one tree number alike. The registration set is sent
 whenever it changed, an emptied set included: an element that stops tying a
 property has to say so. A registration names the state rather than its number,
 which is issued later; it carries the conversion the state is the derived side
-of, if it is one, which the differ arms engines for on the element wearing it,
-and which of the view's values it is - the property's group, plus a color's.
+of, if it is one, which the element wearing it wears in the graph, and which
+of the view's values it is - the property's group, plus a color's.
 
-What `.inherited` means for a driven value can be answered only here: the host
-knows what the application says, while an element's motion plan answers per
-kind of value. The differ resolves it and leaves the answer on the state's
-storage, which applies it at every crossing. Two live elements resolving the
-same state differently is a complaint; the one described last wins. The state
-keeps each live element's answer (`answers`), dropped with its tie or with the
-element, and the walk says a difference once it is done - after it let go of
-what left, so an element replaced in the same render answers nothing.
+`.inherited` on a driven state is the application's motion: the differ leaves
+it on the state's storage, which applies it at every crossing. No element
+showing the state answers it - a channel is every receiver's
+([which motion](channels.md#which-motion)). The channels an element follows
+with no property - its engines', its readings' - are tied the same way and
+told to the host apart (`HostPatch.consumed`).
 
-## Aims and readings on an element
+## Handles and readings on an element
 
-An aim written on a view takes where the element stands: the keys from the
+A handle pinned on a view holds where the element stands: the keys from the
 root down to it, the key the element settled on last (`Differ.standing` as
-the element is prepared). A key is distinct among siblings alone, so two
-views named alike under two parents are two aims, each reaching its own; the
-act sends the keys as its first argument and the host walks them from its
-root (`MountedTree.aimed`). The content a composed view unwraps to may carry
-an aim of its own on its root, which is the same element and takes the same
-place.
+the element is described, [pins follow the tree](acts.md#pins-follow-the-tree)).
+A key is distinct among siblings alone, so two views named alike under two
+parents are two places, each handle reaching its own; the act sends the keys
+as its first argument and the host walks them from its root
+(`MountedTree.element(for:)`). The content a composed view unwraps to may carry a
+handle of its own on its root, which is the same element and one more pin.
 A reading asked for with `.samples` is held by the element and keyed by its
 target, so a view described again replaces its own reading.
 
@@ -630,6 +797,41 @@ with no transition and nothing cleared; an arranged child list is the whole
 list in order, each child merged with what the earlier patch said about it.
 
 A patch is empty - and its parent leaves it out - when it says nothing beyond
-naming the element. A transition never counts on its own, since it names a
-property in `properties`. A changed set of driven states counts, an emptied set
-included, because it is the only field that says "untie".
+naming the element. Every field that tells the host something counts on its
+own: a changed interaction or a changed set of followed states as much as a
+property, each set only where it differs from what the host holds. A
+transition never counts on its own, since it names a property in
+`properties`. A changed set of driven states counts, an emptied set included,
+because it is the only field that says "untie". `HostRenderTests` names every
+field of a patch, so a new one is told before it can be left out.
+
+## Identity across branches
+
+A view's `identityScope(keeping:)` reserves its listed keys for the subtree.
+The differ matches those keys against the scope's previous declarations
+before reconciling individual parents. A scoped mount has a unique numeric
+element ID. Moving it describes its complete subtree at the new location
+so its handles, providers and inherited state follow its destination.
+The previous parent can disappear in the same update. Ordinary identities
+and identities belonging to another scope keep their own matching rules.
+
+The scope creates content on first appearance. A reserved view with no
+current declaration lives under the scope's hidden holder, enabled and
+reading as the scope does. Its
+last declaration carries the providers it had when visible. The holder is walked
+last, the outermost view first, and an old declaration gives way: of the views
+the scope keeps it holds only those it held on the walk before (`parkingDepth`),
+so one shown elsewhere since keeps what that place said of it, and one whose key
+was given up is not made again (`Entry.reservations`). Closing it
+removes its declaration and its reservation. The normal removal path then
+revokes its handlers and releases its mount. A duplicate visible declaration
+for a reserved key reports a diagnostic and the first occurrence stands.
+
+A bar's groups and their items are none of a scope's (`Differ.childWork`),
+whatever keys they wear: a bar holds its items in native views of its own, so
+an item on another bar is another element
+([a page's actions](../host/pages.md#a-pages-actions)).
+Nor is what the library names itself: a list's entries, by their records; a
+page, by a sheet's item, a tab or a route; and what a popover shows for an
+item, a layout's holder and a dot (`LibraryIdentity`). Any of them may be
+spelled as a view the scope keeps.

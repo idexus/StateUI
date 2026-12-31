@@ -8,6 +8,9 @@ public struct TestDiscoveryQuery: Codable, Equatable, Sendable {
     /// The folder, as a file URI: the connection's own where left out.
     public var folderUri: String?
 
+    /// A package to expand to its tests.
+    public var suite: String?
+
     /// The suites of `folderUri` for `host`.
     public init(host: HostFamily?, folderUri: String? = nil) {
         self.host = host
@@ -17,7 +20,7 @@ public struct TestDiscoveryQuery: Codable, Equatable, Sendable {
 
 /// One suite a folder holds, and how it runs.
 public struct TestSuiteDescription: Codable, Equatable, Sendable {
-    /// A package's own tests, by `swift test`; or a host's suite, as `stateui repo test` runs it.
+    /// A SwiftPM package or a platform host suite.
     public enum Kind: String, Codable, Sendable {
         case package, host
     }
@@ -50,6 +53,9 @@ public struct TestSuiteList: Codable, Equatable, Sendable {
     public var host: HostFamily?
     public var suites: [TestSuiteDescription]
 
+    /// Individual tests when a suite was expanded.
+    public var tests: [TestEntry]?
+
     /// `host`'s `suites`.
     public init(host: HostFamily?, suites: [TestSuiteDescription]) {
         self.host = host
@@ -65,8 +71,12 @@ public struct TestRunRequest: Codable, Equatable, Sendable {
     /// A suite on a device: its device, simulator, emulator or guest.
     public var device: String?
     public var folderUri: String?
-    /// Only the tests whose names this matches, as `swift test --filter` takes it.
+    /// A SwiftPM filter expression for a package or comma-separated names for a host suite.
     public var filter: String?
+    /// Exact names, independently resolved against the package.
+    public var selectors: [String]?
+    /// Opaque test identifiers returned by discovery.
+    public var ids: [String]?
 
     /// Suite `suite` of `folderUri` for `host`, on `device` where it runs on one, `filter`ed where given.
     public init(suite: String, host: HostFamily?, device: String? = nil, folderUri: String? = nil, filter: String? = nil) {
@@ -75,5 +85,22 @@ public struct TestRunRequest: Codable, Equatable, Sendable {
         self.device = device
         self.folderUri = folderUri
         self.filter = filter
+    }
+}
+
+/// One test offered by a package or project runner.
+public struct TestEntry: Codable, Equatable, Sendable {
+    /// Stable identifier in this suite.
+    public let id: String
+    /// Reader-facing name.
+    public let name: String
+    /// Names that select this test, including its groups.
+    public let selectors: [String]
+
+    /// A test and its exact selection names.
+    public init(id: String, name: String, selectors: [String]) {
+        self.id = id
+        self.name = name
+        self.selectors = selectors
     }
 }

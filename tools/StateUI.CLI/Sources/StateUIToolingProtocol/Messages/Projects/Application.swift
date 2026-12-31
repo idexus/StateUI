@@ -7,7 +7,7 @@ public struct Application: Codable, Equatable, Sendable {
     public var id: String
     /// Its name, which its products are named after: `Gallery`.
     public var name: String
-    /// What names it to every platform, from its `stateui.json`: `com.stateui.gallery`.
+    /// What names it to every platform, from its `stateui.json`: `dev.stateui.gallery`.
     public var identifier: String
     /// The name shown to its user: its `stateui.json`'s `name`, else its name.
     public var displayName: String

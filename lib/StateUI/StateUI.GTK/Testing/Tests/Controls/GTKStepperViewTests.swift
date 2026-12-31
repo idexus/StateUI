@@ -14,7 +14,7 @@ final class GTKStepperViewTests: XCTestCase {
     func testAStepperWritesTheDecimalsItsStepTakes() throws {
         try onUIThread {
             let level = State(wrappedValue: 0.5)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { Stepper(level.projectedValue).minimum(0).maximum(1).step(0.25) }
             }
             let stepper = try XCTUnwrap(host.views(GTKStepperView.self).first)

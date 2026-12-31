@@ -3,6 +3,10 @@ import StateUI
 /// Page-owned native toolbar and menu items.
 struct ToolbarSample: SampleContent, ExampleContent {
     // listing: ToolbarSample
+    /// Where the gallery is: this sample stands every sample page's title at
+    /// the bar's start.
+    let nav: Navigation
+
     @State private var saved = 0
     @State private var recent = ["notes.txt", "budget.csv"]
 
@@ -30,19 +34,32 @@ struct ToolbarSample: SampleContent, ExampleContent {
     /// Whether the page is a favorite: a setting on the bar and in the File
     /// menu, one state for both.
     @State private var favorite = false
+    // The size the page is shown at, chosen on the bar.
+    @State private var zoom = 100
 
-    /// Whether Save's menu opens as the button is held rather than from an
+    /// Whether Save's menu opens on a long press of the button rather than from an
     /// arrow of its own.
-    @State private var saveHeld = false
+    @State private var saveMenuOnLongPress = false
 
     /// Whether Sort shows the arrow saying its click opens a menu.
     @State private var sortArrow = true
 
+    /// Whether Sort stands in a group of its own rather than alone.
+    @State private var groupOfOne = false
+
     /// Whether the branch declaring the actions is disabled.
     @State private var locked = false
 
+    /// Whether Clear stands behind More.
+    @State private var offersClear = true
+
     /// Whether the page shows the bar at its foot.
     @State private var atFoot = true
+
+    /// The words typed for the foot's bar, which shows them as they change.
+    @State private var footWords = "Ready"
+    @State private var roomAtFoot = false
+    @State private var statusIcon = true
     // listing: end
 
     static let id = "toolbar"
@@ -58,18 +75,18 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 DebugInfoLabel()
 
                 Text("Saved \(saved) time(s)")
-                    .fontSize(17)
+                    .font(.size(17))
 
                 Text(recent.isEmpty ? "No recent files" : recent.joined(separator: ", "))
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
 
                 Text(favorite ? "A favorite" : "Not a favorite")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
 
                 Text("Press Save, Add and the star; Sort and Save's arrow open menus; More holds two sections.")
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
 
                 SectionTitle("Where the actions stand")
@@ -79,162 +96,148 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 switchRow($overSidebar, "Over the sidebar", id: "toolbar.overSidebar")
                 switchRow($hidesWithSidebar, "Hidden with the sidebar", id: "toolbar.hidesWithSidebar")
 
+                SectionTitle("Where the title stands")
+
+                switchRow(nav.$titleAtStart, "Title at the start", id: "toolbar.titleAtStart")
+
                 SectionTitle("A picture and its words")
 
                 switchRow($addWords, "Add's words beside its picture", id: "toolbar.addWords")
 
                 SectionTitle("A button's menu")
 
-                switchRow($saveHeld, "Save's menu held", id: "toolbar.saveHeld")
+                switchRow($saveMenuOnLongPress, "Save's menu on a long press", id: "toolbar.saveHeld")
                 switchRow($sortArrow, "Sort's arrow", id: "toolbar.sortArrow")
+
+                SectionTitle("A group of one")
+
+                switchRow($groupOfOne, "Sort in a group of its own", id: "toolbar.groupOfOne")
+                switchRow($offersClear, "Clear behind More", id: "toolbar.offersClear")
 
                 SectionTitle("At the page's foot")
 
                 switchRow($atFoot, "The bar at the foot", id: "toolbar.atFoot")
+                switchRow($statusIcon, "Show the status icon", id: "toolbar.statusIcon")
+                switchRow($roomAtFoot, "Room at the foot", id: "toolbar.roomAtFoot")
+
+                TextField($footWords)
+                    .accessibilityIdentifier("toolbar.footWords")
+                    .accessibilityLabel("Words on the foot's bar")
+                    .placeholder("Words on the foot's bar")
             }
             .spacing(12)
             // The page's actions, declared where their state lives: they follow
             // it as the body builds - `saved` decides whether Clear can be pressed,
             // `recent` whether Duplicate and Forget last can, `addWords` Add's
-            // words, the four switches where the group stands.
+            // words, the four switches where Save and Add's group stands,
+            // `groupOfOne` whether Sort stands in a group of its own.
             .toolbar {
                 ToolbarGroup {
                     // Its click its own, its menu apart: from an arrow of its
-                    // own, or held.
-                    ToolbarButton("Save")
-                        .id("save")
-                        .onClicked { saved += 1 }
-                        .menu(saveHeld ? .held : .split) {
-                            MenuItem("Save a copy")
-                                .id("saveCopy")
-                                .onClicked {
-                                    saved += 1
-                                    added += 1
-                                    recent.append("copy\(added).txt")
-                                }
-                        }
+                    // own, or held - its context menu.
+                    let save = Button("Save") { saved += 1 }.id("save")
+                    let saveCopy = Button("Save a copy", action: saveACopy).id("saveCopy")
+                    if saveMenuOnLongPress {
+                        save.contextMenu { saveCopy }
+                    } else {
+                        save.menu { saveCopy }
+                    }
 
                     // A picture alone, unless it asks for its words beside it.
-                    ToolbarButton("Add")
+                    Button(action: add) { Label("Add", icon: "menu_duplicate.png") }
                         .id("add")
-                        .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                        .showsText(addWords)
-                        .onClicked {
-                            added += 1
-                            recent.append("file\(added).txt")
-                        }
+                    .shows(addWords ? .textAndIcon : .automatic)
                 }
                 .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
                 .hidesWithSidebar(hidesWithSidebar)
 
-                // A menu its click opens, an arrow saying so.
-                ToolbarButton("Sort")
-                    .id("sort")
-                    .showsMenuArrow(sortArrow)
-                    .menu {
-                        MenuItem("A to Z").id("sort.up").onClicked { recent.sort() }
-                        MenuItem("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
-                    }
+                // Alone, or the one item of a group its author declared.
+                if groupOfOne {
+                    ToolbarGroup { sort }
+                } else {
+                    sort
+                }
 
                 // A setting: on and off, its filled star while on.
-                ToolbarToggle("Favorite", isOn: $favorite)
+                Toggle(isOn: $favorite) { Label("Favorite", icon: favorite ? "menu_star_on.png" : "menu_star.png") }
                     .id("favorite")
-                    .icon(
-                        ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
-                        on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
+
+                // A choice: the bar's button says the size chosen, its menu
+                // the sizes, the chosen one checked.
+                Picker([50, 100, 200], selection: $zoom) { "\($0)%" }
+                    .id("zoom")
 
                 // Behind More, each group a section of its menu: these two
-                // together, Clear apart.
-                ToolbarGroup {
-                    ToolbarButton("Duplicate")
-                        .id("duplicate")
-                        .isEnabled(!recent.isEmpty)
-                        .onClicked {
-                            added += 1
-                            recent.append("copy\(added).txt")
-                        }
-
-                    ToolbarButton("Forget last")
-                        .id("forgetLast")
-                        .isEnabled(!recent.isEmpty)
-                        .onClicked { recent.removeLast() }
-                }
-                .placement(at: .overflow)
-
-                ToolbarButton("Clear")
-                    .id("clear")
-                    .placement(at: .overflow)
-                    .role(.destructive)
-                    .isEnabled(saved > 0)
-                    .onClicked { saved = 0 }
+                // together, the link and Clear apart.
+                overflowCommands()
             }
             // The bar at the page's foot, by the same rules: words nobody
             // chooses at its start, an action at its end - its click its own,
-            // its menu apart, a submenu in it - and its overflow.
+            // its menu apart, a submenu in it - and its overflow; a desktop
+            // stands its buttons bare there.
             .toolbar(.bottom) {
                 if atFoot {
-                    ToolbarLabel(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
-                        .id("foot.files")
-                        .placement(at: .start)
+                    // The two forms use the toolbarLabel and toolbarText roles in AppStyles.
+                    if statusIcon {
+                        Label($footWords, icon: "menu_duplicate.png")
+                            .id("foot.words")
+                            .placement(at: .start)
+                    } else {
+                        Text($footWords)
+                            .id("foot.words")
+                            .placement(at: .start)
+                    }
 
-                    ToolbarButton("Save")
-                        .id("foot.save")
-                        .onClicked { saved += 1 }
-                        .menu(.split) {
-                            MenuItem("Save a copy")
-                                .id("foot.save.copy")
-                                .onClicked { saved += 1 }
+                    // Clear, then the bar's room, which stands Save at the
+                    // far end - where the platform's bar keeps room among
+                    // its items.
+                    if roomAtFoot {
+                        Button("Clear") { saved = 0 }
+                            .id("foot.clear")
 
-                            Menu("Save as") {
-                                MenuItem("Text")
-                                    .id("foot.save.text")
-                                    .onClicked { saved += 1 }
+                        Spacer()
+                    }
 
-                                MenuItem("PDF")
-                                    .id("foot.save.pdf")
-                                    .onClicked { saved += 1 }
-                            }
-                        }
+                    footSave
 
                     // In the bar's overflow, its menu a submenu there.
-                    ToolbarButton("Export")
-                        .id("foot.export")
-                        .placement(at: .overflow)
-                        .menu {
-                            MenuItem("As text")
-                                .id("foot.export.text")
-                                .onClicked {
-                                    added += 1
-                                    recent.append("export\(added).txt")
-                                }
+                    Menu("Export") {
+                        Button("As text") { export(as: "txt") }
+                            .id("foot.export.text")
 
-                            MenuItem("As PDF")
-                                .id("foot.export.pdf")
-                                .onClicked {
-                                    added += 1
-                                    recent.append("export\(added).pdf")
-                                }
-                        }
+                        Button("As PDF") { export(as: "pdf") }
+                            .id("foot.export.pdf")
+                    }
+                    .id("foot.export")
+                    .placement(at: .overflow)
                 }
             }
-            // The desktop File menu, declared the same way: Save, and the recent
-            // files following the state.
+            // The desktop File menu, declared the same way: Save, a line, and
+            // the recent files following the state.
             .menuBar {
                 Menu("File") {
-                    MenuItem("Save")
+                    Button("Save") { saved += 1 }
                         .id("save")
-                        .onClicked { saved += 1 }
+
+                    // The menu's own line, parting Save from what follows.
+                    Separator()
 
                     // The bar's setting again, checked as the state is.
-                    MenuToggle("Favorite", isOn: $favorite)
+                    Toggle(isOn: $favorite) { Label("Favorite", icon: favorite ? "menu_star_on.png" : "menu_star.png") }
                         .id("favorite")
 
                     Menu("Recent") {
                         recent.map { file in
-                            MenuItem(file)
+                            Button(file) { recent.removeAll { $0 == file } }
                                 .id(file)
-                                .onClicked { recent.removeAll { $0 == file } }
                         }
+
+                        // A line with an id: the files before it come and go.
+                        Separator()
+                            .id("recent.line")
+
+                        Button("Forget all") { recent.removeAll() }
+                            .id("recent.forgetAll")
                     }
                     .id("recent")
                     .isEnabled(!recent.isEmpty)
@@ -252,9 +255,91 @@ struct ToolbarSample: SampleContent, ExampleContent {
         .spacing(12)
     }
 
+    @ToolbarGroupBuilder private func recentCommands() -> ToolbarGroupContent {
+        Button("Duplicate", action: duplicate)
+            .id("duplicate")
+            .isEnabled(!recent.isEmpty)
+        Button("Forget last") { recent.removeLast() }
+            .id("forgetLast")
+            .isEnabled(!recent.isEmpty)
+    }
+
+    @ToolbarBuilder private func overflowCommands() -> ToolbarContent {
+        ToolbarGroup {
+            recentCommands()
+        }
+        .placement(at: .overflow)
+        // A link given its place: the command opening its address in
+        // the browser.
+        Link("StateUI on the Web", address: "https://stateui.dev")
+            .id("web")
+            .placement(at: .overflow)
+        Button("Clear") { saved = 0 }
+            .id("clear")
+            .placement(at: .overflow)
+            .role(.destructive)
+            .isEnabled(saved > 0)
+            // Shown as the switch below says, the bar described
+            // again alone.
+            .isVisible($offersClear)
+        // Words behind More: an entry nobody chooses.
+        Text("Saved \(saved) time(s)")
+            .id("savedCount")
+            .placement(at: .overflow)
+    }
+
+    /// Sort opens its menu on a click.
+    private var sort: Menu {
+        Menu("Sort") {
+            Button("A to Z") { recent.sort() }.id("sort.up")
+            Button("Z to A") { recent.sort(by: >) }.id("sort.down")
+        }
+        .id("sort")
+        .showsMenuArrow(sortArrow)
+    }
+
+    /// The foot's Save: its click its own, its menu apart, a submenu in it.
+    private var footSave: Button {
+        Button("Save") { saved += 1 }
+            .id("foot.save")
+            .menu {
+                Button("Save a copy") { saved += 1 }
+                    .id("foot.save.copy")
+
+                Menu("Save as") {
+                    Button("Text") { saved += 1 }
+                        .id("foot.save.text")
+
+                    Button("PDF") { saved += 1 }
+                        .id("foot.save.pdf")
+                }
+            }
+    }
+
+    private func saveACopy() {
+        saved += 1
+        added += 1
+        recent.append("copy\(added).txt")
+    }
+
+    private func add() {
+        added += 1
+        recent.append("file\(added).txt")
+    }
+
+    private func duplicate() {
+        added += 1
+        recent.append("copy\(added).txt")
+    }
+
+    private func export(as kind: String) {
+        added += 1
+        recent.append("export\(added).\(kind)")
+    }
+
     /// A switch and what it says, told apart for scripts by `id`.
     private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-        Switch(words, isOn: value)
+        Toggle(words, isOn: value).kind(.switch)
             .accessibilityIdentifier(id)
     }
     // listing: end
@@ -262,54 +347,74 @@ struct ToolbarSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Save and Add are on the page's bar. Clear is a destructive item in the "
-                + "native overflow, enabled once something is saved.")
-                .fontSize(12)
+                + "native overflow, enabled once something is saved; the count of saves stands there too, "
+                + "a `Text` nobody chooses, and a `Link` placed there opens its address in the browser.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The gallery's own actions stand at the edge on every page; the sample's "
                 + "group comes in from the title's side. `order: 1` moves it after them, "
                 + "`.start` takes it to the other edge.")
-                .fontSize(12)
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Text("Title at the start stands every sample page's title right after the way back, "
+                + "`.pageTitlePosition(.start)` on the page - a change on iOS and on the Web, whose bars stand it "
+                + "in their middle; a desktop's and Android's stand it there already. A pushed page in Navigation "
+                + "says it of itself from a state.")
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Text("At the foot, a `Spacer` is the bar's room between Clear and Save, where the platform's bar keeps "
+                + "room among its items.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Over the sidebar, the group stands in the sidebar's part of the bar; "
                 + "with the sidebar hidden it moves to the detail's start, or hides with it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Add shows its picture alone, its words in its tip; `.showsText(true)` "
+            Text("Add shows its picture alone, its words in its tip; `.shows(.textAndIcon)` "
                 + "puts them beside it where the platform's bar can.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Sort is a menu its click opens, an arrow saying so where the platform's bar "
                 + "draws one. Save splits: its click saves, and Save a copy opens from its arrow "
-                + "- or, held, as the button is held.")
-                .fontSize(12)
+                + "- or, with the switch on, on a long press of the button.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("The star is a `ToolbarToggle`: the platform's two-state button, its filled "
-                + "picture while on. The File menu's `MenuToggle` holds the same state.")
-                .fontSize(12)
+            Text("A group of one is a `ToolbarGroup` holding one item. Where the platform draws a group's "
+                + "ground, Sort stands on it with the switch on, and bare with it off. The bar at the foot draws "
+                + "none on a desktop: its buttons stand bare, lit under the pointer.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Recent files live in the desktop File menu, after Save: "
-                + "Add puts one there, choosing one removes it, and the submenu is disabled "
-                + "while it is empty.")
-                .fontSize(12)
+            Text("The star is a `Toggle`: on the bar the platform's two-state button, its filled "
+                + "picture while on; in the File menu an entry checked as the same state is, its pictures "
+                + "beside it where the menu draws them.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("The bar at the foot is `.toolbar(.bottom)`: a phone's bottom toolbar, a desktop's thin "
-                + "status bar. Its `ToolbarLabel` counts the recent files, and its Save saves as the top one does: "
-                + "a click its own, its arrow a menu holding Save as, a submenu. Export stands in the bar's "
-                + "overflow, its menu a submenu there.")
-                .fontSize(12)
+            Text("Recent files live in the desktop File menu, after Save and a `Separator`, the menu's "
+                + "own line: Add puts one there, choosing one removes it, and the submenu is disabled "
+                + "while it is empty. Its own line parts the files from Forget all, and has an id, as "
+                + "the files before it come and go.")
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Text("On the Web, turn on In the gallery's own style in Appearance. "
+                + "Toggle the status icon here to compare the semibold label and the regular text. "
+                + "A native bar may use its own font.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Lock disables the view declaring the actions: its switches go out of reach, "
                 + "and Save, Add, Sort, the star, Clear and the File menu's items with them. The gallery's own "
                 + "actions, declared around it, stay.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

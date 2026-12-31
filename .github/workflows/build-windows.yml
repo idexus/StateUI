@@ -1,6 +1,6 @@
 # The core's suites on Windows - the library, the host layer, the
-# conformance runner and the application-testing package - and the Gallery's
-# and starter application's. The WinUI host's stands in winui.yml, the stateui
+# conformance runner and the application-testing package - plus CapacityKit and
+# the apps. The WinUI host's stands in winui.yml, the stateui
 # tool's in cli.yml.
 #
 # Windows is the second machine this library is built on, which is what makes
@@ -9,8 +9,7 @@
 #
 # Nothing about this platform is preinstalled - the runner has Visual Studio and
 # no Swift at all. swiftc reads the MSVC headers and import libraries through
-# LIB and INCLUDE, which a developer-environment step sets, `swift test` having
-# no script in front of it.
+# LIB and INCLUDE, which the developer environment step sets for the CLI and its packages.
 #
 # `windows-2025` carries Visual Studio 2026 (v18) under
 # `C:\Program Files\Microsoft Visual Studio\18\Enterprise`. Nothing here names a
@@ -46,9 +45,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
-      # HERE it is needed: `swift test` compiles and LINKS on its own, with no
-      # script in front of it to set MSVC up, and swiftc reads the C
-      # runtime and Windows SDK through LIB and INCLUDE.
       - name: Visual Studio developer environment
         uses: compnerd/gha-setup-vsdevenv@v7
 
@@ -72,6 +68,7 @@ jobs:
       # there, LOCALAPPDATA is not), so the profile is reached through
       # USERPROFILE, which is.
       - name: Find and report the toolchain
+        id: toolchain
         run: |
           $roots = @(
             "$env:USERPROFILE\AppData\Local\Programs\Swift",
@@ -106,24 +103,45 @@ jobs:
       # separator or a line ending goes wrong if one ever does. The working tree
       # is LF on every machine - .gitattributes says so - so a red test here is
       # about the code and not about the checkout.
-      - name: Swift tests
-        run: swift test
+      - name: Test StateUI
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite core
 
       - name: Host layer tests
-        run: swift test --package-path lib/StateUI/StateUI.Host
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer
 
       # The conformance runner's own rules and every contract's family complete,
       # pure Swift: no host runs here, so no verdict is read or written.
       - name: Conformance runner tests
-        run: swift test --package-path lib/StateUI/StateUI.Conformance
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite conformance
 
       - name: Application-testing package tests
-        run: swift test --package-path lib/StateUI/StateUI.Testing
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite testing
 
       # In this job rather than one of their own, as on macOS and Linux: here a
       # job sets Swift and Visual Studio up first, at the steps above.
       - name: Gallery tests
-        run: swift test --package-path apps/Gallery
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
 
+      - name: CapacityKit tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite capacitykit
+      - name: Aura tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite aura
+      - name: Notes tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite notes
+      - name: PackLight tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite packlight
       - name: HelloWorld tests
-        run: swift test --package-path apps/HelloWorld
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld
+
+      - name: Test Studio
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite studio

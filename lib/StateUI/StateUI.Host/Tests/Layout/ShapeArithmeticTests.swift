@@ -8,7 +8,7 @@ import XCTest
 @MainActor
 final class ShapeArithmeticTests: XCTestCase {
     private let square = Rect(x: 0, y: 0, width: 10, height: 10)
-    private let wide = LayoutSize(width: 80, height: 40)
+    private let wide = Size(width: 80, height: 40)
 
     /// Fitted, a geometry keeps its proportions, as large as the room allows, in the room's middle.
     func testAFittedGeometryKeepsItsProportionsInTheMiddle() {
@@ -28,10 +28,10 @@ final class ShapeArithmeticTests: XCTestCase {
         let line = Rect(x: 0, y: 0, width: 40, height: 0)
 
         XCTAssertEqual(
-            ShapeArithmetic.placement(of: line, in: LayoutSize(width: 80, height: 10), aspect: .fit, transform: nil),
+            ShapeArithmetic.placement(of: line, in: Size(width: 80, height: 10), aspect: .fit, transform: nil),
             [2, 0, 0, 2, 0, 5])
         XCTAssertEqual(
-            ShapeArithmetic.placement(of: line, in: LayoutSize(width: 80, height: 10), aspect: .stretch, transform: nil),
+            ShapeArithmetic.placement(of: line, in: Size(width: 80, height: 10), aspect: .stretch, transform: nil),
             [2, 0, 0, 1, 0, 5])
     }
 
@@ -51,10 +51,10 @@ final class ShapeArithmeticTests: XCTestCase {
     /// A shape's own transform is the six numbers of its matrix; any other count, or a number that is no number, is
     /// none.
     func testAShapesTransformIsSixFiniteNumbers() {
-        let six: HostValue = .values([1, 0, 0, 1, 10, 20].map { HostValue.number($0) })
+        let six: MemberValue = .values([1, 0, 0, 1, 10, 20].map { MemberValue.number($0) })
         XCTAssertEqual(ShapeArithmetic.transform(six), [1, 0, 0, 1, 10, 20])
-        XCTAssertNil(ShapeArithmetic.transform(.values([1, 0, 0, 1, 10].map { HostValue.number($0) })))
-        XCTAssertNil(ShapeArithmetic.transform(.values([1, 0, 0, Double.nan, 10, 20].map { HostValue.number($0) })))
+        XCTAssertNil(ShapeArithmetic.transform(.values([1, 0, 0, 1, 10].map { MemberValue.number($0) })))
+        XCTAssertNil(ShapeArithmetic.transform(.values([1, 0, 0, Double.nan, 10, 20].map { MemberValue.number($0) })))
         XCTAssertNil(ShapeArithmetic.transform(nil))
     }
 }

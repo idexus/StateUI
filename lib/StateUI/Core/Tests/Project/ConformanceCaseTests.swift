@@ -36,7 +36,7 @@ final class ConformanceCaseTests: XCTestCase {
     /// lets it; whatever the application's process does, steps wait for, so a verdict is never the machine's speed.
     func testTheClockWaitsOnlyForAnotherProcess() throws {
         let cases = SourceTree.repository.appendingPathComponent("lib/StateUI/StateUI.Conformance/Sources/Contract")
-        let anotherProcess: Set<String> = ["WebViewTests.swift"]
+        let anotherProcess: Set<String> = ["WebViewFamily.swift"]
         var clocked: [String] = []
         for file in try SourceTree.files(under: cases, entering: { _ in true }) where file.hasSuffix(".swift") {
             let name = (file as NSString).lastPathComponent

@@ -11,28 +11,49 @@ extension WebElement {
     /// Listens for what the element asks to hear, once for each kind; a kind it stops asking for is heard and let go.
     func listenForTheUser() {
         guard let view else { return }
-        let hearing = element.hearing
+        // A private value is dragged as the browser's own drag and drop, its picture under the pointer.
+        let hearing = element.carriesLocalValue ? element.hearing.subtracting([.drags]) : element.hearing
         if hearing.contains(.taps), !listening.contains(.taps) {
             listening.insert(.taps)
             view.hearPress { [weak self] phase, at, size, byFinger in
-                self?.heard(.taps, .press(phase, at: at, size: size, byFinger: byFinger))
+                guard let self else { return }
+                if phase == .began { pressedByFinger = byFinger }
+                fingerPressTapped = phase == .ended && ButtonPress.isOver(at, in: size, byFinger: byFinger)
+                heard(.taps, .press(phase, at: at, size: size, byFinger: byFinger))
             }
             view.listen("click") { [weak self] in
                 // A pointer's tap is its press's; a click no pointer made - the keyboard's, a screen reader's - taps,
-                // and a run of clicks counts as the page counts it. A label's click comes again as its control's.
+                // and a run of clicks counts as the page counts it, a finger's as the view does. A label's click comes
+                // again as its control's.
                 guard let self, !WebRelay.eventPassesToControl else { return }
-                let clicks = WebRelay.eventClicks
-                guard clicks == 0 || (element.number(.tapCount) ?? 1) > 1 else { return }
+                var clicks = WebRelay.eventClicks
+                if clicks > 0, pressedByFinger, fingerPressTapped {
+                    clicks = fingerTaps.tapped(at: WebRelay.eventPoint, time: .milliseconds(WebRelay.eventTime))
+                } else if clicks > 0, pressedByFinger {
+                    fingerTaps.tappedNothing()
+                }
+                guard clicks == 0 || element.countsTapRuns else { return }
                 heard(.taps, .tap(run: clicks))
             }
             view.hear(.activate) { [weak self] in self?.heard(.taps, .tap(run: 0)) }
         }
-        if hearing.contains(.holds) {
-            view.holdTime = element.holdDuration ?? HandReading.hold
-            if !listening.contains(.holds) {
-                listening.insert(.holds)
-                view.listenForHold { [weak self] in self?.held() }
+        // The view's own press, told as a tap's is, with no tap.
+        if hearing.contains(.presses), !listening.contains(.presses) {
+            listening.insert(.presses)
+            view.hearPress { [weak self] phase, at, size, byFinger in
+                self?.heard(.presses, .press(phase, at: at, size: size, byFinger: byFinger))
             }
+        }
+        if hearing.contains(.longPresses) {
+            view.longPressTime = element.longPressDuration ?? HandReading.longPress
+            if !listening.contains(.longPresses) {
+                listening.insert(.longPresses)
+                view.listenForLongPress { [weak self] in self?.longPressed() }
+            }
+        }
+        // The listener stays; the mark says whether the view hears a long press now, and one that hears none has its taps.
+        if listening.contains(.longPresses) {
+            view.attribute("data-holds", hearing.contains(.longPresses) ? "" : nil)
         }
         if !hearing.isDisjoint(with: Self.presses), listening.isDisjoint(with: Self.presses) {
             listening.formUnion(Self.presses)
@@ -51,25 +72,27 @@ extension WebElement {
                 }
             }
         }
-        if element.handler(.isFocusedChanged) != nil, !listensForFocus {
+        if element.type == SplitDividerContract.nodeType || element.handler(.isFocusedChanged) != nil, !listensForFocus {
             listensForFocus = true
             view.hear(.within) { [weak self] in self?.send(.isFocusedChanged, [.bool(WebRelay.eventDetail != 0)]) }
         }
         // The touch and the selection are the view's while it hears the hand itself, the page's again once it does not:
         // a layout's hand keeps the page's scroll across its axis.
-        let way = element.handWay
+        let way = element.handTakesWay
         view.handTouch = hearing.contains(.hand) ? (way == .everyWay ? "none" : way == .vertical ? "pan-x" : "pan-y")
             : hearing.isDisjoint(with: Self.presses) ? nil : "none"
         view.style("-webkit-touch-callout", hearing.contains(.hand) ? "none" : nil)
         view.isTapped = hearing.contains(.taps) && !view.isControl
-        view.offerDrag(element.dragAndDrop) { [weak self] heard in
+        view.offerDrag(element.dragAndDropOffer, carriesPart: element.carriesLocalValue) { [weak self] heard in
             guard let self, let host else { return }
             element.hear(heard, in: host.runtime)
         }
+        // The surface owning the part is the host layer's to say: the one its source offers it to, no surface around.
+        WebRelay.partOwner(view.node, (element.localDropTarget?.native as? WebElement)?.view?.node ?? 0)
     }
 
     /// The DOM's pointer events, and what each says to the element.
-    private static let pointerEvents: [(String, Event)] = [
+    private static let pointerEvents: [(String, EventKey)] = [
         ("pointerenter", .pointerEntered), ("pointerleave", .pointerExited), ("pointermove", .pointerMoved),
         ("pointerdown", .pointerPressed), ("pointerup", .pointerReleased),
     ]
@@ -119,7 +142,7 @@ extension WebElement {
             // The browser tells a trackpad's pinch as a wheel turned with Control, its turn a hundredth of the
             // scale's logarithm, in pixels; the host layer lets it go once the wheel stands still.
             let size = WebRelay.eventSize
-            let at = PinchStep.share(of: WebRelay.eventPoint, width: size.width, height: size.height)
+            let at = PinchSteps.share(of: WebRelay.eventPoint, width: size.width, height: size.height)
             heard(.pinches, .wheelPinch(scale: exp(-wheel.down / 100), at: at))
         }
         for event in ["gesturestart", "gesturechange"] {
@@ -155,6 +178,10 @@ extension WebElement {
                 if handRecognition.isTaken { WebRelay.capturePointer(view.node) }
                 return
             }
+            // A view the hand takes by itself keeps the pointer from its press: it stands under it no more once the
+            // pointer moves faster than the view follows.
+            // Design: docs/design/platforms/web/input.md#a-view-the-hand-takes
+            if element.handDrag != nil { WebRelay.capturePress(view.node) }
             hand(.began, moved: Point(x: 0, y: 0), point: at)
         }
         view.listen("pointermove") { [weak self, weak view] in
@@ -181,7 +208,18 @@ extension WebElement {
         // threshold comes before the hand's drag distance, by no rule.
         view.listen("dragstart") { [weak self] in
             guard let self else { return }
-            if handRecognition.isOpen || element.holdsItem { WebRelay.takeEvent() }
+            if handRecognition.isOpen || element.holdsView { WebRelay.takeEvent() }
+        }
+        // A pointer the view held taken by another - the layout around it took the touch - lifts where it went now:
+        // the finger ends the view's hand as it goes, or the next press would join a hand no finger holds.
+        // Design: docs/design/platforms/web/input.md#a-view-the-hand-takes
+        view.listen("lostpointercapture") { [weak self] in
+            // Its own capture alone, and to another: a view inside it losing the pointer to it bubbles here too, and a
+            // control the browser drags lets its capture go to nobody.
+            guard let self, WebRelay.eventIsOwn, WebRelay.eventPointerHeldElsewhere,
+                  case .ended = handRecognition.up(WebRelay.eventPointer.id, letGo: false)
+            else { return }
+            hand(.cancelled, moved: Point(x: 0, y: 0))
         }
         for (event, letGo) in [("pointerup", true), ("pointercancel", false)] {
             view.listen(event) { [weak self] in
@@ -212,12 +250,12 @@ extension WebElement {
     /// where one is heard: the host's entry. Whether the layout took it.
     @discardableResult
     func hand(
-        _ phase: GesturePhase, moved: Point, speed: Point? = nil, at time: Double? = WebRelay.eventTime,
+        _ phase: GesturePhase, moved: Point, velocity: Point? = nil, at time: Double? = WebRelay.eventTime,
         point: Point? = nil
     ) -> Bool {
         guard let host, element.hearing.contains(.hand) else { return false }
         let told = time.flatMap { $0 > 0 ? $0 : nil }
-        return element.hear(.hand(phase, moved: moved, speed: speed, at: told, point: point), in: host.runtime)
+        return element.hear(.hand(phase, moved: moved, velocity: velocity, at: told, point: point), in: host.runtime)
     }
 
     /// Where the view's top left corner stands on the page, by the event being heard.
@@ -249,14 +287,14 @@ extension WebElement {
             in: host.runtime)
     }
 
-    /// The relay held a press: the hold's where it has not become a drag, by the host layer's rule.
-    private func held() {
-        guard press.held() else { return }
-        heard(.holds, .hold)
+    /// The relay told a long press: the press's where it has not become a drag, by the host layer's rule.
+    private func longPressed() {
+        guard press.longPressed() else { return }
+        heard(.longPresses, .longPress)
     }
 
     private func heard(_ kind: Hearing, _ input: HeardInput) {
-        guard let host, element.hearing.contains(kind) else { return }
+        guard let host, element.hearing.contains(kind), kind != .drags || !element.carriesLocalValue else { return }
         element.hear(input, in: host.runtime)
     }
 }

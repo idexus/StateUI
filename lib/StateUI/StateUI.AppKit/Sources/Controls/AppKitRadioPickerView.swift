@@ -4,19 +4,24 @@
 #if os(macOS)
 import AppKit
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIApple
 @_spi(Host) import StateUIHost
 
 /// A picker offering its values as radio buttons: a column of AppKit's radio buttons sharing one action, which
 /// AppKit keeps to one turned on.
-/// Design: docs/design/views/controls.md#a-pickers-presentation
+/// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
-final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
+final class AppKitRadioPickerView: NSStackView, AppKitHidingContents, AppKitChoosing {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
+    var picture: ((HostPicture) -> NSImage?)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     convenience init() {
         self.init(frame: .zero)
@@ -27,7 +32,7 @@ final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
 
     private var buttons: [NSButton] { arrangedSubviews.compactMap { $0 as? NSButton } }
 
-    var itemTitles: [String] { buttons.map(\.title) }
+    var itemTitles: [String] { buttons.map { $0.accessibilityLabel() ?? "" } }
     var indexOfSelectedItem: Int { buttons.firstIndex { $0.state == .on } ?? -1 }
 
     var isEnabled: Bool {
@@ -36,25 +41,26 @@ final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
     }
 
     func apply(
-        items: [String], selectedIndex: Int, writeSelection: Bool, title: String?, font: NSFont, textColor: NSColor,
+        items: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String?, font: NSFont, textColor: NSColor,
         tint: NSColor?, alignment: TextAlignment, enabled: Bool, open: Bool, writeOpen: Bool
     ) {
         ProgramWrite.perform {
-            let write = written.write(items, chosen: selectedIndex, choiceChanged: writeSelection)
-            if let choices = write.choices {
+            let write = written.write(items, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+            if let choices = write.options {
                 for button in buttons { removeView(button) }
-                for caption in choices {
-                    addArrangedSubview(NSButton(radioButtonWithTitle: caption, target: self, action: #selector(chosen)))
+                for choice in choices {
+                    let button = NSButton(radioButtonWithTitle: choice.words, target: self, action: #selector(userSelected))
+                    button.setAccessibilityLabel(choice.words)
+                    addArrangedSubview(button)
                 }
             }
-            if write.writesChoice {
-                for (place, button) in buttons.enumerated() { button.state = place == write.chosen ? .on : .off }
+            if write.writesSelection {
+                for (place, button) in buttons.enumerated() { button.state = place == write.selectedIndex ? .on : .off }
             }
             for (place, button) in buttons.enumerated() {
                 button.font = font
                 button.contentTintColor = tint
-                button.attributedTitle = NSAttributedString(
-                    string: written.choices[place], attributes: [.font: font, .foregroundColor: textColor])
+                button.attributedTitle = face(of: written.options[place], font: font, color: textColor)
             }
             self.alignment = switch alignment {
             case .start: .leading
@@ -65,7 +71,20 @@ final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
         }
     }
 
-    @objc private func chosen(_ sender: NSButton) {
+    /// What a button says beside its circle - the button's own picture - its option's picture standing among its words.
+    private func face(of option: ShownChoice, font: NSFont, color: NSColor) -> NSAttributedString {
+        let face = option.face(option.glyph(picture, tinted: false).map { glyph in
+            let drawn = NSTextAttachment()
+            drawn.image = glyph
+            // Its middle in the middle of the words' capitals.
+            drawn.bounds = NSRect(origin: NSPoint(x: 0, y: (font.capHeight - glyph.size.height) / 2), size: glyph.size)
+            return NSAttributedString(attachment: drawn)
+        })
+        face.addAttributes([.font: font, .foregroundColor: color], range: NSRange(location: 0, length: face.length))
+        return face
+    }
+
+    @objc private func userSelected(_ sender: NSButton) {
         guard let place = buttons.firstIndex(of: sender) else { return }
         onSelectionChanged?(place)
     }
@@ -73,7 +92,7 @@ final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
     func chooseForTesting(index: Int) {
         guard buttons.indices.contains(index) else { return }
         for (place, button) in buttons.enumerated() { button.state = place == index ? .on : .off }
-        chosen(buttons[index])
+        userSelected(buttons[index])
     }
 }
 #endif

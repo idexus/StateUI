@@ -6,7 +6,7 @@ struct MultiWindowSample: SampleContent, ExampleContent {
     // listing: MultiWindowSample
     /// The look every gallery window wears, which the Fonts and Colors
     /// windows change.
-    let style: SessionStyle
+    let appearance: SessionAppearance
 
     /// The galleries' scene as it runs: its windows, and closing it whole.
     @Environment(\.scene) private var scene
@@ -24,7 +24,7 @@ struct MultiWindowSample: SampleContent, ExampleContent {
     static let title = "More than one window"
     static let summary = "Tools, a window per value, and more gallery windows sharing one scene."
 
-    static var code: String { Listings.joined("Gallery.SessionStyle", "GalleryScene", "GalleryWindow", "MultiWindowSample") }
+    static var code: String { Listings.joined("Gallery.SessionAppearance", "GalleryScene", "GalleryWindow", "MultiWindowSample") }
 
     /// Devices whose host can present independent windows.
     static let formFactors: Set<FormFactor> = [.tablet, .desktop]
@@ -41,37 +41,36 @@ struct MultiWindowSample: SampleContent, ExampleContent {
                 opens("Colors", .colors)
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 closes("Close fonts", .fonts)
                 closes("Close colors", .colors)
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             VStack {
                 DebugInfoLabel()
 
                 Text(said)
-                    .fontSize(13)
-                    .fontFamily("Menlo")
+                    .font(.monospaced.size(13))
                     .textColor(Palette.accent)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 Text("Windows in this scene: \(scene.windows.count)")
-                    .fontSize(13)
-                    .horizontalTextAlignment(.center)
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
 
                 Text(scene.windows.map { $0.title ?? "untitled" }.joined(separator: " · "))
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .spacing(4)
 
-            SwitchRow("Hide them behind another scene", style.$hidesTools)
-            SwitchRow("Keep them on top", style.$floatsTools)
+            SwitchRow("Hide them behind another scene", appearance.$hidesTools)
+            SwitchRow("Keep them on top", appearance.$floatsTools)
 
             SectionTitle("A window per value")
 
@@ -81,23 +80,20 @@ struct MultiWindowSample: SampleContent, ExampleContent {
                 swatch(3)
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
-            Button("Close swatch 2")
-                .horizontalAlignment(.center)
-                .onClicked(policy: .ignoreWhileRunning) { await closeSwatch(2) }
+            Button("Close swatch 2", policy: .ignoreWhileRunning) { await closeSwatch(2) }
+                .alignment(horizontal: .center)
 
             SectionTitle("More gallery windows")
 
-            Button("New gallery window")
-                .horizontalAlignment(.center)
+            Button("New gallery window", policy: .ignoreWhileRunning) { await openAnother() }
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("scene.open")
-                .onClicked(policy: .ignoreWhileRunning) { await openAnother() }
 
-            Button("Close every gallery window")
-                .horizontalAlignment(.center)
+            Button("Close every gallery window", policy: .ignoreWhileRunning) { await closeThis() }
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("scene.close")
-                .onClicked(policy: .ignoreWhileRunning) { await closeThis() }
         }
         .spacing(12)
     }
@@ -110,33 +106,33 @@ struct MultiWindowSample: SampleContent, ExampleContent {
             + "Swatch 1 and Swatch 2, and Next or a step in Swatch 1 is refused, as "
             + "Swatch 2 shows that number. Another gallery window has a place of its "
             + "own and the scene's look.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 
     // listing: MultiWindowSample
-    /// A line in the scene's font and accent - what its two windows change.
+    /// A line in the scene's font, on its color - what its two windows change.
     private var preview: some View {
-        let line = Text("The quick brown fox jumps over the lazy dog.")
-            .fontSize(20)
-            .textColor(style.look(dark: application.info.colorScheme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))   // listing: keep
-            .horizontalTextAlignment(.center)
+        let worn = appearance.look(dark: application.info.theme == .dark).bars.color
 
-        return style.font.isEmpty ? line : line.fontFamily(style.font)
+        return Text("The quick brown fox jumps over the lazy dog.")
+            .font(.family(appearance.font.isEmpty ? .system : "\(appearance.font)").size(20))
+            .textColor(worn.carriesThemesWords ? Palette.text : .white)
+            .textAlignment(horizontal: .center)
+            .padding(12)
+            .background(worn.color(system: application.info.accentColor, for: .bar))
     }
 
     /// The button that opens one of the scene's windows.
     private func opens(_ caption: String, _ kind: WindowKind<Void>) -> some View {
-        Button(caption)
+        Button(caption, policy: .ignoreWhileRunning) { await open(kind, caption) }
             .accessibilityIdentifier(handle("window.open", caption))
-            .onClicked(policy: .ignoreWhileRunning) { await open(kind, caption) }
     }
 
     /// The button that closes it.
     private func closes(_ caption: String, _ kind: WindowKind<Void>) -> some View {
-        Button(caption)
+        Button(caption, policy: .ignoreWhileRunning) { await close(kind, caption) }
             .accessibilityIdentifier(handle("window.close", caption))
-            .onClicked(policy: .ignoreWhileRunning) { await close(kind, caption) }
     }
 
     /// Opens a window of the scene, and says what came of it.
@@ -175,12 +171,11 @@ struct MultiWindowSample: SampleContent, ExampleContent {
 
     /// The button that opens one swatch's window.
     private func swatch(_ number: Int) -> some View {
-        Button("Swatch \(number)")
+        Button("Swatch \(number)", policy: .ignoreWhileRunning) { await openSwatch(number) }
             .background(SwatchPage.color(of: number))
             .textColor(.white)
             .shape(.roundedRectangle(8))
             .accessibilityIdentifier("window.open.swatch.\(number)")
-            .onClicked(policy: .ignoreWhileRunning) { await openSwatch(number) }
     }
 
     /// Opens a swatch's window, and says what came of it.

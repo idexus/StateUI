@@ -6,30 +6,13 @@
 public protocol FontElement: PropertyContainer {}
 
 extension FontElement {
-    /// How big the text is, in device units.
-    public func fontSize(_ value: Double) -> Modified { setValue(FontElementContract.fontSize, value) }
-
-    /// Which font, by the alias the app registered it under - not the file name.
-    public func fontFamily(_ value: String) -> Modified { setValue(FontElementContract.fontFamily, Name(value)) }
-
-    /// Italic or upright, and digits of one width or of their own.
+    /// The font the text is set in: each part `value` says, over what stands - a style's, or what was said before.
+    /// A size or a weight stands over the role's; a part not said is left as it stands.
     ///
-    ///     Text("Total").fontAttributes(.italic)
-    ///     Text("\(seconds) s").fontAttributes(.monospacedDigits)
-    public func fontAttributes(_ value: FontAttributes) -> Modified { setValue(FontElementContract.fontAttributes, value) }
-
-    /// How heavy the strokes are - regular, medium, semibold or bold - over the
-    /// weight of the text's style.
-    ///
-    ///     Text("3 unread").fontWeight(.semibold)
-    public func fontWeight(_ value: FontWeight) -> Modified { setValue(FontElementContract.fontWeight, value) }
-
-    /// The step of the platform's type ramp the text is set in: the platform's
-    /// own size and weight for it, growing with the user's text size. A
-    /// `fontSize` or `fontWeight` stands over the style's.
-    ///
-    ///     Text("Inbox").textStyle(.title)
-    public func textStyle(_ value: TextStyle) -> Modified { setValue(FontElementContract.textStyle, value) }
+    ///     Text("Inbox").font(.title)
+    ///     Text("3 unread").font(.weight(.semibold))
+    ///     Text("let total = 3").font(.monospaced.size(13))
+    public func font(_ value: Font) -> Modified { modified { value.write(into: &$0) } }
 
     /// Whether the text grows with the system's text-size setting. On by
     /// default.
@@ -37,33 +20,35 @@ extension FontElement {
 }
 
 extension FontElement where Self: VisualElement {
-    /// `fontAttributes` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func fontAttributes(_ state: Binding<FontAttributes>) -> Modified {
-        twin(FontElementContract.fontAttributes, by: state)
+    /// The font's size from a state, `$x`: the host animates the text to each new size, and no view is rebuilt
+    /// for it.
+    ///
+    ///     Text("Total").font(.title).font(size: $size)
+    public func font(size state: Binding<Double>) -> Modified {
+        twin(FontElementContract.fontSize, by: state)
     }
 
-    /// `fontWeight` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func fontWeight(_ state: Binding<FontWeight>) -> Modified {
+    /// The font's weight from a state, `$x`: the host sets each new value as it stands, and no view is rebuilt
+    /// for it.
+    public func font(weight state: Binding<FontWeight>) -> Modified {
         twin(FontElementContract.fontWeight, by: state)
     }
 
-    /// `textStyle` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func textStyle(_ state: Binding<TextStyle>) -> Modified {
-        twin(FontElementContract.textStyle, by: state)
+    /// The font's step of the platform's type ramp from a state, `$x`: the host sets each new value as it stands,
+    /// and no view is rebuilt for it.
+    public func font(role state: Binding<TextRole>) -> Modified {
+        twin(FontElementContract.textRole, by: state)
+    }
+
+    /// The font's slant and digits from a state, `$x`: the host sets each new value as it stands, and no view is
+    /// rebuilt for it.
+    public func font(attributes state: Binding<FontAttributes>) -> Modified {
+        twin(FontElementContract.fontAttributes, by: state)
     }
 
     /// `isFontAutoScalingEnabled` from a state, `$x`: the host sets each new
     /// value as it stands, and no view is rebuilt for it.
     public func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Modified {
         twin(FontElementContract.isFontAutoScalingEnabled, by: state)
-    }
-
-    /// `fontSize` from a state, `$x`: the host animates the property to each
-    /// new value, and no view is rebuilt for it.
-    public func fontSize(_ state: Binding<Double>) -> Modified {
-        twin(FontElementContract.fontSize, by: state)
     }
 }

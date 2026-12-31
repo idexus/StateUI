@@ -20,20 +20,23 @@ private final class Toolkit: ActToolkit {
     var keyboards: [MountedElement?] = []
     var announced: [String] = []
     var clipboard: String?
-    var shares: [(shared: HostShare, answered: (Result<Bool, ActFailure>) -> Void)] = []
-    var themes: [ColorScheme?] = []
+    var pendingWrite: ((Result<Void, ActFailure>) -> Void)?
+    var holdWrite = false
+    var shares: [(shared: HostShare, answered: (Result<ShareResult, ActFailure>) -> Void)] = []
+    var themes: [Theme?] = []
     var accents: [Color?] = []
     var takesAccent = true
     var focusable: Set<ElementID> = []
-    var kept: [Act] = []
-    var own: Set<Act> = []
-    var registered: Set<Act> = []
+    var kept: [ActKey] = []
+    var own: Set<ActKey> = []
+    var registered: Set<ActKey> = []
     var logged: [String] = []
 
-    func localTime() -> LocalTime {
-        LocalTime(year: 2026, month: 11, day: 1, hour: 9, minute: 30, second: 5, millisecond: 250)
+    func localDateTime() -> LocalDateTime {
+        LocalDateTime(
+            date: LocalDate(year: 2026, month: 11, day: 1), time: LocalTime(hour: 9, minute: 30, second: 5, millisecond: 250))
     }
-    func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? { zones[zone ?? "Europe/Warsaw"] }
+    func utcOffset(of zone: String?, on day: LocalDate?) -> Int? { zones[zone ?? "Europe/Warsaw"] }
 
     func show(
         _ question: HostQuestion, over window: MountedElement?,
@@ -46,16 +49,19 @@ private final class Toolkit: ActToolkit {
     }
 
     func announce(_ words: String) { announced.append(words) }
-    func writeClipboard(_ words: String) { clipboard = words }
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
+        if holdWrite { pendingWrite = answered }
+        else { clipboard = words; answered(.success(())) }
+    }
     func readClipboard(answered: @escaping (Result<String?, ActFailure>) -> Void) { answered(.success(clipboard)) }
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
         guard windowToAsk else { return nil }
         shares.append((shared, answered))
         return window ?? self.window
     }
-    func useColorScheme(_ theme: ColorScheme?) { themes.append(theme) }
+    func useTheme(_ theme: Theme?) { themes.append(theme) }
     func useAccentColor(_ accent: Color?) -> Bool {
         accents.append(accent)
         return takesAccent
@@ -66,10 +72,10 @@ private final class Toolkit: ActToolkit {
     }
 
     func focus(_ element: MountedElement) -> Bool? {
-        element.id == .manual("label") ? nil : focusable.contains(element.id)
+        element.id == .named("label") ? nil : focusable.contains(element.id)
     }
 
-    func unfocus(_ element: MountedElement) -> Bool { element.id != .manual("label") }
+    func unfocus(_ element: MountedElement) -> Bool { element.id != .named("label") }
 
     func keep(_ call: HostActCall) -> Bool {
         guard call.act == .persistValue else { return false }
@@ -84,10 +90,10 @@ private final class Toolkit: ActToolkit {
 
 /// The answers the performer gave, by the call's completion.
 private final class Answers: ActAnswering {
-    var replies: [Int: [HostValue]] = [:]
+    var replies: [Int: [MemberValue]] = [:]
     var failures: [Int: String] = [:]
 
-    func reply(_ call: HostActCall, _ values: [HostValue]) {
+    func reply(_ call: HostActCall, _ values: [MemberValue]) {
         if let completion = call.completion { replies[completion] = values }
     }
 
@@ -125,9 +131,9 @@ final class HostActPerformerTests: XCTestCase {
     /// Two windows of one tree, which the tests' questions ask in.
     private static let windows: (runtime: HostRuntime, first: MountedElement, second: MountedElement) = {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([
-            HostPatch(id: .manual("notes"), type: .window), HostPatch(id: .manual("drafts"), type: .window),
+            HostPatch(id: .named("notes"), type: .window), HostPatch(id: .named("drafts"), type: .window),
         ])
         runtime.tree.apply(root, complete: true)
         let windows = runtime.tree.root?.windows ?? []
@@ -186,7 +192,7 @@ final class HostActPerformerTests: XCTestCase {
     func testAnAddressWithNoSchemeIsSentOnlyWhereAPageReadsIt() {
         let (network, answers) = (Network(), Answers())
         let acts = HostActPerformer(toolkit: Toolkit(), network: network, answers: answers, tree: { nil })
-        let relative: [HostValue] = [.string("/api/parcels"), .name("GET"), .strings([]), .bytes([])]
+        let relative: [MemberValue] = [.string("/api/parcels"), .name("GET"), .strings([]), .bytes([])]
 
         acts.perform(HostActCall(act: .sendRequest, arguments: relative, completion: 1))
         network.readsRelativeAddresses = true
@@ -206,7 +212,7 @@ final class HostActPerformerTests: XCTestCase {
     func testARequestWhoseCallerWentIsStopped() {
         let (network, answers) = (Network(), Answers())
         let acts = HostActPerformer(toolkit: Toolkit(), network: network, answers: answers, tree: { nil })
-        let asked: [HostValue] = [.string("https://example.com/held"), .name("GET"), .strings([]), .bytes([])]
+        let asked: [MemberValue] = [.string("https://example.com/held"), .name("GET"), .strings([]), .bytes([])]
 
         acts.perform(HostActCall(act: .sendRequest, arguments: [.string("https://example.com")] + asked.dropFirst(),
                                  completion: 1))
@@ -255,15 +261,28 @@ final class HostActPerformerTests: XCTestCase {
         let (toolkit, answers) = (Toolkit(), Answers())
         let acts = performer(toolkit, answers)
 
-        for (completion, day) in [(1, CalendarDate(year: 2026, month: 2, day: 30)), (2, CalendarDate(year: 3_000_000_000, month: 1, day: 1))] {
-            acts.perform(HostActCall(act: .utcOffset, arguments: [.string("Europe/Warsaw"), day.propValue], completion: completion))
+        for (completion, day) in [(1, LocalDate(year: 2026, month: 2, day: 30)), (2, LocalDate(year: 3_000_000_000, month: 1, day: 1))] {
+            acts.perform(HostActCall(act: .utcOffset, arguments: [.string("Europe/Warsaw"), day.memberValue], completion: completion))
         }
 
         XCTAssertEqual(answers.failures[1], "no day 2026-2-30 stands in the calendar")
         XCTAssertEqual(answers.failures[2], "no day 3000000000-1-1 stands in the calendar")
-        XCTAssertTrue(CalendarArithmetic.exists(CalendarDate(year: 9999, month: 12, day: 31)))
-        XCTAssertFalse(CalendarArithmetic.exists(CalendarDate(year: 10_000, month: 1, day: 1)), "past every toolkit's years")
-        XCTAssertFalse(CalendarArithmetic.exists(CalendarDate(year: 0, month: 1, day: 1)))
+        XCTAssertTrue(CalendarArithmetic.exists(LocalDate(year: 9999, month: 12, day: 31)))
+        XCTAssertFalse(CalendarArithmetic.exists(LocalDate(year: 10_000, month: 1, day: 1)), "past every toolkit's years")
+        XCTAssertFalse(CalendarArithmetic.exists(LocalDate(year: 0, month: 1, day: 1)))
+    }
+
+    /// An empty name is no zone and a day that does not read is no day: neither is taken for the device's own, or for now.
+    func testNeitherAnEmptyZoneNorAnUnreadDayMeansTheDevicesOwn() {
+        let (toolkit, answers) = (Toolkit(), Answers())
+        toolkit.zones[""] = 60
+        let acts = performer(toolkit, answers)
+        acts.perform(HostActCall(act: .utcOffset, arguments: [.string("")], completion: 1))
+        acts.perform(HostActCall(act: .utcOffset, arguments: [.string("Europe/Warsaw"), .numbers([1e300, 1, 1])], completion: 2))
+        acts.perform(HostActCall(act: .utcOffset, arguments: [.nothing, .nothing], completion: 3))
+        XCTAssertEqual(answers.failures[1], "no time zone '' is known")
+        XCTAssertEqual(answers.failures[2], "the act names no day it asks of")
+        XCTAssertEqual(answers.replies[3], [.number(120)], "nothing said is the zone's own, now")
     }
 
     /// Questions show one at a time: answering the one showing answers its caller and shows the next; with no window
@@ -292,7 +311,7 @@ final class HostActPerformerTests: XCTestCase {
     /// closed nothing holds it.
     func testAQuestionAsksOverTheWindowItNames() throws {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("application"), type: .application)
+        var root = HostPatch(id: .named("application"), type: .application)
         root.children = .arranged(["1", "2"].map { name in
             var scene = HostPatch(id: .scene(name), type: .scene)
             scene.children = .arranged([HostPatch(id: .window(1), type: .window)])
@@ -304,7 +323,7 @@ final class HostActPerformerTests: XCTestCase {
         let acts = performer(toolkit, answers, tree: runtime.tree)
 
         acts.perform(HostActCall(
-            act: .confirm, arguments: HostActCall.window(OwnKey.window(kind: nil, serial: 1), of: "2") + [.string("Delete?")], completion: 1))
+            act: .confirm, arguments: HostActCall.window(StructuralKey.window(kind: nil, serial: 1), of: "2") + [.string("Delete?")], completion: 1))
         acts.perform(HostActCall(act: .alert, arguments: HostActCall.usersWindow + [.string("Done")], completion: 2))
         acts.perform(HostActCall(
             act: .alert, arguments: HostActCall.window("window 7", of: "1") + [.string("Gone")], completion: 3))
@@ -319,7 +338,7 @@ final class HostActPerformerTests: XCTestCase {
         XCTAssertEqual(toolkit.shown.map(\.question.title), ["Delete?", "Done", "Last"], "and the next shows")
 
         acts.perform(HostActCall(
-            act: .hideOnScreenKeyboard, arguments: HostActCall.window(OwnKey.window(kind: nil, serial: 1), of: "2"), completion: 5))
+            act: .hideOnScreenKeyboard, arguments: HostActCall.window(StructuralKey.window(kind: nil, serial: 1), of: "2"), completion: 5))
         acts.perform(HostActCall(
             act: .hideOnScreenKeyboard, arguments: HostActCall.window("window 7", of: "2"), completion: 6))
         XCTAssertTrue(try XCTUnwrap(toolkit.keyboards.first) === second)
@@ -347,13 +366,13 @@ final class HostActPerformerTests: XCTestCase {
     /// one not on screen, fails.
     func testTheFocusGoesWhereTheActAimsIt() {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .manual("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([
-            HostPatch(id: .manual("field"), type: .textField), HostPatch(id: .manual("label"), type: .text),
+            HostPatch(id: .named("field"), type: .textField), HostPatch(id: .named("label"), type: .text),
         ])
         runtime.tree.apply(root, complete: true)
         let (toolkit, answers) = (Toolkit(), Answers())
-        toolkit.focusable = [.manual("field")]
+        toolkit.focusable = [.named("field")]
         let acts = performer(toolkit, answers, tree: runtime.tree)
 
         acts.perform(HostActCall(act: .focus, arguments: [.string("field")], completion: 1))
@@ -362,31 +381,73 @@ final class HostActPerformerTests: XCTestCase {
         acts.perform(HostActCall(act: .focus, arguments: [.string("gone")], completion: 4))
 
         XCTAssertEqual(answers.replies[1], [.bool(true)])
-        XCTAssertEqual(answers.failures[2], "manual(\"label\") has no view")
+        XCTAssertEqual(answers.failures[2], "named(\"label\") has no view")
         XCTAssertEqual(answers.replies[3], [])
         XCTAssertNotNil(answers.failures[4])
+    }
+
+    /// Where a view stands is answered as it is drawn: the rectangle its layout gives it, the one around what is
+    /// drawn of it under its own move and scale, and its numbers; a view that stands nowhere yet, and one that
+    /// left, fail.
+    func testWhereAViewStandsIsAnsweredAsItIsDrawn() throws {
+        let runtime = HostRuntime.still()
+        var root = HostPatch(id: .named("root"), type: .stack)
+        var panel = HostPatch(id: .named("panel"), type: .rectangle)
+        panel.properties = [.translationX: .number(10), .scale: .number(2), .opacity: .number(0.5)]
+        root.children = .arranged([panel, HostPatch(id: .named("unplaced"), type: .text)])
+        runtime.tree.apply(root, complete: true)
+        let placed = runtime.tree.root!.children[0]
+        (placed.native as? NoView)?.frame = [20, 30, 100, 40, 20, 30, 20, 30]
+        let (toolkit, answers) = (Toolkit(), Answers())
+        let acts = performer(toolkit, answers, tree: runtime.tree)
+
+        acts.perform(HostActCall(act: .presentationSample, arguments: [.string("panel")], completion: 1))
+        acts.perform(HostActCall(act: .presentationSample, arguments: [.string("unplaced")], completion: 2))
+
+        let sample = try XCTUnwrap(answers.replies[1]?.first.flatMap(PresentationSample.init(memberValue:)))
+        XCTAssertEqual(sample.layoutFrame, Rect(x: 20, y: 30, width: 100, height: 40), "where its layout puts it")
+        XCTAssertEqual(
+            sample.presentationFrame, Rect(x: -20, y: 10, width: 200, height: 80),
+            "twice as large about its middle, ten across")
+        XCTAssertEqual(sample.translation, Point(x: 10, y: 0))
+        XCTAssertEqual([sample.scaleX, sample.scaleY, sample.rotation, sample.opacity], [2, 2, 0, 0.5])
+        XCTAssertEqual(answers.failures[2], "named(\"unplaced\") stands nowhere on a page yet")
+
+        placed.deactivate()
+        XCTAssertNil(placed.presentationSample, "a view that left is asked nothing")
     }
 
     /// A value is kept where the toolkit keeps it; a control's own act and the application's are theirs; an act
     /// nobody performs fails by name and the host's.
     func testWhatNoToolkitPerformsFailsByName() {
         let (toolkit, answers) = (Toolkit(), Answers())
-        toolkit.own = [Act("WebView.GoBack")]
-        toolkit.registered = [Act("Mine.Act")]
+        toolkit.own = [ActKey("WebView.GoBack")]
+        toolkit.registered = [ActKey("Mine.Act")]
         let acts = performer(toolkit, answers)
 
         acts.perform(HostActCall(act: .persistValue, arguments: [], completion: 1))
-        acts.perform(HostActCall(act: Act("WebView.GoBack"), arguments: [], completion: 2))
-        acts.perform(HostActCall(act: Act("Mine.Act"), arguments: [], completion: 3))
+        acts.perform(HostActCall(act: ActKey("WebView.GoBack"), arguments: [], completion: 2))
+        acts.perform(HostActCall(act: ActKey("Mine.Act"), arguments: [], completion: 3))
         acts.perform(HostActCall(act: .persistSceneValue, arguments: [], completion: 4))
         acts.perform(HostActCall(act: .announce, arguments: [.string("Saved")], completion: 5))
 
         XCTAssertEqual(answers.replies[1], [])
         XCTAssertNil(answers.replies[2], "a control's own act answers itself")
         XCTAssertNil(answers.failures[3], "and the application's")
-        XCTAssertEqual(answers.failures[4], "the Test host does not perform the act '\(Act.persistSceneValue.name)'")
+        XCTAssertEqual(answers.failures[4], "the Test host does not perform the act '\(ActKey.persistSceneValue.name)'")
         XCTAssertEqual(toolkit.announced, ["Saved"])
         XCTAssertEqual(answers.replies[5], [])
+    }
+
+    func testClipboardWaitsForTheWriteAndReportsDenial() {
+        let (toolkit, answers) = (Toolkit(), Answers())
+        let acts = performer(toolkit, answers)
+        toolkit.holdWrite = true
+        acts.perform(HostActCall(act: .writeClipboard, arguments: [.string("List")], completion: 2))
+        XCTAssertNil(answers.replies[2])
+        toolkit.pendingWrite?(.failure(ActFailure("denied")))
+        XCTAssertEqual(answers.failures[2], "denied")
+        XCTAssertNil(answers.replies[2])
     }
 
     /// The clipboard is the toolkit's: words written are read back, and an empty clipboard reads as nothing.
@@ -408,20 +469,20 @@ final class HostActPerformerTests: XCTestCase {
     func testTheApplicationsThemeIsShownAndInForce() {
         let (toolkit, answers) = (Toolkit(), Answers())
         let acts = performer(toolkit, answers)
-        defer { acts.perform(HostActCall(act: .useColorScheme, arguments: [.nothing], completion: nil)) }
-        CoreLink().setColorScheme(.light)
+        defer { acts.perform(HostActCall(act: .useTheme, arguments: [.nothing], completion: nil)) }
+        CoreLink().setTheme(.light)
 
-        acts.perform(HostActCall(act: .useColorScheme, arguments: [ColorScheme.dark.propValue], completion: 1))
+        acts.perform(HostActCall(act: .useTheme, arguments: [Theme.dark.memberValue], completion: 1))
         XCTAssertEqual(toolkit.themes, [.dark])
         XCTAssertEqual(answers.replies[1], [])
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .dark, "the application's, over the system's")
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .dark, "the application's, over the system's")
 
-        CoreLink().setColorScheme(.light)
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .dark, "a system report leaves it held")
+        CoreLink().setTheme(.light)
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .dark, "a system report leaves it held")
 
-        acts.perform(HostActCall(act: .useColorScheme, arguments: [.nothing], completion: 2))
+        acts.perform(HostActCall(act: .useTheme, arguments: [.nothing], completion: 2))
         XCTAssertEqual(toolkit.themes, [.dark, nil])
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .light, "the system's again")
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .light, "the system's again")
     }
 
     /// The application's accent stands where the toolkit takes it - a platform whose user chooses none - over the
@@ -434,7 +495,7 @@ final class HostActPerformerTests: XCTestCase {
         let (brick, own, user) = (Color.firebrick, Color(hex: 0x0A84FF), Color(hex: 0x00AA55))
         CoreLink().setAccentColor(own)
 
-        acts.perform(HostActCall(act: .useAccentColor, arguments: [brick.propValue], completion: 1))
+        acts.perform(HostActCall(act: .useAccentColor, arguments: [brick.memberValue], completion: 1))
         XCTAssertEqual(toolkit.accents, [brick])
         XCTAssertEqual(answers.replies[1], [])
         XCTAssertEqual(StandardEnvironment.application.info.accentColor, brick, "the application's, where it was taken")
@@ -447,13 +508,71 @@ final class HostActPerformerTests: XCTestCase {
 
         toolkit.takesAccent = false
         CoreLink().setAccentColor(user)
-        acts.perform(HostActCall(act: .useAccentColor, arguments: [brick.propValue], completion: 3))
+        acts.perform(HostActCall(act: .useAccentColor, arguments: [brick.memberValue], completion: 3))
         XCTAssertEqual(StandardEnvironment.application.info.accentColor, user, "the user's, where the platform has one")
     }
 
     // MARK: - Files
 
     private let report = ChosenFile(address: "C:\\Reports\\Report.html", name: "Report.html")
+
+    func testReplacingBytesRequiresASelectionAndOnlyOneWriter() throws {
+        let (files, answers) = (Files(), Answers())
+        let acts = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+        func write(_ n: Int) {
+            acts.perform(HostActCall(act: .replaceFile, arguments: [report.memberValue, .bytes([2])], completion: n))
+        }
+        write(1)
+        XCTAssertEqual(answers.replies[1], [DocumentWriteError.accessLost.memberValue])
+        XCTAssertNil(files.finishWrite)
+        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(false)], completion: 2))
+        files.shown[0].answered(.success([report]))
+        write(3)
+        write(4)
+        XCTAssertEqual(answers.replies[4], [DocumentWriteError.conflict.memberValue])
+        try XCTUnwrap(files.finishWrite)(.readOnly)
+        XCTAssertEqual(answers.replies[3], [DocumentWriteError.readOnly.memberValue])
+        write(5)
+        try XCTUnwrap(files.finishWrite)(.outcomeUnknown)
+        XCTAssertEqual(answers.replies[5], [DocumentWriteError.outcomeUnknown.memberValue])
+    }
+
+    /// A write whose caller stopped waiting - its window closed, its run superseded - goes on to the provider's answer:
+    /// a write asked meanwhile, the user's next edit saved, is a conflict, and once it ends the file takes the next.
+    func testAWriteItsCallerLeftEndsBeforeTheFileTakesAnother() throws {
+        let (files, answers) = (Files(), Answers())
+        let acts = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+        func write(_ n: Int, _ bytes: [UInt8]) {
+            acts.perform(HostActCall(act: .replaceFile, arguments: [report.memberValue, .bytes(bytes)], completion: n))
+        }
+        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(false)], completion: 1))
+        files.shown[0].answered(.success([report]))
+        write(2, [1])
+        acts.perform(HostActCall(act: .cancelCall, arguments: [.number(2)], completion: nil))
+        write(3, [1, 2])
+        XCTAssertEqual(answers.replies[3], [DocumentWriteError.conflict.memberValue], "the first write still runs")
+
+        try XCTUnwrap(files.finishWrite)(nil)
+        files.finishWrite = nil
+        write(4, [1, 2])
+        XCTAssertNil(answers.replies[4], "the file took the next write")
+        try XCTUnwrap(files.finishWrite)(nil)
+        XCTAssertEqual(answers.replies[4], [Optional<DocumentWriteError>.none.memberValue])
+    }
+
+    /// A file chosen in one run of the application is not held by the next: its write is refused as access lost
+    /// until the user chooses the file again.
+    func testAFileChosenInAnEarlierRunIsNotHeld() throws {
+        let (files, answers) = (Files(), Answers())
+        let earlier = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+        earlier.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(false)], completion: 1))
+        files.shown[0].answered(.success([report]))
+
+        let later = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+        later.perform(HostActCall(act: .replaceFile, arguments: [report.memberValue, .bytes([1])], completion: 2))
+        XCTAssertEqual(answers.replies[2], [DocumentWriteError.accessLost.memberValue])
+        XCTAssertNil(files.finishWrite, "nothing reached the provider")
+    }
 
     /// A file dialog waits its turn among the questions, and a question behind it waits for it; its caller hears the
     /// files chosen, or why the toolkit failed.
@@ -462,10 +581,10 @@ final class HostActPerformerTests: XCTestCase {
         let acts = HostActPerformer(toolkit: toolkit, files: files, answers: answers, tree: { nil })
 
         acts.perform(HostActCall(act: .confirm, arguments: HostActCall.usersWindow + [.string("Delete?")], completion: 1))
-        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().propValue, .bool(true)], completion: 2))
+        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(true)], completion: 2))
         acts.perform(HostActCall(act: .alert, arguments: HostActCall.usersWindow + [.string("Done")], completion: 3))
         acts.perform(HostActCall(
-            act: .saveFile, arguments: HostActCall.usersWindow + [[UInt8]([7]).propValue, .string("Report"), [FileType]().propValue],
+            act: .saveFile, arguments: HostActCall.usersWindow + [[UInt8]([7]).memberValue, .string("Report"), [FileType]().memberValue],
             completion: 4))
         XCTAssertTrue(files.shown.isEmpty, "the dialog waits for the question")
 
@@ -474,7 +593,7 @@ final class HostActPerformerTests: XCTestCase {
         XCTAssertEqual(toolkit.shown.count, 1, "and the question behind it waits for it")
 
         files.shown[0].answered(.success([report]))
-        XCTAssertEqual(answers.replies[2], [[report].propValue])
+        XCTAssertEqual(answers.replies[2], [[report].memberValue])
         toolkit.shown[1].answered(.success(.init(accepted: true)))
         XCTAssertEqual(files.shown.map(\.dialog.contents), [[], [7]])
 
@@ -499,12 +618,12 @@ final class HostActPerformerTests: XCTestCase {
         toolkit.shown[0].answered(.success(.init(accepted: true)))
         XCTAssertEqual(toolkit.shares.map(\.shared), [HostShare(text: "Notes", address: "https://example.com")])
         XCTAssertEqual(toolkit.shares[0].shared.together, "Notes\nhttps://example.com")
-        toolkit.shares[0].answered(.success(true))
-        XCTAssertEqual(answers.replies[2], [.bool(true)])
+        toolkit.shares[0].answered(.success(.targetSelected))
+        XCTAssertEqual(answers.replies[2], [ShareResult.targetSelected.memberValue])
 
         acts.perform(HostActCall(act: .share, arguments: HostActCall.usersWindow + [.nothing, .string("https://swift.org")], completion: 4))
         acts.dismissAll()
-        XCTAssertEqual(answers.replies[4], [.bool(false)], "a sheet whose window went: not shared")
+        XCTAssertEqual(answers.replies[4], [ShareResult.unconfirmed.memberValue], "a vanished window confirms no choice")
     }
 
     /// A question whose dialog went with its window is asked again in the next: answered there, its caller hears
@@ -522,7 +641,7 @@ final class HostActPerformerTests: XCTestCase {
         toolkit.shown[1].answered(.success(.init(accepted: false)))
         XCTAssertEqual(answers.replies[1], [.bool(false)])
 
-        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().propValue, .bool(true)], completion: 2))
+        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(true)], completion: 2))
         acts.askAgain()
         XCTAssertEqual(files.shown.count, 1, "a file dialog is not asked again")
     }
@@ -533,13 +652,13 @@ final class HostActPerformerTests: XCTestCase {
         let (toolkit, files, answers) = (Toolkit(), Files(), Answers())
         let acts = HostActPerformer(toolkit: toolkit, files: files, answers: answers, tree: { nil })
         acts.perform(HostActCall(act: .confirm, arguments: HostActCall.usersWindow + [.string("Delete?")], completion: 1))
-        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().propValue, .bool(true)], completion: 2))
+        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(true)], completion: 2))
 
         acts.dismissAll()
         toolkit.shown[0].answered(.success(.init(accepted: true)))
 
         XCTAssertEqual(answers.replies[1], [.bool(false)], "not accepted, and the late answer counts for nothing")
-        XCTAssertEqual(answers.replies[2], [[ChosenFile]().propValue], "nothing chosen")
+        XCTAssertEqual(answers.replies[2], [[ChosenFile]().memberValue], "nothing chosen")
         acts.perform(HostActCall(act: .alert, arguments: HostActCall.usersWindow + [.string("Next")], completion: 3))
         XCTAssertEqual(toolkit.shown.last?.question.title, "Next", "the next shows at once")
     }
@@ -553,7 +672,7 @@ final class HostActPerformerTests: XCTestCase {
         let (notes, drafts) = (Self.windows.first, Self.windows.second)
         acts.perform(HostActCall(act: .confirm, arguments: HostActCall.usersWindow + [.string("Delete?")], completion: 1))
         files.window = drafts
-        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().propValue, .bool(true)], completion: 2))
+        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(true)], completion: 2))
 
         acts.windowsOpen([notes, drafts])
         XCTAssertNil(answers.replies[1], "its window stands: it waits on")
@@ -566,7 +685,7 @@ final class HostActPerformerTests: XCTestCase {
         acts.windowsOpen([drafts])
         XCTAssertNil(answers.replies[2], "its window stands")
         acts.windowsOpen([])
-        XCTAssertEqual(answers.replies[2], [[ChosenFile]().propValue], "nothing chosen")
+        XCTAssertEqual(answers.replies[2], [[ChosenFile]().memberValue], "nothing chosen")
     }
 
     /// A link the user chose opens its address as a launched one opens, and answers no one.
@@ -580,16 +699,38 @@ final class HostActPerformerTests: XCTestCase {
         XCTAssertTrue(answers.replies.isEmpty && answers.failures.isEmpty, "no caller to answer")
     }
 
+    /// AN ADDRESS NAMING NO SCHEME LAUNCHES NOTHING, wherever it was chosen - an empty one, one read against nothing:
+    /// a launch of it answers that nothing took it, the toolkit never asked, and a link the user chose holding one
+    /// opens nothing.
+    func testAnAddressNamingNoSchemeLaunchesNothing() {
+        let (files, answers) = (Files(), Answers())
+        let acts = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+
+        acts.perform(HostActCall(act: .launchAddress, arguments: [.string("")], completion: 1))
+        acts.perform(HostActCall(act: .launchAddress, arguments: [.string("docs/intro")], completion: 2))
+        acts.perform(HostActCall(act: .launchAddress, arguments: [.string(":swift")], completion: 3))
+        acts.open(link: "")
+
+        XCTAssertEqual(files.launched, [], "the toolkit never asked")
+        XCTAssertEqual(answers.replies[1], [.bool(false)])
+        XCTAssertEqual(answers.replies[2], [.bool(false)])
+        XCTAssertEqual(answers.replies[3], [.bool(false)])
+        XCTAssertTrue(answers.failures.isEmpty, "nothing taking it is an answer, not a failure")
+
+        acts.perform(HostActCall(act: .launchAddress, arguments: [.string("mailto:team@stateui.dev")], completion: 4))
+        XCTAssertEqual(files.launched, ["mailto:team@stateui.dev"], "one naming its scheme is the toolkit's")
+    }
+
     /// A file is read and launched, and an address launched, as the toolkit answers.
     func testAFileIsReadAndLaunchedAndAnAddressLaunched() {
         let (files, answers) = (Files(), Answers())
         let acts = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
         files.contents = [report: [60, 104, 49, 62]]
 
-        acts.perform(HostActCall(act: .readFile, arguments: [report.propValue], completion: 1))
+        acts.perform(HostActCall(act: .readFile, arguments: [report.memberValue], completion: 1))
         acts.perform(HostActCall(
-            act: .readFile, arguments: [ChosenFile(address: "gone", name: "gone").propValue], completion: 2))
-        acts.perform(HostActCall(act: .launchFile, arguments: [report.propValue], completion: 3))
+            act: .readFile, arguments: [ChosenFile(address: "gone", name: "gone").memberValue], completion: 2))
+        acts.perform(HostActCall(act: .launchFile, arguments: [report.memberValue], completion: 3))
         acts.perform(HostActCall(act: .launchAddress, arguments: [.string("https://www.swift.org")], completion: 4))
         acts.perform(HostActCall(act: .readFile, arguments: [], completion: 5))
 
@@ -608,9 +749,9 @@ final class HostActPerformerTests: XCTestCase {
         let acts = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
         files.contents = [report: [60, 104, 49, 62]]
 
-        acts.perform(HostActCall(act: .readFile, arguments: [report.propValue, .number(2)], completion: 1))
-        acts.perform(HostActCall(act: .readFile, arguments: [report.propValue, .nothing], completion: 2))
-        acts.perform(HostActCall(act: .readFile, arguments: [report.propValue, .number(-3)], completion: 3))
+        acts.perform(HostActCall(act: .readFile, arguments: [report.memberValue, .number(2)], completion: 1))
+        acts.perform(HostActCall(act: .readFile, arguments: [report.memberValue, .nothing], completion: 2))
+        acts.perform(HostActCall(act: .readFile, arguments: [report.memberValue, .number(-3)], completion: 3))
 
         XCTAssertEqual(files.maxima, [2, nil, 0])
         XCTAssertEqual(answers.replies[1], [.bytes([60, 104])], "the first two bytes")
@@ -623,7 +764,7 @@ final class HostActPerformerTests: XCTestCase {
         let acts = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
         files.contents = [report: [1, 2, 3]]
         for (index, number) in [Double.nan, .infinity, -.infinity, .greatestFiniteMagnitude].enumerated() {
-            acts.perform(HostActCall(act: .readFile, arguments: [report.propValue, .number(number)], completion: index + 1))
+            acts.perform(HostActCall(act: .readFile, arguments: [report.memberValue, .number(number)], completion: index + 1))
         }
         let bound = Int(exactly: 0x1p52 as Double) ?? 0
         XCTAssertEqual(files.maxima, [0, bound, 0, bound])
@@ -636,7 +777,7 @@ final class HostActPerformerTests: XCTestCase {
         let answers = Answers()
         let acts = performer(Toolkit(), answers)
 
-        for (completion, act) in [Act.openFiles, .saveFile, .readFile, .launchFile, .launchAddress].enumerated() {
+        for (completion, act) in [ActKey.openFiles, .saveFile, .readFile, .launchFile, .launchAddress].enumerated() {
             acts.perform(HostActCall(act: act, arguments: [], completion: completion))
             XCTAssertEqual(answers.failures[completion], "the Test host does not perform the act '\(act.name)'")
         }
@@ -649,6 +790,12 @@ private final class Files: FileToolkit {
     var shown: [(dialog: HostFileDialog, answered: (Result<[ChosenFile], ActFailure>) -> Void)] = []
     /// The window a dialog asks in.
     var window = HostActPerformerTests.window
+    var finishWrite: ((DocumentWriteError?) -> Void)?
+
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        finishWrite = answered
+    }
+
     var contents: [ChosenFile: [UInt8]] = [:]
     var launched: [String] = []
 

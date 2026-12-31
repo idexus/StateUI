@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A view showing words: a label, a button's caption - its words and how they look.
+/// A view showing words: a text, a button's caption - its words and how they look.
 /// Design: docs/design/platforms/gtk/controls.md#words
 @MainActor
 protocol GTKWordsView: GTKView {

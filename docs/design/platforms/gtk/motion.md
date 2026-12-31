@@ -12,17 +12,17 @@ surface names ([what travels](../../host/motion.md#what-travels)), less what
 GTK paints only at rest - what a class of the host's style sheet paints, a
 class a value, which a value on its way would add to the sheet every frame
 and parse it whole each time: every widget's background, room and accent
-but a layout's (`GTKTransitionSurface.classPainted`), a button's box, the
+but a layout's (`GTKTravelingProperties.classPainted`), a button's box, the
 words of a field, a picker and a date, the bars' colors; and a window's
 place and size, which the desktop keeps. Those arrive at once - a state
-carried on a journey to one of them as well: its registration reads it where
-the journey lands (`Registry.apply(_:to:presenting:atRest:)`,
-`GTKTransitionSurface.paintsOnlyAtRest`), and the bars their resting colors
+animated on one of them as well: its registration reads it where
+the movement lands (`Registry.apply(_:to:presenting:atRest:)`,
+`GTKTravelingProperties.paintsOnlyAtRest`), and the bars their resting colors
 (`restingBarColors`). Only those: a member the surface does not move as a
-property of its own - a stepper's value - still follows a state's journey
+property of its own - a stepper's value - still follows a state's channel
 frame by frame, as every control bound to that state does. A layout and
 a page arrangement draw their own box in their snapshot
-(`GTKTransitionSurface.drawsItsOwnBox`), which moves frame by frame.
+(`GTKTravelingProperties.drawsItsOwnBox`), which moves frame by frame.
 
 A property's animation begins where the element stands: the opacity the host
 last wrote, the value a slider's thumb shows. GTK keeps a widget's opacity in
@@ -30,8 +30,9 @@ last wrote, the value a slider's thumb shows. GTK keeps a widget's opacity in
 host's own number, exactly.
 
 A label or a button whose place travels is allocated at the frame the host
-layer gives it, never narrower than its words need: GTK breaks a label's
-words at the width it is allocated
+layer gives it, its words laid out where the box is bound - a button's cut
+by the box on the way, a label drawing no ground allocated at its words'
+frame, whole: GTK breaks a text's words at the width it is allocated
 ([words on the way](../../host/motion.md#words-on-the-way)).
 
 ## Moved, turned and scaled
@@ -55,7 +56,7 @@ handed over as the whole matrix.
 A user who turns the desktop's animations off - GTK's `gtk-enable-animations`
 false, which GNOME's Reduce Animation sets - asks for less motion, and StateUI
 hears it so: every animation arrives at its destination at once, and a
-journey's waiter hears it arrive.
+movement's waiter hears it arrive.
 
 ## Joining and leaving
 

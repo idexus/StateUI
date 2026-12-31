@@ -17,8 +17,7 @@ struct NotePage: View {
             if shown {
                 Text("note")
             }
-            Button("Hide")
-                .onClicked { shown = false }
+            Button("Hide") { shown = false }
         }
     }
 }
@@ -27,7 +26,7 @@ final class WinUILeaveTests: XCTestCase {
     /// An element that leaves the tree lets go of its WinUI element: Swift holds one view fewer.
     func testAViewIsLetGoOfWhenItsElementLeaves() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { NotePage() }
+            let host = WinUIRuntime.running { NotePage() }
             let before = WinUIView.liveCount
             XCTAssertEqual(host.views(WinUITextView.self).map(\.text), ["note"])
 
@@ -43,7 +42,7 @@ final class WinUILeaveTests: XCTestCase {
     /// Every element shown and taken away twice leaves the host holding as many views as the first time.
     func testEveryElementsViewIsLetGoOfEachTimeItLeaves() throws {
         try onUIThread {
-            XCTAssertEqual(try Leaving.outlived(on: WinUIDriver()), [])
+            XCTAssertEqual(try LeavingWalk.outlived(on: WinUIDriver()), [])
         }
     }
 
@@ -52,12 +51,12 @@ final class WinUILeaveTests: XCTestCase {
     func testAScrollerThatLeavesLetsGoOfItsDocument() throws {
         try onUIThread {
             let shown = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue {
                         ScrollView { VStack { Text("one"); Text("two") } }
                     }
-                    Button("Toggle").onClicked { shown.wrappedValue.toggle() }
+                    Button("Toggle") { shown.wrappedValue.toggle() }
                 }
             }
             let toggle = try XCTUnwrap(host.views(WinUIButtonView.self).first)
@@ -79,12 +78,12 @@ final class WinUILeaveTests: XCTestCase {
     func testAListThatLeavesLetsGoOfItsCells() throws {
         try onUIThread {
             let shown = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue {
                         ItemsView(0..<1_000) { Text("Item \($0)") }.height(300)
                     }
-                    Button("Toggle").onClicked { shown.wrappedValue.toggle() }
+                    Button("Toggle") { shown.wrappedValue.toggle() }
                 }
             }
             let toggle = try XCTUnwrap(host.views(WinUIButtonView.self).first)
@@ -104,7 +103,7 @@ final class WinUILeaveTests: XCTestCase {
     /// A window the tree drops lets go of its chrome - its title bar, its menu bar, its row of tabs - and its page.
     func testAWindowTheTreeDropsLetsGoOfItsChrome() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(application: { LeavingToolApplication() })
+            let host = WinUIRuntime.running(application: { LeavingToolApplication() })
             let buttons = host.views(WinUIButtonView.self)
             let (open, close) = try (XCTUnwrap(buttons.first { $0.text == "Open" }), XCTUnwrap(buttons.first { $0.text == "Close" }))
             let before = WinUIView.liveCount
@@ -140,8 +139,8 @@ private struct LeavingOpeningPage: View {
     var body: some View {
         let application = self.application
         return VStack {
-            Button("Open").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("leave.tool")) }
-            Button("Close").onClicked(policy: .ignoreWhileRunning) { try await application.closeWindow(WindowKind("leave.tool")) }
+            Button("Open", policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("leave.tool")) }
+            Button("Close", policy: .ignoreWhileRunning) { try await application.closeWindow(WindowKind("leave.tool")) }
         }
     }
 }

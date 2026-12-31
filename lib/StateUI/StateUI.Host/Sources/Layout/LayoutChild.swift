@@ -3,32 +3,14 @@
 
 @_spi(Host) import StateUI
 
-/// A width and a height, in points.
-@_spi(Host) public struct LayoutSize: Equatable, Sendable {
-    /// How wide.
-    public var width: Double
-
-    /// How tall.
-    public var height: Double
-
-    /// A size `width` wide and `height` tall.
-    public init(width: Double, height: Double) {
-        self.width = width
-        self.height = height
-    }
-
-    /// No room at all.
-    public static let zero = LayoutSize(width: 0, height: 0)
-}
-
-/// How a child lays out words, which its place travels no narrower than they need.
+/// How a child lays out words, which stand laid out where its place is bound while it travels.
 /// Design: docs/design/host/motion.md#words-on-the-way
 @_spi(Host) public enum LaidOutWords: Equatable, Sendable {
     /// No words.
     case none
-    /// Words that are all the child draws - a label.
+    /// Words that are all the child draws - a label, which gives up width in a row short of room.
     case bare
-    /// Words in a box of their own - a button, which keeps the words it shows until its box holds new ones.
+    /// Words in a box of their own - a button, which keeps its width in a row.
     case boxed
 }
 
@@ -62,8 +44,15 @@
     /// The most height the child takes.
     public var maximumHeight: Double?
 
+    /// The width a growing child asks along a row and keeps while there is room (`SpacerContract.preferredWidth`).
+    public var preferredWidth: Double?
+
+    /// The height a growing child asks along a column and keeps while there is room.
+    public var preferredHeight: Double?
+
     /// The grid row the child starts in.
     public var row = 0
+    var gridRules: [PropertyKey: Thresholds<Int>] = [:]
 
     /// The grid column the child starts in.
     public var column = 0
@@ -77,11 +66,23 @@
     /// The part of a ZStack's room the child stands in; the whole room where it names none.
     public var area: Area?
 
-    /// Whether the child grows along its stack into the room the others leave - a space.
+    /// Whether the child grows along its stack into the room the others leave - a spacer.
     public var grows = false
 
     /// How the child lays out words (`NodeType.laidOutWords`): its place travels no narrower than they need.
     public var words = LaidOutWords.none
+
+    /// Whether the child's box cuts its words while its place travels: a button's, and a text's that draws a ground;
+    /// a text drawing no box stands its words whole.
+    /// Design: docs/design/host/motion.md#words-on-the-way
+    public var cutsWords = true
+
+    /// Where its words stand in its box while the box travels (`WordsOnTheWay`): by their alignment.
+    public var wordsAnchor = WordsOnTheWay.Anchor(across: 0, down: 0)
+
+    /// How the child comes onto its place, as it or its layout says; nil where neither does, and the layout's
+    /// motion decides.
+    public var body: LayoutBody?
 
     /// Values with every part at its default.
     public init() {}
@@ -95,20 +96,27 @@
         return [width, maximumWidth].compactMap { $0 }.min().map { boundedWidth($0) }
     }
 
+    /// The finite height offered to a nested layout, including a height stated by the child itself.
+    public func offerHeight(_ offered: Double?) -> Double? {
+        let room = offered.flatMap { $0.isFinite ? $0 : nil }
+        if let height { return boundedHeight(height, available: room) }
+        return [room, maximumHeight].compactMap { $0 }.min().map { boundedHeight($0) }
+    }
+
     /// A child's size from what it measured: a stated width or height before the measured one, each within its
     /// bounds.
-    public func sized(_ measured: LayoutSize) -> LayoutSize {
-        LayoutSize(width: boundedWidth(width ?? measured.width), height: boundedHeight(height ?? measured.height))
+    public func sized(_ measured: Size) -> Size {
+        Size(width: boundedWidth(width ?? measured.width), height: boundedHeight(height ?? measured.height))
     }
 
     /// `proposed`, held within the child's least and most width and the room `available`.
     public func boundedWidth(_ proposed: Double, available: Double? = nil) -> Double {
-        Extent.bounded(proposed, minimum: minimumWidth, maximum: maximumWidth, available: available)
+        ExtentArithmetic.bounded(proposed, minimum: minimumWidth, maximum: maximumWidth, available: available)
     }
 
     /// `proposed`, held within the child's least and most height and the room `available`.
     public func boundedHeight(_ proposed: Double, available: Double? = nil) -> Double {
-        Extent.bounded(proposed, minimum: minimumHeight, maximum: maximumHeight, available: available)
+        ExtentArithmetic.bounded(proposed, minimum: minimumHeight, maximum: maximumHeight, available: available)
     }
 }
 
@@ -122,7 +130,10 @@
 
     /// The child's own size for the width offered to it, its margin already taken out - the layout owns the
     /// margin, both ways; its stated sizes and bounds applied.
-    func size(offered width: Double?) -> LayoutSize
+    func size(offered width: Double?) -> Size
+
+    /// The child's size within its parent's offer on both axes; a wrapping column also uses the height.
+    func size(offered width: Double?, height: Double?) -> Size
 
     /// How far below its top the child's first line of words rests, laid out `width` wide; nil for a child with no
     /// words, which rests its foot on a baseline.
@@ -130,9 +141,14 @@
     func firstBaseline(offered width: Double?) -> Double?
 }
 
+extension LayoutChild {
+    /// A child that measures by width alone keeps that measurement at every offered height.
+    public func size(offered width: Double?, height: Double?) -> Size { size(offered: width) }
+}
+
 /// The arithmetic of one child's extent and place along one axis of its slot.
 /// Design: docs/design/host/layout.md#one-axis-of-a-slot
-@_spi(Host) public enum Extent {
+@_spi(Host) public enum ExtentArithmetic {
     /// `proposed` within `minimum`, `maximum` and the room `available`; the minimum wins a contradiction.
     public static func bounded(_ proposed: Double, minimum: Double?, maximum: Double?, available: Double? = nil) -> Double {
         let lower = max(0, minimum ?? 0)
@@ -168,7 +184,7 @@
 /// The sizes one view measured, by the width its parent offered, kept until something changes them.
 /// Design: docs/design/host/layout.md#measured-once
 @_spi(Host) @MainActor public final class MeasurementCache {
-    private var sizes: [(width: Double?, size: LayoutSize)] = []
+    private var sizes: [(width: Double?, height: Double?, size: Size)] = []
 
     /// Whether the size measured without a width holds for every width at least as wide: words that fit their
     /// natural lines stand the same in more room.
@@ -180,24 +196,24 @@
         self.holdsWhenWider = holdsWhenWider
     }
 
-    /// The size measured for `width`, measuring only when none is kept.
-    public func size(offering width: Double?, measure: () -> LayoutSize) -> LayoutSize {
-        if let kept = sizes.first(where: { $0.width == width }) { return kept.size }
-        if holdsWhenWider, let width, let natural = sizes.first(where: { $0.width == nil })?.size,
+    /// The size measured at the offered width and height, measuring only when none is kept.
+    public func size(offering width: Double?, height: Double? = nil, measure: () -> Size) -> Size {
+        if let kept = sizes.first(where: { $0.width == width && $0.height == height }) { return kept.size }
+        if holdsWhenWider, let width, let natural = sizes.first(where: { $0.width == nil && $0.height == height })?.size,
            Self.holds(natural, in: width) {
             return natural
         }
 
         let measured = measure()
         if sizes.count == Self.capacity { sizes.removeFirst() }
-        sizes.append((width, measured))
+        sizes.append((width, height, measured))
         return measured
     }
 
     /// Whether words that took `natural` offered no width stand the same offered `width`: in a room at least that
     /// wide no line breaks earlier.
     /// Design: docs/design/host/layout.md#words-in-a-wider-room
-    public static func holds(_ natural: LayoutSize, in width: Double) -> Bool {
+    public static func holds(_ natural: Size, in width: Double) -> Bool {
         width >= natural.width
     }
 

@@ -22,7 +22,11 @@ struct WinUIMenu {
     private(set) var shortcuts: [KeyboardShortcut?] = []
     /// Whether each entry's shortcut gives way to a field holding the keyboard, which then takes the key itself.
     private(set) var givingWay: [Bool] = []
-    private(set) var actions: [() -> Void] = []
+    private var actions: [() -> Void] = []
+    private var targets: [UInt64?] = []
+
+    /// Each picker's row it holds, by its option's place and its value's number, in order.
+    private(set) var rows: [MenuOption] = []
 
     /// The entries `container` holds, as the host layer walks them; none for no container.
     init(_ container: WinUIElement? = nil) {
@@ -42,25 +46,30 @@ struct WinUIMenu {
     /// Whether the menu has no entries.
     var isEmpty: Bool { kinds.isEmpty }
 
-    /// Whether the menu draws as `other` does: the same entries, captions, choosable ones, pictures and marks.
+    /// Whether the menu draws as `other` does: the same entries, captions, choosable ones, pictures and marks, and
+    /// rows of the same options and the same action targets.
     func draws(like other: WinUIMenu) -> Bool {
         kinds == other.kinds && titles == other.titles && enabled == other.enabled && identifiers == other.identifiers
             && icons == other.icons && destructive == other.destructive && shortcuts == other.shortcuts
+            && rows == other.rows && targets == other.targets && givingWay == other.givingWay
     }
 
     /// Hands `write` the entries as the relay takes them: their kinds, captions, whether each can be chosen, the
     /// identifiers, the files each picture may stand in, whether each destroys something, each shortcut's key - 0 for
     /// none - and modifiers and whether it gives way to typing, and how many there are.
     func relayed(
-        _ write: ([Int32], [UnsafePointer<CChar>?], [Bool], [UnsafePointer<CChar>?], [UnsafePointer<CChar>?], [Bool],
+        _ write: (UnsafeMutableRawPointer, [Int32], [UnsafePointer<CChar>?], [Bool], [UnsafePointer<CChar>?], [UnsafePointer<CChar>?], [Bool],
                   [Int32], [Int32], [Bool], Int32) -> Void
     ) {
-        let spelled = shortcuts.map { $0.flatMap(WinUIKeys.spelled) ?? (key: 0, modifiers: 0) }
+        let spelled = shortcuts.map { $0.flatMap(WinUIShortcuts.spelled) ?? (key: 0, modifiers: 0) }
         WinUIStrings.withCStrings(titles) { titles in
             WinUIStrings.withCStrings(identifiers) { identifiers in
                 WinUIStrings.withCStrings(icons.map(WinUIStrings.lines)) { icons in
-                    write(kinds, titles, enabled, identifiers, icons, destructive, spelled.map(\.key),
-                          spelled.map(\.modifiers), givingWay, Int32(kinds.count))
+                    let snapshot = WinUIMenuActions(actions)
+                    withExtendedLifetime(snapshot) {
+                        write(Unmanaged.passUnretained(snapshot).toOpaque(), kinds, titles, enabled, identifiers,
+                              icons, destructive, spelled.map(\.key), spelled.map(\.modifiers), givingWay, Int32(kinds.count))
+                    }
                 }
             }
         }
@@ -71,21 +80,35 @@ struct WinUIMenu {
         for entry in entries {
             switch entry.kind {
             case .item:
+                targets.append(entry.element?.mount)
                 // The Edit menu's own entry: its keys are the field's own, which a field holding the keyboard takes.
                 append(entry.isOn.map { $0 ? .itemOn : .itemOff } ?? .item, entry.title, entry.isEnabled, entry.identifier,
                        icon: WinUIPictures.lines(entry.icon), destructive: entry.isDestructive,
                        shortcut: entry.keyboardShortcut, givesWay: entry.edit != nil)
                 if let command = entry.edit {
-                    actions.append { WinUIEditing.perform(command) }
+                    actions.append { WinUIEditCommands.perform(command) }
                 } else {
                     actions.append { [weak element = entry.element] in element?.winUI.choose() }
                 }
             case .separator:
                 append(.separator, "", true, nil)
             case .submenu:
-                append(.menuOpening, entry.title, entry.isEnabled, entry.identifier)
+                append(.submenuStart, entry.title, entry.isEnabled, entry.identifier, icon: WinUIPictures.lines(entry.icon))
                 add(entry.entries)
-                append(.menuClosing, "", true, nil)
+                append(.submenuEnd, "", true, nil)
+            case .choices:
+                append(.choicesStart, "", entry.isEnabled, nil)
+                add(entry.entries)
+                append(.choicesEnd, "", true, nil)
+            // WinUI's menus head no section: the line before stands, the words are left out.
+            case .heading:
+                MenuEntry.headingsLeftOut(on: "WinUI")
+            case .option(let option):
+                targets.append(entry.element?.mount)
+                append(entry.isOn == true ? .itemOn : .itemOff, entry.title, entry.isEnabled, nil,
+                       icon: WinUIPictures.lines(entry.icon))
+                rows.append(option)
+                actions.append { [weak element = entry.element] in element?.winUI.choose(option) }
             }
         }
     }
@@ -101,6 +124,6 @@ struct WinUIMenu {
         icons.append(icon)
         destructive.append(isDestructive)
         shortcuts.append(shortcut)
-        givingWay.append(givesWay || shortcut.map(KeyboardShortcuts.givesWayToTyping) == true)
+        givingWay.append(givesWay || shortcut.map { KeyboardShortcuts.givesWay($0, to: .words) } == true)
     }
 }

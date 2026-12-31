@@ -25,23 +25,21 @@ struct TabsExtraPage: View {
                 SectionTitle("A tab the user added")
 
                 Text("Extra \(number)")
-                    .fontSize(26)
-                    .fontWeight(.bold)
+                    .font(.size(26).weight(.bold))
 
                 Text("This tab is `.extra(\(number))`, one value in the tabs array.")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
 
                 TabsControls(nav: nav, thisTab: .extra(number))
 
-                Button("Back to the Navigation samples")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.openGroup("navigation") }
+                Button("Back to the Navigation samples") { nav.openGroup("navigation") }
+                    .alignment(horizontal: .center)
             }
             .spacing(14)
             .padding(24)
         }
         .galleryPage("Extra \(number)")
-        .pageIcon(ImageSource(light: "tab_pages.png", dark: "tab_pages_dark.png"))
+        .pageIcon("tab_pages.png")
     }
 }

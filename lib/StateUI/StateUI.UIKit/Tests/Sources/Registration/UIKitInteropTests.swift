@@ -34,7 +34,7 @@ private enum LampContract: ElementContract {
     /// The lamp was pulled, with how many times it has been.
     static let pulled = ElementEvent<Self, Int>("pulled")
 
-    /// Flashes the lamp this aim is on.
+    /// Flashes the lamp this handle is pinned on.
     static let flash = ElementAct<Self, Void, Void>("flash")
 
     static let members: [any ContractMember] = [lit, pulled, flash]
@@ -67,8 +67,8 @@ private struct Lamp: ElementView {
     }
 }
 
-extension Aim where Target == Lamp {
-    /// Flashes the lamp this aim is on.
+extension Control where Target == Lamp {
+    /// Flashes the lamp this handle is pinned on.
     func flash() async throws {
         try await call(LampContract.flash)
     }
@@ -79,11 +79,11 @@ private struct Calling: View {
     @Environment(\.application) private var application
     @State private var said = "-"
     @State private var heard: [HostEventSubscription] = []
-    @Aim(Lamp.self) private var lamp
+    @State private var lamp = Control<Lamp>()
 
     var body: some View {
         VStack {
-            Button("Ask").onClicked(policy: .ignoreWhileRunning) {
+            Button("Ask", policy: .ignoreWhileRunning) {
                 do {
                     let doubled = try await application.call(InteropTestContract.doubled, 21)
                     said = "\(doubled)"
@@ -91,7 +91,7 @@ private struct Calling: View {
                     said = "thrown: \(error)"
                 }
             }
-            Button("Ask nobody").onClicked(policy: .ignoreWhileRunning) {
+            Button("Ask nobody", policy: .ignoreWhileRunning) {
                 do {
                     try await application.call(InteropTestContract.unregistered)
                     said = "that should have thrown"
@@ -99,7 +99,7 @@ private struct Calling: View {
                     said = "thrown: \(error)"
                 }
             }
-            Button("Flash").onClicked(policy: .ignoreWhileRunning) {
+            Button("Flash", policy: .ignoreWhileRunning) {
                 do {
                     try await lamp.flash()
                     said = "flashed"
@@ -107,7 +107,7 @@ private struct Calling: View {
                     said = "thrown: \(error)"
                 }
             }
-            Lamp().lit(true).onPulled { pulls in said = "pulled \(pulls)" }.aim(lamp)
+            Lamp().lit(true).onPulled { pulls in said = "pulled \(pulls)" }.control(lamp)
             Text(said)
         }
         .onCreated { heard = [HostEvents.on(InteropTestContract.spoke) { words in said = "heard \(words)" }] }
@@ -138,15 +138,15 @@ final class UIKitInteropTests: XCTestCase {
 
     /// A host running the calling page, the lamp registered.
     @MainActor
-    private func running() -> UIKitRenderer {
+    private func running() -> UIKitRuntime {
         Self.registerLamp()
         StateUIEvents.declares(InteropTestContract.spoke)
-        return UIKitRenderer.running { Calling() }
+        return UIKitRuntime.running { Calling() }
     }
 
     /// Presses the button captioned `caption` as a tap does, and waits until the page said something.
     @MainActor
-    private func press(_ caption: String, on host: UIKitRenderer) throws {
+    private func press(_ caption: String, on host: UIKitRuntime) throws {
         let button = try XCTUnwrap(host.views(UIKitButtonView.self).first { $0.configuration?.title == caption })
         button.sendActions(for: .primaryActionTriggered)
         host.settle { said(host) != "-" }
@@ -154,7 +154,7 @@ final class UIKitInteropTests: XCTestCase {
 
     /// The last thing the page said.
     @MainActor
-    private func said(_ host: UIKitRenderer) -> String? {
+    private func said(_ host: UIKitRuntime) -> String? {
         host.views(UIKitTextView.self).last?.attributedText?.string
     }
 
@@ -211,9 +211,9 @@ final class UIKitInteropTests: XCTestCase {
         XCTAssertEqual(said(host), "pulled 1")
     }
 
-    /// An act aimed at the application's own element is handed that element's view.
+    /// An act on the application's own element is handed that element's view.
     @MainActor
-    func testAnAimedActIsHandedTheApplicationsOwnView() throws {
+    func testAnActOnAControlIsHandedTheApplicationsOwnView() throws {
         let host = running()
         defer { host.finish() }
         let lamp = try XCTUnwrap(host.views(LampView.self).first)

@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class WebPressTests: XCTestCase {
     private let corner = Point(x: 100, y: 100)
-    private let size = LayoutSize(width: 200, height: 200)
+    private let size = Size(width: 200, height: 200)
 
     /// A mouse's press is a drag once it moves more than four points, measured from where it went down.
     func testAMousePressMovedFarEnoughIsADrag() {

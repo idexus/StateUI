@@ -24,7 +24,7 @@ extension WebRegistrations {
                     maximum: values.ends.maximum)
             }
             slider.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
-            slider.property(TintElementContract.tint) { view, tint in view.setTint(tint?.propValue) }
+            slider.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             slider.declares(RangeElementContract.valueChanged)
             slider.declares(PressElementContract.pressed)
             slider.declares(PressElementContract.released)

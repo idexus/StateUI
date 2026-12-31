@@ -1,0 +1,4 @@
+StateUIToolingTests.Judgment11OverloadTests/total(_:)/Judgment11OverloadTests.swift:10:6
+StateUIToolingTests.Judgment11OverloadTests/total(_:)/Judgment11OverloadTests.swift:7:6
+StateUIToolingTests.Judgment11SwiftMethodsTests/testCafé()/Judgment11OverloadTests.swift:15:6
+StateUIToolingTests.Judgment11SwiftMethodsTests/testCafé()/Judgment11OverloadTests.swift:16:6

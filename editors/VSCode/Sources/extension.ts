@@ -13,7 +13,7 @@ import * as vscode from "vscode";
 import { Application, applicationsOf, folderHolding, hasHead, pathOf, readApplications } from "./applications";
 import { isCheckout } from "./checkouts";
 import { Configuration, runPlace, configurations, noHost, StateUIDebugConfigurationProvider } from "./debug";
-import { chosenApplication, chosenHost, DeviceStore, offeredHosts } from "./choices";
+import { selectedApplication, selectedHost, DeviceStore, offeredHosts } from "./choices";
 import { AndroidLister, androidDeviceOf, askForDevice, chooseListedDevice, deviceToRunOn } from "./devices";
 import { askForBrowser, Browser, BrowserLister, browserOf, browserToRunOn, chooseListedBrowser } from "./browsers";
 import { applyEditorMode, cleanIndex, IndexAcquirer, IndexConflictError, IndexDescriber } from "./editorMode";
@@ -25,8 +25,9 @@ import {
 import { TestSuites } from "./tests";
 import { writeEditorFiles } from "./projectGroup";
 import { editorCommandLine, hasExtensionSources } from "./reinstall";
-import { conformanceRequest, failedPhases, Rebuild } from "./conformance";
-import { debuggerFinding, Finding, lldbDapFinding, report, wasmDebuggingExtension, wasmDebuggingFinding } from "./toolchain";
+import { failedPhases } from "./Tooling/suiteResult";
+import { conformanceRequest, Rebuild } from "./conformance";
+import { atLeast, debuggerFinding, Finding, lldbDapFinding, report, wasmDebuggingExtension, wasmDebuggingFinding } from "./toolchain";
 import { pathToFileUri } from "./Tooling/client";
 import { Architecture as ToolArchitecture, HostPlace, LaunchedApplication, NameKind, Settings } from "./Tooling/protocol";
 import { runOperation, sayProblem, toolingClients, withTool } from "./Tooling/presentation";
@@ -164,14 +165,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateU
     // The packages whose manifest reads a host's variable: the applications.
     const roots = (): string[] => applications().map((each) => each.directory);
 
-    /** The application the window works on (`chosenApplication`). */
-    const chosen = (): Application | undefined => chosenApplication(applications(), startups, state.get<string>(applicationKey));
+    /** The application the window works on (`selectedApplication`). */
+    const chosen = (): Application | undefined => selectedApplication(applications(), startups, state.get<string>(applicationKey));
 
     /** The hosts the window can work as: this machine's, the chosen application's heads alone (`offeredHosts`). */
     const offered = (): HostDescription[] => offeredHosts(availableHosts(places), chosen());
 
-    /** The host the window works as, one it offers (`chosenHost`); none where it offers none. */
-    const host = (): Host | undefined => chosenHost(offered(), settings?.host, state.get<Host>(hostKey));
+    /** The host the window works as, one it offers (`selectedHost`); none where it offers none. */
+    const host = (): Host | undefined => selectedHost(offered(), settings?.host, state.get<Host>(hostKey));
 
     /** Why the window works as no host: the chosen application runs on none here, or no application is here. */
     const whyNoHost = (): string => {
@@ -681,8 +682,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateU
             }
             const group = path.join(location, name);
 
-            // Where its StateUI comes from: a release cloned into the group, or the local checkout.
-            const minimum = vscode.workspace.getConfiguration("stateui").get<string>("minimumRelease", "0.8.6");
+            // Where its StateUI comes from: a release cloned into the group, or the local checkout - a release no
+            // older than the stateui tool builds (its `Release.oldestUsable`), whatever the setting says.
+            const releaseFloor = "0.9.0";
+            const configured = vscode.workspace.getConfiguration("stateui").get<string>("minimumRelease", releaseFloor);
+            const minimum = atLeast(configured, releaseFloor) ? configured : releaseFloor;
             let release = given?.release;
             let checkout = given?.checkout;
             if (!release && !checkout) {

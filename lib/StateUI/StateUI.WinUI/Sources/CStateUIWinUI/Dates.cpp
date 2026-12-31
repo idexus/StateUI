@@ -4,8 +4,9 @@
 // A day and a time of day: WinUI's CalendarDatePicker, its day written in the
 // user's own way and its calendar opening and closing, told through
 // `presented`, and its TimePicker, in the user's clock; the user's choice of
-// either told through `picked`. A day crosses as its year, month and day in
-// the user's calendar, at noon, so no change of the clock moves it.
+// either told through `picked`. A day crosses as its Gregorian year, month
+// and day, at noon in the user's time zone, so no change of the clock moves
+// it; only its writing on the picker is the user's own.
 // Design: docs/design/platforms/winui/controls.md#a-day-and-a-time
 
 #include "Relay.h"
@@ -21,7 +22,7 @@ using winrt::Windows::Foundation::DateTime;
 using winrt::Windows::Foundation::TimeSpan;
 
 namespace {
-    /// Noon of the day in the user's calendar.
+    /// Noon of the Gregorian day, in the user's time zone.
     DateTime noon(int32_t year, int32_t month, int32_t day) {
         globalization::Calendar calendar;
         calendar.ChangeCalendarSystem(globalization::CalendarIdentifiers::Gregorian());

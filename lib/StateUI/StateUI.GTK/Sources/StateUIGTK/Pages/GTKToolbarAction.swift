@@ -30,17 +30,21 @@ struct GTKToolbarAction {
     /// More.
     let isLabel: Bool
 
+    /// Whether it stands in a lone item's own group, not one its author declared (`ToolbarGroupContract.standsAlone`).
+    let standsAlone: Bool
+
     /// The action of `item` as its bar's button shows it, read as a menu's entry is (`MenuEntry`).
     init(_ item: MountedElement) {
         let entry = MenuEntry.entry(of: item)
         self.item = item
         title = entry.title
-        icon = entry.icon
+        icon = item.showsActionPicture ? entry.icon : nil
         showsTitle = item.showsActionWords
         isEnabled = entry.isEnabled
         isDestructive = entry.isDestructive
         isOn = item.type == .toolbarToggle ? entry.isOn == true : nil
         isLabel = item.type == .toolbarLabel
+        standsAlone = item.parent?.value(.standsAlone)?.bool == true
         let opening = ButtonMenu.opening(of: item)
         menu = opening == .none ? nil : GTKToolbarMenu(
             opening: opening, showsArrow: ButtonMenu.showsArrow(item), entries: ButtonMenu.entries(of: item),
@@ -56,7 +60,7 @@ struct GTKToolbarAction {
     func draws(like other: GTKToolbarAction) -> Bool {
         title == other.title && icon == other.icon && showsTitle == other.showsTitle && isEnabled == other.isEnabled
             && isDestructive == other.isDestructive && isOn == other.isOn && menu?.said == other.menu?.said
-            && isLabel == other.isLabel
+            && isLabel == other.isLabel && standsAlone == other.standsAlone
     }
 }
 
@@ -64,26 +68,26 @@ struct GTKToolbarAction {
 /// bar's overflow (`ButtonMenu`).
 @MainActor
 struct GTKToolbarMenu {
-    let opening: ButtonMenuOpening
+    let opening: MenuOpening
     let showsArrow: Bool
     let entries: [MenuEntry]
-    let inOverflow: [MenuEntry]
+    let inOverflow: [MenuEntry]?
 
     /// Everything the menu shows: a bar keeps its button while it says the same.
     struct Said: Equatable {
-        let opening: ButtonMenuOpening
+        let opening: MenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
-        let inOverflow: [MenuEntry.Said]
+        let inOverflow: [MenuEntry.Said]?
     }
 
     var said: Said {
         Said(
-            opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow.map(\.said))
+            opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow?.map(\.said))
     }
 }
 
-/// What a page's header bar shows: the page's title and the line under it, or its title view, the groups of actions
+/// What a page's header bar shows: the page's title and the line under it, the groups of actions
 /// at each edge, the overflow behind the bar's menu, whether the bar shows at all and whether it offers the way back
 /// - and the tabs beneath it.
 @MainActor
@@ -93,20 +97,15 @@ struct GTKPageChrome {
     /// Whether the header bar shows the title; the window keeps it for the system all the same.
     var showsTitle = true
 
-    var titleView: GTKView?
+    /// The page's search on its bar, its field; nil for none.
+    var search: GTKView?
 
-    /// A tabbed view's switcher, which stands in a bar of its own beneath the header bar; nil for none.
-    var tabs: GTKView?
+    /// The switchers of the tabbed views the page stands in, the outermost first, in a bar of their own beneath the header
+    /// bar; none for a page in no tabs.
+    var tabRows: [GTKView] = []
 
-    /// The page's bottom bar, beneath its content; nil for none.
-    var bottomBar: GTKView?
-
-    /// The edge the bottom bar shows while rows go on past it, and the page's scroller whose rows it follows.
-    var bottomBarEdge = ScrollEdge.automatic
-    var bottomBarScroller: GTKPageScroller?
-
-    /// The edge the header bar shows while the page's rows go on past its foot.
-    var barScrollEdge = ScrollEdge.automatic
+    /// The page whose rows the bars show their edges by.
+    weak var page: GTKPageView?
 
     /// The groups of actions at the bar's start and at its end, each in reading order, and behind its More, each a
     /// section of its menu.
@@ -115,7 +114,7 @@ struct GTKPageChrome {
     var overflow: [[GTKToolbarAction]] = []
 
     /// The actions of the bar at the page's foot (`.toolbar(.bottom)`), as the header bar's stand.
-    var foot = GTKFootActions()
+    var foot = GTKBottomToolbarActions()
 
     /// The menus the page's path declares, which stand in the bar's main menu; none for no main menu.
     var mainMenu: [MenuEntry] = []
@@ -127,10 +126,10 @@ struct GTKPageChrome {
     var offersClose = true
 
     /// What the bar is painted in, and what stands on it in; nil for the platform's.
-    var barBackground: HostValue?
-    var barForeground: HostValue?
+    var barBackground: MemberValue?
+    var barForeground: MemberValue?
 
-    /// The split view's sidebar, where this page's header bar offers its toggle - the detail's: whether it shows,
+    /// The sidebar view's sidebar, where this page's header bar offers its toggle - the detail's: whether it shows,
     /// and what turns it.
     var sidebar: (shows: Bool, toggle: () -> Void)?
 }
@@ -138,21 +137,48 @@ struct GTKPageChrome {
 /// The actions of a page's bar at its foot: its groups at its start and at its end, and those behind its More, each a
 /// section of its menu.
 @MainActor
-struct GTKFootActions {
+struct GTKBottomToolbarActions {
+    var inSidebar = false
     var leading: [[GTKToolbarAction]] = []
     var trailing: [[GTKToolbarAction]] = []
     var overflow: [[GTKToolbarAction]] = []
 
-    /// Whether it holds no action.
-    var isEmpty: Bool { leading.isEmpty && trailing.isEmpty && overflow.isEmpty }
+    /// The bar's search - its field, how many of the trailing groups stand before it, and whether it always collapses;
+    /// nil for none.
+    var search: (field: GTKView, place: Int, collapses: Bool)?
+
+    /// Whether it holds nothing.
+    var isEmpty: Bool { leading.isEmpty && trailing.isEmpty && overflow.isEmpty && search == nil }
+
+    init(
+        leading: [[GTKToolbarAction]] = [], trailing: [[GTKToolbarAction]] = [], overflow: [[GTKToolbarAction]] = [],
+        search: (field: GTKView, place: Int, collapses: Bool)? = nil
+    ) {
+        (self.leading, self.trailing, self.overflow, self.search) = (leading, trailing, overflow, search)
+    }
+
+    /// A bar's actions as the chrome names them: its groups at either edge, and those behind its More.
+    init(_ actions: ChromeActions) {
+        let groups = { (side: [BarPart]) in
+            BarPart.groups(of: side, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) }
+        }
+        self.init(
+            leading: groups(actions.start), trailing: groups(actions.end),
+            overflow: actions.overflowSections.map { $0.map(GTKToolbarAction.init) },
+            search: actions.search.flatMap { search in
+                search.gtk.view.map { ($0, actions.groupsBeforeSearch, search.alwaysCollapses) }
+            })
+    }
 
     /// Whether it draws as `other` does.
-    func draws(like other: GTKFootActions) -> Bool {
+    func draws(like other: GTKBottomToolbarActions) -> Bool {
         let groups = { (one: [[GTKToolbarAction]], two: [[GTKToolbarAction]]) in
             one.count == two.count && zip(one, two).allSatisfy { pair in
                 pair.0.count == pair.1.count && zip(pair.0, pair.1).allSatisfy { $0.draws(like: $1) }
             }
         }
-        return groups(leading, other.leading) && groups(trailing, other.trailing) && groups(overflow, other.overflow)
+        return inSidebar == other.inSidebar && search?.field === other.search?.field && search?.place == other.search?.place
+            && search?.collapses == other.search?.collapses
+            && groups(leading, other.leading) && groups(trailing, other.trailing) && groups(overflow, other.overflow)
     }
 }

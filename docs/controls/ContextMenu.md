@@ -1,4 +1,4 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # ContextMenu
 
@@ -9,12 +9,62 @@ The menu a view offers where the user asks for one - a secondary click, a long p
 
 Text(title)
     .contextMenu {
-        MenuItem("Rename").onClicked { title = "Shopping" }
-        MenuItem("Clear")
+        Button("Rename") { title = "Shopping" }
+        Button("Clear") { title = "" }
             .role(.destructive)
-            .onClicked { title = "" }
     }
 ```
+
+## The menu of one thing
+
+`.contextMenu` on any view offers what can be done with it: the secondary click on a desktop, a long press under a finger.
+
+```swift
+struct Photo: View {
+    @State private var name = "Beach"
+    @State private var starred = false
+
+    var body: some View {
+        Text(starred ? "★ \(name)" : name)
+            .padding(12)
+            .contextMenu {
+                Toggle("Starred", isOn: $starred)
+                Button("Rename") { name = "Sunset" }
+                Separator()
+                Button("Delete") { name = "" }
+                    .role(.destructive)
+            }
+    }
+}
+```
+
+On a list's item it is that item's own, and an iPhone and an iPad offer its commands as swipe actions too:
+
+```swift
+struct Inbox: View {
+    @State private var messages = ["Anna", "Jan", "Ola"]
+
+    var body: some View {
+        ItemsView(messages) { sender in
+            Text(sender)
+                .padding(12)
+                .contextMenu {
+                    Button("Archive") { messages.removeAll { $0 == sender } }
+                }
+        }
+    }
+}
+```
+
+A menu that opens at a press is a [Menu](ButtonMenu.md). Nobody sees that a context menu is there, so keep what matters in
+sight too.
+
+## Where platforms differ
+
+- On a disabled view a Mac and the Web open the menu with its entries dimmed; elsewhere it does not open.
+- Android's and GNOME's show words alone, no pictures.
+
+## On each host
 
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 

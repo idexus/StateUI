@@ -16,11 +16,11 @@ final class HostVerdictTests: XCTestCase {
             HostVerdict(element: "Map", member: "region", mark: .notPlanned(reason: "No map service: here.")),
             HostVerdict(element: "Line", member: "x1", mark: .notRealized),
             HostVerdict(element: "TextField", member: "submitted", mark: .cannot("submit on TextField - The keyboard's.")),
-            HostVerdict(element: "SplitView", member: nil, mark: .waiting(on: "SplitView.showsSidebar")),
-            HostVerdict(element: "Switch", member: "toggled", mark: .failed("true expected, false came")),
+            HostVerdict(element: "SidebarView", member: nil, mark: .waiting(on: "SidebarView.showsSidebar")),
+            HostVerdict(element: "Toggle", member: "toggled", mark: .failed("true expected, false came")),
             HostVerdict(element: "Text", member: "text", mark: .partly("cannot read text of Text - Hidden.")),
             HostVerdict(element: "Text", member: "tapped", mark: .byHost("tap on Text: the recognizer is handed it")),
-            HostVerdict(element: "Marker", member: "label", mark: .byApplication),
+            HostVerdict(element: "MapMarker", member: "label", mark: .byApplication),
             HostVerdict(element: "Line", member: "isEnabled", mark: .inapplicable("read isEnabled of Line - None.")),
         ]
 
@@ -45,17 +45,17 @@ final class HostVerdictTests: XCTestCase {
     /// nothing below any word of a case; the text is sorted, so a run writes the same lines every time.
     func testOneVerdictASubjectTheWorst() {
         let text = HostVerdict.text([
-            HostVerdict(element: "Switch", member: "isOn", mark: .cannot("read isOn of Switch - Hidden.")),
-            HostVerdict(element: "Switch", member: "isOn", mark: .proven),
-            HostVerdict(element: "Switch", member: "toggled", mark: .proven),
-            HostVerdict(element: "Switch", member: "toggled", mark: .failed("true expected, false came")),
-            HostVerdict(element: "Switch", member: "toggled", mark: .proven),
+            HostVerdict(element: "Toggle", member: "isOn", mark: .cannot("read isOn of Toggle - Hidden.")),
+            HostVerdict(element: "Toggle", member: "isOn", mark: .proven),
+            HostVerdict(element: "Toggle", member: "toggled", mark: .proven),
+            HostVerdict(element: "Toggle", member: "toggled", mark: .failed("true expected, false came")),
+            HostVerdict(element: "Toggle", member: "toggled", mark: .proven),
             HostVerdict(element: "Button", member: "icon", mark: .notRealized),
             HostVerdict(element: "Button", member: "icon", mark: .cannot("read icon of Button - Hidden.")),
             HostVerdict(element: "Button", member: "text", mark: .proven),
             HostVerdict(element: "Button", member: "text", mark: .partial(missing: "No wrap.")),
-            HostVerdict(element: "SplitView", member: nil, mark: .waiting(on: "SplitView.showsSidebar")),
-            HostVerdict(element: "SplitView", member: nil, mark: .proven),
+            HostVerdict(element: "SidebarView", member: nil, mark: .waiting(on: "SidebarView.showsSidebar")),
+            HostVerdict(element: "SidebarView", member: nil, mark: .proven),
             HostVerdict(element: "Stepper", member: nil, mark: .notRealized),
             HostVerdict(element: "Stepper", member: nil, mark: .waiting(on: "Stepper.step")),
             HostVerdict(element: "Text", member: nil, mark: .proven),
@@ -71,14 +71,14 @@ final class HostVerdictTests: XCTestCase {
         XCTAssertEqual(text, """
             Button.icon: cannot read icon of Button - Hidden.
             Button.text: ☑️ No wrap.
-            SplitView: ◐ waits on SplitView.showsSidebar
+            SidebarView: ◐ waits on SidebarView.showsSidebar
             Stepper: waits on Stepper.step
-            Switch.isOn: ◐ cannot read isOn of Switch - Hidden.
-            Switch.toggled: ❌ true expected, false came
             Text: ✅
             Text.opacity: ◐ cannot read opacity of Text - No path.
             Text.tapped: ✅
             Text.text: ✓ read text of Text: kept
+            Toggle.isOn: ◐ cannot read isOn of Toggle - Hidden.
+            Toggle.toggled: ❌ true expected, false came
 
             """)
     }
@@ -107,6 +107,19 @@ final class HostVerdictTests: XCTestCase {
         let texts = Set(orders.map { order in HostVerdict.text(order.map { verdicts[$0] }) })
 
         XCTAssertEqual(texts.count, 1, texts.sorted().joined(separator: " | "))
+    }
+
+    /// The worst is the same however the verdicts are grouped: ◐ says the first reason of every case that did not
+    /// prove the subject, whichever part of its family each ran in.
+    func testTheWorstIsTheSameInEveryGrouping() {
+        let subject = { (mark: HostVerdict.Mark) in HostVerdict(element: "Slider", member: "value", mark: mark) }
+        let (late, early) = (subject(.cannot("read Z - Hidden.")), subject(.waiting(on: "Slider.step")))
+        let whole = HostVerdict.text([late, early, subject(.proven)])
+        for groups in [[[late, subject(.proven)], [early]], [[early, subject(.proven)], [late]], [[late], [early], [subject(.proven)]]] {
+            let parts = groups.flatMap { HostVerdict.merged($0) }
+            XCTAssertEqual(HostVerdict.text(parts), whole)
+        }
+        XCTAssertEqual(whole, "Slider.value: ◐ cannot read Z - Hidden.\n")
     }
 
     /// A case that does not apply on the host - its platform holds nothing the case reads - judges a subject only

@@ -26,5 +26,5 @@ public struct EnvironmentValues {
     public var device: Device { StandardEnvironment.device }
 
     /// The user's language, region, time zone and conventions.
-    public var locale: LocaleInfo { StandardEnvironment.locale }
+    public var locale: UserLocale { StandardEnvironment.locale }
 }

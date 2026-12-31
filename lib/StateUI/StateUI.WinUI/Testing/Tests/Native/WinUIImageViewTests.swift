@@ -15,7 +15,7 @@ final class WinUIImageViewTests: XCTestCase {
     /// megabytes, not the gigabytes of shared surfaces an SVG read from memory took.
     func testASecondWindowShowingSVGsCostsLittle() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(application: { PicturesApplication() })
+            let host = WinUIRuntime.running(application: { PicturesApplication() })
             let open = try XCTUnwrap(host.views(WinUIButtonView.self).first { $0.text == "Open" })
             WinUITestHost.pump(2)
             let before = Self.privateBytes()
@@ -33,11 +33,11 @@ final class WinUIImageViewTests: XCTestCase {
     /// memory costs a surface the window's size, gigabytes for a page of pictures.
     func testEverySVGIsReadByItsFilesAddress() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Image("test_wide.svg").width(80).height(40)
                     Image("test_halves.svg").contentMode(.stretch).width(60).height(60)
-                    Button("Go").icon("test_wide.svg")
+                    Button(label: { Label("Go", icon: "test_wide.svg") })
                 }
             }
             let content = try XCTUnwrap(host.window?.content)
@@ -53,10 +53,10 @@ final class WinUIImageViewTests: XCTestCase {
     }
 
     /// A stretched SVG's copy among the system's temporary files is named by what it holds, not by the process: every
-    /// run showing the picture shares one copy, and none is left behind a run.
+    /// run showing the picture shares one copy, and no run leaves a file of its own behind.
     func testAStretchedSVGsCopyIsNamedByWhatItHolds() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { Image("test_halves.svg").contentMode(.stretch).width(60).height(60) }
+            let host = WinUIRuntime.running { Image("test_halves.svg").contentMode(.stretch).width(60).height(60) }
             let content = try XCTUnwrap(host.window?.content)
             var counts = [Int32](repeating: 0, count: 2)
             host.settle {
@@ -87,10 +87,9 @@ final class WinUIImageViewTests: XCTestCase {
     /// A picture read after its layouts were measured tells every layout above it, which grows around it.
     func testAPictureReadLateResizesTheLayoutsAboveIt() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack { HStack { Image("test_dot.png") } }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let row = try XCTUnwrap(host.views(WinUIStackView.self).last)
             host.settle { row.frame.width == 6 }
@@ -112,12 +111,112 @@ final class WinUIImageViewTests: XCTestCase {
             defer { stateui_winui_set_pictures("") }
 
             let before = stateui_winui_svgs_made()
-            let host = WinUIRenderer.running { Image(ImageSource(name)).width(90).height(60) }
+            let host = WinUIRuntime.running { Image("\(name)").width(90).height(60) }
             host.settle { stateui_winui_svgs_made() > before }
             WinUITestHost.pump(4)
 
             XCTAssertEqual(stateui_winui_svgs_made() - before, 1, "drawn at its own size, then again at the one it shows at")
         }
+    }
+
+    /// A PAGE'S FIRST LAYOUT TAKES A FEW PASSES, HOWEVER MANY PICTURES IT SHOWS: a drawing given to WinUI as its picture is
+    /// placed ended the pass there, so the page took one for each - and WinUI gives up after some hundred steps, the windows
+    /// of the thread together: an application brought back with two windows ended at its start.
+    /// Design: docs/design/platforms/winui/layout.md#what-ends-a-pass
+    func testAPagesFirstLayoutTakesAFewPassesHoweverManyPicturesItShows() {
+        onUIThread {
+            var passes: [Int] = []
+            for count in [3, 40] {
+                let before = WinUILayoutView.passes
+                let host = WinUIRuntime.running(room: Size(width: 600, height: 1200)) {
+                    VStack {
+                        ForEach(Array(0..<count)) { row in
+                            HStack {
+                                Image("test_wide.svg").width(20).height(16)
+                                Text("Row \(row)")
+                            }
+                        }
+                    }
+                }
+                XCTAssertEqual(host.layOut(), 0, "\(count) pictures")
+                passes.append(WinUILayoutView.passes - before)
+
+                let pictures = host.views(WinUIImageView.self)
+                XCTAssertEqual(pictures.count, count)
+                host.settle { pictures.allSatisfy { Self.pixelsAcross($0) > 0 } }
+                XCTAssertTrue(pictures.allSatisfy { Self.pixelsAcross($0) > 0 }, "each of the \(count) is drawn")
+            }
+            XCTAssertLessThanOrEqual(passes[1], passes[0] + 2, "\(passes) passes for 3 pictures and for 40")
+        }
+    }
+
+    /// A PICTURE DRAWN AGAIN for more pixels keeps the drawing it shows until the new one is drawn: WinUI stands an
+    /// image blank through the rasterization of each source it is given - a ring of cards growing under two
+    /// fingers blinked out. Read by the drawing the image shows: a render to a bitmap draws a source whole that the
+    /// screen still shows blank.
+    func testAPictureDrawnAgainKeepsItsDrawingUntilTheNewOneIsDrawn() throws {
+        try onUIThread {
+            try Self.withCard { name in
+                let host = WinUIRuntime.running {
+                    VStack { Image("\(name)").width(30).height(20) }
+                        .alignment(horizontal: .start, vertical: .top)
+                }
+                let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
+                host.settle { Self.pixelsAcross(image) > 0 }
+                let first = Self.pixelsAcross(image)
+                XCTAssertGreaterThan(first, 0, "drawn at first")
+
+                // Placed ten times larger, nothing pumped: WinUI has drawn nothing new yet.
+                image.layout(Rect(x: 0, y: 0, width: 300, height: 200))
+                XCTAssertEqual(Self.pixelsAcross(image), first, "the drawing shown stays while the new one is drawn")
+
+                host.settle { Self.pixelsAcross(image) > first }
+                XCTAssertGreaterThan(Self.pixelsAcross(image), first, "the new drawing shown once drawn")
+            }
+        }
+    }
+
+    /// A PICTURE DRAWN AGAIN IS MET ONCE, AS IT IS NAMED: assistive technology meets the image a picture shows - not
+    /// the border it stands in, nor the image drawing it again under the one shown. An identifier alone, as a name
+    /// read through the border all the same.
+    func testAPictureDrawnAgainIsMetOnceAsItIsNamed() throws {
+        try onUIThread {
+            try Self.withCard { name in
+                let host = WinUIRuntime.running {
+                    VStack { Image("\(name)").accessibilityIdentifier("card").width(30).height(20) }
+                        .alignment(horizontal: .start, vertical: .top)
+                }
+                let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
+                host.settle { Self.pixelsAcross(image) > 0 }
+                let first = Self.pixelsAcross(image)
+                XCTAssertEqual(image.automationWords.identifier, "card", "met as it is named")
+
+                image.layout(Rect(x: 0, y: 0, width: 300, height: 200))
+                XCTAssertEqual(Self.held(image, "imagesMet"), "1", "the image drawing it again is met by nobody")
+                XCTAssertEqual(image.automationWords.identifier, "card", "the one shown, as it is named")
+
+                host.settle { Self.pixelsAcross(image) > first }
+                XCTAssertEqual(Self.held(image, "imagesMet"), "1", "the new drawing shown is met alone")
+                XCTAssertEqual(image.automationWords.identifier, "card", "named the same")
+            }
+        }
+    }
+
+    /// Lays a 30 by 20 SVG card, named its own, among the pictures for `body`, and takes the pictures away after.
+    @MainActor private static func withCard(_ body: (String) throws -> Void) throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("stateui-winui-drawn-again")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let name = "card-\(UUID().uuidString).svg"
+        try "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"30\" height=\"20\"><rect width=\"30\" height=\"20\"/></svg>"
+            .write(to: folder.appendingPathComponent(name), atomically: true, encoding: .utf8)
+        stateui_winui_set_pictures(folder.path)
+        defer { stateui_winui_set_pictures("") }
+        try body(name)
+    }
+
+    /// How many pixels across the drawing of the SVG `view` shows holds; nought for none.
+    @MainActor private static func pixelsAcross(_ view: WinUIView) -> Double {
+        Double(held(view, "pixelsAcross")) ?? 0
     }
 
     /// An SVG stands at the size it declares: its width and height, the one it leaves out taken from its viewBox's
@@ -141,10 +240,9 @@ final class WinUIImageViewTests: XCTestCase {
             defer { stateui_winui_set_pictures("") }
 
             for picture in pictures {
-                let host = WinUIRenderer.running {
-                    VStack { HStack { Image(ImageSource(picture.name)) } }
-                        .horizontalAlignment(.start)
-                        .verticalAlignment(.start)
+                let host = WinUIRuntime.running {
+                    VStack { HStack { Image("\(picture.name)") } }
+                        .alignment(horizontal: .start, vertical: .top)
                 }
                 let row = try XCTUnwrap(host.views(WinUIStackView.self).last)
                 host.settle { row.frame.width == picture.width }
@@ -156,15 +254,38 @@ final class WinUIImageViewTests: XCTestCase {
 }
 
 extension WinUIImageViewTests {
+    func testTheOpenShackleExtendsBeyondTheLockBody() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                VStack { Image(.unlock).width(40).height(40).accessibilityLabel("Open") }
+                    .alignment(horizontal: .start, vertical: .top)
+            }
+            let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
+            host.layOut()
+            XCTAssertEqual(image.automationWords.name, "Open")
+            let side = 40
+            let points = [side / 4, side * 3 / 4].flatMap { y in
+                (0..<side).map { x in (Double(x), Double(y)) }
+            }
+            let alpha = image.pixels(at: points).map { $0 >> 24 }
+            let ink = alpha.map { $0 > 0x80 }
+            let tip = try XCTUnwrap(ink.prefix(side).lastIndex(of: true))
+            let body = try XCTUnwrap(ink.suffix(side).lastIndex(of: true)) - side
+            XCTAssertGreaterThan(tip - body, side / 6)
+            let walls = Double(alpha.suffix(side).reduce(0, +)) / 255
+            XCTAssertEqual(walls, 5, accuracy: 1, "Two one-DIP strokes at 40/16 scale")
+        }
+    }
+
     /// An icon is its Segoe Fluent Icons glyph, in a FontIcon; the words assistive technology meets of the picture
     /// stay as it turns from an icon to a file and back.
     func testAnIconIsAGlyphAndKeepsThePicturesWords() throws {
         try onUIThread {
             let icon = State(wrappedValue: true)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
-                    Image(icon.wrappedValue ? .icon(.add) : ImageSource("test_dot.png")).accessibilityLabel("Add")
-                    Button("Flip").onClicked { icon.wrappedValue.toggle() }
+                    Image(icon.wrappedValue ? .add : "test_dot.png").accessibilityLabel("Add")
+                    Button("Flip") { icon.wrappedValue.toggle() }
                 }
             }
             let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
@@ -189,13 +310,13 @@ extension WinUIImageViewTests {
     func testAnIconKeepsThePicturesWordsAsItChanges() throws {
         try onUIThread {
             let (other, filled) = (State(wrappedValue: false), State(wrappedValue: false))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
-                    Image(other.wrappedValue ? .icon(.share) : .icon(.add))
+                    Image(other.wrappedValue ? .share : .add)
                         .contentMode(filled.wrappedValue ? .fill : .fit)
                         .accessibilityLabel("Add")
-                    Button("Other").onClicked { other.wrappedValue.toggle() }
-                    Button("Fill").onClicked { filled.wrappedValue.toggle() }
+                    Button("Other") { other.wrappedValue.toggle() }
+                    Button("Fill") { filled.wrappedValue.toggle() }
                 }
             }
             let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
@@ -218,17 +339,17 @@ extension WinUIImageViewTests {
     func testAnIconKeepsAllItsAccessibilityAsItChanges() throws {
         try onUIThread {
             let (other, filled) = (State(wrappedValue: false), State(wrappedValue: false))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
-                    Image(other.wrappedValue ? .icon(.share) : .icon(.add))
+                    Image(other.wrappedValue ? .share : .add)
                         .contentMode(filled.wrappedValue ? .fill : .fit)
                         .accessibilityLabel("Add")
                         .accessibilityHint("Adds a row")
                         .accessibilityIdentifier("add")
                         .accessibilityHeading(.h2)
                         .accessibilityPresence(.hidden)
-                    Button("Other").onClicked { other.wrappedValue.toggle() }
-                    Button("Fill").onClicked { filled.wrappedValue.toggle() }
+                    Button("Other") { other.wrappedValue.toggle() }
+                    Button("Fill") { filled.wrappedValue.toggle() }
                 }
             }
             let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
@@ -252,6 +373,54 @@ extension WinUIImageViewTests {
             said("as its fit changes")
         }
     }
+
+    /// An icon given a tint is drawn in it and, the tint taken away, as it was drawn before it: in the words' color,
+    /// which it inherits once its own is cleared - in the light theme and the dark one, whose words' colors differ
+    /// (the light theme's is not opaque).
+    func testAnIconsTintTakenAwayLeavesTheWordsColor() throws {
+        for theme in [Theme.light, .dark] {
+            try onUIThread {
+                let tinted = State(wrappedValue: false)
+                let host = WinUIRuntime.running {
+                    VStack {
+                        let icon = Image(.add)
+                        (tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon).width(32).height(32)
+                    }
+                    .alignment(horizontal: .start, vertical: .top)
+                }
+                let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
+                // Asked once the application stands: a new application starts in the platform's own theme.
+                HostBoundary.application.theme = theme
+                defer { HostBoundary.application.theme = nil }
+                host.settle { HostTheme.current == theme }
+                XCTAssertEqual(HostTheme.current, theme, "the window stands in the theme the application asked for")
+                host.layOut()
+                // The icon's lines are thin: its most opaque pixel among a grid's, a pixel apart.
+                let drawn = { () -> UInt32 in
+                    var points: [(Double, Double)] = []
+                    for y in 0..<32 { for x in 0..<32 { points.append((Double(x), Double(y))) } }
+                    return image.pixels(at: points).max { $0 >> 24 < $1 >> 24 } ?? 0
+                }
+                let untinted = drawn()
+                // The theme's words' color, the light one's not opaque (#E4000000).
+                let words = try XCTUnwrap(HostBoundary.statedTextColor(for: theme)?.memberValue.fractions)
+                let byte = { (fraction: Double) in UInt32((fraction * 255).rounded()) }
+                let inWords = byte(words.3) << 24 | byte(words.0) << 16 | byte(words.1) << 8 | byte(words.2)
+                XCTAssertEqual(untinted, inWords, "\(theme): drawn in the words' color: \(String(untinted, radix: 16))")
+                XCTAssertNotEqual(untinted, Self.red)
+
+                tinted.wrappedValue = true
+                host.settle { drawn() == Self.red }
+                XCTAssertEqual(drawn(), Self.red, "\(theme): in its tint: \(String(drawn(), radix: 16))")
+
+                tinted.wrappedValue = false
+                host.settle { drawn() == untinted }
+                XCTAssertEqual(drawn(), untinted, "\(theme): the words' color again: \(String(drawn(), radix: 16))")
+            }
+        }
+    }
+
+    private static let red: UInt32 = 0xFFFF_0000
 
     /// What WinUI holds of `view`'s property named `what`, by the relay's reader.
     @MainActor private static func held(_ view: WinUIView, _ what: String) -> String {
@@ -284,9 +453,9 @@ private struct PicturesPage: View {
         let application = self.application
         return VStack {
             if opens {
-                Button("Open").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("pictures.again")) }
+                Button("Open", policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("pictures.again")) }
             }
-            ForEach(Array(0..<17)) { index in
+            ForEach(0..<17) { index in
                 Image(index.isMultiple(of: 2) ? "test_wide.svg" : "test_halves.svg").width(177).height(248)
             }
         }

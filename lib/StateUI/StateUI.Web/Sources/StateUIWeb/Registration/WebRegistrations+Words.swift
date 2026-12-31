@@ -18,22 +18,25 @@ extension WebRegistrations {
                 view.setAlignment(horizontal: alignment ?? .start)
             }
             text.property(TextContract.verticalTextAlignment) { view, alignment in
-                view.setAlignment(vertical: alignment ?? .start)
+                view.setAlignment(vertical: alignment ?? .top)
             }
             text.property(TextContract.isSelectable) { view, selectable in view.isSelectable = selectable ?? false }
             text.applies(
-                TrackingElementContract.tracking, LineHeightElementContract.lineHeight,
-                DecorableTextElementContract.textDecorations) { view, values in
+                LetterSpacingElementContract.letterSpacing, LineHeightElementContract.lineHeight,
+                TextDecorationsElementContract.textDecorations) { view, values in
                 var look = TextLook()
-                look.letterSpacing = values[TrackingElementContract.tracking] ?? 0
+                look.letterSpacing = values[LetterSpacingElementContract.letterSpacing] ?? 0
                 look.lineHeight = values[LineHeightElementContract.lineHeight]
-                look.decorations = values[DecorableTextElementContract.textDecorations] ?? []
+                look.decorations = values[TextDecorationsElementContract.textDecorations] ?? []
                 view.setSpacing(look)
             }
         }
 
         registry.add(ButtonContract.self, create: { reports in
-            let button = WebButtonView()
+            let button = WebButtonView(
+                kind: ButtonForm.made(reports.made),
+                anchors: ButtonForm.holdsAddress(made: reports.made),
+                split: ButtonMenu.opening(made: reports.made) == .arrow, holdsContent: ControlContent.shows(made: reports.made))
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.listenForHolding(
                 pressed: { reports.raise(PressElementContract.pressed) }, released: { reports.raise(PressElementContract.released) })
@@ -41,37 +44,42 @@ extension WebRegistrations {
         }, members: { button in
             button.applies(TextMembers.members) { view, values in applyWords(view, values) }
             button.applies(
-                IconElementContract.icon, ButtonContract.iconPosition, ButtonContract.iconSpacing,
-                ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in
+                IconElementContract.icon, IconPlacementElementContract.iconSide, IconPlacementElementContract.iconSpacing, IconPlacementElementContract.iconSize,
+                ContentModeElementContract.contentMode, TextAndIconElementContract.shows) { view, values in
+                // A button's words are its face, always written.
+                let shown = TextAndIconArithmetic.shown(
+                    values[TextAndIconElementContract.shows], hasText: true,
+                    hasPicture: HostPicture(values[IconElementContract.icon], dark: false) != nil, onABar: false)
                 view.setIcon(
-                    values[IconElementContract.icon], position: values[ButtonContract.iconPosition] ?? .start,
-                    spacing: values[ButtonContract.iconSpacing], aspect: values[ContentModeElementContract.contentMode] ?? .fit,
-                    showsText: TextAndIcon.showsText(
-                        values[TextAndIconElementContract.showsText],
-                        hasPicture: HostPicture(values[IconElementContract.icon], dark: false) != nil, byDefault: true))
+                    shown.icon ? values[IconElementContract.icon] : nil, side: .standing(values[IconPlacementElementContract.iconSide]),
+                    spacing: values[IconPlacementElementContract.iconSpacing], size: values[IconPlacementElementContract.iconSize],
+                    aspect: values[ContentModeElementContract.contentMode] ?? .fit, showsWords: shown.text)
             }
             button.property(LineBreakElementContract.lineBreak) { view, lineBreak in view.setLines(lineBreak) }
-            button.property(TrackingElementContract.tracking) { view, spacing in
+            button.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
                 view.style("letter-spacing", WebCSS.letterSpacing(spacing ?? 0))
             }
             button.applies(
                 BackgroundElementContract.background, BorderElementContract.shape, BorderElementContract.stroke,
                 BorderElementContract.lineWidth) { view, values in
                 view.setBox(
-                    fill: values[BackgroundElementContract.background]?.propValue,
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    fill: values[BackgroundElementContract.background]?.memberValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     lineWidth: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue)
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             button.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
+            // Its form is read as it is made; its address is the page's own, opened by the host layer as it is chosen.
+            button.property(ButtonContract.kind) { _, _ in }
+            button.property(ButtonContract.address) { view, address in view.setAddress(address) }
             // The page holds a shortcut on no control - the one stated, else the role's: the window's keys reach it,
             // and assistive technology is told. The role is the document's own for the main action, a submit, and
             // the page's look for each.
             button.applies(ShortcutElementContract.keyboardShortcut, ButtonContract.role) { view, values in
                 let role = values[ButtonContract.role]
                 let shortcut = KeyboardShortcuts.pressing(stated: values[ShortcutElementContract.keyboardShortcut], role: role)
-                view.attribute("aria-keyshortcuts", shortcut.map { WebKeys.spelled($0, onApple: WebRelay.onApple) })
-                view.attribute("type", role == .primary ? "submit" : "button")
+                view.setShortcut(shortcut.map { WebShortcuts.spelled($0, onApple: WebRelay.onApple) })
+                view.setSubmits(role == .primary)
                 view.attribute("data-role", role.flatMap { role in
                     switch role {
                     case .primary: "primary"

@@ -3,6 +3,9 @@
 
 /// One child placement delivered to a native layout host.
 @_spi(Host) public struct HostPlacement: Equatable, Sendable {
+    /// Whether this child only participates in measurement.
+    public internal(set) var measuringOnly = false
+
     /// The child's rectangle in its layout's coordinates.
     public let bounds: Rect
 
@@ -29,19 +32,38 @@
 
     /// Opacity of the optional shade drawn over the child.
     public let shade: Double
+
+    /// The shade of a child whose layout draws none: a number no opacity can be.
+    public static let unshaded = Placement.unshaded
+
+    /// A child at `bounds`, drawn moved, turned and scaled, at `opacity`, ranked `zIndex`, under a shade of `shade`.
+    public init(
+        bounds: Rect, translationX: Double, translationY: Double, rotation: Double, scaleX: Double, scaleY: Double,
+        opacity: Double, zIndex: Int, shade: Double
+    ) {
+        self.bounds = bounds
+        self.translationX = translationX
+        self.translationY = translationY
+        self.rotation = rotation
+        self.scaleX = scaleX
+        self.scaleY = scaleY
+        self.opacity = opacity
+        self.zIndex = zIndex
+        self.shade = shade
+    }
 }
 
-/// A complete engine-authored arrangement for one native layout.
-@_spi(Host) public struct HostPlacementRun: Equatable, Sendable {
-    /// One placement for each child, in child order, as the run wrote them.
-    public let placements: [HostPlacement]
+/// The places a layout program gives its children, one a child in child order, and the direction they stand in.
+@_spi(Host) public struct HostPlacements: Equatable, Sendable {
+    /// One place for each child, in child order.
+    public let places: [HostPlacement]
 
-    /// The direction the run stands in: right to left only where its layout mirrors and lays out right to left.
+    /// The direction the places stand in: right to left only where its layout mirrors and lays out right to left.
     public let direction: LayoutDirection
 
-    /// `placements` standing in `direction`.
-    public init(placements: [HostPlacement], direction: LayoutDirection) {
-        self.placements = placements
+    /// `places` standing in `direction`.
+    public init(places: [HostPlacement], direction: LayoutDirection) {
+        self.places = places
         self.direction = direction
     }
 }

@@ -12,28 +12,28 @@ import XCTest
 final class AppKitTextViewTests: XCTestCase {
     @MainActor
     func testPlainTextMapsTypographySpacingDecorationAndPadding() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        var label = HostPatch(id: .manual("label"), type: .text)
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
             .text: .string("StateUI"),
             .textCase: .enumeration(TextCase.uppercase.rawValue),
             .textColor: .color(red: 20, green: 40, blue: 60, alpha: 255),
             .fontSize: .number(18),
-            .fontWeight: FontWeight.bold.propValue,
-            .tracking: .number(2),
+            .fontWeight: FontWeight.bold.memberValue,
+            .letterSpacing: .number(2),
             .textDecorations: .enumeration(
                 TextDecorations.underline.union(.strikethrough).rawValue),
             .lineHeight: .number(1.5),
             .padding: .numbers([4, 5, 6, 7]),
             .horizontalTextAlignment: .enumeration(TextAlignment.center.rawValue),
-            .verticalTextAlignment: .enumeration(TextAlignment.end.rawValue),
+            .verticalTextAlignment: .enumeration(VerticalTextAlignment.bottom.rawValue),
         ]
 
-        renderer.applyForTesting(tree(label))
+        host.applyForTesting(tree(label))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("label")) as? AppKitTextView)
+            host.viewForTesting(id: .named("label")) as? AppKitTextView)
         let attributes = native.attributedStringValue.attributes(at: 0, effectiveRange: nil)
         XCTAssertEqual(native.stringValue, "STATEUI")
         XCTAssertEqual((attributes[.font] as? NSFont)?.pointSize, 18)
@@ -48,25 +48,25 @@ final class AppKitTextViewTests: XCTestCase {
         XCTAssertEqual(native.verticalTextAlignment, .end)
     }
 
-    /// Where a label's words LAND, which is a different question from which
+    /// Where a text's words LAND, which is a different question from which
     /// alignment the view was handed: a cell draws attributed text by the
     /// paragraph style inside that text, so a stored `.center` proves nothing
     /// on its own.
     @MainActor
     func testATextsTextAlignmentMovesTheWordsItDraws() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
-                Text("short").horizontalTextAlignment(.start)
-                Text("short").horizontalTextAlignment(.center)
-                Text("short").horizontalTextAlignment(.end)
+                Text("short").textAlignment(horizontal: .start)
+                Text("short").textAlignment(horizontal: .center)
+                Text("short").textAlignment(horizontal: .end)
             }
         }
-        defer { renderer.finish() }
-        let content = try XCTUnwrap(renderer.windowsForTesting.first?.window?.contentView)
+        defer { host.finish() }
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
         content.frame = NSRect(x: 0, y: 0, width: 400, height: 180)
         content.layoutSubtreeIfNeeded()
 
-        let labels = renderer.nativeViews(AppKitTextView.self)
+        let labels = host.nativeViews(AppKitTextView.self)
         XCTAssertEqual(labels.count, 3)
         XCTAssertEqual(labels[1].bounds.width, 400, "a label fills the stack it sits in")
         let ink = try labels.map { try firstInkColumn(of: $0) }
@@ -85,26 +85,26 @@ final class AppKitTextViewTests: XCTestCase {
     /// picker standing at the end all stand at the left.
     @MainActor
     func testATextsEndFollowsTheDirectionAsAFieldsDoes() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
-                Text("short").horizontalTextAlignment(.end)
-                TextField("Ada").horizontalTextAlignment(.end)
-                SearchField("Ada").horizontalTextAlignment(.end)
-                TextEditor("Ada").horizontalTextAlignment(.end)
+                Text("short").textAlignment(horizontal: .end)
+                TextField("Ada").textAlignment(horizontal: .end)
+                SearchField("Ada").textAlignment(horizontal: .end)
+                TextEditor("Ada").textAlignment(horizontal: .end)
             }
             .layoutDirection(.rightToLeft)
         }
-        defer { renderer.finish() }
-        let content = try XCTUnwrap(renderer.windowsForTesting.first?.window?.contentView)
+        defer { host.finish() }
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
         content.frame = NSRect(x: 0, y: 0, width: 400, height: 300)
         content.layoutSubtreeIfNeeded()
 
-        let label = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
+        let label = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
         XCTAssertEqual(label.horizontalTextAlignment, .left, "a text")
         XCTAssertLessThan(try firstInkColumn(of: label), 40, "its words drawn at the left")
-        XCTAssertEqual(renderer.nativeViews(AppKitTextFieldView.self).first?.textField.alignment, .left, "a field")
-        XCTAssertEqual(renderer.nativeViews(AppKitSearchFieldView.self).first?.alignment, .left, "a search field")
-        XCTAssertEqual(renderer.nativeViews(AppKitTextEditorView.self).first?.textView.alignment, .left, "an editor")
+        XCTAssertEqual(host.nativeViews(AppKitTextFieldView.self).first?.textField.alignment, .left, "a field")
+        XCTAssertEqual(host.nativeViews(AppKitSearchFieldView.self).first?.alignment, .left, "a search field")
+        XCTAssertEqual(host.nativeViews(AppKitTextEditorView.self).first?.textView.alignment, .left, "an editor")
     }
 
     /// A padding's start and end follow the direction: a text's and a button's start stand at the left left to right
@@ -112,21 +112,21 @@ final class AppKitTextViewTests: XCTestCase {
     @MainActor
     func testAPaddingsStartStandsWhereTheDirectionStarts() throws {
         let rightToLeft = State(wrappedValue: false)
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Text("Ada").padding(start: 16, top: 0, end: 2, bottom: 0)
                 Button("Go").padding(start: 16, top: 0, end: 2, bottom: 0)
             }
             .layoutDirection(rightToLeft.wrappedValue ? .rightToLeft : .leftToRight)
         }
-        defer { renderer.finish() }
-        let label = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
-        let cell = try XCTUnwrap(renderer.nativeViews(NSButton.self).first?.cell as? AppKitButtonCell)
+        defer { host.finish() }
+        let label = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
+        let cell = try XCTUnwrap(host.nativeViews(NSButton.self).first?.cell as? AppKitButtonCell)
         func settle(until done: () -> Bool) {
             for _ in 0..<100 {
                 guard !done() else { break }
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
-                renderer.runtime.pump.turn()
+                host.runtime.pump.turn()
             }
         }
         XCTAssertEqual([label.padding.left, label.padding.right], [16, 2], "a text's start at the left")
@@ -138,22 +138,83 @@ final class AppKitTextViewTests: XCTestCase {
         XCTAssertEqual([cell.padding.left, cell.padding.right], [2, 16], "a button's start at the right")
     }
 
+    /// The words `text` of `size` points in every color of a listing, a run a word, as tall a line as `line` says.
+    private func colored(_ text: String, size: CGFloat, line: CGFloat = 0) -> NSAttributedString {
+        let made = NSMutableAttributedString()
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.minimumLineHeight = line
+        for (place, word) in text.split(separator: " ", omittingEmptySubsequences: false).enumerated() {
+            made.append(NSAttributedString(string: (place == 0 ? "" : " ") + word, attributes: [
+                .font: NSFont.systemFont(ofSize: size, weight: place % 2 == 0 ? .regular : .bold),
+                .foregroundColor: [NSColor.red, .blue, .labelColor][place % 3], .paragraphStyle: paragraph,
+            ]))
+        }
+        return made
+    }
+
+    private func label(_ text: NSAttributedString, breaking: LineBreak = .wordWrap) -> AppKitTextView {
+        let view = AppKitTextView()
+        view.apply(
+            attributedText: text, padding: NSEdgeInsets(), horizontalAlignment: .left, verticalAlignment: .start,
+            breaking: breaking, maximumNumberOfLines: 0)
+        return view
+    }
+
+    /// A TEXT OF SEVERAL PARAGRAPHS MEASURES AS ITS CELL SAYS THE WHOLE, whatever its fonts, its lines' height, its room
+    /// and how it breaks - though it is measured a paragraph at a time.
+    func testParagraphsMeasureAsTheCellSaysTheWhole() throws {
+        let texts = [
+            "One\nTwo\nThree", "One\n\nThree\n", "\nOne", "Zażółć 👨‍👩‍👧 漢字\r\nsecond",
+            "A longer line of words that wraps in the room it is given\nand one more of it, long as well\n\nEnd",
+        ]
+        var off: [String] = []
+        for text in texts {
+            for (size, line) in [(CGFloat(11), CGFloat(0)), (13, 0), (15, 28), (22, 0)] {
+                for breaking in [LineBreak.wordWrap, .characterWrap, .noWrap, .tailTruncation, .headTruncation, .middleTruncation] {
+                    let view = label(colored(text, size: size, line: line), breaking: breaking)
+                    let field = try XCTUnwrap(view.subviews.first as? NSTextField)
+                    for width in [nil, 150, 400] as [CGFloat?] {
+                        let whole = try XCTUnwrap(field.cell).cellSize(forBounds: NSRect(
+                            x: 0, y: 0, width: width ?? .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
+                        let measured = view.fittingContentSize(width: width)
+                        let expected = NSSize(width: min(ceil(whole.width), width ?? .infinity), height: ceil(whole.height))
+                        if abs(measured.width - expected.width) > 1 || abs(measured.height - expected.height) > 0.5 {
+                            off.append("\(text.prefix(8).debugDescription) \(size) \(breaking) in \(width ?? 0): \(measured) not \(expected)")
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(off, [])
+    }
+
+    /// A LISTING OF EIGHT HUNDRED LINES IS MEASURED WELL UNDER A SECOND - some thirty milliseconds, where the cell asked for
+    /// the whole takes five seconds and more: it lays out what is left of the text again for every line of it.
+    func testALongTextIsMeasuredAtOnce() {
+        let text = colored((0..<800).map { "let value\($0) = one and two and three" }.joined(separator: "\n"), size: 11)
+        let view = label(text)
+        let began = DispatchTime.now().uptimeNanoseconds
+        XCTAssertGreaterThan(view.fittingContentSize(width: 700).height, 8_000)
+        let took = Double(DispatchTime.now().uptimeNanoseconds - began) / 1e6
+        XCTAssertLessThan(took, 1_000, "the page showing it stands still meanwhile")
+    }
+
     /// A long text a scroller shows part of draws strip by strip from one layout of its words: uncovering more of
     /// it lays nothing out again, where a label of its own lays the whole text out for every strip.
     @MainActor
     func testALongTextDrawsEachStripFromOneLayout() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             ScrollView {
                 Text(String(repeating: "The same words, line after line. ", count: 300))
             }
             .height(120)
         }
-        defer { renderer.finish() }
-        let content = try XCTUnwrap(renderer.windowsForTesting.first?.window?.contentView)
+        defer { host.finish() }
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
         content.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         content.layoutSubtreeIfNeeded()
 
-        let label = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first?.subviews.first as? AppKitLabel)
+        let label = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first?.subviews.first as? AppKitLabel)
         XCTAssertGreaterThan(label.bounds.height, 400, "the text stands taller than the scroller shows")
         XCTAssertTrue(label.cell?.wraps == true && label.maximumNumberOfLines == 0, "a label that wraps, every line shown")
         for top in stride(from: 0.0, to: 400, by: 40) {
@@ -164,25 +225,25 @@ final class AppKitTextViewTests: XCTestCase {
         XCTAssertEqual(label.layoutsForTesting, 1, "ten strips drawn from one layout")
     }
 
-    /// Where a label's words sit DOWN the height it was given. This one moves
+    /// Where a text's words sit DOWN the height it was given. This one moves
     /// the native field's frame rather than the text inside it, so it answers a
     /// different question from the alignment across the width - and it is
     /// measured the same way, as ink.
     @MainActor
     func testATextsVerticalTextAlignmentMovesTheWordsItDraws() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
-                Text("short").verticalTextAlignment(.start).height(60)
-                Text("short").verticalTextAlignment(.center).height(60)
-                Text("short").verticalTextAlignment(.end).height(60)
+                Text("short").textAlignment(vertical: .top).height(60)
+                Text("short").textAlignment(vertical: .center).height(60)
+                Text("short").textAlignment(vertical: .bottom).height(60)
             }
         }
-        defer { renderer.finish() }
-        let content = try XCTUnwrap(renderer.windowsForTesting.first?.window?.contentView)
+        defer { host.finish() }
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
         content.frame = NSRect(x: 0, y: 0, width: 400, height: 220)
         content.layoutSubtreeIfNeeded()
 
-        let labels = renderer.nativeViews(AppKitTextView.self)
+        let labels = host.nativeViews(AppKitTextView.self)
         XCTAssertEqual(labels.count, 3)
         XCTAssertEqual(labels[1].bounds.height, 60, "a label keeps the height it asked for")
         let ink = try labels.map { try firstInkRow(of: $0) }
@@ -199,30 +260,30 @@ final class AppKitTextViewTests: XCTestCase {
 
     @MainActor
     func testFormattedSpansBecomeOneAttributedNativeString() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        var first = HostPatch(id: .manual("first"), type: .textSpan)
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        var first = HostPatch(id: .named("first"), type: .textSpan)
         first.properties = [
             .text: .string("let "),
             .textColor: .color(red: 128, green: 0, blue: 128, alpha: 255),
-            .fontWeight: FontWeight.bold.propValue,
+            .fontWeight: FontWeight.bold.memberValue,
         ]
-        var second = HostPatch(id: .manual("second"), type: .textSpan)
+        var second = HostPatch(id: .named("second"), type: .textSpan)
         second.properties = [
             .text: .string("counter"),
             .background: .color(red: 240, green: 230, blue: 140, alpha: 255),
             .textCase: .enumeration(TextCase.uppercase.rawValue),
         ]
-        var formatted = HostPatch(id: .manual("formatted"), type: .textSpans)
+        var formatted = HostPatch(id: .named("formatted"), type: .textSpans)
         formatted.children = .arranged([first, second])
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.properties[.fontSize] = .number(15)
         label.children = .arranged([formatted])
 
-        renderer.applyForTesting(tree(label))
+        host.applyForTesting(tree(label))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("label")) as? AppKitTextView)
+            host.viewForTesting(id: .named("label")) as? AppKitTextView)
         XCTAssertEqual(native.stringValue, "let COUNTER")
         XCTAssertNotNil(native.attributedStringValue.attribute(
             .foregroundColor, at: 0, effectiveRange: nil) as? NSColor)
@@ -235,31 +296,31 @@ final class AppKitTextViewTests: XCTestCase {
 
     @MainActor
     func testSparseSpanPatchLeavesEveryOtherRunUnchanged() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        var first = HostPatch(id: .manual("first"), type: .textSpan)
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        var first = HostPatch(id: .named("first"), type: .textSpan)
         first.properties = [.text: .string("A"), .textColor: .color(
             red: 0, green: 0, blue: 0, alpha: 255)]
-        var second = HostPatch(id: .manual("second"), type: .textSpan)
+        var second = HostPatch(id: .named("second"), type: .textSpan)
         second.properties = [.text: .string("B"), .textColor: .color(
             red: 0, green: 0, blue: 255, alpha: 255)]
-        var formatted = HostPatch(id: .manual("formatted"), type: .textSpans)
+        var formatted = HostPatch(id: .named("formatted"), type: .textSpans)
         formatted.children = .arranged([first, second])
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.children = .arranged([formatted])
-        renderer.applyForTesting(tree(label))
+        host.applyForTesting(tree(label))
 
-        var changedSecond = HostPatch(id: .manual("second"), type: .textSpan)
+        var changedSecond = HostPatch(id: .named("second"), type: .textSpan)
         changedSecond.properties[.textColor] = .color(
             red: 255, green: 0, blue: 0, alpha: 255)
-        var changedFormatted = HostPatch(id: .manual("formatted"), type: .textSpans)
+        var changedFormatted = HostPatch(id: .named("formatted"), type: .textSpans)
         changedFormatted.children = .changed([changedSecond])
-        var changedLabel = HostPatch(id: .manual("label"), type: .text)
+        var changedLabel = HostPatch(id: .named("label"), type: .text)
         changedLabel.children = .changed([changedFormatted])
-        renderer.applyForTesting(changedTree(changedLabel))
+        host.applyForTesting(changedTree(changedLabel))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("label")) as? AppKitTextView)
+            host.viewForTesting(id: .named("label")) as? AppKitTextView)
         XCTAssertEqual(native.stringValue, "AB")
         let firstColor = try XCTUnwrap((native.attributedStringValue.attribute(
             .foregroundColor, at: 0, effectiveRange: nil) as? NSColor)?.usingColorSpace(.sRGB))
@@ -329,12 +390,12 @@ final class AppKitTextViewTests: XCTestCase {
         XCTAssertEqual(view.fittingContentSize(width: 100).height, 60, accuracy: 1)
     }
 
-    /// A label's font family reaches its native text.
+    /// A text's font family reaches its native text.
     @MainActor
     func testATextsFontFamilyComesThroughTheHost() throws {
-        let renderer = AppKitRenderer.running { Text("Ada").fontFamily("Menlo") }
-        defer { renderer.finish() }
-        let label = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
+        let host = AppKitRuntime.running { Text("Ada").font(.family("Menlo")) }
+        defer { host.finish() }
+        let label = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
 
         let font = label.attributedStringValue.attribute(.font, at: 0, effectiveRange: nil)
         XCTAssertEqual((font as? NSFont)?.familyName, "Menlo")
@@ -345,7 +406,7 @@ final class AppKitTextViewTests: XCTestCase {
     /// was given. A label that says neither wraps without a limit.
     @MainActor
     func testATextsLineBreakAndMaximumLinesReachItsNativeText() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Text("Plain")
                 Text("Clip").lineBreak(.noWrap).maximumLines(3)
@@ -356,8 +417,8 @@ final class AppKitTextViewTests: XCTestCase {
                 Text("Middle").lineBreak(.middleTruncation).maximumLines(3)
             }
         }
-        defer { renderer.finish() }
-        let texts = renderer.nativeViews(AppKitTextView.self).map {
+        defer { host.finish() }
+        let texts = host.nativeViews(AppKitTextView.self).map {
             $0.subviews.compactMap { $0 as? NSTextField }.first
         }
 

@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "packlight.weight",
+      "intent": "Cross the pack limit by adding a second bottle and undo the change.",
+      "initial": "The example trip has 4.95 kg packed against a 5 kg limit.",
+      "suite": "apps/PackLight",
+      "test": "MainPageTests/testOneMoreBottleCrossesTheLimitAndUndoRestoresTheTrip"
+    },
+    {
+      "id": "packlight.edit",
+      "intent": "Keep the focused draft on its item through sorting and resizing with duplicate names.",
+      "initial": "The example trip is in manual order.",
+      "suite": "apps/PackLight",
+      "test": "MainPageTests/testDuplicateNamesSortAndResizeKeepTheSameDraft"
+    },
+    {
+      "id": "studio.editor",
+      "intent": "Move the live editor between panels and rotate without losing focus or selection.",
+      "initial": "A source editor and preview share the readme document.",
+      "suite": "apps/Studio",
+      "start": "MovingEditorTests/testInitialEditor",
+      "test": "MovingEditorTests/testOpeningKeepsItsEditorAcrossPanelsAndRotation"
+    },
+    {
+      "id": "studio.editor",
+      "intent": "Drag the live editor to a second panel and cancel a return drag.",
+      "initial": "Studio with its source editor focused.",
+      "host": "appkit",
+      "suite": "apps/Studio/Platforms/AppKit",
+      "test": "StudioNativeDragTests/testNativeTabDragMovesTheLiveEditorAndCancellationLeavesItInPlace"
+    },
+    {
+      "id": "drag.local",
+      "intent": "Carry one value and finish exactly once",
+      "initial": "An idle drag source and empty delivery log.",
+      "suite": "lib/StateUI/StateUI.Testing",
+      "test": "ScenarioTests/testTheDragDeliversExactlyOnce"
+    },
+    {
+      "id": "form.greeting",
+      "intent": "Type a name and turn on the lamp.",
+      "initial": "A blank field and an unlit lamp.",
+      "suite": "lib/StateUI/StateUI.Testing",
+      "test": "ScenarioTests/testEveryStepRunsOnFreshState"
+    }
+  ],
+  "suites": [
+    {
+      "id": "core",
+      "runner": "swiftpm",
+      "package": ".",
+      "parallel": true
+    },
+    {
+      "id": "host-layer",
+      "runner": "swiftpm",
+      "package": "lib/StateUI/StateUI.Host"
+    },
+    {
+      "id": "conformance",
+      "runner": "swiftpm",
+      "package": "lib/StateUI/StateUI.Conformance"
+    },
+    {
+      "id": "testing",
+      "runner": "swiftpm",
+      "package": "lib/StateUI/StateUI.Testing"
+    },
+    {
+      "id": "capacitykit",
+      "runner": "swiftpm",
+      "package": "lib/Extensions/CapacityKit"
+    },
+    {
+      "id": "tool",
+      "runner": "swiftpm",
+      "package": "tools/StateUI.CLI"
+    },
+    {
+      "id": "host:appkit",
+      "runner": "host",
+      "host": "appkit",
+      "package": "lib/StateUI/StateUI.AppKit",
+      "conformance": "AppKitConformanceTests",
+      "declarations": "AppKitDeclarationExportTests",
+      "product": "StateUIAppKitTests",
+      "apiModules": [
+        "StateUIAppKit",
+        "StateUITesting"
+      ]
+    },
+    {
+      "id": "host:uikit",
+      "runner": "host",
+      "host": "uikit",
+      "package": "lib/StateUI/StateUI.UIKit/Tests",
+      "conformance": "UIKitConformanceTests",
+      "declarations": "UIKitDeclarationExportTests",
+      "product": "StateUIUIKitTests",
+      "apiModules": [
+        "StateUIUIKit",
+        "StateUITesting"
+      ],
+      "onDevice": true
+    },
+    {
+      "id": "host:android",
+      "runner": "host",
+      "host": "android",
+      "package": "lib/StateUI/StateUI.Android/Tests",
+      "conformance": "AndroidConformanceTests",
+      "declarations": "AndroidDeclarationExportTests",
+      "product": "StateUIAndroidTests",
+      "registry": "AndroidTestRunner.swift",
+      "apiModules": [
+        "StateUIAndroid"
+      ],
+      "onDevice": true
+    },
+    {
+      "id": "host:gtk",
+      "runner": "host",
+      "host": "gtk",
+      "package": "lib/StateUI/StateUI.GTK/Testing",
+      "conformance": "GTKConformanceTests",
+      "declarations": "GTKDeclarationExportTests",
+      "foundation": true,
+      "product": "StateUIGTKTests",
+      "apiModules": [
+        "StateUIGTK",
+        "StateUIWebViewGTK"
+      ]
+    },
+    {
+      "id": "host:winui",
+      "runner": "host",
+      "host": "winui",
+      "package": "lib/StateUI/StateUI.WinUI/Testing",
+      "conformance": "WinUIConformanceTests",
+      "declarations": "WinUIDeclarationExportTests",
+      "foundation": true,
+      "explicitConformance": true,
+      "isolated": true,
+      "product": "StateUIWinUITests",
+      "apiModules": [
+        "StateUIWinUI",
+        "StateUIWebViewWinUI"
+      ]
+    },
+    {
+      "id": "host:web",
+      "runner": "host",
+      "host": "web",
+      "package": "lib/StateUI/StateUI.Web/Testing",
+      "conformance": "WebConformanceTests",
+      "product": "StateUIWebTests",
+      "browser": "browser-tests.json",
+      "apiModules": [
+        "StateUIWeb"
+      ]
+    },
+    {
+      "id": "apps:appkit",
+      "runner": "heads"
+    }
+  ],
+  "plans": {
+    "portable": [
+      "core",
+      "host-layer",
+      "conformance",
+      "testing",
+      "capacitykit",
+      "@applications",
+      "tool"
+    ],
+    "native": {
+      "macos": [
+        "host:appkit",
+        "apps:appkit",
+        "host:uikit",
+        "host:android",
+        "host:web"
+      ],
+      "linux": [
+        "host:gtk",
+        "host:web"
+      ],
+      "windows": [
+        "host:winui"
+      ]
+    }
+  },
+  "checks": {
+    "api.check": {
+      "suite": "core",
+      "selectors": [
+        "APISurfaceTests"
+      ]
+    },
+    "api.module": {
+      "suite": "core",
+      "selectors": [
+        "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"
+      ]
+    },
+    "docs.check": {
+      "suite": "core",
+      "selectors": [
+        "ControlDictionaryTests"
+      ]
+    },
+    "explain.examples": {
+      "suite": "gallery",
+      "selectors": [
+        "DocumentationExamplesTests/testEveryDocumentationExampleCompiles",
+        "ReferenceClientTests",
+        "SampleListingsTests"
+      ]
+    },
+    "explain.recipes": {
+      "suite": "testing",
+      "selectors": [
+        "ReviewTests",
+        "FilteredTasksTests",
+        "ValidatedFormTests",
+        "RecordDetailTests",
+        "RetryPageTests",
+        "NoteReaderTests",
+        "NoteSearchTests"
+      ]
+    },
+    "explain.recipes.notes": {
+      "suite": "notes",
+      "selectors": [
+        "MainPageTests",
+        "NoteOrderTests",
+        "StorageProblemTests"
+      ]
+    },
+    "samples.check": {
+      "suite": "gallery",
+      "selectors": [
+        "SampleListingsTests",
+        "SampleReviewTests",
+        "SampleCodeTests"
+      ]
+    },
+    "samples.update": {
+      "suite": "gallery",
+      "selectors": [
+        "SampleListingsTests",
+        "SampleReviewTests"
+      ]
+    },
+    "foundation": {
+      "suite": "core",
+      "module": "StateUIFoundationTests"
+    }
+  },
+  "repository": true
+}

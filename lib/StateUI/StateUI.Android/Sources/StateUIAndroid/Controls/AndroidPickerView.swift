@@ -6,16 +6,16 @@
 import CStateUIAndroid
 
 /// A Picker: the host's `StateUIPicker`, Android's dropdown spinner, whose closed field shows the title
-/// while nothing is chosen - or, as its presentation says, the host's `StateUIChoices`, a radio group in a column,
-/// or in a row for segments.
+/// while nothing is selected - or, as its kind says, the host's `StateUIChoices`, a radio group in a column,
+/// or in a row for segments while the row fits, or the bar of tabs a tabbed view has, `StateUITabs`, standing by itself.
 /// Design: docs/design/platforms/android/controls.md#a-picker
 @MainActor
 final class AndroidPickerView: AndroidView {
     /// The view's click is its own - its list's opening - which a press on it leaves be.
     override var ownsClick: Bool { true }
 
-    /// What the picker does when the user chooses an option, by its index.
-    var onChosen: ((Int) -> Void)?
+    /// What the picker does when the user selects an option, by its index.
+    var onSelectionChanged: ((Int) -> Void)?
 
     /// What the picker does when the user opens its list.
     var onOpened: (() -> Void)?
@@ -31,60 +31,76 @@ final class AndroidPickerView: AndroidView {
     private var listShows = false
 
     /// How the values are offered: only a menu has a list to open, and an arrow to tint.
-    let presentation: PickerPresentation
+    let kind: PickerKind
 
-    init(presentation: PickerPresentation = .menu) {
-        self.presentation = presentation
+    init(kind: PickerKind = .menu) {
+        self.kind = kind
         super.init { number in
-            presentation == .menu
-                ? Java.new(JavaAPI.picker, JavaAPI.newPicker, .object(AndroidRenderer.context), .long(number))
-                : Java.new(
-                    JavaAPI.choices, JavaAPI.newChoices, .object(AndroidRenderer.context), .long(number),
-                    .bool(presentation == .segmented))
+            switch kind {
+            case .menu: Java.new(JavaAPI.picker, JavaAPI.newPicker, .object(AndroidRuntime.context), .long(number))
+            case .segmented, .radio:
+                Java.new(
+                    JavaAPI.choices, JavaAPI.newChoices, .object(AndroidRuntime.context), .long(number),
+                    .bool(kind == .segmented))
+            case .tabBar:
+                Java.new(JavaAPI.tabs, JavaAPI.newTabs, .object(AndroidRuntime.context), .long(number), .bool(true))
+            }
         }
     }
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
-    /// The options, the chosen index - written only where `writeChosen` or the options changed, so the user's
-    /// choice is never argued with - and the title shown while nothing is chosen.
-    func setChoices(_ options: [String], chosen: Int, writeChosen: Bool, title: String) {
-        let write = written.write(options, chosen: chosen, choiceChanged: writeChosen)
-        Java.frame {
-            let array = write.choices.flatMap { Java.strings($0) }
-            Java.call(
-                reference, JavaAPI.setChoices, .object(array), .object(Java.string(title)),
-                .int(Int32(write.chosen ?? -1)), .bool(write.writesChoice))
-        }
+    /// The options, the selected index - written only where `writeSelection` or the options changed, so the
+    /// user's selection is never argued with - and the title shown while nothing is selected.
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String) {
+        let asked = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+        write(
+            asked.options, natural: kind == .tabBar ? .top : .start, title: title, selected: asked.selectedIndex, writesSelection: asked.writesSelection)
     }
 
     /// How the words look (`TextMembers.look`) - each the theme's where it says nothing - and where they stand across
     /// the field.
     func setLook(_ look: TextLook, alignment: TextAlignment) {
-        let (size, weight) = look.standing(styleSize: look.style?.androidSize, styleWeight: look.style?.androidWeight)
+        let (size, weight) = look.standing(roleSize: look.role?.androidSize, roleWeight: look.role?.androidWeight)
         let color = look.color
         Java.frame {
             let italic = look.attributes.contains(.italic)
-            let face = AndroidTypeface.local(family: look.family, weight: weight, italic: italic) ?? Java.callStaticObject(
-                JavaAPI.typeface, JavaAPI.createTypeface, .object(nil), .int(italic ? AndroidTypeface.italicStyle : 0))
-            let unit = look.scales ? ViewConstants.scaledPixels : ViewConstants.independentPixels
+            let face = AndroidTypeRamp.local(family: AndroidTypeRamp.familyName(look), weight: weight, italic: italic) ?? Java.callStaticObject(
+                JavaAPI.typeface, JavaAPI.createTypeface, .object(nil), .int(italic ? AndroidTypeRamp.italicStyle : 0))
+            let unit = look.scales ? AndroidViewConstants.scaledPixels : AndroidViewConstants.independentPixels
             Java.call(
                 reference, JavaAPI.setPickerLook, .float(Float(size ?? 0)), .int(unit),
-                .int(color.flatMap(Self.argb) ?? 0), .object(face), .object(AndroidTypeface.features(look.attributes)),
-                .int(ViewConstants.gravity(across: alignment)))
+                .int(color.flatMap(Self.argb) ?? 0), .object(face), .object(AndroidTypeRamp.features(look.attributes)),
+                .int(AndroidViewConstants.gravity(across: alignment)))
         }
+    }
+
+    /// Segments stand in a row where their own widths fit the width they are measured in, else one above another
+    /// (`PickerSegments`).
+    override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
+        if kind == .segmented {
+            let room: Double? = AndroidViewConstants.mode(width) == AndroidViewConstants.unspecified
+                ? nil : Double(AndroidViewConstants.size(width))
+            let widths = Java.frame { Java.callObject(reference, JavaAPI.segmentWidths).map(Java.intsOf) ?? [] }
+            let row = PickerSegments.standInARow(widths.map(Double.init), room: room)
+            Java.call(reference, JavaAPI.standInARow, .bool(row))
+        }
+        return super.measure(width: width, height: height)
     }
 
     /// Opens the list for the program, heard by nobody. A spinner's list closes only by the user's hand.
     func openList() {
-        guard presentation == .menu, opening.programAsks(open: true, shown: listShows) else { return }
+        guard kind == .menu, opening.programAsks(open: true, shown: listShows) else { return }
         Java.call(reference, JavaAPI.openList)
     }
 
-    /// The arrow's color; nil puts back the platform's.
-    func setTint(_ color: HostValue?) {
-        guard presentation == .menu else { return }
+    /// The arrow's color, a bar's selected tab's; nil puts back the platform's.
+    func setTint(_ color: MemberValue?) {
+        if kind == .tabBar {
+            return Java.call(reference, JavaAPI.setSelectedTabColor, .int(color.flatMap(Self.argb) ?? 0))
+        }
+        guard kind == .menu else { return }
         if madeTint == nil {
             madeTint = .some(Java.callObject(reference, JavaAPI.getBackgroundTintList).map(JavaObject.init))
         }
@@ -102,7 +118,7 @@ final class AndroidPickerView: AndroidView {
     }
 
     override func chose(_ place: Int) {
-        onChosen?(place)
+        onSelectionChanged?(place)
     }
 
     override func closed() {
@@ -112,7 +128,7 @@ final class AndroidPickerView: AndroidView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
         onOpened = nil
         onClosed = nil
     }

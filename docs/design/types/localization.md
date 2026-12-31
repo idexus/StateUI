@@ -10,7 +10,7 @@ same text on every host, and a test proves the exact text without one.
 
 ## A language is a tag
 
-`LocaleTag` is a BCP 47 tag read into its parts: a language, a script, a
+`LanguageTag` is a BCP 47 tag read into its parts: a language, a script, a
 region. The script is part of the language: `sr-Latn` and `sr-Cyrl` are two
 variants, and folding both into `sr` loses what tells them apart. Where a tag
 says no script, `likelyScript` answers the one its language is written in, from
@@ -33,7 +33,7 @@ never takes it.
 
 ## A catalog and its parts
 
-A catalog (`LocalizationCatalog`) is an application's languages - an enum
+A catalog (`LanguageCatalog`) is an application's languages - an enum
 whose raw values are tags - and the language that stands in where none of the
 user's matches. It holds nothing else, so it never grows with the application.
 
@@ -49,7 +49,7 @@ The catalog's language type is its associated type `CatalogLanguage`, a name
 no application's own enum takes: an associated type named `Language` would
 make an application enum called `Language` refer to the catalog's own type
 inside the catalog, which the compiler reports as a recursion. Its raw value
-is a `LocaleTag`, so a language's tag is typed where it is written.
+is a `LanguageTag`, so a language's tag is typed where it is written.
 
 A part falls back whole, never a field at a time: every part on a screen comes
 in one language, so a word and its typeface never come from two variants.
@@ -65,7 +65,7 @@ a part chooses a base typeface, and the system's scaling still applies to it.
 
 Each choice is optional: nil follows the host's facts and their changes, and
 a value holds whatever they say - the one spelling every request of StateUI
-gives the system's choice (`colorScheme`, a window's size). Each is a public
+gives the system's choice (`theme`, a window's size). Each is a public
 `@State`, so a picker takes it by its binding (`localization.$language`).
 
 ## One object in state
@@ -101,8 +101,9 @@ A part is a value, read and never written: `$res.title` does not compile, as an
 
 ## Matching a language
 
-`.system` takes the user's languages in order - the host's ordered list, or
-its one language where it gives none - and the first the catalog speaks:
+A language of nil - the default - takes the user's languages in order - the
+host's ordered list, or its one language where it gives none - and the first
+the catalog speaks:
 
 1. the same tag;
 2. the same language in the same script, the script worked out where unsaid;
@@ -183,7 +184,7 @@ Front, Quit), and what a control a host composes where its platform has none
 says of its own parts to a screen reader (`ControlWords`: a stepper's step
 down and step up on the Web and on Android) - is a part of resources like an
 application's, `LibraryWords`, in the languages StateUI writes, each in its
-language's file. It speaks the system's language, matched as `.system`
-matches: the library cannot know which of an application's localizations a
+language's file. It speaks the system's language, matched as a language of
+nil is: the library cannot know which of an application's localizations a
 dialog belongs to, and the platform's own buttons beside it speak the system's
 language too. An application that speaks another passes its own captions.

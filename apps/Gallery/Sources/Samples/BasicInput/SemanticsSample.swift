@@ -10,6 +10,11 @@ struct SemanticsSample: SampleContent, ExampleContent {
 
     @State private var rating = 3
 
+    /// Whether the first title is a heading, and whether the Home picture is
+    /// left out - each said again while the page shows.
+    @State private var largeIsHeading = false
+    @State private var homeLeftOut = true
+
     /// The last thing said out loud, shown - because a machine with no screen
     /// reader running shows nothing at all otherwise, and what was said is the
     /// whole point of the button.
@@ -35,33 +40,35 @@ struct SemanticsSample: SampleContent, ExampleContent {
 
             HStack {
                 VStack {
-                    // A picture and no words. To anybody not looking at it,
-                    // this control has no name at all.
-                    Button()
-                        .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                        .style(.iconButton)
-                        .accessibilityIdentifier("semantics.bare")
-                        .contentMode(.fit)
-                        .width(64)
-                        .height(64)
-                        .stroke(Palette.outline)
-                        .lineWidth(1)
-                        .shape(.roundedRectangle(12))
-                        .onClicked { taps += 1 }
+                    // A picture standing for its words: they are not shown,
+                    // and still name it to anybody not looking at it.
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Media", icon: "nav_media.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .accessibilityIdentifier("semantics.picture")
+                    .contentMode(.fit)
+                    .width(64)
+                    .height(64)
+                    .stroke(Palette.outline)
+                    .lineWidth(1)
+                    .shape(.roundedRectangle(12))
 
                     Text("A user hears")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
 
-                    Text("nothing")
-                        .fontSize(13)
-                        .fontAttributes(.italic)
+                    Text("Media")
+                        .font(.size(13))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
-                .width(150)
+                .width(130)
 
                 VStack {
                     // The same button, saying what it is and what using it does.
@@ -71,28 +78,27 @@ struct SemanticsSample: SampleContent, ExampleContent {
                     describedButton
 
                     Text("A user hears")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
 
-                    Text(described ? "\(Self.says)\n\(Self.hint)" : "nothing")
-                        .fontSize(13)
-                        .fontAttributes(described ? [] : .italic)
+                    Text(described ? "\(Self.says)\n\(Self.hint)" : "Layout")
+                        .font(.size(13))
                         .textColor(described ? Palette.accent : Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
-                .width(150)
+                .width(130)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             Text("Tapped \(taps) time\(taps == 1 ? "" : "s")")
-                .fontSize(15)
-                .horizontalTextAlignment(.center)
+                .font(.size(15))
+                .textAlignment(horizontal: .center)
 
             SwitchRow("Describe the second button", $described)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("A heading is what this says it is")
 
@@ -100,17 +106,19 @@ struct SemanticsSample: SampleContent, ExampleContent {
             // user jumping through the page can land.
             VStack {
                 Text("Drawn large")
-                    .fontSize(20)
-                    .fontWeight(.bold)
+                    .font(.size(20).weight(.bold))
+                    .accessibilityHeading(largeIsHeading ? .h1 : .none)
 
                 // Read as a heading: somewhere a user jumping through the page
                 // can land.
                 Text("A heading, and drawn the same")
-                    .fontSize(20)
-                    .fontWeight(.bold)
+                    .font(.size(20).weight(.bold))
                     .accessibilityHeading(.h1)
             }
             .spacing(4)
+
+            SwitchRow("Read the first as a heading", $largeIsHeading)
+                .alignment(horizontal: .center)
 
             SectionTitle("One thing made of parts")
 
@@ -120,13 +128,13 @@ struct SemanticsSample: SampleContent, ExampleContent {
             HStack {
                 ForEach(1...5) { star in
                     Text(star <= rating ? "★" : "☆")
-                        .fontSize(28)
+                        .font(.size(28))
                         .textColor(Palette.accent)
                         .onTapped { rating = star }
                 }
             }
             .spacing(4)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .accessibilityIdentifier("semantics.rating")
             .accessibilityLabel("Rating")
             .accessibilityRole(.adjustable)
@@ -137,30 +145,25 @@ struct SemanticsSample: SampleContent, ExampleContent {
             .accessibilityAction("Clear") { rating = 0 }
 
             Text("A user hears: Rating, \(rating) of 5")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             SectionTitle("Said out loud")
 
             // Said out loud, now, whatever the user was on. An ACT, because
             // it is something that happens at a moment rather than a value a
             // view can hold.
-            Button("Announce the count")
+            Button("Announce the count", policy: .ignoreWhileRunning, action: announceCount)
                 .accessibilityIdentifier("semantics.announce")
-                .horizontalAlignment(.center)
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
-                    try await application.announce(words)
-                    said = words
-                }
+            .alignment(horizontal: .center)
 
             // Shown as well as said: with no screen reader running there is
             // nothing to see otherwise, and what was said is the point.
             Text(said.isEmpty ? "nothing said yet" : "said: \(said)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(said.isEmpty ? Palette.subtle : Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             SectionTitle("What a user walks past")
 
@@ -170,11 +173,10 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 ZStack {
                     VStack {
                         Text("Walked")
-                            .fontSize(15)
-                            .fontWeight(.bold)
+                            .font(.size(15).weight(.bold))
 
                         Text("Both lines are read")
-                            .fontSize(12)
+                            .font(.size(12))
                             .textColor(Palette.subtle)
                     }
                     .spacing(2)
@@ -187,11 +189,10 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 ZStack {
                     VStack {
                         Text("Skipped")
-                            .fontSize(15)
-                            .fontWeight(.bold)
+                            .font(.size(15).weight(.bold))
 
                         Text("Neither line is read")
-                            .fontSize(12)
+                            .font(.size(12))
                             .textColor(Palette.subtle)
                     }
                     .spacing(2)
@@ -201,14 +202,35 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 .accessibilityPresence(.hiddenWithContents)
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // A rule is decoration: a stop that would waste the user's time.
-            Fill(Palette.outline)
+            Surface(Palette.outline)
                 .height(1)
                 .accessibilityPresence(.hidden)
+
+            // A picture is met by the words it is given; one left out is not,
+            // though it has words - and is again as the switch turns it back.
+            HStack {
+                Image(.share)
+                    .accessibilityLabel("Share")
+                Image(.home)
+                    .accessibilityLabel("Home")
+                    .accessibilityPresence(homeLeftOut ? .hidden : .element)
+            }
+            .spacing(16)
+            .alignment(horizontal: .center)
+
+            SwitchRow("Leave the Home picture out", $homeLeftOut)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
+    }
+
+    private func announceCount() async throws {
+        let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
+        try await application.announce(words)
+        said = words
     }
 
     /// The described button, built as a VALUE so that turning the switch off
@@ -217,17 +239,20 @@ struct SemanticsSample: SampleContent, ExampleContent {
     /// makes a modifier written under a condition cost the property and not
     /// the control.
     private var describedButton: some View {
-        let button = Button()
-            .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-            .style(.iconButton)
-            .accessibilityIdentifier("semantics.described")
-            .contentMode(.fit)
-            .width(64)
-            .height(64)
-            .stroke(Palette.outline)
-            .lineWidth(1)
-            .shape(.roundedRectangle(12))
-            .onClicked { taps += 1 }
+        let button = Button {
+            taps += 1
+        } label: {
+            Label("Layout", icon: "nav_layout.png")
+        }
+        .shows(.iconOnly)
+        .style(.iconButton)
+        .accessibilityIdentifier("semantics.described")
+        .contentMode(.fit)
+        .width(64)
+        .height(64)
+        .stroke(Palette.outline)
+        .lineWidth(1)
+        .shape(.roundedRectangle(12))
 
         return described
             ? button.accessibilityLabel(Self.says).accessibilityHint(Self.hint)
@@ -239,7 +264,8 @@ struct SemanticsSample: SampleContent, ExampleContent {
         VStack {
             Text("Two jobs, and they do not stand in for one another. "
                 + "`.accessibilityLabel` and `.accessibilityHint` are what a screen reader "
-                + "SAYS: the first names the control, the second says what using it does. "
+                + "SAYS: the first names the control - a button's words name it, shown or not, "
+                + "until a label says otherwise - the second says what using it does. "
                 + "`.accessibilityRole` and `.accessibilityValue` say what a view made of "
                 + "parts is and holds: the stars are one adjustable rating, not five pictures, "
                 + "which a reader steps (`.onAccessibilityAdjusted`) and clears (`.accessibilityAction`). "
@@ -247,24 +273,30 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 + "user moves through a long page. `.accessibilityIdentifier` is a handle nobody "
                 + "hears - it is what a UI test, a script or an agent driving the "
                 + "application asks the platform to find.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Every control on this page carries one: the two buttons answer to "
-                + "`semantics.bare` and `semantics.described`. An id is worth having "
+                + "`semantics.picture` and `semantics.described`. An id is worth having "
                 + "wherever something outside the application has to find a control, and "
                 + "it has to stay the same between renders - one that moves with the "
                 + "state is one nothing can wait for.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Turn the switch off and the description is taken off the control it "
+            Text("Turn the first switch off and the description is taken off the control it "
                 + "was on, rather than a second button being drawn: a property that goes "
                 + "away is cleared back to the host's native default. To hear any of it, turn on "
                 + "the platform's screen reader - VoiceOver on Apple, TalkBack on "
                 + "Android, Narrator on Windows, Orca on GNOME - and touch the two "
                 + "buttons in turn.")
-                .fontSize(12)
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Text("The other two switches say a heading and a picture's presence again while "
+                + "the page shows: the screen reader meets the title as a heading, and the "
+                + "Home picture, as they turn.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

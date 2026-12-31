@@ -18,23 +18,39 @@ final class GTKButtonView: GTKView {
     /// The gesture a press and its end come through, wherever it ends.
     let press: OpaquePointer
 
-    /// How the button opens its menu, which makes its control: GTK's button - holding a menu opened as it is held -
+    /// How the button opens its menu, which makes its control: GTK's button - holding a menu opened on a long press -
     /// its menu button, or libadwaita's split button.
-    let opening: ButtonMenuOpening
+    let opening: MenuOpening
+
+    /// The form it is made in: GTK's button, or its `GtkLinkButton` holding no address - its words in the theme's
+    /// link color, a link to assistive technology.
+    /// Design: docs/design/platforms/gtk/controls.md#a-link
+    let kind: ButtonKind
 
     /// A button, or one that stays pressed in while what it turns on is on - or, holding a menu, GTK's menu button
     /// opening it, libadwaita's split button, its click its own and its menu behind the arrow, or GTK's button
-    /// opening it as it is held.
+    /// opening it on a long press.
     /// Design: docs/design/views/controls.md#a-buttons-menu
-    init(toggles: Bool = false, menu opening: ButtonMenuOpening = .none) {
+    init(
+        kind: ButtonKind = .button, toggles: Bool = false, menu opening: MenuOpening = .none, holdsContent: Bool = false
+    ) {
         press = gtk_gesture_drag_new()!
         self.opening = opening
+        // GTK's link button is a button whose click is its own: one opening a menu, or staying pressed, is none.
+        let kind = toggles ? .button : ButtonForm.form(kind, opening: opening)
+        self.kind = kind
+        contentLayout = holdsContent ? GTKSingleChildView() : nil
         super.init { _ in
             switch opening {
-            case .none, .hold: toggles ? gtk_toggle_button_new() : gtk_button_new()
+            case .none, .longPress:
+                toggles ? gtk_toggle_button_new() : kind == .link ? gtk_link_button_new("") : gtk_button_new()
             case .click: gtk_menu_button_new()
             case .arrow: adw_split_button_new()
             }
+        }
+        if kind == .link {
+            // GTK opens nothing of its own: a link's address is the host layer's, opened as its click is heard.
+            connectAnswering(UnsafeMutableRawPointer(widget), "activate-link", number: number) { _, _ in 1 }
         }
         if opening == .click { gtk_menu_button_set_always_show_arrow(widget.opaque, 1) }
         if opening != .click {
@@ -49,7 +65,18 @@ final class GTKButtonView: GTKView {
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKButtonView)?.onReleased?() }
         }
         gtk_widget_add_controller(widget, press)
+        if let contentLayout {
+            gtk_widget_add_css_class(contentLayout.widget, GTKStyleSheet.buttonContent)
+            // A link's words' color stops at its content too.
+            if kind == .link { gtk_widget_add_css_class(contentLayout.widget, GTKStyleSheet.linkContent) }
+            setChild(contentLayout.widget)
+        }
     }
+
+    /// The layout its content stands in - the button's own child - in place of its words and picture; nil for a
+    /// button made for its words.
+    /// Design: docs/design/platforms/gtk/controls.md#a-buttons-content
+    let contentLayout: GTKSingleChildView?
 
     /// The controller holding the button's keyboard shortcut, across its whole window; nil until it states one.
     private(set) var shortcuts: OpaquePointer?
@@ -83,7 +110,7 @@ final class GTKButtonView: GTKView {
         }
         stated = shortcut
         guard let shortcut else { return }
-        let spelled = GTKKeys.spelled(shortcut)
+        let spelled = GTKShortcuts.spelled(shortcut)
         let presses = gtk_callback_action_new({ _, _, data in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKButtonView)?.shortcutPressed() == true ? 1 : 0 }
         }, UnsafeMutableRawPointer(bitPattern: Int(number)), nil)
@@ -95,7 +122,7 @@ final class GTKButtonView: GTKView {
     /// is typed into, when the key goes on to the field. Whether it took the key.
     private func shortcutPressed() -> Bool {
         guard gtk_widget_is_sensitive(widget) != 0 else { return false }
-        if let stated, KeyboardShortcuts.givesWayToTyping(stated), GTKKeys.typing(in: widget) { return false }
+        if let stated, KeyboardShortcuts.givesWay(stated, to: GTKShortcuts.typing(in: widget)) { return false }
         return gtk_widget_activate(widget) != 0
     }
 
@@ -124,29 +151,34 @@ final class GTKButtonView: GTKView {
     /// The style sheet's class drawing the button's box.
     private var boxClass: String?
 
-    /// The caption, and how it breaks; nil for GTK's own, one line.
-    private var caption = ""
+    /// The caption's words, and how they break; nil for GTK's own, one line.
+    private var words = ""
     private var lineBreak: LineBreak?
 
     /// The picture beside the caption or in its place, where it stands, how far from the words, and how it fills its
     /// room; nil for none.
     private(set) var picture: GTKImageView?
-    private var position = IconPosition.start
+    private var side = IconSide.start
     private var spacing: Double?
 
     /// What the button shows: its caption's label, its picture, or the two in a box - asked of the widget its
     /// opening made.
     var child: GTKWidget? {
         switch opening {
-        case .none, .hold: gtk_button_get_child(widget.of(GtkButton.self))
+        case .none, .longPress: gtk_button_get_child(widget.of(GtkButton.self))
         case .click: gtk_menu_button_get_child(widget.opaque)
         case .arrow: adw_split_button_get_child(widget.opaque)
         }
     }
 
     private func setChild(_ child: GTKWidget?) {
+        if let box = pictureAndCaption, box != child {
+            // A pointer over the box can keep it alive after the button replaces it.
+            while let part = gtk_widget_get_first_child(box) { gtk_box_remove(box.of(GtkBox.self), part) }
+            pictureAndCaption = nil
+        }
         switch opening {
-        case .none, .hold: gtk_button_set_child(widget.of(GtkButton.self), child)
+        case .none, .longPress: gtk_button_set_child(widget.of(GtkButton.self), child)
         case .click: gtk_menu_button_set_child(widget.opaque, child)
         case .arrow: adw_split_button_set_child(widget.opaque, child)
         }
@@ -156,11 +188,29 @@ final class GTKButtonView: GTKView {
         gtk_accessible_reset_relation(widget.opaque, GTK_ACCESSIBLE_RELATION_LABELLED_BY)
     }
 
-    /// Words alone: GTK's own label for a button, a label of the host's on one holding a menu.
+    /// Words alone: the caption's view as the button's child - and on a plain button the look GTK gives the label it
+    /// makes itself (`text-button`), which a child of the host's takes by hand.
     private func setLabel(_ text: String) {
-        guard opening == .click || opening == .arrow else { return gtk_button_set_label(widget.of(GtkButton.self), text) }
-        if let label = child, Self.isLabel(label) { return gtk_label_set_text(label.opaque, text) }
-        setChild(gtk_label_new(text))
+        let caption = captionView(showing: text)
+        guard child != caption.widget else { return }
+        setChild(caption.widget)
+        if opening == .none || opening == .longPress { gtk_widget_add_css_class(widget, "text-button") }
+    }
+
+    /// The view the caption's words stand in, in the button's middle - wrapped or cut as the button says - its
+    /// words' frame given in the button's box. Design: docs/design/platforms/gtk/controls.md#words
+    private(set) var caption: GTKTextualView?
+
+    private func captionView(showing text: String) -> GTKTextualView {
+        let view = caption ?? GTKTextualView()
+        if caption == nil {
+            view.framedIn = widget
+            view.setAlignment(horizontal: .center)
+            view.setAlignment(vertical: .center)
+            caption = view
+        }
+        if view.text != text { view.setText(text) }
+        return view
     }
 
     /// The menu a button holding one opens, its actions on the button.
@@ -173,22 +223,27 @@ final class GTKButtonView: GTKView {
         switch opening {
         case .click: gtk_menu_button_set_menu_model(widget.opaque, g_menu_model(menu.model))
         case .arrow: adw_split_button_set_menu_model(widget.opaque, g_menu_model(menu.model))
-        case .hold:
-            if let held { held.show(menu) } else { held = GTKContextMenu(menu, on: widget, heldByMouse: true) }
+        case .longPress:
+            if let longPressMenu {
+                longPressMenu.show(menu)
+            } else {
+                longPressMenu = GTKContextMenu(menu, on: widget, longPressedByMouse: true)
+            }
         case .none: break
         }
         gtk_widget_insert_action_group(widget, menu.group, OpaquePointer(menu.actions))
     }
 
-    /// The menu a held button opens, where it is held or clicked with the secondary button; one let go is taken off.
-    private var held: GTKContextMenu? {
-        didSet { if held !== oldValue { oldValue?.remove() } }
+    /// The menu a long-press button opens, where it is long-pressed or clicked with the secondary button; one let go is
+    /// taken off.
+    private var longPressMenu: GTKContextMenu? {
+        didSet { if longPressMenu !== oldValue { oldValue?.remove() } }
     }
 
-    /// Takes the held menu off before the widget goes, as the view takes its context menu off: a bar's button
+    /// Takes the long press's menu off before the widget goes, as the view takes its context menu off: a bar's button
     /// leaves with no element's farewell.
     isolated deinit {
-        held?.remove()
+        longPressMenu?.remove()
     }
 
     /// Whether a menu button shows the arrow saying its click opens the menu.
@@ -197,65 +252,67 @@ final class GTKButtonView: GTKView {
         set { if opening == .click { gtk_menu_button_set_always_show_arrow(widget.opaque, newValue ? 1 : 0) } }
     }
 
-    /// The caption's label beside the picture, or the one GTK makes for words alone; nil for a picture alone.
+    /// The caption's label, alone or beside the picture; nil for a picture alone.
     var captionLabel: OpaquePointer? {
-        guard let child else { return nil }
-        if Self.isLabel(child) { return child.opaque }
-        var each = gtk_widget_get_first_child(child)
-        while let widget = each, !Self.isLabel(widget) { each = gtk_widget_get_next_sibling(widget) }
-        return each?.opaque
+        guard let caption, gtk_widget_get_parent(caption.widget) != nil else { return nil }
+        return caption.label.opaque
     }
 
     /// The box holding the picture and the caption; nil where the button shows one alone.
-    var pictureAndCaption: GTKWidget? {
-        guard picture != nil, wordsInSight else { return nil }
-        return child
-    }
+    private(set) var pictureAndCaption: GTKWidget?
 
     /// Whether the caption stands beside the picture: out of sight, it names the button to assistive technology
-    /// through the host layer's words (`AccessibilityWords`).
+    /// through the host layer's words (`AccessibilityDescription`).
     private var showsWords = true
 
     /// Whether the button shows its caption beside its picture.
-    private var wordsInSight: Bool { !caption.isEmpty && showsWords }
+    private var wordsInSight: Bool { !words.isEmpty && showsWords }
 
-    /// The caption shown before the tree's last one.
-    private var formerCaption: String?
-
-    /// The caption; a new one while one is held back shows at once.
+    /// The caption, shown at once: while the button's box travels its words stand in the frame the host layer gives
+    /// them. Design: docs/design/host/motion.md#words-on-the-way
     func setText(_ text: String) {
-        let former = caption
-        if text != former, heldWords != nil {
-            heldWords = nil
-        } else if text != former {
-            formerCaption = former
-        }
         writeCaption(text)
-        showCaption()
+        shownWordsChanged()
     }
+
+    override var wordsFrame: Rect? {
+        get { caption?.wordsFrame }
+        set { caption?.wordsFrame = newValue }
+    }
+
+    /// A caption alone stands in the button's words frame; one beside a picture, or content, stands none.
+    override var takesWordsFrame: Bool { picture == nil && contentLayout == nil }
+
+    /// How the button cuts what it holds as it rests; nil while its place stands.
+    private var restingOverflow: GtkOverflow?
+
+    /// A caption beside a picture follows the box while its place travels, the box cutting it.
+    override func travels(to destination: Rect?) {
+        guard picture != nil, let caption else { return }
+        caption.followsTravelingBox = destination != nil
+        if destination != nil, restingOverflow == nil { restingOverflow = gtk_widget_get_overflow(widget) }
+        gtk_widget_set_overflow(widget, destination == nil ? restingOverflow ?? GTK_OVERFLOW_VISIBLE : GTK_OVERFLOW_HIDDEN)
+        if destination == nil { restingOverflow = nil }
+    }
+
+    /// The caption it shows; nil where it shows none.
+    override var shownWords: String? { wordsInSight ? words : nil }
+
+    /// libadwaita names a split's main part by the split itself (`LABELLED_BY`), whose own words name nothing.
+    /// Design: docs/design/platforms/gtk/controls.md#what-assistive-technology-meets
+    override var namesByItsLabel: Bool { opening == .arrow }
 
     private func writeCaption(_ text: String) {
         let hadWords = wordsInSight
-        caption = text
+        words = text
+        // A button holding content stands it in place of its words, which the host layer names it by.
+        guard contentLayout == nil else { return }
         guard picture != nil else {
             setLabel(text)
             return writeWords()
         }
         if hadWords != wordsInSight { return compose() }
-        if let label = captionLabel { gtk_label_set_text(label, text) }
-    }
-
-    override func holdWords(_ holding: Bool) {
-        if !holding { formerCaption = nil }
-        showCaption()
-    }
-
-    /// The caption held back's former one while the box grows, else the tree's.
-    /// Design: docs/design/host/motion.md#words-on-the-way
-    private func showCaption() {
-        let shown = heldWords == nil ? caption : formerCaption ?? caption
-        guard let label = captionLabel, String(cString: gtk_label_get_text(label)) != shown else { return }
-        gtk_label_set_text(label, shown)
+        _ = captionView(showing: text)
     }
 
     /// Changes how the caption's words look.
@@ -274,22 +331,30 @@ final class GTKButtonView: GTKView {
     /// libadwaita's 6 where it is nil - or in its place where there are no words, filling the room as `aspect`
     /// says; none shows the caption alone.
     func setPicture(
-        _ source: HostPicture?, position: IconPosition, spacing: Double?, aspect: ContentMode, showsText: Bool = true
+        _ source: HostPicture?, side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode,
+        showsWords: Bool = true
     ) {
-        showsWords = showsText
+        let hadWords = wordsInSight
+        self.showsWords = showsWords
         guard let source else {
             guard picture != nil else { return }
             picture = nil
             gtk_widget_remove_css_class(widget, "image-button")
             gtk_widget_remove_css_class(widget, "image-text-button")
-            setLabel(caption)
+            setLabel(words)
             return writeWords()
         }
+        let rebuild = picture == nil || hadWords != wordsInSight || self.side != side || self.spacing != spacing
         let picture = self.picture ?? GTKImageView()
         self.picture = picture
         picture.apply(picture: source, aspect: aspect)
-        (self.position, self.spacing) = (position, spacing)
-        compose()
+        // A written size stands the picture in its square, in the button's middle, rather than filling the button.
+        picture.box = PictureArithmetic.iconRoom(size)
+        let align = picture.box == nil ? GTK_ALIGN_FILL : GTK_ALIGN_CENTER
+        gtk_widget_set_halign(picture.widget, align)
+        gtk_widget_set_valign(picture.widget, align)
+        (self.side, self.spacing) = (side, spacing)
+        if rebuild { compose() } else { writeWords() }
     }
 
     /// Stands the picture alone, or with the caption in a box of their own in the button's middle, however wide it is.
@@ -297,6 +362,7 @@ final class GTKButtonView: GTKView {
         guard let picture else { return }
         setChild(nil)
         let alone = !wordsInSight
+        gtk_widget_remove_css_class(widget, "text-button")
         gtk_widget_remove_css_class(widget, alone ? "image-text-button" : "image-button")
         gtk_widget_add_css_class(widget, alone ? "image-button" : "image-text-button")
         guard !alone else {
@@ -304,17 +370,18 @@ final class GTKButtonView: GTKView {
             return writeWords()
         }
 
-        let across = position == .start || position == .end
+        let across = side.isBeside
         let gap = spacing.flatMap { GeometryArithmetic.pixels($0) } ?? 6
         let box = gtk_box_new(across ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL, gap)!
         gtk_widget_set_direction(box, gtk_widget_get_direction(widget))
         gtk_widget_set_halign(box, GTK_ALIGN_CENTER)
-        let label = gtk_label_new(caption)!
-        let first = position == .start || position == .top
+        let label = captionView(showing: words).widget
+        let first = side.isFirst
         for part in first ? [picture.widget, label] : [label, picture.widget] {
             gtk_box_append(box.of(GtkBox.self), part)
         }
         setChild(box)
+        pictureAndCaption = box
         writeWords()
     }
 
@@ -329,18 +396,9 @@ final class GTKButtonView: GTKView {
         GTKTextualView.setLines(of: label, breaking: lineBreak ?? .noWrap, maximum: nil)
     }
 
-    private static func isLabel(_ widget: GTKWidget) -> Bool {
-        g_type_check_instance_is_a(widget.of(GTypeInstance.self), gtk_label_get_type()) != 0
-    }
-
-    /// The button's box - its fill, its outline's color and width, and its shape - as a class of the host's style
-    /// sheet; what is nil stays the platform's.
-    /// Design: docs/design/platforms/gtk/controls.md#a-buttons-box
-    func setBox(fill: HostValue?, stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
-        let drawn = GTKStyleSheet.box(
-            fill: fill.flatMap { GTKBrush($0).firstColor }, stroke: stroke.flatMap { GTKBrush($0).firstColor },
-            lineWidth: stroke == nil ? nil : BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth),
-            shape: shape.map(BoxArithmetic.outline))
+    /// The button's box - its fill, its outline's color and width, and its shape (`GTKButtonBox`).
+    func setBox(fill: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
+        let drawn = GTKButtonBox.style(fill: fill, stroke: stroke, lineWidth: lineWidth, shape: shape)
         guard drawn != boxClass else { return }
         if let boxClass { gtk_widget_remove_css_class(widget, boxClass) }
         if let drawn { gtk_widget_add_css_class(widget, drawn) }
@@ -390,9 +448,9 @@ final class GTKButtonView: GTKView {
     }
 
     override func detach() {
-        // The held menu first, as the view's context menu is: the view lets go of every popover it still holds, the
-        // held menu's among them, and a popover let go of twice is a widget gone.
-        held = nil
+        // The long press's menu first, as the view's context menu is: the view lets go of every popover it still
+        // holds, the long press's menu among them, and a popover let go of twice is a widget gone.
+        longPressMenu = nil
         super.detach()
         (onClicked, onPressed, onReleased) = (nil, nil, nil)
     }

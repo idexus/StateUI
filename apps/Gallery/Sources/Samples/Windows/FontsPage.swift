@@ -6,7 +6,7 @@ import StateUI
 /// window shows. See `MultiWindowSample`.
 struct FontsPage: View {
     /// The gallery's look - the one its scene offers every window of it.
-    @Environment private var style: SessionStyle
+    @Environment private var appearance: SessionAppearance
 
     /// The window this is the page of - what it is called, and how big.
     @Environment(\.window) private var window
@@ -22,16 +22,14 @@ struct FontsPage: View {
 
             ForEach(FontsPage.families) { family in
                 let name = family.isEmpty ? "The platform's own" : family
-                let button = Button(style.font == family ? "✓  \(name)" : name)
-                    .onClicked { style.font = family }
 
-                return family.isEmpty ? button : button.fontFamily(family)
+                return Button(appearance.font == family ? "✓  \(name)" : name) { appearance.font = family }
+                    .font(.family(family.isEmpty ? .system : "\(family)"))
             }
 
             // The window closes itself, through its own session.
-            Button("Done")
-                .horizontalAlignment(.end)
-                .onClicked(policy: .ignoreWhileRunning) { try await window.close() }
+            Button("Done", policy: .ignoreWhileRunning) { try await window.close() }
+                .alignment(horizontal: .end)
         }
         .spacing(10)
         .padding(16)

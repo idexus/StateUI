@@ -17,7 +17,7 @@ final class WinUIWindowController {
     let window = WinUIWindow()
 
     /// What the window shows, by the host layer's rule.
-    private let presentation = WindowPresentation()
+    private let shownWindow = ShownWindow()
 
     /// The sheets the window shows, one for each page its views present, the last shown on top.
     private var sheets: [(element: MountedElement, sheet: WinUISheetView)] = []
@@ -39,41 +39,33 @@ final class WinUIWindowController {
 
     init(_ element: MountedElement) {
         self.element = element
-        window.useTheme(HostThemes.held)
+        window.useTheme(HostTheme.held)
     }
 
     /// Shows what the element asks for now. The host layer tells the page the user sees and the window made before
     /// the window is first shown, and so before it hears it came to the front.
     func present(_ element: MountedElement, in runtime: HostRuntime) {
         self.element = element
-        let changes = presentation.show(element, in: runtime.lifecycle)
+        let changes = shownWindow.show(element, in: runtime.sessionPhases)
         stand(changes)
         // The sidebars over the detail stand on the window's background too; the sheets do as they are shown.
-        if changes.traits != nil { for split in element.splitViews { split.winUI.groundSidebar() } }
-        if let (_, arrangement) = changes.arrangement { window.show(arrangement?.winUI.view) }
-        showSheets(presentation.sheets, in: runtime)
+        if changes.traits != nil { for split in element.sidebarViews { split.winUI.groundSidebar() } }
+        if let (_, arrangement) = changes.arrangement { window.show(arrangement?.winUI.standingView) }
+        showSheets(shownWindow.sheets, in: runtime)
         if let overlays = changes.overlays { window.showOverlays(overlays.compactMap(\.winUI.view)) }
         for (page, sheet) in sheets {
-            let overlays = presentation.sheetOverlays.first { $0.sheet === page }?.overlays ?? []
+            let overlays = shownWindow.sheetOverlays.first { $0.sheet === page }?.overlays ?? []
             sheet.showOverlays(overlays.compactMap(\.winUI.view))
         }
-        // The pages losing their bottom bar let go of it before the one shown takes it: one view stands in one place.
-        for page in element.pages.sorted(by: { $0.chromeBottomBar == nil && $1.chromeBottomBar != nil }) {
-            let holder = page.winUI.view as? WinUIPageView
-            holder?.showBottomBar(
-                page.chromeBottomBar?.winUI.layoutItem, edge: page.chromeBottomBarEdge,
-                scroller: page.pageScroller?.winUI.view as? WinUIPageScroller)
-            holder?.showToolbar(page.chromeBottomActions)
-            holder?.showTopEdge(page.barScrollEdge, scroller: page.pageScroller?.winUI.view as? WinUIPageScroller)
-        }
+        for page in element.pages { (page.winUI.view as? WinUIPageView)?.showToolbar(page.chromeBottomActions) }
     }
 
     /// Stands the window as the element asks: the place, the size, the bounds and the traits the tree changed, and
     /// whether its scene hides it.
     /// Design: docs/design/platforms/winui/runtime.md#a-windows-frame
-    private func stand(_ changes: WindowPresentation.Changes) {
+    private func stand(_ changes: ShownWindow.Changes) {
         if let frame = changes.frame { window.request(frame) }
-        if let bounds = changes.bounds { window.bound(bounds) }
+        if let sizeLimits = changes.sizeLimits { window.bound(sizeLimits) }
         if let traits = changes.traits { window.apply(traits) }
         if let hidden = changes.hidden { window.setHidden(hidden) }
     }
@@ -102,53 +94,54 @@ final class WinUIWindowController {
     /// back, the page's actions and, where the page offers it, the close button.
     private func show(_ page: MountedElement, on sheet: WinUISheetView, in runtime: HostRuntime) {
         sheet.stand(on: page.overlaidGround)
-        let fits = SheetSize.asks(page)
+        let fits = SheetSizeArithmetic.asks(page)
         guard let element, page.bringsABar else {
             return sheet.show(
-                title: "", page: page.winUI.view, back: nil, close: nil, words: CoreLink().chromeWords, fits: fits)
+                title: "", page: page.winUI.standingView, back: nil, close: nil, words: CoreLink().chromeWords, fits: fits)
         }
         let chrome = WindowChrome(window: element, arrangement: page)
         sheet.show(
-            title: chrome.showsTitle ? chrome.title ?? "" : "", page: page.winUI.view,
+            title: chrome.showsTitle ? chrome.title ?? "" : "", page: page.winUI.standingView,
             back: chrome.back.map { back in
                 { [weak element, weak stack = back.stack] in
                     if let element, let stack { runtime.goBack(.pop(stack), in: element) }
                 }
             },
-            leading: chrome.actions.start.map { $0.map(Self.action) },
-            trailing: chrome.actions.end.map { $0.map(Self.action) },
+            leading: BarPart.groups(of: chrome.actions.start, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) },
+            trailing: BarPart.groups(of: chrome.actions.end, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) },
             overflow: chrome.actions.overflowSections.map { $0.map(Self.action) },
             close: page.offersClose
                 ? { [weak element, weak page] in
                     if let element, let page { runtime.goBack(.dismissSheets([page]), in: element) }
                 }
                 : nil,
+            search: (chrome.search?.winUI.view as? WinUISearchFieldView).map { ($0, chrome.search?.alwaysCollapses == true) },
             material: chrome.material, foreground: chrome.foreground, words: CoreLink().chromeWords, fits: fits)
     }
 
     /// The user took the top sheet away - Escape, its dismissing: the window is told how many remain.
     func dismissTopSheet(in runtime: HostRuntime) {
-        guard let element, !presentation.sheets.isEmpty else { return }
+        guard let element, !shownWindow.sheets.isEmpty else { return }
 
-        runtime.goBack(.dismissSheets(Array(presentation.sheets.suffix(1))), in: element)
+        runtime.goBack(.dismissSheets(Array(shownWindow.sheets.suffix(1))), in: element)
     }
 
     /// Goes the way back the window offers: the top sheet's, else the arrangement's.
     /// Design: docs/design/host/pages.md#the-way-back
     private func goBack(in runtime: HostRuntime) {
-        guard let element, let way = presentation.wayBack else { return }
+        guard let element, let way = shownWindow.backNavigation else { return }
 
         runtime.goBack(way, in: element)
     }
 
     /// Lays the chrome the host layer composes from what the window shows in WinUI's: the title or the title area, the
-    /// way back, the page's actions, the title view, the colors, the menus, the sidebar's toggle, a sheet's buttons
+    /// way back, the page's actions, the search field, the colors, the menus, the sidebar's toggle, a sheet's buttons
     /// and the tabs.
     /// Design: docs/design/platforms/winui/pages.md#the-windows-chrome
     func refreshChrome(in runtime: HostRuntime) {
         guard let element else { return }
 
-        let composed = WindowChrome(window: element, arrangement: presentation.arrangement)
+        let composed = WindowChrome(window: element, arrangement: shownWindow.arrangement)
         var chrome = WinUIWindowChrome()
         chrome.title = composed.title ?? ""
         chrome.titleArea = composed.titleArea
@@ -158,21 +151,22 @@ final class WinUIWindowController {
                 if let element, let stack { runtime.goBack(.pop(stack), in: element) }
             })
         }
-        if composed.showsSidebarToggle, let split = composed.splitView {
+        if composed.showsSidebarToggle, let split = composed.sidebarView {
             chrome.sidebarToggle = { [weak split] in
                 guard let split else { return }
                 split.winUI.changeSidebarVisibility(to: !split.sidebarIsVisible)
             }
         }
-        chrome.center = composed.center?.winUI.view
-        chrome.leading = composed.actions.start.map { $0.map(Self.action) }
-        chrome.trailing = composed.actions.end.map { $0.map(Self.action) }
+        chrome.search = composed.search?.winUI.view
+        chrome.searchCollapses = composed.search?.alwaysCollapses == true
+        chrome.leading = BarPart.groups(of: composed.actions.start, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) }
+        chrome.trailing = BarPart.groups(of: composed.actions.end, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) }
         chrome.overflow = composed.actions.overflowSections.map { $0.map(Self.action) }
         // The sidebar's part stands on the head of its pane, as a Windows application's navigation pane holds its
         // commands.
-        (composed.splitView?.winUI.view as? WinUISplitView)?.sidebar.showActions(
-            leading: composed.sidebarActions.start.map { $0.map(Self.action) },
-            trailing: composed.sidebarActions.end.map { $0.map(Self.action) },
+        (composed.sidebarView?.winUI.view as? WinUISidebarView)?.sidebar.showActions(
+            leading: BarPart.groups(of: composed.sidebarActions.start, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) },
+            trailing: BarPart.groups(of: composed.sidebarActions.end, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) },
             overflow: composed.sidebarActions.overflowSections.map { $0.map(Self.action) })
         chrome.background = composed.background
         chrome.material = composed.material
@@ -185,15 +179,20 @@ final class WinUIWindowController {
             let holder = KeyPresses.holder(under: element) { held in
                 (held.native as? WinUIElement)?.view.map { stateui_winui_focused($0.handle) } ?? false
             }
+            // A shortcut stated more than once is the host layer's, before WinUI invokes a button's accelerator.
+            let typing: Typing = holder.map { WornMembers.element($0.type, wears: TextInputContract.self) == true } == true ? .words : .none
             return KeyPresses.press(
-                pressed.key, modifiers: pressed.modifiers, focused: holder, front: presentation.frontPage, in: runtime)
+                pressed.key, modifiers: pressed.modifiers, focused: holder, page: shownWindow.frontPage, in: runtime)
+                // A key the list holding the keyboard takes goes on to it, before any window shortcut.
+                || !KeyboardShortcuts.listTakes(pressed, focused: holder)
+                && KeyboardShortcuts.pressStatedTwice(pressed, under: element, in: runtime, typing: typing, focused: holder)
         }
         chrome.escape = { [weak element] in
             element.map { KeyboardShortcuts.press(KeyboardShortcut(.escape, modifiers: []), under: $0, in: runtime) } ?? false
         }
         let headed = composed.titleArea != nil && composed.showsTitle
-        head(headed ? presentation.arrangement?.titledPage : nil)
-        if !presentation.sheets.isEmpty {
+        head(headed ? shownWindow.arrangement?.titledPage : nil)
+        if !shownWindow.sheets.isEmpty {
             chrome.sheet = (
                 back: { [weak self] in self?.goBack(in: runtime) },
                 dismiss: { [weak self] in self?.dismissTopSheet(in: runtime) })
@@ -207,7 +206,8 @@ final class WinUIWindowController {
         return WinUIToolbarAction(
             title: entry.title, isEnabled: entry.isEnabled, identifier: entry.identifier,
             icon: WinUIPictures.lines(entry.icon), isDestructive: entry.isDestructive,
-            showsWords: item.showsActionWords, shortcut: entry.keyboardShortcut, mount: item.mount,
+            showsWords: item.showsActionWords, showsPicture: item.showsActionPicture,
+            shortcut: entry.keyboardShortcut, mount: item.mount,
             perform: { [weak item] in item?.winUI.choose() },
             isOn: item.type == .toolbarToggle ? entry.isOn == true : nil, menu: menu(of: item),
             standsAlone: item.parent?.value(.standsAlone)?.bool == true, isLabel: item.type == .toolbarLabel)
@@ -223,15 +223,15 @@ final class WinUIWindowController {
     }
 
     /// The tabs the window shows - the visible tabbed view's, where its tabs stand in the window and no heading
-    /// stands over them - and the split view whose detail they stand across, if any.
+    /// stands over them - and the sidebar view whose detail they stand across, if any.
     private var windowTabs: WinUIWindowTabs? {
-        guard let tabbed = presentation.arrangement?.visibleTabView, tabbed.tabsStandInWindow,
+        guard let tabbed = shownWindow.arrangement?.visibleTabView, tabbed.tabsStandInWindow,
               let tabs = tabbed.winUI.view as? WinUITabView, !tabs.showsOwnRow
         else { return nil }
 
         return WinUIWindowTabs(
             tabs: tabs.tabs, selected: tabs.shownIndex, select: { [weak tabs] index in tabs?.selectByUser(index) },
-            split: tabbed.parent?.enclosing(type: .splitView)?.winUI.view as? WinUISplitView)
+            split: tabbed.parent?.enclosing(type: .sidebarView)?.winUI.view as? WinUISidebarView)
     }
 
     /// The page's corner in the window, in DIPs: where content stands clear of the window's chrome.

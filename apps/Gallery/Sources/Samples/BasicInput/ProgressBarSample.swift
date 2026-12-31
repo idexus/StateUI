@@ -17,12 +17,12 @@ struct ProgressBarSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("Step \(Int(done)) of \(Int(steps))")
-                .fontSize(17)
-                .horizontalTextAlignment(.center)
+                .font(.size(17))
+                .textAlignment(horizontal: .center)
 
-            // A FRACTION, not a count: the division happens here, in Swift,
-            // because that is where the numbers are.
             ProgressBar(done / steps)
+                .motionLaw(progressMotion)
+                .accessibilityIdentifier("progressBar.completed")
                 .tint(Palette.accent)
                 .height(8)
 
@@ -32,12 +32,14 @@ struct ProgressBarSample: SampleContent, ExampleContent {
                 .minimum(0)
                 .maximum(steps)
                 .step(1)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             SectionTitle("What is left")
 
             // This one shows what is LEFT, so the two move opposite ways.
             ProgressBar(1 - done / steps)
+                .motionLaw(progressMotion)
+                .accessibilityIdentifier("progressBar.remaining")
                 .tint(Palette.subtle)
                 .height(8)
 
@@ -48,24 +50,32 @@ struct ProgressBarSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("A FRACTION, not a percentage and not a count: 0.4 is four tenths of the "
-                + "way through, whatever the work is measured in. The step count is divided "
-                + "in Swift, because that is where the numbers are. A value outside 0 to 1 "
-                + "is clamped, so a bar is never drawn more than full.")
-                .fontSize(12)
+            Text("A fraction of 0.4 means four tenths of the work is done. Divide the number of completed "
+                + "steps by the total to obtain the fraction. Values are clamped to the range 0 to 1.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A control's purpose is given in its initializer alone - the fraction here, "
-                + "`Switch($on)`, `Path(\"M 28,0 ...\")`, `Polygon(points)` - as a value or "
+                + "`Toggle($on).kind(.switch)`, `Path(outline)`, `Polygon(points)` - as a value or "
                 + "as a state, and no modifier or style gives it again. The second bar shows "
                 + "what is LEFT, so the two move opposite ways as the stepper is tapped.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
     }
 
     // listing: ProgressBarSample
+    private var progressMotion: MotionLaw {
+        #if APPKIT
+        // AppKit animates each new fraction itself.
+        .none
+        #else
+        // Both bars share the same motion.
+        .standard
+        #endif
+    }
+
     /// How many steps the imaginary job has.
     private var steps: Double { 5 }
     // listing: end

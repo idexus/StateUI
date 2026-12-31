@@ -14,7 +14,7 @@ extension UIKitRegistrations {
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
                 paint(view, values)
                 view.draw(.rectangle(
-                    BoxArithmetic.clockwise(values[RectangleContract.cornerRadius]), transform: transform(values)))
+                    values.clockwiseCorners, transform: transform(values)))
             }
         }
         registry.add(EllipseContract.self, create: { _ in UIKitShapeView() }) { shape in
@@ -37,9 +37,9 @@ extension UIKitRegistrations {
             }
         }
         registry.add(PathContract.self, create: { _ in UIKitShapeView() }) { shape in
-            shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
+            shape.applies(ShapeMembers.corneredMembers, PathContract.geometry) { view, values in
                 paint(view, values)
-                view.draw(authored(HostPath(svg: values[PathContract.data] ?? "")?.arcsAsCubics ?? [], evenOdd: false, values))
+                view.draw(authored(values[PathContract.geometry]?.arcsAsCubics ?? [], evenOdd: false, values))
             }
         }
         registry.add(PolygonContract.self, create: { _ in UIKitShapeView() }) { shape in
@@ -74,8 +74,8 @@ extension UIKitRegistrations {
 
     private static func paint<Realized: ElementContract>(_ view: UIKitShapeView, _ values: ElementValues<Realized>) {
         view.paint(
-            fill: HostMaterial(values[FilledShapeContract.fill]?.propValue),
-            stroke: UIKitBrush(values[ShapeContract.stroke]?.propValue),
+            fill: HostMaterial(values[FilledShapeContract.fill]?.memberValue),
+            stroke: UIKitBrush(values[ShapeContract.stroke]?.memberValue),
             outline: UIKitShapeView.Outline(
                 width: values[ShapeContract.lineWidth] ?? 1,
                 dashes: values[ShapeContract.dash] ?? [],
@@ -87,14 +87,14 @@ extension UIKitRegistrations {
 
     /// A geometry of the shape's own, placed by its aspect and moved by its transform.
     private static func authored<Realized: ElementContract>(
-        _ curves: [HostCurveCommand], evenOdd: Bool, _ values: ElementValues<Realized>
+        _ commands: [HostArclessCommand], evenOdd: Bool, _ values: ElementValues<Realized>
     ) -> UIKitShapeView.Geometry {
-        .authored(curves, evenOdd: evenOdd, aspect: values[ContentModeElementContract.contentMode] ?? .fit, transform: transform(values))
+        .authored(commands, evenOdd: evenOdd, aspect: values[ContentModeElementContract.contentMode] ?? .fit, transform: transform(values))
     }
 
     /// The shape's own transform's six numbers, where it has one that is all numbers.
     private static func transform<Realized: ElementContract>(_ values: ElementValues<Realized>) -> [Double]? {
-        let numbers = values[ShapeContract.geometryTransform]?.propValue.values?.compactMap(\.number)
+        let numbers = values[ShapeContract.geometryTransform]?.memberValue.values?.compactMap(\.number)
         return numbers.flatMap { $0.count == 6 && $0.allSatisfy(\.isFinite) ? $0 : nil }
     }
 }

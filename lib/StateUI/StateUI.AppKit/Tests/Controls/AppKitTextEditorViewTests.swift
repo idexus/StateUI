@@ -19,12 +19,31 @@ final class AppKitTextEditorViewTests: XCTestCase {
         editor.apply(
             text: "", writeText: true, placeholder: "WWW", placeholderColor: .red, foregroundColor: .textColor,
             backgroundColor: .white, font: .systemFont(ofSize: 22), horizontalAlignment: .center, enabled: true,
-            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil), cursorPosition: nil,
-            selectionLength: nil, writeSelection: false, growsWithText: false)
+            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil), selection: nil, writeSelection: false, growsWithText: false)
         editor.layoutSubtreeIfNeeded()
 
         let ink = try XCTUnwrap(try inkBounds(of: editor, where: isRed), "the placeholder is drawn")
         XCTAssertGreaterThan(ink.minX, 90, "centered, not at the leading edge")
+    }
+
+    /// AN EDITOR WITH NO ROOM YET ASKS NOTHING IMPOSSIBLE OF AUTO LAYOUT: its placeholder's edges give way until the
+    /// editor has a width, then stand in from both its sides.
+    @MainActor
+    func testThePlaceholderAsksNothingImpossibleOfAnEditorWithNoRoom() throws {
+        let editor = AppKitTextEditorView(frame: .zero)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300), styleMask: [], backing: .buffered, defer: true)
+        let ground = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 300))
+        window.contentView = ground
+        ground.addSubview(editor)
+        window.layoutIfNeeded()
+        let words = try XCTUnwrap(editor.subviews.first { $0 is NSTextField })
+        let sides = editor.constraints.filter { ($0.firstItem === words) && [.leading, .trailing].contains($0.firstAttribute) }
+        XCTAssertEqual(sides.count, 2)
+        XCTAssertEqual(sides.filter { $0.priority == .required }.count, 1, "both its edges hold at a width of nothing")
+
+        editor.frame = NSRect(x: 0, y: 0, width: 200, height: 80)
+        window.layoutIfNeeded()
+        XCTAssertEqual(words.frame.minX, 200 - words.frame.maxX, accuracy: 0.5)
     }
 
     @MainActor
@@ -44,8 +63,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
             readOnly: false,
             maximumLength: 20,
             traits: InputTraits(spellChecked: false, predicted: false, purpose: nil),
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false,
             growsWithText: false)
 
@@ -84,9 +102,9 @@ final class AppKitTextEditorViewTests: XCTestCase {
     /// An editor's font family reaches its native text view.
     @MainActor
     func testATextEditorsFontFamilyComesThroughTheHost() throws {
-        let renderer = AppKitRenderer.running { TextEditor("Ada").fontFamily("Menlo") }
-        defer { renderer.finish() }
-        let editor = try XCTUnwrap(renderer.nativeViews(AppKitTextEditorView.self).first)
+        let host = AppKitRuntime.running { TextEditor("Ada").font(.family("Menlo")) }
+        defer { host.finish() }
+        let editor = try XCTUnwrap(host.nativeViews(AppKitTextEditorView.self).first)
 
         XCTAssertEqual(editor.textView.font?.familyName, "Menlo")
     }
@@ -96,7 +114,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
     /// nothing keeps all three on.
     @MainActor
     func testATextEditorsEditingSettingsComeThroughTheHost() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
                 TextEditor("Plain")
                 TextEditor("Set")
@@ -105,8 +123,8 @@ final class AppKitTextEditorViewTests: XCTestCase {
                     .isTextPredictionEnabled(false)
             }
         }
-        defer { renderer.finish() }
-        let texts = renderer.nativeViews(AppKitTextEditorView.self).map { $0.textView }
+        defer { host.finish() }
+        let texts = host.nativeViews(AppKitTextEditorView.self).map { $0.textView }
 
         XCTAssertEqual(texts.map { $0.isEditable }, [true, false])
         XCTAssertEqual(texts.map { $0.isContinuousSpellCheckingEnabled }, [true, false])
@@ -118,11 +136,11 @@ final class AppKitTextEditorViewTests: XCTestCase {
     @MainActor
     func testTypingInATextEditorReachesItsTextHandler() throws {
         let texts = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             TextEditor("").onTextChanged { texts.values.append($0) }
         }
-        defer { renderer.finish() }
-        let editor = try XCTUnwrap(renderer.nativeViews(AppKitTextEditorView.self).first)
+        defer { host.finish() }
+        let editor = try XCTUnwrap(host.nativeViews(AppKitTextEditorView.self).first)
 
         editor.typeForTesting("a")
         editor.typeForTesting("ab")
@@ -150,8 +168,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
             readOnly: false,
             maximumLength: maximumLength,
             traits: InputTraits(spellChecked: true, predicted: true, purpose: nil),
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false,
             growsWithText: growsWithText)
     }

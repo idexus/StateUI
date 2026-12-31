@@ -8,7 +8,9 @@
 /// each reporting every change of its words, and a field the Return key.
 /// Design: docs/design/platforms/web/controls.md#a-field
 @MainActor
-final class WebTextInputView: WebDOMView, WebWordsView {
+final class WebTextInputView: WebDOMView, WebWordsView, BarHeldSearch {
+    weak var holder: (any SearchHolding)?
+
     /// Which of the three the view is.
     enum Kind {
         case field, search, editor
@@ -21,6 +23,13 @@ final class WebTextInputView: WebDOMView, WebWordsView {
 
     /// The user pressed Return in a field.
     var onSubmitted: () -> Void = {}
+
+    /// The user moved the selection, which it is handed; and what of the selection the tree hears.
+    /// Design: docs/design/platforms/web/controls.md#a-fields-selection
+    var onSelectionChanged: (TextSelection) -> Void = { _ in }
+    private var selections = SelectionReports()
+    /// Whether an input method composes the field's words, from its composition's start to its end.
+    private var composing = false
 
     /// Whether an editor grows with its words rather than scrolling them.
     private var grows = false
@@ -37,8 +46,18 @@ final class WebTextInputView: WebDOMView, WebWordsView {
             attribute("class", "stateui-field")
         }
         listen("input") { [weak self] in self?.typed(composing: WebRelay.eventComposing) }
-        // Safari ends a composition after its last input: the words are held as it ends.
-        listen("compositionend") { [weak self] in self?.typed(composing: false) }
+        // A selection's events carry no word of a composition under way: the field holds it from its start to its
+        // end. Safari ends one after its last input: the words are held as it ends.
+        listen("compositionstart") { [weak self] in self?.composing = true }
+        listen("compositionend") { [weak self] in
+            self?.composing = false
+            self?.typed(composing: false)
+        }
+        // The selection's own event where the browser tells a field of it, and what moves a selection where it
+        // does not: a key let go, the pointer lifted, words selected.
+        for event in ["selectionchange", "select", "keyup", "pointerup"] {
+            listen(event) { [weak self] in self?.selectionMoved() }
+        }
         if kind != .editor { hear(.enter) { [weak self] in self?.onSubmitted() } }
     }
 
@@ -46,32 +65,69 @@ final class WebTextInputView: WebDOMView, WebWordsView {
 
     override var isControl: Bool { true }
 
-    /// The words the field holds; the relay leaves the user's caret where it stands when they are the same.
+    /// The words the field holds; the relay leaves the user's caret where it stands when they are the same, and the
+    /// user's undo steps go when they are not.
     func setText(_ text: String) {
+        let turned = text != said
         said = text
-        WebRelay.setValue(node, text)
+        WebRelay.setWords(node, text)
+        selections.wordsWritten(text)
         fit()
+        if turned { holder?.searchTurned() }
+    }
+
+    func closeBarSearch() {
+        if !WebRelay.value(of: node).isEmpty {
+            setText("")
+            onTextChanged("")
+        }
+        WebRelay.unfocus(node)
+    }
+
+    /// The field's selection in the characters a reader counts, read off the UTF-16 units the browser counts.
+    private var standingSelection: TextSelection {
+        let (start, end) = (WebRelay.number(of: node, "selectionStart"), WebRelay.number(of: node, "selectionEnd"))
+        guard start.isFinite, end.isFinite else { return TextSelection() }
+        let stands = InputWordsArithmetic.characterSelection(
+            utf16Start: Int(start), length: Int(end - start), in: WebRelay.value(of: node))
+        return TextSelection(start: stands.start, count: stands.length)
+    }
+
+    /// The browser says the selection may have moved - by the user's hand, by typing or by the program.
+    private func selectionMoved() {
+        guard let moved = selections.moved(
+            to: standingSelection, in: WebRelay.value(of: node), writing: ProgramWrite.isWriting,
+            composing: composing || WebRelay.eventComposing)
+        else { return }
+        onSelectionChanged(moved)
     }
 
     override func setEnabled(_ enabled: Bool) {
         attribute("disabled", enabled ? nil : "")
+        guard enabled != takesInput else { return }
+        takesInput = enabled
+        holder?.searchTurned()
     }
+
+    /// Whether its element says it takes input.
+    private(set) var takesInput = true
 
     /// The outline the tree gives the field - its color and width - and the shape its ground and outline follow, over
     /// the page's own frame; the page's where it gives none. Only the border and the corners: the background
     /// shorthand would clear the picture the page's look draws in a field.
     /// Design: docs/design/platforms/web/look.md#a-fields-outline
-    func setOutline(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
         let color = WebCSS.color(HostBrush(stroke).firstColor) ?? "currentColor"
-        style("border", stroke == nil ? nil : width > 0 ? "\(WebCSS.pixels(width)!) solid \(color)" : "none")
+        let own = BoxArithmetic.keepsPlatformOutline(stroke: stroke, width: lineWidth)
+        style("border", own ? nil : width > 0 ? "\(WebCSS.pixels(width)!) solid \(color)" : "none")
         style("border-radius", shape == nil ? nil : WebCSS.corners(BoxArithmetic.outline(shape)) ?? "0")
     }
 
     /// An editor given a ground of its own stands in it with no frame of the page's look, as the platforms' editors
     /// draw none.
     /// Design: docs/design/platforms/web/look.md#a-views-background
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         super.setBackground(value)
         if kind == .editor { attribute("data-ground", value == nil ? nil : "") }
     }
@@ -86,7 +142,7 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     private var placeholder = ""
 
     /// The color of the words shown while there are none; nil for the page's.
-    func setPlaceholderColor(_ color: HostValue?) {
+    func setPlaceholderColor(_ color: MemberValue?) {
         style("--stateui-placeholder", WebCSS.color(color))
     }
 
@@ -102,17 +158,21 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     var textCase: TextCase?
 
     /// The user changed the words: held in the field's case within `maximumLength` - as typed while an input method
-    /// is `composing` them (`InputWords.held`) - then handed on where they differ from what the field said.
+    /// is `composing` them (`InputWordsArithmetic.held`) - then handed on where they differ from what the field said.
     private func typed(composing: Bool) {
         var words = WebRelay.value(of: node)
-        if let held = InputWords.held(words, in: textCase, toBound: maximumLength, composing: composing) {
+        if let held = InputWordsArithmetic.held(words, in: textCase, toBound: maximumLength, composing: composing) {
             words = held
-            WebRelay.setValue(node, held)
+            WebRelay.setWords(node, held)
         }
-        guard words != said else { return }
+        // Words an input method committed as they stood change nothing: the caret after them is told now.
+        guard words != said else { return composing ? () : selectionMoved() }
         said = words
         fit()
         onTextChanged(words)
+        if let moved = selections.wordsTold(words, selection: standingSelection, composing: composing) {
+            onSelectionChanged(moved)
+        }
     }
 
     /// Whether a field hides its words, as a password's.
@@ -171,10 +231,12 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     }
 
     /// Puts the caret `start` characters in and selects `length` from it, in the UTF-16 units the browser counts
-    /// (`InputWords.utf16Selection`).
+    /// (`InputWordsArithmetic.utf16Selection`).
     func select(start: Int, length: Int) {
-        let units = InputWords.utf16Selection(start: start, length: length, in: WebRelay.value(of: node))
+        let words = WebRelay.value(of: node)
+        let units = InputWordsArithmetic.utf16Selection(start: start, length: length, in: words)
         WebRelay.select(node, from: units.start, length: units.length)
+        selections.applied(TextSelection(start: start, count: length), in: words)
     }
 
     /// Whether an editor grows with its words.
@@ -191,7 +253,7 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     /// as they are.
     private func fit() {
         // A field is as wide as its words or its placeholder, and the stylesheet's twenty digits at least
-        // (FieldWidth): where the browser sizes no field by its content, the characters it counts say it.
+        // (FieldWidthArithmetic): where the browser sizes no field by its content, the characters it counts say it.
         if kind != .editor {
             return attribute("size", String(max(1, WebRelay.value(of: node).count, placeholder.count)))
         }

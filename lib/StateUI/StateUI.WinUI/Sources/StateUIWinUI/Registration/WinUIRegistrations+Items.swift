@@ -6,7 +6,7 @@
 
 extension WinUIRegistrations {
     /// An ItemsView: WinUI's own ItemsView, which the host makes itself - its cells ask the tree for what they hold
-    /// (`ItemsCells`). Its entries, layout and choice; the user's choosing, invoking and reaching the end; and the
+    /// (`ItemHolders`). Its entries, layout and selection; the user's selecting, invoking and reaching the end; and the
     /// cells it holds.
     static func items(_ registry: Registry<WinUIView>) {
         registry.add(ItemsViewContract.self, madeByHost: WinUIItemsView.self) { list in
@@ -20,7 +20,7 @@ extension WinUIRegistrations {
             list.declares(ItemsViewContract.selectedItemsChanged)
             list.declares(ItemsViewContract.itemActivated)
             list.declares(ItemsViewContract.endReached)
-            list.declares(ItemsViewContract.realizedChanged)
+            list.declares(ItemsViewContract.itemsReachChanged)
         }
     }
 }

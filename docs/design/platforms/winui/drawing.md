@@ -28,6 +28,12 @@ not square; so the host hands it each side's share of the one reach
 paints it again at each new size. A shape's brushes are mapped over its
 figure's box - the room less its outline, or its own geometry as placed.
 
+Layouts and filled shapes use a native `AcrylicBrush` for a blur.
+The same figure that holds a gradient clips the acrylic to its outline.
+`WinUIGround` supplies the tint, luminosity and fallback color. Glass uses
+its fallback blur thickness. The conformance driver reads the brush on
+the figure, including after a change of material.
+
 The cut is a clip on the panel's composition visual, a rounded rectangle or an
 ellipse of the layout's size, written in the arrangement that gives the size
 and only where it differs from the last. `UIElement.Clip` takes only a plain
@@ -91,13 +97,13 @@ outline drawn, none without a color (`BoxArithmetic.outlineWidth`), while
 the `Path` holds the width the tree gave - then
 moved by their transform; a rectangle's corners are its own arcs, each
 corner its radius. A line, a
-path, a polygon and a polyline draw a geometry of their own - a path's data
-read by the core's parser, its arcs as curves - placed in the room by their
+path, a polygon and a polyline draw their own geometry, with arcs expanded
+by `PathGeometry.arcsAsCubics` and placed in the room by their
 aspect: fitted, covering, stretched or at their own size, centered, then
 moved by their transform, as every host places them
 ([a shape's own geometry](../../host/layout.md#a-shapes-own-geometry)). A
 curve after a close, with no move between, begins a figure of its own where
-the closed one began, as the SVG grammar draws it - a `PathFigure` closed
+the closed one began. A closed `PathFigure`
 takes no segment after it, which would run the two figures into one. WinUI
 measures the geometry's bounds, once for each geometry, and the host hands
 the relay the place the arithmetic gives for the room; a geometry left where
@@ -109,9 +115,9 @@ measured larger, so a figure a lean or a cap takes past its room would be
 cut there: the figure measures its `Path` with no bound, which tells how far
 it reaches, and puts it in a place from the room's corner as far as that -
 the frame StateUI reports stays the room. Dashes, gaps and their offset are outline widths in WinUI
-as in StateUI. A mitred corner's limit WinUI measures from the corner's
+as in StateUI. A mitered corner's limit WinUI measures from the corner's
 point against half the outline's width - StateUI's own ratio - and past it
-cuts the mitre short where the other hosts bevel it; a square corner of a
+cuts the miter short where the other hosts bevel it; a square corner of a
 rectangle adds no segment of its own, as one of no length would leave the
 joins beside it no direction.
 

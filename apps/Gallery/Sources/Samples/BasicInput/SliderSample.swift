@@ -1,6 +1,6 @@
 import StateUI
 
-/// A native slider driven by one shared StateUI journey.
+/// A native slider driven by one shared StateUI channel.
 struct SliderSample: SampleContent, ExampleContent {
     // listing: SliderSample
     @State private var volume = 40.0
@@ -20,8 +20,8 @@ struct SliderSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text(soundOn ? "Volume: \(Int(volume))" : "Muted")
-                .fontSize(17)
-                .horizontalTextAlignment(.center)
+                .font(.size(17))
+                .textAlignment(horizontal: .center)
 
             Slider($volume)
                 .accessibilityIdentifier("slider.volume")
@@ -34,13 +34,13 @@ struct SliderSample: SampleContent, ExampleContent {
                 .onReleased { dragging = false }
 
             Text(dragging ? "Dragging..." : "At rest")
-                .fontSize(13)
-                .horizontalTextAlignment(.center)
+                .font(.size(13))
+                .textAlignment(horizontal: .center)
 
-            Switch("Sound", isOn: $soundOn)
+            Toggle("Sound", isOn: $soundOn).kind(.switch)
                 .accessibilityIdentifier("slider.sound")
                 .tint(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -52,12 +52,12 @@ struct SliderSample: SampleContent, ExampleContent {
                 + "thumb is grabbed, `.onReleased` as it is let go - and every step "
                 + "between them is an `.onValueChanged`. Work too heavy for every step "
                 + "belongs in the completed end.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The value crosses the boundary as its own bits - nothing is formatted or "
                 + "parsed on the way, so no locale can touch it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

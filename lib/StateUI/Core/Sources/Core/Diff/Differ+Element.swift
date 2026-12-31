@@ -11,99 +11,143 @@ extension Differ {
     /// gets the host there: a composed view carried whole, an element replaced, an
     /// element changed, or one unchanged whose empty patch its parent drops.
     ///
-    /// `sizesArrive` says the layout it stands in is measured. The walk goes down the tree through this frame,
-    /// kept small: the element's work is done in steps that return before its children are walked.
+    /// The walk goes down the tree through this frame, kept small: the element's work is done in steps that
+    /// return before its children are walked.
     /// Design: docs/design/core/identity-and-diffing.md#the-walks-stack
     func element(
         id: ElementID,
         rendered: RenderedNode?,
         node: Node,
         forced: Bool = false,
-        sizesArrive: Bool = false,
+        atPageRoot: Bool? = nil,
         pagePlacer: NodeType?? = nil,
         from start: Int = 0
     ) -> (node: RenderedNode, patch: HostPatch) {
-        let pass = ElementPass(
-            id: id, rendered: rendered, node: node, forced: forced, sizesArrive: sizesArrive,
-            atPageRoot: describesPageRoot, pagePlacer: pagePlacer ?? describesPagePlacer,
-            outerScene: sceneRecord, start: start)
+        element(ElementWork(
+            id: id, rendered: rendered, node: node, forced: forced,
+            atPageRoot: atPageRoot ?? describesPageRoot, pagePlacer: pagePlacer ?? describesPagePlacer,
+            outerScene: scene, start: start))
+    }
+
+    @inline(never)
+    func element(_ work: ElementWork) -> (node: RenderedNode, patch: HostPatch) {
         (describesPageRoot, describesPagePlacer) = (false, nil)
-        standing.append(id)
+        standing.append(work.id)
 
         // What the element entered - the environments provided, the views, its scene, an inspector's frame - is
         // left once it and its subtree are done.
         defer {
+            if work.scoped != nil { identityScopes.removeLast() }
             standing.removeLast()
-            sceneRecord = pass.outerScene
-            bodies.removeLast(pass.entered)
-            scope.removeLast(pass.pushed)
-            if pass.holdsEnablement { enablements.removeLast() }
-            if pass.inspected { Inspection.leave() }
+            scene = work.outerScene
+            bodies.removeLast(work.entered)
+            scope.removeLast(work.pushed)
+            if work.holdsEnablement { enablements.removeLast() }
+            if work.enteredContent { owners.removeLast() }
+            if work.pendsContent { pendingContent = nil }
+            if work.inspected { Inspection.leave() }
         }
 
-        if let carried = expand(pass) { return carried }
-        if pass.node.type == .page { describePage(pass) }
-        prepare(pass)
-        enterEnablement(pass)
+        if let carried = expand(work) { return carried }
+        prepareOwn(work)
+        prepareScope(work)
+        if let described = describedChildren(work) { return finish(work, children: described) }
 
-        let children: [RenderedNode]
-        if let described = pass.described {
-            children = described.children
-            pass.patch.children = described.patch.children
-        } else {
-            // An anchor at a page's root is no view of the page: the view it holds is.
-            // Design: docs/design/core/identity-and-diffing.md#a-views-anchor
-            describesPageRoot = pass.atPageRoot && pass.node.type == .anchor
-            children = reconcileChildren(
-                of: pass.previous, node: pass.node, into: &pass.patch, sizesArrive: pass.node.childSizesArrive,
-                pagePlacer: pass.pagePlacer)
-            describesPageRoot = false
+        describesPageRoot = standsAPageRootsView(work)
+        let children = reconcileChildren(
+            of: work.previous, node: work.node, into: &work.patch, pagePlacer: work.pagePlacer, splitSizes: work.splitSizes)
+        return finishChildren(work, children: children)
+    }
+
+    @inline(never)
+    private func prepareScope(_ work: ElementWork) {
+        if let keys = work.node.identityKeys {
+            let scope = ScopedIdentities(keys: keys, before: work.previous)
+            work.scoped = scope
+            identityScopes.append(scope)
+            // Its parking place is walked last: what is written on the scope itself, an overlay or a sheet, claims first.
+            if let index = work.node.children.firstIndex(where: \.parksScopedViews), index < work.node.children.count - 1 {
+                work.node.children.append(work.node.children.remove(at: index))
+            }
         }
-        return finish(pass, children: children)
+        if work.node.parksScopedViews, let scope = identityScopes.last {
+            scope.parkingDepth = standing.count
+            work.node.children = scope.parked
+        }
+    }
+
+    @inline(never)
+    private func finishChildren(_ work: ElementWork, children: [RenderedNode]) -> (node: RenderedNode, patch: HostPatch) {
+        if let sizes = work.splitSizes {
+            sizes.describe(in: &work.node.properties, previously: work.previous?.properties[.adjustments], into: &work.patch)
+        }
+        describesPageRoot = false
+        return finish(work, children: children)
+    }
+
+    /// The element's own steps before its children: a page's view described, a split's room prepared, its own
+    /// members compared, its enablement entered - in a frame of their own, gone before the children are walked.
+    @inline(never)
+    private func prepareOwn(_ work: ElementWork) {
+        if work.node.type == .page { describePage(work) }
+        if work.node.type == .splitView { prepareSplit(work) }
+        prepare(work)
+        enterEnablement(work)
+    }
+
+    /// The children a page described already, put on its patch; nil where they are still to walk.
+    @inline(never)
+    private func describedChildren(_ work: ElementWork) -> [RenderedNode]? {
+        guard let described = work.described else { return nil }
+        work.patch.children = described.patch.children
+        return described.children
+    }
+
+    /// Whether the element is an anchor at a page's root, whose view stands for the page: an anchor at a page's root
+    /// is no view of the page, the view it holds is.
+    /// Design: docs/design/core/identity-and-diffing.md#a-views-anchor
+    @inline(never)
+    private func standsAPageRootsView(_ work: ElementWork) -> Bool {
+        work.atPageRoot && (work.node.type == .anchor || work.node.wrapsPageContent)
     }
 
     /// What the element says of its enablement, put on the walk for everything it holds - in a frame of its own,
     /// gone before its children are walked.
     @inline(never)
-    private func enterEnablement(_ pass: ElementPass) {
-        pass.enablement = Enablement(pass.node)
-        if let enablement = pass.enablement { enablements.append(enablement) }
+    private func enterEnablement(_ work: ElementWork) {
+        work.enablement = Enablement(work.node)
+        if let enablement = work.enablement { enablements.append(enablement) }
+        if let owner = work.contentOwner {
+            owners.append(owner)
+            work.enteredContent = true
+        }
     }
 
     /// The element's composed views unwrapped, outermost first, until a real node comes out - each keeping its state
     /// and built, or the outermost carried whole - and that node's own content run: the carried element, or nil for
     /// one the steps go on with.
     @inline(never)
-    private func expand(_ pass: ElementPass) -> (node: RenderedNode, patch: HostPatch)? {
-        let (id, rendered, forced) = (pass.id, pass.rendered, pass.forced)
-        var node = pass.node
-
-        // An aim takes where this element stands (Aim.swift).
-        pass.written?.attach(standing, walk: walkStamp)
-
-        // The readings asked for here, keyed by their target and held by this element
-        // (Sampling.swift).
-        for (image, into, cadence, take) in node.samples {
-            pass.readings.append(image.sample(into: into, every: cadence.window, take: take))
-        }
+    private func expand(_ work: ElementWork) -> (node: RenderedNode, patch: HostPatch)? {
+        let (id, rendered, forced) = (work.id, work.rendered, work.forced)
+        var node = work.node
 
         // What `.environment()` provided here joins the scope before anything below
         // resolves; the count is kept for the clean walk.
-        pass.pushed = node.environments.count
+        work.pushed = node.environments.count
         scope.append(contentsOf: node.environments)
 
-        if pass.start > 0, let rendered { node = standOutside(pass, rendered, through: pass.start) }
+        if work.start > 0, let rendered { node = standOutside(work, rendered, through: work.start) }
 
         // Unwraps nested placeholders, outermost first, until a real node comes out.
         while true {
             // A composed view: the same key holding the same kind of view keeps its state,
             // adopted before the body reads it.
             // Design: docs/design/core/identity-and-diffing.md#state-survives-a-rebuild
-            if let stateful = node.stateful {
-                let step = pass.views.count
+            if let stateful = node.composed {
+                let step = work.views.count
 
-                if let record = stateful.scene, sceneRecord == nil {
-                    sceneRecord = record
+                if let record = stateful.scene, scene == nil {
+                    scene = record
                 }
 
                 // A view lying byte for byte as its predecessor holds what that held: its walk is the
@@ -113,7 +157,7 @@ extension Differ {
                 if let rendered = rendered,
                     step < rendered.views.count,
                     rendered.views[step].type == stateful.viewType,
-                    Self.sameKinds(Array(rendered.views.prefix(step)), Array(pass.views.prefix(step))),
+                    Self.sameKinds(Array(rendered.views.prefix(step)), Array(work.views.prefix(step))),
                     !stateful.walk.takes(rendered.views[step].walk) {
                     // By path, not by position.
                     // Design: docs/design/core/identity-and-diffing.md#paths-pair-state
@@ -137,7 +181,7 @@ extension Differ {
                 let slots = resolution(of: stateful)
                 guard place(slots, at: standing) else {
                     complain(refusal(of: stateful))
-                    pass.refused = true
+                    work.refused = true
                     node = Node(contract: AnchorContract.self)
                     break
                 }
@@ -151,14 +195,14 @@ extension Differ {
                 }
 
                 // A state a scene keeps takes the scene's storage for its key, before the body
-                // reads it (SceneRecord.swift).
-                if let record = sceneRecord {
+                // reads it (OpenScene.swift).
+                if let record = scene {
                     for (_, box) in stateful.boxes {
                         (box as? SceneClaiming)?.claimScene(record)
                     }
                 }
 
-                pass.views.append((
+                work.views.append((
                     type: stateful.viewType, walk: stateful.walk, boxes: stateful.boxes, inputs: stateful.inputs,
                     slots: slots, branch: nil, placeholder: node, reads: [], derived: []))
 
@@ -169,20 +213,21 @@ extension Differ {
                 // carried whole; decided on the outermost view alone.
                 // Design: docs/design/core/identity-and-diffing.md#carrying-a-view
                 if step == 0 {
-                    pass.seen = snapshot()
-                    pass.branch = enablements.compactMap(\.key)
+                    work.seen = snapshot()
+                    work.branch = enablements.compactMap(\.key) + owners.compactMap(\.key)
 
-                    if let rendered = rendered, !forced, !describeAll, !stylesMoved, !buildsEveryView,
+                    if let rendered = rendered, identityScopes.last?.keysChanged != true, rendered.scopedEntries == nil, !forced, !describeAll, !stylesMoved, !buildsEveryView,
                         let kept = rendered.views.first,
                         kept.type == stateful.viewType,
-                        rendered.seen == pass.seen,
-                        rendered.branch == pass.branch,
+                        rendered.seen == work.seen,
+                        rendered.branch == work.branch,
                         let wrote = rendered.placeholder,
-                        sameWriting(node, as: wrote),
+                        node.sameWriting(as: wrote),
+                        identityScopes.last?.wouldRepeat(in: rendered) != true,
                         Input.same(stateful.inputs, kept.inputs) {
                         if rendered.reads.isDisjoint(with: changed) {
                             if Inspection.recording {
-                                pass.inspected = Inspection.enter(
+                                work.inspected = Inspection.enter(
                                     stateful.viewType.name, .carried, element: id)
                             }
 
@@ -192,31 +237,31 @@ extension Differ {
                         // What moved was read by a view inside alone: the walk goes on from it.
                         let start = Self.start(of: rendered, changed: changed)
                         if start > 0 {
-                            node = standOutside(pass, rendered, through: start)
+                            node = standOutside(work, rendered, through: start)
                             continue
                         }
                     }
                 }
-                if step == pass.builtFrom, Inspection.recording {
-                    pass.inspected = Inspection.enter(
+                if step == work.builtFrom, Inspection.recording {
+                    work.inspected = Inspection.enter(
                         stateful.viewType.name,
-                        .built(reason(stateful, node: node, rendered: rendered, seen: pass.seen)),
+                        .built(reason(stateful, node: node, rendered: rendered, seen: work.seen)),
                         element: id)
                 }
 
                 let built = BuildScope.Frame(
                     view: stateful.viewType.name,
-                    builds: pass.builds,
+                    builds: work.builds,
                     read: rendered?.reads ?? [],
                     changed: self.changed,
                     written: self.written,
                     everything: describeAll,
                     place: PathNumber(place: standing))
 
-                pass.frame = built
+                work.frame = built
                 bodies.append(stateful.viewType.name)
                 Renderer.shared.built += 1
-                pass.entered += 1
+                work.entered += 1
 
                 var read: Set<ObjectIdentifier> = []
                 var made: [AnyObject] = []
@@ -225,12 +270,12 @@ extension Differ {
                         BuildScope.within(built) { stateful.expand(over: node) }
                     }
                 }
-                pass.reads.formUnion(read)
-                pass.derived += made
-                pass.views[step].branch = node.branch
-                pass.views[step].reads = read
-                pass.views[step].derived = made
-                pass.pushed += node.environments.count
+                work.reads.formUnion(read)
+                work.derived += made
+                work.views[step].branch = node.branch
+                work.views[step].reads = read
+                work.views[step].derived = made
+                work.pushed += node.environments.count
                 scope.append(contentsOf: node.environments)
                 continue
             }
@@ -238,47 +283,54 @@ extension Differ {
             break
         }
 
-        // An element under composed views that reads a state itself is described again from here alone.
-        if !pass.views.isEmpty, !node.describedReads.isEmpty {
-            pass.expanded = node
+        // A control's content holds passive views: one that takes input itself is left out, said once.
+        // Design: docs/design/views/controls.md#a-controls-own-content
+        if let owner = owners.last, ControlContentRules.takesInput(node) {
+            complain(ControlContentRules.leftOut(node, of: owner.type))
+            node = Node(contract: AnchorContract.self)
+        }
+
+        // An element under composed views that reads a state itself is described again from here alone; so is
+        // one whose control states follow what the user does, known once its style is applied.
+        // Design: docs/design/core/identity-and-diffing.md#the-clean-walk
+        if !work.views.isEmpty {
+            work.madeByViews = node
+            if !node.describedReads.isEmpty || node.identityKeys != nil { work.expanded = node }
         }
 
         // What the view says of its page: the page takes it where this is the view it shows, an arrangement standing
         // where a page stands its title and icon; anywhere else it says nothing.
         // Design: docs/design/views/pages.md#what-a-view-says-of-its-page
-        pass.pageValues = node.pageValues
+        work.pageValues = node.pageValues
         node.pageValues = nil
-        if let pageValues = pass.pageValues, !pass.atPageRoot {
+        if let pageValues = work.pageValues, !work.atPageRoot {
             node.takeAsArrangement(pageValues)
         }
 
-        // An arrangement keeps what its contract declares (Differ+Arrangements.swift).
-        node.keepingDeclared()
-
         // A scene written as a node rather than a scene type - a test's own tree.
-        if node.type == .scene, sceneRecord == nil, case .manual(let name) = id {
-            sceneRecord = OpenScenes.shared.record(key: name)
+        if node.type == .scene, scene == nil, case .named(let name) = id {
+            scene = OpenScenes.shared.openScene(key: name)
         }
 
         // The container's own content runs here, inside this element's read scope and
         // build frame: the reader of a state is the closure that read it.
         // Design: docs/design/core/identity-and-diffing.md#containers-run-their-own-content
-        let within = pass.frame ?? bareFrame(for: rendered, builds: pass.builds)
-        pass.within = within
+        let within = work.frame ?? bareFrame(for: rendered, builds: work.builds)
+        work.within = within
 
         // A container built again for what its own closure read: an inspector names the
         // view and the container.
-        if Inspection.recording, forced, pass.views.isEmpty {
+        if Inspection.recording, forced, work.views.isEmpty {
             let owner = Inspection.short(within?.view ?? "a view")
 
-            pass.inspected = Inspection.enter(
+            work.inspected = Inspection.enter(
                 "\(owner) › \(node.type.name)",
                 .built("for " + names(of: (rendered?.reads ?? []).intersection(changed))),
                 element: id)
         }
 
         let content = node
-        pass.node = ReadScope.collect(into: &pass.reads) {
+        work.node = ReadScope.collect(into: &work.reads) {
             let shallow = { () -> Node in
                 var made = content
                 made.materialize()
@@ -287,14 +339,14 @@ extension Differ {
 
             guard let within else { return shallow() }
 
-            return DerivationScope.collect(into: &pass.derived) { BuildScope.within(within, shallow) }
+            return DerivationScope.collect(into: &work.derived) { BuildScope.within(within, shallow) }
         }
         return nil
     }
 
     /// What each `@Environment` slot of `stateful` resolves to where the walk stands.
-    private func resolution(of stateful: Node.Stateful) -> [PlacedSlot] {
-        stateful.slots.map { slot in
+    private func resolution(of composed: Node.Composed) -> [PlacedSlot] {
+        composed.slots.map { slot in
             (ObjectIdentifier(slot), scope.last { $0.key == slot.wants }.map { ObjectIdentifier($0.object) })
         }
     }
@@ -328,8 +380,8 @@ extension Differ {
     }
 
     /// What the library says of a value refused its second place.
-    private func refusal(of stateful: Node.Stateful) -> String {
-        let name = Inspection.short(stateful.viewType.name)
+    private func refusal(of composed: Node.Composed) -> String {
+        let name = Inspection.short(composed.viewType.name)
         return "A \(name) value stands in two places under different environments, so the second shows "
             + "nothing: its @Environment belongs to the place it stands in. Make a value for each place - "
             + "write \(name)() where each stands."
@@ -349,47 +401,47 @@ extension Differ {
     /// placed, what they read and made, the environments they provided: the node the walk goes on from, the one
     /// holding that view - or holding the first view whose slots the placing refuses, which the walk refuses.
     /// Design: docs/design/core/identity-and-diffing.md#the-clean-walk
-    private func standOutside(_ pass: ElementPass, _ rendered: RenderedNode, through asked: Int) -> Node {
+    private func standOutside(_ work: ElementWork, _ rendered: RenderedNode, through asked: Int) -> Node {
         let start = stand(rendered.views.prefix(asked), at: standing)
-        pass.views = Array(rendered.views.prefix(start))
-        pass.seen = rendered.seen
-        pass.builtFrom = start
-        for view in pass.views {
-            pass.reads.formUnion(view.reads)
-            pass.derived += view.derived
-            if let record = view.placeholder.stateful?.scene, sceneRecord == nil { sceneRecord = record }
+        work.views = Array(rendered.views.prefix(start))
+        work.seen = rendered.seen
+        work.builtFrom = start
+        for view in work.views {
+            work.reads.formUnion(view.reads)
+            work.derived += view.derived
+            if let record = view.placeholder.composed?.scene, scene == nil { scene = record }
         }
         // The nodes standing from the outermost view in, the starting one included - the element itself, where the
         // walk starts there.
         let element = start == rendered.views.count ? rendered.expanded : nil
         let standing = rendered.views.dropFirst().prefix(start).map(\.placeholder) + (element.map { [$0] } ?? [])
         for node in standing {
-            pass.pushed += node.environments.count
+            work.pushed += node.environments.count
             scope.append(contentsOf: node.environments)
         }
         return element ?? rendered.views[start].placeholder
     }
 
-    /// A page describes the view it shows first, and says what that view says of it; it reads all that view's own
-    /// build read, so a write the view's page values follow describes the page again.
+    /// A page describes the view it shows first, and says what that view says of it; it reads none of what the view
+    /// read: a write the view's page values follow builds the view again, and the walk returning from it continues
+    /// the page (`continuedPage`).
     /// Design: docs/design/views/pages.md#what-a-view-says-of-its-page
     @inline(never)
-    private func describePage(_ pass: ElementPass) {
-        let rendered = pass.rendered
-        let reshaped = rendered.map { $0.type != pass.node.type || !Self.sameKinds($0.views, pass.views) } ?? false
-        var holder = HostPatch(id: pass.id, type: pass.node.type)
+    private func describePage(_ work: ElementWork) {
+        // A page whose content a walk left as it stands takes what that content says now.
+        if let described = work.described {
+            if let said = described.children.first?.pageValues { work.node.take(said) }
+            return
+        }
+        let rendered = work.rendered
+        let reshaped = rendered.map { $0.type != work.node.type || !Self.sameKinds($0.views, work.views) } ?? false
+        var holder = HostPatch(id: work.id, type: work.node.type)
         describesPageRoot = true
-        let children = reconcileChildren(
-            of: reshaped ? nil : rendered, node: pass.node, into: &holder, sizesArrive: pass.node.childSizesArrive)
+        let children = reconcileChildren(of: reshaped ? nil : rendered, node: work.node, into: &holder)
         describesPageRoot = false
 
-        if let root = children.first {
-            // Not what the view's element read for itself: no page value follows that.
-            let built = root.views.reduce(into: Set<ObjectIdentifier>()) { $0.formUnion($1.reads) }
-            pass.reads.formUnion(root.reads.subtracting(root.ownReads).union(built))
-            if let said = root.pageValues { pass.node.take(said) }
-        }
-        pass.described = (children, holder)
+        if let said = children.first?.pageValues { work.node.take(said) }
+        work.described = (children, holder)
     }
 
     /// The frame a bare container's content runs under: the view the walk is in,
@@ -417,7 +469,7 @@ extension Differ {
     /// Why a composed view is built rather than carried, in words - the carry's
     /// questions in the carry's order. Asked only while an inspector records.
     private func reason(
-        _ stateful: Node.Stateful,
+        _ composed: Node.Composed,
         node: Node,
         rendered: RenderedNode?,
         seen: [ObjectIdentifier: ObjectIdentifier]
@@ -434,7 +486,7 @@ extension Differ {
             return "the whole tree"
         }
 
-        guard let kept = rendered.views.first, kept.type == stateful.viewType else {
+        guard let kept = rendered.views.first, kept.type == composed.viewType else {
             return "a different view here"
         }
 
@@ -450,11 +502,11 @@ extension Differ {
             return "an environment it sees was replaced"
         }
 
-        if let wrote = rendered.placeholder, !sameWriting(node, as: wrote) {
+        if let wrote = rendered.placeholder, !node.sameWriting(as: wrote) {
             return "its parent wrote it differently"
         }
 
-        if let input = Input.difference(stateful.inputs, kept.inputs, names: stateful.walk.names) {
+        if let input = Input.difference(composed.inputs, kept.inputs, names: composed.walk.names) {
             return "built with a new \(input)"
         }
 
@@ -466,64 +518,16 @@ extension Differ {
         states.map { BuildScope.name(of: written[$0]) }.sorted().joined(separator: ", ")
     }
 
-    /// Whether two writings say the same of their page.
-    private func samePageValues(_ fresh: PageValues?, _ kept: PageValues?) -> Bool {
-        switch (fresh, kept) {
-        case (nil, nil): return true
-        case let (fresh?, kept?): return sameWriting(fresh.node, as: kept.node)
-        default: return false
-        }
-    }
-
-    /// Whether the parent wrote the same things on a composed view as last render.
-    /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
-    private func sameWriting(_ node: Node, as kept: Node) -> Bool {
-        guard node.props == kept.props,
-            node.motion == kept.motion,
-            node.children.isEmpty, kept.children.isEmpty,
-            node.engines.isEmpty, kept.engines.isEmpty,
-            node.samples.isEmpty, kept.samples.isEmpty,
-            Set(node.events.keys) == Set(kept.events.keys),
-            node.watches.count == kept.watches.count,
-            node.created.count == kept.created.count,
-            node.destroying.count == kept.destroying.count,
-            node.hostEvents.count == kept.hostEvents.count,
-            node.environments.count == kept.environments.count,
-            node.driven.count == kept.driven.count,
-            samePageValues(node.pageValues, kept.pageValues)
-        else { return false }
-
-        for (fresh, old) in zip(node.watches, kept.watches)
-        where fresh.matches(old.value) != true {
-            return false
-        }
-
-        for (fresh, old) in zip(node.environments, kept.environments)
-        where fresh.key != old.key || fresh.object !== old.object {
-            return false
-        }
-
-        for (key, fresh) in node.driven {
-            guard let old = kept.driven[key],
-                fresh.state === old.state,
-                fresh.kind == old.kind,
-                fresh.mode == old.mode,
-                fresh.values == old.values,
-                fresh.conversion == nil,
-                old.conversion == nil
-            else { return false }
-        }
-
-        return true
-    }
-
     /// Keeps `written` under `id`: an id an element keeps keeps its handlers' runs.
-    func register(_ written: [Handler], under id: Int) {
+    @discardableResult
+    func register(_ written: [GatedHandler], under id: Int) -> EventHandlers {
         if let registered = handlers[id] {
             registered.replace(written)
-        } else {
-            handlers[id] = EventRegistration(written)
+            return registered
         }
+        let registered = EventHandlers(written)
+        handlers[id] = registered
+        return registered
     }
 
     /// Carries a composed element whose inputs, reads and writing all held: nothing
@@ -548,8 +552,14 @@ extension Differ {
         rendered.hostEvents = Array(rendered.hostEvents.dropLast(node.hostEvents.count)) + node.hostEvents
         rendered.runs.listen(to: rendered.hostEvents)
 
+        // The handle its parent pinned on it now, in place of the one it wrote last time.
+        pin(
+            node.control, rendered.ownControl, inside: rendered.views.dropFirst(), on: rendered.runs,
+            type: rendered.type, insteadOf: rendered)
         rendered.placeholder = node
 
+        // Walked for what changed below it, unless nothing there asks this walk for a visit.
+        if rendered.rests(for: changed) { return (rendered, HostPatch(id: rendered.id, type: rendered.type)) }
         return revisit(rendered, walking: false, standingAlready: true)
     }
 

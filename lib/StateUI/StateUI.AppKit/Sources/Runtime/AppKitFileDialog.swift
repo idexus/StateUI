@@ -69,6 +69,8 @@ final class AppKitFileDialog: NSObject, NSOpenSavePanelDelegate {
         guard presents, let window else { return }
         panel.beginSheetModal(for: window) { [weak self] response in
             guard let self else { return }
+            // Off its window before it answers, as a question's sheet is.
+            panel.orderOut(nil)
             chose(response == .OK ? (panel as? NSOpenPanel)?.urls ?? panel.url.map { [$0] } ?? [] : [])
         }
     }

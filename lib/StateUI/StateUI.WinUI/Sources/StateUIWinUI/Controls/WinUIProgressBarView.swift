@@ -16,7 +16,7 @@ final class WinUIProgressBarView: WinUIView {
 
     /// How far along, from 0 to 1: a share past either end standing at that end.
     func setProgress(_ progress: Double) {
-        stateui_winui_progress_bar_set(handle, ValueArithmetic.share(progress))
+        stateui_winui_progress_bar_set(handle, RangeArithmetic.share(progress))
     }
 
     /// How far along WinUI shows it.
@@ -24,5 +24,5 @@ final class WinUIProgressBarView: WinUIView {
 
     /// None: WinUI paints a progress bar's Background as its track, which a color there would recolor - its
     /// register's `notPlanned`.
-    override func setBackground(_ value: HostValue?) {}
+    override func setBackground(_ value: MemberValue?) {}
 }

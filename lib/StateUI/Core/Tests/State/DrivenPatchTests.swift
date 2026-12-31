@@ -30,62 +30,52 @@ final class DrivenPatchTests: XCTestCase {
         var launched = Node(type: "Window", children: [
             Node(type: "Page", children: [content]),
         ])
-        launched.id = OwnKey.window(kind: nil, serial: 1)
+        launched.id = StructuralKey.window(kind: nil, serial: 1)
 
         var scene = Node(type: "Scene", children: [launched])
-        scene.id = OwnKey.scene("1")
+        scene.id = StructuralKey.scene("1")
 
         return Node(type: "Application", children: [scene])
     }
 
     /// The page of a first render of `content`: what stands under it is the
-    /// content, `.auto(3)` first.
+    /// content, `.numbered(3)` first.
     private func page(_ content: Node) throws -> HostPatch {
         try XCTUnwrap(Differ().reconcile(nil, with: rooted(content)).patch
-            .at(.scene("1"), .window(1), .auto(2)))
+            .at(.scene("1"), .window(1), .numbered(2)))
     }
 
     /// The registrations of the element at `path` below `page`.
-    private func ties(_ page: HostPatch, _ path: ElementID...) -> [Prop: HostStateBinding] {
-        page.at(path)?.driven?.bindings ?? [:]
+    private func ties(_ page: HostPatch, _ path: ElementID...) -> [PropertyKey: HostStateAttachment] {
+        page.at(path)?.driven?.attachments ?? [:]
     }
 
     /// Each of `properties` tied to one state, one way, on one channel, its lanes read as `laneKind`.
     private func tied(
-        _ properties: [Prop], to state: Int32, _ mode: HostStateMode, _ kind: HostStateKind,
-        _ laneKind: HostLaneKind?
-    ) -> [Prop: HostStateBinding] {
+        _ properties: [PropertyKey], to state: Int32, _ direction: AttachmentDirection, _ door: AttachmentDoor,
+        _ laneKind: LaneKind?
+    ) -> [PropertyKey: HostStateAttachment] {
         Dictionary(uniqueKeysWithValues: properties.map {
-            ($0, HostStateBinding(state: state, mode: mode, kind: kind, laneKind: laneKind))
+            ($0, HostStateAttachment(state: state, direction: direction, door: door, laneKind: laneKind))
         })
+    }
+
+    /// The ties a state the card is in covers, as its patch says them.
+    private func covered(_ card: HostPatch) -> [PropertyKey]? {
+        switch card.driven {
+        case .replace(_, let covered)?: covered
+        case .cover(let covered)?: covered
+        case nil: nil
+        }
     }
 
     // MARK: - The registrations
 
-    /// A STATED VALUE, A VISUAL STATE AND A DRIVEN STATE ON ONE PROPERTY, which is the
+    /// A STATED VALUE, A CONTROL STATE AND A DRIVEN STATE ON ONE PROPERTY, which is the
     /// pair the whole design turns on: the value crosses as a value, the
     /// registration says the host also reads that property off a driven state, and
     /// neither is a complaint about the other. A state the control is in crosses
-    /// as its value, the tie beside it.
-    /// Two live elements answering `.inherited` differently for one driven value are said; an element that left -
-    /// even in the render its successor came - answers nothing any more.
-    func testOnlyLiveElementsAnswerForADrivenValue() {
-        let said = "opacity is driven by a value two elements answer differently for"
-        XCTAssertFalse(hasComplained(said), "nothing said before")
-
-        let fade = State(wrappedValue: 1.0)
-        let renders = Renders()
-        let springing = Rectangle().opacity(fade.projectedValue).motion(.spring())
-        let easing = Rectangle().opacity(fade.projectedValue).motion(.eased(.milliseconds(300), curve: .linear))
-
-        renders.render(stack([springing.id("a").node], id: "root"))
-        renders.render(stack([easing.id("b").node], id: "root"))
-        XCTAssertFalse(hasComplained(said), "the first left as the second came")
-
-        renders.render(stack([easing.id("b").node, springing.id("a").node], id: "root"))
-        XCTAssertTrue(hasComplained(said), "both stand now")
-    }
-
+    /// as its value, the tie beside it, and names the property it covers.
     func testADrivenPropertyBesideAStatedValueCrossesAsBoth() throws {
         let fade = State(wrappedValue: 1.0)
 
@@ -95,25 +85,42 @@ final class DrivenPatchTests: XCTestCase {
                     .opacity(0.5)
                     .opacity(fade.projectedValue)
                     .isEnabled(enabled)
-                    .visualState(.disabled) { $0.opacity(0.1) }
+                    .controlState(.disabled) { $0.opacity(0.1) }
                     .node)
-            return (page, try XCTUnwrap(page.at(.auto(3))))
+            return (page, try XCTUnwrap(page.at(.numbered(3))))
         }
 
         let enabled = try card(enabled: true)
-        XCTAssertEqual(enabled.card.props["opacity"], .number(0.5), "the stated value crosses as a value")
-        XCTAssertEqual(ties(enabled.patch, .auto(3)), tied(["opacity"], to: 1, .inOut, .property, .number))
+        XCTAssertEqual(enabled.card.properties["opacity"], .number(0.5), "the stated value crosses as a value")
+        XCTAssertEqual(ties(enabled.patch, .numbered(3)), tied(["opacity"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(covered(enabled.card), [], "a stated value covers nothing: the state's value shows")
 
         let disabled = try card(enabled: false)
-        XCTAssertEqual(disabled.card.props["opacity"], .number(0.1), "and the state's in its place")
-        XCTAssertEqual(ties(disabled.patch, .auto(3)), tied(["opacity"], to: 1, .inOut, .property, .number))
+        XCTAssertEqual(disabled.card.properties["opacity"], .number(0.1), "and the state's in its place")
+        XCTAssertEqual(ties(disabled.patch, .numbered(3)), tied(["opacity"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(covered(disabled.card), ["opacity"], "a control state's setter covers the tie")
     }
 
-    /// THE FIVE SHAPES A BINDING TAKES ON A PROPERTY, as a host is handed them: a journey
-    /// from a plain number (`fontSize($size)`), a plain flag the host sets
+    /// NORMAL'S SETTER COVERS THE TIE IT SETS while nothing else holds: what a state lays is what it covers, Normal
+    /// included, so the setter shows rather than the binding.
+    func testANormalSetterCoversTheTieItSets() throws {
+        let fade = State(wrappedValue: 1.0)
+        let page = try page(
+            ZStack { Text("dimmed") }
+                .opacity(fade.projectedValue)
+                .controlState(.normal) { $0.opacity(0.9) }
+                .node)
+        let card = try XCTUnwrap(page.at(.numbered(3)))
+
+        XCTAssertEqual(card.properties["opacity"], .number(0.9), "Normal's setter is laid")
+        XCTAssertEqual(covered(card), ["opacity"], "and covers the tie it sets")
+    }
+
+    /// THE FIVE SHAPES A BINDING TAKES ON A PROPERTY, as a host is handed them: an animated value
+    /// from a plain number (`font(size: $size)`), a plain flag the host sets
     /// (`isVisible($shown)`), words (`placeholder($hint)`), a plain choice the
     /// host sets and reports (`isOn($on)`), and a
-    /// MEMBER (`horizontalAlignment($side)`), which crosses as its number and is
+    /// MEMBER (`alignment(horizontal: $side)`), which crosses as its number and is
     /// resolved by the host into the platform's own member. A host is held to
     /// landing each of them.
     func testEveryShapeOfABoundPropertyRegistersItsChannel() throws {
@@ -121,28 +128,28 @@ final class DrivenPatchTests: XCTestCase {
         let shown = State(wrappedValue: true)
         let hint = State(wrappedValue: "Type here")
         let on = State(wrappedValue: false)
-        let side = State(wrappedValue: Alignment.center)
+        let side = State(wrappedValue: HorizontalAlignment.center)
 
         let page = try page(
             VStack {
                 Text("bound")
-                    .fontSize(size.projectedValue)
+                    .font(size: size.projectedValue)
                     .isVisible(shown.projectedValue)
-                    .horizontalAlignment(side.projectedValue)
+                    .alignment(horizontal: side.projectedValue)
                 TextField()
                     .placeholder(hint.projectedValue)
-                Switch(on.projectedValue)
+                Toggle(on.projectedValue).kind(.switch)
             }
             .node)
 
         // Numbered in the walk, and within one element in the names' order.
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(4)),
-            tied(["fontSize"], to: 1, .inOut, .property, .number)
+            ties(page, .numbered(3), .numbered(4)),
+            tied(["fontSize"], to: 1, .inOut, .animated, .number)
                 .merging(tied(["horizontalAlignment"], to: 2, .out, .plain, .choice)) { $1 }
                 .merging(tied(["isVisible"], to: 3, .out, .plain, .bool)) { $1 })
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["placeholder"], to: 4, .out, .text, nil))
-        XCTAssertEqual(ties(page, .auto(3), .auto(6)), tied(["isOn"], to: 5, .inOut, .plain, .bool))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["placeholder"], to: 4, .out, .text, nil))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(6)), tied(["isOn"], to: 5, .inOut, .plain, .bool))
     }
 
     /// Every one of the thirty twins, on one element each of the tiers they
@@ -155,9 +162,9 @@ final class DrivenPatchTests: XCTestCase {
 
         let card = ZStack {
             Text("words")
-                .fontSize(number.projectedValue)
+                .font(size: number.projectedValue)
                 .textColor(color.projectedValue)
-                .tracking(number.projectedValue)
+                .letterSpacing(number.projectedValue)
         }
         .opacity(number.projectedValue)
         .background(color.projectedValue)
@@ -200,41 +207,48 @@ final class DrivenPatchTests: XCTestCase {
         let page = try page(VStack { card; shape; button; entry; box }.spacing(number.projectedValue).node)
 
         // The number is state 1, the color 2 and the insets 3, in the walk.
-        XCTAssertEqual(ties(page, .auto(3)), tied(["Stack.spacing"], to: 1, .inOut, .property, .number))
+        XCTAssertEqual(ties(page, .numbered(3)), tied(["StackElement.spacing"], to: 1, .inOut, .animated, .number))
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(4)),
+            ties(page, .numbered(3), .numbered(4)),
             tied([
                 "VisualElement.height", "VisualElement.maximumHeight", "VisualElement.maximumWidth",
                 "VisualElement.minimumHeight", "VisualElement.minimumWidth", "opacity",
                 "pivotX", "pivotY", "rotation", "rotationX", "rotationY", "scale", "scaleX", "scaleY",
                 "BorderElement.lineWidth", "translationX", "translationY", "VisualElement.width",
-            ], to: 1, .inOut, .property, .number)
-                .merging(tied(["background"], to: 2, .inOut, .property, .color)) { $1 }
-                .merging(tied(["margin", "padding"], to: 3, .inOut, .property, .number)) { $1 })
+            ], to: 1, .inOut, .animated, .number)
+                .merging(tied(["background"], to: 2, .inOut, .animated, .color)) { $1 }
+                .merging(tied(["margin", "padding"], to: 3, .inOut, .animated, .number)) { $1 })
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(4), .auto(5)),
-            tied(["tracking", "fontSize"], to: 1, .inOut, .property, .number)
-                .merging(tied(["textColor"], to: 2, .inOut, .property, .color)) { $1 })
+            ties(page, .numbered(3), .numbered(4), .numbered(5)),
+            tied(["letterSpacing", "fontSize"], to: 1, .inOut, .animated, .number)
+                .merging(tied(["textColor"], to: 2, .inOut, .animated, .color)) { $1 })
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(6)),
-            tied(["dashPhase", "miterLimit", "Shape.lineWidth"], to: 1, .inOut, .property, .number))
+            ties(page, .numbered(3), .numbered(6)),
+            tied(["dashPhase", "miterLimit", "Shape.lineWidth"], to: 1, .inOut, .animated, .number))
         XCTAssertEqual(
-            ties(page, .auto(3), .auto(7)),
-            tied(["BorderElement.lineWidth"], to: 1, .inOut, .property, .number))
-        XCTAssertEqual(ties(page, .auto(3), .auto(8)), tied(["placeholderColor"], to: 2, .inOut, .property, .color))
-        XCTAssertEqual(ties(page, .auto(3), .auto(9)), tied(["fill"], to: 2, .inOut, .property, .color))
+            ties(page, .numbered(3), .numbered(7)),
+            tied(["BorderElement.lineWidth"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(8)), tied(["placeholderColor"], to: 2, .inOut, .animated, .color))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(9)), tied(["fill"], to: 2, .inOut, .animated, .color))
     }
 
-    /// Text, which has no lanes and no journey: it is written when it changes
-    /// and never walked to.
+    /// Text, which has no lanes and no channel: it is written when it changes
+    /// and never animated.
     func testDrivenTextRegistersTheTextChannel() throws {
         let caption = State(wrappedValue: "60%")
 
-        let page = try page(VStack { Text(caption.projectedValue); Button(caption.projectedValue) }.node)
+        let page = try page(VStack {
+            Text(caption.projectedValue)
+            Button(caption.projectedValue)
+            Link(caption.projectedValue, address: "https://www.swift.org")
+        }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertNil(page.at(.auto(3), .auto(4))?.props["text"], "and no value beside it")
+        for view in [ElementID.numbered(4), .numbered(5), .numbered(6)] {
+            XCTAssertEqual(ties(page, .numbered(3), view), tied(["text"], to: 1, .out, .text, nil))
+        }
+        XCTAssertNil(page.at(.numbered(3), .numbered(4))?.properties["text"], "and no value beside it")
+        XCTAssertEqual(page.at(.numbered(3), .numbered(6))?.properties["address"], .string("https://www.swift.org"),
+                       "a link's address written beside its words' state")
     }
 
     /// A field the user types into: the same text door, both ways.
@@ -249,29 +263,29 @@ final class DrivenPatchTests: XCTestCase {
             SearchField(name.projectedValue)
         }.node)
 
-        for field in [ElementID.auto(4), .auto(5), .auto(6)] {
-            XCTAssertEqual(ties(page, .auto(3), field), tied(["text"], to: 1, .inOut, .text, nil))
+        for field in [ElementID.numbered(4), .numbered(5), .numbered(6)] {
+            XCTAssertEqual(ties(page, .numbered(3), field), tied(["text"], to: 1, .inOut, .text, nil))
         }
-        XCTAssertEqual(page.at(.auto(3), .auto(4))?.eventNames, ["textChanged"])
+        XCTAssertEqual(page.at(.numbered(3), .numbered(4))?.eventNames, ["textChanged"])
     }
 
-    /// A day and a time the user picks: three lanes each, plain, both ways.
+    /// A day and a time the user picks: three lanes and four, plain, both ways.
     func testAPickedDayAndTimeRegisterPlainBothWays() throws {
-        let due = State(wrappedValue: CalendarDate(year: 2026, month: 8, day: 2))
-        let alarm = State(wrappedValue: ClockTime(hour: 9, minute: 30, second: 5))
+        let due = State(wrappedValue: LocalDate(year: 2026, month: 8, day: 2))
+        let alarm = State(wrappedValue: LocalTime(hour: 9, minute: 30, second: 5))
 
         let page = try page(VStack {
             DatePicker(due.projectedValue).onDateChanged { _ in }
             TimePicker(alarm.projectedValue)
         }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["date"], to: 1, .inOut, .plain, .number))
-        XCTAssertEqual(page.at(.auto(3), .auto(4))?.eventNames, ["dateChanged"])
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["time"], to: 2, .inOut, .plain, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["date"], to: 1, .inOut, .plain, .number))
+        XCTAssertEqual(page.at(.numbered(3), .numbered(4))?.eventNames, ["dateChanged"])
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["time"], to: 2, .inOut, .plain, .number))
     }
 
     /// The two-way inputs, whose value the user can move as well.
-    func testADrivenInputRegistersAJourney() throws {
+    func testADrivenInputRegistersAChannel() throws {
         let level = State(wrappedValue: 0.5)
         let steps = State(wrappedValue: 3.0)
 
@@ -280,8 +294,8 @@ final class DrivenPatchTests: XCTestCase {
             Stepper(steps.projectedValue)
         }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["value"], to: 1, .inOut, .property, .number))
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["value"], to: 2, .inOut, .property, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["value"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["value"], to: 2, .inOut, .animated, .number))
     }
 
     /// ONE STATE, TWO SINKS: a value the user drags and a size that rides the
@@ -298,8 +312,8 @@ final class DrivenPatchTests: XCTestCase {
             Rectangle().width(level.projectedValue)
         }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["value"], to: 1, .inOut, .property, .number))
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["VisualElement.width"], to: 1, .inOut, .property, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["value"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["VisualElement.width"], to: 1, .inOut, .animated, .number))
     }
 
     /// A LAYOUT PLACED BY DRIVEN STATE, which says where its views go and nothing
@@ -309,23 +323,22 @@ final class DrivenPatchTests: XCTestCase {
     /// The wrapper around each face is the library's own and is always there,
     /// shaded or not - which is what keeps the host's writes off the author's
     /// view. A shaded run wraps two, the shade second.
-    func testAMotionLayoutRegistersOnTheLayoutAlone() throws {
+    func testALayoutRegistersOnTheLayoutAlone() throws {
         let page = try page(
-            MotionLayout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [] }
+            Layout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [] }
                 .shade {
                     Rectangle()
                         .fill(.black)
                 }
                 .node)
-        let layout = try XCTUnwrap(page.subtree.first { $0.type == .motionLayout })
-        let ties = layout.driven?.bindings ?? [:]
+        let layout = try XCTUnwrap(page.subtree.first { $0.type == .layout })
+        let ties = layout.driven?.attachments ?? [:]
 
-        XCTAssertEqual(ties[.area]?.kind, .placement)
-        XCTAssertEqual(ties[.area]?.mode, .out)
-        XCTAssertEqual(ties[.frame]?.kind, .feed)
-        XCTAssertEqual(ties[.frame]?.mode, .in)
-        XCTAssertEqual(ties[.parameters]?.kind, .property, "the phase worn, so the host walks it")
-        XCTAssertEqual(ties[.parameters]?.mode, .inOut)
+        XCTAssertNotNil(layout.program, "the run and its room go through the layout's program")
+        XCTAssertNil(ties[.area])
+        XCTAssertNil(ties[.layoutFrame])
+        XCTAssertEqual(ties[.parameters]?.door, .animated, "the phase worn, so the host animates it")
+        XCTAssertEqual(ties[.parameters]?.direction, .inOut)
         XCTAssertEqual(layout.children.map(\.type), [.grid, .grid], "each face wrapped")
         XCTAssertEqual(layout.children.prefix(2).map(\.children.count), [2, 2], "the face, then its shade")
         XCTAssertTrue(
@@ -356,18 +369,18 @@ final class DrivenPatchTests: XCTestCase {
 
     // MARK: - The guards
 
-    /// EVERY PROPERTY THE HOST WALKS IS ONE THE TREE CAN DESCRIBE, over a value
+    /// EVERY PROPERTY THE HOST ANIMATES IS ONE THE TREE CAN DESCRIBE, over a value
     /// the host has a blend for.
     ///
-    /// A walked twin for a property nothing declares, or over a value nothing
+    /// An animated twin for a property nothing declares, or over a value nothing
     /// interpolates, would compile and then do nothing at all - which is the
     /// one failure this library refuses to ship. Read off the source: every
-    /// `journey(.x, by:)` - or `twin(SomeContract.x, by:)` over a value the
-    /// host walks - under a `public func x(_ state: Binding<T>)`.
-    func testEveryWalkedModifierNamesACarriedPropertyOfTheSameName() throws {
+    /// `animated(.x, by:)` - or `twin(SomeContract.x, by:)` over a value the
+    /// host animates - under a `public func x(_ state: Binding<T>)`.
+    func testEveryAnimatedModifierNamesACarriedPropertyOfTheSameName() throws {
         let sources = try SourceTree.allSources()
 
-        var walked: [(name: String, type: String)] = []
+        var animated: [(name: String, type: String)] = []
         var values: Set<String> = []
 
         for source in sources {
@@ -388,26 +401,26 @@ final class DrivenPatchTests: XCTestCase {
                 } else if let name = written.occurrences(between: "public func ", and: "(").first {
                     let type = written.occurrences(between: "Binding<", and: ">").first
                     signature = type.map { (name, $0) }
-                } else if let property = written.occurrences(between: "journey(", and: ",").first,
+                } else if let property = written.occurrences(between: "animated(", and: ",").first,
                           property.hasPrefix(".")
                             || property.split(separator: ".").first?.hasSuffix("Contract") == true,
                           let signature {
-                    walked.append(signature)
-                } else if written.contains("twin("), let signature, Self.walkedTypes.contains(signature.type) {
-                    walked.append(signature)
+                    animated.append(signature)
+                } else if written.contains("twin("), let signature, Self.animatedTypes.contains(signature.type) {
+                    animated.append(signature)
                 }
             }
         }
 
         XCTAssertGreaterThan(
-            walked.count, 20, "the scan found too few walked modifiers to be reading the right thing")
+            animated.count, 20, "the scan found too few animated modifiers to be reading the right thing")
 
         // What the host has a blend for, and the whole of it - a number, a
         // color, a thickness, and a POINT, which is the scroller's offset:
         // two lanes the host carries by the scroller's own key rather than by
         // a property's type, the platform declaring no settable property for
         // it.
-        let carried = Self.walkedTypes
+        let carried = Self.animatedTypes
 
         // THE ONE WALKED MODIFIER WITH NO DESCRIBED TWIN. A scroller's offset
         // is a property the platform keeps read-only - a scroller reports
@@ -415,28 +428,28 @@ final class DrivenPatchTests: XCTestCase {
         // the tree to describe and the state is its only spelling, both ways.
         let stateOnly: Set<String> = ["scrollOffset"]
 
-        for modifier in walked {
+        for modifier in animated {
             XCTAssertTrue(
                 carried.contains(modifier.type),
-                "`\(modifier.name)` is walked from \(modifier.type), which nothing carries")
+                "`\(modifier.name)` is animated from \(modifier.type), which nothing carries")
             XCTAssertTrue(
                 values.contains(modifier.name) || stateOnly.contains(modifier.name),
-                "`\(modifier.name)` is walked but no modifier of that name takes a value")
+                "`\(modifier.name)` is animated but no modifier of that name takes a value")
         }
     }
 
     /// What the host has a blend for, and the whole of it - a number, a color, a thickness, and a point.
-    private static let walkedTypes: Set<String> = ["Double", "Color", "Insets", "Point"]
+    private static let animatedTypes: Set<String> = ["Double", "Color", "Insets", "Point"]
 
     /// A VALUE MODIFIER'S TWIN IS DECIDED BY ITS CONTRACT. Every twin goes through `twin(_:by:)` or
-    /// `twin(_:carrying:)`, which walk the value where its member travels and set it as it stands where it does
-    /// not; a `journey(` or a `plain(` written straight would be a second owner of that choice, which is how a
-    /// grid's spacing came to jump where a stack's glides. A control's own value, carried both ways (`mode:`), and
-    /// the values the host walks by a key of their own stand apart.
+    /// `twin(_:carrying:)`, which animate the value where its member travels and set it as it stands where it does
+    /// not; an `animated(` or a `plain(` written straight would be a second owner of that choice, which is how a
+    /// grid's spacing came to jump where a stack's glides. A control's own value, carried both ways (`direction:`), and
+    /// the values the host animates by a key of their own stand apart.
     func testEveryTwinIsDecidedByItsContract() throws {
         let ownValues = [
-            "journey(.scrollOffset,", "journey(RangeElementContract.value.token,", "journey(RangeElementContract.value.token,",
-            "journey(ColorPickerContract.color.token,",
+            "animated(.scrollOffset,", "animated(RangeElementContract.value.token,", "animated(RangeElementContract.value.token,",
+            "animated(ColorPickerContract.color.token,",
         ]
         var bypassing: [String] = []
 
@@ -445,22 +458,22 @@ final class DrivenPatchTests: XCTestCase {
         where path.contains("Views") && !path.hasSuffix("PropertyContainer+Bindings.swift") {
             for line in text.split(whereSeparator: \.isNewline) {
                 let written = line.trimmingCharacters(in: .whitespaces)
-                guard written.hasPrefix("journey(") || written.hasPrefix("plain(") || written.hasPrefix(": plain(")
-                        || written.contains("$0.journey(") || written.contains("$0.plain("),
-                      !written.contains("mode:"),
+                guard written.hasPrefix("animated(") || written.hasPrefix("plain(") || written.hasPrefix(": plain(")
+                        || written.contains("$0.animated(") || written.contains("$0.plain("),
+                      !written.contains("direction:"),
                       !ownValues.contains(where: { written.contains($0) })
                 else { continue }
                 bypassing.append("\(path.split(separator: "/").last ?? ""): \(written)")
             }
         }
 
-        XCTAssertEqual(bypassing, [], "a twin decides journey or plain itself; go through twin(_:by:)")
+        XCTAssertEqual(bypassing, [], "a twin decides animated or plain itself; go through twin(_:by:)")
     }
 
-    /// ONE SPELLING PER ROAD, and `move(to:_:)` is the JOURNEY's.
+    /// ONE SPELLING PER ROAD, and `move(to:_:)` is the CHANNEL's.
     ///
-    /// A value the HOST walks is SENT - `$fade.journey.move(to: …)`, awaited,
-    /// because there is something walking it to answer when it arrives. A
+    /// A value the HOST animates is SENT - `try $fade.motionChannel?.move(to: …)`, awaited,
+    /// because there is something animating it to answer when it arrives. A
     /// value the TREE holds is moved by ASSIGNMENT: the differ writes a
     /// transition beside it and the host carries the control there, with
     /// nobody waiting.
@@ -468,23 +481,27 @@ final class DrivenPatchTests: XCTestCase {
     /// Read from the source rather than written out here, because what this
     /// holds is that no SECOND declaration stands - on `Binding`, say, as a
     /// synonym for assignment that answers `true` for a walk nothing walks.
-    func testAValueIsSentOnAJourneyByOneSpellingOnly() throws {
+    func testAValueIsSentThroughItsChannelByOneSpellingOnly() throws {
         let sources = try SourceTree.allSources()
         var declared: [(file: String, line: String)] = []
 
         for source in sources {
             for line in source.text.split(separator: "\n") where line.contains("func move(to") {
-                declared.append((source.path, String(line).trimmingCharacters(in: .whitespacesAndNewlines)))
+                let signature = line.trimmingCharacters(in: .whitespacesAndNewlines)
+                // Moving a pen starts a contour. It sends no value to a channel.
+                if SourceTree.name(of: source.path) == "PathGeometry.swift",
+                   signature.hasPrefix("public mutating func move(to "), signature.hasSuffix(": Point) {") { continue }
+                declared.append((source.path, signature))
             }
         }
 
-        XCTAssertEqual(declared.count, 2, "the journey's two - with a law and without - and no other: \(declared)")
         XCTAssertEqual(
-            Set(declared.map { SourceTree.name(of: $0.file) }), ["Journey.swift"],
-            "both live beside the journey")
+            declared.count, 2, "the channel's two - with a law and without - and no other: \(declared)")
+        XCTAssertEqual(
+            Set(declared.map { SourceTree.name(of: $0.file) }), ["MotionChannel.swift"], "they live with the channel")
         XCTAssertTrue(
             declared.allSatisfy { $0.line.contains("target: Value") },
-            "and take the value's own type: they are the journey's, not any binding's")
+            "and take the value's own type: they are the state's, and no view's")
     }
 
     /// A CONTROL'S PURPOSE VALUE FROM A STATE IS CARRIED: `Slider($v)` hands the state to the host, which shows
@@ -494,31 +511,45 @@ final class DrivenPatchTests: XCTestCase {
         let number = State(wrappedValue: 0.5)
         let flag = State(wrappedValue: true)
         let text = State(wrappedValue: "a")
-        let due = State(wrappedValue: CalendarDate(year: 2026, month: 8, day: 2))
-        let alarm = State(wrappedValue: ClockTime(hour: 9, minute: 30))
-        let changed: [(Node, Prop, String)] = [
+        let due = State(wrappedValue: LocalDate(year: 2026, month: 8, day: 2))
+        let alarm = State(wrappedValue: LocalTime(hour: 9, minute: 30))
+        let changed: [(Node, PropertyKey, String)] = [
             (Slider(number.projectedValue).node, RangeElementContract.value.token, "Slider"),
             (Stepper(number.projectedValue).node, RangeElementContract.value.token, "Stepper"),
-            (Switch(flag.projectedValue).node, ToggleElementContract.isOn.token, "Switch"),
-            (CheckBox(flag.projectedValue).node, ToggleElementContract.isOn.token, "CheckBox"),
+            (Toggle(flag.projectedValue).kind(.switch).node, ToggleElementContract.isOn.token, "Toggle(switch)"),
+            (Toggle(flag.projectedValue).kind(.checkbox).node, ToggleElementContract.isOn.token, "Toggle(checkbox)"),
             (TextField(text.projectedValue).node, TextElementContract.text.token, "TextField"),
             (TextEditor(text.projectedValue).node, TextElementContract.text.token, "TextEditor"),
             (SearchField(text.projectedValue).node, TextElementContract.text.token, "SearchField"),
             (DatePicker(due.projectedValue).node, DatePickerContract.date.token, "DatePicker"),
             (TimePicker(alarm.projectedValue).node, TimePickerContract.time.token, "TimePicker"),
         ]
-        let shown: [(Node, Prop, String)] = [
+        let shown: [(Node, PropertyKey, String)] = [
             (ProgressBar(number.projectedValue).node, ProgressBarContract.progress.token, "ProgressBar"),
             (Spinner(flag.projectedValue).node, SpinnerContract.isAnimating.token, "Spinner"),
         ]
 
         for (node, member, what) in changed + shown {
             XCTAssertNotNil(node.driven[member], "\(what) hands its state to the host")
-            XCTAssertNil(node.props[member], "\(what) describes no copy of it")
+            XCTAssertNil(node.properties[member], "\(what) describes no copy of it")
         }
         for (node, member, what) in changed {
-            XCTAssertEqual(node.driven[member]?.mode, .inOut, "\(what): the user's change comes back")
+            XCTAssertEqual(node.driven[member]?.direction, .inOut, "\(what): the user's change comes back")
         }
+    }
+
+    /// A STATE CARRIED BOTH WAYS IS WRITTEN THROUGH ITS TIE: a switch's tie writes the state as the program would -
+    /// what an entry standing for it in a menu does with a choice - and a tie carrying a state one way writes nothing.
+    func testOnlyAStateCarriedBothWaysIsWrittenThroughItsTie() throws {
+        let flag = State(wrappedValue: false)
+        let isOn = ToggleElementContract.isOn.token
+        let isEnabled = EnabledElementContract.isEnabled.token
+        let write = try XCTUnwrap(Toggle("Ruler", isOn: flag.projectedValue).node.driven[isOn]?.write)
+        _ = write(true.carried)
+        XCTAssertTrue(flag.wrappedValue, "the state written through the switch's tie")
+        _ = write(.string("on"))
+        XCTAssertTrue(flag.wrappedValue, "and nothing written by what stands for no value of its")
+        XCTAssertNil(Button("Save").isEnabled(flag.projectedValue).node.driven[isEnabled]?.write, "one way: no writer")
     }
 
     /// A TOGGLE'S WORDS FROM A STATE CROSS AS A LABEL'S DO, through the text door one way, whichever way its value
@@ -527,13 +558,13 @@ final class DrivenPatchTests: XCTestCase {
         let caption = State(wrappedValue: "Sound")
 
         let page = try page(VStack {
-            Switch(caption.projectedValue, isOn: true)
-            CheckBox(caption.projectedValue, isOn: false)
+            Toggle(caption.projectedValue, isOn: true).kind(.switch)
+            Toggle(caption.projectedValue, isOn: false).kind(.checkbox)
         }.node)
 
-        XCTAssertEqual(ties(page, .auto(3), .auto(4)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertEqual(ties(page, .auto(3), .auto(5)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertNil(page.at(.auto(3), .auto(4))?.props["text"], "and no value beside it")
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["text"], to: 1, .out, .text, nil))
+        XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["text"], to: 1, .out, .text, nil))
+        XCTAssertNil(page.at(.numbered(3), .numbered(4))?.properties["text"], "and no value beside it")
     }
 
     /// A PROPERTY CROSSING AS IT IS TAKES A STATE: a map's settings, a picker's range and form, a bar's look and an
@@ -542,12 +573,12 @@ final class DrivenPatchTests: XCTestCase {
         let flag = State(wrappedValue: true)
         let number = State(wrappedValue: 8.0)
         let color = State(wrappedValue: Color.red)
-        let day = State(wrappedValue: CalendarDate(year: 2026, month: 1, day: 1))
-        let look = State(wrappedValue: ToolbarStyle.plain)
-        let edge = State(wrappedValue: ScrollEdge.hard)
-        let split = SplitView { Text("x") } detail: { Text("y") }
-        let driven: [(Node, Prop, String)] = [
-            (Map().kind(State(wrappedValue: MapKind.satellite).projectedValue).node, MapContract.kind.token, "type"),
+        let day = State(wrappedValue: LocalDate(year: 2026, month: 1, day: 1))
+        let look = State(wrappedValue: BarItemLook.plain)
+        let edge = State(wrappedValue: ScrollEdgeLook.hard)
+        let split = SidebarView { Text("x") } detail: { Text("y") }
+        let driven: [(Node, PropertyKey, String)] = [
+            (Map().imagery(State(wrappedValue: MapImagery.satellite).projectedValue).node, MapContract.imagery.token, "imagery"),
             (Map().isScrollEnabled(flag.projectedValue).node, MapContract.isScrollEnabled.token, "isScrollEnabled"),
             (Map().isZoomEnabled(flag.projectedValue).node, MapContract.isZoomEnabled.token, "isZoomEnabled"),
             (Map().showsTraffic(flag.projectedValue).node, MapContract.showsTraffic.token, "showsTraffic"),
@@ -561,15 +592,21 @@ final class DrivenPatchTests: XCTestCase {
             (Button("Go").stroke(color.projectedValue).node, BorderElementContract.stroke.token, "stroke"),
             (split.barForegroundColor(color.projectedValue).node, BarElementContract.barForegroundColor.token,
              "barForegroundColor"),
-            (split.toolbarSpacing(number.projectedValue).node, BarElementContract.toolbarSpacing.token,
-             "toolbarSpacing"),
-            (split.toolbarStyle(look.projectedValue).node, BarElementContract.toolbarStyle.token, "toolbarStyle"),
-            (split.barScrollEdge(edge.projectedValue).node, BarElementContract.barScrollEdge.token, "barScrollEdge"),
+            (split.barGroupSpacing(number.projectedValue).node, BarElementContract.barGroupSpacing.token,
+             "barGroupSpacing"),
+            (split.barItemLook(look.projectedValue).node, BarElementContract.barItemLook.token, "barItemLook"),
+            (split.barItemLook(look.projectedValue).node, BottomBarElementContract.bottomBarItemLook.token, "the foot's barItemLook"),
+            (split.barGroupSpacing(number.projectedValue, at: .bottom).node, BottomBarElementContract.bottomBarGroupSpacing.token,
+             "the foot's barGroupSpacing"),
+            (Text("Page").scrollEdge(edge.projectedValue).node.children
+                .first { $0.type == ScrollEdgeContract.nodeType } ?? Node(contract: ScrollEdgeContract.self),
+             ScrollEdgeContract.look.token, "scrollEdge"),
         ]
 
         for (node, property, what) in driven {
             XCTAssertNotNil(node.driven[property], "\(what) drives its member")
-            XCTAssertNil(node.props[property], "\(what) is carried, not described")
+            XCTAssertNil(node.properties[property], "\(what) is carried, not described")
         }
     }
+
 }

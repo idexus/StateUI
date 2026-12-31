@@ -14,7 +14,7 @@ import StateUIWeb
 /// bridge. The Swift half is Sources/Samples/Interop/TrafficLight.swift.
 @MainActor
 final class TrafficLightElement: WebControl {
-    let element = WebPageElement(tag: "gallery-traffic-light")
+    let element = WebDOMElement(tag: "gallery-traffic-light")
 
     /// A lamp was tapped; the argument is its index, top to bottom. The control does not switch itself: it reports,
     /// and whoever owns the state decides.

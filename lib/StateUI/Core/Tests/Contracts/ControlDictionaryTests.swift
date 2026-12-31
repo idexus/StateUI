@@ -20,8 +20,8 @@ import XCTest
 final class ControlDictionaryTests: XCTestCase {
     private static let folder = SourceTree.repository.appendingPathComponent("docs/controls")
 
-    private static let hint = "Run the host's suite with STATEUI_UPDATE_EXPORTS=1, or change the contract, then run "
-        + "STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests and read the diff."
+    private static let hint = "Check the contract and the recorded host verdicts. "
+        + "Run stateui repo docs update and review the diff."
 
     private static var updating: Bool {
         ProcessInfo.processInfo.environment["STATEUI_UPDATE_DOCS"] == "1"
@@ -68,27 +68,102 @@ final class ControlDictionaryTests: XCTestCase {
     }
 
     /// Every element and every tier has one example to open its page, and an example belongs to a contract that
-    /// has a page: a contract with none or two, or an example with no page, fails here.
+    /// has a page: a contract with none or two, or an example with no page, fails here - as does a guide with none, or
+    /// two of one element.
     func testEveryContractHasOneExample() {
         let library = LibraryContracts.all.map(ObjectIdentifier.init)
         let examples = ControlDictionary.examples.map { ObjectIdentifier($0.contract) }
 
         for contract in LibraryContracts.all {
             let count = examples.filter { $0 == ObjectIdentifier(contract) }.count
-            XCTAssertEqual(count, 1, "\(contract.name) has \(count) examples in ControlDictionaryExamples.swift")
+            XCTAssertEqual(count, 1, "\(contract.name) has \(count) examples in ControlDictionary+Examples.swift")
         }
         for (contract, _) in ControlDictionary.examples where !library.contains(ObjectIdentifier(contract)) {
-            XCTFail("\(contract.name) has an example in ControlDictionaryExamples.swift, and no page")
+            XCTFail("\(contract.name) has an example in ControlDictionary+Examples.swift, and no page")
+        }
+        let guides = ControlDictionary.guides.map { ObjectIdentifier($0.contract) }
+        XCTAssertEqual(Set(guides).count, guides.count, "an element with two guides")
+        for (contract, _) in ControlDictionary.guides where !library.contains(ObjectIdentifier(contract)) {
+            XCTFail("\(contract.name) has a guide in ControlDictionary+Guides.swift, and no page")
         }
     }
 
-    /// The index and the platform contract carry the rendered tables, each
+    /// What is said by hand of how a member is written names a member there is.
+    func testAMemberWrittenByAnotherRoadIsAMember() {
+        let kinds = ControlDictionary.memberKinds()
+        for key in ControlDictionary.writtenByAnotherRoad.keys {
+            let named = key.split(separator: ".").map(String.init)
+            XCTAssertNotNil(kinds[named[0]]?[named[1]], "\(key) is no member")
+        }
+    }
+
+    /// Every spelling a page gives for a member can be written: a method of that name takes the labels it names, in their order -
+    /// a member of a closed vocabulary by a parameter of its type - and a key read is one the element it stands under has.
+    func testEverySpellingOfAMemberIsInTheAPI() throws {
+        let dictionary = try ControlDictionary(), words = try ControlDictionary.memberWords.get()
+        for contract in LibraryContracts.all {
+            for row in try dictionary.writtenTable(of: contract).dropFirst(2) {
+                let cells = row.components(separatedBy: " | ")
+                guard cells.count > 2 else { continue }
+                // A modifier the scan found writes the member itself; one written by hand is held to the member's type too.
+                let member = cells[0].firstMatch(of: /`(\w+)`/).map { "\(contract).\($0.1)" } ?? ""
+                let value = cells[2].prefixMatch(of: /`(\w+)`/).map { String($0.1) } ?? ""
+                let vocabulary = ControlDictionary.writtenByAnotherRoad[member] == nil || words.cases[value] == nil ? nil : value
+                for spelled in cells[1].matches(of: /`[^`]*?\.?(\w+)\(([\w:]*)\)+`/) {
+                    let (name, labels) = (String(spelled.1), spelled.2.split(separator: ":").map(String.init))
+                    XCTAssertTrue(
+                        words.signatures[name, default: []].contains { Self.takes(labels, vocabulary, in: $0) },
+                        "\(contract.name): \(spelled.0) for \(cells[0]) is no call of the API")
+                }
+                for read in cells[1].matches(of: /read as `\\\.(\w+)`/) {
+                    XCTAssertTrue(
+                        words.keys[String(read.1), default: []].contains { ControlDictionary.answers(contract, to: $0) },
+                        "\(contract.name): no key \\.\(read.1) is read on it")
+                }
+            }
+        }
+    }
+
+    /// Whether `labels` stand among `parameters` in their order, one of them taking `vocabulary` where there is one.
+    private static func takes(
+        _ labels: [String], _ vocabulary: String?, in parameters: [(label: String, said: String)]
+    ) -> Bool {
+        var rest = parameters[...], named: [String] = []
+        for label in labels {
+            guard let at = rest.firstIndex(where: { $0.label == label }) else { return false }
+            named.append(rest[at].said)
+            rest = rest[(at + 1)...]
+        }
+        return vocabulary.map { type in named.contains { $0.contains(type) } } ?? true
+    }
+
+    /// Every element's page and every tier's says how it is used, with an example of its own, but for the parts no application
+    /// writes.
+    func testEveryElementHasAGuide() {
+        let guides = Dictionary(uniqueKeysWithValues: ControlDictionary.guides.map { (ObjectIdentifier($0.contract), $0.text) })
+        let unguided = Set(ControlDictionary.unguided.map(ObjectIdentifier.init))
+
+        for element in LibraryContracts.all where !unguided.contains(ObjectIdentifier(element)) {
+            guard let guide = guides[ObjectIdentifier(element)] else {
+                XCTFail("\(element.name) has no guide under Support/Guides: say what it is for and what can be done with it")
+                continue
+            }
+            XCTAssertTrue(guide.hasPrefix("## "), "\(element.name)'s guide begins with a heading")
+            XCTAssertTrue(guide.contains("```swift\n"), "\(element.name)'s guide shows no example")
+        }
+        for element in ControlDictionary.unguided {
+            XCTAssertNil(guides[ObjectIdentifier(element)], "\(element.name) has a guide and is said to need none")
+        }
+    }
+
+    /// The index, the platform contract and the hosts' vocabulary carry the rendered tables, each
     /// between its markers.
     func testTheIndexAndThePlatformContractCarryTheRenderedTables() throws {
         let dictionary = try ControlDictionary()
 
         for (path, blocks) in [("docs/controls/README.md", dictionary.indexBlocks()),
-                               ("docs/platform-contract.md", dictionary.contractBlocks())] {
+                               ("docs/platform-contract.md", dictionary.contractBlocks()),
+                               ("docs/internals/host-vocabulary.md", dictionary.vocabularyBlocks())] {
             let url = SourceTree.repository.appendingPathComponent(path)
             let written = try String(contentsOf: url, encoding: .utf8)
             var rendered = written
@@ -128,6 +203,26 @@ final class ControlDictionaryTests: XCTestCase {
             XCTAssertFalse(try XCTUnwrap(block).contains("✅"), "the \(name) table carries a mark")
         }
         XCTAssertTrue(members.last?.contains("✅") == true, "an element's row counts what its host proved")
+    }
+
+    /// A failed mark is counted on its element's row and in the sums beside the others: no total hides a red cell.
+    func testAFailedMarkIsCountedOnItsRowAndInTheSums() throws {
+        var verdicts: [String: HostVerdict] = [:]
+        let button = ButtonContract.self as any ElementContract.Type
+        verdicts[button.name] = HostVerdict(element: button.name, member: nil, mark: .proven)
+        for contract in [button as any Contract.Type] + button.worn {
+            for member in contract.members {
+                verdicts["\(button.name).\(member.name)"] = HostVerdict(element: button.name, member: member.name, mark: .proven)
+            }
+        }
+        let failed = EnabledElementContract.isEnabled.name
+        verdicts["\(button.name).\(failed)"] = HostVerdict(element: button.name, member: failed, mark: .failed("a made-up failure"))
+        let controls = try XCTUnwrap(
+            try ControlDictionary(columns: [.init(host: "WinUI 3", verdicts: verdicts, stale: [])]).indexBlocks()["controls"])
+        let row = try XCTUnwrap(controls.components(separatedBy: "\n").first { $0.hasPrefix("| [Button](") })
+        XCTAssertTrue(row.contains("1 ❌"), "the element's row counts the failure: \(row)")
+        let sum = try XCTUnwrap(controls.components(separatedBy: "\n").first { $0.hasPrefix("| ❌ |") }, "a row of failures")
+        XCTAssertTrue(sum.contains("| 1 |"), "the sums count it: \(sum)")
     }
 
     /// The native control mapping names every element exactly once - every
@@ -280,6 +375,26 @@ final class ControlDictionaryTests: XCTestCase {
         for (event, spellings) in try ControlDictionary.handlerSpellings() where spellings.count > 1 {
             XCTFail("\(event) is heard through \(spellings.sorted())")
         }
+    }
+
+    /// A modifier that hands its handler to a helper of its file is the event's spelling all the same: a field's
+    /// `keyPressed` is heard through `onKeyPressed`, and its row says so.
+    func testAModifierHandingItsHandlerToAHelperNamesItsEvent() throws {
+        XCTAssertEqual(try ControlDictionary.handlerSpellings()["keyPressed"], ["onKeyPressed"])
+        let dictionary = try ControlDictionary()
+        let field = dictionary.page(of: TextFieldContract.self).text
+        XCTAssertTrue(field.contains("<code>onKeyPressed</code> (<code>keyPressed</code>)"), "a field's key handler")
+        let divider = dictionary.page(of: SplitDividerContract.self).text
+        XCTAssertFalse(divider.contains("<code>onKeyPressed</code>"), "the library's own divider offers no modifier")
+    }
+
+    /// An event an element takes in its initializer is named on its page by the initializer's label, never by a
+    /// modifier the element does not offer: a button's `clicked` is its `action:`.
+    func testAnEventTakenInTheInitializerIsNamedByItsLabel() throws {
+        let dictionary = try ControlDictionary()
+        let button = dictionary.page(of: ButtonContract.self).text
+        XCTAssertTrue(button.contains("<code>action:</code> (<code>clicked</code>)"), "a button's action")
+        XCTAssertFalse(button.contains("<code>onClicked</code>"), "a button offers no onClicked")
     }
 
     // MARK: - Support

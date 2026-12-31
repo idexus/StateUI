@@ -16,6 +16,6 @@
 ///     let level = try await application.call(NotesContract.batteryLevel)
 ///
 /// Its acts are called with `application.call` and `application.tell` and its events
-/// heard with `HostEvents.on`: none of them aims at a control. An act of an
-/// element's own is called through the element's aim instead, `Aim.call`.
+/// heard with `HostEvents.on`: none of them names a control. An act of an
+/// element's own is called through the element's handle instead, `Control.call`.
 public protocol ApplicationTier: Contract {}

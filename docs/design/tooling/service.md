@@ -31,6 +31,17 @@ as a failure of the socket - on Windows only after its retries, some seconds
 later (both tests of it take 13 s there, against milliseconds on a Mac and
 Linux).
 
+## A quiet connection
+
+For a TCP conversation, the client checks for incoming bytes every 30 seconds.
+A quiet connection gets a `server/info` query after initialization. Its string
+identifier `heartbeat` is separate from the numbered requests. Any reply,
+operation event or chunk of a large transfer shows the connection is alive.
+After four intervals without incoming bytes the client closes the socket and
+names the unresponsive guest. This wakes both a pending request and an operation
+waiting for its next event, even when no close arrived from the peer. The client
+does not repeat the operation. The guest may have completed it independently.
+
 ## The service listening
 
 `stateui service --listen <address:port>` (`ServiceListener`) accepts
@@ -72,7 +83,9 @@ and `stateui devices`, the working directory else; `server/info` and
 Every connection is proved afresh: the client asks `service/challenge` for a
 nonce, and `initialize` carries a credential - its id and the HMAC-SHA256 of
 the nonce under its token, compared in a time its likeness does not tell -
-which the service admits once; the token itself never crosses the network.
+which the service admits once. The token crosses the network once, in the
+answer to the pairing, and never after: every connection since proves it
+holds the token without sending it.
 A connection with none, or a wrong one, is refused (`-32004`) before anything
 runs. `serve --stdio` admits its client as before: the program that started
 it is its user. Encryption is a later step, measured system by system: the
@@ -109,7 +122,8 @@ Windows keeps no such mark: its files say none (`executable` absent), and
 what it writes takes its own. A path names a file inside its folder alone: none empty,
 absolute, with `.`, `..` or a backslash, and none passing a link there - written,
 read or removed, a path through a linked folder or a linked file is refused, as
-what lies past the link is another folder's. An offset, a length or a size below
+what lies past the link is another folder's. A fetch of files named brings
+those alone: what stands beside them, on either side, is left as it is. An offset, a length or a size below
 zero is a refused request: the service answers it and stays for its other
 clients. These are queries, answered at once:
 a folder of the checkout's 4,476 files is some 27 MB.
@@ -120,7 +134,7 @@ a folder of the checkout's 4,476 files is some 27 MB.
 with its user's desktop session, where an application it starts opens its
 windows, and starts it now (`ServiceAutostart`); `restart` starts it again as it was
 laid - its program laid anew - and `uninstall` stops it and takes it away. Each system starts it as it starts a user's own program: a
-launch agent on a Mac (`~/Library/LaunchAgents/com.stateui.service.plist`,
+launch agent on a Mac (`~/Library/LaunchAgents/dev.stateui.service.plist`,
 started again should it end); a user unit of the graphical session on Linux
 (`~/.config/systemd/user/stateui.service`, whose process has the desktop's
 display and bus); on Windows the user's `Run` value, starting it in a console
@@ -160,7 +174,13 @@ host's own suite run there, by that machine's own stateui (`RemoteWork`):
 where the device names a machine paired with the project that runs the host
 as its own program, or, on a Mac, a guest for GTK and WinUI; or where the
 request's `machine` names a machine paired that runs the host on its devices,
-its `device` then that machine's own ([Destinations](destinations.md#where-a-hosts-heads-run)). A guest is
+its `device` then that machine's own ([Destinations](destinations.md#where-a-hosts-heads-run)). Which
+machine a name stands for is told from the machines listed - this Mac's
+guests, the machines paired - with nothing started or laid (`OtherMachines`):
+a guest of the host's system by its name or id, else a machine paired
+running the host; a name of none, a guest of another system and a guest where
+`prlctl` is not here are refused there, so a conformance round refuses them
+before any host starts, in the same words. A guest is
 reached through `prlctl exec` - started, its stateui laid where it is not the
 checkout's ([Guests](guests.md#a-head-worked-in-a-guest)) - and its
 connection is then its service's where the Mac is paired with it and it
@@ -184,6 +204,23 @@ that machine has (`RemoteDoctor`): whether its service answers and admits
 this machine - else how to start it or pair again - its stateui's release,
 then the findings its own `toolchain/check` gives, each of that machine; a
 guest paired is checked as a guest.
+
+## One command at a time
+
+This machine's folder of the work on another machine is one copy, which a
+command writes and then builds, runs and records in. So a command works
+there in its turn alone (`RemoteWork.Turn`): it holds the machine - a lease
+of the build permit ([Builds side by side](builds.md#builds-side-by-side)),
+by the machine's identity, whichever road reaches it: a guest's own
+identifier, a paired machine's identity as its service said it - before the
+machine is reached, so before its stateui is laid and its copy made, and lets
+it go once its work there is done: a suite's, a round's host with its marks
+fetched home, a plan's, a build's or a package's at their end, a run's once
+its application has started. A second command meanwhile waits, saying for
+whom, and copies only in its own turn. The copy is made by a turn alone -
+`copied` takes one - so no road copies outside it. Without the turn a second
+command's copy put the files the first one's run had just written back as
+they stand here.
 
 ## A machine's identity
 

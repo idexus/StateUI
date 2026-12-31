@@ -12,7 +12,7 @@ import XCTest
 @MainActor
 final class UIKitBoxTests: XCTestCase {
     func testATouchOutsideAnOvalCutReachesNothingOfIt() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 ZStack {
                     Rectangle()
@@ -24,8 +24,7 @@ final class UIKitBoxTests: XCTestCase {
                     .shape(.ellipse)
                     .clipsContent(true)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         let layout = try XCTUnwrap(host.views(UIKitZStackView.self).first)
         let window = try XCTUnwrap(layout.window)

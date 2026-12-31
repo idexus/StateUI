@@ -18,7 +18,7 @@ final class AndroidIndicatorViewTests: XCTestCase {
 
     func testAProgressBarShowsTheShareDone() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { ProgressBar(0.25) }
+            let host = AndroidRuntime.running { ProgressBar(0.25) }
 
             let bar = try XCTUnwrap(host.views(AndroidProgressBarView.self).first)
             XCTAssertEqual(bar.progress, 0.25, accuracy: 0.0001)
@@ -29,20 +29,20 @@ final class AndroidIndicatorViewTests: XCTestCase {
     func testAnIndicatorKeepsItsRoomWhileItDoesNotRun() throws {
         try onMainActor {
             let running = State(wrappedValue: false)
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Spinner(running.wrappedValue)
-                    Button("Run").onClicked { running.wrappedValue = true }
+                    Button("Run") { running.wrappedValue = true }
                 }
             }
             host.layOut()
             let indicator = try XCTUnwrap(host.views(AndroidSpinnerView.self).first)
 
-            XCTAssertEqual(Java.callInt(indicator.reference, JavaAPI.getVisibility), ViewConstants.invisible)
+            XCTAssertEqual(Java.callInt(indicator.reference, JavaAPI.getVisibility), AndroidViewConstants.invisible)
             XCTAssertGreaterThan(indicator.frame.height, 0)
 
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
-            XCTAssertEqual(Java.callInt(indicator.reference, JavaAPI.getVisibility), ViewConstants.visible)
+            XCTAssertEqual(Java.callInt(indicator.reference, JavaAPI.getVisibility), AndroidViewConstants.visible)
         }
     }
 
@@ -50,7 +50,7 @@ final class AndroidIndicatorViewTests: XCTestCase {
     func testAStepperStepsWithinItsRangeAndSaysSo() throws {
         try onMainActor {
             let count = State(wrappedValue: 5.0)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Stepper(count.projectedValue).minimum(0).maximum(6).step(1)
             }
             let stepper = try XCTUnwrap(host.views(AndroidStepperView.self).first)
@@ -73,16 +73,16 @@ final class AndroidIndicatorViewTests: XCTestCase {
     func testASteppersButtonsSayTheLibrarysWords() throws {
         try onMainActor {
             let shown = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
-                    Button("Show").onClicked { shown.wrappedValue = true }
+                    Button("Show") { shown.wrappedValue = true }
                     if shown.wrappedValue { Stepper(State(wrappedValue: 5.0).projectedValue) }
                 }
             }
-            let polish = try XCTUnwrap(HostLocaleInfo(words: ["pl-PL", "Europe/Warsaw", "1", "1", "1", "0"]))
-            let english = try XCTUnwrap(HostLocaleInfo(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
-            defer { host.runtime.environmentChanged { host.runtime.core.setLocaleInfo(english) } }
-            host.runtime.environmentChanged { host.runtime.core.setLocaleInfo(polish) }
+            let polish = try XCTUnwrap(HostUserLocale(words: ["pl-PL", "Europe/Warsaw", "1", "1", "1", "0"]))
+            let english = try XCTUnwrap(HostUserLocale(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
+            defer { host.runtime.environmentChanged { host.runtime.core.setUserLocale(english) } }
+            host.runtime.environmentChanged { host.runtime.core.setUserLocale(polish) }
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
             let buttons = try XCTUnwrap(host.views(AndroidStepperView.self).first).buttons
 

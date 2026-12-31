@@ -11,7 +11,7 @@ import StateUIToolingProtocol
 /// Design: docs/design/tooling/service.md#the-service-in-the-background
 public struct ServiceAutostart: Sendable {
     /// The launch agent's label on a Mac, the unit's name on Linux.
-    static let name = "com.stateui.service"
+    static let name = "dev.stateui.service"
     private let home: URL
 
     /// The autostart of the user whose home is `home`.
@@ -181,10 +181,10 @@ public struct ServiceAutostart: Sendable {
     @discardableResult
     private func run(_ program: String, _ arguments: [String]) async throws -> String {
         let said = Gathered()
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             ProcessRequest(.name(program), arguments: arguments, timeout: .seconds(60)), output: said.add)
         let text = (said.lines(of: .standardOutput) + said.lines(of: .standardError)).joined(separator: "\n")
-        guard outcome.succeeded else {
+        guard result.succeeded else {
             throw ToolingError(.toolFailed, "\(program) \(arguments.joined(separator: " ")) failed:\n\(text)")
         }
         return text

@@ -12,12 +12,12 @@ import XCTest
 @MainActor
 final class WebRequestTests: XCTestCase {
     /// The host the relay tells what it heard - started for each test, as an application's is.
-    private var host: WebRenderer?
+    private var host: WebRuntime?
 
     override func setUp() async throws {
         WebTestLoop.started
-        WebRenderer.shared?.finish()
-        host = WebRenderer.running { Text("Requests") }
+        WebRuntime.shared?.finish()
+        host = WebRuntime.running { Text("Requests") }
         host?.step()
     }
 
@@ -39,7 +39,7 @@ final class WebRequestTests: XCTestCase {
               start(controller) { controller.error(new Error("the connection broke")); } })));
             """)
         var answer: Result<HostResponse, ActFailure>?
-        _ = WebNetwork().send(try request()) { answer = $0 }
+        _ = WebNetworkToolkit().send(try request()) { answer = $0 }
         await settle { answer != nil }
 
         // The browser names a body that broke in its own words.
@@ -54,7 +54,7 @@ final class WebRequestTests: XCTestCase {
             globalThis.fetch = (address, options) => { globalThis.__signal = options.signal;
               return Promise.resolve(new Response(new ReadableStream({ start() {} }))); };
             """)
-        let stop = WebNetwork().send(try request()) { _ in }
+        let stop = WebNetworkToolkit().send(try request()) { _ in }
         await settle { false }
 
         stop()

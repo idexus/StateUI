@@ -1,6 +1,4 @@
-# revision 8.1
+# revision 18.1
 Picker: ✅
-Picker.options: ✅
-Picker.presentation: ✅
-Picker.selectedIndex: ✅
-Picker.selectedIndexChanged: ✅
+Picker.iconSides: ☑️ WinUI's `SelectorBar` stands an item's icon before its words.
+Picker.kind: ✅

@@ -15,10 +15,10 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
     static let summary = "The application's session, read and written like any state - here the motion values take by default."
 
     // listing: ApplicationSessionSample
-    static let laws: [Motion] = [.standard, .spring(response: .milliseconds(320), damping: 0.6), .none]
+    static let laws: [MotionLaw] = [.standard, .spring(response: .milliseconds(320), damping: 0.6), .none]
 
     /// What the picker calls a law.
-    static func name(_ law: Motion) -> String {
+    static func name(_ law: MotionLaw) -> String {
         switch law {
         case .standard: "Standard"
         case .none: "None"
@@ -28,31 +28,30 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
 
     var body: some View {
         VStack {
-            // `application.motion` and `wide` are read here, so a choice or a
+            // `application.motionLaw` and `wide` are read here, so a choice or a
             // press builds this closure.
             DebugInfoLabel()
 
             Text("Pick None, then open another sample: only what has a motion of its own still travels.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // One write for the whole application: every value without a
             // motion of its own takes it.
-            Picker(Self.laws, selection: application.$motion, caption: Self.name)
-                .horizontalAlignment(.center)
+            Picker(Self.laws, selection: application.$motionLaw, label: Self.name)
+                .alignment(horizontal: .center)
 
-            // No `.motion` here: the panel takes the application's.
+            // No `.motionLaw` here: the panel takes the application's.
             Rectangle()
                 .fill(wide ? Palette.accent : Palette.brand)
                 .width(wide ? 300 : 120)
                 .height(60)
                 .cornerRadius(8)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
-            Button("Change")
-                .horizontalAlignment(.center)
-                .onClicked { wide.toggle() }
+            Button("Change") { wide.toggle() }
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -63,12 +62,12 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
             Text("The application's session holds what is the whole process's: its phase, its open "
                 + "scenes, its styles, its motion and the keys it keeps. The scene's and the window's "
                 + "sessions are under Scene.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("A view nearer the value still answers first: `.motion(_:)` on a view, "
-                + "`@State(motion:)` on a state, `$state.journey.snap(to:)` on one write.")
-                .fontSize(12)
+            Text("A view nearer the value still answers first: `.motionLaw(_:)` on a view, "
+                + "`.motionLaw(_:for:)` on a binding, a law given to one movement through its channel.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

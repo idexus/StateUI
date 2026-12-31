@@ -8,7 +8,10 @@ import AppKit
 
 /// A native multiline editor whose scroll ownership stays inside the control.
 @MainActor
-final class AppKitTextEditorView: NSView, NSTextViewDelegate {
+final class AppKitTextEditorView: NSView, AppKitHidingContents, NSTextViewDelegate, AppKitSelectionTelling {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     /// What the editor's keyboard and its checking of the words do.
     private(set) var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
 
@@ -20,14 +23,20 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
     private let placeholder = AppKitTextEditorPlaceholder()
 
     var onTextChanged: ((String) -> Void)?
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    var selectionReports = SelectionReports()
+    var editedText: NSText? { textView }
+
+    func textViewDidChangeSelection(_ notification: Notification) {
+        selectionMoved()
+    }
     private(set) var maximumLength: Int?
 
     /// The case the view holds its words in; nil for as they are typed.
     var textCase: TextCase?
 
     private var growsWithText = false
-    private var cursorPosition: Int?
-    private var selectionLength: Int?
+    private var selection: TextSelection?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -46,6 +55,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
 
         textView.delegate = self
         textView.isRichText = false
+        textView.allowsUndo = true
         textView.importsGraphics = false
         textView.isHorizontallyResizable = false
         textView.isVerticallyResizable = true
@@ -62,13 +72,16 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
 
         addSubview(scrollView)
         addSubview(placeholder)
+        // Gives way while the editor has no room yet: both edges cannot hold at a width of nothing.
+        let end = placeholder.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.inset.width - 3)
+        end.priority = NSLayoutConstraint.Priority(999)
         NSLayoutConstraint.activate([
             scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.topAnchor.constraint(equalTo: topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
             placeholder.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.inset.width + 3),
-            placeholder.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.inset.width - 3),
+            end,
             placeholder.topAnchor.constraint(equalTo: topAnchor, constant: Self.inset.height),
         ])
     }
@@ -95,6 +108,14 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
         return NSSize(width: NSView.noIntrinsicMetric, height: grownHeight(at: nil))
     }
 
+    /// A line of its words with the text's insets: an editor that does not grow stands that tall where nothing sizes
+    /// it, and scrolls the rest.
+    /// Design: docs/design/platforms/appkit/registrations.md#an-editor-a-line-tall
+    private var lineTall: CGFloat {
+        let font = textView.font ?? .systemFont(ofSize: NSFont.systemFontSize)
+        return ceil(font.boundingRectForFont.height + textView.textContainerInset.height * 2)
+    }
+
     /// The height of the words laid out at `width` - the editor's own where none is offered - a line at the least,
     /// with the text's insets around them.
     private func grownHeight(at width: CGFloat?) -> CGFloat {
@@ -113,7 +134,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
 
     /// Outlines and shapes the editor as the tree says.
     /// Design: docs/design/platforms/appkit/registrations.md#a-fields-outline
-    func setOutline(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         outline.set(stroke: stroke, lineWidth: lineWidth, shape: shape)
         needsLayout = true
     }
@@ -136,15 +157,13 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
         readOnly: Bool,
         maximumLength: Int?,
         traits: InputTraits,
-        cursorPosition: Int?,
-        selectionLength: Int?,
+        selection: TextSelection?,
         writeSelection: Bool,
         growsWithText: Bool
     ) {
         self.maximumLength = maximumLength.map { max(0, $0) }
         self.growsWithText = growsWithText
-        self.cursorPosition = cursorPosition
-        self.selectionLength = selectionLength
+        self.selection = selection
 
         textView.textColor = foregroundColor
         // A color with an alpha lets what lies behind the editor through.
@@ -176,25 +195,31 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
         ProgramWrite.perform {
             textView.string = text
         }
+        forgetUndo()
+        selectionReports.wordsWritten(text)
         updatePlaceholder()
         invalidateMeasurements()
     }
 
     func textDidChange(_ notification: Notification) {
         guard !ProgramWrite.isWriting else { return }
-        let typed = InputWords.held(
+        let typed = InputWordsArithmetic.held(
             textView.string, in: textCase, toBound: maximumLength, composing: textView.hasMarkedText()) ?? textView.string
 
         if typed != textView.string {
+            let typedLength = textView.string.utf16.count
             ProgramWrite.perform {
                 textView.string = typed
                 textView.selectedRange = NSRange(location: typed.utf16.count, length: 0)
             }
+            // A step stands on its places: words cut to the bound leave them behind, a case changed keeps them.
+            if typed.utf16.count != typedLength { forgetUndo() }
         }
 
         updatePlaceholder()
         invalidateMeasurements()
         onTextChanged?(typed)
+        selectionAfter(typed)
     }
 
     /// The text checking the user's typing runs follows the editor's traits.
@@ -205,6 +230,19 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
         traits.checking(options)
     }
 
+    /// The editor's own undo, as a field keeps one: ⌘Z takes back typing in the editor holding the keyboard alone.
+    /// Design: docs/design/platforms/appkit/registrations.md#an-editors-undo
+    private let undo = UndoManager()
+
+    func undoManager(for view: NSTextView) -> UndoManager? { undo }
+
+    /// Undo takes back only what the user typed: the steps taken on words the user did not write - the tree's, or
+    /// typing cut to its bound - go with them.
+    private func forgetUndo() {
+        textView.breakUndoCoalescing()
+        undo.removeAllActions()
+    }
+
     private func updatePlaceholder() {
         placeholder.isHidden = !textView.string.isEmpty
     }
@@ -213,11 +251,7 @@ final class AppKitTextEditorView: NSView, NSTextViewDelegate {
     /// including the one that carries the user's own typing back, leaves
     /// the caret where the user put it.
     private func applySelection() {
-        guard cursorPosition != nil || selectionLength != nil else { return }
-        let words = textView.string
-        let selection = InputWords.utf16Selection(
-            start: cursorPosition ?? 0, length: selectionLength ?? 0, in: words)
-        textView.selectedRange = NSRange(location: selection.start, length: selection.length)
+        if let selection { write(selection) }
     }
 
     var placeholderForTesting: String { placeholder.stringValue }
@@ -237,11 +271,10 @@ private final class AppKitTextEditorPlaceholder: NSTextField {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// A growing editor stands as tall as its words at the width offered; a fixed one as AppKit measures it.
+/// A growing editor stands as tall as its words at the width offered; one that does not grow a line tall.
 extension AppKitTextEditorView: AppKitWidthConstrainedMeasuring {
     func fittingContentSize(width: CGFloat?) -> NSSize {
-        let native = fittingSize
-        return growsWithText ? NSSize(width: native.width, height: grownHeight(at: width)) : native
+        NSSize(width: fittingSize.width, height: growsWithText ? grownHeight(at: width) : lineTall)
     }
 }
 

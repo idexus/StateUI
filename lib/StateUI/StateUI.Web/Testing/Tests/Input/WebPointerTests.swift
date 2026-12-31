@@ -15,9 +15,9 @@ final class WebPointerTests: XCTestCase {
     }
 
     func testAFingerHoversOverNothing() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var heard: [String] = []
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Text("Over")
                 .onPointerEntered { heard.append("entered") }
                 .onPointerExited { heard.append("exited") }
@@ -40,20 +40,20 @@ final class WebPointerTests: XCTestCase {
     /// back over the view before it lets go taps; the view is pressed while the press stands over it. The page's
     /// click of a press is no second tap; a click no pointer made - the keyboard's, a screen reader's - taps.
     func testAPressTapsAsAButtonDoes() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var taps = 0
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 ZStack { Text("Row") }
                     .width(200).height(40)
                     .onTapped { taps += 1 }
-                    .visualState(.pressed) { $0.background(.green) }
+                    .controlState(.pressed) { $0.background(.green) }
                     .id("row")
             }
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
         }
         host.step()
-        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .manual("row"))?.native as? WebElement)?.view)
+        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("row"))?.native as? WebElement)?.view)
 
         func press(_ path: [Double], _ pointer: String, click: Bool = true) throws {
             let moves = path.dropFirst().dropLast().map { "e.dispatchEvent(new PointerEvent('pointermove', at(\($0))));" }
@@ -104,21 +104,21 @@ final class WebPointerTests: XCTestCase {
     /// A SCROLL UNDER A PRESS TAKES IT: a row the finger pressed and the list scrolled under it taps nothing as the
     /// finger lets go over it, as iOS's WebKit tells the page no cancel of the press.
     func testAScrollUnderAPressTakesIt() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var taps = 0
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             ScrollView {
                 VStack {
                     ZStack { Text("Row") }
                         .width(200).height(40)
                         .onTapped { taps += 1 }
                         .id("row")
-                    Space().height(2000)
+                    Spacer().height(2000)
                 }
             }
         }
         host.step()
-        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .manual("row"))?.native as? WebElement)?.view)
+        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("row"))?.native as? WebElement)?.view)
 
         try WebBrowser.run("""
             const box = e.getBoundingClientRect();
@@ -142,40 +142,93 @@ final class WebPointerTests: XCTestCase {
 
     /// A list's item is tapped by the same press: let go away from it, nothing opens.
     func testAnItemIsTappedByThePress() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         var opened: [String] = []
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             ItemsView(["one", "two"]) { Text($0) }.onItemActivated { opened.append($0) }.height(200)
         }
+        defer { host.finish() }
         let item = "document.querySelector('[role=listitem]')"
         host.settle { (try? WebBrowser.truth("!!\(item)", on: 0)) == true }
 
-        func press(to down: Double) throws {
+        func press(to down: Double, pointer: String = "touch", end: String = "pointerup") throws {
             try WebBrowser.run("""
                 const cell = \(item), box = cell.getBoundingClientRect();
-                const at = (y) => ({ pointerId: 5, pointerType: 'touch', isPrimary: true,
+                const at = (y) => ({ pointerId: 5, pointerType: '\(pointer)', isPrimary: true,
                   clientX: box.left + 10, clientY: box.top + 5 + y, bubbles: true });
                 cell.dispatchEvent(new PointerEvent('pointerdown', at(0)));
                 cell.dispatchEvent(new PointerEvent('pointermove', at(\(down))));
-                cell.dispatchEvent(new PointerEvent('pointerup', at(\(down))));
+                cell.dispatchEvent(new PointerEvent('\(end)', at(\(down))));
                 cell.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }))
                 """)
             for _ in 0..<3 { host.step() }
         }
 
-        try press(to: 300)
-        XCTAssertEqual(opened, [], "let go away from the item: nothing opens")
-        try press(to: 2)
-        XCTAssertEqual(opened.count, 1, "let go over it: it opens, once")
+        for pointer in ["touch", "mouse"] {
+            opened = []
+            try press(to: 300, pointer: pointer)
+            XCTAssertEqual(opened, [], "let go away from the item: nothing opens")
+            try press(to: 2, pointer: pointer, end: "pointercancel")
+            XCTAssertEqual(opened, [], "a cancelled press cannot open the item")
+            opened = []
+            try press(to: 2, pointer: pointer)
+            XCTAssertEqual(opened, ["one"], "let go over it: it opens, once")
+        }
+        try WebBrowser.run("\(item).click()", on: 0)
+        for _ in 0..<3 { host.step() }
+        XCTAssertEqual(opened, ["one", "one"], "a click without a pointer still opens the item")
+    }
+
+    /// A layout's view opens its item by the click its own press made: let go away from it or cancelled, the click
+    /// the page counts after it opens nothing; let go over it, it opens - and the second click of a double-click no
+    /// more.
+    func testALayoutsViewOpensByTheClickItsPressMade() throws {
+        WebRuntime.shared?.finish()
+        var opened: [Int] = []
+        let host = WebRuntime.running {
+            Layout([0, 1]) { _ in Rectangle().fill(.red) } placements: { _ in
+                (0..<2).map { Placement(Rect(x: Double($0) * 60, y: 0, width: 40, height: 40)) }
+            }
+            .onItemActivated { opened.append($0) }
+            .width(120).height(40)
+        }
+        defer { host.finish() }
+        let view = "document.querySelector('[data-taps]')"
+        host.settle { (try? WebBrowser.truth("!!\(view)", on: 0)) == true }
+
+        func press(to down: Double, pointer: String, end: String = "pointerup", clicks: Int = 1) throws {
+            try WebBrowser.run("""
+                const view = \(view), box = view.getBoundingClientRect();
+                const at = (y) => ({ pointerId: 5, pointerType: '\(pointer)', isPrimary: true,
+                  clientX: box.left + 10, clientY: box.top + 5 + y, bubbles: true });
+                view.dispatchEvent(new PointerEvent('pointerdown', at(0)));
+                view.dispatchEvent(new PointerEvent('pointermove', at(\(down))));
+                view.dispatchEvent(new PointerEvent('\(end)', at(\(down))));
+                view.dispatchEvent(new MouseEvent('click', { detail: \(clicks), bubbles: true }))
+                """)
+            for _ in 0..<3 { host.step() }
+        }
+
+        for pointer in ["touch", "mouse"] {
+            opened = []
+            try press(to: 300, pointer: pointer)
+            XCTAssertEqual(opened, [], "let go away from the view: nothing opens")
+            try press(to: 2, pointer: pointer, end: "pointercancel")
+            XCTAssertEqual(opened, [], "a cancelled press opens nothing")
+            try press(to: 2, pointer: pointer)
+            XCTAssertEqual(opened, [0], "let go over it: it opens")
+        }
+        try press(to: 2, pointer: "mouse", clicks: 2)
+        XCTAssertEqual(opened, [0], "the second click of a double-click opens it no more")
     }
 
     /// A view that stops hearing a press dragged gives the page its touch and its selection back: a pan of two
     /// fingers leaves one finger's to the page, which scrolls under it, and its words stand as a label's - which
     /// selects nothing where it does not say so.
     func testAViewThatStopsHearingADragGivesThePageItsTouchBack() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let fingers = State(wrappedValue: 1)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 Text("Row").width(200).height(40).onPanUpdated(touchCount: fingers.wrappedValue) { _ in }.id("row")
                 Text("Plain").id("plain")
@@ -183,7 +236,7 @@ final class WebPointerTests: XCTestCase {
         }
         host.step()
         func node(_ id: String) throws -> Int32 {
-            try XCTUnwrap((host.runtime.tree.root?.first(id: .manual(id))?.native as? WebElement)?.view).node
+            try XCTUnwrap((host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view).node
         }
         func styled(_ id: String) throws -> String {
             try WebBrowser.evaluate("((s) => s.touchAction + '|' + s.userSelect)(getComputedStyle(e))", on: node(id)) ?? ""
@@ -201,15 +254,15 @@ final class WebPointerTests: XCTestCase {
     /// A view let go of while it is pressed takes off what its press hung on the page: the scroll it waits on to be
     /// taken by one.
     func testAViewLetGoOfWhilePressedLeavesNothingOnThePage() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let shown = State(wrappedValue: true)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
                 if shown.wrappedValue { ZStack { Text("Row") }.width(200).height(40).onTapped {}.id("row") }
             }
         }
         host.step()
-        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .manual("row"))?.native as? WebElement)?.view)
+        let row = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("row"))?.native as? WebElement)?.view)
         // The page's scroll listeners, counted as they are hung and taken off.
         try WebBrowser.run("""
             const [add, remove] = [document.addEventListener, document.removeEventListener];
@@ -239,7 +292,7 @@ final class WebPointerTests: XCTestCase {
         shown.wrappedValue = false
         for _ in 0..<3 { host.step() }
 
-        XCTAssertNil(host.runtime.tree.root?.first(id: .manual("row")), "the view went")
+        XCTAssertNil(host.runtime.tree.root?.first(id: .named("row")), "the view went")
         XCTAssertEqual(try WebBrowser.number("stateuiCounted.scrolls", on: 0), 0, "nothing waits on the page")
         host.finish()
     }

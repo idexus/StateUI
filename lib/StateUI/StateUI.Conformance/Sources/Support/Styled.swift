@@ -8,9 +8,11 @@
 /// the like - each dimming its view to half its opacity, and a page that gives the application that sheet.
 @MainActor
 enum Styled {
-    /// The name of the style for `element`.
+    /// The name of the style for `element` - every form of it alike, but a button in a link's form: it wears a
+    /// link's styles, so it asks for a link's key.
     static func key(_ element: String) -> String {
-        "Conformance.\(element)"
+        if element == Specimens.name(ButtonContract.kind, ButtonKind.link) { return "Conformance.\(Link.nodeType.name)" }
+        return "Conformance.\(Specimens.element(of: element))"
     }
 
     /// Every kind's style.
@@ -20,16 +22,14 @@ enum Styled {
             dimmed(Button.self)
             dimmed(Canvas.self)
             dimmed(Capsule.self)
-            dimmed(CheckBox.self)
             dimmed(ColorPicker.self)
             dimmed(DatePicker.self)
             dimmed(Separator.self)
             dimmed(Ellipse.self)
             dimmed(Grid.self)
-            dimmed(HStack.self)
             dimmed(Image.self)
             dimmed(ItemsView<String>.self)
-            dimmed(MotionLayout<[Int], Int, Double>.self)
+            dimmed(Layout<[Int], Int, Double>.self)
             dimmed(Text.self)
             dimmed(Line.self)
             dimmed(Link.self)
@@ -43,19 +43,23 @@ enum Styled {
             dimmed(ScrollView.self)
             dimmed(SearchField.self)
             dimmed(Slider.self)
-            dimmed(Space.self)
-            dimmed(Fill.self)
+            dimmed(Spacer.self)
+            dimmed(Surface.self)
             dimmed(Stepper.self)
-            dimmed(Switch.self)
+            dimmed(Toggle.self)
             dimmed(TextEditor.self)
             dimmed(TextField.self)
             dimmed(TimePicker.self)
-            dimmed(VStack.self)
+            dimmed(Toolbar.self)
+            dimmed(SplitView.self)
+            dimmed(Stack.self)
             dimmed(WebView.self)
             dimmed(ZStack.self)
-            onSteelBlue(ToolbarButton.self)
-            onSteelBlue(ToolbarToggle.self)
+            barActionOnSteelBlue()
+            barSettingOnSteelBlue()
             onSteelBlue(ToolbarGroup.self)
+            Style(StyleKey<Text>(key(ToolbarLabelContract.nodeType.name)))
+                .setValue(BackgroundElementContract.background, Material.color(.steelBlue))
         }
     }
 
@@ -63,6 +67,22 @@ enum Styled {
     static func onSteelBlue<Target: StyleTarget & BarItemElement>(_ target: Target.Type) -> [AnyStyle] {
         StyleBuilder.buildExpression(
             Style(StyleKey<Target>(key(Target.nodeType.name))).setValue(BackgroundElementContract.background, Material.color(.steelBlue)))
+    }
+
+    /// The style for a bar's action, on a background of steel blue: a key of `Button`, the kind of view an author
+    /// writes there.
+    static func barActionOnSteelBlue() -> [AnyStyle] {
+        StyleBuilder.buildExpression(
+            Style(StyleKey<Button>(key(ToolbarButtonContract.nodeType.name)))
+                .setValue(BackgroundElementContract.background, Material.color(.steelBlue)))
+    }
+
+    /// The style for a bar's setting, on a background of steel blue: a key of `Toggle`, the kind of view an author
+    /// writes there.
+    static func barSettingOnSteelBlue() -> [AnyStyle] {
+        StyleBuilder.buildExpression(
+            Style(StyleKey<Toggle>(key(ToolbarToggleContract.nodeType.name)))
+                .setValue(BackgroundElementContract.background, Material.color(.steelBlue)))
     }
 
     /// The style for `Target`, dimming it to half its opacity.
@@ -90,6 +110,6 @@ struct WearsStyledSheet: View {
 
     var body: some View {
         let application = self.application
-        return Space().onCreated { application.styles = Styled.sheet }
+        return Spacer().onCreated { application.styles = Styled.sheet }
     }
 }

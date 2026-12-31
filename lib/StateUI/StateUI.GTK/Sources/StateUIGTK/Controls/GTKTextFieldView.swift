@@ -14,6 +14,11 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     var onTextChanged: ((String) -> Void)?
     var outlineClass: String?
 
+    /// What the field does when its user moved the selection, and what of the selection the tree hears.
+    /// Design: docs/design/platforms/gtk/controls.md#a-fields-selection
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    private var selections = SelectionReports()
+
     /// What the field does when the user presses Enter in it.
     var onSubmitted: (() -> Void)?
 
@@ -36,6 +41,12 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
                 guard let view = GTKView.find(viewNumber(data)) as? GTKTextFieldView else { return }
                 if !ProgramWrite.isWriting { view.programCaret = nil }
                 view.onTextChanged?(view.text)
+                view.wordsChanged()
+            }
+        }
+        for property in ["cursor-position", "selection-bound"] {
+            connectNotify(UnsafeMutableRawPointer(widget.opaque), property, number: number) { _, _, data in
+                MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKTextFieldView)?.selectionMoved() }
             }
         }
         let focus = gtk_event_controller_focus_new()!
@@ -46,6 +57,10 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
         gtk_widget_add_controller(widget, focus)
         connect("activate") { _, data in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKTextFieldView)?.onSubmitted?() }
+        }
+        connectSignal(UnsafeMutableRawPointer(words), "preedit-changed", number: number) {
+            (text: UnsafeMutableRawPointer?, preedit: UnsafeMutableRawPointer?, _: gpointer?) in
+            GTKShortcuts.preeditChanged(text, preedit)
         }
         connectSignal(UnsafeMutableRawPointer(words), "insert-text", number: number) {
             (_: UnsafeMutableRawPointer?, typed: UnsafePointer<CChar>?, bytes: Int32, place: UnsafeMutablePointer<Int32>?,
@@ -81,24 +96,25 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     private var placeholder: String?
 
     /// GTK's entry, at least twenty digits and its placeholder wide in its font, with what the entry draws around
-    /// its words (`FieldWidth`); no wider than offered nor narrower than GTK's least.
+    /// its words (`FieldWidthArithmetic`); no wider than offered nor narrower than GTK's least.
     /// Design: docs/design/host/layout.md#a-fields-own-width
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         let measured = super.measure(width: nil, height: height)
         var (least, natural): (Int32, Int32) = (0, 0)
         gtk_widget_measure(widget, GTK_ORIENTATION_HORIZONTAL, -1, &least, &natural, nil, nil)
         var (wordsLeast, wordsNatural): (Int32, Int32) = (0, 0)
         gtk_widget_measure(words.of(GtkWidget.self), GTK_ORIENTATION_HORIZONTAL, -1, &wordsLeast, &wordsNatural, nil, nil)
-        let leastWords = FieldWidth.leastWords(placeholder: placeholder).map { said -> Double in
+        let leastWords = FieldWidthArithmetic.leastWords(placeholder: placeholder).map { said -> Double in
             let layout = gtk_widget_create_pango_layout(words.of(GtkWidget.self), said)
             defer { g_object_unref(layout.map(UnsafeMutableRawPointer.init)) }
             var pixels: Int32 = 0
             pango_layout_get_pixel_size(layout, &pixels, nil)
             return Double(pixels)
         }
-        let wide = FieldWidth.width(own: Double(natural), measured: leastWords, chrome: Double(natural - wordsNatural))
+        let wide = FieldWidthArithmetic.width(own: Double(natural), measured: leastWords,
+            chrome: Double(natural - wordsNatural))
         let across = width.map { max(Double(least), min(wide, $0.rounded(.down))) } ?? wide
-        return LayoutSize(width: across, height: measured.height)
+        return Size(width: across, height: measured.height)
     }
 
     /// The most characters the words take. GTK's own bound counts code points, so the host cuts what goes in.
@@ -112,13 +128,13 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     }
 
     /// Words going in at `place`, a scalar's offset: in the field's case, and where they would take the field past its
-    /// bound only the first characters that fit there (`InputWords.fitting`) - from a key, a paste and a program's
-    /// write alike.
+    /// bound only the first characters that fit there (`InputWordsArithmetic.fitting`) - from a key, a paste and a
+    /// program's write alike.
     private func inserting(_ typed: UnsafePointer<CChar>?, _ bytes: Int32, at place: UnsafeMutablePointer<Int32>?) {
         guard let typed else { return }
         let inserted = bytes < 0
             ? String(cString: typed) : String(decoding: UnsafeRawBufferPointer(start: typed, count: Int(bytes)), as: UTF8.self)
-        guard let fitting = InputWords.fitting(
+        guard let fitting = InputWordsArithmetic.fitting(
             inserted, beside: text, atScalar: place.map { Int($0.pointee) }, in: textCase, toBound: maximumLength)
         else { return }
         g_signal_stop_emission_by_name(UnsafeMutableRawPointer(words), "insert-text")
@@ -155,12 +171,37 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     }
 
     /// Puts the caret `start` characters in and selects `length` from it, in the scalars GTK counts
-    /// (`InputWords.scalarSelection`).
+    /// (`InputWordsArithmetic.scalarSelection`).
     func select(start: Int, length: Int) {
         if ProgramWrite.isWriting { programCaret = (start, length) }
-        let scalars = InputWords.scalarSelection(start: start, length: length, in: text)
+        let scalars = InputWordsArithmetic.scalarSelection(start: start, length: length, in: text)
         gtk_editable_select_region(
             editable, Int32(clamping: scalars.start), Int32(clamping: scalars.start + scalars.length))
+        if ProgramWrite.isWriting { selections.applied(TextSelection(start: start, count: length), in: text) }
+    }
+
+    /// The field's selection in the characters a reader counts, read off the scalars GTK counts.
+    private var standingSelection: TextSelection {
+        var (from, to): (Int32, Int32) = (0, 0)
+        _ = gtk_editable_get_selection_bounds(editable, &from, &to)
+        let stands = InputWordsArithmetic.characterSelection(scalarStart: Int(from), length: Int(to - from), in: text)
+        return TextSelection(start: stands.start, count: stands.length)
+    }
+
+    /// GTK says the caret or the selection's other end moved - by the user's hand, by typing or by the program.
+    private func selectionMoved() {
+        guard let moved = selections.moved(
+            to: standingSelection, in: text, writing: ProgramWrite.isWriting, composing: false)
+        else { return }
+        onSelectionChanged?(moved)
+    }
+
+    /// The words changed: the program's are told no more, the user's are followed by the selection after them.
+    private func wordsChanged() {
+        guard !ProgramWrite.isWriting else { return selections.wordsWritten(text) }
+        if let moved = selections.wordsTold(text, selection: standingSelection, composing: false) {
+            onSelectionChanged?(moved)
+        }
     }
 
     /// The field took the focus: GNOME has selected its words whole, and the program's caret, where it put one,
@@ -168,7 +209,7 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     /// Design: docs/design/platforms/gtk/controls.md#a-field-and-its-words
     private func focused() {
         guard programCaret != nil else { return }
-        GTKRenderer.afterLayout { [weak self] in
+        GTKRuntime.afterLayout { [weak self] in
             guard let self, let caret = self.programCaret else { return }
             self.programCaret = nil
             ProgramWrite.perform { self.select(start: caret.start, length: caret.length) }
@@ -179,6 +220,7 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     override func detach() {
         super.detach()
         onTextChanged = nil
+        onSelectionChanged = nil
         onSubmitted = nil
     }
 }
@@ -187,8 +229,108 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
 /// its words as a field does.
 /// Design: docs/design/platforms/gtk/controls.md#a-search-field
 @MainActor
-final class GTKSearchFieldView: GTKTextFieldView {
+final class GTKSearchFieldView: GTKTextFieldView, BarHeldSearch {
+    weak var holder: (any SearchHolding)?
+
+    /// Told as the bar it stands on may stand it otherwise: it lets the keyboard go - true - or the program writes its
+    /// words.
+    var onStandingChanged: ((_ letsKeyboardGo: Bool) -> Void)?
+
+    /// Whether it holds the keyboard.
+    private(set) var holdsKeyboard = false
+
     init() {
         super.init { gtk_search_entry_new() }
+        let focus = gtk_event_controller_focus_new()!
+        connectSignal(UnsafeMutableRawPointer(focus), "enter", number: number) {
+            (_: UnsafeMutableRawPointer?, data: gpointer?) in
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.keyboardEntered() }
+        }
+        connectSignal(UnsafeMutableRawPointer(focus), "leave", number: number) {
+            (_: UnsafeMutableRawPointer?, data: gpointer?) in
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.keyboardLeft() }
+        }
+        gtk_widget_add_controller(widget, focus)
+        // Escape ends a search on a bar, as in GNOME's search bar: its words go, and it lets the bar have its room.
+        connect("stop-search") { _, data in
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.closeBarSearch() }
+        }
+    }
+
+    override func setText(_ text: String) {
+        super.setText(text)
+        holder?.searchTurned()
+        onStandingChanged?(false)
+    }
+
+    private(set) var outsidePress: OpaquePointer?
+
+    isolated deinit {
+        stopWatching()
+    }
+
+    private func keyboardEntered() {
+        holdsKeyboard = true
+        guard holder != nil, outsidePress == nil, let root = gtk_widget_get_root(widget) else { return }
+        let click = gtk_gesture_click_new()!
+        outsidePress = click
+        g_object_ref(UnsafeMutableRawPointer(click))
+        gtk_event_controller_set_propagation_phase(click, GTK_PHASE_CAPTURE)
+        connectSignal(UnsafeMutableRawPointer(click), "pressed", number: number) { gesture, _, x, y, data in
+            MainActor.assumeIsolated {
+                guard let field = GTKView.find(viewNumber(data)) as? GTKSearchFieldView,
+                      field.outsidePress == OpaquePointer(gesture) else { return }
+                field.pressed(x: x, y: y)
+            }
+        }
+        gtk_widget_add_controller(UnsafeMutablePointer<GtkWidget>(root), click)
+    }
+
+    private func pressed(x: Double, y: Double) {
+        guard let root = gtk_widget_get_root(widget), let holder,
+              let target = gtk_widget_pick(UnsafeMutablePointer<GtkWidget>(root), x, y, GTK_PICK_DEFAULT),
+              target != widget, gtk_widget_is_ancestor(target, widget) == 0 else { return }
+        let head = holder as? GTKPageBars
+        guard head?.isSearchToggle(target) != true else { return }
+        gtk_root_set_focus(root, nil)
+        if text.isEmpty { head?.closeBarSearch() }
+    }
+
+    private func keyboardLeft() {
+        holdsKeyboard = false
+        stopWatching()
+        onStandingChanged?(true)
+    }
+
+    private func stopWatching() {
+        guard let outsidePress else { return }
+        self.outsidePress = nil
+        if let root = gtk_event_controller_get_widget(outsidePress) { GTKControllers.takeOff(outsidePress, from: root) }
+        g_object_unref(UnsafeMutableRawPointer(outsidePress))
+    }
+
+    override func detach() {
+        stopWatching()
+        super.detach()
+    }
+
+    func makeCloseButton() -> GTKButtonView {
+        let close = GTKButtonView(toggles: false)
+        gtk_button_set_icon_name(close.widget.of(GtkButton.self), "window-close-symbolic")
+        gtk_widget_set_tooltip_text(close.widget, CoreLink().chromeWords.close)
+        gtk_widget_add_css_class(close.widget, "flat")
+        g_object_bind_property(
+            UnsafeMutableRawPointer(widget), "sensitive", UnsafeMutableRawPointer(close.widget), "sensitive",
+            STATEUI_BINDING_SYNC_CREATE)
+        close.onClicked = { [weak self] in self?.closeBarSearch() }
+        return close
+    }
+
+    func closeBarSearch() {
+        guard let holder else { return }
+        if !text.isEmpty { gtk_editable_set_text(widget.opaque, "") }
+        if holdsKeyboard, let root = gtk_widget_get_root(widget) { gtk_root_set_focus(root, nil) }
+        (holder as? GTKPageBars)?.closeBarSearch()
+        onStandingChanged?(true)
     }
 }

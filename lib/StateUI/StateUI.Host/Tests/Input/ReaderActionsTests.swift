@@ -13,8 +13,8 @@ final class ReaderActionsTests: XCTestCase {
         let runtime = running()
         let rating = try element("rating", in: runtime)
 
-        XCTAssertEqual(rating.accessibilityWords.actions, ["Clear", "Fill"], "in the order written")
-        XCTAssertEqual(rating.accessibilityWords.presence, .element, "a view offering actions is met")
+        XCTAssertEqual(rating.accessibilityDescription.actions, ["Clear", "Fill"], "in the order written")
+        XCTAssertEqual(rating.accessibilityDescription.presence, .element, "a view offering actions is met")
         XCTAssertTrue(rating.hear(.accessibilityAction("Fill"), in: runtime))
         XCTAssertFalse(rating.hear(.accessibilityAction("Share"), in: runtime), "an action it does not offer")
         XCTAssertTrue(rating.hear(.accessibilityAdjustment(.decrement), in: runtime))
@@ -47,7 +47,7 @@ final class ReaderActionsTests: XCTestCase {
     }
 
     private func element(_ id: String, in runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(runtime.tree.root?.first(id: .manual(id)))
+        try XCTUnwrap(runtime.tree.root?.first(id: .named(id)))
     }
 }
 
@@ -57,17 +57,21 @@ final class ReaderActionsTests: XCTestCase {
 /// A native half that keeps nothing.
 @MainActor
 private final class ReaderView: NativeElement {
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
+    }
     let id: ElementID
     let presentsView = true
     init(id: ElementID) { self.id = id }
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {}
-    func presentFrame(_ changed: Set<Prop>) {}
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
+    func layOutAgain() {}
+    func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
-    func leave() {}
+    func deactivate() {}
 }
 
 private struct ReaderPage: View {

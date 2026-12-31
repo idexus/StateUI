@@ -15,13 +15,16 @@ public struct HostSuite: Sendable {
     private let destinations: @Sendable (HostFamily) async -> [Destination]
     private let environment: [String: String]
 
+    /// The devices, simulators and emulators here that a UIKit or an Android suite runs on.
+    public static let listed: @Sendable (HostFamily) async -> [Destination] = { host in
+        host == .android ? await AndroidDestinations().list() : await AppleDestinations().list()
+    }
+
     /// The suites of the checkout at `checkout`, a UIKit or Android suite's device chosen among those `destinations`
     /// lists for its host.
     public init(
         checkout: URL, environment: [String: String] = ProcessInfo.processInfo.environment, permit: BuildPermit = BuildPermit(),
-        destinations: @escaping @Sendable (HostFamily) async -> [Destination] = { host in
-            host == .android ? await AndroidDestinations().list() : await AppleDestinations().list()
-        }
+        destinations: @escaping @Sendable (HostFamily) async -> [Destination] = HostSuite.listed
     ) {
         self.checkout = checkout
         self.permit = permit
@@ -34,9 +37,10 @@ public struct HostSuite: Sendable {
     /// extension writes - or writes them there where `recording`.
     public func runLibraryAPI(recording: Bool, reporter: BuildReporter = BuildReporter()) async throws -> SuiteResult {
         reporter.progress(recording ? "recording the library's API" : "checking the library's API")
-        let environment = ProcessEnvironment.inherited.forAPIRecord(recording: recording)
+        let environment = ProcessEnvironment.inherited.forAPIRecord(recording ? .recorded : .held)
             .removing("STATEUI_API_MODULE", "STATEUI_API_MODULES", "STATEUI_API_ARGUMENTS")
-        let held = try await TestRun.swift(tools.swift, ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests"], environment, reporter)
+        let held = try await TestRun.swift(
+            tools.swift, TestManifest(checkout).check("api.check"), environment, reporter, scratch: .leased(permit))
         return SuiteResult(suite: "api:StateUI", phases: [SuiteResult.Phase(name: recording ? "api StateUI recorded" : "api StateUI", passed: held)])
     }
 
@@ -48,17 +52,16 @@ public struct HostSuite: Sendable {
     ///
     /// A conformance run may record what it proves instead (`recording`): each family's verdicts written, at the
     /// revision `revisions` gives a run on a device that reads no repository - and only the stale families
-    /// (`staleOnly`), where the host's own driver reads the repository to tell them.
+    /// (`staleOnly`), where the host's own driver reads the repository to tell them; it leaves the API records out
+    /// (`api`).
     public func run(
         _ host: HostFamily, filter: String? = nil, device: String? = nil, buildOnly: Bool = false, architecture: Architecture? = nil,
         artifact: URL? = nil, recording: Bool = false, staleOnly: Bool = false, revisions: [String: String] = [:],
-        recordingAPI: Bool = false, reporter: BuildReporter = BuildReporter()
+        api: APIRecords = .held, reporter: BuildReporter = BuildReporter()
     ) async throws -> SuiteResult {
-        let lease = try await permit.acquire(for: "the \(host.folder) host's suite, stateui \(ProcessInfo.processInfo.processIdentifier)") {
-            reporter.progress("waiting for \($0)")
-        }
-        defer { lease.release() }
-
+        // SwiftPM receives an expression for the same names that device runners receive as a list.
+        let named = try filter.map(TestFilter.init)
+        let filter = named?.written
         // What writes marks and exports is asked by name, never inherited; an API phase never records.
         var checked = ProcessEnvironment.inherited.removing("STATEUI_UPDATE_EXPORTS", "STATEUI_UPDATE_DOCS", "STATEUI_STALE_ONLY", "STATEUI_FILTER")
         if recording { checked = checked.setting("STATEUI_UPDATE_EXPORTS", to: "1") }
@@ -66,9 +69,11 @@ public struct HostSuite: Sendable {
         if buildOnly || artifact != nil, host != .android {
             throw ToolingError(.invalidConfiguration, "A suite is built alone, or run from what such a build made, for host:android.")
         }
+        let plan = try HostTestPlan(checkout, host)
         if host == .web {
             #if os(macOS) || os(Linux)
-            let phases = try await WebSuite(checkout: checkout, tools: tools, recordingAPI: recordingAPI).run(filter: filter, environment: checked, reporter: reporter)
+            let phases = try await WebSuite(plan: plan, checkout: checkout, tools: tools, permit: permit, api: api)
+                .run(filter: named, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:web", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The Web host's suite runs on macOS and Linux.")
@@ -76,8 +81,9 @@ public struct HostSuite: Sendable {
         }
         if host == .winui {
             #if os(Windows)
-            let phases = try await WinUISuite(checkout: checkout, tools: tools, recordingAPI: recordingAPI, packages: WinUIPackages(environment: environment))
-                .run(filter: filter, environment: checked, reporter: reporter)
+            let phases = try await WinUISuite(
+                plan: plan, checkout: checkout, tools: tools, permit: permit, api: api, packages: WinUIPackages(environment: environment))
+                .run(filter: named, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:winui", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The WinUI host's suite runs on Windows.")
@@ -85,7 +91,8 @@ public struct HostSuite: Sendable {
         }
         if host == .gtk {
             #if os(Linux)
-            let phases = try await GTKSuite(checkout: checkout, tools: tools, recordingAPI: recordingAPI).run(filter: filter, environment: checked, reporter: reporter)
+            let phases = try await GTKSuite(plan: plan, checkout: checkout, tools: tools, permit: permit, api: api)
+                .run(filter: named, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:gtk", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The GTK host's suite runs on Linux.")
@@ -94,41 +101,57 @@ public struct HostSuite: Sendable {
         if host == .android {
             let destinations = self.destinations
             return try await AndroidSuite(
-                checkout: checkout, tools: tools, recordingAPI: recordingAPI, android: AndroidTools(environment: environment),
+                plan: plan, checkout: checkout, tools: tools, permit: permit, api: api, android: AndroidTools(environment: environment),
                 destinations: { await destinations(.android) }
-            ).run(device: device, filter: filter, buildOnly: buildOnly, architecture: architecture, artifact: artifact,
+            ).run(device: device, filter: named, buildOnly: buildOnly, architecture: architecture, artifact: artifact,
                   recording: recording ? revisions : nil, environment: checked, reporter: reporter)
         }
         if host == .uikit {
             #if os(macOS)
             let destinations = self.destinations
-            let phases = try await UIKitSuite(checkout: checkout, tools: tools, recordingAPI: recordingAPI, destinations: { await destinations(.uikit) })
+            let phases = try await UIKitSuite(
+                plan: plan, checkout: checkout, tools: tools, permit: permit, api: api, destinations: { await destinations(.uikit) })
                 .run(device: device, filter: filter, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:uikit", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The UIKit host's suite runs on a Mac.")
             #endif
         }
-        let package = checkout.appendingPathComponent("lib/StateUI/StateUI.AppKit").path
+        let package = plan.package.path
+        let lease = try await permit.hold(
+            .folder(URL(fileURLWithPath: package).appendingPathComponent(".build")), for: "the AppKit host's suite", reporter: reporter)
+        defer { lease.release() }
         reporter.progress("testing the AppKit host")
-        let tests = try await run(["test", "--package-path", package] + (filter.map { ["--filter", $0] } ?? []), checked, reporter)
+        let tests = try await run(
+            ["test", "--package-path", package] + (named.map { $0.xctest(conformance: plan.conformance).arguments } ?? []), checked, reporter,
+            scratch: .held(lease), names: named, conformance: plan.conformance)
         var phases = [SuiteResult.Phase(name: "tests", passed: tests)]
+        guard api != .leftOut else { return SuiteResult(suite: "host:\(host.rawValue)", phases: phases) }
 
         reporter.progress("checking the API records")
         let modules = try await ProductFolder.of(tools.swift, placing: ["--package-path", package], environment: checked).path
-        for module in ["StateUIAppKit", "StateUITesting"] {
-            let environment = checked.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: module)
+        for module in plan.apiModules {
+            let environment = checked.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: "")
             let held = try await run(
-                ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"],
-                environment, reporter)
+                TestManifest(checkout).check("api.module"),
+                environment, reporter, scratch: .leased(permit))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: held))
         }
         return SuiteResult(suite: "host:\(host.rawValue)", phases: phases)
     }
 
-    private func run(_ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter) async throws -> Bool {
-        try await TestRun.swift(tools.swift, arguments, environment, reporter)
+    private func run(
+        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch,
+        names: TestFilter? = nil, conformance: String? = nil
+    ) async throws -> Bool {
+        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch, names: names, conformance: conformance)
+    }
+
+    private func run(
+        _ check: TestManifest.CheckRun, _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+    ) async throws -> Bool {
+        try await TestRun.swift(tools.swift, check, environment, reporter, scratch: scratch)
     }
 }

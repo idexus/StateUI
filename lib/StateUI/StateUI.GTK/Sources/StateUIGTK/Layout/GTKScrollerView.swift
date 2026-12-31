@@ -55,21 +55,28 @@ final class GTKScrollerView: GTKView {
     /// The document it moves, the ways it scrolls, and its bars: the viewport gives the document its natural size
     /// along the ways it scrolls and the viewport's size across.
     func set(
-        content: GTKView, axes: ScrollAxes, verticalBar: ScrollIndicatorVisibility,
+        content: GTKView, orientations: Orientations, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility
     ) {
         if content !== self.content {
             self.content = content
             gtk_scrolled_window_set_child(scrolled, content.widget)
         }
-        let across = axes.contains(.horizontal)
-        let down = axes.contains(.vertical)
+        let across = orientations.contains(.horizontal)
+        let down = orientations.contains(.vertical)
         gtk_scrolled_window_set_policy(
             scrolled, Self.policy(scrolls: across, horizontalBar), Self.policy(scrolls: down, verticalBar))
         if let viewport = gtk_scrolled_window_get_child(scrolled), viewport != content.widget {
             gtk_scrollable_set_hscroll_policy(viewport.opaque, across ? GTK_SCROLL_NATURAL : GTK_SCROLL_MINIMUM)
             gtk_scrollable_set_vscroll_policy(viewport.opaque, down ? GTK_SCROLL_NATURAL : GTK_SCROLL_MINIMUM)
         }
+    }
+
+    /// Whether the scroller and its viewport cut the document to their edge; GTK's cut it unless told.
+    func clips(_ clips: Bool) {
+        let overflow = clips ? GTK_OVERFLOW_HIDDEN : GTK_OVERFLOW_VISIBLE
+        gtk_widget_set_overflow(widget, overflow)
+        if let viewport = gtk_scrolled_window_get_child(scrolled) { gtk_widget_set_overflow(viewport, overflow) }
     }
 
     /// A way the view scrolls, with its bar as asked; a way it does not scroll holds the document to the viewport.

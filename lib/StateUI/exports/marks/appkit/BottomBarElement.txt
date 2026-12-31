@@ -1,0 +1,7 @@
+# revision 2.1
+NavigationStack.bottomBarGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+NavigationStack.bottomBarItemLook: – The toolbar's items keep the Mac's own look.
+SidebarView.bottomBarGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+SidebarView.bottomBarItemLook: – The toolbar's items keep the Mac's own look.
+TabView.bottomBarGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+TabView.bottomBarItemLook: – The toolbar's items keep the Mac's own look.

@@ -18,6 +18,7 @@ extension Registry {
     /// A view's place in its layout, by the layout arithmetic: its stated sizes and bounds, its margin, its
     /// alignment, its grid cell, its area, and its depth among siblings it overlaps (`MountedElement.children`).
     public func everyElementTakesItsPlace() {
+        everyElementRealizes(ViewContract.splitLength)
         everyElementRealizes(VisualElementContract.width)
         everyElementRealizes(VisualElementContract.height)
         everyElementRealizes(VisualElementContract.minimumWidth)
@@ -49,7 +50,17 @@ extension Registry {
         everyElementRealizes(VisualElementContract.pivotY)
     }
 
-    /// What assistive technology meets of a view, put together by one rule (`MountedElement.accessibilityWords`):
+    /// A view coming by the transition it declares as its layout gives it its first place (`MountedElement.enter`)
+    /// - or, sharing a key with one view its patch dropped, from where that one was drawn in the layout that is
+    /// their scope (`SharedPresentations`) - drawn by the opacity, the move and the scales the host already presents.
+    /// Design: docs/design/host/motion.md#a-view-that-enters
+    public func everyElementEntersByItsTransition() {
+        everyElementRealizes(ViewContract.transition)
+        everyElementRealizes(ViewContract.transitionID)
+        everyElementRealizes(ViewContract.transitionScope)
+    }
+
+    /// What assistive technology meets of a view, put together by one rule (`MountedElement.accessibilityDescription`):
     /// its identifier where the toolkit gives an accessible one - `identifying` - its label and hint, its kind and
     /// value where a view may say a kind not its own - `sayingKinds` - its heading level, and whether it is met at all.
     public func everyElementMeetsAssistiveTechnology(identifying: Bool = true, sayingKinds: Bool = true) {
@@ -73,23 +84,32 @@ extension Registry {
         everyElementRaises(VisualElementContract.accessibilityAdjusted)
     }
 
+    /// A quick run of a pointer's clicks on a view taking a tap a run is one tap, where the host counts the
+    /// pointer's clicks in runs (`MountedElement.countsTapRuns`); a host of touch leaves it, as a touch's tap starts
+    /// its own run.
+    /// Design: docs/design/host/runtime.md#a-run-of-taps
+    public func everyElementTakesOneTapPerRun() {
+        everyElementRealizes(ViewContract.takesOneTapPerRun)
+    }
+
     /// The words a view shows while the pointer rests on it, which a toolkit showing tooltips holds on any view.
     /// Design: docs/design/views/modifiers.md#a-tooltip
     public func everyElementShowsItsTooltip() {
         everyElementRealizes(VisualElementContract.tooltip)
     }
 
-    /// Where a view stands, said as the tree reads it (`MountedElement.reportFrame`), and what the user does to it
-    /// with a finger, a pen or the mouse (`MountedElement.hear`).
+    /// Where a view stands and where it is drawn, said as the tree reads them (`MountedElement.reportFrame`), and
+    /// what the user does to it with a finger, a pen or the mouse (`MountedElement.hear`).
     public func everyElementHearsTheUser() {
-        everyElementRealizes(VisualElementContract.frame)
-        everyElementRaises(ViewContract.frameChanged)
+        everyElementRealizes(ViewContract.layoutFrame)
+        everyElementRealizes(ViewContract.presentationFrame)
         everyElementRaises(ViewContract.tapped)
         everyElementRealizes(ViewContract.tapCount)
-        everyElementRaises(ViewContract.held)
-        everyElementRealizes(ViewContract.holdDuration)
-        everyElementRealizes(ViewContract.panXChannel)
-        everyElementRealizes(ViewContract.panYChannel)
+        everyElementRaises(ViewContract.longPressed)
+        everyElementRealizes(ViewContract.longPressDuration)
+        everyElementRuns(ViewContract.interaction)
+        everyElementRaises(ViewContract.dismissed)
+        everyElementRaises(ViewContract.heldChanged)
         everyElementRealizes(ViewContract.panTouchCount)
         everyElementRealizes(ViewContract.swipeDirections)
         everyElementRealizes(ViewContract.swipeThreshold)
@@ -104,28 +124,31 @@ extension Registry {
         everyElementRaises(ViewContract.pointerReleased)
     }
 
-    /// The keys a view takes (`View.onKeyPressed`) reaching it as the host layer routes them (`KeyPresses`), the host
-    /// offering each key of its windows before the view holding the keyboard does.
+    /// The keys a view takes (`KeyboardElement.onKeyPressed`) reaching it as the host layer routes them
+    /// (`KeyPresses`), the host offering each key of its windows before the view holding the keyboard does.
     public func everyElementTakesItsKeys() {
         everyElementRealizes(KeyboardElementContract.keysTaken)
         everyElementRaises(KeyboardElementContract.keyPressed)
+        everyElementRaises(LayoutElementContract.focusWithinChanged)
     }
 
     /// Every element's view is dragged between views and takes what is dropped on it, by the host layer's rules
-    /// (`DragAndDrop`, `DropTarget`).
+    /// (`DragAndDropOffer`, `DragOver`).
     /// Design: docs/design/host/runtime.md#a-drag-between-views
     public func everyElementDragsAndDrops() {
         everyElementRealizes(ViewContract.isDraggable)
         everyElementRealizes(ViewContract.dragText)
+        everyElementRealizes(ViewContract.localDragScope)
         everyElementRealizes(ViewContract.allowsDrop)
         everyElementRaises(ViewContract.dragStarting)
         everyElementRaises(ViewContract.dragEnded)
         everyElementRaises(ViewContract.dragEntered)
         everyElementRaises(ViewContract.dragExited)
-        everyElementRaises(ViewContract.dropped)
+        everyElementRaises(ViewContract.textDropped)
     }
 
-    /// Every element's view takes files dropped on it from the system, of the kinds it lists (`DragAndDrop.taken`).
+    /// Every element's view takes files dropped on it from the system, of the kinds it lists
+    /// (`DragAndDropOffer.taken`).
     /// Design: docs/design/host/runtime.md#files-dropped-on-a-view
     public func everyElementTakesDroppedFiles() {
         everyElementRealizes(ViewContract.droppedFileTypes)

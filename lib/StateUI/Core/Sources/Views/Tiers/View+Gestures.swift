@@ -24,56 +24,47 @@ extension View {
         }
     }
 
+    /// A quick run of taps on the view is one tap, its first: what opens an item, opened once by a double-click.
+    /// Design: docs/design/views/layout.md#a-view-in-its-holder
+    func takesOneTapPerRun() -> Modified {
+        modified { $0.write(ViewContract.takesOneTapPerRun, true) }
+    }
+
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
     public func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         modified {
             $0.hearsTaps(count)
-            $0.addHandler(ViewContract.tapped.token, gate: .own(policy), handler)
+            $0.addHandler(ViewContract.tapped.token, policy: policy, handler)
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        modified {
-            $0.hearsTaps(count)
-            $0.addHandler(ViewContract.tapped.token, gate: .shared(gate), handler)
-        }
-    }
+    // MARK: Long press
 
-    // MARK: Hold
-
-    /// Runs when the user holds the view down - a finger, a pen or a button
-    /// pressed and kept still - once the press has stood still `minimum`, or
-    /// as long as the platform's long press where it is nil, the default.
+    /// Runs on a long press: the user holds the view down - a finger, a pen or
+    /// a button pressed and kept still - until the press has stood still
+    /// `minimum`, or as long as the platform's own long press where it is nil,
+    /// the default.
     ///
     ///     Photo(item)
-    ///         .onHeld { selection.insert(item.id) }
+    ///         .onLongPressed { selection.insert(item.id) }
     ///
-    ///     Photo(item).onHeld(minimum: .milliseconds(800)) { showActions(for: item) }
+    ///     Photo(item).onLongPressed(minimum: .milliseconds(800)) { showActions(for: item) }
     ///
-    /// A press held is the hold's: its release is no tap, and it drags nothing.
-    public func onHeld(minimum: Duration? = nil, _ handler: @escaping @MainActor () throws -> Void) -> Modified {
+    /// A long press is no tap as it lets go, and it drags nothing.
+    public func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor () throws -> Void) -> Modified {
         modified {
-            $0.hearsHolds(minimum)
-            $0.addHandler(ViewContract.held.token, handler)
+            $0.hearsLongPresses(minimum)
+            $0.addHandler(ViewContract.longPressed.token, handler)
         }
     }
 
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
-    public func onHeld(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
+    public func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         modified {
-            $0.hearsHolds(minimum)
-            $0.addHandler(ViewContract.held.token, gate: .own(policy), handler)
-        }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onHeld(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        modified {
-            $0.hearsHolds(minimum)
-            $0.addHandler(ViewContract.held.token, gate: .shared(gate), handler)
+            $0.hearsLongPresses(minimum)
+            $0.addHandler(ViewContract.longPressed.token, policy: policy, handler)
         }
     }
 
@@ -92,15 +83,15 @@ extension View {
     ///   - threshold: how far a swipe must travel to count, in device units.
     ///   - handler: what to run, given the direction the swipe went.
     public func onSwiped(
-        directions: SwipeDirections = .all,
+        directions: ScreenDirections = .all,
         threshold: Double? = nil,
-        _ handler: @escaping @MainActor (SwipeDirection) throws -> Void
+        _ handler: @escaping @MainActor (ScreenDirection) throws -> Void
     ) -> Modified {
         modified {
             $0.hearsSwipes(directions, threshold: threshold)
             $0.addHandler(ViewContract.swiped.token) {
                 // A payload that does not read leaves the handler alone, and so does a direction it did not ask for.
-                if let went = EventBuffer.current.value().flatMap(SwipeDirection.init(propValue:)), directions.contains(went) {
+                if let went = EventBuffer.current.value().flatMap(ScreenDirection.init(memberValue:)), directions.contains(went) {
                     try handler(went)
                 }
             }
@@ -110,61 +101,44 @@ extension View {
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
     public func onSwiped(
-        directions: SwipeDirections = .all,
+        directions: ScreenDirections = .all,
         threshold: Double? = nil,
         policy: GatePolicy,
-        _ handler: @escaping ValueEventHandler<SwipeDirection>
+        _ handler: @escaping ValueEventHandler<ScreenDirection>
     ) -> Modified {
         modified {
             $0.hearsSwipes(directions, threshold: threshold)
-            $0.addHandler(ViewContract.swiped.token, gate: .own(policy), swiped(directions, handler))
+            $0.addHandler(ViewContract.swiped.token, policy: policy, swiped(directions, handler))
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onSwiped(
-        directions: SwipeDirections = .all,
-        threshold: Double? = nil,
-        gate: Gate,
-        _ handler: @escaping ValueEventHandler<SwipeDirection>
-    ) -> Modified {
-        modified {
-            $0.hearsSwipes(directions, threshold: threshold)
-            $0.addHandler(ViewContract.swiped.token, gate: .shared(gate), swiped(directions, handler))
-        }
+    // MARK: The hand moving a state
+
+    /// What the user's hand moves on the view, and how: a number of a state, held under the hand while it moves
+    /// it and let go as the interaction's release says.
+    ///
+    ///     @State private var offset = 0.0
+    ///
+    ///     Rectangle()
+    ///         .translationX($offset)
+    ///         .interaction(
+    ///             .value($offset, gesture: .translation(.horizontal))
+    ///                 .range(0...240)
+    ///                 .snaps([0, 120, 240]))
+    ///         .motionLaw(.spring(), for: $offset)
+    ///
+    /// The hand moves the state itself, on the display's frames and with no view built: whatever shows the state
+    /// follows the hand, and a write of the program travels on the same value. One `.interaction(_:)` says the whole
+    /// of a view's interaction - several values at once are `Interaction.simultaneous(_:)` - and said again it takes
+    /// the other's place.
+    ///
+    /// - Parameter interaction: the interaction; nil for none.
+    /// - Returns: the view, moved so by the hand.
+    public func interaction(_ interaction: Interaction?) -> Modified {
+        modified { $0.setProgram(ViewContract.interaction, definition: interaction) }
     }
 
     // MARK: Pan
-
-    /// Writes how far the view has been dragged across into a state, with no
-    /// view rebuilt as it moves.
-    ///
-    ///     @State private var turn = 0.0
-    ///
-    ///     Fill()
-    ///         .panX($turn)
-    ///
-    /// The distance `onPanUpdated` reports, for an `.engine(following:)` to
-    /// follow frame by frame. A drag moves the value on from where it stood, so
-    /// a second drag carries on where the first left off.
-    ///
-    /// - Parameter state: the state the distance is written into.
-    /// - Returns: the view, reporting there.
-    public func panX(_ state: Binding<Double>) -> Modified {
-        driven(ViewContract.panXChannel.token, by: state)
-    }
-
-    /// Writes how far the view has been dragged down into a state, with no view
-    /// rebuilt as it moves; see `panX(_:)`.
-    ///
-    ///     Fill()
-    ///         .panY($turn)
-    ///
-    /// - Parameter state: the state the distance is written into.
-    /// - Returns: the view, reporting there.
-    public func panY(_ state: Binding<Double>) -> Modified {
-        driven(ViewContract.panYChannel.token, by: state)
-    }
 
     /// Runs as the view is dragged, from the moment it starts until it is let
     /// go.
@@ -206,18 +180,6 @@ extension View {
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onPanUpdated(
-        touchCount: Int? = nil,
-        gate: Gate,
-        _ handler: @escaping ValueEventHandler<PanUpdate>
-    ) -> Modified {
-        modified {
-            $0.hearsPans(touchCount)
-            $0.addHandler(ViewContract.panUpdated, gate: gate, panned(handler))
-        }
-    }
-
     // MARK: Pinch
 
     /// Runs as two fingers move apart or together.
@@ -235,13 +197,6 @@ extension View {
     /// again while a run is under way.
     public func onPinchUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Modified {
         onEvent(ViewContract.pinchUpdated, policy: policy) { phase, scale, pivot, velocity in
-            try await handler(PinchUpdate(phase: phase, scale: scale, pivot: pivot, velocity: velocity))
-        }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onPinchUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Modified {
-        onEvent(ViewContract.pinchUpdated, gate: gate) { phase, scale, pivot, velocity in
             try await handler(PinchUpdate(phase: phase, scale: scale, pivot: pivot, velocity: velocity))
         }
     }
@@ -275,10 +230,27 @@ extension View {
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Modified {
-        onEvent(ViewContract.rotationUpdated, gate: gate) { phase, angle, velocity in
-            try await handler(RotationUpdate(phase: phase, angle: angle, velocity: velocity))
+    // MARK: A view thrown away
+
+    /// Runs once the user has thrown the view away and it has left the room that holds it - a view whose drag
+    /// says a dismissal:
+    ///
+    ///     Card(card)
+    ///         .interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))
+    ///         .onDismissed { _ in cards.removeAll { $0.id == card.id } }
+    ///
+    /// The view stands where it left until the handler removes it; one it leaves comes back to its place.
+    public func onDismissed(_ handler: @escaping @MainActor (Dismissal) throws -> Void) -> Modified {
+        onEvent(ViewContract.dismissed) { direction, velocity in
+            try handler(Dismissal(direction: direction, velocity: velocity))
+        }
+    }
+
+    /// The same, with a handler that awaits: its `policy` says what the event does when it comes
+    /// again while a run is under way. The view comes back only once the run has ended and left it.
+    public func onDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Dismissal>) -> Modified {
+        onEvent(ViewContract.dismissed, policy: policy) { direction, velocity in
+            try await handler(Dismissal(direction: direction, velocity: velocity))
         }
     }
 
@@ -298,11 +270,6 @@ extension View {
         onEvent(HoverElementContract.pointerEntered, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onPointerEntered(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(HoverElementContract.pointerEntered, gate: gate, handler)
-    }
-
     /// Runs when a pointer leaves the view - the other half of a hover.
     public func onPointerExited(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         onEvent(HoverElementContract.pointerExited, handler)
@@ -314,14 +281,10 @@ extension View {
         onEvent(HoverElementContract.pointerExited, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onPointerExited(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(HoverElementContract.pointerExited, gate: gate, handler)
-    }
-
-    /// Runs as the pointer moves over the view, with where it is in the view's
-    /// own coordinates; a move the platform gives no position for does not run
-    /// it.
+    /// Runs as the pointer moves over the view - a mouse or a pen, hovering or
+    /// held down; a finger only presses and lets go - with where it is in the
+    /// view's own coordinates. A move the platform gives no position for does
+    /// not run it.
     public func onPointerMoved(_ handler: @escaping @MainActor (Point) throws -> Void) -> Modified {
         onEvent(ViewContract.pointerMoved) { point in
             if let point {
@@ -334,15 +297,6 @@ extension View {
     /// again while a run is under way.
     public func onPointerMoved(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Modified {
         onEvent(ViewContract.pointerMoved, policy: policy) { point in
-            if let point {
-                try await handler(point)
-            }
-        }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onPointerMoved(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Modified {
-        onEvent(ViewContract.pointerMoved, gate: gate) { point in
             if let point {
                 try await handler(point)
             }
@@ -369,15 +323,6 @@ extension View {
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onPointerPressed(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Modified {
-        onEvent(ViewContract.pointerPressed, gate: gate) { point in
-            if let point {
-                try await handler(point)
-            }
-        }
-    }
-
     /// Runs when the pointer button comes back up, with where it came up.
     public func onPointerReleased(_ handler: @escaping @MainActor (Point) throws -> Void) -> Modified {
         onEvent(ViewContract.pointerReleased) { point in
@@ -397,15 +342,6 @@ extension View {
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Modified {
-        onEvent(ViewContract.pointerReleased, gate: gate) { point in
-            if let point {
-                try await handler(point)
-            }
-        }
-    }
-
     // MARK: Drag and drop
 
     /// The text a drag of the view carries: a view carrying text can be dragged.
@@ -418,19 +354,20 @@ extension View {
         setValue(ViewContract.dragText, value)
     }
 
-    /// `dragText` from a state, `$x`: the host writes each new text, and no view is rebuilt for it.
+    /// `dragText` from a state, `$x`: the next drag carries its text as it stands, and no view is rebuilt for it.
     public func dragText(_ state: Binding<String>) -> Modified {
         words(ViewContract.dragText, by: state)
     }
 
-    /// Whether the view carrying `dragText` can be dragged now - true unless said.
+    /// Whether a drag of the view - of its `dragText`, or its `dragValue` - can begin, true unless said. One under way goes on to
+    /// its end.
     ///
     ///     Text(item).dragText(item).isDraggable(!editing)
     public func isDraggable(_ value: Bool) -> Modified {
         setValue(ViewContract.isDraggable, value)
     }
 
-    /// `isDraggable` from a state, `$x`: the host sets each new value as it stands, and no view is rebuilt for it.
+    /// `isDraggable` from a state, `$x`: it says whether the next drag can begin, and no view is rebuilt for it.
     public func isDraggable(_ state: Binding<Bool>) -> Modified {
         twin(ViewContract.isDraggable, by: state)
     }
@@ -446,11 +383,6 @@ extension View {
         onEvent(ViewContract.dragStarting, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDragStarting(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(ViewContract.dragStarting, gate: gate, handler)
-    }
-
     /// Runs when a drag that started here ends, wherever it ended.
     public func onDragEnded(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         onEvent(ViewContract.dragEnded, handler)
@@ -462,11 +394,6 @@ extension View {
         onEvent(ViewContract.dragEnded, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDragEnded(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(ViewContract.dragEnded, gate: gate, handler)
-    }
-
     /// Accepts what is dropped on the view, with the text it carried.
     ///
     ///     VStack { … }
@@ -474,9 +401,9 @@ extension View {
     public func onDropped(_ handler: @escaping @MainActor (String) throws -> Void) -> Modified {
         modified {
             $0.write(ViewContract.allowsDrop, true)
-            $0.addHandler(ViewContract.dropped.token) {
+            $0.addHandler(ViewContract.textDropped.token) {
                 if let text = MemberValues.carried(
-                    EventBuffer.current, by: ViewContract.dropped.name, as: String.self) {
+                    EventBuffer.current, by: ViewContract.textDropped.name, as: String.self) {
                     try handler(text)
                 }
             }
@@ -488,22 +415,9 @@ extension View {
     public func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Modified {
         modified {
             $0.write(ViewContract.allowsDrop, true)
-            $0.addHandler(ViewContract.dropped.token, gate: .own(policy)) {
+            $0.addHandler(ViewContract.textDropped.token, policy: policy) {
                 if let text = MemberValues.carried(
-                    EventBuffer.current, by: ViewContract.dropped.name, as: String.self) {
-                    try await handler(text)
-                }
-            }
-        }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Modified {
-        modified {
-            $0.write(ViewContract.allowsDrop, true)
-            $0.addHandler(ViewContract.dropped.token, gate: .shared(gate)) {
-                if let text = MemberValues.carried(
-                    EventBuffer.current, by: ViewContract.dropped.name, as: String.self) {
+                    EventBuffer.current, by: ViewContract.textDropped.name, as: String.self) {
                     try await handler(text)
                 }
             }
@@ -543,17 +457,7 @@ extension View {
     ) -> Modified {
         modified {
             $0.takesFiles(types)
-            $0.addHandler(ViewContract.filesDropped.token, gate: .own(policy), dropped(types, handler))
-        }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDropped(
-        files types: [FileType], gate: Gate, _ handler: @escaping ValueEventHandler<[ChosenFile]>
-    ) -> Modified {
-        modified {
-            $0.takesFiles(types)
-            $0.addHandler(ViewContract.filesDropped.token, gate: .shared(gate), dropped(types, handler))
+            $0.addHandler(ViewContract.filesDropped.token, policy: policy, dropped(types, handler))
         }
     }
 
@@ -568,11 +472,6 @@ extension View {
         onEvent(ViewContract.dragEntered, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDragEntered(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(ViewContract.dragEntered, gate: gate, handler)
-    }
-
     /// Runs when a drag leaves the view without being let go - the mirror of
     /// `onDragEntered`, and where a highlight put up there is taken down.
     public func onDragExited(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
@@ -584,23 +483,19 @@ extension View {
     public func onDragExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         onEvent(ViewContract.dragExited, policy: policy, handler)
     }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDragExited(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(ViewContract.dragExited, gate: gate, handler)
-    }
 }
 
 // What one view hears of a gesture is the sum of what its handlers asked, each hearing its own.
 // Design: docs/design/views/modifiers.md#gestures
 extension Node {
     /// Listens for `directions` beside the directions it listens for already; a second threshold is said.
-    fileprivate mutating func hearsSwipes(_ directions: SwipeDirections, threshold: Double?) {
-        let heard = props[ViewContract.swipeDirections.token].flatMap(SwipeDirections.init(propValue:)) ?? []
+    fileprivate mutating func hearsSwipes(_ directions: ScreenDirections, threshold: Double?) {
+        let heard = properties[ViewContract.swipeDirections.token].flatMap(ScreenDirections.init(memberValue:)) ?? []
         write(ViewContract.swipeDirections, heard.union(directions))
 
         guard let threshold else { return }
-        if let said = props[ViewContract.swipeThreshold.token].flatMap(Double.init(propValue:)), said != threshold {
+        if let said = properties[ViewContract.swipeThreshold.token].flatMap(Double.init(memberValue:)),
+           said != threshold {
             complain("A view hears swipes of one threshold: \(said) and \(threshold) were asked on it, and the "
                 + "last stands.")
         }
@@ -609,7 +504,7 @@ extension Node {
 
     /// Hears taps of `count`; a view asked for two counts is said, as it hears one.
     fileprivate mutating func hearsTaps(_ count: Int) {
-        let said = props[ViewContract.tapCount.token].flatMap(Int.init(propValue:))
+        let said = properties[ViewContract.tapCount.token].flatMap(Int.init(memberValue:))
             ?? (events[ViewContract.tapped.token] != nil ? 1 : nil)
 
         if let said, said != count {
@@ -619,21 +514,21 @@ extension Node {
         if count != 1 || said != nil { write(ViewContract.tapCount, count) }
     }
 
-    /// Waits `minimum` for a hold, a hold saying none keeping the one said; a view asked for two is said.
-    fileprivate mutating func hearsHolds(_ minimum: Duration?) {
+    /// Waits `minimum` for a long press, one saying none keeping the one said; a view asked for two is said.
+    fileprivate mutating func hearsLongPresses(_ minimum: Duration?) {
         guard let minimum else { return }
-        let milliseconds = Double(Motion.milliseconds(of: minimum))
-        if let said = props[ViewContract.holdDuration.token].flatMap(Double.init(propValue:)), said != milliseconds {
-            complain("A view waits one time for a hold: \(said) and \(milliseconds) milliseconds were asked on it, "
+        let milliseconds = Double(MotionLaw.milliseconds(of: minimum))
+        if let said = properties[ViewContract.longPressDuration.token].flatMap(Double.init(memberValue:)), said != milliseconds {
+            complain("A view waits one time for a long press: \(said) and \(milliseconds) milliseconds were asked on it, "
                 + "and the last stands.")
         }
-        write(ViewContract.holdDuration, milliseconds)
+        write(ViewContract.longPressDuration, milliseconds)
     }
 
     /// Hears pans of `touchCount`, a pan saying none keeping the one said; a view asked for two is said.
     fileprivate mutating func hearsPans(_ touchCount: Int?) {
         guard let touchCount else { return }
-        if let said = props[ViewContract.panTouchCount.token].flatMap(Int.init(propValue:)), said != touchCount {
+        if let said = properties[ViewContract.panTouchCount.token].flatMap(Int.init(memberValue:)), said != touchCount {
             complain("A view hears pans of one touch count: \(said) and \(touchCount) were asked on it, and "
                 + "the last stands. Put the other on a view of its own.")
         }
@@ -642,7 +537,7 @@ extension Node {
 
     /// Takes files of `types` beside those it takes already; no types is any file.
     fileprivate mutating func takesFiles(_ types: [FileType]) {
-        guard let taken = props[ViewContract.droppedFileTypes.token].flatMap([FileType].init(propValue:)) else {
+        guard let taken = properties[ViewContract.droppedFileTypes.token].flatMap([FileType].init(memberValue:)) else {
             return write(ViewContract.droppedFileTypes, types)
         }
         write(ViewContract.droppedFileTypes, taken.isEmpty || types.isEmpty ? [] : taken + types.filter { !taken.contains($0) })
@@ -661,10 +556,10 @@ extension ChosenFile {
 /// What an awaiting swipe's handler runs: `handler`, given the way the swipe went, where `directions` names it.
 @MainActor
 private func swiped(
-    _ directions: SwipeDirections, _ handler: @escaping ValueEventHandler<SwipeDirection>
+    _ directions: ScreenDirections, _ handler: @escaping ValueEventHandler<ScreenDirection>
 ) -> EventHandler {
     {
-        if let went = EventBuffer.current.value().flatMap(SwipeDirection.init(propValue:)), directions.contains(went) {
+        if let went = EventBuffer.current.value().flatMap(ScreenDirection.init(memberValue:)), directions.contains(went) {
             try await handler(went)
         }
     }

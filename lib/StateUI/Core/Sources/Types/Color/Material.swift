@@ -70,55 +70,55 @@ public struct Material: Equatable, Sendable, HostRepresentable {
     /// is a material's - a blur and glass as their kind, what the kind takes,
     /// and last what stands in for it; a pair as its two halves.
     /// Design: docs/design/types/color-and-theme.md#a-material
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch kind {
-        case .color(let color): color.propValue
-        case .gradient(let brush): brush.propValue
+        case .color(let color): color.memberValue
+        case .gradient(let brush): brush.memberValue
         case .blur(let blur):
             .values([
-                .enumeration(4), blur.thickness.propValue, blur.tint?.propValue ?? .nothing,
-                blur.thickness.standIn.propValue,
+                .enumeration(4), blur.thickness.memberValue, blur.tint?.memberValue ?? .nothing,
+                blur.thickness.standIn.memberValue,
             ])
         case .glass(let glass):
             .values([
-                .enumeration(5), glass.clarity.propValue, glass.tint?.propValue ?? .nothing,
-                .bool(glass.isInteractive), glass.fallback.propValue, glass.fallback.standIn.propValue,
+                .enumeration(5), glass.clarity.memberValue, glass.tint?.memberValue ?? .nothing,
+                .bool(glass.isInteractive), glass.fallback.memberValue, glass.fallback.standIn.memberValue,
             ])
         case .pair(nil, nil):
             .nothing
         case .pair(let light, let dark):
-            .themed(light: light?.propValue ?? .nothing, dark: dark?.propValue ?? .nothing)
+            .themed(light: light?.memberValue ?? .nothing, dark: dark?.memberValue ?? .nothing)
         }
     }
 
     /// A material back - nil for anything else, and for nothing.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        if case .themed(let light, let dark) = propValue {
-            if let color = Color(propValue: propValue) {
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        if case .themed(let light, let dark) = memberValue {
+            if let color = Color(memberValue: memberValue) {
                 self = .color(color)
             } else {
-                self.init(light: Material(propValue: light), dark: Material(propValue: dark))
+                self.init(light: Material(memberValue: light), dark: Material(memberValue: dark))
             }
             return
         }
-        if let color = Color(propValue: propValue) {
+        if let color = Color(memberValue: memberValue) {
             self = .color(color)
             return
         }
-        if let brush = Brush(propValue: propValue) {
+        if let brush = Brush(memberValue: memberValue) {
             self = .gradient(brush)
             return
         }
-        guard let parts = propValue.values, let kind = parts.first?.enumeration else { return nil }
+        guard let parts = memberValue.values, let kind = parts.first?.enumeration else { return nil }
         switch kind {
         case 4:
-            guard parts.count > 2, let thickness = Blur.Thickness(propValue: parts[1]) else { return nil }
+            guard parts.count > 2, let thickness = Blur.Thickness(memberValue: parts[1]) else { return nil }
             let blur = Blur(thickness: thickness, tint: nil)
-            self = .blur(Color(propValue: parts[2]).map(blur.tint) ?? blur)
+            self = .blur(Color(memberValue: parts[2]).map(blur.tint) ?? blur)
         case 5:
-            guard parts.count > 3, let clarity = Glass.Clarity(propValue: parts[1]) else { return nil }
-            self = .glass(Glass(clarity: clarity, tint: Color(propValue: parts[2]), isInteractive: parts[3].bool == true))
+            guard parts.count > 3, let clarity = Glass.Clarity(memberValue: parts[1]) else { return nil }
+            self = .glass(Glass(clarity: clarity, tint: Color(memberValue: parts[2]), isInteractive: parts[3].bool == true))
         default:
             return nil
         }

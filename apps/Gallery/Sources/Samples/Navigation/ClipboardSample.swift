@@ -19,34 +19,36 @@ struct ClipboardSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("clipboard.words")
                 .accessibilityLabel("Words to copy")
 
-            Button("Copy")
+            Button("Copy", policy: .ignoreWhileRunning, action: copy)
                 .accessibilityIdentifier("clipboard.copy")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    try await application.clipboard.write(words)
-                    answer = "copied"
-                }
 
             // What another application copied pastes here too; nil is an empty clipboard.
-            Button("Paste")
+            Button("Paste", policy: .ignoreWhileRunning, action: paste)
                 .accessibilityIdentifier("clipboard.paste")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
-                    words = pasted
-                    answer = "pasted"
-                }
 
             Text(answer)
-                .fontSize(15)
-                .horizontalTextAlignment(.center)
+                .font(.size(15))
+                .textAlignment(horizontal: .center)
         }
         .spacing(10)
+    }
+
+    private func copy() async throws {
+        try await application.clipboard.write(words)
+        answer = "copied"
+    }
+
+    private func paste() async throws {
+        guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
+        words = pasted
+        answer = "pasted"
     }
     // listing: end
 
     var notes: (any View)? {
         Text("Copy here, paste in another application - or copy there and paste here. A platform may ask before "
             + "the application reads what another put on the clipboard.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

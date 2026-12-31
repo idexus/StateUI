@@ -7,21 +7,22 @@ import WinSDK
 /// Design: docs/design/platforms/winui/runtime.md#the-clipboard
 enum WinUIClipboard {
     /// Puts `words` on the clipboard in place of whatever it held.
-    static func write(_ words: String) {
-        guard OpenClipboard(nil) else { return }
-        defer { CloseClipboard() }
-        EmptyClipboard()
-
+    static func write(_ words: String) -> Bool {
         let units = Array(words.utf16) + [0]
-        guard let memory = GlobalAlloc(UINT(GMEM_MOVEABLE), SIZE_T(units.count * 2)) else { return }
+        guard let memory = GlobalAlloc(UINT(GMEM_MOVEABLE), SIZE_T(units.count * 2)) else { return false }
         guard let locked = GlobalLock(memory) else {
             GlobalFree(memory)
-            return
+            return false
         }
         units.withUnsafeBytes { bytes in locked.copyMemory(from: bytes.baseAddress!, byteCount: bytes.count) }
         GlobalUnlock(memory)
-        // The clipboard owns what it took; what it refused is freed here.
-        if SetClipboardData(UINT(CF_UNICODETEXT), memory) == nil { GlobalFree(memory) }
+        guard OpenClipboard(nil) else { GlobalFree(memory); return false }
+        defer { CloseClipboard() }
+        guard EmptyClipboard(), SetClipboardData(UINT(CF_UNICODETEXT), memory) != nil else {
+            GlobalFree(memory)
+            return false
+        }
+        return true
     }
 
     /// The words on the clipboard; nil where it holds none.

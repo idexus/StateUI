@@ -56,8 +56,7 @@ private struct Drafting: View {
     @State private var draft = "typed"
 
     var body: some View {
-        Button(draft)
-            .onClicked { draft = "edited" }
+        Button(draft) { draft = "edited" }
             .onDestroying { log.append("saved \(draft)") }
     }
 }
@@ -276,7 +275,7 @@ final class LifetimeTests: XCTestCase {
 
         XCTAssertEqual(window.type, .window)
         XCTAssertEqual(
-            window.props["Window.title"], .string("Titled"),
+            window.properties["Window.title"], .string("Titled"),
             "the title the page wrote as it came in waited for a render of its own")
         XCTAssertFalse(
             Renderer.shared.needsRender,
@@ -304,11 +303,11 @@ final class LifetimeTests: XCTestCase {
             "the step there was no pass left for ran after the message, and asks for the next")
     }
 
-    /// Every label's text under a node, depth first.
+    /// Every text's words under a node, depth first.
     private func labels(in patch: HostPatch) -> [String] {
         var own: [String] = []
 
-        if patch.type == .text, case .string(let text)? = patch.props[.text] {
+        if patch.type == .text, case .string(let text)? = patch.properties[.text] {
             own.append(text)
         }
 

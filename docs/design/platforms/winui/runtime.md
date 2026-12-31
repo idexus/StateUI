@@ -10,7 +10,7 @@ relay beneath it ([the relay](relay.md)).
 
 ## The WinUI runtime
 
-`WinUIRenderer` holds the parts every runtime holds alike (`HostRuntime`): the
+`WinUIRuntime` holds the parts every runtime holds alike (`HostRuntime`): the
 core link, the intake, the mounted tree whose native halves are
 `WinUIElement`s, the animator and what follows it, the display cycle on
 WinUI's frame clock, and the pump. Its turn is the one every runtime keeps
@@ -18,8 +18,8 @@ WinUI's frame clock, and the pump. Its turn is the one every runtime keeps
 when the core needs one, the handlers the render created, and then the acts -
 on the interface their handler has just changed. A turn asked for inside a
 turn runs when it ends, and an event raised while a patch applies waits for
-the patch. What the renderer adds is WinUI's, as the runtime's
-`HostPresenter`: the window, its sheets and its chrome shown after a render
+the patch. What the runtime adds is WinUI's, as its
+`RuntimeToolkit`: the window, its sheets and its chrome shown after a render
 that touched the chrome and after a frame that moved it, and the acts
 performed.
 
@@ -72,7 +72,7 @@ runs on the UI thread among WinUI's own work. The host gives the core that
 post at its start (`CoreLink.postTurns`), and the core makes it from any
 thread: on the UI thread for work it made - a state written, an act sent - and
 on the thread that queued a job, a handler's resume or a post among them. No
-thread of the host's waits. What a layout pass decides - a split view's first
+thread of the host's waits. What a layout pass decides - a sidebar view's first
 room - waits in the host layer's queue (`HostRuntime.afterLayout`), which asks
 the relay to post a turn; the queue runs as that turn begins, once the pass is
 over ([after a layout pass](../../host/runtime.md#after-a-layout-pass)).
@@ -103,7 +103,7 @@ arrangement of pages is its window's content, under the window's chrome, which
 names it after the visible page, else after the element's title
 ([the window's chrome](pages.md#the-windows-chrome)); the window is activated
 the first time it shows a page, and told it was made once, in its turn
-(`WindowPresentation`); the pages the window's views present stand on sheets
+(`ShownWindow`); the pages the window's views present stand on sheets
 over it.
 
 ## A window's frame
@@ -152,7 +152,7 @@ the color a window is painted does. Glass is the acrylic at its fallback
 thickness: WinUI has no glass.
 
 A background the application writes shows behind the detail as it does
-beside the sidebar and under the bars: the card a split view's detail stands
+beside the sidebar and under the bars: the card a sidebar view's detail stands
 on - WinUI's layer fill, which turns a written color gray - is clear
 (`NavigationViewContentBackground`, written into the window root's
 resources, which every such card in the window reads on its way up),
@@ -160,13 +160,25 @@ and its edge - the line under the bar and beside the sidebar - is the
 theme's divider (`DividerStrokeColorDefault`), in a dictionary for each
 theme so it follows the theme by itself. A window left to the platform keeps WinUI's card.
 
+## A window asked before it closes
+
+`AppWindow.Closing` is raised before a window its user closes goes - the close
+button, Alt+F4, the system menu - and can cancel it. The relay asks the host
+(`windowCloseRequested`), which answers by the host layer's rule ([a window
+asked before it closes](../../host/runtime.md#a-window-asked-before-it-closes));
+a window kept open has the event cancelled. A window the tree closes is marked
+closed before `Window.Close()`, and is let go in any case. A test asks as the
+button does, by the system's close command posted to the window
+(`stateui_winui_window_close_as_user`).
+
 ## The application's phase
 
-Each window's activation and its minimizing settle into the phases of the
-application, its scenes and its windows by the host layer's rule ([the
-application's phase](../../host/runtime.md#the-applications-phase)): the
-relay tells the window's state at each of WinUI's events - whether it stands
-minimized, and whether it is activated - because a window being minimized is
+Each window's activation and its going to the background settle into the
+phases of the application, its scenes and its windows by the host layer's
+rule ([the application's phase](../../host/runtime.md#the-applications-phase)):
+the relay tells the window's state at each of WinUI's events - whether it
+stands in the background, minimized or hidden, and whether it is activated -
+because a window being minimized is
 also told it lost its activation, in either order; a change of its size or
 presenter tells it only where it is minimized. A window its scene hides is
 `AppWindow.Hide`, and shown again without being activated; one hidden before
@@ -185,13 +197,15 @@ Windows - the device's maker, model, name and version, and whether it is a
 virtual machine - the application's identifier, name, version and build, read
 from the `stateui.json` the head carries beside its program (the program's
 name alone where none stands there), the system's theme, the user's
-locale, the battery and the network; and the screen once there is a window,
-at the system's scale, which a window on a second screen may not share, and
+locale, the battery and the network; and the screen once there is a window -
+the one its first window stands on, its size, scale and refresh rate, read
+again as another window is first (`WindowRoster.update`) - and
 turned as Windows says (`dmDisplayOrientation`, quarters of the picture's
 turn clockwise, the host layer's rotation). The theme is the one Windows
 paints its controls in, so a color written for light and dark reads as
 WinUI's own text beside it. Windows says when the theme, the power, the
-network or a screen's area changes - a tablet turned among them; the relay
+network or a screen's area changes - a tablet turned among them - or a
+window moves onto another screen; the relay
 posts each change to the UI thread, and the host tells the core again,
 the screen with it, and renders what it changed. The accessibility settings
 are Windows's - animations off for less motion, high contrast, a screen
@@ -228,7 +242,17 @@ focus moves.
 An application that names its link schemes (`WinUIHost.run(linkSchemes:)`)
 registers them for the user as it starts
 (`ActivationRegistrationManager.RegisterForProtocolActivation`), as an
-application with no package must, and is its one instance: a second start finds
+application with no package must - under its own name, the program's picture
+its own. The system registers a scheme apart for each program path it is
+given, so every copy of an application built or kept elsewhere would stand in
+the system's chooser of a link beside the others. The application therefore
+keeps a ledger of the programs it registered from, per user, by its identity
+(`WinUILinks`, `HKEY_CURRENT_USER\Software\StateUI\Links`): a start takes
+away the registrations of every program the ledger holds but its own - a case
+variant of its own path among them, which the system registered apart too -
+registers its own, and keeps its own alone, so the copy that started last owns
+the links. It never takes away a registration it did not record, and reads
+nothing of the system's own keys. And it is its one instance: a second start finds
 the first by its key and hands it its activation
 (`AppInstance.RedirectActivationToAsync`, waited for on a thread of its own, as
 the UI thread may not wait), then ends. The first hears a protocol's address at
@@ -255,7 +279,7 @@ WinUI's own dialog, over the window that asked when its turn comes - where
 the act names none, the window the user is in, the one activated last, else
 the first - and its call waits under a ticket the
 dialog hands back as the user answers; a ticket is one number across the
-process, so an answer that arrives after its renderer has gone answers
+process, so an answer that arrives after its runtime has gone answers
 nothing of another's. Questions are asked one at a time, in the order the
 application asked them, by the host layer's queue ([questions for the
 user](../../host/runtime.md#questions-for-the-user)): the next shows once the
@@ -266,7 +290,7 @@ any other way, Escape among them, answer that nothing was chosen. A prompt's fie
 placeholder and the keyboard its purpose asks for; the most it may hold is
 counted in characters, as a field of the tree counts them: WinUI's
 `MaxLength` counts UTF-16 units, so the field tells each change of its words
-and the host holds them (`InputWords.held`), whole while an input method
+and the host holds them (`InputWordsArithmetic.held`), whole while an input method
 composes them ([controls](controls.md)).
 
 A dialog needs its window's `XamlRoot`, which a window opened a moment ago -
@@ -300,6 +324,15 @@ path: a save's contents are written to it beside the UI thread, and the file
 is handed over only once they stand written - or the act fails with
 Windows' reason. A file is read beside the UI thread too. A chosen file's
 address is its path.
+
+A chosen document is replaced through a temporary file beside it, which
+`ReplaceFileW` puts in the document's place. When that fails, Windows' error
+says what stands. A rename that could not finish
+(`ERROR_UNABLE_TO_MOVE_REPLACEMENT` and its `_2`) may leave the new bytes in
+the temporary file alone: the write's outcome is unknown, and the file stays
+for the application to find. Any other error leaves the document and the
+temporary file under their own names: the write failed, and the temporary
+file goes.
 
 A file or an address is launched through `Launcher`, which answers whether
 an application took it. Every answer reaches the host on the UI thread, by

@@ -29,16 +29,24 @@ final class AndroidSliderView: AndroidView {
     private var madeTints: (progress: JavaObject?, thumb: JavaObject?)?
 
     init() {
-        super.init { _ in Java.new(JavaAPI.seekBar, JavaAPI.newSeekBar, .object(AndroidRenderer.context)) }
+        super.init { _ in Java.new(JavaAPI.seekBar, JavaAPI.newSeekBar, .object(AndroidRuntime.context)) }
         Java.call(reference, JavaAPI.setMax, .int(Self.steps))
         // An arrow key moves a hundredth of the range, as on every host; set after the steps, which reset it.
-        let key = ValueArithmetic.sliderSteps(lower: 0, upper: Double(Self.steps)).key
+        let key = RangeArithmetic.sliderSteps(lower: 0, upper: Double(Self.steps)).key
         Java.call(reference, JavaAPI.setKeyProgressIncrement, .int(Int32(key.rounded())))
         listen(JavaAPI.setOnSeekBarChangeListener)
     }
 
-    /// The value the thumb stands at.
-    var value: Double { value(at: Java.callInt(reference, JavaAPI.getProgress)) }
+    /// The value the tree last wrote, kept inside the range: the SeekBar holds the step nearest to it.
+    private var written: Double?
+
+    /// The value the thumb stands at: the tree's own number while the SeekBar still stands at its step, else the
+    /// value of the step the user's hand left it at.
+    var value: Double {
+        let progress = Java.callInt(reference, JavaAPI.getProgress)
+        if let written, self.progress(of: written) == progress { return written }
+        return value(at: progress)
+    }
 
     /// The value of the step `progress`.
     func value(at progress: Int32) -> Double {
@@ -47,19 +55,25 @@ final class AndroidSliderView: AndroidView {
 
     /// The range, then the value, kept inside the range.
     func apply(value: Double, minimum: Double, maximum: Double) {
-        (self.minimum, self.maximum) = ValueArithmetic.range(minimum, maximum)
+        (self.minimum, self.maximum) = RangeArithmetic.range(minimum, maximum)
 
-        let span = self.maximum - self.minimum
-        let clamped = ValueArithmetic.clamped(value, lower: self.minimum, upper: self.maximum)
-        let share = span > 0 ? ValueArithmetic.share((clamped - self.minimum) / span) : 0
-        let progress = Int32((share * Double(Self.steps)).rounded())
+        let clamped = RangeArithmetic.clamped(value, lower: self.minimum, upper: self.maximum)
+        written = clamped
+        let progress = progress(of: clamped)
         if progress != Java.callInt(reference, JavaAPI.getProgress) {
             Java.call(reference, JavaAPI.setProgress, .int(progress), .bool(false))
         }
     }
 
+    /// The step nearest to `value`, a value inside the range.
+    private func progress(of value: Double) -> Int32 {
+        let span = maximum - minimum
+        let share = span > 0 ? RangeArithmetic.share((value - minimum) / span) : 0
+        return Int32((share * Double(Self.steps)).rounded())
+    }
+
     /// The color of the track's filled part and the thumb; nil puts back the platform's.
-    func setTint(_ color: HostValue?) {
+    func setTint(_ color: MemberValue?) {
         let made = madeTints ?? (
             Java.callObject(reference, JavaAPI.getProgressTintList).map(JavaObject.init),
             Java.callObject(reference, JavaAPI.getThumbTintList).map(JavaObject.init))

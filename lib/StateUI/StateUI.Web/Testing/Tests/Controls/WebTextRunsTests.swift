@@ -15,6 +15,36 @@ final class WebTextRunsTests: XCTestCase {
         WebTestLoop.started
     }
 
+    /// Words in the page's words color (`Color.text`) draw as words no color is given for, in either theme the
+    /// application shows the page in.
+    func testWordsInTheWordsColorDrawAsWordsGivenNone() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running {
+            VStack {
+                Text("Plain")
+                Text("Worded").textColor(.text)
+            }
+        }
+        defer { host.finish() }
+        for theme in [Theme.dark, .light] {
+            host.actToolkit.useTheme(theme)
+            CoreLink().holdTheme(theme)
+            let texts = host.views(WebTextView.self)
+            XCTAssertEqual(texts.count, 2)
+            // A written color travels to its new value; one given none takes it at once.
+            var colors: [String?] = []
+            for _ in 0..<120 {
+                host.step()
+                colors = try texts.map { try WebBrowser.evaluate("getComputedStyle(e).color", on: $0.node) }
+                if colors.last == colors.first { break }
+                WebBrowser.pause()
+            }
+            XCTAssertEqual(colors.last, colors.first, "\(theme)")
+        }
+        host.actToolkit.useTheme(nil)
+        CoreLink().holdTheme(nil)
+    }
+
     func testARunGivenNoLinesStandsSoInAnUnderlinedText() {
         var label = TextLook()
         label.decorations = .underline
@@ -48,14 +78,13 @@ final class WebTextRunsTests: XCTestCase {
     /// lines as they now stand, one saying none keeps none.
     func testATextsLinesDrivenByAStateReachItsRuns() throws {
         let lines = State(wrappedValue: TextDecorations.underline)
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             VStack {
-                Text("")
-                    .textDecorations(lines.projectedValue)
-                    .spans {
-                        TextSpan("takes")
-                        TextSpan("plain").textDecorations([])
-                    }
+                Text {
+                    TextSpan("takes")
+                    TextSpan("plain").textDecorations([])
+                }
+                .textDecorations(lines.projectedValue)
             }
         }
         defer { host.finish() }

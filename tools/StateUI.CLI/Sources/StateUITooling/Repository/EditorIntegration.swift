@@ -64,9 +64,9 @@ struct EditorIntegration: Sendable {
 
     /// Runs `executable`, its output said.
     private static func run(_ executable: ProcessExecutable, _ arguments: [String], in folder: URL?, reporter: BuildReporter) async throws {
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             ProcessRequest(executable, arguments: arguments, workingDirectory: folder?.path), output: reporter.output)
-        guard outcome.succeeded else {
+        guard result.succeeded else {
             throw ToolingError(.toolFailed, "\(arguments.joined(separator: " ")) failed: its output says why.")
         }
     }

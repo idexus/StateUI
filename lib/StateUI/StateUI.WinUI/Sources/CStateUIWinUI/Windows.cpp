@@ -3,8 +3,8 @@
 
 // A window: its title, and a root of four rows - the window's chrome, its
 // menu bar, the row of tabs, and the arrangement of pages - with the overlays
-// laid over the page, shown and closed; its activation and its minimizing
-// told as the application's phase.
+// laid over the page, shown and closed; its activation and its going to the
+// background told as the application's phase.
 // Design: docs/design/platforms/winui/pages.md#the-windows-chrome
 
 #include "Relay.h"
@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 
 #include <winrt/Windows.System.h>
 #include <winrt/Microsoft.UI.Composition.h>
@@ -98,6 +99,9 @@ namespace {
             winrt::box_value(xaml::Input::PointerEventHandler(guarded("handling PointerPressed",
                 [chrome](IInspectable const &sender, xaml::Input::PointerRoutedEventArgs const &args) {
                     auto point = args.GetCurrentPoint(sender.as<xaml::UIElement>());
+                    if (point.Properties().IsLeftButtonPressed()) {
+                        pressBesideBarSearch(sender.as<xaml::UIElement>(), args.OriginalSource().try_as<xaml::DependencyObject>());
+                    }
                     if (!point.Properties().IsXButton1Pressed()) return;
                     callbacks.chosen(chrome, -1);
                     args.Handled(true);
@@ -116,6 +120,17 @@ namespace {
         };
         accelerate(VirtualKey::Left, VirtualKeyModifiers::Menu);
         accelerate(VirtualKey::GoBack, VirtualKeyModifiers::None);
+
+        // Every move of the keyboard's focus on the thread, a popup's included, heard once for every window.
+        // Design: docs/design/host/runtime.md#the-focus
+        static bool hearsFocus = false;
+        if (!hearsFocus) {
+            hearsFocus = true;
+            xaml::Input::FocusManager::GotFocus(guarded("handling FocusManager.GotFocus",
+                [](IInspectable const &, xaml::Input::FocusManagerGotFocusEventArgs const &) {
+                if (callbacks.focusMoved) callbacks.focusMoved();
+            }));
+        }
 
         // A key a view takes reaches it before the element holding the focus has it: the host decides.
         grid.PreviewKeyDown(guarded("handling PreviewKeyDown",
@@ -192,9 +207,16 @@ extern "C" StateUIObjectRef stateui_winui_window_make(int64_t number) {
             }
             callbacks.windowStateChanged(number, hidden, activated);
         }));
-        window.AppWindow().Changed(
-            guarded("handling Changed",
-                [number](windowing::AppWindow const &sender, windowing::AppWindowChangedEventArgs const &args) {
+        // A window moved onto another screen tells the environment changed: the screen's facts follow the window,
+        // from the screen it stands on as it is made.
+        auto made = MonitorFromWindow(reinterpret_cast<HWND>(window.AppWindow().Id().Value), MONITOR_DEFAULTTONEAREST);
+        window.AppWindow().Changed(guarded("handling Changed", [number, screen = std::make_shared<HMONITOR>(made)](
+                windowing::AppWindow const &sender, windowing::AppWindowChangedEventArgs const &args) {
+                if (args.DidPositionChange() || args.DidSizeChange()) {
+                    auto now = MonitorFromWindow(reinterpret_cast<HWND>(sender.Id().Value), MONITOR_DEFAULTTONEAREST);
+                    if (now != *screen) post([] { callbacks.environmentChanged(); });
+                    *screen = now;
+                }
                 if (args.DidVisibilityChange()) {
                     auto active = GetActiveWindow() == reinterpret_cast<HWND>(sender.Id().Value);
                     callbacks.windowStateChanged(number, offScreen(sender), active && sender.IsVisible());
@@ -202,6 +224,11 @@ extern "C" StateUIObjectRef stateui_winui_window_make(int64_t number) {
                 }
                 if (!args.DidPresenterChange() && !args.DidSizeChange()) return;
                 if (minimized(sender)) callbacks.windowStateChanged(number, true, false);
+            }));
+        // The close button, Alt+F4 and the system menu ask before the window closes: the host says whether it does.
+        window.AppWindow().Closing(guarded("handling Closing", [number](
+                windowing::AppWindow const &, windowing::AppWindowClosingEventArgs const &args) {
+                if (!callbacks.windowCloseRequested(number)) args.Cancel(true);
             }));
         window.Closed(guarded("handling Closed", [number](IInspectable const &, xaml::WindowEventArgs const &) {
             callbacks.windowClosed(number);
@@ -294,6 +321,15 @@ extern "C" void stateui_winui_window_close(StateUIObjectRef handle) {
         borrow<xaml::Window>(handle).Close();
     } catch (...) {
         report("closing a window");
+    }
+}
+
+extern "C" void stateui_winui_window_close_as_user(StateUIObjectRef handle) {
+    try {
+        auto window = reinterpret_cast<HWND>(borrow<xaml::Window>(handle).AppWindow().Id().Value);
+        PostMessageW(window, WM_SYSCOMMAND, SC_CLOSE, 0);
+    } catch (...) {
+        report("closing a window as the user");
     }
 }
 
@@ -451,7 +487,7 @@ extern "C" void stateui_winui_window_set_background(StateUIObjectRef handle, boo
 }
 
 namespace {
-    /// The card a split view's detail stands on, cleared: no fill, its edge the theme's divider - one dictionary for
+    /// The card a sidebar view's detail stands on, cleared: no fill, its edge the theme's divider - one dictionary for
     /// each theme, so the edge follows the theme by itself.
     xaml::ResourceDictionary clearedCard() {
         std::wstring brushes = L"<SolidColorBrush x:Key=\"NavigationViewContentBackground\" Color=\"#00000000\"/>"
@@ -476,7 +512,7 @@ namespace {
 
 extern "C" void stateui_winui_window_clear_detail(StateUIObjectRef handle, bool clear) {
     try {
-        // Written into the window's root, which every split view's card in the window reads on its way up.
+        // Written into the window's root, which every sidebar view's card in the window reads on its way up.
         // Design: docs/design/platforms/winui/runtime.md#a-windows-backdrop
         auto grid = root(borrow<xaml::Window>(handle));
         auto merged = grid.Resources().MergedDictionaries();
@@ -509,28 +545,28 @@ extern "C" bool stateui_winui_window_background(StateUIObjectRef handle, uint32_
 }
 
 namespace stateui {
-    xaml::ElementTheme elementTheme(int32_t scheme) {
-        switch (scheme) {
-        case StateUIColorSchemeLight: return xaml::ElementTheme::Light;
-        case StateUIColorSchemeDark: return xaml::ElementTheme::Dark;
+    xaml::ElementTheme elementTheme(int32_t theme) {
+        switch (theme) {
+        case StateUIThemeLight: return xaml::ElementTheme::Light;
+        case StateUIThemeDark: return xaml::ElementTheme::Dark;
         default: return xaml::ElementTheme::Default;
         }
     }
 
-    int32_t colorScheme(xaml::ElementTheme theme) {
+    int32_t stateUITheme(xaml::ElementTheme theme) {
         switch (theme) {
-        case xaml::ElementTheme::Light: return StateUIColorSchemeLight;
-        case xaml::ElementTheme::Dark: return StateUIColorSchemeDark;
+        case xaml::ElementTheme::Light: return StateUIThemeLight;
+        case xaml::ElementTheme::Dark: return StateUIThemeDark;
         default: return 0;
         }
     }
 }
 
-extern "C" void stateui_winui_window_set_theme(StateUIObjectRef handle, int32_t scheme) {
+extern "C" void stateui_winui_window_set_theme(StateUIObjectRef handle, int32_t theme) {
     try {
         auto root = borrow<xaml::Window>(handle).Content().try_as<xaml::FrameworkElement>();
         if (!root) return;
-        root.RequestedTheme(elementTheme(scheme));
+        root.RequestedTheme(elementTheme(theme));
     } catch (...) {
         report("showing a window in a theme");
     }
@@ -539,10 +575,10 @@ extern "C" void stateui_winui_window_set_theme(StateUIObjectRef handle, int32_t 
 extern "C" int32_t stateui_winui_window_actual_theme(StateUIObjectRef handle) {
     try {
         auto root = borrow<xaml::Window>(handle).Content().try_as<xaml::FrameworkElement>();
-        return root && root.ActualTheme() == xaml::ElementTheme::Dark ? StateUIColorSchemeDark : StateUIColorSchemeLight;
+        return root && root.ActualTheme() == xaml::ElementTheme::Dark ? StateUIThemeDark : StateUIThemeLight;
     } catch (...) {
         report("reading a window's theme");
-        return StateUIColorSchemeLight;
+        return StateUIThemeLight;
     }
 }
 

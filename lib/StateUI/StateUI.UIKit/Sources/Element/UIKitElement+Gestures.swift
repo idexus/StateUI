@@ -11,10 +11,11 @@ import UIKit
 extension UIKitElement {
     func configureGestures() {
         guard let view else { return }
-        let hearing = element.hearing
+        // A private value is dragged as UIKit's own drag and drop, its picture lifted under the finger.
+        let hearing = element.carriesLocalValue ? element.hearing.subtracting([.drags]) : element.hearing
         defer {
-            listening?.wait(element.holdDuration)
-            listening?.countsRuns = (element.number(.tapCount) ?? 1) > 1
+            listening?.wait(element.longPressDuration)
+            listening?.countsRuns = element.countsTapRuns
         }
         configureDragAndDrop(on: view)
         guard hearing != (listening?.hearing ?? []) else { return }
@@ -24,21 +25,24 @@ extension UIKitElement {
             return element.hear(heard, in: host.runtime)
         }
         listening.handWay = { [weak self] in self?.element.handWay }
-        listening.handItems = { [weak self] in (self?.element.itemDrag, self?.element.holdsItem ?? false) }
+        listening.takesHand = { [weak self] first in self?.element.takesHand(first: first) ?? false }
+        listening.handSpace = { [weak self] in (self?.element.handSpace?.native as? UIKitElement)?.view }
         listening.listen(for: hearing)
         self.listening = hearing.isEmpty ? nil : listening
     }
 
-    /// The drag between views the view offers and takes (`MountedElement.dragAndDrop`).
+    /// The drag between views the view offers and takes (`MountedElement.dragAndDropOffer`).
     private func configureDragAndDrop(on view: UIView) {
-        let offered = element.dragAndDrop
-        guard offered != (dragAndDrop?.offered ?? .none) else { return }
+        let offered = element.dragAndDropOffer, carried = element.carriesLocalValue
+        guard offered != (dragAndDrop?.offered ?? .none) || carried != (dragAndDrop?.carriesPart ?? false) else { return }
         let dragAndDrop = dragAndDrop ?? UIKitDragAndDrop(view: view) { [weak self] heard in
             guard let self, let host else { return }
             element.hear(heard, in: host.runtime)
         }
-        dragAndDrop.offer(offered)
-        self.dragAndDrop = offered == .none ? nil : dragAndDrop
+        dragAndDrop.offer(offered, carriesPart: carried)
+        // The surface owning the part is the host layer's to say: the one its source offers it to, no surface around.
+        dragAndDrop.owner = { [weak self] in (self?.element.localDropTarget?.native as? UIKitElement)?.view }
+        self.dragAndDrop = offered == .none && !carried ? nil : dragAndDrop
     }
 }
 #endif

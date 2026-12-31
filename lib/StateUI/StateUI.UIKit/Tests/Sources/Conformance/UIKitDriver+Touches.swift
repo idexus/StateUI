@@ -17,7 +17,7 @@ extension UIKitDriver {
         guard let native = element.native as? UIKitElement, let view = native.view else {
             throw DriverCannot("touch \(element.type.name), which shows no view")
         }
-        renderer?.layOut()
+        runtime?.layOut()
         body(native.listening, view)
     }
 
@@ -35,9 +35,9 @@ extension UIKitDriver {
         }
     }
 
-    /// A press held on the view's middle: UIKit's press recognizer begun.
-    static func hold(_ listening: UIKitListening?, on view: UIView) {
-        guard let listening, listening.hearing.contains(.holds) else { return }
+    /// A long press on the view's middle: UIKit's press recognizer begun.
+    static func longPress(_ listening: UIKitListening?, on view: UIView) {
+        guard let listening, listening.hearing.contains(.longPresses) else { return }
         let press = DrivenPress(on: view)
         press.point = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
         listening.held(press)
@@ -48,9 +48,14 @@ extension UIKitDriver {
         guard let listening, listening.hearing.contains(.drags) else { return }
         let pan = DrivenPan(on: view)
         pan.start = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+        let window = view.window
+        let start = view.convert(pan.start, to: window)
+        let end = view.convert(CGPoint(x: pan.start.x + offset.x, y: pan.start.y + offset.y), to: window)
         for (state, share) in [(UIGestureRecognizer.State.began, 0.5), (.changed, 1.0), (.ended, 1.0)] {
             pan.driven = state
-            pan.point = CGPoint(x: pan.start.x + offset.x * share, y: pan.start.y + offset.y * share)
+            // The finger travels in the window while the view beneath it can move.
+            let point = CGPoint(x: start.x + (end.x - start.x) * share, y: start.y + (end.y - start.y) * share)
+            pan.point = view.convert(point, from: window)
             listening.dragged(pan)
         }
     }
@@ -78,13 +83,18 @@ extension UIKitDriver {
         }
     }
 
+    /// Whether a press reaches the view's own recognizer: it hears taps, or presses with no tap.
+    private static func hearsPresses(_ listening: UIKitListening) -> Bool {
+        !listening.hearing.isDisjoint(with: [.taps, .presses])
+    }
+
     func pressDown(_ listening: UIKitListening?, on view: UIView, at point: Point) {
         (view as? UIControl)?.sendActions(for: .touchDown)
         let pan = DrivenPan(on: view)
         pan.start = CGPoint(x: point.x, y: point.y)
         pan.point = pan.start
         press = (pan, false)
-        if let listening, listening.hearing.contains(.taps) { listening.press(.began, at: pan.start) }
+        if let listening, Self.hearsPresses(listening) { listening.press(.began, at: pan.start) }
         if let listening, listening.hearing.contains(.hand) { listening.hand(.began, moved: .zero, point: point) }
         guard let listening, listening.hearing.contains(.pointer) else { return }
         let down = DrivenPress(on: view)
@@ -95,13 +105,18 @@ extension UIKitDriver {
     func drag(_ listening: UIKitListening?, to point: Point) {
         guard let (pan, dragging) = press else { return }
         Self.track(pan.on, to: point)
-        if let listening, listening.hearing.contains(.taps) { listening.press(.changed, at: CGPoint(x: point.x, y: point.y)) }
+        if let listening, Self.hearsPresses(listening) { listening.press(.changed, at: CGPoint(x: point.x, y: point.y)) }
         if let listening, listening.hearing.contains(.hand) {
             listening.hand(.changed, moved: Point(x: point.x - Double(pan.point.x), y: point.y - Double(pan.point.y)))
         }
         pan.point = CGPoint(x: point.x, y: point.y)
         pan.driven = dragging ? .changed : .began
         press = (pan, true)
+        if let listening, listening.hearing.contains(.pointer) {
+            let moved = DrivenPress(on: pan.on)
+            (moved.point, moved.driven) = (pan.point, .changed)
+            listening.pressed(moved)
+        }
         guard let listening, listening.hearing.contains(.drags) else { return }
         listening.dragged(pan)
     }
@@ -113,7 +128,7 @@ extension UIKitDriver {
         if pan.on is UIKitSliderView { Self.track(pan.on, to: point) }
         (pan.on as? UIControl)?.sendActions(for: .touchUpInside)
         if let listening, listening.hearing.contains(.hand) { listening.hand(.ended, moved: .zero) }
-        if let listening, listening.hearing.contains(.taps) { listening.press(.ended, at: CGPoint(x: point.x, y: point.y)) }
+        if let listening, Self.hearsPresses(listening) { listening.press(.ended, at: CGPoint(x: point.x, y: point.y)) }
         pan.point = CGPoint(x: point.x, y: point.y)
         if dragging, let listening, listening.hearing.contains(.drags) {
             pan.driven = .ended
@@ -122,6 +137,25 @@ extension UIKitDriver {
         guard let listening, listening.hearing.contains(.pointer) else { return }
         let up = DrivenPress(on: pan.on)
         up.driven = .ended
+        up.point = pan.point
+        listening.pressed(up)
+    }
+
+    /// The touch under way taken away, as UIKit cancels one: a control's cancel, and each recognizer's cancelled
+    /// state told as its action tells it.
+    func takeAway(_ listening: UIKitListening?) {
+        guard let (pan, dragging) = press else { return }
+        press = nil
+        (pan.on as? UIControl)?.sendActions(for: .touchCancel)
+        if let listening, listening.hearing.contains(.hand) { listening.hand(.cancelled, moved: .zero) }
+        if let listening, Self.hearsPresses(listening) { listening.press(.cancelled, at: pan.point) }
+        if dragging, let listening, listening.hearing.contains(.drags) {
+            pan.driven = .cancelled
+            listening.dragged(pan)
+        }
+        guard let listening, listening.hearing.contains(.pointer) else { return }
+        let up = DrivenPress(on: pan.on)
+        up.driven = .cancelled
         up.point = pan.point
         listening.pressed(up)
     }

@@ -7,7 +7,7 @@
 /// How heavy the strokes of the words are, from the lightest to the heaviest: the weights 400, 500, 600 and 700 of
 /// the font.
 ///
-///     Text("3 unread").fontWeight(.semibold)
+///     Text("3 unread").font(.weight(.semibold))
 public enum FontWeight: Int32, Sendable, CaseIterable {
     /// The font's ordinary weight.
     case regular = 0

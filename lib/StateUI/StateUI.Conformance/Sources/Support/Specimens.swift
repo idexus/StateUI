@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// One element of each kind the library declares, as small as it can be and standing where an application puts
-/// one: a control in a stack, a span in a label's words, a menu's item in a view's menu, a toolbar's on its page's
+/// one: a control in a stack, a span in a text's words, a menu's item in a view's menu, a toolbar's on its page's
 /// bar, an arrangement as the page. What a tier's cases dress, so a case written once
 /// covers its member on every element wearing the tier.
 /// Design: docs/design/host/conformance.md#a-tiers-cases
@@ -19,20 +19,20 @@
         case "Button": return dressing.dress(Button())
         case "Canvas": return dressing.dress(Bare(contract: CanvasContract.self))
         case "Capsule": return dressing.dress(Capsule())
-        case "CheckBox": return dressing.dress(Bare(contract: CheckBoxContract.self))
+        case ToggleContract.name: return dressing.dress(Bare(contract: ToggleContract.self))
         case "ColorPicker": return dressing.dress(ColorPicker(Color(hex: 0x4682B4)))
         case "DatePicker": return dressing.dress(Bare(contract: DatePickerContract.self))
         case "Separator": return dressing.dress(Separator())
         case "Ellipse": return dressing.dress(Ellipse())
         case "Grid": return dressing.dress(Grid())
-        case "HStack": return dressing.dress(HStack())
         case "Image": return dressing.dress(Bare(contract: ImageContract.self))
         case "ItemsView": return dressing.dress(ItemsView(0..<20) { Text("Item \($0)") }.width(240).height(160))
-        case "MotionLayout":
-            return dressing.dress(AnyView(MotionLayout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Space() } placements: { _, _ in [] }))
+        case "Layout":
+            return dressing.dress(Layout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() } placements: { _, _ in [] })
         case "Text": return dressing.dress(Text())
+        // Words alone, so a press on it is the toolbar's own (`toolbarWithAButton`).
+        case "Toolbar": return dressing.dress(Toolbar { Label("Item", icon: nil) })
         case "Line": return dressing.dress(Bare(contract: LineContract.self))
-        case "Link": return dressing.dress(Link("Swift", address: "https://www.swift.org"))
         case "Map": return dressing.dress(Map())
         case "Path": return dressing.dress(Bare(contract: PathContract.self))
         case "Picker": return dressing.dress(Picker(["One"], selection: State(wrappedValue: "One").projectedValue))
@@ -40,21 +40,55 @@
         case "Polyline": return dressing.dress(Bare(contract: PolylineContract.self))
         case "ProgressBar": return dressing.dress(Bare(contract: ProgressBarContract.self))
         case "Rectangle": return dressing.dress(Rectangle())
-        case "Fill": return dressing.dress(Fill())
+        case "Surface": return dressing.dress(Surface())
+        case "SafeAreaInset":
+            // Written through its modifier, as an application writes it: the inset around words.
+            return dressing.dress(AnyView(Text("Body").safeAreaInset(edge: .bottom) { Text("Bar") }))
         case "ScrollView": return dressing.dress(ScrollView())
         case "SearchField": return dressing.dress(Bare(contract: SearchFieldContract.self))
         case "Slider": return dressing.dress(Bare(contract: SliderContract.self))
-        case "Space": return dressing.dress(Space())
+        case "Spacer": return dressing.dress(Spacer())
         case "Stepper": return dressing.dress(Bare(contract: StepperContract.self))
-        case "Switch": return dressing.dress(Bare(contract: SwitchContract.self))
         case "TextEditor": return dressing.dress(Bare(contract: TextEditorContract.self))
         case "TextField": return dressing.dress(Bare(contract: TextFieldContract.self))
         case "TimePicker": return dressing.dress(Bare(contract: TimePickerContract.self))
-        case "VStack": return dressing.dress(VStack())
+        case "SplitView": return dressing.dress(SplitView(.horizontal))
+        case "Stack": return dressing.dress(VStack())
         case "WebView": return dressing.dress(Bare(contract: WebViewContract.self))
         case "ZStack": return dressing.dress(ZStack())
-        default: return nil
+        default:
+            if let form = ButtonKind.allCases.first(where: { Self.name(ButtonContract.kind, $0) == element }) {
+                // A link's form stands as a link does - holding an address, the page's own `<a>` on the Web.
+                let button = Button().setValue(ButtonContract.kind, form)
+                return dressing.dress(form == .link ? button.setValue(ButtonContract.address, "https://www.swift.org") : button)
+            }
+            let form = ToggleKind.allCases.first { Self.name(ToggleContract.kind, $0) == element }
+            return form.map { dressing.dress(Bare(contract: ToggleContract.self).setValue(ToggleContract.kind, $0)) }
         }
+    }
+
+    /// The specimens an element stands as, one a form, where its kind makes another control: each case of a tier it
+    /// wears runs on each. The automatic form is one of the others on every host.
+    /// Design: docs/design/contracts/dictionary.md#a-form-never-having-a-member
+    static let forms: [String: [String]] = [
+        ToggleContract.name: ToggleForm.allCases.map { name(ToggleContract.kind, $0.kind) },
+        ButtonContract.name: ButtonKind.allCases.map { name(ButtonContract.kind, $0) },
+    ]
+
+    /// The name of a specimen of the element `kind` belongs to, made in `form`: `Toggle(switch)`.
+    nonisolated static func name<Element: ElementContract, Form>(_ kind: ElementProperty<Element, Form>, _ form: Form) -> String {
+        "\(Element.name)(\(form))"
+    }
+
+    /// The element a specimen's name names, its form cut off: `Toggle` of `Toggle(switch)`.
+    nonisolated public static func element(of specimen: String) -> String {
+        specimen.firstIndex(of: "(").map { String(specimen[..<$0]) } ?? specimen
+    }
+
+    /// The form a specimen's name names - `switch` of `Toggle(switch)` - nil for a specimen of every form.
+    nonisolated public static func form(of specimen: String) -> String? {
+        guard let open = specimen.firstIndex(of: "("), specimen.hasSuffix(")") else { return nil }
+        return String(specimen[specimen.index(after: open)..<specimen.index(before: specimen.endIndex)])
     }
 
     /// `element`'s control wearing `worn`, found by `id` - or words naming the element that stands in no stack, which
@@ -65,30 +99,36 @@
         return AnyView(view)
     }
 
+    /// A toolbar in content holding a button, wearing `worn`, found by the id "specimen": for what is read by a bar's
+    /// buttons, or leaves with them.
+    public static func toolbarWithAButton(_ worn: [any Worn] = []) -> AnyView {
+        AnyView(Dressing(worn).dress(Toolbar { Button("Item") {} }))
+    }
+
     /// The layout `layout` - a stack, a grid, a ZStack or a scroll view - holding `child`, wearing `worn`, found by
     /// the id "specimen"; words naming the layout for any other element, which the case finding it then fails on.
     public static func holding(_ layout: String, _ child: some View, _ worn: [any Worn] = []) -> AnyView {
         let dressing = Dressing(worn)
         let view: any View = switch layout {
         case "Grid": dressing.dress(Grid { child })
-        case "HStack": dressing.dress(HStack { child })
         case "ScrollView": dressing.dress(ScrollView { child })
-        case "VStack": dressing.dress(VStack { child })
+        case "SplitView": dressing.dress(SplitView(.horizontal) { child })
+        case "Stack": dressing.dress(VStack { child })
         case "ZStack": dressing.dress(ZStack { child })
-        case "MotionLayout": dressing.dress(AnyView(Specimens.motionLayout(holding: child)))
+        case "Layout": dressing.dress(Specimens.layout(holding: child))
         default: Text("no layout \(layout) holding a child")
         }
         return AnyView(view)
     }
 
-    /// A motion layout holding `child` across its whole room, as a ZStack holds a child naming no area.
-    public static func motionLayout(holding child: some View) -> some View {
-        MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in child } placements: { room, _ in [Placement(room)] }
+    /// A custom layout holding `child` across its whole room, as a ZStack holds a child naming no area.
+    public static func layout(holding child: some View) -> Layout<[Int], Int, Double> {
+        Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in child } placements: { context, _ in [Placement(context.bounds)] }
     }
 
     /// A page holding `element`'s specimen wearing `worn` where an application puts one, `beside` it on the page. A
     /// session finds it by the id "specimen", or - a span, an arrangement - as the one element of its kind
-    /// (`Session.specimen(_:)`).
+    /// (`CaseHarness.specimen(_:)`).
     public static func page(_ element: String, _ worn: [any Worn] = [], beside: [any View] = []) -> AnyView {
         // Chosen by name, so held as `any View` and handed on as its node.
         AnyView(chosen(element, worn, beside: beside))
@@ -100,10 +140,35 @@
         let others: [any View] = beside
         switch element {
         case "TextSpan":
-            return VStack { Beside([Text().spans { dressing.wear(TextSpan("Some words")) }] + others) }
+            return VStack { Beside([Text { dressing.wear(TextSpan("Some words")) }] + others) }
         case "MenuItem":
             return VStack {
                 Beside([Text("Row").contextMenu { dressing.wear(MenuItem("Copy")).id(dressing.id) }.id("row")] + others)
+            }
+        case "Menu":
+            return VStack {
+                Beside([
+                    Text("Row").contextMenu { dressing.wear(Menu("Copy") { Button("Inner") }).id(dressing.id) }.id("row"),
+                ] + others)
+            }
+        case "MenuHeading":
+            return VStack {
+                Beside([
+                    Text("Row").contextMenu {
+                        Button("Copy") {}
+                        dressing.wear(Text("Size")).id(dressing.id)
+                        Button("Fit") {}
+                    }.id("row"),
+                ] + others)
+            }
+        case "MenuPicker":
+            return VStack {
+                Beside([
+                    Text("Row").contextMenu {
+                        dressing.wear(Picker(["S", "M"], selection: State(wrappedValue: "S").projectedValue))
+                            .id(dressing.id)
+                    }.id("row"),
+                ] + others)
             }
         case "MenuToggle":
             return VStack {
@@ -124,7 +189,13 @@
         case "ToolbarLabel":
             return NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 DeclaringPage(beside: others, key: "\(worn)", labels: {
-                    [dressing.wear(ToolbarLabel("Saved")).id(dressing.id)]
+                    [dressing.wear(ToolbarLabel(Text("Saved"))).id(dressing.id)]
+                })
+            } destination: { _ in Text("Pushed") }
+        case "ToolbarSearchField":
+            return NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                DeclaringPage(beside: others, key: "\(worn)", search: {
+                    dressing.wear(SearchField(State(wrappedValue: "").projectedValue)).id(dressing.id)
                 })
             } destination: { _ in Text("Pushed") }
         case "ToolbarGroup":
@@ -137,8 +208,8 @@
             return dressing.wear(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { Beside([Text("Root")] + others) }
             } destination: { _ in Text("Pushed") })
-        case "SplitView":
-            return dressing.wear(SplitView {
+        case "SidebarView":
+            return dressing.wear(SidebarView {
                 Text("Sidebar")
             } detail: { VStack { Beside([Text("Detail")] + others) } }
             .showsSidebar(State(wrappedValue: true).projectedValue))
@@ -149,11 +220,12 @@
         }
     }
 
-    /// Every element wearing `tier`, in the library's order.
+    /// Every element wearing `tier`, in the library's order - an element whose kind makes another control once a
+    /// form, `Toggle(switch)`.
     public static func wearing(_ tier: any Contract.Type) -> [String] {
         LibraryContracts.elements
             .filter { element in element.worn.contains { ObjectIdentifier($0) == ObjectIdentifier(tier) } }
-            .map { $0.nodeType.name }
+            .flatMap { forms[$0.nodeType.name] ?? [$0.nodeType.name] }
     }
 }
 
@@ -186,18 +258,13 @@ public struct WindowSessionPage: View {
     }
 }
 
-/// A page declaring items, settings, groups and words for its bar - each item standing where its own placement says
-/// - and a title view, over words and what stands beside them; built again whenever `key` changes or a state it reads
-/// is written.
-public struct DeclaringPage: View {
+/// A page with actions, settings, labels and search. A change to `key` builds it again.
+@_spi(Host) public struct DeclaringPage: View {
     /// What stands beside its words.
     let beside: [any View]
 
     /// What it declares, said as words: a change in them builds it again.
     let key: String
-
-    /// The view it declares in its title's place; nil for none.
-    let title: (any View)?
 
     /// Its items, each standing where its own placement says.
     let items: @MainActor () -> [ToolbarButton]
@@ -211,34 +278,37 @@ public struct DeclaringPage: View {
     /// Its words, after its groups.
     let labels: @MainActor () -> [ToolbarLabel]
 
-    /// A page declaring `items`, `toggles`, `groups`, `labels` and `title`, `beside` its words.
+    /// Its search, after its words; nil for none.
+    let search: (@MainActor () -> SearchField)?
+
+    /// A page declaring `items`, `toggles`, `groups`, `labels` and `search`, `beside` its words.
     public init(
-        beside: [any View] = [], key: String = "", title: (any View)? = nil,
+        beside: [any View] = [], key: String = "",
         _ items: @escaping @MainActor () -> [ToolbarButton] = { [] },
         toggles: @escaping @MainActor () -> [ToolbarToggle] = { [] },
         groups: @escaping @MainActor () -> [ToolbarGroup] = { [] },
-        labels: @escaping @MainActor () -> [ToolbarLabel] = { [] }
+        labels: @escaping @MainActor () -> [ToolbarLabel] = { [] },
+        search: (@MainActor () -> SearchField)? = nil
     ) {
         self.beside = beside
         self.key = key
-        self.title = title
         self.toggles = toggles
         self.items = items
         self.groups = groups
         self.labels = labels
+        self.search = search
     }
 
     public var body: some View {
-        let (items, toggles, groups, labels) = (self.items, self.toggles, self.groups, self.labels)
+        let (items, toggles, groups, labels, search) = (self.items, self.toggles, self.groups, self.labels, self.search)
         let words = VStack { Beside([Text("Page")] + beside) }
-        let declared = words.toolbar {
+        return words.toolbar {
             items()
             toggles()
             groups()
             labels()
+            if let search { search() }
         }
-        guard let title else { return declared }
-        return declared.titleView { AnyView(title) }
     }
 }
 

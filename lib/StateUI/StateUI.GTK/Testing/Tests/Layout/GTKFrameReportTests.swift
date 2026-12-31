@@ -23,15 +23,14 @@ private struct FramesPage: View {
                 .fill(.steelBlue)
                 .width(wide ? 200 : 120)
                 .height(60)
-                .frame(into: $room)
-                .onFrameChanged { frame in said = "\(Int(frame.width))x\(Int(frame.height))" }
-            GeometryReader { frame in Text("reader \(Int(frame.width))") }
+                .samples(\.layoutFrame, into: $room)
+                .samples(\.layoutFrame) { frame in said = "\(Int(frame.width))x\(Int(frame.height))" }
+            GeometryReader { geometry in Text("reader \(Int(geometry.size.width))") }
                 .width(90)
                 .height(20)
-            Button("Widen").onClicked { wide = true }
+            Button("Widen") { wide = true }
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
@@ -42,9 +41,9 @@ private struct PlacedOnAPage: View {
     var body: some View {
         let heard = self.heard
         return VStack {
-            Text("top").onFrameChanged(in: .global) { frame in heard.values.append("window \(Int(frame.y))") }
+            Text("top").samples(\.layoutFrame[in: .global]) { frame in heard.values.append("window \(Int(frame.y))") }
         }
-        .onFrameChanged(in: .safeArea) { frame in heard.values.append("page \(Int(frame.y))") }
+        .samples(\.layoutFrame[in: .safeArea]) { frame in heard.values.append("page \(Int(frame.y))") }
         .pageTitle("Placed")
     }
 }
@@ -54,7 +53,7 @@ final class GTKFrameReportTests: XCTestCase {
     /// A view the tree reads says where it stands once laid out: its state, its handler and a reader's content.
     func testAReadViewSaysWhereItStands() {
         onUIThread {
-            let host = GTKRenderer.running { FramesPage() }
+            let host = GTKRuntime.running { FramesPage() }
             let expected = ["said 120x60", "room 120x60", "reader 90"]
             host.settle { host.views(GTKTextView.self).map(\.text) == expected }
 
@@ -65,21 +64,22 @@ final class GTKFrameReportTests: XCTestCase {
     /// A view the tree reads says where it stands in the frame's layout that placed it, before the frame is drawn:
     /// no display frame comes between - a sidebar's slide lays a page out every frame. A frame its readers said in
     /// hears nothing more, one that laid the window out again moving nothing among them, so the layout widening it
-    /// comes in a frame they said nothing in yet.
+    /// comes in a frame they said nothing in yet. The view takes its width at once: a width on its way is another
+    /// layout every frame.
     func testAViewSaysWhereItStandsInTheLayoutThatPlacedIt() throws {
         try onUIThread {
             let wide = State(wrappedValue: false)
             let heard = Received<Double>()
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.steelBlue)
                         .width(wide.wrappedValue ? 200 : 120)
                         .height(60)
-                        .onEvent(ViewContract.frameChanged) { heard.values.append($0[2]) }
+                        .motionLaw(.none)
+                        .hearsLayoutFrame { heard.values.append($0[2]) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.settle { heard.values.last == 120 }
             let window = host.window ?? GTKTestHost.window
@@ -115,16 +115,15 @@ final class GTKFrameReportTests: XCTestCase {
     func testAViewSaysNothingBeforeItIsLaidOut() {
         onUIThread {
             let heard = Received<[Double]>()
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.steelBlue)
                         .width(120)
                         .height(60)
-                        .onEvent(ViewContract.frameChanged) { heard.values.append($0) }
+                        .hearsLayoutFrame { heard.values.append($0) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.settle { !heard.values.isEmpty }
 
@@ -135,7 +134,7 @@ final class GTKFrameReportTests: XCTestCase {
     /// A view that moves says where it stands again, and one that stands still says nothing twice.
     func testAViewThatMovesSaysItAgain() throws {
         try onUIThread {
-            let host = GTKRenderer.running { FramesPage() }
+            let host = GTKRuntime.running { FramesPage() }
             host.settle { host.views(GTKTextView.self).first?.text == "said 120x60" }
 
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
@@ -150,7 +149,7 @@ final class GTKFrameReportTests: XCTestCase {
     func testThePagesCornerIsBeneathItsHeaderBar() {
         onUIThread {
             let heard = Received<String>()
-            let host = GTKRenderer.running { PlacedOnAPage(heard: heard) }
+            let host = GTKRuntime.running { PlacedOnAPage(heard: heard) }
             let lastWindow = { heard.values.last { $0.hasPrefix("window") }.flatMap { Int($0.dropFirst(7)) } ?? 0 }
             host.settle { lastWindow() > 0 }
 

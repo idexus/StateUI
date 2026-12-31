@@ -25,8 +25,28 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
     /// The pages as the tree last gave them.
     private var pages: [UIViewController] = []
 
+    /// Whether `page` is one the tree gave the stack, wherever UIKit stands it now.
+    func holds(_ page: UIViewController) -> Bool { pages.contains { $0 === page } }
+
+    /// Whether UIKit's More list shows this controller's page on its own stack, whose bars this one's would speak for.
+    /// Design: docs/design/platforms/uikit/pages.md#tabs
+    var isLent: Bool { viewControllers.isEmpty && !pages.isEmpty }
+
+    /// Whether a More list shows the tab it stands in, on the list's own stack, between it and `outer`, a stack around it.
+    func standsOnAMoreList(under outer: UIViewController?) -> Bool {
+        var each = parent
+        while let holder = each, holder !== outer {
+            if holder === holder.tabBarController?.moreNavigationController { return true }
+            each = holder.parent
+        }
+        return false
+    }
+
     /// Whether each page shows the bar, as it says.
     var showsBar: (UIViewController) -> Bool = { _ in true }
+
+    /// What runs as a page on the stack was laid out, its insets those UIKit gives it where it stands.
+    var onPageLaidOut: (() -> Void)?
 
     /// What runs as the bar takes another width - laid out the first time, the device turned, the window resized.
     var onBarResized: (() -> Void)?
@@ -34,6 +54,7 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        fitSearch()
         guard navigationBar.bounds.width != barWidth else { return }
         barWidth = navigationBar.bounds.width
         onBarResized?()
@@ -57,7 +78,7 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
         fatalError("UIKitNavigationController is made in code")
     }
 
-    /// Shows `pages`, the last on top: moving there as a push or a pop as the host layer says (`PathChange`).
+    /// Shows `pages`, the last on top: moving there as a push or a pop as the host layer says (`StackPathChange`).
     /// Design: docs/design/host/pages.md#a-path-that-changes
     func setPages(_ pages: [UIViewController], reducingMotion: Bool) {
         defer { showTopsBar() }
@@ -70,7 +91,7 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
         guard !pages.elementsEqual(self.pages, by: ===) || !viewControllers.elementsEqual(pages, by: ===) else {
             return
         }
-        let change = PathChange.of(from: viewControllers, to: pages, same: ===)
+        let change = StackPathChange.of(from: viewControllers, to: pages, same: ===)
         self.pages = pages
         let moves = (change?.moves(reducingMotion: reducingMotion) ?? false) && view.window != nil
         setViewControllers(pages, animated: moves)
@@ -81,10 +102,24 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
 
     /// Shows the bar or hides it, as the page on top says, and the toolbar while the page holds items for it.
     func showTopsBar() {
+        guard !isLent else { return }
         let hidden = !(viewControllers.last.map(showsBar) ?? true)
         if hidden != isNavigationBarHidden { setNavigationBarHidden(hidden, animated: false) }
         let bare = Self.holdsNoToolbarItems(viewControllers.last)
         if bare != isToolbarHidden { setToolbarHidden(bare, animated: false) }
+        fitSearch()
+    }
+
+    /// Hands the search the top page's foot holds as a view of its own the room the other items leave: as they come, and as
+    /// the toolbar takes another width.
+    private func fitSearch() {
+        viewControllers.last?.toolbarItems?.lazy.compactMap { $0.customView as? UIKitBarSearchHolder }.first?
+            .fit(in: toolbar, window: viewIfLoaded?.window)
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        fitSearch()
     }
 
     /// Whether `page` holds nothing for the toolbar.

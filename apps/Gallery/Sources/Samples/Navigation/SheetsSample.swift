@@ -1,13 +1,14 @@
 import StateUI
 
 /// Pages presented in a sheet: a stack whose pages put their actions on the sheet's bar - at its start and its end,
-/// in a group, with a menu, a setting and the overflow - and tabs, each a stack with actions of its own.
+/// in a group, with a menu, a setting and the overflow - tabs, each a stack with actions of its own, and a page with no
+/// stack, its actions at its foot.
 struct SheetsSample: SampleContent {
     static let id = "sheets"
     static let title = "Sheets"
-    static let summary = "A stack in a sheet with its bar's actions, and tabs in a sheet."
+    static let summary = "A stack in a sheet with its bar's actions, tabs in a sheet, and a page with a bar at its foot."
 
-    var examples: [Example] { [Example(StackInASheet()), Example(TabsInASheet())] }
+    var examples: [Example] { [Example(StackInASheet()), Example(TabsInASheet()), Example(PageInASheet())] }
 }
 
 /// A stack presented in a sheet, its pages' actions on the sheet's bar.
@@ -19,20 +20,18 @@ private struct StackInASheet: ExampleContent {
     var body: some View {
         VStack {
             Text("Present the sheet, press its actions and push a page.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Button("Present the stack")
+            Button("Present the stack") { presented = true }
                 .accessibilityIdentifier("sheets.stack")
-                .horizontalAlignment(.center)
-                .onClicked { presented = true }
+                .alignment(horizontal: .center)
                 .sheet(isPresented: $presented) {
                     DraftSheet(said: $said)
                 }
 
             Text(said)
-                .fontSize(13)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(12)
@@ -44,7 +43,7 @@ private struct StackInASheet: ExampleContent {
             + "Undo at the start, Save and Add as one group at the end, the pin a setting, Delete in the "
             + "overflow, beside the sheet's close button. A pushed page brings its own; Help, the stack's own, "
             + "stands on every page.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -63,62 +62,54 @@ private struct DraftSheet: View {
                 Text(said)
                 Text(pinned ? "Pinned" : "Not pinned")
                     .textColor(Palette.subtle)
-                Button("Push a page")
+                Button("Push a page") { path.append(path.count + 1) }
                     .accessibilityIdentifier("sheets.push")
-                    .onClicked { path.append(path.count + 1) }
             }
             .spacing(16)
             .padding(24)
             .galleryPage("Draft")
             .toolbar {
-                ToolbarButton("Undo")
+                Button("Undo") { said = "Undone." }
                     .id("sheet.undo")
                     .placement(at: .start)
-                    .onClicked { said = "Undone." }
 
                 ToolbarGroup {
-                    ToolbarButton("Save")
+                    Button("Save") { said = "Saved." }
                         .id("sheet.save")
-                        .onClicked { said = "Saved." }
-                        .menu(.split) {
-                            MenuItem("Save a copy")
+                        .menu {
+                            Button("Save a copy") { said = "Saved a copy." }
                                 .id("sheet.saveCopy")
-                                .onClicked { said = "Saved a copy." }
                         }
 
-                    ToolbarButton("Add")
-                        .id("sheet.add")
-                        .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                        .onClicked { said = "Added." }
+                    Button {
+                        said = "Added."
+                    } label: {
+                        Label("Add", icon: "menu_duplicate.png")
+                    }
+                    .id("sheet.add")
                 }
 
-                ToolbarToggle("Pin", isOn: $pinned)
+                Toggle(isOn: $pinned) { Label("Pin", icon: pinned ? "menu_star_on.png" : "menu_star.png") }
                     .id("sheet.pin")
-                    .icon(
-                        ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
-                        on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
 
-                ToolbarButton("Delete")
+                Button("Delete") { said = "Deleted." }
                     .id("sheet.delete")
                     .placement(at: .overflow)
                     .role(.destructive)
-                    .onClicked { said = "Deleted." }
             }
         } destination: { number in
             Text("Page \(number)")
                 .padding(24)
                 .galleryPage("Page \(number)")
                 .toolbar {
-                    ToolbarButton("Share")
+                    Button("Share") { said = "Shared page \(number)." }
                         .id("sheet.share")
-                        .onClicked { said = "Shared page \(number)." }
                 }
         }
         // The stack's own action, on the bar of every page it shows.
         .toolbar {
-            ToolbarButton("Help")
+            Button("Help") { said = "Help for every page." }
                 .id("sheet.help")
-                .onClicked { said = "Help for every page." }
         }
     }
 }
@@ -128,25 +119,27 @@ private struct DraftSheet: View {
 private struct TabsInASheet: ExampleContent {
     // listing: TabsInASheet
     @State private var presented = false
+    @State private var bound = true
     @State private var said = "Nothing done yet."
 
     var body: some View {
         VStack {
-            Text("Present the tabs, change tabs and press each tab's actions.")
-                .fontSize(12)
+            Text("Present the tabs, change and swap them, press each tab's actions and close Drafts while it shows.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Button("Present the tabs")
+            Toggle("Bind the selection", isOn: $bound)
+                .accessibilityIdentifier("sheets.bound")
+
+            Button("Present the tabs") { presented = true }
                 .accessibilityIdentifier("sheets.tabs")
-                .horizontalAlignment(.center)
-                .onClicked { presented = true }
+                .alignment(horizontal: .center)
                 .sheet(isPresented: $presented) {
-                    MailSheet(said: $said)
+                    MailSheet(said: $said, bound: bound)
                 }
 
             Text(said)
-                .fontSize(13)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(12)
@@ -155,8 +148,9 @@ private struct TabsInASheet: ExampleContent {
 
     var notes: (any View)? {
         Text("Each tab is a stack of its own: its bar, its actions and its pushed pages stay with it as the tabs "
-            + "change, and the sheet's close button stands on every tab's bar.")
-            .fontSize(12)
+            + "change, and the sheet's close button stands on every tab's bar. A tab closed while it shows leaves "
+            + "the other shown, and the selection follows it; swapped, the tab shown stays shown.")
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -167,58 +161,81 @@ private struct MailSheet: View {
     enum Tab: Hashable, CaseIterable { case inbox, drafts }
 
     @Binding var said: String
+    let bound: Bool
     @State private var tab: Tab = .inbox
+    @State private var offered = Tab.allCases
     @State private var inbox: [Int] = []
     @State private var drafts: [Int] = []
 
     var body: some View {
-        TabView(Tab.allCases) { tab in
+        if bound {
+            tabs.selection($tab)
+                // Heard after the tab the user chose is written: never for one the code selects.
+                .onSelectionChanged { said = "Opened the \(tab) tab." }
+        } else {
+            // Unbound, the tab view keeps the tab the user chose itself - swapped too.
+            tabs.onSelectionChanged { said = "Opened another tab." }
+        }
+    }
+
+    private var tabs: TabView<Tab> {
+        TabView(offered) { tab in
             switch tab {
             case .inbox:
                 NavigationStack($inbox) {
                     page("Inbox", path: $inbox)
                         .toolbar {
-                            ToolbarButton("Refresh")
+                            Button("Refresh") { said = "Refreshed the inbox." }
                                 .id("tabs.refresh")
-                                .onClicked { said = "Refreshed the inbox." }
                         }
                 } destination: { number in
                     Text("Message \(number)").padding(24).galleryPage("Message \(number)")
                 }
                 .pageTitle("Inbox")
-                .pageIcon(ImageSource(light: "tab_pages.png", dark: "tab_pages_dark.png"))
+                .pageIcon("tab_pages.png")
 
             case .drafts:
                 NavigationStack($drafts) {
                     page("Drafts", path: $drafts)
                         .toolbar {
                             ToolbarGroup {
-                                ToolbarButton("New")
+                                Button {
+                                    said = "Started a draft."
+                                } label: {
+                                    Label("New", icon: "menu_duplicate.png")
+                                }
                                     .id("tabs.new")
-                                    .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                                    .onClicked { said = "Started a draft." }
-                                ToolbarButton("Send all")
+                                Button("Send all") { said = "Sent every draft." }
                                     .id("tabs.send")
-                                    .onClicked { said = "Sent every draft." }
                             }
                         }
                 } destination: { number in
                     Text("Draft \(number)").padding(24).galleryPage("Draft \(number)")
                 }
                 .pageTitle("Drafts")
-                .pageIcon(ImageSource(light: "tab_code.png", dark: "tab_code_dark.png"))
+                .pageIcon("tab_code.png")
             }
         }
-        .selection($tab)
     }
 
-    /// A tab's first page: its name, and a button pushing a page onto its stack.
+    private func closeOrOpenDrafts() {
+        if let index = offered.firstIndex(of: .drafts) { offered.remove(at: index) } else { offered.append(.drafts) }
+    }
+
+    /// A tab's first page: its name, a button pushing a page onto its stack and one closing or opening Drafts.
     private func page(_ name: String, path: Binding<[Int]>) -> some View {
         VStack {
             Text(said)
-            Button("Push a page")
+            if bound { Text("The selection holds \(tab).") }
+            Button("Push a page") { path.wrappedValue.append(path.wrappedValue.count + 1) }
                 .accessibilityIdentifier("tabs.push.\(name.lowercased())")
-                .onClicked { path.wrappedValue.append(path.wrappedValue.count + 1) }
+            // Closed while it shows, Drafts leaves Inbox shown and the selection follows: nobody chose a tab, so
+            // `onSelectionChanged` stays silent.
+            Button(offered.contains(.drafts) ? "Close Drafts" : "Open Drafts", action: closeOrOpenDrafts)
+                .accessibilityIdentifier("tabs.drafts.\(name.lowercased())")
+            // Moved, the tab shown stays shown at its new place.
+            Button("Swap the tabs") { offered.reverse() }
+                .accessibilityIdentifier("tabs.swap.\(name.lowercased())")
         }
         .spacing(16)
         .padding(24)
@@ -226,3 +243,52 @@ private struct MailSheet: View {
     }
 }
 // listing: end
+
+/// A page presented in a sheet with no stack: its actions on the bar at its foot.
+private struct PageInASheet: ExampleContent {
+    // listing: PageInASheet
+    @State private var presented = false
+    @State private var said = "Nothing done yet."
+
+    var body: some View {
+        VStack {
+            Text("Present the page and answer at its foot.")
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Button("Present the page") { presented = true }
+                .accessibilityIdentifier("sheets.page")
+                .alignment(horizontal: .center)
+                .sheet(isPresented: $presented) {
+                    Text("Keep this draft?")
+                        .padding(24)
+                        .galleryPage("Draft")
+                        .toolbar(.bottom) {
+                            Button("Discard") { answer("Discarded.") }
+                                .id("page.discard")
+                                .placement(at: .start)
+                            Button("Keep") { answer("Kept.") }
+                                .id("page.keep")
+                        }
+                }
+
+            Text(said)
+                .font(.monospaced.size(13))
+                .textColor(Palette.accent)
+        }
+        .spacing(12)
+    }
+
+    private func answer(_ words: String) {
+        said = words
+        presented = false
+    }
+    // listing: end
+
+    var notes: (any View)? {
+        Text("A page needs no stack for the bar at its foot. The bar at a sheet's top comes with a stack alone, "
+            + "as in the examples above.")
+            .font(.size(12))
+            .textColor(Palette.subtle)
+    }
+}

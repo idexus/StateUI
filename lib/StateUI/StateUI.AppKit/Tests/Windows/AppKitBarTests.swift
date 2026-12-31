@@ -16,12 +16,12 @@ final class AppKitBarTests: XCTestCase {
     /// Mission Control and VoiceOver.
     @MainActor
     func testAWindowSayingNoTitleIsNamedByTheApplication() throws {
-        let renderer = AppKitRenderer.running { Text("Untitled") }
-        defer { renderer.finish() }
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        let host = AppKitRuntime.running { Text("Untitled") }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
 
-        XCTAssertFalse(renderer.runtime.core.applicationName.isEmpty)
-        XCTAssertEqual(window.title, renderer.runtime.core.applicationName)
+        XCTAssertFalse(host.runtime.core.applicationName.isEmpty)
+        XCTAssertEqual(window.title, host.runtime.core.applicationName)
     }
 
     /// The title area a sidebar's page says is text at the trailing edge of the window's title bar, in the system's
@@ -29,12 +29,12 @@ final class AppKitBarTests: XCTestCase {
     /// background declared keeps the system's colors: on the toolbar's material it could vanish.
     @MainActor
     func testTheTitleAreaStandsAtTheTrailingEdgeInSystemColors() throws {
-        let renderer = testRenderer(resourceDirectory: TestPictures.directory, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
+        defer { host.finish() }
 
-        renderer.applyForTesting(flyoutTree(bar(background: nil), menu: menu()))
+        host.applyForTesting(flyoutTree(bar(background: nil), menu: menu()))
 
-        let controller = try XCTUnwrap(renderer.windowsForTesting.first)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
         let window = try XCTUnwrap(controller.window)
         let accessory = try XCTUnwrap(controller.titleAccessoryForTesting)
         let cluster = controller.titleClusterForTesting
@@ -58,13 +58,13 @@ final class AppKitBarTests: XCTestCase {
     /// application: a Mac window names none of itself.
     @MainActor
     func testTakingTheBarAwayLeavesThePlainNativeWindowChrome() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
-        renderer.applyForTesting(flyoutTree(bar(), menu: menu()))
-        renderer.applyForTesting(flyoutTree(bar().mapValues { _ in .nothing }, menu: menu().mapValues { _ in .nothing }))
+        host.applyForTesting(flyoutTree(bar(), menu: menu()))
+        host.applyForTesting(flyoutTree(bar().mapValues { _ in .nothing }, menu: menu().mapValues { _ in .nothing }))
 
-        let controller = try XCTUnwrap(renderer.windowsForTesting.first)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
         let window = try XCTUnwrap(controller.window)
         XCTAssertTrue(window.toolbar === controller.toolbarForTesting.toolbar)
         XCTAssertNil(controller.titleAccessoryForTesting)
@@ -79,12 +79,12 @@ final class AppKitBarTests: XCTestCase {
     /// and the title area takes the declared foreground there.
     @MainActor
     func testADeclaredBarColorPaintsTheBandAndColorsTheTitleArea() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
-        renderer.applyForTesting(flyoutTree(bar(), menu: menu()))
+        host.applyForTesting(flyoutTree(bar(), menu: menu()))
 
-        let controller = try XCTUnwrap(renderer.windowsForTesting.first)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
         let window = try XCTUnwrap(controller.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
         XCTAssertTrue(window.titlebarAppearsTransparent)
@@ -97,17 +97,17 @@ final class AppKitBarTests: XCTestCase {
     /// The title area follows what the sidebar's page says, in the same toolbar and accessory.
     @MainActor
     func testTheTitleAreaUpdatesInPlace() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
-        renderer.applyForTesting(flyoutTree(bar(), menu: menu(title: "Notes")))
+        host.applyForTesting(flyoutTree(bar(), menu: menu(title: "Notes")))
 
-        let controller = try XCTUnwrap(renderer.windowsForTesting.first)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
         let window = try XCTUnwrap(controller.window)
         let toolbar = try XCTUnwrap(window.toolbar)
         let accessory = try XCTUnwrap(controller.titleAccessoryForTesting)
 
-        renderer.applyForTesting(flyoutTree(bar(), menu: menu(title: "Archive")))
+        host.applyForTesting(flyoutTree(bar(), menu: menu(title: "Archive")))
 
         XCTAssertTrue(window.toolbar === toolbar)
         XCTAssertTrue(controller.titleAccessoryForTesting === accessory)
@@ -119,18 +119,18 @@ final class AppKitBarTests: XCTestCase {
     /// lays the page out again inside it.
     @MainActor
     func testADeclaredBarKeepsThePageInsideTheNativeContentLayout() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
-        renderer.applyForTesting(tree([:]))
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        host.applyForTesting(tree([:]))
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let navigation = try XCTUnwrap(renderer.viewForTesting(id: .manual("navigation")) as? AppKitNavigationView)
+        let navigation = try XCTUnwrap(host.viewForTesting(id: .named("navigation")) as? AppKitNavigationStackView)
         content.layoutSubtreeIfNeeded()
         XCTAssertGreaterThan(content.safeAreaInsets.top, 0)
         XCTAssertEqual(navigation.frame, content.safeAreaRect)
 
-        renderer.applyForTesting(tree(bar()))
+        host.applyForTesting(tree(bar()))
         content.layoutSubtreeIfNeeded()
 
         XCTAssertGreaterThan(content.safeAreaInsets.top, 0)
@@ -142,21 +142,21 @@ final class AppKitBarTests: XCTestCase {
     @MainActor
     func testAPagesContentReachesUnderTheToolbarWhereItSaysSo() throws {
         let under = State(wrappedValue: false)
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 ZStack {}.ignoresSafeArea(under.wrappedValue ? .all : []).id("content").pageTitle("Under")
             } destination: { _ in Text("Next") }
         }
-        defer { renderer.finish() }
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let page = try XCTUnwrap(renderer.viewForTesting(id: .manual("content")))
+        let page = try XCTUnwrap(host.viewForTesting(id: .named("content")))
         content.layoutSubtreeIfNeeded()
         XCTAssertGreaterThan(content.safeAreaRect.minY, 0, "a toolbar over the page")
         XCTAssertEqual(content.convert(page.bounds, from: page).minY, content.safeAreaRect.minY, "clear of it")
 
         under.wrappedValue = true
-        renderer.runtime.pump.turn()
+        host.runtime.pump.turn()
         content.layoutSubtreeIfNeeded()
         page.superview?.layoutSubtreeIfNeeded()
         XCTAssertEqual(content.convert(page.bounds, from: page).minY, 0, "under it")
@@ -166,32 +166,32 @@ final class AppKitBarTests: XCTestCase {
     /// its first row stands clear of it at the offset the tree calls nothing.
     @MainActor
     func testAPagesScrollerUnderTheToolbarKeepsItsFirstRowClear() throws {
-        let offset = State(wrappedValue: Point(0, 0))
-        let renderer = AppKitRenderer.running {
+        let offset = State(wrappedValue: Point(x: 0, y: 0))
+        let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.scrollOffset(offset.projectedValue).id("scroll") }
                     .ignoresSafeArea(.all)
                     .pageTitle("Rows")
             } destination: { _ in Text("Next") }
         }
-        defer { renderer.finish() }
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let scroll = try XCTUnwrap(renderer.viewForTesting(id: .manual("scroll")) as? AppKitScrollView)
+        let scroll = try XCTUnwrap(host.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
         content.layoutSubtreeIfNeeded()
         scroll.layoutSubtreeIfNeeded()
         let top = content.safeAreaRect.minY
         XCTAssertGreaterThan(top, 0, "a toolbar over the page")
         XCTAssertEqual(scroll.contentInsets.top, top, "its depth kept clear")
         XCTAssertEqual(scroll.contentView.bounds.origin.y, -top, accuracy: 0.5, "its first row clear of it")
-        XCTAssertEqual(offset.wrappedValue, Point(0, 0), "where the tree calls nothing")
+        XCTAssertEqual(offset.wrappedValue, Point(x: 0, y: 0), "where the tree calls nothing")
 
-        offset.wrappedValue = Point(0, 100)
+        offset.wrappedValue = Point(x: 0, y: 100)
         for _ in 0..<100 {
             guard abs(scroll.contentView.bounds.origin.y - (100 - top)) > 0.5 else { break }
             RunLoop.current.run(until: Date().addingTimeInterval(0.02))
-            renderer.runtime.pump.turn()
-            renderer.displayFrameForTesting()
+            host.runtime.pump.turn()
+            host.displayFrameForTesting()
             scroll.layoutSubtreeIfNeeded()
         }
         XCTAssertEqual(scroll.contentView.bounds.origin.y, 100 - top, accuracy: 0.5, "counted from its first row")
@@ -202,33 +202,34 @@ final class AppKitBarTests: XCTestCase {
     /// is hard.
     @MainActor
     func testTheToolbarShowsItsEdgeWhileRowsPassUnderIt() throws {
-        let (offset, edge) = (State(wrappedValue: Point(0, 0)), State(wrappedValue: ScrollEdge.automatic))
-        let renderer = AppKitRenderer.running {
+        let (offset, edge) = (State(wrappedValue: Point(x: 0, y: 0)),
+            State(wrappedValue: ScrollEdgeLook.automatic))
+        let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Grid { ScrollView { Text("rows").height(2000) }.scrollOffset(offset.projectedValue).id("scroll") }
                     .ignoresSafeArea(.all)
                     .pageTitle("Rows")
             } destination: { _ in Text("Next") }
-            .barScrollEdge(edge.wrappedValue)
+            .scrollEdge(edge.wrappedValue, at: .top)
         }
-        defer { renderer.finish() }
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
         let settle = { (done: () -> Bool) in
             for _ in 0..<100 {
                 guard !done() else { break }
                 RunLoop.current.run(until: Date().addingTimeInterval(0.02))
-                renderer.runtime.pump.turn()
-                renderer.displayFrameForTesting()
+                host.runtime.pump.turn()
+                host.displayFrameForTesting()
                 window.layoutIfNeeded()
             }
         }
-        let band = { content.subviews.lazy.compactMap { $0 as? AppKitTopEdgeView }.first }
+        let band = { content.subviews.lazy.compactMap { $0 as? AppKitBarEdgeView }.first }
         let line = { band()?.subviews.lazy.compactMap { $0 as? NSBox }.first }
         content.layoutSubtreeIfNeeded()
         XCTAssertEqual(band()?.isHidden, true, "the rows at their start")
 
-        offset.wrappedValue = Point(0, 300)
+        offset.wrappedValue = Point(x: 0, y: 300)
         settle { band()?.isHidden == false }
         XCTAssertEqual(band()?.isHidden, false, "a blur once they pass under")
         XCTAssertEqual(line()?.isHidden, true, "no line for the automatic edge")
@@ -238,24 +239,24 @@ final class AppKitBarTests: XCTestCase {
         XCTAssertEqual(line()?.isHidden, false, "a line for the hard one")
     }
 
-    /// A split view declaring the bar keeps its sidebar, its stack and a scroll view in the stack inside the native
+    /// A sidebar view declaring the bar keeps its sidebar, its stack and a scroll view in the stack inside the native
     /// content.
     @MainActor
-    func testASplitViewDeclaringTheBarKeepsItsScrollInsideNativeContent() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+    func testASidebarViewDeclaringTheBarKeepsItsScrollInsideNativeContent() throws {
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
-        renderer.applyForTesting(flyoutTree(bar(), menu: menu()))
+        host.applyForTesting(flyoutTree(bar(), menu: menu()))
 
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let flyout = try XCTUnwrap(renderer.viewForTesting(id: .manual("flyout")) as? AppKitSplitView)
-        let scroll = try XCTUnwrap(renderer.viewForTesting(id: .manual("scroll")) as? AppKitScrollView)
+        let flyout = try XCTUnwrap(host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
+        let scroll = try XCTUnwrap(host.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
         content.layoutSubtreeIfNeeded()
 
         XCTAssertEqual(flyout.frame, content.bounds)
         XCTAssertEqual(flyout.splitController.view.frame, flyout.bounds)
-        XCTAssertEqual(renderer.windowsForTesting.first?.titleClusterForTesting.titleForTesting, "Notes")
+        XCTAssertEqual(host.windowsForTesting.first?.titleClusterForTesting.titleForTesting, "Notes")
         let scrollFrame = content.convert(scroll.bounds, from: scroll)
         let hierarchy = sequence(first: scroll as NSView?) { $0?.superview }
             .prefix(8)
@@ -269,19 +270,19 @@ final class AppKitBarTests: XCTestCase {
 
 private extension AppKitBarTests {
     /// A window whose page is a stack declaring `bar` over a page titled "Page".
-    func tree(_ bar: [Prop: HostValue]) -> HostPatch {
-        var label = HostPatch(id: .manual("page-label"), type: .text)
+    func tree(_ bar: [PropertyKey: MemberValue]) -> HostPatch {
+        var label = HostPatch(id: .named("page-label"), type: .text)
         label.properties[.text] = .string("Page")
 
-        var page = HostPatch(id: .manual("page"), type: .page)
+        var page = HostPatch(id: .named("page"), type: .page)
         page.properties[PageElementContract.title.token] = .string("Page")
         page.children = .arranged([label])
 
-        var navigation = HostPatch(id: .manual("navigation"), type: .navigationStack)
+        var navigation = HostPatch(id: .named("navigation"), type: .navigationStack)
         navigation.properties = bar
         navigation.children = .arranged([page])
 
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.children = .arranged([navigation])
         return application(window)
     }
@@ -290,8 +291,8 @@ private extension AppKitBarTests {
     func bar(
         background: (UInt8, UInt8, UInt8)? = (54, 42, 86),
         foreground: (UInt8, UInt8, UInt8)? = (246, 244, 255)
-    ) -> [Prop: HostValue] {
-        var bar: [Prop: HostValue] = [:]
+    ) -> [PropertyKey: MemberValue] {
+        var bar: [PropertyKey: MemberValue] = [:]
         if let foreground {
             bar[.barForegroundColor] = .color(red: foreground.0, green: foreground.1, blue: foreground.2, alpha: 255)
         }
@@ -302,49 +303,49 @@ private extension AppKitBarTests {
     }
 
     /// What a sidebar's page says of itself: its title and its picture.
-    func menu(title: String = "Notes") -> [Prop: HostValue] {
+    func menu(title: String = "Notes") -> [PropertyKey: MemberValue] {
         [PageElementContract.title.token: .string(title), .icon: .string("notes.png")]
     }
 
-    /// A window whose page is a split view declaring `bar`: a menu saying `menu` of itself beside a stack over a long
+    /// A window whose page is a sidebar view declaring `bar`: a menu saying `menu` of itself beside a stack over a long
     /// scrolling page.
-    func flyoutTree(_ bar: [Prop: HostValue], menu said: [Prop: HostValue] = [:]) -> HostPatch {
+    func flyoutTree(_ bar: [PropertyKey: MemberValue], menu said: [PropertyKey: MemberValue] = [:]) -> HostPatch {
         let rows = (0..<30).map { index -> HostPatch in
-            var row = HostPatch(id: .manual("row-\(index)"), type: .text)
+            var row = HostPatch(id: .named("row-\(index)"), type: .text)
             row.properties[.text] = .string("Row \(index)")
             return row
         }
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.properties[StackContract.spacing.token] = .number(12)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.properties[StackElementContract.spacing.token] = .number(12)
         stack.children = .arranged(rows)
-        var scroll = HostPatch(id: .manual("scroll"), type: .scrollView)
+        var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.children = .arranged([stack])
-        var page = HostPatch(id: .manual("page"), type: .page)
+        var page = HostPatch(id: .named("page"), type: .page)
         page.properties[PageElementContract.title.token] = .string("Page")
         page.children = .arranged([scroll])
-        var navigation = HostPatch(id: .manual("navigation"), type: .navigationStack)
+        var navigation = HostPatch(id: .named("navigation"), type: .navigationStack)
         navigation.children = .arranged([page])
 
-        var menuLabel = HostPatch(id: .manual("menu-label"), type: .text)
+        var menuLabel = HostPatch(id: .named("menu-label"), type: .text)
         menuLabel.properties[.text] = .string("Menu")
-        var menu = HostPatch(id: .manual("menu"), type: .page)
+        var menu = HostPatch(id: .named("menu"), type: .page)
         menu.properties = said
         menu.children = .arranged([menuLabel])
 
-        var flyout = HostPatch(id: .manual("flyout"), type: .splitView)
+        var flyout = HostPatch(id: .named("flyout"), type: .sidebarView)
         flyout.properties = bar
         flyout.children = .arranged([menu, navigation])
 
-        var window = HostPatch(id: .manual("window"), type: .window)
+        var window = HostPatch(id: .named("window"), type: .window)
         window.children = .arranged([flyout])
         return application(window)
     }
 
     /// `window`, alone in a scene of an application.
     func application(_ window: HostPatch) -> HostPatch {
-        var scene = HostPatch(id: .manual("scene"), type: .scene)
+        var scene = HostPatch(id: .named("scene"), type: .scene)
         scene.children = .arranged([window])
-        var application = HostPatch(id: .manual("application"), type: .application)
+        var application = HostPatch(id: .named("application"), type: .application)
         application.children = .arranged([scene])
         return application
     }

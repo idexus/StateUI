@@ -11,7 +11,7 @@ import CStateUIWinUI
 @MainActor
 final class WinUIColorPickerView: WinUIView {
     /// What the picker does as the user chooses a color.
-    var onChosen: ((Color) -> Void)?
+    var onSelectionChanged: ((Color) -> Void)?
 
     override var takesDirection: Bool { true }
 
@@ -28,16 +28,16 @@ final class WinUIColorPickerView: WinUIView {
     /// The color it shows where `write` says the tree changed it, and whether the picker offers opacity.
     func apply(color: Color, write: Bool, choosesOpacity: Bool) {
         stateui_winui_color_set_opacity(handle, choosesOpacity)
-        if write, let argb = color.propValue.argb { stateui_winui_color_set(handle, argb) }
+        if write, let argb = color.memberValue.argb { stateui_winui_color_set(handle, argb) }
     }
 
     override func colorChosen(_ argb: UInt32) {
-        guard let held = Color(argb: argb).propValue.fractions else { return }
-        onChosen?(ColorChoice.reported(held, choosesOpacity: choosesOpacity))
+        guard let held = Color(argb: argb).memberValue.fractions else { return }
+        onSelectionChanged?(ColorChoiceArithmetic.reported(held, choosesOpacity: choosesOpacity))
     }
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

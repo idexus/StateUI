@@ -3,13 +3,13 @@ import StateUI
 /// A time of day in a picker - bound, and one-way with the write back by hand.
 struct TimePickerSample: SampleContent, ExampleContent {
     // listing: TimePickerSample
-    @State private var alarm = ClockTime(hour: 7, minute: 30)
+    @State private var alarm = LocalTime(hour: 7, minute: 30)
     @State private var picks = 0
     // listing: end
 
     static let id = "timePicker"
     static let title = "TimePicker"
-    static let summary = "A time of day, crossing as three integers the way a date does."
+    static let summary = "A time of day chosen from a clock, in no time zone."
 
     // listing: TimePickerSample
     var body: some View {
@@ -24,21 +24,19 @@ struct TimePickerSample: SampleContent, ExampleContent {
                 .format(.short)
 
             Text("Alarm at \(alarm.text)")
-                .fontSize(17)
-                .horizontalTextAlignment(.center)
+                .font(.size(17))
+                .textAlignment(horizontal: .center)
 
             HStack {
-                Button("Morning")
-                    .onClicked { alarm = ClockTime(hour: 7, minute: 30) }
+                Button("Morning") { alarm = LocalTime(hour: 7, minute: 30) }
 
-                Button("Lunch")
-                    .onClicked { alarm = ClockTime(hour: 12, minute: 0) }
+                Button("Lunch") { alarm = LocalTime(hour: 12, minute: 0) }
 
-                Button("Evening")
-                    .onClicked { alarm = ClockTime(hour: 21, minute: 5) }
+                Button("Evening") { alarm = LocalTime(hour: 21, minute: 5) }
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .wraps(true)
+            .alignment(horizontal: .center)
 
             SectionTitle("One-way, written back by hand")
 
@@ -56,8 +54,8 @@ struct TimePickerSample: SampleContent, ExampleContent {
             Text(picks == 0
                 ? "onTimeChanged has not fired"
                 : "onTimeChanged: \(alarm.text), \(picks) so far")
-                .fontSize(13)
-                .horizontalTextAlignment(.center)
+                .font(.size(13))
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -65,24 +63,22 @@ struct TimePickerSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("A `ClockTime` rather than a Foundation value, for the reason a "
-                + "`CalendarDate` is not a `Date`: formatting one needs ICU, and ICU is "
-                + "the dependency this library cannot take. It crosses as three numbers - "
-                + "hour, minute, second - and whether the user sees 21:05 or 9:05 PM is the "
-                + "host's to decide, from the user's locale and the `.format`.")
-                .fontSize(12)
+            Text("A `LocalTime` is a time of day and no moment: an alarm at half past seven rings "
+                + "at half past seven wherever the device goes. Whether the user sees 21:05 or "
+                + "9:05 PM is the host's to decide, from the user's locale and the `.format`.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`TimePicker(alarm)` takes the time as a plain value, so it only shows "
                 + "it, and nothing comes back on its own: the `alarm = time` in "
                 + "`onTimeChanged` is exactly the write `TimePicker($alarm)` above makes "
                 + "for you, which is why both fields move together.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The count answers the USER: the three buttons write `alarm` from the "
                 + "tree, both fields follow, and no event fires.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

@@ -1,7 +1,7 @@
-# revision 3.1
-CheckBox.tint: ✅
+# revision 7.1
+Image.tint: ✅
 Picker.tint: not realized
 ProgressBar.tint: ✅
 Slider.tint: ✅
 Spinner.tint: ✅
-Switch.tint: ✅
+Toggle.tint: ✅

@@ -13,11 +13,13 @@ final class AppKitElement: NSObject, NativeElement {
     /// The element of the mounted tree this is the AppKit half of; it owns this half.
     unowned let element: MountedElement
     private(set) var view: NSView?
+    /// The layer's own color while an explicit background covers it, including an originally clear layer.
+    var backgroundBeforeOverride: CGColor??
 
     /// How StateUI draws the view over the frame AppKit gives it.
     var drawing: AppKitViewDrawing?
 
-    weak var host: AppKitRenderer?
+    weak var host: AppKitRuntime?
     let core = CoreLink()
     var widthConstraint: NSLayoutConstraint?
     var heightConstraint: NSLayoutConstraint?
@@ -35,7 +37,7 @@ final class AppKitElement: NSObject, NativeElement {
 
     var tapRecognizer: AppKitTapRecognizer?
     var pressRecognizer: AppKitPressRecognizer?
-    var holdRecognizer: AppKitHoldRecognizer?
+    var longPressRecognizer: AppKitLongPressRecognizer?
     var panRecognizer: AppKitPanRecognizer?
     var handReader: AppKitHandReader?
     var pinchRecognizer: AppKitPinchRecognizer?
@@ -48,16 +50,17 @@ final class AppKitElement: NSObject, NativeElement {
         role: NSAccessibility.Role?
     )?
     var accessibilityThroughCell: Bool?
-    var accessibilityChildrenSuppressed = false
     /// Whether the element said a value for assistive technology, which then stands over its view's own.
     var accessibilityValueSaid = false
     /// Whether the element offered a screen reader actions, which then stand in place of its view's own.
     var accessibilityActionsSaid = false
     var platformMenuItem: NSMenuItem?
+    /// A picker's rows in a menu, an item each, by the number of the value it shows.
+    var platformOptionItems: [Int: NSMenuItem] = [:]
     /// The popover this element is, while it has been shown.
     var shownPopover: AppKitPopover?
 
-    init(_ element: MountedElement, host: AppKitRenderer) {
+    init(_ element: MountedElement, host: AppKitRuntime) {
         self.element = element
         self.host = host
         super.init()
@@ -74,6 +77,16 @@ final class AppKitElement: NSObject, NativeElement {
     /// array AppKit hands back is drained at once, so counting holds no view.
     static var liveViewCount: Int { autoreleasepool { views.allObjects.count } }
 
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? {
+        guard let view, let window = view.window, let responder = window.firstResponder,
+              AppKitFocus.holds(view, responder) else { return nil }
+        return { [weak window, weak view, weak responder] available in
+            guard available, let window, let view, let responder, view.window === window,
+                  !view.isHiddenOrHasHiddenAncestor, window.firstResponder !== responder else { return }
+            window.makeFirstResponder(responder)
+        }
+    }
+
     // MARK: - The element's tree, read through its mounted element
 
     var id: ElementID { element.id }
@@ -81,23 +94,23 @@ final class AppKitElement: NSObject, NativeElement {
     var mount: UInt64 { element.mount }
     var parent: AppKitElement? { element.parent?.appKit }
     var children: [AppKitElement] { element.children.map(\.appKit) }
-    var events: [Event: Int32] { element.events }
-    var driven: [Prop: HostStateBinding] { element.driven }
-    var motion: HostLayoutMotion? { element.motion }
-    var framesRead: Bool { element.framesRead }
-    func value(_ property: Prop) -> HostValue? { element.value(property) }
-    func resolvedValue(_ property: Prop) -> HostValue? { element.resolvedValue(property) }
-    func string(_ property: Prop) -> String? { element.string(property) }
-    func name(_ property: Prop) -> String? { element.name(property) }
-    func number(_ property: Prop) -> Double? { element.number(property) }
-    func bool(_ property: Prop) -> Bool? { element.bool(property) }
-    func handler(_ event: Event) -> Int32? { element.handler(event) }
+    var events: [EventKey: Int32] { element.events }
+    var driven: [PropertyKey: HostStateAttachment] { element.driven }
+    func value(_ property: PropertyKey) -> MemberValue? { element.value(property) }
+    func resolvedValue(_ property: PropertyKey) -> MemberValue? { element.resolvedValue(property) }
+    func string(_ property: PropertyKey) -> String? { element.string(property) }
+    func name(_ property: PropertyKey) -> String? { element.name(property) }
+    func number(_ property: PropertyKey) -> Double? { element.number(property) }
+    func bool(_ property: PropertyKey) -> Bool? { element.bool(property) }
+    func handler(_ event: EventKey) -> Int32? { element.handler(event) }
 
     // MARK: - The native half's part in a patch
 
+    var insetScroller: (any InsetScroller)? { view as? any InsetScroller }
+
     var presentsView: Bool { view != nil }
 
-    func standingValue(_ property: Prop) -> HostValue? {
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
         if type == .window, let value = host?.standingWindowValue(for: self, property: property) {
             return value
         }
@@ -106,44 +119,44 @@ final class AppKitElement: NSObject, NativeElement {
         case (_, .opacity):
             return .number(Double(view?.alphaValue ?? 1))
         case (.slider, .value):
-            return (view as? AppKitSliderView).map { .number($0.doubleValue) }
+            return (view?.standingControl as? AppKitSliderView).map { .number($0.doubleValue) }
+        case (.stepper, .value):
+            return (view?.standingControl as? AppKitStepperView).map { .number($0.doubleValue) }
+        case (_, .scrollOffset):
+            return (view as? AppKitScrollView).map { Point($0.offset).memberValue }
         case (.progressBar, .progress):
-            return (view as? AppKitProgressView).map { .number($0.doubleValue) }
+            return (view as? AppKitProgressBarView).map { .number($0.doubleValue) }
         default:
             return nil
         }
     }
 
-    func animates(_ property: Prop) -> Bool {
-        TransitionSurface.presents(property, on: type)
+    func animates(_ property: PropertyKey) -> Bool {
+        TravelingProperties.presents(property, on: type)
     }
 
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
-        // A page's content standing against the safe area otherwise: its window, and a split view's panes, lay their
-        // pages again.
-        if changed.contains(.ignoresSafeArea) {
-            view?.window?.contentView?.needsLayout = true
-            var holder = view?.superview
-            while let each = holder {
-                (each as? AppKitPaneView)?.needsLayout = true
-                holder = each.superview
-            }
-        }
         applyProperties(changed: changed)
         speakLanguage(changed: changed)
         if let view, let host { element.applyDrawnChildren(to: view, through: AppKitRegistrations.registry, in: host.runtime) }
         configureContextMenu()
         configureButtonMenu()
         configureGestures()
-        configureLayoutMotion()
+        element.configureLayoutMotion()
         arrangeChildren()
         configurePopover()
-        configureFrameObservation()
+        viewFrameReadersChanged()
     }
 
-    func leave() {
+    func deactivate() {
         releaseNativeAttachments()
+    }
+
+    /// A stack, a grid and a ZStack keep a child that left: their subviews are what the tree presents.
+    /// Design: docs/design/platforms/appkit/views.md#a-view-kept-as-it-leaves
+    var keepsExits: Bool {
+        view is AppKitStackView || view is AppKitGridView || view is AppKitZStackView || view is AppKitSplitView
     }
 
     /// Crosses a change of visibility by the host layer's rule - out, fading and then hidden, deaf to input
@@ -161,7 +174,7 @@ final class AppKitElement: NSObject, NativeElement {
         view.isHidden = !element.standsShown
         view.alphaValue = value(.opacity)?.number ?? 1
         let ignores = element.ignoresInput
-        if let hitTestView = view as? AppKitHitTestView {
+        if let hitTestView = view as? AppKitPanelView {
             // The whole view and its children, or only its own empty area.
             hitTestView.applyInputTransparency(
                 ignores || value(.letsInputThrough)?.bool == true, cascades: ignores)
@@ -201,32 +214,21 @@ final class AppKitElement: NSObject, NativeElement {
     }
 
 
-    /// Hands a layout what its children travel under, and tells it a patch
-    /// reached it: its next arrangement places what the patch changed.
-    ///
-    /// Only a patch says so. A frame the display cycle presents arranges the
-    /// same children in a room that is moving, and they follow it.
-    func configureLayoutMotion() {
-        guard let layout = view as? AppKitTravelingLayout else { return }
-        layout.places.layoutMotion = host?.runtime.layoutMotion
-        layout.places.motion = motion
-        layout.places.framesRead = framesRead
-        layout.places.patchArrived()
+    var travelingPlaces: TravelingPlaces? { (view as? AppKitTravelingLayout)?.places }
+
+    /// Whether this element may come moving as it is given its first place, by the host layer's rule.
+    var entersMoving: Bool {
+        view != nil && element.entersMoving(presentsOpacity: TravelingProperties.presents(.opacity, on: type))
     }
 
-    /// Whether this element fades in as it joins a standing layout, by the host layer's rule.
-    var fadesIn: Bool {
-        view != nil && element.fadesIn(presentsOpacity: TransitionSurface.presents(.opacity, on: type))
-    }
-
-    /// Fades this element in as it joins a layout already standing, by the host layer's rule.
-    func fadeIn(under motion: Motion) {
-        guard fadesIn else { return }
-        element.fadeIn(self, under: motion)
+    /// Brings this element in as it is given its first place, by the host layer's rule.
+    func enter(_ entry: LayoutEntry) {
+        guard entersMoving else { return }
+        element.enter(self, as: entry, presentsOpacity: TravelingProperties.presents(.opacity, on: type))
     }
 
     /// Presents one display frame of this element's own changed properties.
-    func presentFrame(_ properties: Set<Prop>) {
+    func presentFrame(_ properties: Set<PropertyKey>) {
         applyProperties(changed: properties)
         if properties.contains(.isPresented) { configurePopover() }
     }

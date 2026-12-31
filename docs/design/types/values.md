@@ -1,12 +1,12 @@
 # How a value crosses
 
-Every value an application passes becomes one `PropValue` on its way to a
-host and is read back from one. [The overview](README.md#the-kinds-of-propvalue)
+Every value an application passes becomes one `MemberValue` on its way to a
+host and is read back from one. [The overview](README.md#the-kinds-of-membervalue)
 lists the kinds; this note gives the rules that choose between them.
 
 ## One kind for one meaning
 
-`PropValue` has one kind per meaning, and a value takes the kind that says
+`MemberValue` has one kind per meaning, and a value takes the kind that says
 what it is. Text an author wrote is `.string`. A word from an open vocabulary
 is `.name`. A member of a closed vocabulary is `.enumeration`. A quantity is
 `.number`, or a run of `.numbers`. Parts of different kinds are `.values`. A
@@ -16,8 +16,10 @@ a value as the thing it is, with nothing to parse and nothing to guess.
 ## Text and names
 
 A `Name` is a word an application chose that repeats across a tree and means
-the same thing every time: a font family, a kept key. It
-crosses as `.name`, which a host may match by what it names. A style key is a
+the same thing every time: a kept key. It
+crosses as `.name`, which a host may match by what it names. A font's family
+by its name crosses so too; the platform's own two families are a closed
+vocabulary and cross as `.enumeration` ([fonts](fonts.md#a-family)). A style key is a
 `StyleKey<Control>`, which the core resolves before any host sees it.
 A member holding a `String` crosses as text an author wrote. The member's declared type
 decides which it is, so a contract declares `Name` or `String` by what the
@@ -33,13 +35,15 @@ when there can be no end of them.
 A value made of numbers in a fixed order crosses as one `.numbers` run.
 
 ```text
-  Insets              left, top, right, bottom
+  Insets              start, top, end, bottom   the left and right where the element
+                                                lays out left to right, swapped right
+                                                to left - the host resolves them
   Rect                x, y, width, height
   CornerRadius        one .number, or top left, top right, bottom left, bottom right
   Point               x, y
   [Point]             x, y, x, y, ...   one flat run, a pair per point
-  CalendarDate        year, month, day
-  ClockTime           hour, minute, second
+  LocalDate        year, month, day
+  LocalTime           hour, minute, second
 ```
 
 A day and a time of day cross in the order a picker reports them in, so the
@@ -58,7 +62,7 @@ arguments.
 
 ## Reading a value back
 
-Every value has `init?(propValue:)`, which answers nil for any shape but its
+Every value has `init?(memberValue:)`, which answers nil for any shape but its
 own: a rectangle needs exactly four numbers, a color the color kind, a day
 three whole numbers. A whole number is read as the whole number nearest a
 number, as a carried lane is, and a number with none - infinity, not a number,

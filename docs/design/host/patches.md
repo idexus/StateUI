@@ -33,10 +33,20 @@ holds it already is no change: its native half hears changed only a value or
 a tie the message names otherwise, as a control writing what it is told anew
 - a web view loading its source again, a field its words - would undo what
 the user did with it. A sparse message leaves what it does not name as it
-stands. The mounted tree knows which a message is from
+stands - all but a subtree marked `scopedIdentity`, a view its scope keeps
+described whole as it goes to another parent, or goes and comes back within the
+message: that is taken as a complete one (`applyTransfer`). The mounted tree knows which a message is from
 `apply(_:complete:)`; a test host applying patches of its own says a message
 is complete only where it describes another root than the one standing
 (`holdsRoot(of:)`).
+
+## The order of two messages
+
+Each message carries the core's generation, a counter that goes up by one a render, wraps, and skips zero - zero is
+the host's "start over". The intake knows the generation it is applying, and an element remembers the one that made
+it (`MountedElement.madeIn`; none for an element a test's own patch made outside any message). Which of two
+messages came later is told by their wrapped distance (`PatchIntake.isLater`): right while fewer than 2^31
+messages lie between them, at the wrap and across the skipped zero alike.
 
 ## Program write
 
@@ -56,7 +66,7 @@ While an inspector records, the runtime tells it its half of every message,
 on the pass of the message's generation: how long applying it took, the
 elements it walked, how many it mounted anew and how many it found standing -
 the rest - and how long each scene's part took, by the scene's place in the application's list. The
-mounted tree keeps that tally, `RenderTally`, for the message the intake is
+mounted tree keeps that tally, `ApplyTally`, for the message the intake is
 applying, and tells it through the core link once the message is in. A typed
 patch is read off no buffer, so its read time is nothing. While no inspector
 records and `STATEUI_TALLY` is off there is no tally: each count is one test
@@ -81,5 +91,5 @@ which is what one action earns - and at most every tenth of a second in a
 burst, since writing after every message moves the timing it measures.
 `STATEUI_INSPECT=1` starts the inspector's recording with the tree and writes
 every pass once the host has reported on it, the way the inspector shows it.
-`DiagnosticText` reads both switches, keeps the totals and writes; the tree
+`Diagnostics` reads both switches, keeps the totals and writes; the tree
 hands it each message's tally.

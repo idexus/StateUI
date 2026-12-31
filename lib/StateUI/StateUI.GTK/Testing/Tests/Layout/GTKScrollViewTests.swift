@@ -13,7 +13,7 @@ final class GTKScrollViewTests: XCTestCase {
     /// The content takes the scroller's width, and its own height, however tall.
     func testAScrollerDownHoldsItsContentToItsWidth() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ScrollView {
                     VStack { Text("tall").height(2000) }.padding(10)
                 }
@@ -29,7 +29,7 @@ final class GTKScrollViewTests: XCTestCase {
     /// other StateUI layout draws past them.
     func testAScrollerCutsItsContentOffAtItsEdges() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ScrollView {
                         Rectangle()
@@ -38,7 +38,7 @@ final class GTKScrollViewTests: XCTestCase {
                     }.height(100)
                 }
                 .height(300)
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(GTKStackView.self).first)
 
@@ -48,11 +48,11 @@ final class GTKScrollViewTests: XCTestCase {
 
     func testAScrollerAcrossLeavesItsContentItsOwnWidth() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ScrollView {
                     Text("wide").width(3000).height(40)
                 }
-                .axes(.horizontal)
+                .orientations(.horizontal)
                 .height(100)
             }
 
@@ -64,11 +64,11 @@ final class GTKScrollViewTests: XCTestCase {
     /// A write moves GTK's scroller there; one past the end stops at the end.
     func testAnOffsetTheTreeWritesMovesTheScrollerWithinReach() throws {
         try onUIThread {
-            let offset = State(wrappedValue: Point(0, 0))
-            let host = GTKRenderer.running(reducesMotion: true) {
+            let offset = State(wrappedValue: Point(x: 0, y: 0))
+            let host = GTKRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("Down").onClicked { offset.wrappedValue = Point(0, 300) }
-                    Button("Past").onClicked { offset.wrappedValue = Point(0, 5000) }
+                    Button("Down") { offset.wrappedValue = Point(x: 0, y: 300) }
+                    Button("Past") { offset.wrappedValue = Point(x: 0, y: 5000) }
                     ScrollView { Text("tall").height(2000) }
                         .scrollOffset(offset.projectedValue)
                         .height(500)
@@ -78,13 +78,13 @@ final class GTKScrollViewTests: XCTestCase {
             let scroll = try XCTUnwrap(host.views(GTKScrollView.self).first)
 
             buttons[0].click()
-            host.settle { scroll.offset == Point(0, 300) }
-            XCTAssertEqual(scroll.offset, Point(0, 300))
-            XCTAssertEqual(scroll.scroller.standing.offset, Point(0, 300))
+            host.settle { scroll.offset == Point(x: 0, y: 300) }
+            XCTAssertEqual(scroll.offset, Point(x: 0, y: 300))
+            XCTAssertEqual(scroll.scroller.standing.offset, Point(x: 0, y: 300))
 
             buttons[1].click()
-            host.settle { scroll.offset == Point(0, 1500) }
-            XCTAssertEqual(scroll.offset, Point(0, 1500))
+            host.settle { scroll.offset == Point(x: 0, y: 1500) }
+            XCTAssertEqual(scroll.offset, Point(x: 0, y: 1500))
         }
     }
 
@@ -92,10 +92,10 @@ final class GTKScrollViewTests: XCTestCase {
     /// where it went, and once it has stood still long enough it rests, once.
     func testTheUsersScrollingReachesItsStateOnTheFrameAndRestsOnce() throws {
         try onUIThread {
-            let clock = TestClock()
-            let offset = State(wrappedValue: Point(0, 0))
+            let clock = DriverClock()
+            let offset = State(wrappedValue: Point(x: 0, y: 0))
             let rests = Received<Int>()
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 ScrollView { Text("tall").height(2000) }
                     .scrollOffset(offset.projectedValue)
                     .onScrollStopped { rests.values.append(1) }
@@ -103,13 +103,13 @@ final class GTKScrollViewTests: XCTestCase {
             }
             let scroll = try XCTUnwrap(host.views(GTKScrollView.self).first)
 
-            scroll.scroller.move(to: Point(0, 200))
-            host.settle { scroll.offset == Point(0, 200) }
-            XCTAssertEqual(offset.projectedValue.journey.value, Point(0, 0), "said on the display's frame")
+            scroll.scroller.move(to: Point(x: 0, y: 200))
+            host.settle { scroll.offset == Point(x: 0, y: 200) }
+            XCTAssertEqual(offset.wrappedValue, Point(x: 0, y: 0), "said on the display's frame")
 
             clock.now = 16
             host.frame()
-            XCTAssertEqual(offset.projectedValue.journey.value, Point(0, 200))
+            XCTAssertEqual(offset.wrappedValue, Point(x: 0, y: 200), "the state takes where the user left it")
 
             clock.now = 100
             host.frame()
@@ -129,9 +129,9 @@ final class GTKScrollViewTests: XCTestCase {
     func testAScrollerThatLeavesLetsGoOfItsDocument() throws {
         try onUIThread {
             let shown = State(wrappedValue: true)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
-                    Button("Hide").onClicked { shown.wrappedValue = false }
+                    Button("Hide") { shown.wrappedValue = false }
                     if shown.wrappedValue {
                         ScrollView { Text("inside").height(400) }.height(100)
                     }
@@ -152,7 +152,7 @@ final class GTKScrollViewTests: XCTestCase {
     /// A scroller outlines itself on its shape and cuts what it shows to that shape.
     func testAScrollerOutlinesItselfAndCutsWhatItShowsToItsShape() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ScrollView {
                     Rectangle()
                         .fill(.red)
@@ -164,8 +164,7 @@ final class GTKScrollViewTests: XCTestCase {
                 .lineWidth(2)
                 .width(100)
                 .height(80)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
 
             let scroll = try XCTUnwrap(host.views(GTKScrollView.self).first)

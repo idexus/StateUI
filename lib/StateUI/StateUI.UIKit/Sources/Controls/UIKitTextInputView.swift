@@ -12,7 +12,7 @@ import UIKit
 @MainActor
 protocol UIKitTextInputView: UIView, UITextInput {
     /// What the view does with the words the user types.
-    var typing: UIKitTyping { get }
+    var typing: UIKitTypingDelegate { get }
 
     /// The outline and the shape the tree gives the view.
     var outline: UIKitFieldOutline { get }
@@ -28,7 +28,7 @@ protocol UIKitTextInputView: UIView, UITextInput {
 
     /// Whether the view takes input at all, whether the user can change the words, and what the keyboard is told of
     /// them.
-    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitKeyboard)
+    func setBehavior(enabled: Bool, readOnly: Bool, inputTraits: UIKitInputTraits)
 
     /// The words' look: the view's own where it says nothing.
     func setLook(_ look: TextLook)
@@ -40,19 +40,19 @@ protocol UIKitTextInputView: UIView, UITextInput {
 extension UIKitTextInputView {
     /// Puts the caret `start` characters in and selects `length` from it.
     func select(start: Int, length: Int) {
-        let units = InputWords.utf16Selection(start: start, length: length, in: words)
+        let units = InputWordsArithmetic.utf16Selection(start: start, length: length, in: words)
         guard let from = position(from: beginningOfDocument, offset: units.start),
               let to = position(from: from, offset: units.length)
         else { return }
         selectedTextRange = textRange(from: from, to: to)
     }
 
-    /// How many characters stand before the caret, and how many it selects (`InputWords.characterSelection`).
+    /// How many characters stand before the caret, and how many it selects (`InputWordsArithmetic.characterSelection`).
     var selection: (start: Int, length: Int) {
         guard let range = selectedTextRange else { return (0, 0) }
         let start = offset(from: beginningOfDocument, to: range.start)
         let end = offset(from: beginningOfDocument, to: range.end)
-        return InputWords.characterSelection(utf16Start: start, length: end - start, in: words)
+        return InputWordsArithmetic.characterSelection(utf16Start: start, length: end - start, in: words)
     }
 
     /// A line's start and end as the view's own direction says them.
@@ -74,10 +74,10 @@ extension UIKitTextInputView where Self: UITextField {
             string: placeholder, attributes: color.map { [.foregroundColor: $0] } ?? [:])
     }
 
-    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitKeyboard) {
+    func setBehavior(enabled: Bool, readOnly: Bool, inputTraits: UIKitInputTraits) {
         isEnabled = enabled
         typing.isReadOnly = readOnly
-        keyboard.apply(to: self)
+        inputTraits.apply(to: self)
     }
 
     func setAlignment(_ alignment: TextAlignment) {
@@ -86,14 +86,8 @@ extension UIKitTextInputView where Self: UITextField {
 
     /// What the keyboard's return key says; a keyboard already up takes it at once.
     func setReturnKey(_ key: SubmitLabel) {
-        returnKeyType = switch key {
-        case .automatic: .default
-        case .go: .go
-        case .search: .search
-        case .send: .send
-        case .next: .next
-        case .done: .done
-        }
+        returnKeyType = UIReturnKeyType(key)
+        typing.takesKeyboardDown = InputTraits.takesKeyboardDown(key)
         if isFirstResponder { reloadInputViews() }
     }
 
@@ -101,9 +95,25 @@ extension UIKitTextInputView where Self: UITextField {
     func hearTyping() {
         delegate = typing
         addAction(UIAction { [weak self] _ in
-            guard let self, let cut = typing.heard(words, composing: markedTextRange != nil) else { return }
-            text = cut
+            guard let self else { return }
+            if let cut = typing.heard(words, composing: markedTextRange != nil) { text = cut }
+            typing.selectionAfterWords(in: self)
         }, for: .editingChanged)
     }
 }
+
+extension UIReturnKeyType {
+    /// The return key saying `key`.
+    init(_ key: SubmitLabel) {
+        self = switch key {
+        case .automatic: .default
+        case .go: .go
+        case .search: .search
+        case .send: .send
+        case .next: .next
+        case .done: .done
+        }
+    }
+}
+
 #endif

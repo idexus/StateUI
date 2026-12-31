@@ -5,7 +5,7 @@ import PackageDescription
 // through. A package beside the host's: the tests register the host's backends
 // (../../../Backends), which depend on the host, and everything here links the
 // host's one dynamic library. The driver reads the host's own views, so it is
-// built where the host is built for testing: a debug build, `swift test`.
+// built with the host for `stateui repo test --suite host:gtk`.
 let package = Package(
     name: "StateUIGTKTesting",
     products: [
@@ -26,6 +26,7 @@ let package = Package(
             name: "StateUIGTKDriver",
             dependencies: [
                 "CGTKTesting", .product(name: "StateUIGTK", package: "StateUIGTK"),
+                .product(name: "StateUIFoundation", package: "StateUIRoot"),
                 .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUIConformance", package: "StateUIConformance"),
@@ -38,6 +39,7 @@ let package = Package(
             dependencies: [
                 "StateUIGTKDriver", .product(name: "StateUIGTK", package: "StateUIGTK"),
                 .product(name: "StateUIWebViewGTK", package: "StateUIWebViewGTK"),
+                .product(name: "StateUIFoundation", package: "StateUIRoot"),
                 .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUIConformance", package: "StateUIConformance"),

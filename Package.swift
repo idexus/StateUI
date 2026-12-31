@@ -12,7 +12,7 @@ import PackageDescription
 // package's manifest from the root of the checkout and nowhere else, so this is
 // the one place it can sit if anybody is to write
 //
-//     .package(url: "https://github.com/idexus/StateUI.git", exact: "0.8.6")
+//     .package(url: "https://github.com/idexus/StateUI.git", exact: "0.9.0")
 //
 // The code stays under lib/StateUI/ regardless, which is what the paths below
 // say. Native host packages remain siblings so their platform dependencies do
@@ -37,6 +37,10 @@ let package = Package(
         // dynamically, so a dependency names StateUIStatic for `.wasi` alone.
         .library(name: "StateUI", type: .dynamic, targets: ["StateUI", "StateUIFoundation"]),
         .library(name: "StateUIStatic", type: .static, targets: ["StateUI", "StateUIFoundation"]),
+        // The model's days, times and zone names, and the platform's C library, for a package with no interface.
+        // An application with one has them through StateUI, the same types.
+        // Design: docs/design/foundation/c-library.md#one-copy-in-a-process
+        .library(name: "StateUIFoundation", targets: ["StateUIFoundation"]),
     ],
     // NO DEPENDENCIES, and it is worth a sentence: everything here is this
     // library's own code - state, the differ, the typed boundary, the views. A class's

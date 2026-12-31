@@ -10,9 +10,9 @@ import XCTest
 final class ButtonMenuTests: XCTestCase {
     func testAButtonsMenuTravelsAsASlotHoldingItsEntries() {
         let node = Button("Share").menu {
-            MenuItem("Mail")
-            MenuSeparator()
-            Menu("More") { MenuItem("Link") }
+            Button("Mail")
+            Separator()
+            Menu("More") { Button("Link") }
         }.node
 
         XCTAssertEqual(node.children.map(\.type), [.buttonMenu])
@@ -21,50 +21,57 @@ final class ButtonMenuTests: XCTestCase {
 
     func testAMenuWrittenAgainStandsInForTheLast() {
         let node = Button("Share")
-            .menu { MenuItem("Mail") }
-            .menu { MenuItem("Link"); MenuItem("Copy") }
+            .menu { Button("Mail") }
+            .menu { Button("Link"); Button("Copy") }
             .node
 
         XCTAssertEqual(node.children.map(\.type), [.buttonMenu])
         XCTAssertEqual(node.children.first?.children.count, 2)
     }
 
-    func testAButtonOpensItsMenuAsItsMenuItsClickAndItsKindSay() {
-        XCTAssertEqual(Button("Go").node.buttonMenuOpening, .none)
-        XCTAssertEqual(Button("Go").onClicked {}.node.buttonMenuOpening, .none)
-        XCTAssertEqual(Button("Share").menu { MenuItem("Mail") }.node.buttonMenuOpening, .click)
-        XCTAssertEqual(Button("Save").onClicked {}.menu { MenuItem("Save as") }.node.buttonMenuOpening, .arrow)
-        XCTAssertEqual(Button("Share").menu(.split) { MenuItem("Mail") }.node.buttonMenuOpening, .arrow)
-        XCTAssertEqual(Button("Save").onClicked {}.menu(.held) { MenuItem("Save as") }.node.buttonMenuOpening, .hold)
-        XCTAssertNil(Button("Share").menu { MenuItem("Mail") }.node.props[.menuKind], "the kind written only as asked")
+    /// A button holding a menu splits unless it asks otherwise; a `Menu` says its click opens it. Whether a click is
+    /// heard decides nothing.
+    func testAButtonOpensItsMenuAsItsOpeningSays() {
+        XCTAssertEqual(Button("Go").node.menuOpening, .none)
+        XCTAssertEqual(Button("Go") {}.node.menuOpening, .none)
+        XCTAssertEqual(Button("Save") {}.menu { Button("Save as") }.node.menuOpening, .arrow)
+        XCTAssertEqual(Button("Share").menu { Button("Mail") }.node.menuOpening, .arrow, "no click decides nothing")
+        XCTAssertEqual(Button("Share") {}.menu { Button("Mail") }.node.menuOpening, .arrow)
+        XCTAssertEqual(Button("Save") {}.contextMenu { Button("Save as") }.node.menuOpening, .none,
+                       "a held menu is the button's context menu, no menu of the button's")
+        XCTAssertEqual(Menu("Share") { Button("Mail") }.node.menuOpening, .click)
+        XCTAssertNil(Button("Save") {}.menu { Button("Save as") }.node.properties[.menuOpening],
+                     "the opening written only as asked")
+        XCTAssertEqual(Menu("Share") { Button("Mail") }.node.properties[.menuOpening],
+                       MenuOpening.click.memberValue, "a menu says its click opens it")
     }
 
     /// A button made one kind and described another is made again - the toolkit makes each of its own control - and
     /// one of the same kind is changed in place.
     func testAButtonOfAnotherKindIsMadeAgain() {
         let renders = Renders()
-        renders.render(Button("Save").menu { MenuItem("Save as") }.id("b").node)
+        renders.render(Menu("Save") { Button("Save as") }.id("b").node)
 
-        let same = renders.render(Button("Save").menu { MenuItem("Save a copy") }.id("b").node)
+        let same = renders.render(Menu("Save") { Button("Save a copy") }.id("b").node)
         XCTAssertFalse(same.replace, "the same kind, another entry")
 
-        let split = renders.render(Button("Save").onClicked {}.menu { MenuItem("Save a copy") }.id("b").node)
-        XCTAssertTrue(split.replace, "a click of its own makes a split button")
+        let split = renders.render(Button("Save") {}.menu { Button("Save a copy") }.id("b").node)
+        XCTAssertTrue(split.replace, "a button of its own action splits")
 
-        let held = renders.render(Button("Save").onClicked {}.menu(.held) { MenuItem("Save a copy") }.id("b").node)
-        XCTAssertTrue(held.replace, "held, a button whose menu opens as it is held")
-
-        let plain = renders.render(Button("Save").onClicked {}.id("b").node)
+        let plain = renders.render(Button("Save") {}.id("b").node)
         XCTAssertTrue(plain.replace, "no menu, a button")
+
+        let held = renders.render(Button("Save") {}.contextMenu { Button("Save a copy") }.id("b").node)
+        XCTAssertFalse(held.replace, "a context menu makes no other button: the same button, offering it")
     }
 
     /// A button whose arrow is described otherwise is made again: a toolkit makes a button opening its menu with an
     /// arrow and one without of controls of their own.
     func testAButtonShowingItsArrowOtherwiseIsMadeAgain() {
         let renders = Renders()
-        renders.render(Button("Share").menu { MenuItem("Mail") }.id("b").node)
+        renders.render(Menu("Share") { Button("Mail") }.id("b").node)
 
-        let bare = renders.render(Button("Share").menu { MenuItem("Mail") }.showsMenuArrow(false).id("b").node)
+        let bare = renders.render(Menu("Share") { Button("Mail") }.showsMenuArrow(false).id("b").node)
         XCTAssertTrue(bare.replace, "its arrow taken away")
     }
 }

@@ -1,16 +1,16 @@
 import StateUI
 
-/// EVERY PROPERTY CAN BE HANDED A BINDING: a font size, a color, a flag, a
+/// A PROPERTY THAT MOVES IS HANDED A BINDING: a font size, a color, a flag, a
 /// placeholder, a slider's value, a toggle - each a plain `@State` handed on as `$x`,
 /// each carried by the host, and each row wearing its own build count so the
 /// cost is on the screen: a write renders nobody, unless somebody reads.
 struct BoundPropertiesSample: SampleContent, ExampleContent {
     // listing: BoundPropertiesSample
-    /// A number the host WALKS: handed to `fontSize`, an assignment travels
-    /// there under the label's law.
-    @State private var size = 18.0   // a number: the host walks it
+    /// A number the host ANIMATES: handed to `font(size:)`, an assignment travels
+    /// there under the law declared for the binding, else the application's.
+    @State private var size = 18.0   // a number: the host animates it
 
-    /// A color the host walks the same way.
+    /// A color the host animates the same way.
     @State private var tint = Palette.accent   // a color: the same
 
     /// Which of the two tints is worn - read by handlers alone.
@@ -35,21 +35,22 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
 
     /// A MEMBER: an enum the host sets as it stands. It crosses as the
     /// member's number, which the host resolves.
-    @State private var side = Alignment.start   // a member: the host sets it
+    @State private var side = HorizontalAlignment.start   // a member: the host sets it
     // listing: end
 
     static let id = "boundProperties"
-    static let title = "Every property by binding"
+    static let title = "Properties by binding"
     static let summary = "A size, a color, a flag and more, each handed on as `$x` and carried by the host."
 
     // listing: BoundPropertiesSample
     var body: some View {
         VStack {
-            // A JOURNEY. `size = 30` sends the font size there under the
-            // label's law; the row is never built again.
-            row("1 · a number the host walks - fontSize($size)") {
+            // A CHANNEL. `size = 30` sends the font size there under the
+            // application's law - none is declared for `$size` - and the row
+            // is never built again.
+            row("1 · a number the host animates - font(size: $size)") {
                 Text("The quick brown fox")
-                    .fontSize($size)
+                    .font(size: $size)
                 DebugInfoLabel()   // stays at one
             }
 
@@ -58,11 +59,11 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
                 button("Bigger") { size = min(40, size + 4) }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
-            row("2 · a color the host walks - textColor($tint)") {
+            row("2 · a color the host animates - textColor($tint)") {
                 Text("Tinted words")
-                    .fontSize(17)
+                    .font(.size(17))
                     .textColor($tint)
                 DebugInfoLabel()   // stays at one
             }
@@ -74,7 +75,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
 
             row("3 · a flag the host sets - isVisible($shown)") {
                 Text("Now you see me")
-                    .fontSize(15)
+                    .font(.size(15))
                     .isVisible($shown)
                 DebugInfoLabel()
             }
@@ -100,10 +101,10 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
 
             button("To the middle") { level = 0.5 }
 
-            row("6 · a member the host sets - horizontalAlignment($side)") {
+            row("6 · a member the host sets - alignment(horizontal: $side)") {
                 Text("Where am I?")
-                    .fontSize(15)
-                    .horizontalAlignment($side)
+                    .font(.size(15))
+                    .alignment(horizontal: $side)
                 DebugInfoLabel()
             }
 
@@ -112,12 +113,12 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
             }
 
             row("7 · a toggle, both ways - and a label that reads it") {
-                Switch($on)
+                Toggle($on).kind(.switch)
                     .accessibilityIdentifier("boundProperties.on")
                     .accessibilityLabel("On")
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
                 Text(on ? "on" : "off")
-                    .fontSize(15)
+                    .font(.size(15))
                 DebugInfoLabel()   // climbs on every flip
             }
         }
@@ -128,14 +129,15 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Every property here is handed a plain `@State` as `$x`, and the host "
-                + "carries it: a number and a color are WALKED there under the "
-                + "element's law, a flag is SET as it stands, words are WRITTEN, and a "
+                + "carries it: a number and a color are ANIMATED there under the law "
+                + "declared for the binding, else the application's, a flag is SET as it "
+                + "stands, words are WRITTEN, and a "
                 + "slider's value or a toggle is set from the state and landed on it when the "
                 + "user moves it. A MEMBER - an alignment, a keyboard, a line break - "
                 + "crosses as its number and the host resolves it. "
                 + "Every row wears its own build count, and only row 7 climbs: it is the "
                 + "one whose braces read the value.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The rule is the same one everywhere: a get makes the closure it sits "
@@ -143,7 +145,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
                 + "taking `Binding<T>` beside the value form - a number, a color, "
                 + "insets, a flag, a count, a string - so a value that moves is no "
                 + "reason to build the view again.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -156,7 +158,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
         ZStack {
             VStack {
                 Text(caption)
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
 
                 VStack(content: content)
@@ -172,8 +174,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
 
     /// One of the buttons, all of which look the same.
     private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-        Button(caption)
-            .onClicked(act)
+        Button(caption, action: act)
     }
     // listing: end
 }

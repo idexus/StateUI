@@ -20,7 +20,7 @@ struct BuilderSample: SampleContent, ExampleContent {
             // the closure a flip or a pick builds again.
             DebugInfoLabel()
 
-            Switch("Signed in", isOn: $signedIn)
+            Toggle("Signed in", isOn: $signedIn).kind(.switch)
                 .accessibilityIdentifier("builder.signedIn")
 
             // An `if` with no `else`. The TextField below it is child 2 in one
@@ -28,7 +28,7 @@ struct BuilderSample: SampleContent, ExampleContent {
             // either way, so what has been typed in it survives the toggle.
             if signedIn {
                 Text("Signed in")
-                    .fontWeight(.bold)
+                    .font(.weight(.bold))
             }
 
             TextField($note)
@@ -52,7 +52,7 @@ struct BuilderSample: SampleContent, ExampleContent {
             }
 
             SwitchRow("Editing", $editing)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
 
             // A ForEach whose row changes its KIND with the choice. The
             // row's identity is its ITEM, so moving the choice touches two
@@ -61,12 +61,11 @@ struct BuilderSample: SampleContent, ExampleContent {
             ForEach(0..<5) { turn in
                 if turn == chosen {
                     Text("turn \(turn) - chosen")
-                        .fontWeight(.bold)
+                        .font(.weight(.bold))
                         .textColor(Palette.accent)
                 } else {
-                    Button("turn \(turn)")
-                        .horizontalAlignment(.start)
-                        .onClicked { chosen = turn }
+                    Button("turn \(turn)") { chosen = turn }
+                        .alignment(horizontal: .start)
                 }
             }
 
@@ -80,19 +79,19 @@ struct BuilderSample: SampleContent, ExampleContent {
             Text("An `if` above a view does not replace it: type in the field, flip the "
                 + "switch, and the TextField keeps its control - and with it the text and "
                 + "the caret.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Both branches of the `if/else` build a TextField, and they are still two "
                 + "different elements: swapping replaces the control rather than editing "
                 + "it, which is what the two branches say.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Five rows out of one `ForEach`, each choosing what to build. Moving "
                 + "the choice sends two changes, not five: a row is identified by its "
                 + "item, whatever the rows around it decide.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

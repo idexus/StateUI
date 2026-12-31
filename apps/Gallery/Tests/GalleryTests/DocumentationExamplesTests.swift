@@ -98,6 +98,8 @@ final class DocumentationExamplesTests: XCTestCase {
         let group = DispatchGroup()
         let lanes = DispatchSemaphore(value: max(2, ProcessInfo.processInfo.activeProcessorCount - 1))
 
+        let recording = ProcessInfo.processInfo.environment["STATEUI_EXPLAIN_EXAMPLES"]
+        var published: [[String: String]] = []
         for (index, example) in examples.enumerated() {
             let file = scratch.appendingPathComponent("example_\(index)_\(example.line).swift")
             // WRITTEN STRAIGHT, never atomically: an atomic write goes to a
@@ -106,12 +108,21 @@ final class DocumentationExamplesTests: XCTestCase {
             // a sharing violation, on one listing in a run of a hundred and
             // thirty. The path is fresh and nobody is reading it, so there is
             // nothing for atomicity to protect.
-            try Data(Self.wrap(example).utf8).write(to: file)
+            var wrapped = Self.wrap(example)
+            if recording != nil {
+                guard !example.document.hasPrefix("docs/hosts/"), !example.document.hasPrefix("docs/internals/"),
+                      !example.source.contains("@_spi"), !example.source.contains("GalleryUI") else { continue }
+                wrapped = wrapped.replacingOccurrences(of: "@testable import GalleryUI\n", with: "")
+                published.append(["calls": file.appendingPathExtension("calls").path,
+                                  "document": example.document, "line": String(example.line),
+                                  "source": example.source, "compiled": wrapped])
+            }
+            try Data(wrapped.utf8).write(to: file)
             group.enter()
             lanes.wait()
             DispatchQueue.global().async {
                 defer { lanes.signal(); group.leave() }
-                let output = Self.compile(file, module: module, sdk: sdk)
+                let output = Self.compile(file, module: module, sdk: sdk, capture: recording != nil)
                 if let output {
                     failures.add(example.document, example.line, output)
                 }
@@ -119,6 +130,14 @@ final class DocumentationExamplesTests: XCTestCase {
         }
         group.wait()
 
+        if let recording, failures.sorted.isEmpty {
+            for index in published.indices {
+                published[index]["calls"] = try String(contentsOfFile: published[index]["calls"]!, encoding: .utf8)
+            }
+            let input: [String: Any] = ["module": module.path, "examples": published, "sdk": sdk ?? ""]
+            try JSONSerialization.data(withJSONObject: input, options: [.sortedKeys])
+                .write(to: URL(fileURLWithPath: recording))
+        }
         for (document, line, output) in failures.sorted {
             XCTFail("\(document):\(line) does not compile:\n\(output)")
         }
@@ -266,10 +285,11 @@ final class DocumentationExamplesTests: XCTestCase {
     /// type-check alone never reaches; the compiler's output where it failed - its first `errorLines` errors - nil
     /// where it passed.
     nonisolated static func compile(
-        _ file: URL, module: URL, sdk: String?, warningsAsErrors: Bool = false, errorLines: Int = 6
+        _ file: URL, module: URL, sdk: String?, warningsAsErrors: Bool = false, errorLines: Int = 6, capture: Bool = false
     ) -> String? {
         let sil = file.deletingPathExtension().appendingPathExtension("sil")
         var arguments = ["-emit-sil", "-o", sil.path, "-parse-as-library", "-I", module.path, file.path]
+        if capture { arguments = ["-dump-ast", "-parse-as-library", "-I", module.path, file.path] }
         if warningsAsErrors { arguments.append("-warnings-as-errors") }
         // The host layer's C module stands in its sources, never in a build: named to the compiler as SwiftPM
         // names it to a dependent, or `import StateUITesting` misses it off Apple.
@@ -310,6 +330,11 @@ final class DocumentationExamplesTests: XCTestCase {
         do { try process.run() } catch { return "could not run swiftc: \(error)" }
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
+        if capture, process.terminationStatus == 0 {
+            let keys = ReferenceCalls.symbols(in: String(decoding: data, as: UTF8.self))
+            do { try Data(keys.utf8).write(to: file.appendingPathExtension("calls")) }
+            catch { return "Could not capture example references: \(error)" }
+        }
         guard process.terminationStatus != 0 else { return nil }
         let output = String(decoding: data, as: UTF8.self)
         // The listing's own line numbers, not the wrapper's: the body starts

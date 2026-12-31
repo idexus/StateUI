@@ -1,18 +1,41 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # MenuSeparator
 
 A line between a menu's entries, grouping the ones before it apart from the ones after.
 
 ```swift
+@State var chosen = ""
+
 Text("Report.pdf")
     .contextMenu {
-        MenuItem("Open")
-        MenuItem("Rename")
-        MenuSeparator()
-        MenuItem("Delete").role(.destructive)
+        Button("Open") { chosen = "open" }
+        Button("Rename") { chosen = "rename" }
+        Separator()
+        Button("Delete") { chosen = "delete" }.role(.destructive)
     }
 ```
+
+## A line in a menu
+
+A `Separator` parts the entries before it from those after. One at the start, at the end or right after another is not
+drawn, so an entry that is hidden leaves no stray line:
+
+```swift
+@State var chosen = ""
+@State var canDelete = false
+
+Text(chosen)
+    .contextMenu {
+        Button("Open") { chosen = "open" }
+        Separator()
+        if canDelete {
+            Button("Delete") { chosen = "delete" }
+        }
+    }
+```
+
+## On each host
 
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 

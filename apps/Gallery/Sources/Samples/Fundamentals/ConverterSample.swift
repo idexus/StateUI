@@ -1,8 +1,9 @@
 import StateUI
 
 /// A BINDING CONVERTED ON ITS WAY TO A CONTROL: one state shown in two units,
-/// a caption worked out from it, two states worked into one - all by engines
-/// the differ writes, on the host's frames, with nothing built for any of it.
+/// a caption worked out from it, two states worked into one - each result
+/// worked out from where its sources are going, with nothing built for any of
+/// it.
 struct ConverterSample: SampleContent, ExampleContent {
     // listing: ConverterSample
     /// The one value the first three rows are about, in 0 to 1.
@@ -16,9 +17,15 @@ struct ConverterSample: SampleContent, ExampleContent {
 
     @State private var height = 80.0
 
-    /// What the last row calls the rectangle - a third source, and a text
+    /// What the seventh row calls the rectangle - a third source, and a text
     /// among the numbers.
     @State private var named = "panel"
+
+    /// How many cells, and how wide each: the last row's bar is as wide as
+    /// both together.
+    @State private var columns = 2.0
+
+    @State private var cell = 80.0
     // listing: end
 
     static let id = "converters"
@@ -44,8 +51,8 @@ struct ConverterSample: SampleContent, ExampleContent {
 
             row("2 · the same state in percent") {
                 // THE SAME STATE IN PERCENT: a second state the host carries,
-                // worked out by an engine following `volume` - and a drag comes
-                // back through `back`, in the source's own terms and type.
+                // worked out from `volume` whenever it is written - and a drag
+                // comes back through `back`, in the source's own terms and type.
                 Slider($volume.convert { $0 * 100 } back: { $0 / 100 })
                     .accessibilityIdentifier("converters.volume.percent")
                     .accessibilityLabel("Volume, in percent")
@@ -58,7 +65,7 @@ struct ConverterSample: SampleContent, ExampleContent {
             row("3 · a caption from the conversion") {
                 // A caption from the conversion: words the host writes.
                 Text($volume.convert { "\(Int(($0 * 100).rounded()))%" })
-                    .fontSize(17)
+                    .font(.size(17))
                 DebugInfoLabel()
             }
 
@@ -77,7 +84,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                         .minimum(-20)
                         .maximum(60)
                     Text($celsius.convert { "\(Int($0)) °C" })
-                        .fontSize(15)
+                        .font(.size(15))
                 }
                 .spacing(10)
                 HStack {
@@ -88,7 +95,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                         .minimum(-4)
                         .maximum(140)
                     Text($celsius.convert { "\(Int($0 * 9 / 5 + 32)) °F" })
-                        .fontSize(15)
+                        .font(.size(15))
                 }
                 .spacing(10)
                 DebugInfoLabel()
@@ -112,7 +119,7 @@ struct ConverterSample: SampleContent, ExampleContent {
                     let (across, down) = (Int(w.rounded()), Int(h.rounded()))
                     return "\(across) × \(down) = \(across * down)"
                 })
-                    .fontSize(17)
+                    .font(.size(17))
                 DebugInfoLabel()
             }
 
@@ -130,12 +137,36 @@ struct ConverterSample: SampleContent, ExampleContent {
             row("7 · as many as you like") {
                 // AS MANY AS YOU LIKE: `.multi` names the states and `convert`
                 // is the arithmetic over them, in the order they were named -
-                // two to ten of them, of any types the host carries. Nothing
+                // two or more, of any types the host carries. Nothing
                 // is read here, so typing above rewrites this caption without
                 // building it.
                 Text(.multi($named, $width, $height)
                         .convert { "\($0): \(Int($1.rounded())) × \(Int($2.rounded()))" })
-                    .fontSize(17)
+                    .font(.size(17))
+                DebugInfoLabel()
+            }
+
+            row("8 · a result with a motion of its own") {
+                // TWO SOURCES, ONE RESULT, ITS OWN LAW: the bar's width is
+                // where both are GOING, multiplied - worked out once a write -
+                // and it travels there on a spring declared for the result
+                // alone. The sources are plain numbers: nothing animates them.
+                let area = Binding<Double>.multi($columns, $cell).convert { $0 * $1 }
+                Rectangle()
+                    .fill(Palette.accent)
+                    .height(12)
+                    .cornerRadius(6)
+                    .width(area)
+                    .motionLaw(.spring(), for: area)
+                    .alignment(horizontal: .start)
+                    .accessibilityIdentifier("converters.bar")
+                // The same result with no motion: the destination, at once.
+                Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })
+                    .accessibilityIdentifier("converters.going")
+                    .font(.size(15))
+                // One handler, two writes: the result is worked out once, from both.
+                Button("Change both") { (columns, cell) = columns == 2 ? (3, 100) : (2, 80) }
+                    .accessibilityIdentifier("converters.both")
                 DebugInfoLabel()
             }
         }
@@ -146,23 +177,23 @@ struct ConverterSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("`$volume.convert { $0 * 100 }` is a second state the host carries, worked "
-                + "out from the first by an engine the differ writes for you: drag either "
-                + "slider and the other follows, because `back` is the engine the other "
-                + "way, landing a report on the source in the source's own terms. "
+                + "out from where the first is going whenever it is written: drag either "
+                + "slider and the other follows, because `back` lands what the user did to "
+                + "the result on the source, in the source's own terms. "
                 + "The caption under them is words converted from the same state.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Two steppers on one Celsius state, one of them converted to Fahrenheit "
                 + "and back; two sliders worked into one caption with "
-                + "`.multi($width, $height)`, which takes as many states as you like - two "
-                + "to ten, of any types, the closure taking them in the order they were "
-                + "named, as `.multi($named, $width, $height)` does. Every count here stays at one, the "
+                + "`.multi($width, $height)`, which takes two states and as many more as you "
+                + "like, of any types the host carries, the closure taking them in the order "
+                + "they were named, as `.multi($named, $width, $height)` does. Every count here stays at one, the "
                 + "field's included: `TextField($named)` hands the state to the host as a "
                 + "caption does, so what is typed lands on `named` with no render - type "
                 + "in the field and watch the `.multi` caption in the next row follow "
                 + "while every count stands still.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The temperature steps by 5 and by 9 on purpose, and it is the one "
@@ -174,13 +205,24 @@ struct ConverterSample: SampleContent, ExampleContent {
                 + "stepper can reach is whole in both. Where no such step exists, show "
                 + "the value with enough figures to be true rather than rounding it "
                 + "twice.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("`back` is meant to be the inverse of the conversion; where it is "
-                + "not exactly, the source settles once on the value the round trip "
-                + "lands on.")
-                .fontSize(12)
+            Text("`back` is meant to be the inverse of the conversion. What the user does "
+                + "to a control lands on the source through it, once, and the control then "
+                + "shows what the conversion makes of that source; a frame of an animation "
+                + "never goes back. A conversion with no `back` is read-only.")
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Text("The last row's bar is a result too: its width is where both sources are "
+                + "going, multiplied, and `.motionLaw(.spring(), for: area)` is the result's own law. "
+                + "Press Change both: the two writes work the result out once, the bar makes "
+                + "one movement to it, and the caption - the same result with no motion - "
+                + "says where it is going at once. A conversion never follows a source "
+                + "frame by frame; a value that must is written by an engine sampling the "
+                + "source, as Reading a driven state shows.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -193,7 +235,7 @@ struct ConverterSample: SampleContent, ExampleContent {
         ZStack {
             VStack {
                 Text(caption)
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
 
                 VStack(content: content)

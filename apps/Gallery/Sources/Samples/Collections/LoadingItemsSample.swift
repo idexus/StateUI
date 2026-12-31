@@ -5,61 +5,66 @@ private struct LoadingList: ExampleContent {
     // listing: LoadingList
     @State private var first = 0
     @State private var count = 30
-    @State private var asked = 0
+    @State private var visible: [Int] = []
     @State private var loading = false
 
     var body: some View {
         Grid {
-            HStack {
-                Button("Start over")
-                    .isEnabled(first > 0 || count > 30)
-                    .onClicked {
-                        first = 0
-                        count = 30
-                        asked = 0
-                    }
-
-                Button("Other items")
-                    .onClicked { first += 1000 }
-
-                Text(loading ? "Loading" : "\(count) items, asked \(asked) times")
-                    .fontSize(13)
-                    .textColor(Palette.accent)
-                    .verticalAlignment(.center)
-            }
-            .spacing(12)
-            .gridRow(0)
-
             DebugInfoLabel()
                 .gridRow(0)
 
+            HStack {
+                Button("Start over", action: startOver)
+                    .isEnabled(first != 0 || count > 30)
+
+                Button("Earlier") {
+                    first -= 50
+                    count += 50
+                }
+                Button("Other items") { first += 1000 }
+
+                Text(loading ? "Loading" : "\(count) items, \(visible.count) visible")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+                    .alignment(vertical: .center)
+            }
+            .spacing(12)
+            .wraps(true)
+            .gridRow(1)
+
             ItemsView(first..<first + count) { number in
                 Text("Item \(number + 1)")
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 14, vertical: 10)
             }
-            // Within five items of the end, thirty more - one load at a time:
+            .onVisibleItemsChanged { visible = $0 }
+            .preservesScrollPosition(true)
+            // Within five items of the end, thirty more up to three hundred - one load at a time:
             // reaching the end again while one runs lets that go. Other items
             // swaps them for as many others, and the end asks again.
             .onEndReached(within: 5, policy: .ignoreWhileRunning) {
-                asked += 1
                 guard count < 300 else { return }
 
                 loading = true
                 try await Task.sleep(for: .milliseconds(400))
-                count += 30
+                count += max(0, min(30, 300 - count))
                 loading = false
             }
-            .gridRow(1)
+            .gridRow(2)
         }
-        .rows(.automatic, .fill)
+        .rows(.automatic, .automatic, .fill)
         .rowSpacing(10)
+    }
+
+    private func startOver() {
+        first = 0
+        count = 30
     }
     // listing: end
 
     var notes: (any View)? {
         Text("Scroll towards the end: thirty more arrive, up to three hundred. Other items swaps them, and the end asks again.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -73,14 +78,14 @@ private struct ShortList: ExampleContent {
     var body: some View {
         VStack {
             HStack {
-                Switch("Show the list", isOn: $shown)
+                Toggle("Show the list", isOn: $shown).kind(.switch)
                     .accessibilityIdentifier("loading.short.shown")
 
                 Text("asked \(asked) times")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.accent)
                     .accessibilityIdentifier("loading.short.asked")
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
             }
             .spacing(12)
 
@@ -88,7 +93,7 @@ private struct ShortList: ExampleContent {
             // has no room, it shows none of them, and no end is reached.
             ItemsView(0..<3) { number in
                 Text("Item \(number + 1)")
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 14, vertical: 10)
             }
             .onEndReached(within: 5) { asked += 1 }
@@ -101,7 +106,7 @@ private struct ShortList: ExampleContent {
     var notes: (any View)? {
         Text("The list stands with no room until the switch shows it: three items, every one within five of the "
             + "end, and still no end is reached while none of them shows - the end comes once the rows do.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

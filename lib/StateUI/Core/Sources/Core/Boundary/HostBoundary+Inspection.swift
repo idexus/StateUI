@@ -18,6 +18,6 @@
             Inspection.applied(generation: generation, scene: index, micros: micros)
         }
         Inspection.applied(
-            generation: generation, InspectedHost(apply: apply, nodes: nodes, made: made, kept: nodes - made))
+            generation: generation, InspectedApply(apply: apply, nodes: nodes, made: made, kept: nodes - made))
     }
 }

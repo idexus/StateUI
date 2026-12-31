@@ -56,9 +56,26 @@ struct WinUIPackages: Sendable {
         guard try Self.sha512(of: download) == expected else {
             throw ToolingError(.toolFailed, "\(id) \(version) does not match nuget.org's catalog; nothing of it was unpacked.")
         }
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try await ToolStep.run(.name("tar"), ["-xf", download.path, "-C", folder.path], limit: .seconds(600))
+        let staging = folder.deletingLastPathComponent().appendingPathComponent("\(version).unpacking-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: staging) }
+        try await ToolStep.run(.name("tar"), ["-xf", download.path, "-C", staging.path], limit: .seconds(600))
+        try Self.place(staging, at: folder)
         return folder
+    }
+
+    /// Puts `unpacked` - a package unpacked beside its place - at `folder` at once, so a package found there is one
+    /// finished; where another fetch put it there first, drops this copy and leaves that one as it stands.
+    /// Design: docs/design/tooling/builds.md#builds-side-by-side
+    static func place(_ unpacked: URL, at folder: URL) throws {
+        let files = FileManager.default
+        try files.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
+        do {
+            try files.moveItem(at: unpacked, to: folder)
+        } catch {
+            guard files.fileExists(atPath: folder.path) else { throw error }
+            try? files.removeItem(at: unpacked)
+        }
     }
 
     /// The SHA-512 nuget.org's catalog gives package `id` at `version`, in base64.

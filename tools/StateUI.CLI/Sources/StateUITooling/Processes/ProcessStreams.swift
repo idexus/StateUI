@@ -3,7 +3,7 @@
 
 /// Where a program's standard streams go, and what stopping it reaches.
 public enum ProcessStreams: Sendable, Equatable {
-    /// The program reads nothing and its output comes to the runner line by line. It runs in a session of its own,
+    /// The program reads the request's input alone and its output comes to the runner line by line. It runs in a session of its own,
     /// apart from any terminal, so stopping it stops every program it started.
     case captured
     /// The program shares this tool's standard input, output and error, as a program a shell runs in the foreground.

@@ -14,8 +14,8 @@ private struct ChangingRunPage: View {
 
     var body: some View {
         VStack {
-            Text().spans { TextSpan("word").textColor(red ? Color(hex: 0xFF0000) : Color(hex: 0x0000FF)) }
-            Button("Blue").onClicked { red = false }
+            Text { TextSpan("word").textColor(red ? Color(hex: 0xFF0000) : Color(hex: 0x0000FF)) }
+            Button("Blue") { red = false }
         }
     }
 }
@@ -27,34 +27,32 @@ private struct SpannedPage: View {
     var body: some View {
         VStack {
             if spanned {
-                Text("own").spans { TextSpan("runs") }.id("words")
+                Text { TextSpan("runs") }.id("words")
             } else {
                 Text("own").id("words")
             }
-            Button("Plain").onClicked { spanned = false }
+            Button("Plain") { spanned = false }
         }
     }
 }
 
 @MainActor
 final class GTKTextViewTests: XCTestCase {
-    /// A label's words take the font, the color, the spacing, the lines and the alignment the tree gives them - its
+    /// A text's words take the font, the color, the spacing, the lines and the alignment the tree gives them - its
     /// size in typographic points the desktop's text scale applies to, in pixels where the words do not scale.
     func testATextTakesItsFontColorLinesAndAlignment() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("words")
-                        .fontSize(20)
-                        .fontWeight(.bold).fontAttributes(.italic)
-                        .fontFamily("monospace")
+                        .font(.family("monospace").size(20).weight(.bold).attributes(.italic))
                         .textColor(Color(hex: 0xFF0000))
-                        .tracking(2)
+                        .letterSpacing(2)
                         .lineHeight(1.5)
                         .textDecorations(.underline)
                         .maximumLines(2)
-                        .horizontalTextAlignment(.center)
-                    Text("fixed").fontSize(20).isFontAutoScalingEnabled(false)
+                        .textAlignment(horizontal: .center)
+                    Text("fixed").font(.size(20)).isFontAutoScalingEnabled(false)
                 }
             }
             let labels = host.views(GTKTextView.self)
@@ -70,37 +68,59 @@ final class GTKTextViewTests: XCTestCase {
             XCTAssertEqual(said[PANGO_ATTR_LETTER_SPACING.rawValue], "\(2 * PANGO_SCALE)")
             XCTAssertEqual(said[PANGO_ATTR_LINE_HEIGHT.rawValue], "1.5")
             XCTAssertEqual(said[PANGO_ATTR_UNDERLINE.rawValue], "\(PANGO_UNDERLINE_SINGLE.rawValue)")
-            XCTAssertEqual(gtk_label_get_lines(label.widget.opaque), 2)
-            XCTAssertEqual(gtk_label_get_ellipsize(label.widget.opaque), PANGO_ELLIPSIZE_END)
-            XCTAssertEqual(gtk_label_get_xalign(label.widget.opaque), 0.5)
-            XCTAssertEqual(gtk_label_get_justify(label.widget.opaque), GTK_JUSTIFY_CENTER)
+            XCTAssertEqual(gtk_label_get_lines(label.label.opaque), 2)
+            XCTAssertEqual(gtk_label_get_ellipsize(label.label.opaque), PANGO_ELLIPSIZE_END)
+            XCTAssertEqual(gtk_label_get_xalign(label.label.opaque), 0.5)
+            XCTAssertEqual(gtk_label_get_justify(label.label.opaque), GTK_JUSTIFY_CENTER)
+        }
+    }
+
+    /// Words in the desktop's words color (`Color.text`) draw as words no color is given for: the window's.
+    func testWordsInTheWordsColorDrawAsWordsGivenNone() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Text("Plain")
+                    Text("Worded").textColor(.text)
+                }
+            }
+            let labels = host.views(GTKTextView.self)
+            XCTAssertEqual(labels.count, 2)
+            var plain = GdkRGBA()
+            gtk_widget_get_color(try XCTUnwrap(labels.first).widget, &plain)
+            let byte = { (fraction: Float) in Int((fraction * 255).rounded()) }
+            let worded = try XCTUnwrap(labels.last).attributes
+            let channels = (worded[PANGO_ATTR_FOREGROUND.rawValue] ?? "").split(separator: " ")
+                .compactMap { Double($0) }.map { Int(($0 / 257).rounded()) }
+            XCTAssertEqual(channels, [byte(plain.red), byte(plain.green), byte(plain.blue)])
+            let alpha = Double(worded[PANGO_ATTR_FOREGROUND_ALPHA.rawValue] ?? "65535").map { Int(($0 / 257).rounded()) }
+            XCTAssertEqual(alpha, byte(plain.alpha))
         }
     }
 
     /// A label's box takes its background, and its words stand down its height where the tree says.
     func testATextsBackgroundFillsItsBoxAndItsWordsStandDownIt() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
-                    Text("7").background(Color(hex: 0xFF0000)).verticalTextAlignment(.end).width(60).height(72)
+                    Text("7").background(Color(hex: 0xFF0000)).textAlignment(vertical: .bottom).width(60).height(72)
                     Text("at the top").height(72)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let labels = host.views(GTKTextView.self)
             host.settle { labels[0].pixels(at: [(2, 2)]) != [0] }
 
             XCTAssertEqual(labels[0].pixels(at: [(2, 2), (58, 70)]), [0xFFFF_0000, 0xFFFF_0000], "filled corner to corner")
-            XCTAssertEqual(gtk_label_get_yalign(labels[0].widget.opaque), 1, "at the bottom")
-            XCTAssertEqual(gtk_label_get_yalign(labels[1].widget.opaque), 0, "at the top unless told")
+            XCTAssertEqual(gtk_label_get_yalign(labels[0].label.opaque), 1, "at the bottom")
+            XCTAssertEqual(gtk_label_get_yalign(labels[1].label.opaque), 0, "at the top unless told")
         }
     }
 
     /// A label's padding is room between its edge and its words, on each side as the tree says.
     func testATextsPaddingIsRoomAroundItsWords() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("words")
                     Text("words").padding(start: 24, top: 8, end: 12, bottom: 4)
@@ -120,7 +140,7 @@ final class GTKTextViewTests: XCTestCase {
     func testAPaddingsStartStandsWhereTheDirectionStarts() throws {
         try onUIThread {
             let rightToLeft = State(wrappedValue: false)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { Text("words").padding(start: 24, top: 8, end: 12, bottom: 4) }
                     .layoutDirection(rightToLeft.wrappedValue ? .rightToLeft : .leftToRight)
             }
@@ -139,7 +159,7 @@ final class GTKTextViewTests: XCTestCase {
     func testATextKeepsToItsLines() {
         onUIThread {
             let words = "one two three four five six seven eight nine ten eleven twelve"
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text(words).lineBreak(.tailTruncation)
                     Text(words).maximumLines(2)
@@ -158,16 +178,15 @@ final class GTKTextViewTests: XCTestCase {
         }
     }
 
-    /// A label's spans are its words, run by run, each in its own color, size, weight, slant, digits, lines and
+    /// A text's spans are its words, run by run, each in its own color, size, weight, slant, digits, lines and
     /// background.
     func testATextsSpansAreItsWordsRunByRun() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
-                    Text()
-                        .spans {
+                    Text {
                             TextSpan("let ").textColor(Color(hex: 0xFF0000))
-                            TextSpan("x").fontSize(20).fontWeight(.bold).fontAttributes([.italic, .monospacedDigits])
+                            TextSpan("x").font(.size(20).weight(.bold).attributes([.italic, .monospacedDigits]))
                             TextSpan(" = 1").textDecorations(.underline).background(Color(hex: 0xFFFF00))
                         }
                 }
@@ -188,7 +207,7 @@ final class GTKTextViewTests: XCTestCase {
     /// A span that changes changes its run, its color traveling there.
     func testASpanThatChangesChangesItsRun() throws {
         try onUIThread {
-            let host = GTKRenderer.running { ChangingRunPage() }
+            let host = GTKRuntime.running { ChangingRunPage() }
             let label = try XCTUnwrap(host.views(GTKTextView.self).first)
             XCTAssertEqual(label.ranged, ["0-4 foreground 65535 0 0", "0-4 foreground-alpha 65535"])
 
@@ -203,7 +222,7 @@ final class GTKTextViewTests: XCTestCase {
     /// A label whose spans are taken away shows its own words again.
     func testATextWithoutItsSpansShowsItsOwnWords() throws {
         try onUIThread {
-            let host = GTKRenderer.running { SpannedPage() }
+            let host = GTKRuntime.running { SpannedPage() }
             let label = try XCTUnwrap(host.views(GTKTextView.self).first)
             XCTAssertEqual(label.text, "runs")
 
@@ -219,7 +238,7 @@ final class GTKTextViewTests: XCTestCase {
 private extension GTKTextView {
     /// Each of the label's Pango attributes over the bytes it covers, as "start-end kind value", in order.
     var ranged: [String] {
-        guard let list = gtk_label_get_attributes(widget.opaque) else { return [] }
+        guard let list = gtk_label_get_attributes(label.opaque) else { return [] }
         var said: [String] = []
         let first = pango_attr_list_get_attributes(list)
         var each = first
@@ -235,7 +254,7 @@ private extension GTKTextView {
 
     /// What each of the label's Pango attributes says, by its type: a number, a family, a color's channels.
     var attributes: [UInt32: String] {
-        guard let list = gtk_label_get_attributes(widget.opaque) else { return [:] }
+        guard let list = gtk_label_get_attributes(label.opaque) else { return [:] }
         var said: [UInt32: String] = [:]
         let first = pango_attr_list_get_attributes(list)
         var each = first

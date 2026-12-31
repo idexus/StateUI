@@ -6,31 +6,84 @@
 import XCTest
 
 /// Words as every host reads them: an element's words and their look, the lines a break allows, the space between
-/// letters, words typed past their bound, a selection in a toolkit's units, and a picker's choice.
+/// letters, words typed past their bound, a selection in a toolkit's units, and a picker's selection.
 @MainActor
 final class TextRulesTests: XCTestCase {
-    /// Words stand beside a picture as the element says - unsaid, a button's do and a bar's item's do not - and
-    /// always where there is no picture.
-    func testWordsStandBesideAPictureAsTheElementSays() {
-        XCTAssertTrue(TextAndIcon.showsText(nil, hasPicture: true, byDefault: true), "a button's words, unsaid")
-        XCTAssertFalse(TextAndIcon.showsText(nil, hasPicture: true, byDefault: false), "a bar's item's, unsaid")
-        XCTAssertFalse(TextAndIcon.showsText(false, hasPicture: true, byDefault: true))
-        XCTAssertTrue(TextAndIcon.showsText(true, hasPicture: true, byDefault: false))
-        XCTAssertTrue(TextAndIcon.showsText(false, hasPicture: false, byDefault: true), "no picture to stand alone")
+    /// Words and a picture show as the element says - unsaid or `.automatic`, a button's both and a bar's item's its
+    /// picture alone - its words always where there is no picture, its picture always where there are no words.
+    func testWordsAndAPictureShowAsTheElementSays() {
+        func shown(_ said: TextAndIconShown?, text: Bool = true, icon: Bool = true, onABar: Bool = false) -> String {
+            let shown = TextAndIconArithmetic.shown(said, hasText: text, hasPicture: icon, onABar: onABar)
+            return (shown.text ? "text" : "") + (shown.icon ? "icon" : "")
+        }
+        XCTAssertEqual(shown(nil), "texticon", "a button's, unsaid")
+        XCTAssertEqual(shown(nil, onABar: true), "icon", "a bar's item's, unsaid")
+        XCTAssertEqual(shown(.automatic), "texticon")
+        XCTAssertEqual(shown(.automatic, onABar: true), "icon")
+        XCTAssertEqual(
+            TextAndIconShown.allCases.map { shown($0, onABar: false) }, ["texticon", "texticon", "text", "icon"])
+        XCTAssertEqual(TextAndIconShown.allCases.map { shown($0, onABar: true) }, ["icon", "texticon", "text", "icon"])
+        XCTAssertEqual(shown(.iconOnly, icon: false), "text", "no picture to stand alone")
+        XCTAssertEqual(shown(.textOnly, text: false), "icon", "no words to stand alone")
+        XCTAssertEqual(shown(nil, text: false, onABar: false), "icon")
+    }
+
+    /// A switch or a box among views shows its words unless it says its picture alone: its control stands where a
+    /// picture would, so its words go out of sight and keep naming it, and an unsaid or any other choice shows them.
+    func testAToggleAmongViewsShowsItsWordsUnlessItStandsAlone() {
+        func shown(_ said: TextAndIconShown?, _ form: ToggleForm, picture: Bool) -> String {
+            let shown = TextAndIconArithmetic.toggleShown(said, form: form, hasText: true, hasPicture: picture)
+            return (shown.text ? "text" : "") + (shown.icon ? "icon" : "")
+        }
+        for form in [ToggleForm.switch, .checkbox] {
+            for picture in [false, true] {
+                XCTAssertEqual(shown(nil, form, picture: picture), "text", "unsaid")
+                XCTAssertEqual(TextAndIconShown.allCases.map { shown($0, form, picture: picture) },
+                               ["text", "text", "text", ""], "\(form), its picture left out")
+            }
+        }
+    }
+
+    /// A toggle's button among views shows its words and its picture as a button does: with no picture it keeps its
+    /// words whatever it says.
+    func testAToggleButtonShowsItsWordsAndPictureAsAButtonDoes() {
+        func shown(_ said: TextAndIconShown?, text: Bool = true, picture: Bool) -> String {
+            let shown = TextAndIconArithmetic.toggleShown(said, form: .button, hasText: text, hasPicture: picture)
+            return (shown.text ? "text" : "") + (shown.icon ? "icon" : "")
+        }
+        XCTAssertEqual(shown(nil, picture: true), "texticon", "unsaid")
+        XCTAssertEqual(TextAndIconShown.allCases.map { shown($0, picture: true) }, ["texticon", "texticon", "text", "icon"])
+        XCTAssertEqual(TextAndIconShown.allCases.map { shown($0, picture: false) }, ["text", "text", "text", "text"],
+                       "no picture to stand in their place")
+        XCTAssertEqual(shown(.textOnly, text: false, picture: true), "icon", "no words to stand alone")
+    }
+
+    /// A toggle's button shows its words and its picture as it says, and its words where it has no picture; a switch's or a
+    /// box's face shows no picture.
+    func testAToggleFaceShowsItsPictureOnAButton() {
+        func shown(_ said: TextAndIconShown?, _ form: ToggleForm, icon: String?) -> String {
+            let shown = ToggleFace(said: said, form: form, hasText: true, icon: icon).shown
+            return (shown.text ? "text" : "") + (shown.picture.map { "+\($0)" } ?? "")
+        }
+        XCTAssertEqual([shown(.iconOnly, .button, icon: "one"), shown(nil, .button, icon: "one")], ["+one", "text+one"])
+        XCTAssertEqual(shown(.iconOnly, .button, icon: nil), "text", "no picture: its words stand, never nothing")
+        for form in [ToggleForm.switch, .checkbox] {
+            XCTAssertEqual([shown(.iconOnly, form, icon: "one"), shown(nil, form, icon: "one")], ["", "text"], "its control alone")
+        }
     }
 
     /// The words are given in their case where the words or the case changed, and the look where the font or the
     /// color did; nothing where nothing of them changed - though the whole look is there to read.
     func testAnElementsWordsAndLookAreReadWhereTheyChanged() throws {
-        let held: [Prop: HostValue] = [
-            .text: .string("Save"), .textCase: TextCase.uppercase.propValue, .fontSize: .number(17),
-            .textColor: Color(red: 255, green: 0, blue: 0).propValue,
+        let held: [PropertyKey: MemberValue] = [
+            .text: .string("Save"), .textCase: TextCase.uppercase.memberValue, .fontSize: .number(17),
+            .textColor: Color(red: 255, green: 0, blue: 0).memberValue,
         ]
         let changed = ElementValues<TextContract>(changed: [.text, .fontSize], reading: { held[$0] })
         XCTAssertEqual(TextMembers.words(changed), "SAVE")
         let look = try XCTUnwrap(TextMembers.look(changed))
         XCTAssertEqual(look.size, 17)
-        XCTAssertEqual(look.color, Color(red: 255, green: 0, blue: 0).propValue)
+        XCTAssertEqual(look.color, Color(red: 255, green: 0, blue: 0).memberValue)
 
         let still = ElementValues<TextContract>(changed: [.padding], reading: { held[$0] })
         XCTAssertNil(TextMembers.words(still))
@@ -47,7 +100,7 @@ final class TextRulesTests: XCTestCase {
     /// them upright then; given nothing, the theme's own stands.
     func testASlantTheTreeGivesIsTheTrees() {
         let none = ElementValues<ButtonContract>(changed: [.fontAttributes]) {
-            $0 == .fontAttributes ? ([] as FontAttributes).propValue : nil
+            $0 == .fontAttributes ? ([] as FontAttributes).memberValue : nil
         }
         XCTAssertTrue(TextMembers.look(of: none).attributesGiven, "upright given")
         XCTAssertFalse(TextMembers.look(of: ElementValues<ButtonContract>(changed: []) { _ in nil }).attributesGiven)
@@ -64,16 +117,16 @@ final class TextRulesTests: XCTestCase {
     /// nothing takes its label's. Read as a host reads them, off the tree.
     func testARunGivenNoSpacingOrLinesStandsSoInALabelThatGivesThem() throws {
         let runtime = HostRuntime.still()
-        var span = HostPatch(id: .manual("span"), type: .textSpan)
+        var span = HostPatch(id: .named("span"), type: .textSpan)
         span.properties[.text] = .string("plain")
-        span.properties[.tracking] = .number(0)
+        span.properties[.letterSpacing] = .number(0)
         span.properties[.textDecorations] = .enumeration(0)
-        var said = HostPatch(id: .manual("said"), type: .textSpan)
+        var said = HostPatch(id: .named("said"), type: .textSpan)
         said.properties[.text] = .string("as the label")
-        var spans = HostPatch(id: .manual("spans"), type: .textSpans)
+        var spans = HostPatch(id: .named("spans"), type: .textSpans)
         spans.children = .arranged([span, said])
-        var label = HostPatch(id: .manual("label"), type: .text)
-        label.properties[.tracking] = .number(4)
+        var label = HostPatch(id: .named("label"), type: .text)
+        label.properties[.letterSpacing] = .number(4)
         label.properties[.textDecorations] = .enumeration(TextDecorations.underline.rawValue)
         label.children = .arranged([spans])
         runtime.tree.apply(label, complete: true)
@@ -85,19 +138,57 @@ final class TextRulesTests: XCTestCase {
     }
 
     /// A style and a weight are read from the tree, changed or not, and a run takes its label's where it says none.
-    func testAStyleAndAWeightAreTheTreesOrTheLabels() throws {
-        let held: [Prop: HostValue] = [.textStyle: TextStyle.title.propValue, .fontWeight: FontWeight.semibold.propValue]
-        let look = try XCTUnwrap(TextMembers.look(ElementValues<TextContract>(changed: [.textStyle]) { held[$0] }))
-        XCTAssertEqual(look.style, .title)
+    func testARoleAndAWeightAreTheTreesOrTheLabels() throws {
+        let held: [PropertyKey: MemberValue] = [.textRole: TextRole.title.memberValue, .fontWeight: FontWeight.semibold.memberValue]
+        let look = try XCTUnwrap(TextMembers.look(ElementValues<TextContract>(changed: [.textRole]) { held[$0] }))
+        XCTAssertEqual(look.role, .title)
         XCTAssertEqual(look.weight, .semibold)
         XCTAssertNotNil(TextMembers.look(ElementValues<TextContract>(changed: [.fontWeight]) { held[$0] }),
                         "the look where only its weight changed")
 
         var run = TextLook()
         run.weight = .bold
-        XCTAssertEqual(run.over(look).style, .title, "a run given no style takes its label's")
+        XCTAssertEqual(run.over(look).role, .title, "a run given no style takes its label's")
         XCTAssertEqual(run.over(look).weight, .bold, "a run's own weight")
         XCTAssertEqual(TextLook().over(look).weight, .semibold, "a run given no weight takes its label's")
+    }
+
+    /// A family is read off the tree as it was written - a name, the platform's own said, its letters of one
+    /// width - and a toolkit taking a family by name is handed the name written or its own name for the platform's.
+    func testAFamilyIsTheTreesAndItsNameTheToolkitsOwn() throws {
+        func look(_ family: FontFamily?) throws -> TextLook {
+            let held: [PropertyKey: MemberValue] = family.map { [.fontFamily: $0.memberValue] } ?? [:]
+            return try XCTUnwrap(TextMembers.look(ElementValues<TextContract>(changed: [.fontFamily]) { held[$0] }))
+        }
+        func name(_ family: FontFamily?) throws -> String? {
+            try look(family).familyName(monospaced: "Mono", system: "Own")
+        }
+        XCTAssertEqual(try look("Inter").family, "Inter")
+        XCTAssertEqual(try look(.system).family, .system)
+        XCTAssertEqual(try look(.monospaced).family, .monospaced)
+        XCTAssertNil(try look(nil).family)
+
+        XCTAssertEqual(try name("Inter"), "Inter", "a name as written")
+        XCTAssertEqual(try name(.monospaced), "Mono", "the toolkit's own name for letters of one width")
+        XCTAssertEqual(try name(.system), "Own", "and for the platform's own font said")
+        XCTAssertNil(try name(nil), "no family said, no name")
+    }
+
+    /// A run's own family stands over its label's - the platform's own said as much as a name - and a run saying
+    /// none takes its label's.
+    func testARunsOwnFamilyStandsOverItsLabels() {
+        func family(_ run: FontFamily?, over label: FontFamily?) -> FontFamily? {
+            var (runLook, labelLook) = (TextLook(), TextLook())
+            (runLook.family, labelLook.family) = (run, label)
+            return runLook.over(labelLook).family
+        }
+        XCTAssertEqual(family(.system, over: "Inter"), .system, "the platform's own font said, in a named label")
+        XCTAssertEqual(family(.system, over: .monospaced), .system)
+        XCTAssertEqual(family(.monospaced, over: nil), .monospaced)
+        XCTAssertEqual(family("Menlo", over: .monospaced), "Menlo")
+        XCTAssertEqual(family(nil, over: "Inter"), "Inter", "a run saying none takes its label's")
+        XCTAssertEqual(family(nil, over: .monospaced), .monospaced)
+        XCTAssertNil(family(nil, over: nil))
     }
 
     /// A label takes a new look's font, scaling and color and keeps its own spacing, lines and decorations.
@@ -107,13 +198,13 @@ final class TextRulesTests: XCTestCase {
         shown.lineHeight = 1.5
         shown.decorations = .underline
         var look = TextLook()
-        look.style = .caption
+        look.role = .caption
         look.size = 11
         look.weight = .medium
         look.attributes = .italic
         look.attributesGiven = true
         look.family = "Menlo"
-        look.color = Color.red.propValue
+        look.color = Color.red.memberValue
         look.scales = false
         shown.adopt(fontAndColorOf: look)
 
@@ -124,16 +215,16 @@ final class TextRulesTests: XCTestCase {
         XCTAssertEqual(shown, expected)
     }
 
-    /// The size and the weight the tree gives stand over the style's; where it gives none, the style's stand, and
-    /// with no style, the host's own.
-    func testTheTreesSizeAndWeightStandOverTheStyles() {
+    /// The size and the weight the tree gives stand over the role's; where it gives none, the role's stand, and
+    /// with no role, the host's own.
+    func testTheTreesSizeAndWeightStandOverTheRoles() {
         var look = TextLook()
-        look.style = .title
-        XCTAssertTrue(look.standing(styleSize: 28, styleWeight: .semibold) == (28, .semibold), "the style's")
+        look.role = .title
+        XCTAssertTrue(look.standing(roleSize: 28, roleWeight: .semibold) == (28, .semibold), "the role's")
         look.size = 13
         look.weight = .regular
-        XCTAssertTrue(look.standing(styleSize: 28, styleWeight: .semibold) == (13, .regular), "the tree's")
-        XCTAssertTrue(TextLook().standing(styleSize: nil, styleWeight: nil) == (nil, nil), "the host's own")
+        XCTAssertTrue(look.standing(roleSize: 28, roleWeight: .semibold) == (13, .regular), "the tree's")
+        XCTAssertTrue(TextLook().standing(roleSize: nil, roleWeight: nil) == (nil, nil), "the host's own")
     }
 
     /// A weight is weighed by its number, 400 to 700, and a font's number reads as the weight nearest it.
@@ -154,9 +245,9 @@ final class TextRulesTests: XCTestCase {
     /// size, no line height and no space between its letters, which a toolkit's whole units cannot hold.
     func testANumberThatIsNoneIsNoValueOfAnElement() throws {
         let runtime = HostRuntime.still()
-        var text = HostPatch(id: .manual("text"), type: .text)
+        var text = HostPatch(id: .named("text"), type: .text)
         text.properties = [
-            .tracking: .number(.nan), .fontSize: .number(.infinity), .lineHeight: .number(-.infinity),
+            .letterSpacing: .number(.nan), .fontSize: .number(.infinity), .lineHeight: .number(-.infinity),
             .opacity: .number(.nan),
         ]
         runtime.tree.apply(text, complete: true)
@@ -214,22 +305,22 @@ final class TextRulesTests: XCTestCase {
     /// Words past their bound are cut to the characters that fit - an emoji one character - and words within it,
     /// or with no bound, are left.
     func testTypedWordsAreCutToTheirBound() {
-        XCTAssertEqual(InputWords.cut("Adam", toBound: 3), "Ada")
-        XCTAssertEqual(InputWords.cut("a👍🏽b", toBound: 2), "a👍🏽")
-        XCTAssertNil(InputWords.cut("Ada", toBound: 3))
-        XCTAssertNil(InputWords.cut("Ada", toBound: nil))
+        XCTAssertEqual(InputWordsArithmetic.cut("Adam", toBound: 3), "Ada")
+        XCTAssertEqual(InputWordsArithmetic.cut("a👍🏽b", toBound: 2), "a👍🏽")
+        XCTAssertNil(InputWordsArithmetic.cut("Ada", toBound: 3))
+        XCTAssertNil(InputWordsArithmetic.cut("Ada", toBound: nil))
     }
 
     /// A field holds what the user typed in its case, then cut to its bound; words already so, or still being composed,
     /// are held as typed.
     func testAFieldHoldsTypedWordsInItsCaseWithinItsBound() {
-        XCTAssertEqual(InputWords.held("Mixed", in: .uppercase, toBound: nil, composing: false), "MIXED")
-        XCTAssertEqual(InputWords.held("Mixed", in: .lowercase, toBound: 3, composing: false), "mix")
-        XCTAssertEqual(InputWords.held("Mixed", in: nil, toBound: 3, composing: false), "Mix")
-        XCTAssertNil(InputWords.held("MIXED", in: .uppercase, toBound: 5, composing: false))
-        XCTAssertNil(InputWords.held("Mixed", in: TextCase.none, toBound: nil, composing: false))
+        XCTAssertEqual(InputWordsArithmetic.held("Mixed", in: .uppercase, toBound: nil, composing: false), "MIXED")
+        XCTAssertEqual(InputWordsArithmetic.held("Mixed", in: .lowercase, toBound: 3, composing: false), "mix")
+        XCTAssertEqual(InputWordsArithmetic.held("Mixed", in: nil, toBound: 3, composing: false), "Mix")
+        XCTAssertNil(InputWordsArithmetic.held("MIXED", in: .uppercase, toBound: 5, composing: false))
+        XCTAssertNil(InputWordsArithmetic.held("Mixed", in: TextCase.none, toBound: nil, composing: false))
         XCTAssertNil(
-            InputWords.held("zhongguo", in: .uppercase, toBound: 4, composing: true),
+            InputWordsArithmetic.held("zhongguo", in: .uppercase, toBound: 4, composing: true),
             "words an input method still composes are held as typed, until they are committed")
     }
 
@@ -237,26 +328,29 @@ final class TextRulesTests: XCTestCase {
     /// case, cut to the characters that fit beside the words held: an emoji whole or not at all, none where the bound
     /// is reached.
     func testWordsGoingInAreCasedAndCutToWhatFitsBesideTheHeld() {
-        XCTAssertEqual(InputWords.fitting("👍🏽b", beside: "a", toBound: 2), "👍🏽")
-        XCTAssertEqual(InputWords.fitting("m", beside: "Ada", toBound: 3), "")
-        XCTAssertNil(InputWords.fitting("d", beside: "A", toBound: 3))
-        XCTAssertNil(InputWords.fitting("Adam", beside: "", toBound: nil))
-        XCTAssertEqual(InputWords.fitting("ab", beside: "X", in: .uppercase, toBound: 2), "A")
-        XCTAssertEqual(InputWords.fitting("Ada", beside: "", in: .lowercase, toBound: nil), "ada")
-        XCTAssertNil(InputWords.fitting("ADA", beside: "", in: .uppercase, toBound: 5))
+        XCTAssertEqual(InputWordsArithmetic.fitting("👍🏽b", beside: "a", toBound: 2), "👍🏽")
+        XCTAssertEqual(InputWordsArithmetic.fitting("m", beside: "Ada", toBound: 3), "")
+        XCTAssertNil(InputWordsArithmetic.fitting("d", beside: "A", toBound: 3))
+        XCTAssertNil(InputWordsArithmetic.fitting("Adam", beside: "", toBound: nil))
+        XCTAssertEqual(InputWordsArithmetic.fitting("ab", beside: "X", in: .uppercase, toBound: 2), "A")
+        XCTAssertEqual(InputWordsArithmetic.fitting("Ada", beside: "", in: .lowercase, toBound: nil), "ada")
+        XCTAssertNil(InputWordsArithmetic.fitting("ADA", beside: "", in: .uppercase, toBound: 5))
     }
 
     /// Words going in are measured as they will stand at the place they go in - a mark joining the letter before
     /// it, a flag's second half joining its first - not as characters of their own beside the held: what joins fits
     /// at the bound, and what stands alone does not.
     func testWordsGoingInAreMeasuredAsTheyJoinWhereTheyGoIn() {
-        XCTAssertNil(InputWords.fitting("\u{301}", beside: "e", toBound: 1), "a mark joins the e before it")
-        XCTAssertNil(InputWords.fitting("🇱", beside: "🇵", toBound: 1), "a flag's second half joins its first")
-        XCTAssertEqual(InputWords.fitting("x", beside: "e", toBound: 1), "", "a letter of its own")
-        XCTAssertNil(InputWords.fitting("\u{301}", beside: "ex", atScalar: 1, toBound: 2), "joining the e inside")
-        XCTAssertEqual(InputWords.fitting("\u{301}y", beside: "ex", atScalar: 1, toBound: 2), "\u{301}", "the mark joins, the y stands alone")
-        XCTAssertEqual(InputWords.fitting("yz", beside: "ab", atScalar: 0, toBound: 3), "y", "at the start")
-        XCTAssertNil(InputWords.fitting("x", beside: "ab", atScalar: 9, toBound: 3), "a place past the words is their end")
+        XCTAssertNil(InputWordsArithmetic.fitting("\u{301}", beside: "e", toBound: 1), "a mark joins the e before it")
+        XCTAssertNil(InputWordsArithmetic.fitting("🇱", beside: "🇵", toBound: 1), "a flag's second half joins its first")
+        XCTAssertEqual(InputWordsArithmetic.fitting("x", beside: "e", toBound: 1), "", "a letter of its own")
+        XCTAssertNil(InputWordsArithmetic.fitting("\u{301}", beside: "ex", atScalar: 1, toBound: 2),
+            "joining the e inside")
+        XCTAssertEqual(InputWordsArithmetic.fitting("\u{301}y", beside: "ex", atScalar: 1, toBound: 2), "\u{301}",
+            "the mark joins, the y stands alone")
+        XCTAssertEqual(InputWordsArithmetic.fitting("yz", beside: "ab", atScalar: 0, toBound: 3), "y", "at the start")
+        XCTAssertNil(InputWordsArithmetic.fitting("x", beside: "ab", atScalar: 9, toBound: 3),
+            "a place past the words is their end")
     }
 
     /// What goes in is the longest first part of the words that fits beside the held, as the joined words count,
@@ -272,7 +366,8 @@ final class TextRulesTests: XCTestCase {
                     for bound in 0...3 {
                         let parts = (0...inserted.count).map { String(inserted.prefix($0)) }
                         let longest = parts.last { (before + $0 + after).count <= bound } ?? ""
-                        let going = InputWords.fitting(inserted, beside: held, atScalar: place, toBound: bound) ?? inserted
+                        let going = InputWordsArithmetic.fitting(inserted, beside: held, atScalar: place,
+                            toBound: bound) ?? inserted
                         XCTAssertEqual(
                             going, longest,
                             "\(inserted.debugDescription) into \(held.debugDescription) at \(place) within \(bound)")
@@ -286,19 +381,19 @@ final class TextRulesTests: XCTestCase {
     /// the words.
     func testASelectionIsCountedInUTF16Units() {
         let words = "👍🏽ab"
-        XCTAssertTrue(InputWords.utf16Selection(start: 1, length: 1, in: words) == (4, 1))
-        XCTAssertTrue(InputWords.utf16Selection(start: 0, length: 9, in: words) == (0, 6))
-        XCTAssertTrue(InputWords.utf16Selection(start: -2, length: 0, in: words) == (0, 0))
+        XCTAssertTrue(InputWordsArithmetic.utf16Selection(start: 1, length: 1, in: words) == (4, 1))
+        XCTAssertTrue(InputWordsArithmetic.utf16Selection(start: 0, length: 9, in: words) == (0, 6))
+        XCTAssertTrue(InputWordsArithmetic.utf16Selection(start: -2, length: 0, in: words) == (0, 0))
     }
 
     /// A selection in characters reaches a toolkit counting Unicode scalars in the scalars those characters take:
     /// an emoji of several scalars is one character, and the one after it is not inside it.
     func testASelectionIsCountedInScalars() {
         let words = "👩🏽‍💻x"
-        XCTAssertTrue(InputWords.scalarSelection(start: 1, length: 1, in: words) == (4, 1))
-        XCTAssertTrue(InputWords.scalarSelection(start: 0, length: 1, in: words) == (0, 4))
-        XCTAssertTrue(InputWords.scalarSelection(start: 0, length: 9, in: words) == (0, 5))
-        XCTAssertTrue(InputWords.scalarSelection(start: -2, length: 0, in: words) == (0, 0))
+        XCTAssertTrue(InputWordsArithmetic.scalarSelection(start: 1, length: 1, in: words) == (4, 1))
+        XCTAssertTrue(InputWordsArithmetic.scalarSelection(start: 0, length: 1, in: words) == (0, 4))
+        XCTAssertTrue(InputWordsArithmetic.scalarSelection(start: 0, length: 9, in: words) == (0, 5))
+        XCTAssertTrue(InputWordsArithmetic.scalarSelection(start: -2, length: 0, in: words) == (0, 0))
     }
 
     /// A selection a toolkit tells in its own units reads back in characters: every selection in characters comes
@@ -309,17 +404,22 @@ final class TextRulesTests: XCTestCase {
         let count = words.count
         for start in 0...count {
             for length in 0...(count - start) {
-                let utf16 = InputWords.utf16Selection(start: start, length: length, in: words)
-                let scalars = InputWords.scalarSelection(start: start, length: length, in: words)
-                XCTAssertTrue(InputWords.characterSelection(utf16Start: utf16.start, length: utf16.length, in: words)
+                let utf16 = InputWordsArithmetic.utf16Selection(start: start, length: length, in: words)
+                let scalars = InputWordsArithmetic.scalarSelection(start: start, length: length, in: words)
+                XCTAssertTrue(InputWordsArithmetic.characterSelection(utf16Start: utf16.start, length: utf16.length,
+                    in: words)
                     == (start, length), "\(start) \(length) in UTF-16")
-                XCTAssertTrue(InputWords.characterSelection(scalarStart: scalars.start, length: scalars.length, in: words)
+                XCTAssertTrue(InputWordsArithmetic.characterSelection(scalarStart: scalars.start,
+                    length: scalars.length, in: words)
                     == (start, length), "\(start) \(length) in scalars")
             }
         }
-        XCTAssertTrue(InputWords.characterSelection(scalarStart: 2, length: 0, in: words) == (0, 0), "inside the emoji")
-        XCTAssertTrue(InputWords.characterSelection(scalarStart: 2, length: 3, in: words) == (0, 2), "into the a")
-        XCTAssertTrue(InputWords.characterSelection(utf16Start: 99, length: 5, in: words) == (count, 0), "past the end")
+        XCTAssertTrue(InputWordsArithmetic.characterSelection(scalarStart: 2, length: 0, in: words) == (0, 0),
+            "inside the emoji")
+        XCTAssertTrue(InputWordsArithmetic.characterSelection(scalarStart: 2, length: 3, in: words) == (0, 2),
+            "into the a")
+        XCTAssertTrue(InputWordsArithmetic.characterSelection(utf16Start: 99, length: 5, in: words) == (count, 0),
+            "past the end")
     }
 
     /// Each end of a selection is kept within the words before any arithmetic: a start or a length as large as a
@@ -330,38 +430,63 @@ final class TextRulesTests: XCTestCase {
             (Int.min, Int.min, (0, 0)),
         ]
         for (start, length, selects) in cases {
-            let utf16 = InputWords.utf16Selection(start: start, length: length, in: "abc")
-            let scalars = InputWords.scalarSelection(start: start, length: length, in: "abc")
+            let utf16 = InputWordsArithmetic.utf16Selection(start: start, length: length, in: "abc")
+            let scalars = InputWordsArithmetic.scalarSelection(start: start, length: length, in: "abc")
             XCTAssertTrue(utf16 == selects, "\(start), \(length): \(utf16)")
             XCTAssertTrue(scalars == selects, "\(start), \(length): \(scalars)")
         }
     }
 
-    /// A picker is given its choices where they changed, and its choice only where the tree changed it or the
-    /// choices - a place no choice stands at is none.
-    func testAPickersChoiceIsWrittenOnlyWhereTheTreeChangedIt() {
-        var picker = PickerChoices()
-        let first = picker.write(["S", "M"], chosen: 1, choiceChanged: false)
-        XCTAssertEqual(first.choices, ["S", "M"])
-        XCTAssertTrue(first.writesChoice, "new choices bring their choice")
-        XCTAssertEqual(first.chosen, 1)
+    /// A picker is given its options where they changed, and its selection only where the tree changed it or the
+    /// options - a place no option stands at is none.
+    func testAPickersSelectionIsWrittenOnlyWhereTheTreeChangedIt() {
+        var picker = PickerOptions()
+        let sizes = ["S", "M"].map { ShownChoice($0, picture: nil) }
+        let first = picker.write(sizes, selectedIndex: 1, selectedIndexChanged: false)
+        XCTAssertEqual(first.options, sizes)
+        XCTAssertTrue(first.writesSelection, "new options bring their selection")
+        XCTAssertEqual(first.selectedIndex, 1)
 
-        let again = picker.write(["S", "M"], chosen: 0, choiceChanged: false)
-        XCTAssertNil(again.choices)
-        XCTAssertFalse(again.writesChoice, "the user's choice is not argued with")
+        let again = picker.write(sizes, selectedIndex: 0, selectedIndexChanged: false)
+        XCTAssertNil(again.options)
+        XCTAssertFalse(again.writesSelection, "the user's selection is not argued with")
 
-        let program = picker.write(["S", "M"], chosen: 5, choiceChanged: true)
-        XCTAssertTrue(program.writesChoice)
-        XCTAssertNil(program.chosen, "a place no choice stands at is none")
+        let program = picker.write(sizes, selectedIndex: 5, selectedIndexChanged: true)
+        XCTAssertTrue(program.writesSelection)
+        XCTAssertNil(program.selectedIndex, "a place no option stands at is none")
+
+        // Two values of one name that changed places: nothing a host shows tells them apart but their numbers.
+        let alike = { (numbers: [Int]) in numbers.map { ShownChoice("Document", picture: nil, number: $0) } }
+        _ = picker.write(alike([0, 1]), selectedIndex: 0, selectedIndexChanged: true)
+        XCTAssertNotNil(picker.write(alike([1, 0]), selectedIndex: 0, selectedIndexChanged: false).options)
+        XCTAssertNil(picker.write(alike([1, 0]), selectedIndex: 0, selectedIndexChanged: false).options)
     }
 
     /// Words stand at the edge their alignment names as the layout reads: a line's start on the left left to right
     /// and on the right right to left, its end the other way, the middle either way.
     func testAnAlignmentStandsAtTheEdgeTheDirectionReads() {
-        XCTAssertEqual(TextAlignment.start.edge(in: .leftToRight), .left)
-        XCTAssertEqual(TextAlignment.start.edge(in: .rightToLeft), .right)
-        XCTAssertEqual(TextAlignment.end.edge(in: .leftToRight), .right)
-        XCTAssertEqual(TextAlignment.end.edge(in: .rightToLeft), .left)
-        XCTAssertEqual(TextAlignment.center.edge(in: .rightToLeft), .center)
+        XCTAssertEqual(TextAlignment.start.side(in: .leftToRight), .left)
+        XCTAssertEqual(TextAlignment.start.side(in: .rightToLeft), .right)
+        XCTAssertEqual(TextAlignment.end.side(in: .leftToRight), .right)
+        XCTAssertEqual(TextAlignment.end.side(in: .rightToLeft), .left)
+        XCTAssertEqual(TextAlignment.center.side(in: .rightToLeft), .center)
+    }
+
+    /// A look says a font where it says any part of one - a style, a size, a weight, a slant or digits, a family,
+    /// words that hold still - and none where it says only the words' color: the platform's own font stands then.
+    func testALookSaysAFontOnlyWhereItSaysAPartOfOne() {
+        var colored = TextLook()
+        colored.color = Color.red.memberValue
+        XCTAssertFalse(TextLook().saysFont)
+        XCTAssertFalse(colored.saysFont)
+        let parts: [(inout TextLook) -> Void] = [
+            { $0.role = .headline }, { $0.size = 20 }, { $0.weight = .bold }, { $0.attributesGiven = true },
+            { $0.family = "Courier New" }, { $0.scales = false },
+        ]
+        for part in parts {
+            var look = TextLook()
+            part(&look)
+            XCTAssertTrue(look.saysFont, "\(look)")
+        }
     }
 }

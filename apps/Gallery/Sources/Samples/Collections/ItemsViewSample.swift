@@ -1,78 +1,79 @@
 import StateUI
 
-/// A thousand rows, of which only the ones on screen are built.
+/// A thousand rows, of which only those on screen and near it are built.
 private struct LongList: ExampleContent {
     // listing: LongList
     @State private var numbers = Array(0..<1_000)
-    @State private var chosen: Int?
+    @State private var selectedRowID: Int?
+    @State private var openedRowID: Int?
 
     var body: some View {
         Grid {
             // Every row one place down, or one place up: the list moves each
-            // row it shows, and the choice goes with its row.
+            // row it shows, and the selection goes with its row.
             HStack {
-                Button("Rotate +1")
-                    .onClicked { numbers.insert(numbers.removeLast(), at: 0) }
+                Button("Rotate +1") { numbers.insert(numbers.removeLast(), at: 0) }
 
-                Button("Rotate −1")
-                    .onClicked { numbers.append(numbers.removeFirst()) }
+                Button("Rotate −1") { numbers.append(numbers.removeFirst()) }
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .gridRow(0)
 
             // One view per item, the item its identity - built as the
-            // platform's own list shows it, never before.
+            // platform's own list comes near it, never all at once.
             ItemsView(numbers) { number in
                 HStack {
                     Text("\(number)")
-                        .fontSize(14)
+                        .font(.size(14))
                         .width(90)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
 
                     Text("\(number * number)")
-                        .fontSize(13)
+                        .font(.size(13))
                         .textColor(Palette.subtle)
-                        .verticalAlignment(.center)
+                        .alignment(vertical: .center)
                 }
                 .spacing(12)
                 .padding(horizontal: 14, vertical: 10)
             }
             .header {
                 Text("N and N², a thousand times")
-                    .fontSize(11)
-                    .fontWeight(.bold)
+                    .font(.size(11).weight(.bold))
                     .textColor(Palette.subtle)
                     .padding(horizontal: 14, vertical: 8)
                     .background(Palette.raised)
             }
             .footer {
                 Text("That is all of them.")
-                    .fontSize(12)
+                    .font(.size(12))
                     .textColor(Palette.subtle)
                     .padding(horizontal: 14, vertical: 8)
             }
-            .selection($chosen)
+            .selection($selectedRowID)
+            // A tap or a click opens a row; on a keyboard, Return opens the selected one.
+            .onItemActivated { openedRowID = $0 }
             .gridRow(1)
 
-            // Built again only for the choice: scrolling builds rows, never
-            // the page.
+            // Built again only for the selection and the row opened: scrolling
+            // builds rows, never the page.
             DebugInfoLabel()
-                .gridRow(2)
+                .gridRow(3)
 
-            Text(chosen.map { "Row \($0) is chosen." } ?? "Tap a row.")
-                .fontSize(13)
+            Text((selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
+                + (openedRowID.map { " Row \($0) opened." } ?? ""))
+                .font(.size(13))
                 .textColor(Palette.accent)
                 .gridRow(2)
         }
-        .rows(.automatic, .fill, .automatic)
+        .rows(.automatic, .fill, .automatic, .automatic)
         .rowSpacing(10)
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Scroll to the end, tap a row to choose it, and rotate the rows one place either way.")
-            .fontSize(12)
+        Text("Tap a row to open it, or move with the arrows and press Return; scroll to the end, and rotate the rows.")
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -81,8 +82,8 @@ private struct LongList: ExampleContent {
 private struct AcrossList: ExampleContent {
     // listing: AcrossList
     static let tags = [
-        "State", "Binding", "Journey", "Engine", "Motion", "Placement", "Environment", "Scene", "Window",
-        "Page", "Aim", "Style", "Theme", "Gesture", "Frame", "Conversion", "Sample", "Identity", "Session",
+        "State", "Binding", "Channel", "Engine", "Motion", "Placement", "Environment", "Scene", "Window",
+        "Page", "Handle", "Style", "Theme", "Gesture", "Frame", "Conversion", "Sample", "Identity", "Session",
         "Persistence",
     ]
 
@@ -93,24 +94,23 @@ private struct AcrossList: ExampleContent {
             // A row: one card beside another, each as wide as it says.
             ItemsView(1...200) { number in
                 Text("Card \(number)")
-                    .fontSize(14)
-                    .horizontalTextAlignment(.center)
-                    .verticalTextAlignment(.center)
+                    .font(.size(14))
+                    .textAlignment(horizontal: .center, vertical: .center)
                     .width(120)
                     .background(Palette.well)
             }
-            .itemsLayout(.row(spacing: 8))
+            .layout(.row(spacing: 8))
             .height(80)
 
             // Each tag as wide as its word.
             ItemsView(Self.tags) { tag in
                 Text(tag)
-                    .fontSize(13)
+                    .font(.size(13))
                     .padding(horizontal: 14, vertical: 0)
-                    .verticalTextAlignment(.center)
+                    .textAlignment(vertical: .center)
                     .background(Palette.raised)
             }
-            .itemsLayout(.row(spacing: 8))
+            .layout(.row(spacing: 8))
             .height(40)
         }
         .spacing(12)
@@ -119,7 +119,7 @@ private struct AcrossList: ExampleContent {
 
     var notes: (any View)? {
         Text("Swipe both strips: the cards share one width, and every tag is as wide as its word.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -136,15 +136,13 @@ private struct GridList: ExampleContent {
             // Columns at least 100 wide: as many as the width holds.
             ItemsView(0..<120) { number in
                 Text("\(number)")
-                    .fontSize(15)
-                    .fontWeight(.bold)
+                    .font(.size(15).weight(.bold))
                     .textColor(.white)
-                    .horizontalTextAlignment(.center)
-                    .verticalTextAlignment(.center)
+                    .textAlignment(horizontal: .center, vertical: .center)
                     .height(72)
-                    .background(Self.hues[number % Self.hues.count])   // listing: keep
+                    .background(Self.hues[number % Self.hues.count])
             }
-            .itemsLayout(.grid(minimumItemWidth: 100, spacing: 8))
+            .layout(.grid(minimumItemWidth: 100, spacing: 8))
             .onItemActivated { opened = $0 }
             .gridRow(0)
 
@@ -152,7 +150,7 @@ private struct GridList: ExampleContent {
                 .gridRow(1)
 
             Text(opened.map { "Tile \($0) opened." } ?? "Open a tile.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
                 .gridRow(1)
         }
@@ -163,7 +161,7 @@ private struct GridList: ExampleContent {
 
     var notes: (any View)? {
         Text("Turn the device or widen the window: the columns follow the width.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -193,17 +191,16 @@ private struct GroupedList: ExampleContent {
                 .gridRow(0)
 
             // A section per shelf, known by its name.
-            ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> Section<String> in
-                let section = Section(shelf.items) { item in
+            ItemsView(sections: Self.shelves.map { (shelf: Shelf) -> ItemsSection<String> in
+                let section = ItemsSection(shelf.items) { item in
                     Text(item)
-                        .fontSize(14)
+                        .font(.size(14))
                         .padding(horizontal: 14, vertical: 10)
                 }
                 .id(shelf.name)
                 .header {
                     Text(shelf.name)
-                        .fontSize(12)
-                        .fontWeight(.bold)
+                        .font(.size(12).weight(.bold))
                         .textColor(Palette.subtle)
                         .padding(horizontal: 14, vertical: 8)
                         .background(Palette.raised)
@@ -212,7 +209,7 @@ private struct GroupedList: ExampleContent {
                 return counts
                     ? section.footer {
                         Text("\(shelf.items.count) items")
-                            .fontSize(12)
+                            .font(.size(12))
                             .textColor(Palette.subtle)
                             .padding(horizontal: 14, vertical: 6)
                     }
@@ -222,7 +219,7 @@ private struct GroupedList: ExampleContent {
 
             DebugInfoLabel()
                 .gridRow(2)
-                .horizontalAlignment(.end)
+                .alignment(horizontal: .end)
         }
         .rows(.automatic, .fill, .automatic)
         .rowSpacing(10)
@@ -231,7 +228,7 @@ private struct GroupedList: ExampleContent {
 
     var notes: (any View)? {
         Text("Turn Counts off: the sections close up where their footers stood.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -241,7 +238,7 @@ private struct GroupedList: ExampleContent {
 struct ItemsViewSample: SampleContent {
     static let id = "itemsView"
     static let title = "ItemsView"
-    static let summary = "Only the items on screen are built - down, across, in columns or in groups."
+    static let summary = "Only the items on screen and near it are built - down, across, in columns or in groups."
 
     // Every example IS a scroller, so the page does not put one inside another, and each takes the window's height.
     static let scrolls = false

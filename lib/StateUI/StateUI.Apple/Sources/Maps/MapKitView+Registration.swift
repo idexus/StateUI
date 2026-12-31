@@ -15,23 +15,24 @@ extension MapKitView {
     ) {
         registry.add(MapContract.self, create: { reports in
             let map = make()
-            map.onLocationTapped = { reports.raise(MapContract.locationTapped, $0) }
+            map.onLocationClicked = { reports.raise(MapContract.locationClicked, $0) }
             return map
         }, members: { map in
             map.property(MapContract.region) { view, region in
                 if let region { view.show(region, sliding: false) }
             }
-            map.applies(MapContract.kind, MapContract.showsTraffic) { view, values in
-                view.style(values[MapContract.kind] ?? .standard, traffic: values[MapContract.showsTraffic] ?? false)
+            map.applies(MapContract.imagery, MapContract.showsTraffic) { view, values in
+                view.style(values[MapContract.imagery] ?? .standard, traffic: values[MapContract.showsTraffic] ?? false)
             }
             map.property(MapContract.isScrollEnabled) { view, on in view.isScrollEnabled = on ?? true }
             map.property(MapContract.isZoomEnabled) { view, on in view.isZoomEnabled = on ?? true }
             map.property(MapContract.showsUserLocation) { view, on in view.showUser(on ?? false) }
-            map.declares(MapContract.locationTapped)
+            map.declares(MapContract.locationClicked)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.kind, MarkerContract.location,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.role,
+                MapMarkerContract.location,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { view, pins in
                 view.show(pins)
             }

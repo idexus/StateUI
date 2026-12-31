@@ -5,13 +5,13 @@
 public protocol ImageProperties: PropertyContainer {}
 
 extension ImageProperties {
-    /// Whether an animated picture - a GIF, an animated WebP - is running.
+    /// Whether an animated picture - a GIF, an animated WebP - runs its frames; unwritten, it runs.
     public func isAnimating(_ value: Bool) -> Modified {
         setValue(ImageContract.isAnimating, value)
     }
 }
 
-/// A picture from the application's resources.
+/// A picture: a file of the application's by name, an icon of the platform's own, or an encoded picture's bytes.
 ///
 ///     Image("tab_list.png")
 ///         .contentMode(.fit)
@@ -26,10 +26,10 @@ extension ImageProperties {
 ///
 /// Artwork that reads on one theme and not the other is drawn twice:
 ///
-///     Image(ImageSource(light: "tab_list.png", dark: "tab_list_dark.png"))
+///     Image("tab_list.png")
 ///
-/// and the picture follows the system theme.
-public struct Image: ElementView, ContentModeElement, ImageProperties {
+/// and the picture follows the theme in force.
+public struct Image: ElementView, ContentModeElement, TintElement, ImageProperties {
     /// The node this control describes.
     public var node: Node
 

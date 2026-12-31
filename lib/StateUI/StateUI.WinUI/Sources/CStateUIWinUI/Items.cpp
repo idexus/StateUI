@@ -7,14 +7,19 @@
 // while the list lays its cells out.
 // Design: docs/design/platforms/winui/items.md
 
+#include "ItemsGrid.h"
 #include "Relay.h"
 
+#include <winrt/Windows.System.h>
+#include <winrt/Windows.UI.Core.h>
 #include <winrt/Windows.UI.ViewManagement.h>
+#include <winrt/Microsoft.UI.Input.h>
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Provider.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <deque>
 #include <functional>
@@ -56,10 +61,10 @@ namespace {
         std::vector<controls::ItemContainer> aside[StateUIItemKindEdge + 1];
 
         /// How the entries stand.
-        StateUIItemsShape shape = StateUIItemsShapeList;
+        StateUIItemsLayoutKind layoutKind = StateUIItemsLayoutKindList;
 
-        /// Whether the program is choosing, which the user's choice is not told of.
-        bool choosing = false;
+        /// Whether the program is selecting, which is not told as the user's selection.
+        bool selecting = false;
 
         /// The scroller the list's handlers hang on - once, however often WinUI loads the list - and how many sets
         /// hang on it.
@@ -75,6 +80,19 @@ namespace {
         /// The item a scroll asked for before the list was loaded brings into view once it is: before, WinUI's list
         /// has no part to bring it with.
         std::function<void()> bringing;
+
+        /// Whether the program's bring is under way, and the scroll its scroller took for it - the last it named
+        /// bringing into view since: its end is the bring's.
+        bool bringingAsked = false;
+        int32_t bringingScroll = -1;
+
+        /// The item and alignment the program's bring asked for, where the scroll it took is to end, and how often it
+        /// was asked: a bring asked before the list's first frames are composed ends where it began.
+        int32_t bringingIndex = -1;
+        int32_t bringingAlignment = 0;
+        double bringingX = 0;
+        double bringingY = 0;
+        int32_t bringingTries = 0;
 
         /// The wait for the layout of cells just asked for or put aside, after which what stands in view is told.
         winrt::event_token laidOut{};
@@ -129,6 +147,41 @@ namespace {
             auto panel = callbacks.itemCell(view, kind, &number);
             controls::ItemContainer container;
             if (panel) container.Child(as<xaml::UIElement>(panel));
+            // Brought into view - by the program, by the keyboard moving to it - an item stands clear of what the list
+            // keeps clear, whatever the alignment. Design: docs/design/platforms/winui/items.md#scrolling-to-an-item
+            container.BringIntoViewRequested(guarded("handling BringIntoViewRequested",
+                [weak = get_weak()](IInspectable const &, xaml::BringIntoViewRequestedEventArgs const &args) {
+                auto self = weak.get();
+                auto owner = self ? self->list.get() : nullptr;
+                if (!owner) return;
+                auto clear = owner.Padding();
+                auto place = args.TargetRect();
+                if (self->layoutKind == StateUIItemsLayoutKindRow) {
+                    place.X -= static_cast<float>(clear.Left);
+                    place.Width += static_cast<float>(clear.Left + clear.Right);
+                } else {
+                    place.Y -= static_cast<float>(clear.Top);
+                    place.Height += static_cast<float>(clear.Top + clear.Bottom);
+                }
+                args.TargetRect(place);
+            }));
+            if (panel && kind == StateUIItemKindItem) {
+                // A tap on an item is the list's, taken before its container would invoke the item on it; WinUI tells
+                // the second of a run as a double tap.
+                // A tap on a control inside the item - a button, a field - is the control's: it opens nothing.
+                auto cell = as<xaml::UIElement>(panel);
+                auto list = view;
+                cell.Tapped(guarded("handling an item's Tapped",
+                    [list, number](IInspectable const &sender, xaml::Input::TappedRoutedEventArgs const &args) {
+                    args.Handled(true);
+                    if (!onControl(args.OriginalSource(), sender)) callbacks.itemTapped(list, number, 1);
+                }));
+                cell.DoubleTapped(guarded("handling an item's DoubleTapped",
+                    [list, number](IInspectable const &sender, xaml::Input::DoubleTappedRoutedEventArgs const &args) {
+                    args.Handled(true);
+                    if (!onControl(args.OriginalSource(), sender)) callbacks.itemTapped(list, number, 2);
+                }));
+            }
             made[winrt::get_abi(container)] = {number, kind, container};
             return container;
         }
@@ -203,22 +256,29 @@ namespace {
         if (first >= 0 && last >= first) callbacks.itemsShowing(view, first, last);
     }
 
+    void centerCheckboxes(controls::ItemsView const &list, bool center) {
+        auto key = winrt::box_value(L"ItemContainerCheckboxVerticalAlignment");
+        if (center) list.Resources().Insert(key, winrt::box_value(xaml::VerticalAlignment::Center));
+        else list.Resources().Remove(key);
+    }
+
     /// The scroller moves across for a row, down otherwise.
-    void standScroller(controls::ItemsView const &list, StateUIItemsShape shape) {
+    void standScroller(controls::ItemsView const &list, StateUIItemsLayoutKind layoutKind) {
         auto scroller = list.ScrollView();
         if (!scroller) return;
-        scroller.ContentOrientation(shape == StateUIItemsShapeRow ? controls::ScrollingContentOrientation::Horizontal
+        scroller.HorizontalAnchorRatio(layoutKind == StateUIItemsLayoutKindRow ? 0.5 : 0.0);
+        scroller.ContentOrientation(layoutKind == StateUIItemsLayoutKindRow ? controls::ScrollingContentOrientation::Horizontal
                                                                    : controls::ScrollingContentOrientation::Vertical);
     }
 
-    /// Brings the item at `index` where `anchor` says, gliding there or not.
-    void bring(controls::ItemsView const &list, int32_t index, int32_t anchor, bool animated) {
+    /// Brings the item at `index` where `alignment` says, gliding there or not.
+    void bring(controls::ItemsView const &list, int32_t index, int32_t alignment, bool animated) {
         xaml::BringIntoViewOptions options;
         options.AnimationDesired(animated);
         // Nearest leaves the ratios unset: WinUI then moves the item only as far as brings it wholly into view.
-        if (anchor != 3) {
-            auto ratio = anchor == 0 ? 0.0 : anchor == 1 ? 0.5 : 1.0;
-            if (cellsOf(list)->shape == StateUIItemsShapeRow) options.HorizontalAlignmentRatio(ratio);
+        if (alignment != 3) {
+            auto ratio = alignment == 0 ? 0.0 : alignment == 1 ? 0.5 : 1.0;
+            if (cellsOf(list)->layoutKind == StateUIItemsLayoutKindRow) options.HorizontalAlignmentRatio(ratio);
             else options.VerticalAlignmentRatio(ratio);
         }
         list.StartBringItemIntoView(index, options);
@@ -235,31 +295,89 @@ extern "C" StateUIObjectRef stateui_winui_items_make(int64_t view) {
         list.SelectionMode(controls::ItemsViewSelectionMode::None);
         list.SelectionChanged(guarded("handling SelectionChanged",
             [view](controls::ItemsView const &sender, controls::ItemsViewSelectionChangedEventArgs const &) {
-            if (cellsOf(sender)->choosing) return;
-            std::vector<std::string> chosen;
+            if (cellsOf(sender)->selecting) return;
+            std::vector<std::string> selected;
             for (auto const &item : sender.SelectedItems()) {
-                chosen.push_back(winrt::to_string(identity(item)));
+                selected.push_back(winrt::to_string(identity(item)));
             }
             std::vector<char const *> identities;
-            identities.reserve(chosen.size());
-            for (auto const &name : chosen) identities.push_back(name.c_str());
-            callbacks.itemsChose(view, static_cast<int32_t>(identities.size()), identities.data());
+            identities.reserve(selected.size());
+            for (auto const &name : selected) identities.push_back(name.c_str());
+            callbacks.itemsSelected(view, static_cast<int32_t>(identities.size()), identities.data());
         }));
         list.ItemInvoked(guarded("handling ItemInvoked",
             [view](controls::ItemsView const &, controls::ItemsViewItemInvokedEventArgs const &args) {
             callbacks.itemInvoked(view, winrt::to_string(identity(args.InvokedItem())).c_str());
         }));
+        // Return alone on an item holding the keyboard is the list's: it reaches no container, which would select and
+        // invoke the item whatever the list selects.
+        list.PreviewKeyDown(guarded("handling PreviewKeyDown",
+            [view](IInspectable const &, xaml::Input::KeyRoutedEventArgs const &args) {
+            using winrt::Microsoft::UI::Input::InputKeyboardSource;
+            using winrt::Windows::System::VirtualKey;
+            using winrt::Windows::UI::Core::CoreVirtualKeyStates;
+            if (args.Key() != VirtualKey::Enter || !args.OriginalSource().try_as<controls::ItemContainer>()) return;
+            auto down = [](VirtualKey key) {
+                auto state = static_cast<uint32_t>(InputKeyboardSource::GetKeyStateForCurrentThread(key));
+                return (state & static_cast<uint32_t>(CoreVirtualKeyStates::Down)) != 0;
+            };
+            if (down(VirtualKey::Control) || down(VirtualKey::Menu) || down(VirtualKey::Shift)) return;
+            args.Handled(true);
+            callbacks.itemsReturn(view);
+        }));
         list.Loaded(guarded("handling Loaded", [view](IInspectable const &sender, xaml::RoutedEventArgs const &) {
             auto list = sender.as<controls::ItemsView>();
             auto cells = cellsOf(list);
-            standScroller(list, cells->shape);
+            standScroller(list, cells->layoutKind);
             if (auto scroller = list.ScrollView(); scroller && cells->heard.get() != scroller) {
                 cells->heard = winrt::make_weak(scroller);
                 cells->scrollerHandlers = 0;
                 winrt::weak_ref<controls::ItemsView> weak = list;
+                scroller.StateChanged(guarded("handling StateChanged",
+                    [weak, view](controls::ScrollView const &sender, IInspectable const &) {
+                    if (sender.State() != controls::ScrollingInteractionState::Interaction) return;
+                    if (auto list = weak.get()) cellsOf(list)->bringingAsked = false;
+                    callbacks.itemsUserScrolled(view);
+                }));
+                scroller.BringingIntoView(guarded("handling BringingIntoView",
+                    [weak](controls::ScrollView const &, controls::ScrollingBringingIntoViewEventArgs const &args) {
+                    auto list = weak.get();
+                    if (!list) return;
+                    auto cells = cellsOf(list);
+                    if (!cells->bringingAsked) return;
+                    cells->bringingScroll = args.CorrelationId();
+                    cells->bringingX = args.TargetHorizontalOffset();
+                    cells->bringingY = args.TargetVerticalOffset();
+                }));
+                scroller.ScrollCompleted(guarded("handling ScrollCompleted",
+                    [weak, view](controls::ScrollView const &sender, controls::ScrollingScrollCompletedEventArgs const &args) {
+                    auto list = weak.get();
+                    if (!list) return;
+                    auto cells = cellsOf(list);
+                    if (!cells->bringingAsked || args.CorrelationId() != cells->bringingScroll) return;
+                    // A scroll that ended short of where its bring was to stand - asked before the list's first frames
+                    // were composed - is asked again, a few times at most.
+                    auto x = std::clamp(cells->bringingX, 0.0, sender.ScrollableWidth());
+                    auto y = std::clamp(cells->bringingY, 0.0, sender.ScrollableHeight());
+                    auto fellShort = std::abs(sender.HorizontalOffset() - x) > 1
+                        || std::abs(sender.VerticalOffset() - y) > 1;
+                    if (fellShort && ++cells->bringingTries < 3) {
+                        bring(list, cells->bringingIndex, cells->bringingAlignment, false);
+                        return;
+                    }
+                    cells->bringingAsked = false;
+                    callbacks.itemsBrought(view);
+                }));
+                scroller.PointerWheelChanged(guarded("handling PointerWheelChanged",
+                    [view](IInspectable const &, xaml::Input::PointerRoutedEventArgs const &) {
+                    callbacks.itemsUserScrolled(view);
+                }));
                 scroller.ViewChanged(guarded("handling ViewChanged",
                     [weak, view](controls::ScrollView const &, IInspectable const &) {
-                    if (auto list = weak.get()) tellShowing(list, view);
+                    auto list = weak.get();
+                    if (!list) return;
+                    if (cellsOf(list)->layoutKind == StateUIItemsLayoutKindGrid) itemsGridViewed(list);
+                    tellShowing(list, view);
                 }));
                 // Entries changed stand in view once laid out, where the view may not move at all.
                 scroller.ExtentChanged(guarded("handling ExtentChanged",
@@ -322,49 +440,81 @@ extern "C" void stateui_winui_items_set_entries(
 }
 
 extern "C" void stateui_winui_items_set_layout(
-    StateUIObjectRef handle, StateUIItemsShape shape, double spacing, double minimumItemWidth
+    StateUIObjectRef handle, StateUIItemsLayoutKind layoutKind, double spacing, double minimumItemWidth, double estimate
 ) {
     try {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
         winrt::weak_ref<controls::ItemsView> weak = list;
-        cells->change([cells, weak, shape, spacing, minimumItemWidth] {
+        cells->change([cells, weak, layoutKind, spacing, minimumItemWidth, estimate] {
             auto list = weak.get();
             if (!list) return;
-            cells->shape = shape;
-            if (shape == StateUIItemsShapeGrid) {
-                controls::UniformGridLayout grid;
-                grid.MinItemWidth(minimumItemWidth);
-                grid.MinColumnSpacing(spacing);
-                grid.MinRowSpacing(spacing);
-                grid.ItemsStretch(controls::UniformGridLayoutItemsStretch::Fill);
-                list.Layout(grid);
+            if (list.SelectionMode() == controls::ItemsViewSelectionMode::Multiple
+                    && (cells->layoutKind == StateUIItemsLayoutKindList) != (layoutKind == StateUIItemsLayoutKindList)) {
+                centerCheckboxes(list, layoutKind == StateUIItemsLayoutKindList);
+                if (list.IsLoaded()) readThemeAgain(list);
+            }
+            cells->layoutKind = layoutKind;
+            if (layoutKind == StateUIItemsLayoutKindGrid) {
+                list.Layout(itemsGrid(list, minimumItemWidth, spacing, estimate));
             } else {
                 controls::StackLayout stack;
-                stack.Orientation(shape == StateUIItemsShapeRow ? controls::Orientation::Horizontal : controls::Orientation::Vertical);
+                stack.Orientation(layoutKind == StateUIItemsLayoutKindRow ? controls::Orientation::Horizontal : controls::Orientation::Vertical);
                 stack.Spacing(spacing);
                 list.Layout(stack);
             }
-            standScroller(list, shape);
+            standScroller(list, layoutKind);
         });
     } catch (...) {
         report("setting an ItemsView's layout");
     }
 }
 
-extern "C" void stateui_winui_items_set_choice(
-    StateUIObjectRef handle, int32_t mode, char const *const *chosen, int32_t count, bool invokable
+extern "C" void stateui_winui_items_set_padding(
+    StateUIObjectRef handle, double left, double top, double right, double bottom
+) {
+    try {
+        auto list = borrow<controls::ItemsView>(handle);
+        auto cells = cellsOf(list);
+        winrt::weak_ref<controls::ItemsView> weak = list;
+        // The template's repeater takes the padding as its margin, inside the scroller: the first rows scroll out
+        // from under what stands over the list.
+        cells->change([weak, left, top, right, bottom] {
+            if (auto list = weak.get()) list.Padding({left, top, right, bottom});
+        });
+    } catch (...) {
+        report("setting an ItemsView's padding");
+    }
+}
+
+extern "C" void stateui_winui_items_set_selection(
+    StateUIObjectRef handle, int32_t mode, char const *const *selected, int32_t count, bool invokable
 ) {
     try {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
         std::unordered_set<std::wstring> wanted;
-        for (int32_t index = 0; index < count; ++index) wanted.insert(std::wstring(text(chosen[index])));
+        for (int32_t index = 0; index < count; ++index) wanted.insert(std::wstring(text(selected[index])));
         winrt::weak_ref<controls::ItemsView> weak = list;
         cells->change([cells, weak, mode, wanted, invokable] {
             auto list = weak.get();
             if (!list) return;
-            cells->choosing = true;
+            cells->selecting = true;
+            // A multiple selection has a checkbox. Keep the system's focus and high contrast indicators.
+            if ((mode == 2) != (list.SelectionMode() == controls::ItemsViewSelectionMode::Multiple)) {
+                if (cells->layoutKind == StateUIItemsLayoutKindList) centerCheckboxes(list, mode == 2);
+                if (mode == 2) {
+                    nameThemedBrushes(list, {
+                        {L"ItemContainerSelectionVisualBackground", L"#00000000"},
+                        {L"ItemContainerSelectionVisualPointerOverBackground", L"#00000000"},
+                        {L"ItemContainerSelectionVisualPressedBackground", L"#00000000"},
+                        {L"ItemContainerSelectedInnerBorderBrush", L"#00000000"},
+                    });
+                } else {
+                    forgetThemedBrushes(list, L"ItemContainerSelectionVisualBackground");
+                }
+                if (list.IsLoaded()) readThemeAgain(list);
+            }
             list.SelectionMode(
                 mode == 2 ? controls::ItemsViewSelectionMode::Multiple
                     : mode == 1 ? controls::ItemsViewSelectionMode::Single : controls::ItemsViewSelectionMode::None);
@@ -376,32 +526,56 @@ extern "C" void stateui_winui_items_set_choice(
                     if (want) list.Select(index); else list.Deselect(index);
                 }
             }
-            cells->choosing = false;
+            cells->selecting = false;
         });
     } catch (...) {
-        report("setting an ItemsView's choice");
+        report("setting an ItemsView's selection");
     }
 }
 
-extern "C" void stateui_winui_items_scroll_to(StateUIObjectRef handle, int32_t index, int32_t anchor, bool animated) {
+extern "C" void stateui_winui_items_scroll_to(StateUIObjectRef handle, int32_t index, int32_t alignment, bool animated) {
     try {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
         winrt::weak_ref<controls::ItemsView> weak = list;
-        cells->change([cells, weak, index, anchor, animated] {
+        cells->change([cells, weak, index, alignment, animated] {
             auto list = weak.get();
             if (!list) return;
+            cells->bringingAsked = true;
+            cells->bringingScroll = -1;
+            cells->bringingIndex = index;
+            cells->bringingAlignment = alignment;
+            cells->bringingTries = 0;
             // A list not loaded yet has nowhere to glide from: it brings the item once it is, unanimated.
             if (!list.IsLoaded()) {
-                cells->bringing = [weak, index, anchor] {
-                    if (auto list = weak.get()) bring(list, index, anchor, false);
+                cells->bringing = [weak, index, alignment] {
+                    if (auto list = weak.get()) bring(list, index, alignment, false);
                 };
                 return;
             }
-            bring(list, index, anchor, animated);
+            bring(list, index, alignment, animated);
         });
     } catch (...) {
         report("scrolling an ItemsView to an item");
+    }
+}
+
+extern "C" void stateui_winui_items_stand_still(StateUIObjectRef handle) {
+    try {
+        auto list = borrow<controls::ItemsView>(handle);
+        auto cells = cellsOf(list);
+        cells->released = true;
+        cells->bringingAsked = false;
+        cells->waiting.clear();
+        cells->bringing = nullptr;
+        // A scroll by nothing ends the glide under way where the screen shows it: the offsets here are the last heard,
+        // behind the glide wherever the thread was busy. Minding snap points, WinUI would count it from those too.
+        if (auto scroller = list.ScrollView()) {
+            scroller.ScrollBy(0, 0, controls::ScrollingScrollOptions(
+                controls::ScrollingAnimationMode::Disabled, controls::ScrollingSnapPointsMode::Ignore));
+        }
+    } catch (...) {
+        report("stopping an ItemsView");
     }
 }
 
@@ -410,8 +584,6 @@ extern "C" void stateui_winui_items_release(StateUIObjectRef handle) {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
         cells->released = true;
-        cells->waiting.clear();
-        cells->bringing = nullptr;
         list.ItemsSource(nullptr);
         // A container refuses to hold nothing: each is let go of whole, and its panel with it.
         for (auto &kind : cells->aside) kind.clear();
@@ -421,20 +593,20 @@ extern "C" void stateui_winui_items_release(StateUIObjectRef handle) {
     }
 }
 
-extern "C" int32_t stateui_winui_items_chosen_count(StateUIObjectRef handle) {
+extern "C" int32_t stateui_winui_items_selected_count(StateUIObjectRef handle) {
     try {
         return static_cast<int32_t>(borrow<controls::ItemsView>(handle).SelectedItems().Size());
     } catch (...) {
-        report("counting an ItemsView's choice");
+        report("counting an ItemsView's selection");
         return 0;
     }
 }
 
-extern "C" int32_t stateui_winui_items_chosen_at(StateUIObjectRef handle, int32_t index, char *utf8, int32_t capacity) {
+extern "C" int32_t stateui_winui_items_selected_at(StateUIObjectRef handle, int32_t index, char *utf8, int32_t capacity) {
     try {
-        auto chosen = borrow<controls::ItemsView>(handle).SelectedItems();
-        if (index < 0 || static_cast<uint32_t>(index) >= chosen.Size()) return 0;
-        auto words = winrt::to_string(identity(chosen.GetAt(static_cast<uint32_t>(index))));
+        auto selected = borrow<controls::ItemsView>(handle).SelectedItems();
+        if (index < 0 || static_cast<uint32_t>(index) >= selected.Size()) return 0;
+        auto words = winrt::to_string(identity(selected.GetAt(static_cast<uint32_t>(index))));
         if (utf8 && capacity > 0) {
             auto count = std::min<size_t>(words.size(), static_cast<size_t>(capacity - 1));
             std::memcpy(utf8, words.data(), count);
@@ -442,7 +614,7 @@ extern "C" int32_t stateui_winui_items_chosen_at(StateUIObjectRef handle, int32_
         }
         return static_cast<int32_t>(words.size());
     } catch (...) {
-        report("reading an ItemsView's choice");
+        report("reading an ItemsView's selection");
         return 0;
     }
 }

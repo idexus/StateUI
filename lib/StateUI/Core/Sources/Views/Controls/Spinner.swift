@@ -19,8 +19,8 @@ public struct Spinner: ElementView, TintElement {
         node = Node(contract: SpinnerContract.self)
     }
 
-    /// A spinner, spinning or still - and still is invisible on most
-    /// platforms, so `Spinner(loading)` shows only while work runs.
+    /// A spinner, spinning or still - and still it shows nothing, its room
+    /// kept, so `Spinner(loading)` shows only while work runs.
     public init(_ isAnimating: Bool) {
         node = Node(contract: SpinnerContract.self)
         node.write(SpinnerContract.isAnimating, isAnimating)

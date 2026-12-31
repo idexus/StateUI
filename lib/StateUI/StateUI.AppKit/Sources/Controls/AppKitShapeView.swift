@@ -20,7 +20,7 @@ enum AppKitShapeGeometry {
     case rectangle([Double])
     case ellipse
     case line(x1: CGFloat, y1: CGFloat, x2: CGFloat, y2: CGFloat)
-    case path(String)
+    case path([HostArclessCommand])
     case points([Double], fillRule: Int32)
 }
 
@@ -30,14 +30,14 @@ enum AppKitShapeGeometry {
 /// its own numbers stands in the room by the host layer's rule (`ShapeArithmetic`).
 /// Design: docs/design/host/layout.md#a-shapes-own-geometry
 @MainActor
-final class AppKitShapeView: AppKitHitTestView {
+final class AppKitShapeView: AppKitPanelView {
     let kind: AppKitShapeKind
 
     private var fill = AppKitBrush()
     /// What the fill is made of, by the host layer's reading of it: a paint, or a blur or glass with its tint.
     private var material = HostMaterial(nil)
     /// The blur or glass the figure is made of, cut to it; nil where the figure is painted.
-    private(set) var surface: (any AppKitBoxSurface)?
+    private(set) var surface: (any AppKitBackdrop)?
     /// The outline drawn over the surface, where there is one.
     private var outline: AppKitShapeOutline?
     private var stroke = AppKitBrush()
@@ -57,7 +57,7 @@ final class AppKitShapeView: AppKitHitTestView {
         case .rectangle: geometry = .rectangle([0, 0, 0, 0])
         case .ellipse: geometry = .ellipse
         case .line: geometry = .line(x1: 0, y1: 0, x2: 0, y2: 0)
-        case .path: geometry = .path("")
+        case .path: geometry = .path([])
         case .polygon, .polyline: geometry = .points([], fillRule: 0)
         }
         super.init(frame: .zero)
@@ -72,8 +72,8 @@ final class AppKitShapeView: AppKitHitTestView {
     override var intrinsicContentSize: NSSize { .zero }
 
     func apply(
-        fill: HostValue?,
-        stroke: HostValue?,
+        fill: MemberValue?,
+        stroke: MemberValue?,
         lineWidth: Double?,
         dash: [Double],
         dashOffset: Double,
@@ -127,7 +127,7 @@ final class AppKitShapeView: AppKitHitTestView {
     }
 
     /// Lays `made` lowest in the view, in place of the surface it held.
-    private func place<Surface: AppKitBoxSurface>(_ made: Surface) -> Surface {
+    private func place<Surface: AppKitBackdrop>(_ made: Surface) -> Surface {
         surface?.removeFromSuperview()
         made.wantsLayer = true
         addSubview(made, positioned: .below, relativeTo: nil)
@@ -199,8 +199,8 @@ final class AppKitShapeView: AppKitHitTestView {
             path.windingRule = fillRule == 0 ? .evenOdd : .nonZero
             stretchesAuthoredGeometry = true
 
-        case .path(let data):
-            path = Self.svgPath(data)
+        case .path(let curves):
+            path = Self.bezierPath(curves)
             stretchesAuthoredGeometry = true
         }
 
@@ -210,8 +210,8 @@ final class AppKitShapeView: AppKitHitTestView {
 
         let drawn = path.bounds
         let placed = ShapeArithmetic.placement(
-            of: Rect(Double(drawn.minX), Double(drawn.minY), Double(drawn.width), Double(drawn.height)),
-            in: LayoutSize(width: Double(bounds.width), height: Double(bounds.height)), aspect: aspect,
+            of: Rect(x: Double(drawn.minX), y: Double(drawn.minY), width: Double(drawn.width), height: Double(drawn.height)),
+            in: Size(width: Double(bounds.width), height: Double(bounds.height)), aspect: aspect,
             transform: geometryTransform)
         return moved(path, by: placed)
     }
@@ -257,21 +257,18 @@ final class AppKitShapeView: AppKitHitTestView {
 
     /// Points - x and y in turn - joined by lines as the host layer joins them, closed where the shape is.
     private static func pointsPath(_ values: [Double], closed: Bool) -> NSBezierPath {
-        let points = stride(from: 0, to: values.count - 1, by: 2).map { Point(values[$0], values[$0 + 1]) }
-        let path = CGMutablePath()
-        append(ShapeArithmetic.curves(through: points, closed: closed), to: path)
-        return NSBezierPath(cgPath: path)
+        let points = stride(from: 0, to: values.count - 1, by: 2).map { Point(x: values[$0], y: values[$0 + 1]) }
+        return bezierPath(ShapeArithmetic.curves(through: points, closed: closed))
     }
 
-    static func svgPath(_ data: String) -> NSBezierPath {
-        guard let source = HostPath(svg: data) else { return NSBezierPath() }
+    private static func bezierPath(_ curves: [HostArclessCommand]) -> NSBezierPath {
         let path = CGMutablePath()
-        append(source.arcsAsCubics, to: path)
+        append(curves, to: path)
         return NSBezierPath(cgPath: path)
     }
 
     /// Draws `commands` onto `path`.
-    private static func append(_ commands: [HostCurveCommand], to path: CGMutablePath) {
+    private static func append(_ commands: [HostArclessCommand], to path: CGMutablePath) {
         for command in commands {
             switch command {
             case .move(let point):

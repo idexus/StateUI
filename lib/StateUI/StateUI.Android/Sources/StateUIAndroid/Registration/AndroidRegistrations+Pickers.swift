@@ -5,24 +5,23 @@
 @_spi(Host) import StateUIHost
 
 extension AndroidRegistrations {
-    /// A Picker: its options, the choice and the title shown without one, its list opened and closed, and
+    /// A Picker: its options, the selection and the title shown without one, its list opened and closed, and
     /// the words' look.
     static func pickers(_ registry: Registry<AndroidView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports in
-            let picker = AndroidPickerView(presentation: PickerChoices.presentation(made: reports.made))
-            picker.onChosen = { index in
-                reports.report(PickerContract.selectedIndex, index, as: PickerContract.selectedIndexChanged)
+            let picker = AndroidPickerView(kind: PickerOptions.kind(made: reports.made))
+            picker.onSelectionChanged = { index in
+                reports.report(ChoiceElementContract.selectedIndex, index, as: ChoiceElementContract.selectedIndexChanged)
             }
             picker.onOpened = { reports.raise(PopupElementContract.opened) }
             picker.onClosed = { reports.raise(PopupElementContract.closed) }
             return picker
         }, members: { picker in
-            picker.applies(PickerContract.options, PickerContract.selectedIndex, PlaceholderElementContract.placeholder) {
-                view, values in
-                view.setChoices(
-                    values[PickerContract.options] ?? [], chosen: values[PickerContract.selectedIndex] ?? -1,
-                    writeChosen: values.changed(PickerContract.selectedIndex), title: values[PlaceholderElementContract.placeholder] ?? "")
+            picker.applies(PickerOptions.members, PlaceholderElementContract.placeholder) { view, values in
+                view.setOptions(
+                    PickerOptions.offered(by: values), selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    writeSelection: values.changed(ChoiceElementContract.selectedIndex), title: values[PlaceholderElementContract.placeholder] ?? "")
             }
             picker.property(PopupElementContract.isOpen) { view, open in
                 if open == true { view.openList() }
@@ -33,9 +32,9 @@ extension AndroidRegistrations {
                     TextMembers.look(of: values),
                     alignment: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)
             }
-            picker.property(TintElementContract.tint) { view, tint in view.setTint(tint?.propValue) }
+            picker.property(TintElementContract.tint) { view, tint in view.setTint(tint?.memberValue) }
             picker.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
-            picker.declares(PickerContract.selectedIndexChanged)
+            picker.declares(ChoiceElementContract.selectedIndexChanged)
             picker.declares(PopupElementContract.opened)
             picker.declares(PopupElementContract.closed)
         })

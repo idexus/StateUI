@@ -16,8 +16,8 @@ public struct ShownColor: Equatable, Sendable, CustomStringConvertible {
 
     /// Whether this is `expected` but for the last few steps of each channel.
     public func shows(_ expected: Color) -> Bool {
-        guard case .color(let red, let green, let blue, let alpha) = color.propValue,
-              case .color(let shownRed, let shownGreen, let shownBlue, let shownAlpha) = expected.propValue
+        guard case .color(let red, let green, let blue, let alpha) = color.memberValue,
+              case .color(let shownRed, let shownGreen, let shownBlue, let shownAlpha) = expected.memberValue
         else { return false }
         return zip([red, green, blue, alpha], [shownRed, shownGreen, shownBlue, shownAlpha])
             .allSatisfy { abs(Int($0) - Int($1)) <= 4 }

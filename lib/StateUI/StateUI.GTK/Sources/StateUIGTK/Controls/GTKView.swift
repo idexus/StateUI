@@ -33,16 +33,29 @@ class GTKView {
     private(set) var isShown = true
 
     /// What assistive technology meets of the view, as the host last wrote it; nil before the element said any.
-    var accessibility: AccessibilityWords?
+    var accessibility: AccessibilityDescription?
 
     /// The words the view shows of itself, which name it where it is a heading; nil where it shows none.
     var shownWords: String? { nil }
 
+    /// Whether GTK names the view by the label it is given alone, its shown words not reaching it: libadwaita's split
+    /// button, whose main part the split names.
+    var namesByItsLabel: Bool { false }
+
     /// The widget assistive technology meets as the view: its own, or the control a composed view shows.
     var presentedControl: GTKWidget { widget }
 
+    var localDropController: OpaquePointer?
+    /// Whether the surface's proposal refuses the value where it is dragged now: GTK shows its no-drop cursor.
+    var refusesLocalValue = false
+
     /// The controllers the view listens through, and what hears them; nil while it listens for nothing.
     private(set) var listening: GTKListening?
+
+    /// The widget a hand over the view is measured in, as the host layer names it (`MountedElement.handSpace`).
+    var handSpace: (() -> GTKWidget?)? {
+        didSet { listening?.handSpace = handSpace }
+    }
 
     /// The view's drags, once it offers or takes one.
     private(set) var dragAndDrop: GTKDragAndDrop?
@@ -113,7 +126,7 @@ class GTKView {
 
     /// What fills the view's box, under its whole frame: a color, or a brush's first color; nil for nothing.
     /// Design: docs/design/platforms/gtk/drawing.md#a-views-background
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         swapClass(&fillClass, to: GTKBrush(value).firstColor.map(GTKStyleSheet.fill))
     }
 
@@ -130,7 +143,7 @@ class GTKView {
 
     /// Draws the view's accent in `tint`; nil for the platform's.
     /// Design: docs/design/platforms/gtk/controls.md#a-controls-accent
-    func setTint(_ tint: HostValue?) {
+    func setTint(_ tint: MemberValue?) {
         self.tint = tint.flatMap(GTKBrush.rgba)
         swapClass(&tintClass, to: self.tint.map { GTKStyleSheet.tint($0, on: accent) })
     }
@@ -149,6 +162,32 @@ class GTKView {
     func setShown(_ shown: Bool) {
         isShown = shown
         gtk_widget_set_visible(widget, shown ? 1 : 0)
+    }
+
+    /// Whether the view stands only to be measured: a widget not visible measures nothing in GTK, so it stays visible and
+    /// its parent maps it not - drawn nowhere, reached by nothing - and is read by nobody.
+    /// Design: docs/design/platforms/gtk/layout.md#a-view-only-measured
+    func setMeasuredOnly(_ only: Bool) {
+        guard only != isMeasuredOnly else { return }
+        isMeasuredOnly = only
+        gtk_widget_set_child_visible(widget, only ? 0 : 1)
+        Self.hideFromReaders(widget, only)
+    }
+
+    /// The view was put in a panel, GTK mapping again whatever leaves its parent: one only measured stays unmapped.
+    func wasInserted() {
+        if isMeasuredOnly { gtk_widget_set_child_visible(widget, 0) }
+    }
+    private var isMeasuredOnly = false
+
+    /// Keeps `widget`, and what it holds, out of what assistive technology reads, or lets it be read again.
+    static func hideFromReaders(_ widget: GTKWidget, _ hides: Bool) {
+        var state = GTK_ACCESSIBLE_STATE_HIDDEN
+        var hidden = GValue()
+        g_value_init(&hidden, g_type_from_name("gboolean"))
+        g_value_set_boolean(&hidden, hides ? 1 : 0)
+        gtk_accessible_update_state_value(OpaquePointer(widget), 1, &state, &hidden)
+        g_value_unset(&hidden)
     }
 
     /// How opaque the view's own property draws it, under a placing run's opacity; written only where it differs.
@@ -183,7 +222,7 @@ class GTKView {
     private func showPadding() {
         let rightToLeft = gtk_widget_get_direction(widget) == GTK_TEXT_DIR_RTL
         let direction: LayoutDirection = rightToLeft ? .rightToLeft : .leftToRight
-        let wanted = padding.flatMap { $0 == Insets(0) ? nil : GTKStyleSheet.padding($0.sides(in: direction)) }
+        let wanted = padding.map { GTKStyleSheet.padding($0.sides(in: direction)) }
         guard wanted != paddingClass else { return }
         if let paddingClass { gtk_widget_remove_css_class(widget, paddingClass) }
         if let wanted { gtk_widget_add_css_class(widget, wanted) }
@@ -207,19 +246,20 @@ class GTKView {
     /// Where the view's place travels (`PlacedView`); nothing of most views' follows it.
     func travels(to destination: Rect?) {}
 
-    /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
-    /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
-        didSet { holdWords(heldWords != nil) }
+    /// The frame the view's words stand in while its box travels, in its own coordinates (`PlacedView`); most views
+    /// lay out no words of their own and stand none. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: Rect? {
+        get { nil }
+        set {}
     }
 
-    /// Shows the words held back, or the view's own; most views hold none.
-    func holdWords(_ holding: Bool) {}
+    /// Whether the view stands its words in the frame the host layer gives it while its box travels.
+    var takesWordsFrame: Bool { false }
 
     /// The widget's size for the room offered, in logical pixels; nil offers any. Its natural width, no wider
     /// than offered nor narrower than its least, and its natural height for that width.
     /// Design: docs/design/platforms/gtk/layout.md#measuring-a-widget
-    func measure(width: Double?, height: Double?) -> LayoutSize {
+    func measure(width: Double?, height: Double?) -> Size {
         var least: Int32 = 0
         var natural: Int32 = 0
         gtk_widget_measure(widget, GTK_ORIENTATION_HORIZONTAL, -1, &least, &natural, nil, nil)
@@ -227,7 +267,7 @@ class GTKView {
         if let width { measuredWidth = max(Double(least), min(measuredWidth, width.rounded(.down))) }
 
         gtk_widget_measure(widget, GTK_ORIENTATION_VERTICAL, Int32(measuredWidth), &least, &natural, nil, nil)
-        return LayoutSize(width: measuredWidth, height: Double(natural))
+        return Size(width: measuredWidth, height: Double(natural))
     }
 
     /// How far below its top its first line of words rests, measured `width` wide, as GTK measures a widget's
@@ -247,23 +287,13 @@ class GTKView {
     }
 
     /// Where the view stands, in logical pixels: its frame in its parent, its laid-out `corner` in the window - GTK's
-    /// own where none is given - and that corner from the top left of its page's content, beneath the page's header
-    /// bar; nil while it stands in no window or no layout has placed it yet.
+    /// own where none is given - and that corner from where its page's `safeArea` begins, the window's own corner on no
+    /// page; nil while it stands in no window or no layout has placed it yet.
     /// Design: docs/design/platforms/gtk/layout.md#where-a-view-stands
-    func frameReport(corner: Point?) -> [Double]? {
+    func frameReport(corner: Point?, safeArea: Point?) -> [Double]? {
         guard let root = gtk_widget_get_root(widget).map(GTKWidget.init), isLaidOut else { return nil }
-        var page = Point(x: 0, y: 0)
-        var ancestor = gtk_widget_get_parent(widget)
-        while let each = ancestor {
-            if g_type_check_instance_is_a(each.of(GTypeInstance.self), adw_toolbar_view_get_type()) != 0,
-               let content = adw_toolbar_view_get_content(each.opaque) {
-                page = Self.origin(of: content, in: root)
-                break
-            }
-            ancestor = gtk_widget_get_parent(each)
-        }
         return MountedElement.frameNumbers(
-            place: placedFrame, corner: corner ?? Self.origin(of: widget, in: root), content: page)
+            place: placedFrame, corner: corner ?? Self.origin(of: widget, in: root), content: safeArea ?? Point(x: 0, y: 0))
     }
 
     /// Whether a layout has placed the view: StateUI's, or GTK's allocation giving it a size.
@@ -274,10 +304,26 @@ class GTKView {
     }
 
     private static func origin(of widget: GTKWidget, in root: GTKWidget) -> Point {
-        var from = graphene_point_t(x: 0, y: 0)
+        let border = boxOrigin(of: widget)
+        var from = graphene_point_t(x: Float(border.x), y: Float(border.y))
         var to = graphene_point_t()
         guard gtk_widget_compute_point(widget, root, &from, &to) != 0 else { return Point(x: 0, y: 0) }
         return Point(x: Double(to.x), y: Double(to.y))
+    }
+
+    /// The border box's top left in GTK's content coordinates.
+    static func boxOrigin(of widget: GTKWidget) -> Point {
+        let box = borderBox(of: widget)
+        return Point(x: box.x, y: box.y)
+    }
+
+    /// The border box in GTK's content coordinates: its corner the border's and padding's insets back from nought.
+    static func borderBox(of widget: GTKWidget) -> Rect {
+        var box = graphene_rect_t()
+        guard gtk_widget_compute_bounds(widget, widget, &box) != 0 else { return Rect(x: 0, y: 0, width: 0, height: 0) }
+        return Rect(
+            x: Double(box.origin.x), y: Double(box.origin.y), width: Double(box.size.width),
+            height: Double(box.size.height))
     }
 
     /// Where GTK laid the widget out in its parent, in logical pixels, its CSS box and transform included.
@@ -293,33 +339,39 @@ class GTKView {
     /// What the view listens for of the user's input.
     var hearing: Hearing { listening?.hearing ?? [] }
 
-    /// Listens for what `hearing` names, `heard` hearing it, a hold waiting `hold` milliseconds - GTK's own time for
+    /// Listens for what `hearing` names, `heard` hearing it, a long press waiting `hold` milliseconds - GTK's own time for
     /// nil; a panel listening for taps is pressable by assistive technology.
     /// Design: docs/design/platforms/gtk/input.md#listening
     func hear(
-        _ hearing: Hearing, holdingFor hold: Double?, countingRuns: Bool, _ heard: @escaping (HeardInput) -> Bool
+        _ hearing: Hearing, longPressAfter hold: Double?, countingRuns: ((Point, Duration) -> Int)?,
+        _ heard: @escaping (HeardInput) -> Bool
     ) {
         onHeard = hearing.isEmpty ? nil : heard
         defer {
             listening?.wait(hold)
-            listening?.countsRuns = countingRuns
+            listening?.tapRun = countingRuns
         }
         guard hearing != self.hearing else { return }
 
         if GTKPanel.holds(widget) { GTKPanel.setPressable(widget, hearing.contains(.taps)) }
         let listening = listening ?? GTKListening(widget: widget, number: number)
+        listening.handSpace = handSpace
         listening.listen(for: hearing)
         self.listening = hearing.isEmpty ? nil : listening
     }
 
     /// Offers and takes what `offered` says of a drag, `heard` hearing it.
     /// Design: docs/design/platforms/gtk/input.md#a-drag-between-views
-    func offer(_ offered: DragAndDrop, _ heard: @escaping (HeardInput) -> Void) {
-        guard offered != (dragAndDrop?.offered ?? .none) || dragAndDrop != nil else { return }
+    func offer(
+        _ offered: DragAndDropOffer, carriesPart: Bool = false, owner: @escaping () -> GTKWidget? = { nil },
+        _ heard: @escaping (HeardInput) -> Void
+    ) {
+        guard offered != (dragAndDrop?.offered ?? .none) || carriesPart || dragAndDrop != nil else { return }
         let dragAndDrop = dragAndDrop ?? GTKDragAndDrop(widget: widget, number: number)
         dragAndDrop.heard = heard
-        dragAndDrop.offer(offered)
-        self.dragAndDrop = offered == .none ? nil : dragAndDrop
+        dragAndDrop.owner = owner
+        dragAndDrop.offer(offered, carriesPart: carriesPart)
+        self.dragAndDrop = offered == .none && !carriesPart ? nil : dragAndDrop
     }
 
     /// What the view heard, handed to what hears it; whether it took it.
@@ -333,7 +385,7 @@ class GTKView {
     func setFocusChanged(_ action: ((Bool) -> Void)?) {
         onFocusChanged = action
         if action == nil, let focusController {
-            gtk_widget_remove_controller(widget, focusController)
+            GTKControllers.takeOff(focusController, from: widget)
             self.focusController = nil
         } else if action != nil, focusController == nil {
             let focus = gtk_event_controller_focus_new()!
@@ -354,7 +406,7 @@ class GTKView {
     /// The element left the tree: the view lets go of everything that would call back into it. An override
     /// calls this first.
     func detach() {
-        hear([], holdingFor: nil, countingRuns: false) { _ in false }
+        hear([], longPressAfter: nil, countingRuns: nil) { _ in false }
         setFocusChanged(nil)
         contextMenu = nil
         offer(.none) { _ in }

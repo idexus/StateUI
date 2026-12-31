@@ -59,8 +59,7 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                 .shape(.roundedRectangle(110))
                 .width(220)
                 .height(220)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
 
             // The marks are laid out, not rotated: a quarter gets a bar,
             // the other hours a dot, each pushed off center by margins -
@@ -74,8 +73,7 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                     .width(wide)
                     .height(tall)
                     .margin(start: 2 * x, top: 2 * y, end: 0, bottom: 0)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
             }
 
             hand($hAngle, length: 56, width: 6, color: Palette.text)
@@ -88,10 +86,9 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                 .shape(.roundedRectangle(6))
                 .width(12)
                 .height(12)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .alignment(horizontal: .center, vertical: .center)
         }
-        .horizontalAlignment(.fill)
+        .alignment(horizontal: .fill)
         .onCreated {
             // The page leaving ends its loop: its sleep throws. `visit` tells
             // an earlier loop on a covered copy of this page that a newer
@@ -120,8 +117,8 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                     // spins back and a late tick catches up in one movement.
                     // The STATE is where the last movement was going, which
                     // is where the hand belongs now, so the arithmetic starts
-                    // from it - never from the journey's value, which is
-                    // wherever the host had got to when this reading came
+                    // from it - never from where the host shows the hand,
+                    // which is wherever it had got to when this reading came
                     // in. All three start as they are sent, and are awaited
                     // after; each is short, because the movement IS the tick.
                     let atSecond = sAngle
@@ -132,18 +129,20 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                     let toMinute = atMinute + (minute - atMinute).forwardTurn
                     let toHour = atHour + (hour - atHour).forwardTurn
 
-                    let s = $sAngle.journey.move(to: toSecond, .eased(.milliseconds(260), curve: .backOut))
-                    let m = $mAngle.journey.move(to: toMinute, .eased(.milliseconds(300), curve: .cubicOut))
-                    let h = $hAngle.journey.move(to: toHour, .eased(.milliseconds(300), curve: .cubicOut))
-                    try await s.arrived()
-                    try await m.arrived()
-                    try await h.arrived()
+                    let s = try $sAngle.motionChannel?.move(to: toSecond, .eased(.milliseconds(260), curve: .backOut))
+                    let m = try $mAngle.motionChannel?.move(to: toMinute, .eased(.milliseconds(300)))
+                    let h = try $hAngle.motionChannel?.move(to: toHour, .eased(.milliseconds(300)))
+                    try await s?.result()
+                    try await m?.result()
+                    try await h?.result()
                 } else {
-                    // The first reading SETS the hands: `value` is written, and
-                    // the state to match, so nothing travels and nothing is awaited.
+                    // The first reading SETS the hands: `.none` puts each where
+                    // it is and going nowhere, so nothing travels and nothing
+                    // is awaited.
                     started = true
-                    ($sAngle.journey.value, $mAngle.journey.value, $hAngle.journey.value) = (second, minute, hour)
-                    (sAngle, mAngle, hAngle) = (second, minute, hour)
+                    try $sAngle.motionChannel?.move(to: second, .none)
+                    try $mAngle.motionChannel?.move(to: minute, .none)
+                    try $hAngle.motionChannel?.move(to: hour, .none)
                 }
 
                 // Sleep to the NEXT whole second, not for a fixed while: the
@@ -171,14 +170,14 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                 + "sleeps to the NEXT whole second rather than for a fixed while - the "
                 + "reading carries milliseconds, so each tick lands just past a "
                 + "boundary instead of drifting across one.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Each hand is a box whose bottom sits at the face's center - "
                 + "the bottom margin equals its length, so centering the margin "
                 + "box puts the foot on the middle - and pivotY(1) makes that "
                 + "foot the pivot.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A hand's rotation is DRIVEN - .rotation($sAngle) over a state "
@@ -188,17 +187,17 @@ struct AnalogClockSample: SampleContent, ExampleContent {
                 + "the hand is GOING, which is what the next tick's arithmetic "
                 + "wants - it adds the FORWARD distance to the time, so the "
                 + "angles only grow and the hands never spin back.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Leaving this page stops the loop, and coming back starts a "
                 + "fresh one. The hands are drawn wherever the angles were left, "
                 + "because the angles are state, and the first reading ASSIGNS "
-                + "the time instead of flying to it - each journey's `value` is "
-                + "written, and the state to match, so nothing travels - and "
+                + "the time instead of flying to it - each hand is put there through "
+                + "its channel with `.none`, the state to match, so nothing travels - and "
                 + "the clock is right at once, with no winding through what "
                 + "passed.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -222,8 +221,7 @@ struct AnalogClockSample: SampleContent, ExampleContent {
             .height(length)
             .margin(start: 0, top: 0, end: 0, bottom: length)
             .pivotY(1)
-            .horizontalAlignment(.center)
-            .verticalAlignment(.center)
+            .alignment(horizontal: .center, vertical: .center)
     }
     // listing: end
 }

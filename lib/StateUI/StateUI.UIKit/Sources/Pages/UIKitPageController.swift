@@ -21,9 +21,6 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
     /// The blur or glass a sidebar page stands on, under what it shows; nil while it stands on a color.
     private var ground: (view: UIKitBackdropView, material: HostMaterial)?
 
-    /// The page's bottom bar, over its foot.
-    private let bottomBar = UIKitBottomBarView()
-
     init(page: UIKitElement) {
         self.page = page
         super.init(nibName: nil, bundle: nil)
@@ -46,29 +43,6 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         // The page lays itself out again as the keyboard moves, within its animation.
         // Design: docs/design/platforms/uikit/pages.md#the-keyboard
         UIKitKeyboardPlace.follow(view)
-    }
-
-    /// The edge the page's scroller shows under the bar at its top, as the bar's path declares it.
-    private(set) var topEdge = ScrollEdge.automatic
-
-    /// Has the page's scroller show `edge` under the bar at its top, from its next layout.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-top
-    func showTopEdge(_ edge: ScrollEdge) {
-        guard edge != topEdge else { return }
-        topEdge = edge
-        view.setNeedsLayout()
-    }
-
-    /// Shows `bar` - the page's bottom bar - over its foot; nil for none.
-    func showBottomBar(_ bar: MountedElement?) {
-        loadViewIfNeeded()
-        bottomBar.show(bar)
-        if bar == nil {
-            bottomBar.removeFromSuperview()
-        } else if bottomBar.superview !== view {
-            view.insertSubview(bottomBar, aboveSubview: page?.view ?? view)
-        }
-        view.setNeedsLayout()
     }
 
     /// The page's background - its own, else its arrangement's (`pageBackground`), a color or a gradient - behind the
@@ -110,20 +84,20 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         wash = (laid, brush)
     }
 
-    /// The split view's material for the place its sidebar page stands in, and whether that is over the detail; nil
+    /// The sidebar view's material for the place its sidebar page stands in, and whether that is over the detail; nil
     /// for a page that is no sidebar.
     /// Design: docs/design/host/pages.md#a-sidebars-material
     private func sidebarMaterial(of element: MountedElement?) -> (material: HostMaterial, over: Bool)? {
-        guard let element, let split = element.placingParent, split.type == .splitView,
+        guard let element, let split = element.placingParent, split.type == .sidebarView,
               split.arrangedChildren.first === element,
-              let controller = splitViewController as? UIKitSplitViewController
+              let controller = splitViewController as? UIKitSidebarViewController
         else { return nil }
         return (split.sidebarMaterial(over: controller.overlays), controller.overlays)
     }
 
-    /// The color a sidebar page stands on: its material's - over the detail, the window's ground where the split view
+    /// The color a sidebar page stands on: its material's - over the detail, the window's ground where the sidebar view
     /// says none (`sidebarMaterial(over:)`) - else over the detail the system's background; nil beside the detail
-    /// where the split view says nothing.
+    /// where the sidebar view says nothing.
     private static func ground(of sidebar: (material: HostMaterial, over: Bool)) -> UIColor? {
         sidebar.material.painted.flatMap { HostBrush($0).firstColor }.flatMap(UIColor.init(stateUI:))
             ?? (sidebar.over ? .systemBackground : nil)
@@ -131,7 +105,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
 
     /// Lays `material`'s blur or glass under what the page shows - a blur's tint washed over it, glass tinted in
     /// itself - or takes it away for nil.
-    /// Design: docs/design/platforms/uikit/pages.md#a-split-view
+    /// Design: docs/design/platforms/uikit/pages.md#a-sidebar-view
     private func showGround(_ material: HostMaterial?) {
         guard let material else {
             ground?.view.removeFromSuperview()
@@ -155,22 +129,64 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
 
     override func viewIsAppearing(_ animated: Bool) {
         super.viewIsAppearing(animated)
-        showBackground()
+        // In its window, its safe area known: it stands there at once, and UIKit's slide or push moves it whole.
+        // Design: docs/design/platforms/uikit/layout.md#an-inset-arriving
+        UIView.performWithoutAnimation {
+            showBackground()
+            view.setNeedsLayout()
+            view.layoutIfNeeded()
+        }
     }
 
     /// The safe area the page's content stands in: clear of the screen's bars, the notch, the keyboard, and the
     /// window's own controls in its corner - an iPad's window - which a bar over the page stands clear of already.
-    var safeInsets: UIEdgeInsets {
-        var insets = view.edgeInsets(for: .safeArea(cornerAdaptation: .vertical))
-        insets.bottom = SafeAreaArithmetic.bottom(system: insets.bottom, keyboard: UIKitKeyboardPlace.height(over: view))
-        return insets
-    }
+    var safeInsets: UIEdgeInsets { view.insetsOfARoom }
 
     /// How far the page's room stands from its leading edge while a sidebar slides beside it - as far as the sidebar
     /// has come - in place of the safe area UIKit gives at once for where the sidebar is going; nil for none.
-    /// Design: docs/design/platforms/uikit/pages.md#a-split-view
-    var slidingInset: CGFloat? {
+    /// Design: docs/design/platforms/uikit/pages.md#a-sidebar-view
+    private(set) var slidingInset: CGFloat? {
         didSet { if slidingInset != oldValue { view.setNeedsLayout() } }
+    }
+
+    /// Where the sidebar sliding beside the page goes - shown or folded away - while it slides.
+    private var slidesTo: Bool?
+
+    /// Stands the page's room `inset` from its leading edge as a sidebar slides beside it toward `showing`; nil stands
+    /// it by its safe area.
+    func slide(inset: CGFloat?, showing: Bool?) {
+        slidesTo = inset == nil ? nil : showing
+        slidingInset = inset
+    }
+
+    /// The room the page rests in once the sidebar sliding beside it rests, the width it stood at as the slide set
+    /// out, and where the sidebar went as they were read.
+    private var resting: (room: Size, from: Double, showing: Bool?)?
+
+    /// As a slide sets out, binds the page's texts while every box follows the slide live: their boxes grow from the
+    /// ones they stand in to the ones they will rest in - the page laid out once there to read them - their words
+    /// laid out there from the start; each frame, says how far the room has come; told nil, lets them go.
+    /// Design: docs/design/host/motion.md#a-sidebar-sliding
+    private func bindWords(resting room: Size?, standing width: Double) {
+        guard let page, let layouts = page.host?.runtime.travelingLayouts else { return }
+        guard let room else {
+            if resting != nil { layouts.letWordsGo() }
+            resting = nil
+            return
+        }
+        // Read once as the slide sets out, when UIKit gives the safe area of where the sidebar goes; again only as it
+        // turns back.
+        if let resting, resting.showing == slidesTo {
+            let span = resting.room.width - resting.from
+            layouts.roomProgress = abs(span) < 0.5 ? 1 : (width - resting.from) / span
+            return
+        }
+        resting = (room, width, slidesTo)
+        layouts.bindWords(under: page.element) {
+            page.travels(to: Rect(x: 0, y: 0, width: room.width, height: room.height))
+            page.view?.layoutIfNeeded()
+            page.travels(to: nil)
+        }
     }
 
     /// Whether the page's leading edge is its right one.
@@ -188,7 +204,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         return insets
     }
 
-    /// Whether a split view's sidebar stands beside this page - in its detail - rather than over it, or slides so.
+    /// Whether a sidebar view's sidebar stands beside this page - in its detail - rather than over it, or slides so.
     private var standsBesideASidebar: Bool {
         guard let split = splitViewController, let detail = split.viewController(for: .secondary),
               slidingInset != nil || [.oneBesideSecondary, .twoBesideSecondary].contains(split.displayMode)
@@ -215,24 +231,23 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         // Design: docs/design/host/layout.md#the-safe-area
         let (inside, whole) = (view.bounds.inset(by: insets), whole)
         let wholeRect = Rect(x: whole.minX, y: whole.minY, width: whole.width, height: whole.height)
-        let bar = bottomBar.superview === view
-            ? bottomBar.place(safe: Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height),
-                              whole: wholeRect)
-            : nil
-        let safe = bar?.safe ?? Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height)
-        let room = SafeAreaArithmetic.room(
-            safe: safe, whole: wholeRect,
-            edges: page?.element.contentIgnoresSafeArea ?? [], direction: page?.element.layoutDirection ?? .leftToRight)
+        let safe = Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height)
+        // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
+        page?.element.standsContent(in: LayoutSpace(whole: wholeRect, safe: safe, ground: wholeRect))
+        let room = page?.element.contentRoom ?? safe
+        // While a sidebar slides beside it, every box of the page follows the slide live and each text's words stand
+        // laid out where they rest - UIKit gives the safe area of where the sidebar is going at once.
+        bindWords(
+            resting: slidingInset.map { Size(width: room.width + Double($0) - leadingSafeInset, height: room.height) },
+            standing: room.width)
         page?.placedFrame = room
-        let scroller = page?.element.pageScroller?.uiKit.view as? UIKitPageScroller
-        scroller?.keepClear(SafeAreaArithmetic.clearance(room: room, safe: safe))
-        bottomBar.stand(at: bar, edge: page?.element.chromeBottomBarEdge ?? .automatic, scroller: scroller?.scroller)
-        scroller?.scroller.topEdgeEffect.show(topEdge)
+        page?.element.keepsScrollerClear(measure: UIKitZStackView.measure)
         page?.view?.layoutIfNeeded()
         // What reads a frame says where it stands within this pass, and what that moves is laid out again: a room
         // UIKit alone narrowed - a sidebar sliding - places its layout in the frame that measured it.
         // Design: docs/design/host/runtime.md#where-a-view-stands
         if page?.host?.runtime.frames.reportLaidOut() == true { page?.view?.layoutIfNeeded() }
+        (navigationController as? UIKitNavigationController)?.onPageLaidOut?()
     }
 }
 
@@ -240,8 +255,19 @@ extension UIViewController {
     /// Has every page under this controller - its children, and what it presents - show its background again.
     func showPageBackgrounds() {
         (self as? UIKitPageController)?.showBackground()
+        (self as? UIKitArrangementController)?.showGround()
         for child in children { child.showPageBackgrounds() }
         presentedViewController?.showPageBackgrounds()
+    }
+}
+
+extension UIView {
+    /// What covers a room this view is - a page's, an arrangement's with its insets: the screen's bars, the notch, the
+    /// keyboard, and the window's own controls in its corner - an iPad's window.
+    var insetsOfARoom: UIEdgeInsets {
+        var insets = edgeInsets(for: .safeArea(cornerAdaptation: .vertical))
+        insets.bottom = SafeAreaArithmetic.bottom(system: insets.bottom, keyboard: UIKitKeyboardPlace.height(over: self))
+        return insets
     }
 }
 #endif

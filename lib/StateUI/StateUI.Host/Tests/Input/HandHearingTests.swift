@@ -16,14 +16,15 @@ final class HandHearingTests: XCTestCase {
         let ring = try ring(in: runtime)
 
         XCTAssertEqual(ring.hearing, [.hand])
+        XCTAssertEqual(ring.interaction?.values.count, 1, "it answers the hand by its program")
 
-        ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
-        ring.hear(.hand(.changed, moved: Point(-140, 0), speed: nil), in: runtime)
+        ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
+        ring.hear(.hand(.changed, moved: Point(x: -140, y: 0), velocity: nil), in: runtime)
         frames(runtime, clock, until: 32)
         XCTAssertEqual(handed.last ?? 0, 1.4, accuracy: 0.001, "the run where the hand holds it")
 
         // 1,000 points a second to the left is 10 cards a second: about a card and a third on.
-        ring.hear(.hand(.ended, moved: .zero, speed: Point(-1_000, 0)), in: runtime)
+        ring.hear(.hand(.ended, moved: .zero, velocity: Point(x: -1_000, y: 0)), in: runtime)
         frames(runtime, clock, until: 6_000)
         XCTAssertEqual(handed.last ?? 0, 3, accuracy: 0.001, "the target nearest where the throw would end")
     }
@@ -35,19 +36,19 @@ final class HandHearingTests: XCTestCase {
         let (runtime, clock) = running()
         let ring = try ring(in: runtime)
 
-        ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
+        ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
         frames(runtime, clock, until: 32)
 
         // One move, then a frame: what a frame works out.
         var before = handed.count
-        ring.hear(.hand(.changed, moved: Point(-3, 0), speed: nil), in: runtime)
+        ring.hear(.hand(.changed, moved: Point(x: -3, y: 0), velocity: nil), in: runtime)
         frames(runtime, clock, until: 48)
         let once = handed.count - before
 
         // Ten moves before the next frame, short of halfway to the next card: none worked out until it, and then
         // no more than for one.
         before = handed.count
-        for _ in 0..<10 { ring.hear(.hand(.changed, moved: Point(-3, 0), speed: nil), in: runtime) }
+        for _ in 0..<10 { ring.hear(.hand(.changed, moved: Point(x: -3, y: 0), velocity: nil), in: runtime) }
         XCTAssertEqual(handed.count, before, "worked out for none of them yet")
 
         frames(runtime, clock, until: 64)
@@ -61,13 +62,13 @@ final class HandHearingTests: XCTestCase {
         let (runtime, clock) = running()
         let ring = try ring(in: runtime)
 
-        ring.hear(.wheel(Point(-140, 0)), in: runtime)
+        ring.hear(.wheel(Point(x: -140, y: 0)), in: runtime)
         frames(runtime, clock, until: 64)
-        XCTAssertTrue(runtime.handPace.isOpen, "a wheel moving is open")
+        XCTAssertTrue(runtime.framedHands.isOpen, "a wheel moving is open")
         XCTAssertEqual(handed.last ?? 0, 1.4, accuracy: 0.001)
 
         frames(runtime, clock, until: 1_000)
-        XCTAssertFalse(runtime.handPace.isOpen, "let go once it stood still")
+        XCTAssertFalse(runtime.framedHands.isOpen, "let go once it stood still")
         XCTAssertEqual(handed.last ?? 0, 1, accuracy: 0.001, "and the run on the nearest card")
     }
 
@@ -77,12 +78,12 @@ final class HandHearingTests: XCTestCase {
         let (runtime, clock) = running()
         let ring = try ring(in: runtime)
 
-        XCTAssertTrue(ring.hear(.notch(Point(-1, 0)), in: runtime))
+        XCTAssertTrue(ring.hear(.notch(Point(x: -1, y: 0)), in: runtime))
         frames(runtime, clock, until: 1_000)
         XCTAssertEqual(handed.last ?? 0, 1, accuracy: 0.001, "the next card")
 
-        ring.hear(.notch(Point(-1, 0)), in: runtime)
-        ring.hear(.notch(Point(-1, 0)), in: runtime)
+        ring.hear(.notch(Point(x: -1, y: 0)), in: runtime)
+        ring.hear(.notch(Point(x: -1, y: 0)), in: runtime)
         frames(runtime, clock, until: 2_000)
         XCTAssertEqual(handed.last ?? 0, 3, accuracy: 0.001, "a card a notch")
     }
@@ -94,8 +95,8 @@ final class HandHearingTests: XCTestCase {
             let (runtime, clock) = running(RightToLeftApplication(mirrors: mirrors))
             let ring = try ring(in: runtime)
 
-            ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
-            ring.hear(.hand(.changed, moved: Point(140, 0), speed: nil), in: runtime)
+            ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
+            ring.hear(.hand(.changed, moved: Point(x: 140, y: 0), velocity: nil), in: runtime)
             frames(runtime, clock, until: 32)
 
             if mirrors {
@@ -106,19 +107,21 @@ final class HandHearingTests: XCTestCase {
         }
     }
 
-    /// THE VIEW UNDER THE HAND OF A MIRRORED LAYOUT IS THE ONE DRAWN THERE: the hand at the right edge takes the
-    /// view the run wrote at the left, and the author is told the point as the arithmetic reads it.
-    func testTheViewUnderTheHandOfAMirroredLayoutIsTheOneDrawnThere() throws {
+    /// THE HAND ON A VIEW OF A MIRRORED LAYOUT IS TOLD AS THE ARITHMETIC READS THE ROOM: the view the run wrote at
+    /// the left is drawn at the right, and a press three points from its left edge on the screen stands seven
+    /// from the run's.
+    func testTheHandOnAViewOfAMirroredLayoutIsToldAsTheArithmeticReadsIt() throws {
         let (runtime, clock) = running(RightToLeftApplication(mirrors: true))
-        let ring = try ring(in: runtime)
+        let view = try XCTUnwrap(ring(in: runtime).children.first?.children.first)
 
-        ring.hear(.hand(.began, moved: .zero, speed: nil, point: Point(295, 5)), in: runtime)
-        ring.hear(.hand(.changed, moved: Point(0, 30), speed: nil, point: Point(295, 35)), in: runtime)
+        view.hear(.hand(.began, moved: .zero, velocity: nil, point: Point(x: 3, y: 5)), in: runtime)
+        view.hear(.hand(.changed, moved: Point(x: 0, y: 30), velocity: nil), in: runtime)
         frames(runtime, clock, until: 64)
 
-        let drag = try XCTUnwrap(dragged.first)
-        XCTAssertEqual(drag.item, 0, "the view drawn at the right edge")
-        XCTAssertEqual(drag.at.x, 5, accuracy: 0.001, "the point mirrored about the room's width")
+        let drag = try XCTUnwrap(dragged.last)
+        XCTAssertEqual(drag.item, 0, "the view the hand took")
+        XCTAssertEqual(drag.at.x, 7, accuracy: 0.001, "measured from the run's edge of the view")
+        XCTAssertEqual(drag.at.y, 35, accuracy: 0.001)
     }
 
     /// Display frames until `end`, sixteen milliseconds apart, the clock standing at each.
@@ -150,13 +153,13 @@ final class HandHearingTests: XCTestCase {
         let (runtime, clock) = running(TappedHandApplication())
         let ring = try ring(in: runtime)
         let card = try XCTUnwrap(ring.first(type: .text))
-        let size = LayoutSize(width: 10, height: 10)
+        let size = Size(width: 10, height: 10)
 
-        for pressed in [ring, card] { pressed.hear(.press(.began, at: Point(5, 5), size: size, byFinger: true), in: runtime) }
-        ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
-        ring.hear(.hand(.changed, moved: Point(-140, 0), speed: nil), in: runtime)
-        for pressed in [ring, card] { pressed.hear(.press(.ended, at: Point(5, 5), size: size, byFinger: true), in: runtime) }
-        ring.hear(.hand(.ended, moved: .zero, speed: nil), in: runtime)
+        for pressed in [ring, card] { pressed.hear(.press(.began, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime) }
+        ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
+        ring.hear(.hand(.changed, moved: Point(x: -140, y: 0), velocity: nil), in: runtime)
+        for pressed in [ring, card] { pressed.hear(.press(.ended, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime) }
+        ring.hear(.hand(.ended, moved: .zero, velocity: nil), in: runtime)
         frames(runtime, clock, until: 600)
 
         XCTAssertEqual(tapped, 0, "the hand took the presses: no tap")
@@ -168,13 +171,13 @@ final class HandHearingTests: XCTestCase {
         let (runtime, clock) = running(TappedHandApplication())
         let ring = try ring(in: runtime)
         let card = try XCTUnwrap(ring.first(type: .text))
-        let size = LayoutSize(width: 10, height: 10)
+        let size = Size(width: 10, height: 10)
 
-        card.hear(.press(.began, at: Point(5, 5), size: size, byFinger: true), in: runtime)
-        ring.hear(.hand(.began, moved: .zero, speed: nil), in: runtime)
-        ring.hear(.hand(.changed, moved: .zero, speed: nil), in: runtime)
-        ring.hear(.hand(.ended, moved: .zero, speed: nil), in: runtime)
-        card.hear(.press(.ended, at: Point(5, 5), size: size, byFinger: true), in: runtime)
+        card.hear(.press(.began, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime)
+        ring.hear(.hand(.began, moved: .zero, velocity: nil), in: runtime)
+        ring.hear(.hand(.changed, moved: .zero, velocity: nil), in: runtime)
+        ring.hear(.hand(.ended, moved: .zero, velocity: nil), in: runtime)
+        card.hear(.press(.ended, at: Point(x: 5, y: 5), size: size, byFinger: true), in: runtime)
         frames(runtime, clock, until: 600)
 
         XCTAssertEqual(tapped, 1, "the hand moved nothing: the card's press taps")
@@ -182,7 +185,7 @@ final class HandHearingTests: XCTestCase {
 
     /// The page's layout, where the tree mounted it.
     private func ring(in runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(runtime.tree.root?.first(type: .motionLayout))
+        try XCTUnwrap(runtime.tree.root?.first(type: .layout))
     }
 }
 
@@ -208,12 +211,14 @@ private struct HandPage: View {
     @State private var turn = 0.0
 
     var body: some View {
-        MotionLayout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)") } placements: { _, phase in
+        Layout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)") } placements: { _, phase in
             handed.append(phase)
-            return (0..<5).map { _ in Placement(Rect(0, 0, 10, 10)) }
+            return (0..<5).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
         }
-        .axis(\.self, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...4, snaps: .every(1))
-        .parameterMotion(.eased(.milliseconds(200), curve: .linear))
+        .interaction(
+            .value($turn, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
+                .release(.projected(.eased(.milliseconds(400)))))
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $turn)
     }
 }
 
@@ -226,10 +231,12 @@ private struct TappedHandPage: View {
     @State private var turn = 0.0
 
     var body: some View {
-        MotionLayout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)").onTapped { tapped += 1 } } placements: { _, _ in
-            (0..<5).map { _ in Placement(Rect(0, 0, 10, 10)) }
+        Layout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)").onTapped { tapped += 1 } } placements: { _, _ in
+            (0..<5).map { _ in Placement(Rect(x: 0, y: 0, width: 10, height: 10)) }
         }
-        .axis(\.self, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...4, snaps: .every(1))
+        .interaction(
+            .value($turn, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
+                .release(.projected(.eased(.milliseconds(400)))))
         .onItemActivated { _ in tapped += 1 }
     }
 }
@@ -244,16 +251,19 @@ private struct RightToLeftPage: View {
     @State private var turn = 0.0
 
     var body: some View {
-        MotionLayout([0, 1, 2, 3, 4], parameters: $turn) { Text("\($0)") } placements: { _, phase in
+        Layout([0, 1, 2, 3, 4], parameters: $turn) {
+            Text("\($0)").interaction(.drag(.vertical, begins: .directional))
+        } placements: { _, phase in
             handed.append(phase)
-            return (0..<5).map { Placement(Rect(Double($0) * 20, 0, 10, 10)) }
+            return (0..<5).map { Placement(Rect(x: Double($0) * 20, y: 0, width: 10, height: 10)) }
         }
-        .axis(\.self, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...4, snaps: .every(1))
-        .parameterMotion(.eased(.milliseconds(200), curve: .linear))
+        .interaction(
+            .value($turn, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
+                .release(.projected(.eased(.milliseconds(400)))))
         .mirrorsRightToLeft(mirrors)
-        .itemDrag(begins: .perpendicular)
-        .onItemDragged { drag in dragged.append((drag.id, drag.at)) }
+        .onItemDragUpdated { drag in dragged.append((drag.id, drag.at)) }
         .layoutDirection(.rightToLeft)
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $turn)
     }
 }
 

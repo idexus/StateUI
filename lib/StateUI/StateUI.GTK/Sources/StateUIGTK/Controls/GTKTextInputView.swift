@@ -12,6 +12,9 @@ protocol GTKTextInputView: GTKView {
     /// What the view does when the user changes its words, handed all of them.
     var onTextChanged: ((String) -> Void)? { get set }
 
+    /// What the view does when its user moved the selection.
+    var onSelectionChanged: ((TextSelection) -> Void)? { get set }
+
     /// The class drawing the outline and the shape the tree gives the view; nil for the platform's.
     var outlineClass: String? { get set }
 
@@ -70,10 +73,11 @@ extension GTKTextInputView {
     /// The outline the tree gives the view - its color and width - and the shape its ground and outline follow, as a
     /// class of the host's style sheet over the theme's frame; the theme's where it gives none.
     /// Design: docs/design/platforms/gtk/controls.md#a-fields-outline
-    func setOutline(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let drawn = GTKStyleSheet.box(
             fill: nil, stroke: stroke.flatMap { GTKBrush($0).firstColor },
-            lineWidth: stroke == nil ? nil : BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth),
+            lineWidth: BoxArithmetic.keepsPlatformOutline(stroke: stroke, width: lineWidth)
+                ? nil : BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth),
             shape: shape.map(BoxArithmetic.outline))
         swapClass(&outlineClass, to: drawn)
     }

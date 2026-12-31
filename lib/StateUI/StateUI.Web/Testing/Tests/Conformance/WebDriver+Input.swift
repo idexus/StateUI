@@ -16,7 +16,7 @@ extension WebDriver {
     /// keyboard.
     private func pressKeys(_ shortcut: KeyboardShortcut) throws {
         let onApple = try WebBrowser.truth("/Mac|iPhone|iPad|iPod/.test(navigator.platform ?? '')", on: 0)
-        let key = shortcut.key.character.map { String($0) } ?? shortcut.key.named.flatMap { WebKeys.names[$0] } ?? ""
+        let key = shortcut.key.character.map { String($0) } ?? shortcut.key.named.flatMap { WebShortcuts.names[$0] } ?? ""
         let code = shortcut.key.character.map { $0.isNumber ? "Digit\($0)" : "Key\(String($0).uppercased())" } ?? key
         let primary = shortcut.modifiers.contains(.primary)
         try WebBrowser.run("""
@@ -26,9 +26,10 @@ extension WebDriver {
             """)
     }
 
-    func perform(_ act: UserAct, on element: MountedElement) throws {
+    func perform(_ act: DriverAction, on element: MountedElement) throws {
         if [.toolbarButton, .toolbarToggle].contains(element.type), act == .activate { return try chooseAction(element) }
         if [.menuItem, .menuToggle].contains(element.type), act == .activate { return try choose(element) }
+        if element.type == .menuPicker, case .choose(let place) = act { return try heldRow(place, of: element).choose() }
         if let page = Self.pageState(after: act) { return try running().pageChanged(page) }
         if act == .close, element.type == .window { return try running().runtime.ending() }
         if case .openLink(let address) = act { return try running().runtime.openLink(address) }
@@ -56,15 +57,17 @@ extension WebDriver {
         let view = try barView(of: element) ?? self.view(of: element, act)
         let e = view.node
         switch (act, view) {
-        case (.toggle, is WebSplitView): try click(try bar(over: element), part: "button:has(> [data-glyph=sidebar])")
+        case (.toggle, is WebSidebarView): try click(try bar(over: element), part: "button:has(> [data-glyph=sidebar])")
         case (.activate, _) where try isBehindAQuestion(e):
             // The user reaches nothing under a question; the program's own may wait their turn behind it.
             try WebBrowser.run("e.click()", on: e)
-        case (.toggle, _), (.activate, _): try click(view)
+        case (.toggle, _), (.activate, _):
+            waitForPlacement(of: element)
+            try click(view)
         // A screen reader's press: the click no pointer made.
         case (.accessibilityPress, _): try WebBrowser.run("e.click()", on: e)
         case (.tap(let count), _): try click(view, count: count)
-        case (.hold, _): try hold(view)
+        case (.longPress, _): try longPress(view)
         case (.slide(let value), is WebSliderView):
             try WebBrowser.run("e.value = \(value); e.dispatchEvent(new Event('input', { bubbles: true })); "
                 + "e.dispatchEvent(new Event('change', { bubbles: true }))", on: e)
@@ -74,6 +77,18 @@ extension WebDriver {
             try type(words, into: e, part: "input")
             press("Enter")
         case (.type(let words), is WebTextInputView): try type(words, into: e)
+        // The field's own undo and redo, as the host's Edit menu does them: the field focused, the browser's command.
+        // Its other entries touch the clipboard, which a run leaves be.
+        case (.edit(let command), is WebTextInputView) where command == .undo || command == .redo:
+            try WebBrowser.run(
+                "(e.matches('input, textarea') ? e : e.querySelector('input, textarea')).focus(); "
+                    + "document.execCommand('\(command == .undo ? "undo" : "redo")')", on: e)
+        // A selection made as the keyboard and the pointer make it: the field focused and the range put, which the
+        // browser tells of.
+        case (.selectText(let selection), is WebTextInputView):
+            let words = try WebBrowser.evaluate("(e.focus(), e.value)", on: e) ?? ""
+            let units = InputWordsArithmetic.utf16Selection(start: selection.start, length: selection.count, in: words)
+            try WebBrowser.run("e.setSelectionRange(\(units.start), \(units.start + units.length))", on: e)
         case (.close, is WebPopoverView):
             // Escape, which takes the popover over everything down as the browser's own.
             press("Escape")
@@ -92,7 +107,7 @@ extension WebDriver {
             try pick(String(date.year).leftPadded(4) + "-" + String(date.month).leftPadded(2) + "-"
                 + String(date.day).leftPadded(2), on: e)
         case (.pickColor(let color), is WebColorPickerView):
-            let (red, green, blue, _) = color.propValue.color ?? (0, 0, 0, 255)
+            let (red, green, blue, _) = color.memberValue.color ?? (0, 0, 0, 255)
             try pick("#" + [red, green, blue].map { String($0, radix: 16).leftPadded(2) }.joined(), on: e)
         case (.pickTime(let time), is WebTimePickerView):
             try pick(String(time.hour).leftPadded(2) + ":" + String(time.minute).leftPadded(2) + ":"
@@ -104,15 +119,21 @@ extension WebDriver {
             }
             try click(Int32(node))
         case (.scroll(let offset), is WebItemsView):
+            try WebBrowser.run("e.dispatchEvent(new WheelEvent('wheel', {bubbles: true}))", on: e)
             try WebBrowser.run("e.scrollTo(\(offset.x), \(offset.y))", on: e)
             WebBrowser.pause()
         case (.scroll(let offset), is WebScrollView):
             // The browser says a scroll on its next frame.
             try WebBrowser.run("e.scrollTo(\(offset.x), \(offset.y))", on: e)
             WebBrowser.pause()
+        // A private value: its drag and drop's way, told as the browser tells it, step by step.
+        case (.pressDown, _) where view.carriesPart, (.drag, _) where view.carriesPart, (.lift, _) where view.carriesPart,
+             (.cancelPress, _) where view.carriesPart:
+            if let heard = valuePress.heard(act, on: element) { view.partHeard?(heard) }
         case (.pressDown(let point), _): try mouse("mousePressed", at: point, on: e)
         case (.drag(let point), _): try mouse("mouseMoved", at: point, on: e, held: true)
         case (.lift(let point), _): try mouse("mouseReleased", at: point, on: e)
+        case (.cancelPress, _): try takeAway(e)
         case (.hover(let point), _): try mouse("mouseMoved", at: point, on: e)
         case (.leave, _): try leave(e)
         case (.pan(let offset), _): try pan(e, by: offset)
@@ -121,12 +142,12 @@ extension WebDriver {
         case (.sweep(let offset, _), _) where !element.hearing.contains(.hand): try pan(e, by: offset)
         // A throw's speed is the events' times, which input the driver sends carries as the browser receives it:
         // the hand reaches the host's entry as the pointer would hand it, with the speed - ✓.
-        case (.sweep(let offset, let speed), _):
+        case (.sweep(let offset, let velocity), _):
             guard let web = element.native as? WebElement, web.hand(.began, moved: .zero, at: nil) else {
                 throw DriverCannot(act, on: element)
             }
             web.hand(.changed, moved: offset, at: nil)
-            web.hand(.ended, moved: .zero, speed: speed, at: nil)
+            web.hand(.ended, moved: .zero, velocity: velocity, at: nil)
         // A wheel's notches reach the host's entry as a wheel measured in lines would hand them - ✓.
         case (.notch(let notches), _):
             guard let web = element.native as? WebElement, web.notched(notches) else { throw DriverCannot(act, on: element) }
@@ -140,9 +161,9 @@ extension WebDriver {
     /// events, one `DataTransfer` carried through them, in a turn of the page's own: the drag starts, comes over the
     /// view crossed and goes, comes over the target and is let go there, and ends.
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
-        let act = UserAct.dragAndDrop(onto: target, across: across)
+        let act = DriverAction.dragAndDrop(onto: target, across: across)
         func mark(_ id: String?, as role: String) throws {
-            let found = id.map { renderer?.runtime.tree.root?.first(id: .manual($0)) } ?? element
+            let found = id.map { runtime?.runtime.tree.root?.first(id: .named($0)) } ?? element
             guard let node = (found?.native as? WebElement)?.view?.node else { throw DriverCannot(act, on: element) }
             try WebBrowser.run("e.dataset.stateuiDrag = '\(role)'", on: node)
         }
@@ -187,7 +208,7 @@ extension WebDriver {
 
     /// What the page stands as after each act on its window, as the browser would tell it: whether its tab shows,
     /// whether it holds the keyboard.
-    static func pageState(after act: UserAct) -> (shown: Bool, focused: Bool)? {
+    static func pageState(after act: DriverAction) -> (shown: Bool, focused: Bool)? {
         switch act {
         case .switchAway: (true, false)
         case .switchBack, .restore: (true, true)
@@ -197,6 +218,17 @@ extension WebDriver {
     }
 
     // MARK: - The mouse
+
+    /// A sibling can cross a stationary target between pointer down and up.
+    /// Design: docs/design/platforms/web/runtime.md#the-conformance-run
+    func waitForPlacement(of element: MountedElement) {
+        guard let runtime, runtime.frameClock.ticksWithBrowser, let layout = element.placingParent else { return }
+        let moving = runtime.runtime.travelingLayouts
+        for _ in 0..<150 {
+            guard layout.arrangedChildren.contains(where: { moving.travel(of: $0.mount) != nil }) else { return }
+            step()
+        }
+    }
 
     /// A script finding the element `e`, or its part `part` names.
     private func target(_ part: String?) -> String {
@@ -229,21 +261,51 @@ extension WebDriver {
     }
 
     /// The mouse clicks the element `e` - or its part `part` names - in its middle, `count` times in a run, aimed as
-    /// the user aims: at it where it stands once nothing moving over it - a picture arriving above it - is there.
+    /// the user aims: at it where it stands once nothing moving over it - a picture arriving above it - is there. One
+    /// that takes no pointer itself is clicked through, the click going to what lies under it.
+    /// - Throws: `MissedAim` where its middle stays outside the window or under something else.
     func click(_ e: Int32, part: String? = nil, count: Int = 1) throws {
-        var box = try box(of: e, part: part)
-        let aimed = "((t, b) => t && t.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)))"
-            + "(\(target(part)), \(target(part))?.getBoundingClientRect())"
+        _ = try box(of: e, part: part)
+        // The box where the aim lands or goes through, measured as it is aimed at: a frame between the two moves it. Else the
+        // element, its middle, the window and what stands there.
+        let aim = """
+            ((t) => {
+              if (!t) return "gone from the page";
+              const box = stateui.box(t), x = box[0] + box[2] / 2, y = box[1] + box[3] / 2, stands = "at " + box.join(" ");
+              const at = document.elementFromPoint(x, y);
+              if (t.contains(at)) return stands;
+              const inside = x >= 0 && y >= 0 && x < innerWidth && y < innerHeight;
+              if (inside && getComputedStyle(t).pointerEvents === "none") return stands;
+              const name = (n) => n ? n.tagName.toLowerCase() + (n.id ? "#" + n.id : "")
+                + [...n.classList].map((c) => "." + c).join("") : "nothing";
+              return name(t) + " with its middle at " + Math.round(x) + ", " + Math.round(y) + " of a window "
+                + innerWidth + " by " + innerHeight + ": " + (inside ? name(at) + " stands there" : "outside the window");
+            })(\(target(part)))
+            """
+        var aimed = try WebBrowser.evaluate(aim, on: e) ?? ""
         for _ in 0..<30 {
-            guard try !WebBrowser.truth(aimed, on: e) else { break }
+            guard !aimed.hasPrefix("at ") else { break }
             WebBrowser.pause()
-            box = try self.box(of: e, part: part)
+            _ = try box(of: e, part: part)
+            aimed = try WebBrowser.evaluate(aim, on: e) ?? ""
         }
+        let stands = aimed.hasPrefix("at ") ? aimed.dropFirst(3).split(separator: " ").compactMap { Double($0) } : []
+        guard stands.count == 4 else { throw MissedAim(missed: aimed) }
+        let box = Rect(x: stands[0], y: stands[1], width: stands[2], height: stands[3])
         let middle = Point(x: box.width / 2, y: box.height / 2)
         for each in 1...max(count, 1) {
             mouse("mousePressed", at: middle, in: box, count: each)
             mouse("mouseReleased", at: middle, in: box, count: each)
         }
+    }
+
+    /// The press under way on the element `e` taken away, as a browser cancels a pointer: its `pointercancel`
+    /// at the element - the mouse's pointer - then the button let go off the page, which a press taken away hears
+    /// as nothing of its own.
+    private func takeAway(_ e: Int32) throws {
+        let cancel = "new PointerEvent('pointercancel', { pointerId: 1, pointerType: 'mouse', bubbles: true, composed: true })"
+        try WebBrowser.run("e.dispatchEvent(\(cancel))", on: e)
+        mouse("mouseReleased", at: Point(x: -10, y: -10), in: Rect(x: 0, y: 0, width: 0, height: 0))
     }
 
     /// The mouse's `type` of event at `point` of the element `e`.
@@ -269,15 +331,15 @@ extension WebDriver {
         ])
     }
 
-    /// The mouse pressed on the element's middle, held there past the time its hold waits, and let go.
-    private func hold(_ view: WebDOMView) throws {
+    /// The mouse pressed on the element's middle, held there past the time its long press waits, and let go.
+    private func longPress(_ view: WebDOMView) throws {
         let box = try box(of: view.node)
         let middle = Point(x: box.width / 2, y: box.height / 2)
         let now = { try WebBrowser.evaluate("performance.now()", on: view.node).flatMap(Double.init) ?? .infinity }
         mouse("mousePressed", at: middle, in: box)
         let pressed = try now()
         for _ in 0..<300 {
-            guard try now() - pressed < view.holdTime + 100 else { break }
+            guard try now() - pressed < view.longPressTime + 100 else { break }
             WebBrowser.pause()
         }
         mouse("mouseReleased", at: middle, in: box)
@@ -383,14 +445,14 @@ extension WebDriver {
     /// The bar of the sheet `element` stands in.
     func sheetBar(over element: MountedElement) throws -> Int32 {
         let page = element.enclosing(type: .sheet)?.children.first
-        guard let sheet = renderer?.roster.controllers.lazy.flatMap(\.sheets).first(where: { $0.element === page })
+        guard let sheet = runtime?.roster.controllers.lazy.flatMap(\.sheets).first(where: { $0.element === page })
         else { throw DriverCannot("find the bar of the sheet over \(element.type.name)") }
         return sheet.sheet.bar.node
     }
 
     /// The element of the bar of the window `element` stands in.
     func bar(over element: MountedElement) throws -> Int32 {
-        guard let bar = renderer?.roster.controllers.first?.window.bar else { throw DriverCannot("find the window's bar") }
+        guard let bar = runtime?.roster.controllers.first?.window.bar else { throw DriverCannot("find the window's bar") }
         return bar.node
     }
 }

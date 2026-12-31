@@ -1,0 +1,7 @@
+# revision 3.2
+Button.iconSide: ✅
+Button.iconSize: ✅
+Button.iconSpacing: ✅
+Toggle.iconSide: ☑️ A Mac's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSize: ☑️ A Mac's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.
+Toggle.iconSpacing: ☑️ A Mac's switch and check box draw their own control: neither stands in a box or beside a picture as a toggle's button does.

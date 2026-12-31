@@ -32,20 +32,61 @@ final class ProjectReaderTests: XCTestCase {
         let project = try await ProjectReader().describe(containing: Self.repository)
 
         XCTAssertEqual(project.rootUri, FileURI.string(Self.repository.resolvingSymlinksInPath()))
-        XCTAssertEqual(project.applications.map(\.id), ["apps/Gallery", "apps/HelloWorld"])
-        let hello = try XCTUnwrap(project.applications.last)
+        XCTAssertEqual(project.applications.map(\.id), ["apps/Aura", "apps/Gallery", "apps/HelloWorld", "apps/Notes", "apps/PackLight", "apps/Studio"])
+        let hello = try XCTUnwrap(project.applications.first { $0.name == "HelloWorld" })
         XCTAssertEqual(hello.name, "HelloWorld")
-        XCTAssertEqual([hello.identifier, hello.displayName, hello.version], ["com.stateui.helloworld", "HelloWorld", Release.version])
-        XCTAssertEqual(project.applications.first?.displayName, "StateUI Gallery")
+        XCTAssertEqual([hello.identifier, hello.displayName, hello.version], ["dev.stateui.helloworld", "HelloWorld", Release.version])
+        let gallery = try XCTUnwrap(project.applications.first { $0.name == "Gallery" })
+        XCTAssertEqual(gallery.displayName, "StateUI Gallery")
+        XCTAssertEqual(gallery.declaredHosts, HostFamily.allCases)
+        let aura = try XCTUnwrap(project.applications.first { $0.name == "Aura" })
+        XCTAssertEqual(aura.identifier, "dev.stateui.aura")
+        XCTAssertEqual(aura.declaredHosts, HostFamily.allCases)
+        XCTAssertEqual(aura.testSuites, ["AuraTests"])
+        XCTAssertEqual(aura.libraryUri, project.rootUri)
         XCTAssertEqual(hello.build, 1)
         XCTAssertEqual(hello.declaredHosts, HostFamily.allCases)
         XCTAssertEqual(hello.products, ["HelloWorldUI"])
         XCTAssertEqual(hello.testSuites, ["HelloWorldTests"])
         XCTAssertEqual(hello.libraryUri, project.rootUri)
+        let notes = try XCTUnwrap(project.applications.first { $0.name == "Notes" })
+        XCTAssertEqual(notes.identifier, "dev.stateui.notes")
+        XCTAssertEqual(notes.declaredHosts, [.appkit])
+        XCTAssertEqual(notes.products, ["NotesUI"])
+        XCTAssertEqual(notes.testSuites, ["NotesTests"])
+        XCTAssertEqual(notes.libraryUri, project.rootUri)
+        let pack = try XCTUnwrap(project.applications.first { $0.name == "PackLight" })
+        XCTAssertEqual(pack.identifier, "dev.stateui.packlight")
+        XCTAssertEqual(pack.declaredHosts, HostFamily.allCases)
+        XCTAssertEqual(pack.products, ["PackLightUI"])
+        XCTAssertEqual(pack.testSuites, ["PackLightTests"])
+        XCTAssertEqual(pack.libraryUri, project.rootUri)
+        let studio = try XCTUnwrap(project.applications.first { $0.name == "Studio" })
+        XCTAssertEqual(studio.identifier, "dev.stateui.studio")
+        XCTAssertEqual(studio.declaredHosts, HostFamily.allCases)
+        XCTAssertEqual(studio.products, ["StudioUI"])
+        XCTAssertEqual(studio.testSuites, ["StudioTests"])
+        XCTAssertEqual(studio.libraryUri, project.rootUri)
         XCTAssertEqual(project.libraries.map(\.rootUri), [project.rootUri])
         XCTAssertEqual(project.libraries.first?.release, Release.version)
         let isWorkingTree = FileManager.default.fileExists(atPath: Self.repository.appendingPathComponent(".git").path)
         XCTAssertEqual(project.libraries.first?.revision?.count, isWorkingTree ? 40 : nil)
+    }
+
+    /// A DESCRIPTION NEVER WAITS FOR A BUILD: SwiftPM reads the package in a scratch folder of the reader's own, so
+    /// the package's own - which a build or a test run there holds for as long as it runs - is never asked for.
+    func testADescriptionIsReadInAScratchFolderOfTheReadersOwn() async throws {
+        let folder = try package([
+            "Package.swift": "// swift-tools-version: 6.0\nimport PackageDescription\nlet package = Package(name: \"Demo\")\n",
+            "stateui.json": Self.mark,
+        ])
+
+        let project = try await ProjectReader().describe(containing: folder)
+
+        XCTAssertEqual(project.applications.map(\.name), ["Demo"])
+        let scratch = folder.appendingPathComponent(".build")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: scratch.path), ["describe"], "what the description made")
+        XCTAssertEqual(ProjectReader.describing(folder).prefix(3), ["package", "--scratch-path", scratch.appendingPathComponent("describe").path])
     }
 
     /// The project is the nearest folder up that holds an application: inside an application, the application.

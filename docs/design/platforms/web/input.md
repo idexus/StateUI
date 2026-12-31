@@ -7,16 +7,17 @@ turns the page's events into what the host layer hears (`hear`).
 
 ## Taps
 
-A tap is the element's `click`, the run of clicks its count. A click on a
-`<label>` beside its control - a toggle's words, a radio button's caption - is no tap of its
-own: the browser clicks the control next, and that click is the one tap. An
-element the
+A pointer's single tap comes from its press; a `click` gives the count of a
+run, and a tap made with no pointer. A click on a `<label>` beside its control
+- a toggle's words, a radio button's caption - is no tap of its own: the
+browser clicks the control next, and that click is the one tap. An element the
 user taps that is no control of the browser's own is a button for assistive
-technology and the keyboard: it takes the focus, and Return or Space pressed
-on it is a tap - a tap assistive technology makes, which the host layer
-answers at once whatever the count asked for. The pointer's events are the
-DOM's `pointerenter`, `pointerleave`, `pointermove`, `pointerdown` and
-`pointerup`, where the pointer is told from the element's top left corner.
+technology and the keyboard: it takes the focus, and Return or Space pressed on
+it while it takes taps (`data-taps`) is a tap - a control keeps its own keys, a
+field its spaces - a tap assistive technology makes, which the host layer answers at
+once whatever the count asked for. The pointer's events are the DOM's
+`pointerenter`, `pointerleave`, `pointermove`, `pointerdown` and `pointerup`,
+where the pointer is told from the element's top left corner.
 
 A pointer's tap is its press, taken as a button takes one by the host
 layer's rule ([a press as a button takes it](../../host/runtime.md#a-press-as-a-button-takes-it)):
@@ -28,7 +29,8 @@ pressed: iOS's WebKit scrolls a list under a finger and tells the page no
 cancel, the row riding along under the finger to its lift. A press begun on a control inside - a button, a field, a
 view hearing its own taps - is that control's. The element's `click` taps
 only where no pointer made it - the keyboard's, a screen reader's - or where
-the element counts a run of taps, as the page counts its clicks. A list's
+the element counts a run of taps, as the page counts its clicks - a view
+taking a tap a run answers its first. A list's
 item takes its tap by the same press.
 
 A button pressed leaves the keyboard with the field being typed in, as a
@@ -40,8 +42,8 @@ The keyboard moves through a strip of tabs and a menu as a platform's own:
 the arrows go from one to the next - across a strip as its words run, right
 to left turning them about - Home and End to the first and the last, and the
 arrow towards a submenu opens it; a menu shown takes the keyboard, and an
-item that cannot be chosen is passed over. Only the chosen tab takes the
-keyboard's Tab (`tabindex` 0, the others -1), and a tab is chosen as the
+item that cannot be chosen is passed over. Only the selected tab takes the
+keyboard's Tab (`tabindex` 0, the others -1), and a tab is selected as the
 keyboard reaches it.
 
 A listener is hung once for each kind the element asks for, and what it hears
@@ -54,13 +56,14 @@ in a menu - so
 two taps in a row on a touch screen are two taps, never the page's zoom -
 which the rest of the page keeps.
 
-## A press held
+## A long press
 
-The browser tells no hold: the relay waits the view's time, or StateUI's own,
+The browser tells no long press: the relay waits the view's time, or StateUI's own,
 from a press of a finger, a pen or the mouse's main button, and lets it go
-where the press moves as far as a drag or lifts. A web view's document of the
-page's site is heard too. The held press's click is taken before any view
-hears it, so a press held is no tap.
+where the press moves as far as a drag, lifts or is cancelled, or what holds
+the view scrolls, as it does for a tap's press. A web view's document of the
+page's site is heard too. The long press's click is taken before any view
+hears it, so it is no tap.
 
 A finger held on a button selects none of its words: a button is pressed,
 never read, so every button the page stands - the page's, the bar's, a tab's
@@ -80,7 +83,7 @@ heard as one. A view that stops hearing them gives the page its touch and its
 selection back - the selection its own words keep - and captures no pointer.
 
 Two fingers are a pinch: its scale each step is how far apart they stand
-against the step before (`PinchStep`), where their middle is in the view; a
+against the step before (`PinchSteps`), where their middle is in the view; a
 second finger ends the drag the first began, cancelled. A trackpad's pinch
 reaches the page as a wheel turned with a key held - each turn of a hundred
 points a step of e - or, in Safari, as its gesture, whose scale it carries;
@@ -118,6 +121,33 @@ fading steps: the run is thrown from there, and the momentum after it is
 taken from the page and moves nothing
 ([the hand over a layout](../../host/runtime.md#the-hand-over-a-layout)).
 
+## A view the hand takes
+
+A view saying its own drag hears the hand as a layout does, and keeps the
+pointer from its press (`capture_press`): the page hands a mouse's moves to
+what stands under the pointer, and a view follows the hand a frame behind -
+a pointer leaving it in one step would tell it nothing, and the view would
+stay where it stood. A press that went down on a control inside the view is
+that control's, as a tap's press is; the view takes the pointer from it once
+the hand is its own. A layout whose view is pressed hears the same pointer
+as it comes up through it, and takes it from the view when the hand is the
+layout's. The view hears that as the pointer's capture leaving it
+for another element (`lostpointercapture`, the relay's `captured` naming
+who holds it now): the browser hands the lift to the layout now, so the
+finger ends the view's hand as it goes. A capture let go to nobody - a
+range input the browser drags lets it go so - ends nothing. Kept open instead, the view's
+hand held a finger that never lifted, and a later press on it - another
+finger, as every touch is - joined that hand rather than began one: a card
+turned away from once in a deck could never be pushed up again.
+
+The page keeps of the touch only what the view's hand leaves it, said before
+any move (`handTakesWay`): a view dragged up and down keeps `pan-x`, one
+dragged across `pan-y`, one dragged every way `none`. Safari pans a touch
+the page may pan once it has gone some ten points, the same ten a finger's
+press goes before the view takes it; with no JIT the page answers too late,
+Safari's pan comes first and cancels the pointer, and the view never moves
+([the ways a hand takes from the page](../../host/interaction.md#the-ways-a-hand-takes-from-the-page)).
+
 ## A drag between views
 
 A view's drag between views is HTML's own drag and drop, set on the element
@@ -126,7 +156,17 @@ by the relay (`offer_drag`). A view that can be dragged is `draggable`; its
 the drag ended wherever it ended. A view that takes drops takes a drag of
 plain text: its `dragenter` and `dragleave`, which come again for each child
 the drag crosses, are counted, so it hears the drag come once and go once;
-its `dragover` lets the drop land, and its `drop` hands over the words. A
+its `dragover` lets the drop land, and its `drop` hands over the words.
+The view lifted is pictured as it is seen (`liftedAsSeen`): Safari on iOS
+lays the drag's picture on a platter of its own - white, or black in the
+dark - so a view whose background lets through what stands behind it, or
+that has none, wears for that one picture its backgrounds laid over those
+behind it, down to the first that hides what is under it. The platter is a
+rectangle, and past a view's rounded corners its color showed - black in
+the dark: on iOS the picture is a copy of the view on a square of what
+stands behind it, as large as its box (`setDragImage`, which Safari there
+honors), gone once the drag has it. Elsewhere the browser draws the
+picture's corners clear, and the view itself is the picture. A
 drag event stops at the innermost view that answers it. The host layer's
 rule makes over once and no leave after a drop. A view taking files takes a
 drag holding `Files`; its drop keeps each `File` as the relay keeps a chosen
@@ -157,7 +197,21 @@ digit there - a Russian layout, a French digit row writing marks, a key Alt
 turns on Apple's keyboards - the letter or digit of the key's own place
 (`key.code`) stands in, as the platforms' shortcuts do; a key that is no
 letter's place, `/`, is what it writes. The relay hands both, and Swift
-weighs them (`WebKeys.character`).
+weighs them (`WebShortcuts.character`).
+
+A key taken before any shortcut never reaches one (`takenInFront`): the page's
+listener stands on `body`, where every key ends up. A question standing open
+takes every key and an open menu every key with no modifier held, wherever the
+focus stands, and an open popover Escape, which closes it. A field behind them
+hears none of these: a bare key meant for a menu submits no field that has the
+focus again, and Escape discards no edit under a popover. Tab that takes the
+focus out of a menu closes it as the focus moves, so the field it reaches has
+every key from the next one on. A strip of tabs holding the focus takes its
+arrows, Home and End, which move along it. Return presses the button or the
+link holding the focus, Space the button, or turns the box - the browser's own
+answer to the key going down, which taking the key would stop - so Return on
+Cancel is Cancel's, though the page's main action states Return. The other way
+round, a key a shortcut took moves no tab and no menu's entry.
 
 ## What takes no input
 

@@ -1,4 +1,4 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # MenuBar
 
@@ -10,11 +10,59 @@ The menus a page or an arrangement declares for the menu bar, joining the menus 
 Text(saved ? "Saved" : "Not saved")
     .menuBar {
         Menu("File") {
-            MenuItem("Save").onClicked { saved = true }
+            Button("Save") { saved = true }
         }
         .joins(.file)
     }
 ```
+
+## A page's menus
+
+`.menuBar` on a page's view declares the menus standing while that page is shown. On the window's page, or on an
+arrangement, they are over every page in it:
+
+```swift
+struct Editor: View {
+    @State private var text = ""
+    @State private var saved = ""
+
+    var body: some View {
+        TextEditor($text)
+            .menuBar {
+                Menu("File") {
+                    Button("Save") { saved = text }
+                        .keyboardShortcut("s")
+                        .isEnabled(text != saved)
+                }
+                .joins(.file)
+                Menu("Text") {
+                    Button("Clear") { text = "" }
+                }
+            }
+    }
+}
+```
+
+On a Mac and an iPad `.joins(.file)` puts the entries into the platform's own File menu, whatever yours is called; so do
+`.edit`, `.view`, `.window` and `.help`, the cases of `StandardMenu`. Elsewhere it is a menu like any of yours.
+On iPhone and Android, select text in the field to use system editing commands.
+
+A menu with the `.id` of one declared further out joins it, and an entry with the `.id` of one there takes its place while
+its page is shown: the window's disabled Save becomes the document's own.
+
+Declare a menu where its commands act. Nothing should be reachable by a menu alone: show the same action on the page or on
+its bar.
+
+## Where platforms differ
+
+- On iPhone, More in the top bar lists the page's menus after its toolbar actions. A page with only
+  menus gets a bar for them. On iPad the menus appear in the system menu bar.
+- Android lists the menus in the top bar's overflow. A standalone page needs a toolbar action
+  or a search field to show that bar.
+- On Windows the bar is in the window, on GNOME the menus are in the header bar's main menu, both only while a page
+  declares one.
+
+## On each host
 
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
@@ -49,6 +97,14 @@ See [the dictionary](README.md) for how a mark is given.
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/MenuBarContract.swift`.
 
 ## MenuBar's own members
+
+| Member | Written | Contract value | What it is |
+| --- | --- | --- | --- |
+| `order` | `.menuBar(order:_:)` | `Int` | Where the declaration's menus and sections stand among the others: lower earlier. |
+
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
+
+How far each platform takes them:
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

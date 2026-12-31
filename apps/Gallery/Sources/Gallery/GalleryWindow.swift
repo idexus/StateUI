@@ -15,8 +15,12 @@ import StateUI
 /// window keeps a catalog of its own.
 struct GalleryWindow: View {
     /// What every gallery window looks like - its scene's. See
-    /// SessionStyle.swift.
-    let style: SessionStyle
+    /// SessionAppearance.swift.
+    let appearance: SessionAppearance
+
+    /// The editors of every gallery window - its scene's. See
+    /// WindowEditors.swift.
+    let editors: WindowEditors
 
     /// Where this window is, and every move it can make. See
     /// Gallery/Navigation.swift.
@@ -36,16 +40,17 @@ struct GalleryWindow: View {
 
     var body: some View {
         let nav = self.nav
-        let style = self.style
+        let appearance = self.appearance
         let bar = self.bar
         let log = self.log
+        let editors = self.editors
 
         return MainPage(
             catalog: kept.catalog {
-                Catalog(nav: nav, style: style, bar: bar, log: log)
+                Catalog(nav: nav, appearance: appearance, bar: bar, log: log, editors: editors)
             },
             nav: nav,
-            style: style,
+            appearance: appearance,
             log: log,
             bar: bar)
     }

@@ -8,7 +8,7 @@
 /// keeping the room it took while it holds none - a row's before its entry first comes.
 /// Design: docs/design/platforms/web/items.md#a-cell-an-entry
 @MainActor
-final class WebItemCell: WebLayoutView, ItemsHolding {
+final class WebItemCell: WebLayoutView, ItemHolder {
     /// The identity held, where the cell holds one.
     private(set) var identity: String?
 
@@ -20,6 +20,11 @@ final class WebItemCell: WebLayoutView, ItemsHolding {
 
     /// A press on the cell, taken as a button takes one.
     var press = ButtonPress()
+
+    /// Only a pointer released over the cell can leave its tap for the browser's counted click.
+    var acceptsPointerClick = false
+
+    var optionID: String { "stateui-option-\(serial)" }
 
     init(_ entry: String) {
         self.entry = entry
@@ -33,17 +38,22 @@ final class WebItemCell: WebLayoutView, ItemsHolding {
         didSet { if across != oldValue { style(oldValue ? "min-width" : "min-height", nil) } }
     }
 
-    func hold(_ identity: String, _ item: MountedElement?) {
+    /// What the cell last placed its entry by.
+    private var taken: LayoutValues?
+
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
         self.identity = identity
-        guard showsAnew(item, viewShowing: !children.isEmpty) else { return }
         shown = item
-        let placed = item?.web.placedElement
+        let placed = item?.web.placedElement, values = placed?.element.layoutValues
+        guard placed?.view !== children.first || values != taken else { return false }
+        taken = values
         if placed != nil { keep(nil) }
         setItems(placed.map { item in [(item.view!, { [weak item] in item?.element.layoutValues ?? LayoutValues() })] } ?? [])
+        return true
     }
 
     /// The room the cell took, read before the cells going with it changed anything.
-    private var measured: LayoutSize?
+    private var measured: Size?
 
     /// Reads the room the cell takes, which it keeps once it lets its entry go: read with every cell going in one
     /// frame before any lets go, no read waits for the browser to lay out another's change.
@@ -54,7 +64,7 @@ final class WebItemCell: WebLayoutView, ItemsHolding {
     /// The cell lets its entry go, keeping the room it took: the cells after it stand where they stood.
     func letGo() {
         identity = nil
-        shown = nil
+        (shown, taken) = (nil, nil)
         defer { measured = nil }
         guard !children.isEmpty else { return }
         keep(measured ?? WebRelay.size(of: node))
@@ -62,7 +72,7 @@ final class WebItemCell: WebLayoutView, ItemsHolding {
     }
 
     /// The room the cell keeps while it holds nothing; nil for its entry's own.
-    private func keep(_ room: LayoutSize?) {
+    private func keep(_ room: Size?) {
         style(across ? "min-width" : "min-height", room.flatMap { WebCSS.pixels(across ? $0.width : $0.height) })
     }
 }

@@ -6,16 +6,16 @@
 import CStateUIAndroid
 
 /// An ItemsView: AndroidX's recycler over the list's identities, in the relay's `StateUIItemsView`, a cell holding
-/// each entry's subtree as the recycler binds it (`ItemsCells`). The recycler scrolls, reuses its cells and tells
-/// TalkBack; StateUI builds what a cell holds and decides what a tap chooses and opens (`ItemsTap`).
+/// each entry's subtree as the recycler binds it (`ItemHolders`). The recycler scrolls, reuses its cells and tells
+/// TalkBack; StateUI builds what a cell holds and decides what a tap selects and opens (`ItemsTap`).
 /// Design: docs/design/platforms/android/items.md
 @MainActor
-final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScroller {
-    let cells: ItemsCells
+final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
+    let holders: ItemHolders
 
     private var layout = ItemsLayout.list()
     private var placement: AndroidItemsPlacement?
-    private var choice: Choice?
+    private var selection: Selection?
 
     /// Every cell the recycler asked for: its pool keeps each one, so each is the list's for as long as it stands.
     private var made: [AndroidItemCell] = []
@@ -40,27 +40,40 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     /// The swipe to refresh, which its parent holds and places.
     override var outermost: jobject { pull.layout.reference }
 
-    /// What the cells show chosen, how many the user may choose, and whether a tap does anything.
-    private struct Choice: Equatable {
-        var chosen: [String]
+    /// What the cells show selected, how many the user may select, and whether a tap does anything.
+    private struct Selection: Equatable {
+        var selected: [String]
         var mode: SelectionMode
         var tappable: Bool
     }
 
-    init(cells: ItemsCells, reducesMotion: @escaping () -> Bool) {
-        self.cells = cells
+    init(holders: ItemHolders, reducesMotion: @escaping () -> Bool) {
+        self.holders = holders
         self.reducesMotion = reducesMotion
         super.init { number in
-            Java.new(JavaAPI.itemsView, JavaAPI.newItemsView, .object(AndroidRenderer.context), .long(number))
+            Java.new(JavaAPI.itemsView, JavaAPI.newItemsView, .object(AndroidRuntime.context), .long(number))
         }
     }
 
     // MARK: - What the tree says
 
-    /// The entries, the layout, how many may be chosen and which are.
+    /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
-        let old = cells.identities.count
-        let changes = cells.takeEntries()
+        if holders.bringItem == nil {
+            holders.bringItem = { [weak self] identity in
+                guard let self else { return }
+                Java.frame {
+                    Java.call(reference, JavaAPI.scrollToItem, .object(Java.string(identity)),
+                              .int(ScrollAlignment.start.rawValue), .bool(false))
+                }
+            }
+            holders.shiftContent = { [weak self] delta in
+                guard let self else { return }
+                Java.call(reference, JavaAPI.scrollItemsAlong, .int(pixels(delta)))
+            }
+        }
+        let old = holders.identities.count
+        let changes = holders.takeEntries()
         self.layout = layout
         let placement = place()
         if let changes {
@@ -70,56 +83,77 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
         }
         self.placement = placement
 
-        let choice = Choice(
-            chosen: cells.selected, mode: mode,
-            tappable: mode != .none || cells.element?.handler(.itemActivated) != nil)
-        guard choice != self.choice else { return }
-        self.choice = choice
+        let selection = Selection(
+            selected: holders.selected, mode: mode,
+            tappable: mode != .none || holders.element?.handler(.itemActivated) != nil)
+        guard selection != self.selection else { return }
+        self.selection = selection
         Java.frame {
-            let chosen = Java.strings(choice.chosen)
-            Java.call(reference, JavaAPI.setItemsChoice, .object(chosen), .int(choice.mode.rawValue), .bool(choice.tappable))
+            let selected = Java.strings(selection.selected)
+            Java.call(
+                reference, JavaAPI.setItemsSelection, .object(selected), .int(selection.mode.rawValue),
+                .bool(selection.tappable))
         }
     }
 
     /// Places the list at `place`: a grid's columns follow its width, told before the recycler lays its cells out in
-    /// it; at its end, it stays at its end as its room changes - a bottom bar growing beside it.
+    /// it; at its end, it stays at its end as its room changes - an inset growing beside it.
     override func layout(_ place: Rect) {
         if case .grid = layout, place.width != width {
             width = place.width
-            let placement = self.place()
-            if placement != self.placement {
-                self.placement = placement
-                writePlacement(placement)
-            }
+            placeColumns()
         }
-        let (before, was) = (standing, placedSize)
+        let before = standing
         super.layout(place)
-        // The recycler lays out from its first item; its reach grows by what its room lost, an item come meanwhile
-        // left to its own scroll. Design: docs/design/platforms/android/items.md#scrolling-to-an-item
-        guard let was, let now = placedSize, was != now else { return }
-        let reach = Point(
-            x: max(0, before.reach.x + Double(was.width - now.width) / density),
-            y: max(0, before.reach.y + Double(was.height - now.height) / density))
-        guard let end = ScrollArithmetic.keptAtEnd(before.offset, reach: before.reach, now: reach) else { return }
-        let after = standing.offset
-        let along = layout.isAcross ? end.x - after.x : end.y - after.y
-        Java.call(reference, JavaAPI.scrollItemsAlong, .int(pixels(along)))
+        // The recycler lays out from its first item. Design: docs/design/host/layout.md#a-scrollers-end
+        guard let turn = room.laidOut(in: Size(width: place.width, height: place.height), from: before) else { return }
+        standsAgain(turn)
+        // One brought from out of sight is laid out in the pass under way, the same frame: asked for here, no other would come.
+        super.layout(place)
     }
+
+    /// Stands the list where it stood in a room that turned: at its end, its last entry there again whatever row it stands in
+    /// now, or the item the program put somewhere, which stays the program's.
+    private func standsAgain(_ turn: ScrollerRoom.Turn) {
+        let ends = turn.wasAtEnd && holders.endStands
+        if ends, !holders.keepsItsEnd(), let last = holders.identities.last {
+            return stand(ItemsScrollTarget(identity: last, alignment: .end), by: JavaAPI.standItemAgain)
+        }
+        if !ends, let end = turn.end {
+            let after = standing.offset
+            let along = layout.isAcross ? end.x - after.x : end.y - after.y
+            Java.call(reference, JavaAPI.scrollItemsAlong, .int(pixels(along)))
+        }
+        // The item the program scrolled to stands again. Design: docs/design/host/items.md#scrolling-to-an-item
+        if let target = holders.roomChanged() { stand(target, by: JavaAPI.standItemAgain) }
+    }
+
+    /// The room its items stand in.
+    private var room = ScrollerRoom()
 
     /// The width the list was last given, in points.
     private var width = 0.0
 
     private func place() -> AndroidItemsPlacement {
-        AndroidItemsPlacement(cells.entries, layout: layout, width: width, density: density)
+        AndroidItemsPlacement(holders.entries, layout: layout, width: holders.uncoveredWidth(width), density: density)
+    }
+
+    /// Writes how the entries stand, where the width their columns share, the list's own or what it keeps clear of it, has them
+    /// stand otherwise.
+    private func placeColumns() {
+        let placement = self.place()
+        guard placement != self.placement else { return }
+        self.placement = placement
+        writePlacement(placement)
     }
 
     /// The identities with their kinds, columns and room, and the changes as runs.
     private func writeEntries(_ changes: ItemsChanges, placement: AndroidItemsPlacement, animated: Bool) {
-        if placement.shape != self.placement?.shape || placement.columns != self.placement?.columns {
+        if placement.layoutKind != self.placement?.layoutKind || placement.columns != self.placement?.columns {
             writePlacement(placement)
         }
         Java.frame {
-            let identities = Java.strings(cells.identities)
+            let identities = Java.strings(holders.identities)
             let runs = { (runs: [Range<Int>]) in Java.ints(runs.flatMap { [Int32($0.lowerBound), Int32($0.count)] }) }
             Java.call(
                 reference, JavaAPI.setItemsEntries, .object(identities), .object(Java.ints(placement.kinds)),
@@ -131,20 +165,20 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     private func writePlacement(_ placement: AndroidItemsPlacement) {
         Java.frame {
             Java.call(
-                reference, JavaAPI.setItemsPlacement, .int(placement.shape), .int(Int32(placement.columns)),
+                reference, JavaAPI.setItemsPlacement, .int(placement.layoutKind), .int(Int32(placement.columns)),
                 .object(Java.ints(placement.spans)), .object(Java.ints(placement.insets)))
         }
     }
 
-    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemsCells.childrenChanged`).
+    /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemHolders.childrenChanged`).
     func childrenChanged() {
-        cells.childrenChanged()
+        holders.childrenChanged()
     }
 
     /// An entry's size would change: the cell holding it is measured again.
     func remeasure(_ item: MountedElement) {
-        guard let identity = cells.identity(of: item) else { return }
-        (cells.holding(of: identity) as? AndroidItemCell)?.invalidateMeasurements()
+        guard let identity = holders.identity(of: item) else { return }
+        (holders.holder(of: identity) as? AndroidItemCell)?.invalidateMeasurements()
     }
 
     // MARK: - What the recycler says
@@ -161,27 +195,27 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     func held(_ identity: String, in cell: AndroidItemCell) {
         guard !released else { return }
         cell.across = layout.isAcross
-        cells.hold(identity, in: cell)
+        holders.hold(identity, in: cell)
     }
 
     /// `cell` came on screen showing the entry of `identity`: the recycler shows a cell it kept aside again without
     /// binding it.
     func shown(_ identity: String, in cell: AndroidItemCell) {
         guard !released else { return }
-        cells.show(identity, in: cell)
+        holders.show(identity, in: cell)
     }
 
     /// The recycler let `cell` go into its pool.
     func letGo(_ cell: AndroidItemCell) {
         guard !released else { return }
-        cells.endShowing(in: cell)
+        holders.endShowing(in: cell)
     }
 
-    /// The items in view, told once a scroll or a layout is over: a bottom bar over the list follows them.
+    /// The items in view, told once a scroll or a layout is over: the edges over the list follow them.
     func showing(_ identities: [String]) {
         guard !released else { return }
-        cells.showing(identities)
-        standingChanged?()
+        holders.showing(identities)
+        scrollEdgesChanged()
     }
 
     // MARK: - A page's scroller
@@ -189,18 +223,22 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     /// What the list keeps clear of the bars over it, in points: the recycler's own padding, its items drawn through.
     private var kept = Clearance.none
 
-    /// Keeps `clearance` clear: its first and last items scroll out from under the bars.
+    var scrollClearances = ScrollClearances()
+
+    /// Keeps `clearance` clear: its first and last items scroll out from under the bars, the items standing where they
+    /// stood counted from its edge.
     /// Design: docs/design/platforms/android/items.md#scrolling-to-an-item
-    func keepClear(_ clearance: Clearance) {
+    func applyClearance(_ clearance: Clearance) {
+        holders.viewportInsets = clearance
         guard clearance != kept else { return }
+        room.keepClear(clearance, from: standing)
         kept = clearance
         Java.call(reference, JavaAPI.setClipToPadding, .bool(false))
         Java.call(
-            reference, JavaAPI.setPadding, .int(pixels(clearance.left)), .int(pixels(clearance.top)),
+            reference, JavaAPI.itemsPad, .int(pixels(clearance.left)), .int(pixels(clearance.top)),
             .int(pixels(clearance.right)), .int(pixels(clearance.bottom)))
+        if case .grid = layout { placeColumns() }
     }
-
-    var standingChanged: (() -> Void)?
 
     var standing: (offset: Point, reach: Point) {
         let along = Double(Java.callInt(reference, JavaAPI.itemsScrolled)) / density
@@ -212,14 +250,14 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     /// The user tapped the item of `identity`.
     func tapped(_ identity: String) {
         guard !released else { return }
-        cells.userTapped(identity)
+        holders.userTapped(identity, count: 1)
     }
 
     /// How far the recycler moves an item from `start` to `end`, in the room from `boxStart` to `boxEnd`, to stand
-    /// where `anchor` says - in pixels, the item's way.
-    func distance(anchor: Int32, start: Int32, end: Int32, boxStart: Int32, boxEnd: Int32) -> Int32 {
-        guard let anchor = ScrollAnchor(rawValue: anchor),
-              let place = anchor.place(
+    /// where `alignment` says - in pixels, the item's way.
+    func distance(alignment: Int32, start: Int32, end: Int32, boxStart: Int32, boxEnd: Int32) -> Int32 {
+        guard let alignment = ScrollAlignment(rawValue: alignment),
+              let place = alignment.place(
                 of: Double(start), length: Double(end - start), in: Double(boxEnd - boxStart), at: Double(boxStart))
         else { return 0 }
         return AndroidPixels.distance(Double(boxStart) - place)
@@ -227,38 +265,62 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     // MARK: - Acts
 
-    /// Scrolls until the item of `identity` stands where `anchor` says.
-    func scroll(to identity: String, anchor: ScrollAnchor) {
+    /// Scrolls until the item of `identity` stands where `alignment` says, answering `call` once it does.
+    /// Design: docs/design/platforms/android/items.md#scrolling-to-an-item
+    func scroll(to identity: String, alignment: ScrollAlignment, answering call: HostActCall?) {
+        holders.scroll(to: identity, alignment: alignment, answering: call)
+        guard holders.scrollTarget != nil else { return }
         Java.frame {
             Java.call(
-                reference, JavaAPI.scrollToItem, .object(Java.string(identity)), .int(anchor.rawValue),
+                reference, JavaAPI.scrollToItem, .object(Java.string(identity)), .int(alignment.rawValue),
                 .bool(ItemsScrollTarget.glides(reducingMotion: reducesMotion())))
         }
     }
 
-    /// The list left: the recycler lets its cells go, and they leave with it.
+    /// The list rests laid out after the program's scroll: its item stands again from the cells measured, let go as
+    /// the host layer says (`ItemHolders.laidOut`); whether one is held still.
+    func rested() -> Bool {
+        guard let target = holders.laidOut() else { return false }
+        stand(target)
+        return holders.scrollTarget != nil
+    }
+
+    /// Stands the item `target` names where its alignment says, at once.
+    private func stand(_ target: ItemsScrollTarget, by way: jmethodID = JavaAPI.standItem) {
+        Java.frame {
+            Java.call(reference, way, .object(Java.string(target.identity)), .int(target.alignment.rawValue))
+        }
+    }
+
+    /// The list left the tree, drawn on or not: nothing it says is heard, and it stands still where it is.
+    /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
     override func detach() {
         super.detach()
         released = true
+        Java.call(reference, JavaAPI.standItemsStill)
+    }
+
+    /// The list is drawn no more: the recycler lets its cells go, and they leave with it.
+    func releaseRows() {
         Java.call(reference, JavaAPI.releaseItems)
         made.removeAll()
     }
 
     // MARK: - For the tests
 
-    /// The items the cells show chosen, in the order they show.
+    /// The items the cells show selected, in the order they show.
     var selectedForTesting: [String] {
-        Java.frame { Java.texts(Java.callObject(reference, JavaAPI.itemsChosen)) }
+        Java.frame { Java.texts(Java.callObject(reference, JavaAPI.itemsSelected)) }
     }
 
-    /// How many items the cells let the user choose.
+    /// How many items the cells let the user select.
     var modeForTesting: SelectionMode {
         SelectionMode(rawValue: Java.callInt(reference, JavaAPI.itemsMode)) ?? .none
     }
 
     /// The cell showing the entry of `identity`, where one does.
     func cellForTesting(_ identity: String) -> AndroidItemCell? {
-        guard let cell = cells.holding(of: identity) as? AndroidItemCell, cell.identity == identity else { return nil }
+        guard let cell = holders.holder(of: identity) as? AndroidItemCell, cell.identity == identity else { return nil }
         return cell
     }
 

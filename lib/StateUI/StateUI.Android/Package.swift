@@ -26,7 +26,7 @@ let package = Package(
         ),
         .target(
             name: "StateUIAndroid",
-            dependencies: ["CStateUIAndroid", .product(name: "StateUI", package: "StateUIRoot"),
+            dependencies: ["CStateUIAndroid", .product(name: "StateUIFoundation", package: "StateUIRoot"), .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost")],
             path: "Sources/StateUIAndroid",
             swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]

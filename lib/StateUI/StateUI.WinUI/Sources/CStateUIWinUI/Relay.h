@@ -6,28 +6,7 @@
 // Design: docs/design/platforms/winui/relay.md#the-c-surface
 #pragma once
 
-#define NOMINMAX
-#include <windows.h>
-#include <unknwn.h>
-// winbase.h's macro would rewrite a WinRT method of the same name.
-#undef GetCurrentTime
-
-#include <cstdio>
-#include <functional>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
-#include <winrt/Windows.Foundation.h>
-#include <winrt/Windows.Foundation.Collections.h>
-#include <winrt/Windows.Foundation.Numerics.h>
-#include <winrt/Microsoft.UI.Xaml.h>
-#include <winrt/Microsoft.UI.Xaml.Controls.h>
-#include <winrt/Microsoft.UI.Xaml.Controls.Primitives.h>
-#include <winrt/Microsoft.UI.Xaml.Input.h>
-#include <winrt/Microsoft.UI.Xaml.Media.h>
-
+#include "Projection.h"
 #include "CStateUIWinUI.h"
 
 namespace stateui {
@@ -82,6 +61,8 @@ namespace stateui {
     /// Whether the keyboard's focus is on `element` or on what stands in it.
     bool holdsFocus(xaml::UIElement const &element);
 
+    void pressBesideBarSearch(xaml::UIElement const &root, xaml::DependencyObject const &target);
+
     /// Writes `brushes` into the control's own resources under the names its template reads - lightweight styling;
     /// a null brush takes its name away. A solid brush standing there takes the new color in place, which what it
     /// paints follows; one that comes, goes or is of another kind has the control's theme read again, as its template
@@ -108,8 +89,16 @@ namespace stateui {
     /// other element.
     controls::TextBlock captionOf(IInspectable const &element);
 
+    /// The word a button's theme keys begin with, which its style and its template read: `HyperlinkButton` for a
+    /// link's form, `SplitButton`, `ToggleButton`, and `Button` for any other.
+    std::wstring buttonKeys(IInspectable const &button);
+
     /// What assistive technology meets of an element: a label's words, a picture's image or icon, or the element itself.
     xaml::UIElement metOf(IInspectable const &element);
+
+    /// Keeps on `ring` what its element says of assistive technology meeting it: WinUI's ring writes its own as it
+    /// turns, stops or is loaded, and the element's is written after it.
+    void holdPresence(controls::ProgressRing const &ring);
 
     /// The first of the files `names` - UTF-8, each ended by a line feed - that the application's pictures hold;
     /// empty for none.
@@ -119,15 +108,26 @@ namespace stateui {
     /// proportions.
     xaml::Media::ImageSource pictureSource(std::wstring const &file);
 
-    /// The name of what `names` asks to show - the file found, an icon's `glyph:`, the bytes' count and sum - by
+    /// The name of what `names` asks to show - a file, an icon's glyph or path, the bytes' count and sum - by
     /// which a picture shown is told from another (`iconFile`, `sourceFile`, `shownName`); empty for none.
     std::wstring pictureName(char const *names);
 
-    /// An icon showing what `names` asks: a FontIcon's glyph, or the first of the files the pictures hold, or
+    /// An icon showing what `names` asks: a glyph or path, or the first of the files the pictures hold, or
     /// bytes, as an ImageIcon (`iconFile`); null for none.
     controls::IconElement pictureIcon(char const *names);
 
-    /// What shows that picture at its own size: a FontIcon for an icon, an image for a file - an SVG at the size
+    /// That icon as tall as the theme's icon on a tab, as wide as its shape makes it: a tab's, a picker's option's;
+    /// null for none.
+    controls::IconElement choiceIcon(char const *names);
+
+    /// Shows a choice on each item of `bar`, a tabbed view's tabs and a picker's options alike: its words - out of
+    /// sight where `saysWords` says so, naming it to assistive technology all the same - and its icon.
+    /// Design: docs/design/host/pages.md#one-bar-of-tabs
+    void showChoices(
+        controls::SelectorBar const &bar, char const *const *words, bool const *saysWords, char const *const *icons,
+        int32_t count);
+
+    /// What shows that picture at its own size: an IconElement for an icon, an image for a file - an SVG at the size
     /// it declares, which WinUI takes for thousands of pixels - or bytes (`shownName`); null for none.
     xaml::FrameworkElement pictureImage(char const *names);
 
@@ -146,6 +146,9 @@ namespace stateui {
     /// The file an icon `pictureIcon` made shows; empty for any other icon, and for none.
     std::wstring iconFile(controls::IconElement const &icon);
 
+    /// What an Image element `element` shows - its image, or an icon's box; null for any other element.
+    xaml::UIElement pictureShown(IInspectable const &element);
+
     /// Names `brushes` - a name a template reads, a color - in the entry's resources for the light theme and the dark,
     /// before the entry stands. Design: docs/design/platforms/winui/pages.md#a-bars-buttons
     void nameThemedBrushes(
@@ -154,28 +157,35 @@ namespace stateui {
     /// Whether the entry's own theme dictionaries name a brush `name`.
     bool namesThemedBrush(xaml::FrameworkElement const &entry, wchar_t const *name);
 
+    /// Lets go of the theme dictionaries the entry's resources merged that name a brush `name`.
+    void forgetThemedBrushes(xaml::FrameworkElement const &entry, wchar_t const *name);
+
     /// Marks an entry whose choice destroys something: its words' brushes `names` - at rest, under the pointer and
     /// pressed - take the theme's critical color, light or dark as the entry's own theme is. Written before the
     /// entry stands, as its template reads them then.
     /// Design: docs/design/platforms/winui/pages.md#a-destructive-entry
     void markDestructive(xaml::FrameworkElement const &entry, std::vector<std::wstring> const &names);
 
-    /// Whether the entry is marked so: its own theme dictionaries name its words' brush `name`.
+    /// Whether the entry is marked so: a theme dictionary of its own holding the mark names its words' brush `name`.
     bool isDestructive(xaml::FrameworkElement const &entry, wchar_t const *name);
+
+    /// Takes the mark naming `name` away from the entry, and no other naming of that brush.
+    void unmarkDestructive(xaml::FrameworkElement const &entry, wchar_t const *name);
 
     /// Paints a panel clear while its view listens for the user or offers a context menu, so it is hit across its
     /// bounds and not only where its children stand; takes that away once neither holds. An author's background
     /// stays.
     void holdHitArea(xaml::UIElement const &element, int64_t view);
 
-    /// The theme an element is asked to stand in for `scheme`, a `StateUIColorScheme`; and the scheme of a theme.
-    xaml::ElementTheme elementTheme(int32_t scheme);
-    int32_t colorScheme(xaml::ElementTheme theme);
+    /// The theme an element is asked to stand in for `theme`, a `StateUITheme`; and the `StateUITheme` of an element's theme.
+    xaml::ElementTheme elementTheme(int32_t theme);
+    int32_t stateUITheme(xaml::ElementTheme theme);
 
     /// WinUI's input scope the relay numbers `scope` (`WinUIInputScope`): the on-screen keyboard a field brings up.
     xaml::Input::InputScope inputScope(int32_t scope);
 
-    /// The day `moment` falls on in the user's calendar - year, month and day - as a date picker's days are written.
+    /// The Gregorian day `moment` falls on in the user's time zone - year, month and day - as a date picker's days
+    /// cross.
     void dayOf(winrt::Windows::Foundation::DateTime moment, int32_t *parts);
 
     /// The file dialog showing in the process, and the field its file's name is typed in; null for none.
@@ -300,7 +310,7 @@ namespace stateui {
     /// The edges of a sheet's head, beside its title.
     ActionEdges sheetActionEdges(controls::Grid const &sheet);
 
-    /// The edges of the head of a split view's pane, over its sidebar page.
+    /// The edges of the head of a sidebar view's pane, over its sidebar page.
     ActionEdges paneActionEdges(controls::SplitView const &split);
 
     /// The edges of a page's bar at its foot.
@@ -346,9 +356,22 @@ namespace stateui {
 
     /// Gives the action at `place` on `edges` its menu, as `stateui_winui_title_bar_set_action_menu` says.
     void setActionMenu(
-        ActionEdges const &edges, int64_t view, int32_t place, bool held, int32_t first, int32_t const *kinds,
+        ActionEdges const &edges, int64_t view, int32_t place, bool longPress, void *snapshot, int32_t const *kinds,
         char const *const *titles, bool const *enabled, char const *const *identifiers, char const *const *icons,
         bool const *destructive, int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count);
+
+    /// Whether a tap whose `source` is under `owner` landed on a control inside it - a button, a field - which takes
+    /// the tap as its own: the owner hears none of it.
+    inline bool onControl(winrt::Windows::Foundation::IInspectable const &source,
+                          winrt::Windows::Foundation::IInspectable const &owner) {
+        auto step = source.try_as<xaml::DependencyObject>();
+        auto stop = owner.try_as<xaml::DependencyObject>();
+        while (step && step != stop) {
+            if (step.try_as<controls::Control>()) return true;
+            step = xaml::Media::VisualTreeHelper::GetParent(step);
+        }
+        return false;
+    }
 
     /// Whether `element` is one of a window's layers over its rows - its sheets or its overlays - and no row's own.
     inline bool isLayer(xaml::FrameworkElement const &element) {

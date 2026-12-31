@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import StateUI
 @_spi(Host) import StateUIHost
 import CStateUIWinUI
 
@@ -15,7 +16,7 @@ final class WinUITextFieldView: WinUITextInputView {
         super.init { number in stateui_winui_field_make(number) }
     }
 
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         measuredOnOneLine(width: width, height: height)
     }
 

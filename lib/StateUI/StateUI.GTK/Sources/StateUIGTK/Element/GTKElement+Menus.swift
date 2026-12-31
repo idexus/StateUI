@@ -20,10 +20,12 @@ extension GTKElement {
             view.contextMenu = nil
             return
         }
-        if let shown = view.contextMenu {
+        // A page's button's context menu a held mouse press opens too, as GNOME's buttons open a held menu.
+        let held = ButtonMenu.opensContextMenuHeld(owner)
+        if let shown = view.contextMenu, shown.longPressedByMouse == held {
             if !menu.stands(like: shown.menu) { shown.show(menu) }
         } else {
-            view.contextMenu = GTKContextMenu(menu, on: view.widget)
+            view.contextMenu = GTKContextMenu(menu, on: view.widget, longPressedByMouse: held)
         }
     }
 

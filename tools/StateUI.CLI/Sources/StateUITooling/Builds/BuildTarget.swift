@@ -20,12 +20,12 @@ struct BuildTarget: Sendable {
     /// Android's compiler, of its Swift SDK's build, and what its build's environment gains.
     var compiler: ProcessExecutable?
     var environment: [String: String] = [:]
-    var android: (swiftSDK: String, ndk: URL)?
+    var android: AndroidSDK?
     var webSDK: String?
 
     /// The identity of what the build compiles against, for its context: the Apple SDK, or the Swift SDK and NDK.
     var sdkIdentity: String {
-        sdk?.identity ?? android.map { "\($0.swiftSDK) \($0.ndk.path)" } ?? webSDK ?? ""
+        sdk?.identity ?? android.map { "\($0.name) \($0.ndk.path)" } ?? webSDK ?? ""
     }
 
     enum Signing: Sendable {
@@ -57,7 +57,7 @@ struct BuildTarget: Sendable {
     }
 
     /// A Web head: the Swift SDK `_wasm` of `compiler`'s release (web-heads.md), else `MISSING_TOOLCHAIN`; a release
-    /// module linked without its debugging information.
+    /// module with compact relocations and no debugging information.
     /// Design: docs/design/tooling/web-heads.md#the-build
     static func web(compiler: ProcessExecutable, configuration: BuildConfiguration) async throws -> BuildTarget {
         let version = await ToolOutput.text(compiler, ["--version"]) ?? ""
@@ -65,8 +65,9 @@ struct BuildTarget: Sendable {
         guard let sdk = Versions.swiftSDK(of: Versions.swiftRelease(in: version), in: list, family: "wasm") else {
             throw ToolingError(.missingToolchain, "No Swift SDK for WebAssembly of this compiler's release is installed: https://www.swift.org/documentation/articles/wasm-getting-started.html")
         }
-        let stripped = configuration == .release ? ["-Xlinker", "--strip-debug"] : []
-        var target = BuildTarget(architecture: .wasm32, arguments: ["--swift-sdk", sdk] + stripped)
+        let release = configuration == .release
+            ? ["-Xswiftc", "-Osize", "-Xlinker", "--strip-debug", "-Xlinker", "--compress-relocations"] : []
+        var target = BuildTarget(architecture: .wasm32, arguments: ["--swift-sdk", sdk] + release)
         target.webSDK = sdk
         return target
     }
@@ -94,11 +95,22 @@ struct BuildTarget: Sendable {
         guard let name = names[architecture] else {
             throw ToolingError(.invalidConfiguration, "An Android head is built for arm64 or x86_64, not \(architecture.rawValue).")
         }
+        let triple = "\(name)-unknown-linux-android28"
+        let configuration = await ToolOutput.standardOutput(
+            .path(compiler.path), ["sdk", "configure", "--show-configuration", swiftSDK, triple],
+            environment: ProcessEnvironment.inherited.setting("ANDROID_NDK_ROOT", to: ndk.path))
+        let sdk = try AndroidSDK(name: swiftSDK, triple: triple, ndk: ndk, configuration: configuration ?? "")
         return BuildTarget(
             architecture: architecture, destination: destination,
-            arguments: ["--swift-sdk", swiftSDK, "--triple", "\(name)-unknown-linux-android28"],
-            compiler: .path(compiler.path), environment: ["ANDROID_NDK_ROOT": ndk.path], android: (swiftSDK, ndk))
+            arguments: ["--swift-sdk", sdk.name, "--triple", sdk.triple],
+            compiler: .path(compiler.path), environment: ["ANDROID_NDK_ROOT": ndk.path], android: sdk)
     }
+
+    #if os(macOS)
+    static func uiKitArguments(triple: String, sdk: AppleSDK) -> [String] {
+        ["--triple", triple, "--sdk", sdk.path] + UIKitLibraries.linkerArguments
+    }
+    #endif
 
     /// A UIKit head for the destination `device` names among `listed`: its SDK, triple and a device's signing; no
     /// destination or signing is `INVALID_CONFIGURATION`, no SDK `MISSING_TOOLCHAIN`.
@@ -114,7 +126,7 @@ struct BuildTarget: Sendable {
         let architecture = architecture ?? (destination.kind == .device ? .arm64 : machine)
         var target = BuildTarget(
             architecture: architecture, sdk: sdk, destination: destination,
-            arguments: ["--triple", platform.triple(architecture, floor: Doctor.appleFloor), "--sdk", sdk.path])
+            arguments: uiKitArguments(triple: platform.triple(architecture, floor: Doctor.appleFloor), sdk: sdk))
         if destination.kind == .device {
             target.signing = .development(try await DevelopmentSigning.find(identifier: identifier, device: destination.udid))
         }

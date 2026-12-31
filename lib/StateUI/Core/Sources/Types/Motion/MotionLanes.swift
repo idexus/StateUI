@@ -3,7 +3,7 @@
 
 /// Which parts of a child's placement animate when a layout moves it.
 ///
-/// Not written directly: `.motion(_:_:)` on a layout naming `.place`, `.width`
+/// Not written directly: `.motionLaw(_:_:)` on a layout naming `.place`, `.width`
 /// or `.height` becomes this, carried in `HostLayoutMotion`.
 ///
 /// Design: docs/design/types/motion.md#layout-lanes

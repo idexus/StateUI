@@ -2,9 +2,9 @@
 DatePicker.closed: not realized
 DatePicker.isOpen: not realized
 DatePicker.opened: not realized
-Picker.closed: waits on Picker.isOpen
+Picker.closed: not realized
 Picker.isOpen: not realized
-Picker.opened: waits on Picker.isOpen
+Picker.opened: not realized
 TimePicker.closed: not realized
 TimePicker.isOpen: not realized
 TimePicker.opened: not realized

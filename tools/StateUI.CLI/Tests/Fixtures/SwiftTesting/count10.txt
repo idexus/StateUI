@@ -1,0 +1,12 @@
+􀟈  Test run started.
+􀟈  Suite Judgment10CountProducerTests started.
+􀟈  Test check(_:) started.
+􀟈  Test case passing 1 argument n → 3 to check(_:) started.
+􁁛  Test check(_:) with 1 test case passed after 0.001 seconds.
+􀟈  Test total(_:) started.
+􀟈  Test case passing 1 argument n → 3 to total(_:) started.
+􀟈  Test case passing 1 argument n → 4 to total(_:) started.
+􁁛  Test total(_:) with 2 test cases passed after 0.001 seconds.
+􀙟  Test "disabled" skipped: "offline"
+􁁛  Suite Judgment10CountProducerTests passed after 0.001 seconds.
+􁁛  Test run with 3 tests in 1 suite passed after 0.001 seconds.

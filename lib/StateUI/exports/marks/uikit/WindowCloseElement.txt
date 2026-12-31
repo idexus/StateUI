@@ -1,0 +1,5 @@
+# revision 1.1
+NavigationStack.windowCloseRequested: ✅
+Page.windowCloseRequested: ✅
+SidebarView.windowCloseRequested: ✅
+TabView.windowCloseRequested: ✅

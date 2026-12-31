@@ -10,39 +10,40 @@ import MapKit
 @testable import StateUIAppKit
 @_spi(Host) import StateUIConformance
 
-/// A map and its markers as MapKit holds them: the region shown, the kind of map and what the user may do; a marker's
-/// annotation and the marker MapKit drew for it; a click on the map, a marker chosen, its details opened.
+/// A map and its markers as MapKit holds them: the region shown, the imagery drawn and what the user may do; a marker's
+/// annotation and the marker MapKit drew for it; a click on the map, a marker selected, its details opened.
 extension AppKitDriver {
     /// What MapKit's map holds of `property`; nil for what is not the map's.
-    func mapHolds(_ property: Prop, _ map: AppKitMapView) -> HostValue? {
+    func mapHolds(_ property: PropertyKey, _ map: AppKitMapView) -> MemberValue? {
         switch property {
-        case .region: map.shownRegion.propValue
-        case MapContract.kind.token: map.shownType.propValue
-        case .showsTraffic: map.showsTrafficNow.propValue
-        case .isScrollEnabled: map.isScrollEnabled.propValue
-        case .isZoomEnabled: map.isZoomEnabled.propValue
-        case .showsUserLocation: map.showsUserLocation.propValue
+        case .region: map.shownRegion.memberValue
+        case MapContract.imagery.token: map.shownImagery.memberValue
+        case .showsTraffic: map.showsTrafficNow.memberValue
+        case .isScrollEnabled: map.isScrollEnabled.memberValue
+        case .isZoomEnabled: map.isZoomEnabled.memberValue
+        case .showsUserLocation: map.showsUserLocation.memberValue
         default: nil
         }
     }
 
-    /// What MapKit holds of a marker: its annotation's title, subtitle and place, and the kind its marker shows.
-    func markerHolds(_ property: Prop, _ element: MountedElement) throws -> HostValue? {
+    /// What MapKit holds of a marker: its annotation's title, subtitle and place, and the role its marker shows.
+    func markerHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         let (map, pin) = try mapPin(element)
         switch property {
-        case MarkerContract.title.token: return pin.title?.propValue
-        case MarkerContract.subtitle.token: return pin.subtitle?.propValue
-        case .location: return Location(latitude: pin.coordinate.latitude, longitude: pin.coordinate.longitude).propValue
-        case MarkerContract.kind.token:
+        case TextElementContract.text.token: return pin.title?.memberValue
+        case MapMarkerContract.subtitle.token: return pin.subtitle?.memberValue
+        case .location: return MapLocation(latitude: pin.coordinate.latitude,
+            longitude: pin.coordinate.longitude).memberValue
+        case MapMarkerContract.role.token:
             let tint = try marker(of: pin, on: map).markerTintColor
-            let kinds: [MarkerKind] = [.generic, .place, .saved, .searchResult]
-            return kinds.first { AppKitMapView.tint(MarkerLook($0).hue) == tint }?.propValue
-        default: throw DriverCannot("read \(property.name) of a Marker")
+            let roles: [MapMarkerRole] = [.generic, .place, .saved, .searchResult]
+            return roles.first { AppKitMapView.tint(MapMarkerLook($0).hue) == tint }?.memberValue
+        default: throw DriverCannot("read \(property.name) of a MapMarker")
         }
     }
 
     /// Chooses a marker as a click on its marker does, or opens its details as a click on its callout's button does.
-    func performOnMarker(_ act: UserAct, _ element: MountedElement) throws {
+    func performOnMarker(_ act: DriverAction, _ element: MountedElement) throws {
         let (map, pin) = try mapPin(element)
         switch act {
         case .activate: map.selectAnnotation(pin, animated: false)
@@ -57,9 +58,9 @@ extension AppKitDriver {
 
     /// The map a marker stands on, and MapKit's annotation for it.
     private func mapPin(_ element: MountedElement) throws -> (AppKitMapView, MapKitMarker) {
-        guard let renderer, let map = (element.parent?.native as? AppKitElement)?.view as? AppKitMapView,
-              let pin = map.pin(of: ControlChild(element.asChild(in: renderer.runtime)))
-        else { throw DriverCannot("find a Marker on its map") }
+        guard let runtime, let map = (element.parent?.native as? AppKitElement)?.view as? AppKitMapView,
+              let pin = map.pin(of: ControlChild(element.asChild(in: runtime.runtime)))
+        else { throw DriverCannot("find a MapMarker on its map") }
         return (map, pin)
     }
 

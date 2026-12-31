@@ -6,7 +6,7 @@
 // A view hangs things outside the tree as it is described: a handler in the
 // differ's table, an engine on the board, a registration on a state's image, a
 // reading on the value it reads, a derived state on the state it is worked out
-// from, an aim pointed at the element, a watcher on the platform's frame. Every
+// from, a handle pinned on the element, a watcher on the platform's frame. Every
 // one of them is a way from something that OUTLIVES the render back to the
 // page - and one that nothing takes back is a page whose states are never
 // freed, every visit leaving another set behind for the board to walk on every
@@ -36,8 +36,21 @@ private struct Held: View {
     var body: some View { read(); return Text("held") }
 }
 
+/// A composed view whose element its host feeds.
+private struct Measuring: View {
+    var body: some View { Caliper() }
+}
+
 /// An object a test provides to a subtree, or hands to a handler to capture.
 private final class Carried {}
+
+/// A layout's parameters of two axes.
+private struct Orbit: LayoutParameters {
+    var turn = 0.0
+    var zoom = 1.0
+
+    static var axes: [WritableKeyPath<Orbit, Double>] { [\.turn, \.zoom] }
+}
 
 /// A view counting with a ticker of its own, which it shows the test.
 private struct Counting: View {
@@ -109,13 +122,39 @@ final class ElementReleaseTests: XCTestCase {
         })
     }
 
+    /// A state an engine SAMPLES. The engine's closure holds what reads the state's sample, and the board the
+    /// watch it follows; the element handing its numbers back ends both.
+    func testASamplingEngineGoesWithTheElement() {
+        XCTAssertTrue(released { renders in
+            let level = State(0.0)
+
+            renders.render(stack([
+                Held().engine(sampling: level.projectedValue) { _, _ in .wait }.node,
+            ], id: "root"))
+            return level.storage
+        })
+    }
+
+    /// And one sampling a FIELD THAT IS AN AXIS, whose lane's watch the state itself keeps: the watch knows its
+    /// state weakly, so the two are no ring.
+    func testAnEngineSamplingAnAxisGoesWithTheElement() {
+        XCTAssertTrue(released { renders in
+            let orbit = State(Orbit())
+
+            renders.render(stack([
+                Held().engine(sampling: orbit.projectedValue.zoom) { _, _ in .wait }.node,
+            ], id: "root"))
+            return orbit.storage
+        })
+    }
+
     /// A state a HANDLER captured. The differ keeps handlers by the id the host
     /// quotes them back by, and `forget` takes them out.
     func testAHandlerGoesWithTheElement() {
         XCTAssertTrue(released { renders in
             let taps = State(0)
 
-            renders.render(stack([Button("x").onClicked { taps.wrappedValue += 1 }.node], id: "root"))
+            renders.render(stack([Button("x") { taps.wrappedValue += 1 }.node], id: "root"))
             return taps.storage
         })
     }
@@ -132,14 +171,14 @@ final class ElementReleaseTests: XCTestCase {
         do {
             let held = Carried()
             first = held
-            renders.render(stack([Button("x").onClicked { _ = held }.node], id: "root"))
+            renders.render(stack([Button("x") { _ = held }.node], id: "root"))
         }
         XCTAssertNotNil(first, "the handler table holds the closure the element stands with")
 
         // The same element, described again with a handler that captures
         // something else.
         let other = Carried()
-        renders.render(stack([Button("x").onClicked { _ = other }.node], id: "root"))
+        renders.render(stack([Button("x") { _ = other }.node], id: "root"))
 
         withExtendedLifetime(renders) {
             XCTAssertNil(first, "the handler table kept the closure the last render replaced")
@@ -157,22 +196,24 @@ final class ElementReleaseTests: XCTestCase {
         })
     }
 
-    /// An aim the differ pointed at the element - its box, which the element wears.
-    func testAnAimGoesWithTheElement() {
+    /// A handle the differ pinned on the element - its address, which the element wears.
+    func testAHandleGoesWithTheElement() {
         XCTAssertTrue(released { renders in
-            let aim = Aim(TextField.self)
+            let handle = Control<TextField>()
 
-            renders.render(stack([TextField("").aim(aim).node], id: "root"))
-            return aim.box
+            renders.render(stack([TextField("").control(handle).node], id: "root"))
+            return handle.address
         })
     }
 
-    /// The image of a state a FRAME FEED is written into.
-    func testAFrameFeedGoesWithTheElement() {
+    /// The image of a state a FEED is written into.
+    func testAFeedGoesWithTheElement() {
         XCTAssertTrue(released { renders in
-            let room = State(Rect(0, 0, 0, 0))
+            let room = State(Rect(x: 0, y: 0, width: 0, height: 0))
 
-            renders.render(stack([Held().frame(into: room.projectedValue).node], id: "root"))
+            renders.render(stack([
+                Measuring().setValue(CaliperContract.measured, on: room.projectedValue, as: .feed).node,
+            ], id: "root"))
             return room.storage.image ?? Carried()
         })
     }
@@ -216,19 +257,19 @@ final class ElementReleaseTests: XCTestCase {
         })
     }
 
-    /// A state a READING is taken of. The value's image knows the reading
-    /// weakly and the element holds it, so the reading ends with the view.
+    /// A state a READING is taken into. The element holds the reading, and the reading the state, so both end
+    /// with the view.
     func testAReadingGoesWithTheElement() {
         XCTAssertTrue(released { renders in
             let fade = State(1.0)
             let shown = State(1.0)
 
             renders.render(stack([
-                Held { _ = shown.wrappedValue }
-                    .samples(fade.projectedValue, into: shown.projectedValue, .every(.milliseconds(100)))
+                Rectangle().opacity(fade.projectedValue)
+                    .samples(\.opacity, into: shown.projectedValue, .every(.milliseconds(100)))
                     .node,
             ], id: "root"))
-            return fade.storage
+            return shown.storage
         })
     }
 

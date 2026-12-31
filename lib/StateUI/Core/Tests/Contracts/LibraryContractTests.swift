@@ -17,7 +17,7 @@ final class LibraryContractTests: XCTestCase {
     private struct Declared {
         let contract: String
         let name: String
-        let key: KeyName?
+        let key: InternedName?
         let facts: MemberFacts
     }
 
@@ -45,7 +45,7 @@ final class LibraryContractTests: XCTestCase {
 
         for member in declared where member.facts.kind == .property {
             guard let key = member.key else { continue }
-            let read = Prop(key: key).facts
+            let read = PropertyKey(key: key).facts
             if (read.travels, read.cleared, read.moves)
                 != (member.facts.travels, member.facts.cleared, member.facts.moves) {
                 wrong.append("\(member.contract).\(member.name)")
@@ -53,7 +53,7 @@ final class LibraryContractTests: XCTestCase {
         }
 
         XCTAssertEqual(wrong, [])
-        XCTAssertEqual(Prop("Test.Unknown").facts, .undeclared)
+        XCTAssertEqual(PropertyKey("Test.Unknown").facts, .undeclared)
     }
 
     /// A library member says which layer realizes it, an act included: none is left an application's own but a
@@ -79,16 +79,19 @@ final class LibraryContractTests: XCTestCase {
 
     /// A library member whose name is its own has a token the library declares
     /// in Tokens.swift; one whose name another contract shares has none, and
-    /// each place reading it names its member (`HostContractTests`).
+    /// each place reading it names its member (`HostContractTests`). A program
+    /// has none either: it crosses under no token, typed, by its member alone.
     func testEveryMemberIsATokenTheLibraryDeclares() throws {
         let tokens: [MemberFacts.Kind: Set<String>] = [
-            .property: try SourceTree.tokenNames(of: "Prop"),
-            .event: try SourceTree.tokenNames(of: "Event"),
-            .act: try SourceTree.tokenNames(of: "Act"),
+            .property: try SourceTree.tokenNames(of: "PropertyKey"),
+            .event: try SourceTree.tokenNames(of: "EventKey"),
+            .act: try SourceTree.tokenNames(of: "ActKey"),
         ]
 
         let shared = Set(Dictionary(grouping: declared.map(\.name)) { $0 }.filter { $1.count > 1 }.keys)
-        let stranded = declared.filter { !shared.contains($0.name) && tokens[$0.facts.kind]?.contains($0.name) != true }
+        let stranded = declared.filter {
+            $0.facts.kind != .program && !shared.contains($0.name) && tokens[$0.facts.kind]?.contains($0.name) != true
+        }
 
         XCTAssertEqual(stranded.map { "\($0.contract).\($0.name)" }, [])
     }
@@ -227,10 +230,33 @@ final class LibraryContractTests: XCTestCase {
             "View", "VisualElement", "AutomationElement", "EnabledElement", "BackgroundElement", "StyledElement",
             "LanguageElement", "HoverElement",
         ])
-        XCTAssertEqual(StackContract.worn.map { $0.name }, [
-            "Stack", "Layout", "View", "VisualElement", "AutomationElement", "EnabledElement", "BackgroundElement",
-            "StyledElement", "LanguageElement", "HoverElement", "PaddingElement", "BorderElement", "KeyboardElement",
+        XCTAssertEqual(StackElementContract.worn.map { $0.name }, [
+            "StackElement", "LayoutElement", "View", "VisualElement", "AutomationElement", "EnabledElement", "BackgroundElement",
+            "StyledElement", "LanguageElement", "HoverElement", "BorderElement", "SafeAreaElement",
         ])
+    }
+
+    /// Every element of the library wearing LayoutElement is one in Swift - a custom layout, composed, too - and
+    /// wears a padding exactly where its view takes one: a custom layout stands its views from its own top left.
+    func testEveryLayoutElementIsOneInSwiftAndTakesThePaddingItWears() {
+        let views: [(contract: any ElementContract.Type, view: any View)] = [
+            (StackContract.self, HStack {}),
+            (ZStackContract.self, ZStack {}),
+            (GridContract.self, Grid {}),
+            (SplitViewContract.self, SplitView(.horizontal) { Text("a") }),
+            (LayoutContract.self, Layout([0]) { Text("\($0)") } placements: { _ in [] }),
+        ]
+        let wearing = LibraryContracts.elements
+            .filter { element in element.worn.contains { $0 == LayoutElementContract.self } }
+            .map { $0.nodeType.name }
+        XCTAssertEqual(Set(views.map { $0.contract.nodeType.name }), Set(wearing), "a view of every layout element")
+        for (contract, view) in views {
+            let name = contract.nodeType.name
+            XCTAssertTrue(view is any LayoutElement, "\(name) is no LayoutElement")
+            XCTAssertEqual(
+                view is any PaddingElement, contract.worn.contains { $0 == PaddingElementContract.self },
+                "\(name) takes the padding it wears")
+        }
     }
 
     // MARK: - Support
@@ -245,7 +271,7 @@ final class LibraryContractTests: XCTestCase {
     /// Each member a file declares, with the name written in its initializer:
     /// `static let NAME = Element…<…>(` and then the first string literal.
     private static func declarations(in text: String) -> [(member: String, spelling: String)] {
-        let pattern = #"static let (\w+) = Element(?:Property|Event|Act)<[^>]*>\(\s*"(\w+(?:\.\w+)*)""#
+        let pattern = #"static let (\w+) = Element(?:Property|Event|Act|Program)<[^>]*>+\(\s*"(\w+(?:\.\w+)*)""#
         let regex = try! NSRegularExpression(pattern: pattern)
         let range = NSRange(text.startIndex..., in: text)
 

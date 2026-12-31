@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import UIKit
+@_spi(Host) import StateUI
+@testable @_spi(Host) import StateUIHost
 @testable import StateUIUIKit
+import UIKit
 import XCTest
 
 /// A press on a view that hears taps, as UIKit tells it.
@@ -29,6 +31,46 @@ final class UIKitPressTests: XCTestCase {
 
         XCTAssertTrue(UIKitPressRecognizer.catchesAScroll(row))
     }
+
+    /// A PEN PRESSED TO THE SCREEN SAYS WHERE IT IS AS IT MOVES, until it lets go; a finger hovers over nothing, so it
+    /// presses and lets go alone.
+    func testAPenPressedToTheScreenSaysWhereItIs() throws {
+        let heard = State(wrappedValue: [String]())
+        func say(_ what: String, _ point: Point) { heard.wrappedValue.append("\(what) \(Int(point.x))") }
+        let host = UIKitRuntime.running {
+            Rectangle()
+                .fill(.red).width(100).height(100)
+                .onPointerPressed { say("pressed", $0) }
+                .onPointerMoved { say("moved", $0) }
+                .onPointerReleased { say("released", $0) }
+        }
+        defer { host.finish() }
+        let native = try XCTUnwrap(host.runtime.tree.root?.first(type: .rectangle)?.native as? UIKitElement)
+        let (listening, view) = (try XCTUnwrap(native.listening), try XCTUnwrap(native.view))
+        let own = try XCTUnwrap(view.gestureRecognizers?.first { type(of: $0) == UILongPressGestureRecognizer.self })
+
+        func stroke(with touch: UITouch) -> [String] {
+            heard.wrappedValue = []
+            _ = listening.gestureRecognizer(own, shouldReceive: touch)
+            for (state, x) in [(UIGestureRecognizer.State.began, 10.0), (.changed, 30), (.changed, 50), (.ended, 50)] {
+                let press = DrivenPress(on: view)
+                (press.driven, press.point) = (state, CGPoint(x: x, y: 20))
+                listening.pressed(press)
+            }
+            host.settle { heard.wrappedValue.last?.hasPrefix("released") == true }
+            return heard.wrappedValue
+        }
+        XCTAssertEqual(stroke(with: PenTouch()), ["pressed 10", "moved 30", "moved 50", "released 50"], "a pen")
+        XCTAssertEqual(stroke(with: FingerTouch()), ["pressed 10", "released 50"], "a finger")
+    }
+}
+
+/// A touch of a pen, and a finger's.
+private final class PenTouch: UITouch {
+    override var type: UITouch.TouchType { .pencil }
+}
+private final class FingerTouch: UITouch {
+    override var type: UITouch.TouchType { .direct }
 }
 
 /// A scroller still slowing down from a throw.

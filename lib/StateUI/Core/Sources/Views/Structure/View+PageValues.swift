@@ -77,8 +77,22 @@ extension View {
         pageSays { $0.twin(PageContract.showsTitle, by: state) }
     }
 
+    /// Where the page's title stands on its bar: `.start` right after the way back and the sidebar's toggle, the
+    /// actions at the bar's other edge, on every platform; `.automatic` where the platform stands it.
+    ///
+    ///     NotesPage().pageTitle("Notes").pageTitlePosition(.start)
+    public func pageTitlePosition(_ value: TitlePosition) -> Modified {
+        pageSays { $0.setValue(PageContract.titlePosition, value) }
+    }
+
+    /// Where the page's title stands on its bar, from a state, `$x`.
+    public func pageTitlePosition(_ state: Binding<TitlePosition>) -> Modified {
+        pageSays { $0.twin(PageContract.titlePosition, by: state) }
+    }
+
     /// Whether the way back is offered while the page is on top - false for a page the user must finish rather than
-    /// leave. It controls the stack's own back affordances, not every system way of leaving.
+    /// leave. The stack offers none then, and Android's Back does nothing; other system ways of leaving stay, the
+    /// browser's Back among them.
     public func showsBackButton(_ value: Bool) -> Modified {
         pageSays { $0.setValue(PageContract.showsBackButton, value) }
     }
@@ -124,12 +138,7 @@ extension View {
         pageSays { $0.modified { $0.addHandler(PageContract.appearing, policy: policy, handler) } }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.appearing, gate: gate, handler) } }
-    }
-
-    /// Runs as the page leaves the screen - covered, left, or another tab chosen.
+    /// Runs as the page leaves the screen - covered, left, or another tab selected.
     public func onDisappearing(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.disappearing, handler) } }
     }
@@ -140,18 +149,17 @@ extension View {
         pageSays { $0.modified { $0.addHandler(PageContract.disappearing, policy: policy, handler) } }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.disappearing, gate: gate, handler) } }
-    }
-
     /// Runs when a link is opened into the application - one the user chose elsewhere, of a scheme the
     /// application's head registers - and gives it to the window the page this view stands on stands in: its
     /// address. Said of the page, as its title is: on a view the page shows, or on an arrangement where a page
     /// stands.
     ///
-    ///     NavigationStack($path) { NotesPage() } destination: { NotePage($0) }
-    ///         .onLinkOpened { address in path = Route.path(for: address) }
+    ///     NavigationStack($path) {
+    ///         NotesPage()
+    ///     } destination: {
+    ///         NotePage($0)
+    ///     }
+    ///     .onLinkOpened { address in path = Route.path(for: address) }
     ///
     /// The handler writes the view's own state, and its scene's through a binding. Every page and arrangement of
     /// the window that hears links hears the same one, the outermost first.
@@ -165,9 +173,30 @@ extension View {
         pageSays { $0.modified { $0.addHandler(OpenedLinkElementContract.linkOpened, policy: policy, handler) } }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Modified {
-        pageSays { $0.modified { $0.addHandler(OpenedLinkElementContract.linkOpened, gate: gate, handler) } }
+    /// Asks, before the window the page this view stands on stands in closes, whether it may: `true` closes it,
+    /// `false` keeps it open with everything in it as it stands. Its user's request - the close button, the
+    /// system's Back - and a program's `close()` ask alike, and requests made while it answers share the one
+    /// answer. Said of the page, as its title is: on a view the page shows, or on an arrangement where a page
+    /// stands.
+    ///
+    ///     .onWindowCloseRequested {
+    ///         guard draft.isChanged else { return true }
+    ///         return try await window.confirm("Discard the changes?")
+    ///     }
+    ///
+    /// Visible pages answer first, starting with the top sheet, then their containing arrangements.
+    /// The first refusal ends the request. A refused `close()` throws `WindowError.closeRefused`; a handler that throws
+    /// keeps the window open, its error reported as any handler's. A window closed where nothing can be asked
+    /// first - a scene swiped away, a browser's tab, the application quitting - is not asked.
+    public func onWindowCloseRequested(_ decide: @escaping @MainActor () async throws -> Bool) -> Modified {
+        pageSays {
+            $0.modified {
+                $0.addHandler(WindowCloseElementContract.windowCloseRequested, policy: .runConcurrently) {
+                    let question = CloseQuestion.current
+                    question?.heard(try await decide())
+                }
+            }
+        }
     }
 
     /// Runs once navigation has arrived at the page. Only navigation says it; `onAppearing` answers any showing.
@@ -181,27 +210,6 @@ extension View {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatedTo, policy: policy, handler) } }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatedTo, gate: gate, handler) } }
-    }
-
-    /// Runs as navigation is about to leave the page, while it is still on screen.
-    public func onNavigatingFrom(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatingFrom, handler) } }
-    }
-
-    /// The same, with a handler that awaits: its `policy` says what the event does when it comes
-    /// again while a run is under way.
-    public func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatingFrom, policy: policy, handler) } }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatingFrom, gate: gate, handler) } }
-    }
-
     /// Runs once navigation has left the page, its destination on screen.
     public func onNavigatedFrom(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatedFrom, handler) } }
@@ -211,10 +219,5 @@ extension View {
     /// again while a run is under way.
     public func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatedFrom, policy: policy, handler) } }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatedFrom, gate: gate, handler) } }
     }
 }

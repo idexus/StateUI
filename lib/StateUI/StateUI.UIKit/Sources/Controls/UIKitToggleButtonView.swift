@@ -1,0 +1,129 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+#if os(iOS)
+import UIKit
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+
+/// A native button that stays pressed while it is on - a toggle's form on a toolbar: the system's own button that
+/// changes its selection as its action, its words its title, its picture its state's, standing in a button's box;
+/// the program's writes report nothing.
+/// Design: docs/design/views/controls.md#a-toggles-form
+@MainActor
+final class UIKitToggleButtonView: UIKitLabelButton {
+    /// What the view does when the user turned it.
+    var onToggled: ((Bool) -> Void)?
+
+    /// Whether it is on, as the tree last said or the user turned it.
+    var isOn: Bool { isSelected }
+
+    private var words = ""
+
+    /// What it shows of its words and its picture.
+    private var face = ToggleFace<UIImage>(said: nil, form: .button, hasText: false)
+
+    /// Its own box, on its configuration as a button's, and the face it stands in: UIKit's gray one, selected in its
+    /// tint, where the tree paints none; the tree's alone else.
+    private var box = UIKitButtonBox()
+    private var buttonFace = ButtonFace(background: nil, stroke: nil)
+
+    /// The side of its words its picture stands on, and the room between them.
+    private var side = IconSide.start
+    private var spacing: Double?
+
+    init(holdsContent: Bool = false) {
+        super.init(.gray(), holdsContent: holdsContent)
+        changesSelectionAsPrimaryAction = true
+        addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            self.onToggled?(self.isSelected)
+        }, for: .primaryActionTriggered)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("UIKitToggleButtonView is made in code")
+    }
+
+    /// Its box - a fill, an outline and the shape both follow - and the face it stands in.
+    func setBox(fill: MemberValue?, stroke: MemberValue?, width: Double?, shape: MemberValue?, face: ButtonFace) {
+        guard let standing = configuration else { return }
+        let own = face.isPlatforms ? UIButton.Configuration.gray() : .plain()
+        var next = face.isPlatforms == buttonFace.isPlatforms ? standing : UIKitButtonBox.rebased(standing, on: own)
+        buttonFace = face
+        ownPadding = own.contentInsets
+        box.dress(&next, own: own, fill: fill, stroke: stroke, width: width, shape: shape, in: bounds)
+        if next != configuration { configuration = next }
+    }
+
+    /// The side of its words its picture stands on, and the room between them; nil the platform's.
+    func setPlacement(side: IconSide, spacing: Double?) {
+        self.side = side
+        self.spacing = spacing
+        showFace()
+    }
+
+    /// Its words, its title where they stand in sight; its picture. Its name for VoiceOver is the
+    /// element's to say (`applyAccessibility`), whatever shows.
+    private func showFace() {
+        guard var next = configuration else { return }
+        let shown = face.shown
+        next.title = words.isEmpty || !shown.text || contentLayout != nil ? nil : words
+        next.image = shown.picture
+        next.imagePlacement = UIKitButtonView.placement(of: side)
+        next.imagePadding = spacing ?? 8
+        guard next != configuration else { return }
+        UIView.performWithoutAnimation {
+            configuration = next
+            layoutIfNeeded()
+        }
+    }
+
+    /// Rounds the box's corners as its outline says in the button's bounds.
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        placeContent()
+        guard let radius = box.cornerRadius(in: bounds), configuration?.background.cornerRadius != radius else { return }
+        configuration?.background.cornerRadius = radius
+    }
+}
+
+extension UIKitToggleButtonView: UIKitToggling {
+    var form: ToggleForm { .button }
+
+    func setOn(_ on: Bool) {
+        isSelected = on
+    }
+
+    func turnAsTheUser() {
+        isSelected.toggle()
+        onToggled?(isSelected)
+    }
+
+    func setEnabled(_ enabled: Bool) {
+        isEnabled = enabled
+    }
+
+    func setTint(_ color: UIColor?) {
+        tintColor = color
+    }
+
+    /// Its words and their look; its picture stands in their color where one is written, as a button's does.
+    func setWords(_ text: String, look: TextLook) {
+        words = text
+        face.hasText = !text.isEmpty
+        configuration?.titleTextAttributesTransformer = look.titleTransformer(color: tintColor)
+        let color = look.color.flatMap(UIColor.init(stateUI:))
+        configuration?.imageColorTransformer = color.map { color in UIConfigurationColorTransformer { _ in color } }
+        showFace()
+    }
+
+    func setFace(_ face: ToggleFace<UIImage>) {
+        self.face = face
+        self.face.hasText = !words.isEmpty
+        showFace()
+    }
+}
+
+#endif

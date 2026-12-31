@@ -1,16 +1,17 @@
-# revision 15.1
+# revision 21.1
 NavigationStack.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 NavigationStack.barForegroundColor: ✅
-NavigationStack.barScrollEdge: ✅
-NavigationStack.toolbarSpacing: ✅
-NavigationStack.toolbarStyle: ✅
-SplitView.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
-SplitView.barForegroundColor: ✅
-SplitView.barScrollEdge: ✅
-SplitView.toolbarSpacing: ✅
-SplitView.toolbarStyle: ✅
+NavigationStack.barGroupSpacing: ✅
+NavigationStack.barItemLook: ✅
+SidebarView.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
+SidebarView.barForegroundColor: ✅
+SidebarView.barGroupSpacing: ✅
+SidebarView.barItemLook: ✅
 TabView.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 TabView.barForegroundColor: ✅
-TabView.barScrollEdge: ✅
-TabView.toolbarSpacing: ✅
-TabView.toolbarStyle: ✅
+TabView.barGroupSpacing: ✅
+TabView.barItemLook: ✅
+Toolbar.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
+Toolbar.barForegroundColor: ✅
+Toolbar.barGroupSpacing: ✅
+Toolbar.barItemLook: ✅

@@ -29,7 +29,6 @@ namespace input = winrt::Microsoft::UI::Xaml::Input;
 namespace media = winrt::Microsoft::UI::Xaml::Media;
 
 namespace {
-    /// The instructions' kinds, as StateUI numbers them.
     /// What every canvas draws with: Direct2D's device, made at the first drawing and again after Windows takes it
     /// away, and how many there have been; what writes text, in the system's family and the user's language.
     struct Devices {
@@ -39,7 +38,10 @@ namespace {
         uint32_t made = 0;
         std::wstring family;
         wchar_t language[LOCALE_NAME_MAX_LENGTH] = L"";
-    } devices;
+    };
+    // Kept for the process, never destroyed: let go of as the process exits, after Direct2D and WinUI, the devices
+    // ended it there - an access violation as the last window closed, once any canvas had drawn.
+    Devices &devices = *new Devices;
 
     void prepare() {
         if (!devices.factory) {

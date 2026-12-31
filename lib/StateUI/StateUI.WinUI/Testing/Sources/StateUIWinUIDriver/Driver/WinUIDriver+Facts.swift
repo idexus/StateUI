@@ -10,17 +10,18 @@ import CStateUIWinUI
 /// The facts the WinUI driver reads besides a member: a menu as WinUI holds it, the keyboard, where a press lands,
 /// the dialog showing, what the screen reader was told, what is drawn, the log, and what is kept.
 extension WinUIDriver {
-    func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
+    func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
-        let renderer = WinUIRenderer.running(clock: clock, application: application)
-        self.renderer = renderer
-        return renderer.runtime.tree
+        let runtime = WinUIRuntime.running(clock: clock, application: application)
+        self.runtime = runtime
+        return runtime.runtime.tree
     }
 
     func menu(of element: MountedElement) throws -> String {
         if element.type == .window { return try window(of: element).menuBar.menus }
         guard let view = (element.native as? WinUIElement)?.view else { throw DriverCannot("read the menu of \(element.type.name)") }
-        return view.menus
+        // The context menu alone: a button's flyout stands beside it (`buttonMenu(of:)`).
+        return WinUIStrings.read { stateui_winui_context_menu(view.handle, $0, $1) }
     }
 
     /// The menu the driver opened last, while WinUI holds it open; nil once it closed.
@@ -33,7 +34,7 @@ extension WinUIDriver {
     /// button's on the title bar or on the bar at its page's foot, or its submenu behind either's "more".
     func buttonMenu(of button: MountedElement) throws -> String {
         if button.type == .toolbarButton, let (foot, place) = footPlace(of: button) {
-            return WinUIStrings.read { stateui_winui_foot_bar_action_menu(foot.handle, Int32(place), $0, $1) }
+            return WinUIStrings.read { stateui_winui_bottom_toolbar_action_menu(foot.handle, Int32(place), $0, $1) }
         }
         if button.type == .toolbarButton {
             let titleBar = try window(of: button).titleBar
@@ -47,6 +48,7 @@ extension WinUIDriver {
     }
 
     func focused(_ element: MountedElement) throws -> Bool {
+        try checkLayout()
         guard let view = (element.native as? WinUIElement)?.view else { throw DriverCannot("read the focus of \(element.type.name)") }
         return stateui_winui_focused(view.handle)
     }
@@ -55,18 +57,28 @@ extension WinUIDriver {
         guard let native = element.native as? WinUIElement, let view = native.view else {
             throw DriverCannot("read what reaches \(element.type.name)")
         }
-        renderer?.layOut()
+        if let runtime { didLayOut(runtime.layOut()) }
+        try checkLayout()
         // The point is of the element's laid-out rectangle, no transform in it.
         let corner = native.windowCorner ?? view.origin
         return stateui_winui_reaches(view.handle, corner.x + point.x, corner.y + point.y)
+    }
+
+    /// The acrylic the inset's layer stands on, shown.
+    func showsEdge(under view: MountedElement) throws -> Bool {
+        guard let layer = (view.parent?.native as? WinUIElement)?.view as? WinUIZStackView else {
+            throw DriverCannot("read the edge under an inset")
+        }
+        return layer.insetGround.map { stateui_winui_is_shown($0.acrylic.handle) } ?? false
     }
 
     /// The layout's children by where each one's view is drawn in its panel: by `Canvas.ZIndex`, then its place
     /// among the panel's children - the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         let cannot = DriverCannot("read the drawing order of \(layout.type.name)")
-        guard let panel = (layout.native as? WinUIElement)?.view else { throw cannot }
-        return try layout.children.map { child in
+        guard let view = (layout.native as? WinUIElement)?.view else { throw cannot }
+        let panel = (view as? WinUISplitView)?.panes ?? view
+        return try layout.presentedChildren.map { child in
             guard let view = (child.native as? WinUIElement)?.view, let drawn = panel.drawnPlace(of: view) else {
                 throw cannot
             }
@@ -75,10 +87,10 @@ extension WinUIDriver {
         .sorted { ($0.1, $0.2) < ($1.1, $1.2) }.map(\.0)
     }
 
-    func question(over element: MountedElement) throws -> Question? {
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         for content in contents(asked: element) {
             guard let asked = asked(over: content.handle) else { continue }
-            return Question(
+            return ShownQuestion(
                 title: asked.title, message: asked.message,
                 buttons: ([asked.accept, asked.cancel] + asked.choices).filter { !$0.isEmpty },
                 field: asked.field)
@@ -90,25 +102,25 @@ extension WinUIDriver {
     /// in none - the application.
     func contents(asked element: MountedElement) -> [WinUIView] {
         if let own = try? window(of: element) { return own.content.map { [$0] } ?? [] }
-        return renderer?.windows.compactMap { $0.window.content } ?? []
+        return runtime?.windows.compactMap { $0.window.content } ?? []
     }
 
     /// The theme the user's window shows in now.
-    func theme() throws -> ColorScheme {
-        guard let window = renderer?.userWindow else { throw DriverCannot("read the theme: no window shows") }
-        return ColorScheme(rawValue: stateui_winui_window_actual_theme(window.handle)) ?? .light
+    func theme() throws -> Theme {
+        guard let window = runtime?.userWindow else { throw DriverCannot("read the theme: no window shows") }
+        return Theme(rawValue: stateui_winui_window_actual_theme(window.handle)) ?? .light
     }
 
     func announced() throws -> [String] {
-        renderer?.actToolkit.announcedForTesting ?? []
+        runtime?.actToolkit.announcedForTesting ?? []
     }
 
     /// What the share sheet the host holds offers: its words, then its address on a line of its own.
     func shared(over element: MountedElement) throws -> String? {
-        renderer?.actToolkit.sharing?.shared.together
+        runtime?.actToolkit.sharing?.shared.together
     }
 
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         switch stateui_winui_file_dialog() {
         case 0: .open
         case 1: .save
@@ -118,21 +130,31 @@ extension WinUIDriver {
 
     func launched() throws -> [String] {
         // An address as written; a file - a path, no scheme - by its name.
-        (renderer?.fileToolkit.launchedForTesting ?? []).map { target in
+        (runtime?.fileToolkit.launchedForTesting ?? []).map { target in
             target.contains("://") ? target : String(target.split { $0 == "\\" || $0 == "/" }.last ?? Substring(target))
         }
     }
 
     func color(of element: MountedElement, at point: Point) throws -> Color? {
+        try colors(of: element, at: [point])[0]
+    }
+
+    /// Every point of a sample read from one rendering of its room, however many the points.
+    func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
         guard let view = (element.native as? WinUIElement)?.view else { throw DriverCannot("read the color of \(element.type.name)") }
         // A shape or a picture renders only what it draws, from the first thing drawn; a layout renders whole from
         // its corner, so a point of any other view is read in the layout placing it, where StateUI placed the view.
-        renderer?.layOut()
+        if let runtime { didLayOut(runtime.layOut()) }
+        try checkLayout()
+        let size = view.laidOutFrame
+        let frame = DrawingFrame(width: size.width, height: size.height)
+        guard frame.covers(points, of: element.type) else { throw DriverCannot("obtain a complete drawing of \(element.type.name)") }
         let placing = view is WinUILayoutView ? nil : view.placingLayout
         let room = placing ?? view
-        let place = placing.map { _ in (point.x + view.placedFrame.x, point.y + view.placedFrame.y) } ?? (point.x, point.y)
-        guard let argb = room.pixels(at: [place]).first, argb >> 24 > 0x80 else { return nil }
-        return Self.color(argb | 0xFF00_0000)
+        let places = points.map { point in
+            placing.map { _ in (point.x + view.placedFrame.x, point.y + view.placedFrame.y) } ?? (point.x, point.y)
+        }
+        return room.pixels(at: places).map { argb in argb >> 24 > 0x80 ? Self.color(argb | 0xFF00_0000) : nil }
     }
 
     func logged() throws -> [String] {
@@ -144,8 +166,8 @@ extension WinUIDriver {
     }
 
     func kept(_ key: String, inScene: Bool) throws -> String? {
-        if inScene { return WinUIPersistence.readScenes().scenes.first?.values[key]?.string }
-        return WinUIPersistence.read().words[key]
+        if inScene { return WinUIKeptValues.readScenes().scenes.first?.values[key]?.string }
+        return WinUIKeptValues.read().words[key]
     }
 
     /// The question showing over the window whose content is `content`, as WinUI's dialog holds it; nil for none.
@@ -168,12 +190,13 @@ extension WinUIDriver {
         var menu = element
         while let parent = menu.parent, ![.contextMenu, .buttonMenu, .page].contains(parent.type) { menu = parent }
         guard let top = menu.parent else { return nil }
-        let items = Self.flat(top).filter { Self.menuEntries.contains($0.type) }
-        let index = items.firstIndex { $0 === element } ?? 0
+        let index = Self.flat(top).prefix { $0 !== element }.map(Self.items(of:)).reduce(0, +)
         if top.type == .contextMenu || top.type == .buttonMenu, let owner = (top.parent?.native as? WinUIElement)?.view {
-            return (owner, index)
+            // A button's context menu's items stand after its own menu's.
+            let own = top.type == .contextMenu ? top.parent?.children.first { $0.type == .buttonMenu } : nil
+            return (owner, index + (own.map { Self.flat($0).map(Self.items(of:)).reduce(0, +) } ?? 0))
         }
-        guard let bar = renderer?.window?.menuBar else { return nil }
+        guard let bar = runtime?.window?.menuBar else { return nil }
         return (bar, index)
     }
 
@@ -187,6 +210,18 @@ extension WinUIDriver {
         guard let slot = menu.parent, let button = slot.parent, button.type == .toolbarButton else { return nil }
         let items = Self.flat(slot).filter { Self.menuEntries.contains($0.type) }
         return items.firstIndex { $0 === element }.map { (button, $0) }
+    }
+
+    /// The bar's button whose menu holds a picker's group, and the place of the group's first row among that menu's
+    /// items - a picker's rows each an item.
+    func barMenuRow(of element: MountedElement) -> (button: MountedElement, index: Int)? {
+        var menu = element
+        while let parent = menu.parent, parent.type != .buttonMenu {
+            guard parent.type == .menu else { return nil }
+            menu = parent
+        }
+        guard let slot = menu.parent, let button = slot.parent, button.type == .toolbarButton else { return nil }
+        return (button, Self.flat(slot).prefix { $0 !== element }.map(Self.items(of:)).reduce(0, +))
     }
 
     /// How many items the relay's menu of the bar's button `button` holds before its own menu's: behind "more", its own
@@ -210,6 +245,30 @@ extension WinUIDriver {
 
     /// The kinds of a menu's entries WinUI lists as its items: an action's and a setting's.
     static let menuEntries: Set<NodeType> = [.menuItem, .menuToggle]
+
+    /// How many of its menu's items WinUI lists for `element`: an action and a setting one each, a picker one for each
+    /// of its rows.
+    static func items(of element: MountedElement) -> Int {
+        if element.type == .menuPicker { return element.value(.options)?.strings?.count ?? 0 }
+        return menuEntries.contains(element.type) ? 1 : 0
+    }
+
+    /// The view whose menu holds `picker`'s group, and its rows' places among that menu's items, in order.
+    func rowPlaces(of picker: MountedElement) throws -> (owner: WinUIView, places: Range<Int>) {
+        guard let (owner, first) = menuPlace(of: picker) else { throw DriverCannot("find \(picker.type.name) in its menu") }
+        return (owner, first..<(first + Self.items(of: picker)))
+    }
+
+    /// The row at `index` of `picker`'s group, held by its item: choosing it invokes that item, as assistive
+    /// technology does, whatever the menu has become.
+    func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        let (owner, places) = try rowPlaces(of: picker)
+        guard places.indices.contains(places.lowerBound + index),
+              let item = stateui_winui_menus_item(owner.handle, Int32(places.lowerBound + index))
+        else { throw DriverCannot(.choose(index), on: picker) }
+        let held = WinUIHeldItem(item)
+        return HeldRow { stateui_winui_menus_choose_item(held.item) }
+    }
 
     /// A menu's entries as WinUI's reader writes them - "Copy;-;!Paste;Share[Mail]" - each by its caption, whether
     /// it can be chosen and whether it opens a submenu; separators left out.
@@ -251,7 +310,7 @@ final class WinUILogLines: @unchecked Sendable {
     /// Listens to the host's log from now on.
     @MainActor func listen() {
         lines = []
-        WinUIRenderer.log = HostLog(host: "WinUI") { [self] line in
+        WinUIRuntime.log = HostLog(host: "WinUI") { [self] line in
             lines.append(line)
             print(line, terminator: "")
         }

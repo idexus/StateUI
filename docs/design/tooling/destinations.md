@@ -39,7 +39,8 @@ refused before anything is built: the work never falls back to this one.
 
 Each destination says what a client needs to offer it: whether a debugger
 reaches an application run there (`debugger`) - not in a guest, nor in a
-browser not of Chromium's, whose pages no debugger follows - and the
+browser whose pages no debugger follows: one of Chromium's is followed, and
+Safari where its WebAssembly debugger stands - and the
 architectures it runs emulated beside its own (`emulated`), which a head can
 be built for too: x86_64 on an ARM64 Windows, a machine or a guest.
 

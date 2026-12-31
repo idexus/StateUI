@@ -21,6 +21,6 @@ GalleryActs.register()
 GalleryEventSources.start()
 // listing: end
 // The backends the Gallery shows a library element through: the web view, over WebView2.
-WebViewWinUI.register()
+WinUIWebViewBackend.register()
 WinUIHost.run(linkSchemes: ["stateui-gallery"])
 // listing: end

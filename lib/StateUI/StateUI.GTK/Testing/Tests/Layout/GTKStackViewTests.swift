@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import CStateUIGTK
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 @testable import StateUIGTK
@@ -9,10 +10,31 @@ import XCTest
 
 @MainActor
 final class GTKStackViewTests: XCTestCase {
+    func testGTKRequestsAWrappingColumnsWidthForItsHeight() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                Stack(.vertical) {
+                    Rectangle().width(40).height(20)
+                    Rectangle().width(40).height(30)
+                    Rectangle().width(40).height(12)
+                }
+                .wraps(true)
+                .spacing(8)
+            }
+            let stack = try XCTUnwrap(host.views(GTKStackView.self).first)
+            XCTAssertEqual(gtk_widget_get_request_mode(stack.widget), GTK_SIZE_REQUEST_WIDTH_FOR_HEIGHT)
+            var natural: Int32 = 0
+            gtk_widget_measure(stack.widget, GTK_ORIENTATION_HORIZONTAL, 58, nil, &natural, nil, nil)
+            XCTAssertEqual(natural, 88)
+            gtk_widget_measure(stack.widget, GTK_ORIENTATION_HORIZONTAL, -1, nil, &natural, nil, nil)
+            XCTAssertEqual(natural, 40)
+        }
+    }
+
     /// A vertical stack stands its children one under another, `spacing` apart, each as tall as GTK measured it.
     func testAVerticalStackStandsItsChildrenOneUnderAnother() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("one")
                     Text("two")
@@ -31,7 +53,7 @@ final class GTKStackViewTests: XCTestCase {
     /// A horizontal stack stands its children side by side; padding keeps them in from its edge.
     func testAHorizontalStackStandsItsChildrenSideBySideWithinItsPadding() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 HStack {
                     Text("left")
                     Text("right")
@@ -51,7 +73,7 @@ final class GTKStackViewTests: XCTestCase {
     /// A button's size is its whole CSS box, as GTK measures it: the next child stands below all of it.
     func testAButtonTakesItsWholeBox() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Button("Tap")
                     Text("below")

@@ -17,7 +17,9 @@ extension AppKitRegistrations {
         registry.everyElementShowsItsTooltip()
         registry.everyElementTakesItsPlace()
         registry.everyElementIsDrawnOverItsPlace()
+        registry.everyElementEntersByItsTransition()
         registry.everyElementHearsTheUser()
+        registry.everyElementTakesOneTapPerRun()
         registry.everyElementTakesItsKeys()
         registry.everyElementDragsAndDrops()
         registry.everyElementTakesDroppedFiles()
@@ -25,7 +27,7 @@ extension AppKitRegistrations {
         registry.everyElementRealizes(EnabledElementContract.isEnabled)
         registry.everyElementRealizes(VisualElementContract.isVisible)
         registry.everyElementRealizes(VisualElementContract.opacity)
-        registry.everyElementRealizes(LayoutContract.letsInputThrough)
+        registry.everyElementRealizes(LayoutElementContract.letsInputThrough)
         registry.everyElementRaises(FocusElementContract.isFocusedChanged)
     }
 }

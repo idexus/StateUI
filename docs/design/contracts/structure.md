@@ -15,7 +15,7 @@ own.
     Scene                            windows and the state they share
       Window                         a window onto a page
         Page, NavigationStack,       what a window shows; the arrangements are pages too
-        TabView, SplitView
+        TabView, SidebarView
   Sheet                              a page a view presents over its window while a state says so
   Anchor                             what a view whose root may change stands on
   Overlay                            the views a page lays over its window, and the library's own
@@ -23,15 +23,14 @@ own.
   MenuSeparator
   ContextMenu                        the menu a view offers where the user asks for one
   ToolbarGroup, ToolbarButton      a page's actions in its bar or toolbar
-  TitleView                          the view a page shows in its bar in place of its title
-  TextSpans, TextSpan                the runs of text a label is made of
-  Marker                             a pin on a map, which stands only among its map's pins
+  TextSpans, TextSpan                the runs of text a text is made of
+  MapMarker                          a marker on a map, which stands only among its map's markers
 ```
 
 ## Slots
 
 A slot is an element whose only job is to say where the one view it holds
-goes: a page's `TitleView`. The view inside is an ordinary part of the tree, built
+goes: a sheet's, a popover's. The view inside is an ordinary part of the tree, built
 where it is shown, so a composed view there reads its own state and builds
 again when that state moves.
 

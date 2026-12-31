@@ -5,7 +5,7 @@
 //
 // A `View` is what a piece of interface IS in this library, and the
 // question every one of them answers is: how does a caller configure it? The
-// library answers with MODIFIERS - `GalleryView(cards).position($x)`
+// library answers with MODIFIERS - `CarouselView(cards).position($x)`
 // - which is the same answer every control gives, because the rule is written
 // down for controls: only the value that gives a control its purpose goes in
 // the initializer.
@@ -24,7 +24,7 @@
 //
 // The same for an explicit initializer's parameters: a defaulted parameter is
 // the same door with the same knob on it, so an optional argument is a second
-// initializer delegating to the first - `GeometryReader` carries that pair.
+// initializer delegating to the first.
 
 import Foundation
 import XCTest
@@ -58,7 +58,7 @@ final class CompositionTests: XCTestCase {
                 offenders.append(
                     "\(view.file): \(view.name).init has a defaulted parameter '\(parameter)'. "
                         + "A value a caller may leave out is a modifier, or a second "
-                        + "initializer delegating to this one - see GeometryReader.")
+                        + "initializer delegating to this one.")
             }
         }
 
@@ -73,7 +73,7 @@ final class CompositionTests: XCTestCase {
     }
 
     /// And the other half of the same rule: a view that takes configuration
-    /// has somewhere to put it, so every gallery view with private
+    /// has somewhere to put it, so every carousel view with private
     /// configuration offers a modifier for it.
     ///
     /// Weaker than it sounds and deliberately so - it counts modifiers rather
@@ -281,10 +281,10 @@ final class CompositionTests: XCTestCase {
 
     /// The source with every multi-line string literal taken out.
     ///
-    /// A sample's `static let code` holds SWIFT - whole `struct … : View`
-    /// declarations, several of them - and a scanner that reads those is reading
-    /// an example rather than the program. Measured: five of the gallery's
-    /// samples declare a view inside their snippet.
+    /// The Gallery's `Listings.swift` holds every listing cut from the samples'
+    /// `// listing:` regions as a multi-line literal - whole `struct … : View`
+    /// declarations among them - and a scanner that reads those reads each
+    /// view a second time, as an example rather than the program.
     private func sourceWithoutLiterals(_ source: String) -> String {
         var kept: [String] = []
         var inside = false
@@ -316,6 +316,19 @@ final class CompositionTests: XCTestCase {
         XCTAssertEqual(bodies[1], bodies[0])
     }
 
+    /// A declaration is read after any run of blank lines, and the run costs the scan its length, not its square:
+    /// the Gallery's listings are one of twenty thousand blank lines once their literals are taken out.
+    func testARunOfBlankLinesIsReadOnce() {
+        let source = String(repeating: "\n", count: 20_000) + "let card = 1\n\n  \n    struct Card: View {\n}\n"
+
+        let started = ContinuousClock.now
+        let found = declarations(in: source, kinds: ["struct"]).map(\.name)
+        let read = ContinuousClock.now - started
+
+        XCTAssertEqual(found, ["Card"])
+        XCTAssertLessThan(read, .seconds(2), "read in \(read)")
+    }
+
     /// One declaration read out of a source file.
     private struct Declaration {
         let name: String
@@ -331,8 +344,10 @@ final class CompositionTests: XCTestCase {
         // The conformance list is OPTIONAL: a type may be made a view by an
         // extension elsewhere, and one that names nothing here still has to be
         // read. The caller decides what to do with an empty list.
+        // Before the head stands the space of its own line alone: space taken across lines is tried again from
+        // every line of a blank run.
         let pattern =
-            #"(?m)^\s*(?:public |internal |private |fileprivate )?(?:final )?"#
+            #"(?m)^[ \t]*(?:public |internal |private |fileprivate )?(?:final )?"#
             + #"(struct|class|protocol|extension)\s+([A-Za-z_][A-Za-z0-9_]*)\s*"#
             + #"(?:<[^>]*>)?\s*(?::\s*([^{]+))?\{"#
 

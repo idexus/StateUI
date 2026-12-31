@@ -11,7 +11,7 @@ import CStateUIGTK
 /// Design: docs/design/platforms/gtk/runtime.md#files
 @MainActor
 final class GTKFileToolkit: FileToolkit {
-    private unowned let renderer: GTKRenderer
+    private unowned let runtime: GTKRuntime
 
     /// Whether a dialog and a launch are only held, never shown or handed to the desktop: a test's.
     var holdsForTesting = false
@@ -23,15 +23,15 @@ final class GTKFileToolkit: FileToolkit {
     /// test holds the files.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: GTKRenderer) {
-        self.renderer = renderer
+    init(runtime: GTKRuntime) {
+        self.runtime = runtime
     }
 
     func show(
         _ dialog: HostFileDialog, over window: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window) else { return nil }
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window) else { return nil }
         if holdsForTesting {
             held = (dialog, answered)
             return element
@@ -42,7 +42,7 @@ final class GTKFileToolkit: FileToolkit {
             guard dialog.kind == .save, case .success(let files) = chosen, let place = files.first else {
                 return answered(chosen)
             }
-            answered(await Self.write(dialog.contents, to: place.address).map { files })
+            answered(await Self.write(dialog.contents, to: place.address).map { files }.mapError(\.failure))
         }
         return element
     }
@@ -54,7 +54,19 @@ final class GTKFileToolkit: FileToolkit {
         held = nil
         let files = paths.map(Self.file(at:))
         guard dialog.kind == .save, let place = files.first else { return answered(.success(files)) }
-        Task { @MainActor in answered(await Self.write(dialog.contents, to: place.address).map { files }) }
+        Task { @MainActor in
+            answered(await Self.write(dialog.contents, to: place.address).map { files }.mapError(\.failure))
+        }
+    }
+
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        Task { @MainActor in
+            guard g_file_test(file.address, STATEUI_FILE_TEST_IS_REGULAR) != 0 else { return answered(.accessLost) }
+            switch await Self.write(contents, to: file.address) {
+            case .success: answered(nil)
+            case .failure(let failed): answered(failed.documentWriteError)
+            }
+        }
     }
 
     func read(_ file: ChosenFile, atMost maximum: Int?, answered: @escaping (Result<[UInt8], ActFailure>) -> Void) {
@@ -102,7 +114,7 @@ final class GTKFileToolkit: FileToolkit {
             g_object_unref(UnsafeMutableRawPointer(source))
             MainActor.assumeIsolated { answered(taken) }
         }
-        start(renderer.userWindow?.widget.of(GtkWindow.self), Pending.finished, Unmanaged.passRetained(pending).toOpaque())
+        start(runtime.userWindow?.widget.of(GtkWindow.self), Pending.finished, Unmanaged.passRetained(pending).toOpaque())
     }
 
     // MARK: - GIO
@@ -213,7 +225,7 @@ final class GTKFileToolkit: FileToolkit {
     }
 
     /// Writes `contents` to the file at `path`, replacing what stood there, beside the UI thread.
-    private static func write(_ contents: [UInt8], to path: String) async -> Result<Void, ActFailure> {
+    private static func write(_ contents: [UInt8], to path: String) async -> Result<Void, WriteFailure> {
         await withCheckedContinuation { done in
             let gfile = g_file_new_for_path(path)
             let bytes = contents.withUnsafeBytes { g_bytes_new($0.baseAddress, gsize($0.count)) }
@@ -223,7 +235,10 @@ final class GTKFileToolkit: FileToolkit {
                 g_object_unref(UnsafeMutableRawPointer(source))
                 let why = error.map { error in
                     defer { g_error_free(error) }
-                    return ActFailure(error.pointee.message.map { String(cString: $0) } ?? "the file could not be written")
+                    return WriteFailure(
+                        failure: ActFailure(
+                            error.pointee.message.map { String(cString: $0) } ?? "the file could not be written"),
+                        code: error.pointee.domain == g_io_error_quark() ? error.pointee.code : nil)
                 }
                 done.resume(returning: why.map { .failure($0) } ?? .success(()))
             }
@@ -264,6 +279,22 @@ final class GTKFileToolkit: FileToolkit {
             } else {
                 g_file_load_contents_async(gfile, nil, Pending.finished, data)
             }
+        }
+    }
+}
+
+/// Why GIO wrote nothing: its words, and its error code where the error is GIO's.
+private struct WriteFailure: Error {
+    let failure: ActFailure
+    let code: gint?
+
+    /// GIO writes a file whole beside it and renames it over: a write that failed left the file as it was.
+    /// Design: docs/design/platforms/gtk/runtime.md#replacing-a-document
+    var documentWriteError: DocumentWriteError {
+        switch code {
+        case gint(G_IO_ERROR_PERMISSION_DENIED.rawValue): .readOnly
+        case gint(G_IO_ERROR_NOT_FOUND.rawValue): .accessLost
+        default: .failed
         }
     }
 }

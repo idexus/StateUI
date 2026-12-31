@@ -38,7 +38,7 @@ final class SheetsTests: XCTestCase {
 
     /// The page of the last sheet holding the view `id`.
     private func page(holding id: String, in runtime: HostRuntime) throws -> MountedElement {
-        try XCTUnwrap(try shown(runtime).last { $0.first(id: .manual(id)) != nil })
+        try XCTUnwrap(try shown(runtime).last { $0.first(id: .named(id)) != nil })
     }
 
     /// The window's sheets stand in the order they showed: one presented in a sheet over it, one presented beside
@@ -96,7 +96,7 @@ final class SheetsTests: XCTestCase {
     func testSheetsGoingTogetherGoInOneRender() throws {
         let runtime = runtime()
         let rendered = Rendered { [unowned self] in (try? self.shown(runtime).count) ?? -1 }
-        runtime.presenter = rendered
+        runtime.toolkit = rendered
         let going = try [page(holding: "note", in: runtime), page(holding: "picker", in: runtime), page(holding: "pick", in: runtime)]
 
         runtime.goBack(.dismissSheets(going), in: try window(runtime))
@@ -106,7 +106,7 @@ final class SheetsTests: XCTestCase {
     }
 
     /// How many sheets the window showed at each render.
-    private final class Rendered: HostPresenter {
+    private final class Rendered: RuntimeToolkit {
         let count: () -> Int
         var sheets: [Int] = []
         init(_ count: @escaping () -> Int) { self.count = count }
@@ -114,6 +114,7 @@ final class SheetsTests: XCTestCase {
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
         func open(link address: String) {}
+        func turn(_ toggle: MountedElement) {}
         func focus(_ element: MountedElement) {}
     }
 
@@ -125,8 +126,8 @@ final class SheetsTests: XCTestCase {
         let edit = { runtime.tree.root?.first(type: .button) }
 
         XCTAssertEqual(edit()?.standsInSight, false, "under the sheets")
-        XCTAssertEqual(try page(holding: "note", in: runtime).first(id: .manual("note"))?.standsInSight, true, "the top one")
-        XCTAssertEqual(try page(holding: "picker", in: runtime).first(id: .manual("picker"))?.standsInSight, false)
+        XCTAssertEqual(try page(holding: "note", in: runtime).first(id: .named("note"))?.standsInSight, true, "the top one")
+        XCTAssertEqual(try page(holding: "picker", in: runtime).first(id: .named("picker"))?.standsInSight, false)
 
         Sheets.note.wrappedValue = nil
         Sheets.editing.wrappedValue = false
@@ -134,10 +135,10 @@ final class SheetsTests: XCTestCase {
         XCTAssertEqual(edit()?.standsInSight, true, "no sheet over it")
     }
 
-    /// A sheet presented later from a view of a group shows on through the renders after.
+    /// A sheet presented later from a view of a view scope shows on through the renders after.
     func testASheetPresentedLaterShowsOn() throws {
         Sheets.editing = State(wrappedValue: false)
-        GroupSheetApplication.register()
+        ScopeSheetApplication.register()
         let runtime = runtime()
         XCTAssertEqual(try shown(runtime).count, 0)
 
@@ -156,15 +157,15 @@ final class SheetsTests: XCTestCase {
     func testASheetsArrangementAnAnchorHoldsStandsInFront() throws {
         AnchoredSheetApplication.register()
         let runtime = runtime()
-        let presentation = WindowPresentation()
-        _ = presentation.show(try window(runtime), in: runtime.lifecycle)
+        let shownWindow = ShownWindow()
+        _ = shownWindow.show(try window(runtime), in: runtime.sessionPhases)
 
         XCTAssertEqual(try window(runtime).first(type: .sheet)?.children.first?.type, .anchor, "the sheet holds an anchor")
         XCTAssertEqual(try shown(runtime).map(\.type), [.navigationStack], "its page is the arrangement the anchor holds")
-        let front = try XCTUnwrap(presentation.frontPage, "a page in front")
-        XCTAssertNotNil(front.first(id: .manual("flow")))
+        let front = try XCTUnwrap(shownWindow.frontPage, "a page in front")
+        XCTAssertNotNil(front.first(id: .named("flow")))
         XCTAssertTrue(front.isPagePresented, "told it appears")
-        guard case .dismissSheets = presentation.wayBack else { return XCTFail("back closes the sheet") }
+        guard case .dismissSheets = shownWindow.backNavigation else { return XCTFail("back closes the sheet") }
     }
 
     /// Back in a window takes the top sheet's own stack first, then the top sheet.
@@ -172,17 +173,43 @@ final class SheetsTests: XCTestCase {
         Sheets.stackPath.wrappedValue = [1]
         StackSheetApplication.register()
         let runtime = runtime()
-        let presentation = WindowPresentation()
+        let shownWindow = ShownWindow()
         let window = try window(runtime)
-        _ = presentation.show(window, in: runtime.lifecycle)
+        _ = shownWindow.show(window, in: runtime.sessionPhases)
 
-        guard case .pop(let stack) = presentation.wayBack else { return XCTFail("the sheet's stack first") }
+        guard case .pop(let stack) = shownWindow.backNavigation else { return XCTFail("the sheet's stack first") }
         XCTAssertEqual(stack.type, .navigationStack)
         Sheets.stackPath.wrappedValue = []
         runtime.pump.turn()
-        _ = presentation.show(window, in: runtime.lifecycle)
-        guard case .dismissSheets(let pages) = presentation.wayBack else { return XCTFail("then the top sheet") }
+        _ = shownWindow.show(window, in: runtime.sessionPhases)
+        guard case .dismissSheets(let pages) = shownWindow.backNavigation else { return XCTFail("then the top sheet") }
         XCTAssertEqual(pages.map(\.type), [.navigationStack])
+    }
+
+    /// The window acknowledges the arrangement it was shown. Its anchor owns the retained exit.
+    func testAnAnchoredSheetIsReleasedWhenItsWindowSaysItWent() throws {
+        AnchoredSheetApplication.register()
+        let runtime = runtime()
+        let window = try window(runtime)
+        (window.native as? NoView)?.keepsClosingSheets = true
+        let sheet = try XCTUnwrap(window.first(type: .sheet))
+        let anchor = try XCTUnwrap(sheet.children.first)
+        let page = try XCTUnwrap(try shown(runtime).first)
+        XCTAssertEqual(anchor.type, .anchor)
+        XCTAssertEqual(page.type, .navigationStack)
+
+        Sheets.editing.wrappedValue = false
+        runtime.pump.turn()
+        XCTAssertTrue(runtime.tree.closingSheets(in: window).first === page)
+        XCTAssertEqual(runtime.tree.exits.count, 1)
+
+        page.sheetWent()
+        page.sheetWent()
+
+        XCTAssertEqual(anchor.lifecycle, .released)
+        XCTAssertEqual(page.lifecycle, .released)
+        XCTAssertEqual(runtime.tree.exits.count, 0, "the window acknowledged the sheet")
+        XCTAssertTrue(runtime.tree.closingSheets(in: window).isEmpty)
     }
 }
 
@@ -222,16 +249,16 @@ private struct SheetsPage: View {
     }
 }
 
-private struct GroupSheetApplication: Application {
+private struct ScopeSheetApplication: Application {
     var body: some Scene {
-        WindowGroup { GroupSheetPage() }
+        WindowGroup { ScopeSheetPage() }
     }
 }
 
-/// A group of one box or another, presenting a sheet.
-private struct GroupSheetPage: View {
+/// A view scope of one box or another, presenting a sheet.
+private struct ScopeSheetPage: View {
     var body: some View {
-        Group {
+        ViewScope {
             if Sheets.picking.wrappedValue {
                 Rectangle()
                     .fill(.steelBlue)

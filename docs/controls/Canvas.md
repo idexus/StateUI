@@ -1,11 +1,11 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # Canvas
 
 A canvas to draw on, one instruction at a time.
 
 ```swift
-@State var dot = Point(40, 40)
+@State var dot = Point(x: 40, y: 40)
 
 Canvas {
     Draw.fillColor(.cornflowerBlue)
@@ -14,6 +14,159 @@ Canvas {
 .height(120)
 .onPointerPressed { point in dot = point }
 ```
+
+## Drawing a frame
+
+Use `Canvas { size in … }` for a drawing that fits its room. Give the canvas a height in a column.
+The size is in local points before drawing transforms. A canvas with no room draws nothing.
+
+```swift
+struct Gauge: View {
+    @State private var share = 0.25
+    @State private var tint = Color.steelBlue
+
+    var body: some View {
+        VStack {
+            Canvas(sampling: $share, $tint) { size, amount, color in
+                Draw.fillColor(color.value)
+                Draw.fillRectangle(x: 0, y: 0,
+                                   width: size.width * amount.value, height: size.height)
+            }
+            .height(16)
+            Slider($share).maximum(1)
+            Button("Fill") {
+                share = 1
+                tint = .orange
+            }
+        }
+        .motionLaw(.eased(.milliseconds(500)), for: $share)
+    }
+}
+```
+
+Each argument is a `MotionSample` of the same instant, in binding order. A changed position,
+destination or speed redraws the canvas. Time alone does not. A late subscriber sees the current
+presentation. The drawing receives its size again when the layout changes.
+
+Capture any other values in `body` before the drawing closure. Reading state inside an
+after-layout drawing cannot subscribe the view to it and may leave the picture stale.
+A drawing cannot write state, post a value or a transform with `Binding.post`, or command
+a movement. Move the change to an event handler. For an independent input use
+`Canvas(value:)` and put the motion law on the canvas. See [a series of temperatures](../interface/styles-and-drawing.md#figures-and-drawings).
+
+## Filling and stroking one curve
+
+Canvas coordinates are local points. Give the canvas room for the endpoints and the stroke. Fill a copy
+closed against the baseline, then stroke the open curve. Stroking the copy would also outline the baseline.
+
+```swift
+let curve = PathGeometry(from: Point(x: 4, y: 44)) { path in
+    path.cubic(to: Point(x: 116, y: 12), control1: Point(x: 60, y: 44), control2: Point(x: 60, y: 12))
+}
+let area: PathGeometry = {
+    var area = curve
+    area.line(to: Point(x: 116, y: 56))
+    area.line(to: Point(x: 4, y: 56))
+    area.close()
+    return area
+}()
+Canvas {
+    Draw.fillColor(.gold)
+    Draw.fillPath(area)
+    Draw.strokeColor(.steelBlue)
+    Draw.lineWidth(3)
+    Draw.strokePath(curve)
+}
+.width(120)
+.height(60)
+```
+
+## A drawing
+
+A canvas runs a list of commands in order. Its closure is ordinary code: a loop, an `if`, a function of yours returning
+commands. A state read there draws it again:
+
+```swift
+struct Bars: View {
+    @State private var values = [3.0, 7, 5, 9, 4]
+
+    var body: some View {
+        VStack {
+            Canvas {
+                for (index, value) in values.enumerated() {
+                    Draw.fillColor(value > 6 ? .orange : .cornflowerBlue)
+                    Draw.fillRoundedRectangle(
+                        x: Double(index) * 44, y: 100 - value * 10, width: 36, height: value * 10, cornerRadius: 4)
+                }
+            }
+            .width(220)
+            .height(100)
+            Button("Shuffle") { values.shuffle() }
+        }
+        .spacing(12)
+    }
+}
+```
+
+## What can be drawn
+
+| Commands | Draw |
+| --- | --- |
+| `fillRectangle`, `fillRoundedRectangle`, `fillEllipse`, `fillArc`, `fillPath` | a figure in the fill's color |
+| `strokeLine`, `strokeRectangle`, `strokeRoundedRectangle`, `strokeEllipse`, `strokeArc`, `strokePath` | an outline |
+| `text(_:x:y:width:height:…)` | words in a box |
+| `fillColor`, `strokeColor`, `textColor`, `lineWidth`, `fontSize`, `opacity` | how what comes after is drawn |
+| `translate`, `rotate`, `scale`, `scaleX`, `scaleY` | where what comes after is, and how large |
+| `saveGraphics`, `restoreGraphics` | the bounds of such a change |
+
+```swift
+@State var share = 0.7
+
+Canvas {
+    Draw.lineWidth(10)
+    Draw.strokeColor(.lightGray)
+    Draw.strokeEllipse(x: 10, y: 10, width: 80, height: 80)
+    Draw.strokeColor(.teal)
+    Draw.strokeArc(x: 10, y: 10, width: 80, height: 80, startAngle: -90, endAngle: share * 360 - 90, clockwise: true, closed: false)
+    Draw.fontSize(18)
+    Draw.text(
+        "\(Int(share * 100)) %", x: 0, y: 0, width: 100, height: 100,
+        horizontalAlignment: .center, verticalAlignment: .center)
+}
+.width(100)
+.height(100)
+.accessibilityLabel("\(Int(share * 100)) % done")
+```
+
+Angles are in degrees from the right, growing clockwise: -90 is the top, 90 the bottom.
+
+## The hand on it
+
+The points a canvas hears are the ones its drawing uses:
+
+```swift
+@State var trail: [Point] = []
+
+Canvas {
+    Draw.fillColor(.steelBlue)
+    for point in trail {
+        Draw.fillEllipse(x: point.x - 3, y: point.y - 3, width: 6, height: 6)
+    }
+}
+.height(160)
+.onPointerPressed { point in trail.append(point) }
+```
+
+A drawing is one picture: nothing in it is focused, read by a screen reader or animated by itself. Give it an
+`.accessibilityLabel` that says its value now, use controls for what the user operates, and
+[shapes](Rectangle.md) for what should travel.
+
+**A canvas has no keyboard.** It takes neither the focus nor `.onKeyPressed`. For a chart worked by keys keep the
+selected bar in a state, draw by it, and put a control beside it that moves it, a `Stepper` or two buttons with a
+`.keyboardShortcut`. A drawing that must have the arrows while it is focused is [a native control of your
+own](../interface/extending.md).
+
+## On each host
 
 Layer: `native`. Every base host presents it with its native toolkit.
 
@@ -36,22 +189,34 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (76)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>36 ✅ · 3 ☑️ · 36 ✓ · 1 –</td><td>custom <code>NSView</code> drawing</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>36 ✅ · 3 ☑️ · 36 ✓ · 1 –</td><td>custom <code>UIView</code> <code>draw(_:)</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>57 ✅ · 5 ☑️ · 10 ✓ · 3 –</td><td>custom <code>View</code> <code>onDraw(Canvas)</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>38 ✅ · 2 ☑️ · 29 ✓ · 6 –</td><td>custom <code>Panel</code> painting a Direct2D <code>SurfaceImageSource</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>43 ✅ · 4 ☑️ · 22 ✓ · 7 –</td><td>custom <code>GtkWidget</code> snapshot</td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>51 ✅ · 1 ☑️ · 21 ✓ · 3 –</td><td><code>&lt;canvas&gt;</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (86)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>43 ✅ · 3 ☑️ · 39 ✓ · 1 –</td><td>custom <code>NSView</code> drawing</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>43 ✅ · 3 ☑️ · 38 ✓ · 2 –</td><td>custom <code>UIView</code> <code>draw(_:)</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>65 ✅ · 5 ☑️ · 11 ✓ · 4 –</td><td>custom <code>View</code> <code>onDraw(Canvas)</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>45 ✅ · 2 ☑️ · 32 ✓ · 6 –</td><td>custom <code>Panel</code> painting a Direct2D <code>SurfaceImageSource</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>53 ✅ · 3 ☑️ · 23 ✓ · 7 –</td><td>custom <code>GtkWidget</code> snapshot</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>59 ✅ · 2 ☑️ · 22 ✓ · 3 –</td><td><code>&lt;canvas&gt;</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Shapes/CanvasContract.swift`.
 
 ## Canvas's own members
 
+| Member | Written | Contract value | What it is |
+| --- | --- | --- | --- |
+| `drawing` | in the initializer | `[DrawCommand]` | What the canvas draws: its instructions, in order. |
+| `program` |  |  | The drawing function evaluated at the allocated size with the current samples. |
+| `input` | in the initializer | `[Double]` | The numeric components of the value supplied to the drawing function. |
+
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.
+
+How far each platform takes them:
+
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>drawing</code></td><td>property</td><td><code>[DrawCommand]</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>program</code></td><td>program</td><td></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>input</code></td><td>property</td><td><code>[Double]</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)
@@ -66,7 +231,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input and holds the keyboard focus, the visual states it enters, and what a screen reader says about it.
+What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -76,8 +241,8 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 <tr><td colspan="9">WinUI 3: UI Automation offers no action of an application's own words.<br>GTK 4: GTK's accessibility offers no action of an application's own words.<br>Web: ARIA offers no action of an application's own words.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onAccessibilityAdjusted</code> (<code>accessibilityAdjusted</code>)</td><td>event</td><td><code>AccessibilityAdjustment</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">–</td><td align="center">–</td></tr>
 <tr><td colspan="9">WinUI 3: UI Automation steps a range by its numbers, which a view made of parts does not say.<br>GTK 4: GTK steps only a range, a role a widget takes as it is made.<br>Web: A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>accessibilityHeading</code></td><td>property</td><td><code>AccessibilityHeadingLevel</code></td><td>native</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: AppKit marks a heading, not its level: every level is a heading.<br>UIKit: UIKit marks a heading, not its level: every level is a heading.<br>Android Views: Android marks a heading, not its level: every level is a heading.<br>GTK 4: GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>accessibilityHeading</code></td><td>property</td><td><code>AccessibilityHeadingLevel</code></td><td>native</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: AppKit marks a heading, not its level: every level is a heading.<br>UIKit: UIKit marks a heading, not its level: every level is a heading.<br>Android Views: Android marks a heading, not its level: every level is a heading.</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>accessibilityHint</code></td><td>property</td><td><code>String</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>accessibilityLabel</code></td><td>property</td><td><code>String</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>accessibilityPresence</code></td><td>property</td><td><code>AccessibilityPresence</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
@@ -86,7 +251,6 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 <tr><td colspan="9">Android Views: A link: Android names no kind for one, and the view is said as what it is.<br>WinUI 3: A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.<br>GTK 4: GTK fixes a widget's role as it is made, and a widget is the kind its class says.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>accessibilityValue</code></td><td>property</td><td><code>String</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">–</td><td align="center">–</td><td align="center">✅</td></tr>
 <tr><td colspan="9">Android Views: Before Android 11 a view says no value of its own words.<br>WinUI 3: A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.<br>GTK 4: GTK says a value only of a range, a role a widget takes as it is made.</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>frame</code></td><td>property</td><td><code>Rect</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>height</code></td><td>property</td><td><code>Double</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>ignoresInput</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center"></td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">Android Views: not realized</td></tr></tbody>
@@ -141,36 +305,40 @@ What every view a layout positions has: where it sits in its layout, the space k
 <tr><td colspan="9">AppKit: only through the host's own: dragAndDrop on Canvas: the drag source and the window's drop routing told by the driver, no dragging session<br>UIKit: only through the host's own: dragAndDrop on Canvas: the drag and drop interactions' handlers called, no drag session<br>Android Views: only through the host's own: dragAndDrop on Canvas: the views' drag listeners' reports told by the driver, no drag started<br>WinUI 3: only through the host's own: dragAndDrop on Canvas: the relay's drag reports told by the driver, no drag WinUI began<br>GTK 4: only through the host's own: dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began<br>Web: only through the host's own: dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>dragText</code></td><td>property</td><td><code>String</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: dragAndDrop on Canvas: the drag source and the window's drop routing told by the driver, no dragging session<br>UIKit: only through the host's own: dragAndDrop on Canvas: the drag and drop interactions' handlers called, no drag session<br>Android Views: only through the host's own: dragAndDrop on Canvas: the views' drag listeners' reports told by the driver, no drag started<br>WinUI 3: only through the host's own: dragAndDrop on Canvas: the relay's drag reports told by the driver, no drag WinUI began<br>GTK 4: only through the host's own: dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began<br>Web: only through the host's own: dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>onDropped</code> (<code>dropped</code>)</td><td>event</td><td><code>String</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>onDropped</code> (<code>textDropped</code>)</td><td>event</td><td><code>String</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session<br>UIKit: only through the host's own: dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session<br>Android Views: only through the host's own: dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started<br>WinUI 3: only through the host's own: dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began<br>GTK 4: only through the host's own: dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began<br>Web: only through the host's own: dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>droppedFileTypes</code></td><td>property</td><td><code>[FileType]</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: dropFiles on Canvas: the window's drop routing told the driver's files, no dragging session<br>UIKit: only through the host's own: dropFiles on Canvas: the drop interaction's handler told the driver's files, no drag session<br>Android Views: only through the host's own: dropFiles on Canvas: the view's drag listener's report told the driver's documents, no drag started<br>WinUI 3: only through the host's own: dropFiles on Canvas: the relay's drop report told the driver's files, no drag WinUI began<br>GTK 4: only through the host's own: dropFiles on Canvas: the drop target's signal told the driver's files, no drag GTK began<br>Web: only through the host's own: dropFiles on Canvas: the DOM's drag events dispatched by the driver with its files, no drag the browser began</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onDragEnded</code> (<code>dragEnded</code>)</td><td>event</td><td></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: dragAndDrop on Canvas: the drag source and the window's drop routing told by the driver, no dragging session<br>UIKit: only through the host's own: dragAndDrop on Canvas: the drag and drop interactions' handlers called, no drag session<br>Android Views: only through the host's own: dragAndDrop on Canvas: the views' drag listeners' reports told by the driver, no drag started<br>WinUI 3: only through the host's own: dragAndDrop on Canvas: the relay's drag reports told by the driver, no drag WinUI began<br>GTK 4: only through the host's own: dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began<br>Web: only through the host's own: dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>onDismissed</code> (<code>dismissed</code>)</td><td>event</td><td><code>(ScreenDirection, Point)</code></td><td>stateUI</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: only through the host's own: pressDown on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pressDown on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pressDown on Canvas: the relay's report of the press handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onDropped</code> (<code>filesDropped</code>)</td><td>event</td><td><code>[ChosenFile]</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: dropFiles on Canvas: the window's drop routing told the driver's files, no dragging session<br>UIKit: only through the host's own: dropFiles on Canvas: the drop interaction's handler told the driver's files, no drag session<br>Android Views: only through the host's own: dropFiles on Canvas: the view's drag listener's report told the driver's documents, no drag started<br>WinUI 3: only through the host's own: dropFiles on Canvas: the relay's drop report told the driver's files, no drag WinUI began<br>GTK 4: only through the host's own: dropFiles on Canvas: the drop target's signal told the driver's files, no drag GTK began<br>Web: only through the host's own: dropFiles on Canvas: the DOM's drag events dispatched by the driver with its files, no drag the browser began</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>onFrameChanged</code> (<code>frameChanged</code>)</td><td>event</td><td><code>[Double]</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridColumn</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridColumnSpan</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridRow</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>gridRowSpan</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>onHeld</code> (<code>held</code>)</td><td>event</td><td></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: only through the host's own: hold on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: hold on Canvas: the view's listening handed the recognizer's states, no touch sent<br>Android Views: The control takes its own press - a drawing, a scroll, a thumb, its buttons: Android tells no long click of it.<br>WinUI 3: WinUI tells a hold of a finger or a pen: a mouse button held is no hold.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>holdDuration</code></td><td>property</td><td><code>Double</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">–</td><td align="center">☑️</td><td align="center">✓</td></tr>
-<tr><td colspan="9">Android Views: Android's long click comes after the system's long-press time: a view keeps no time of its own.<br>WinUI 3: WinUI's hold comes after the system's own time: a view keeps no time of its own.<br>GTK 4: GTK waits from half to twice its long-press time: a time beyond either stands at that end.<br>Web: only through the host's own: read holdDuration of Canvas: the relay's own wait: a page holds no hold of the browser's</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>horizontalAlignment</code></td><td>property</td><td><code>Alignment</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>heldChanged</code></td><td>event</td><td><code>Bool</code></td><td>stateUI</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: only through the host's own: pressDown on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pressDown on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pressDown on Canvas: the relay's report of the press handed to the host, no pointer sent</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridColumn</code></td><td>property</td><td><code>Thresholds&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridColumnSpan</code></td><td>property</td><td><code>Thresholds&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridRow</code></td><td>property</td><td><code>Thresholds&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>gridRowSpan</code></td><td>property</td><td><code>Thresholds&lt;Int&gt;</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>onLongPressed</code> (<code>longPressed</code>)</td><td>event</td><td></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">–</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: only through the host's own: longPress on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: longPress on Canvas: the view's listening handed the recognizer's states, no touch sent<br>Android Views: The control takes its own press - a drawing, a scroll, a thumb, its buttons: Android tells no long click of it.<br>WinUI 3: only through the host's own: longPress on Canvas: the relay's report of the long press handed to the host, no pointer sent</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>longPressDuration</code></td><td>property</td><td><code>Double</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">–</td><td align="center">☑️</td><td align="center">✓</td></tr>
+<tr><td colspan="9">Android Views: Android's long click comes after the system's long-press time: a view keeps no time of its own.<br>WinUI 3: WinUI's long press comes after the system's own time: a view keeps no time of its own.<br>GTK 4: GTK waits from half to twice its long-press time: a time beyond either stands at that end.<br>Web: only through the host's own: read longPressDuration of Canvas: the relay's own wait: a page hears no long press of the browser's</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>horizontalAlignment</code></td><td>property</td><td><code>HorizontalAlignment</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>interaction</code></td><td>program</td><td></td><td>stateUI</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td></tr>
+<tr><td colspan="9">AppKit: only through the host's own: pressDown on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pressDown on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.<br>Web: Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>isDraggable</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: dragAndDrop on Canvas: the drag source and the window's drop routing told by the driver, no dragging session<br>UIKit: only through the host's own: dragAndDrop on Canvas: the drag and drop interactions' handlers called, no drag session<br>Android Views: only through the host's own: dragAndDrop on Canvas: the views' drag listeners' reports told by the driver, no drag started<br>WinUI 3: only through the host's own: dragAndDrop on Canvas: the relay's drag reports told by the driver, no drag WinUI began<br>GTK 4: only through the host's own: dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began<br>Web: only through the host's own: dragAndDrop on Canvas: the DOM's drag events dispatched by the driver, no drag the browser began</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>localDragScope</code></td><td>property</td><td><code>Int</code></td><td>structure</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td></tr>
+<tr><td colspan="9">AppKit: only through the host's own: pressDown on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pressDown on Canvas: the view's listening handed the recognizer's states, no touch sent<br>Android Views: only through the host's own: pressDown on a private drag source: the drag listener's reports told by the driver, no drag started<br>WinUI 3: only through the host's own: pressDown on Canvas: the relay's report of the press handed to the host, no pointer sent<br>GTK 4: only through the host's own: pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began<br>Web: only through the host's own: pressDown on a private drag source: the DOM's drag events told by the driver, no drag the browser began</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>margin</code></td><td>property</td><td><code>Insets</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>panTouchCount</code></td><td>property</td><td><code>Int</code></td><td>structure</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit, UIKit, Android Views: The host layer hears a one-finger pan only; any other <code>panTouchCount</code> turns the pan off.<br>WinUI 3: only through the host's own: pan on Canvas: the relay's report of the press dragged handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onPanUpdated</code> (<code>panUpdated</code>)</td><td>event</td><td><code>(GesturePhase, Point, Point, Point)</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pan on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pan on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pan on Canvas: the relay's report of the press dragged handed to the host, no pointer sent</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>panXChannel</code></td><td>property</td><td><code>Int</code></td><td>structure</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: only through the host's own: pan on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pan on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pan on Canvas: the relay's report of the press dragged handed to the host, no pointer sent</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>panYChannel</code></td><td>property</td><td><code>Int</code></td><td>structure</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: only through the host's own: pan on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pan on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pan on Canvas: the relay's report of the press dragged handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>layoutBody</code></td><td>property</td><td><code>LayoutBody</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>layoutFrame</code></td><td>property</td><td><code>[Double]</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onPinchUpdated</code> (<code>pinchUpdated</code>)</td><td>event</td><td><code>(GesturePhase, Double, Point, Double)</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pinch on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pinch on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pinch on Canvas: the relay's report of the manipulation handed to the host, no touch sent<br>GTK 4: only through the host's own: pinch on Canvas: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onPointerMoved</code> (<code>pointerMoved</code>)</td><td>event</td><td><code>Point?</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
@@ -179,19 +347,27 @@ What every view a layout positions has: where it sits in its layout, the space k
 <tr><td colspan="9">AppKit: only through the host's own: hover on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: hover on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: hover on Canvas: the relay's report of the pointer handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onPointerReleased</code> (<code>pointerReleased</code>)</td><td>event</td><td><code>Point?</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: hover on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: hover on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: hover on Canvas: the relay's report of the pointer handed to the host, no pointer sent</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>presentationFrame</code></td><td>property</td><td><code>[Double]</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>presentationSample</code></td><td>act</td><td><code>() -&gt; PresentationSample</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onRotationUpdated</code> (<code>rotationUpdated</code>)</td><td>event</td><td><code>(GesturePhase, Double, Double)</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: rotate on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: rotate on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: rotate on Canvas: the relay's report of the manipulation handed to the host, no touch sent<br>GTK 4: only through the host's own: rotate on Canvas: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>swipeDirections</code></td><td>property</td><td><code>SwipeDirections</code></td><td>structure</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>swipeDirections</code></td><td>property</td><td><code>ScreenDirections</code></td><td>structure</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pan on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pan on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pan on Canvas: the relay's report of the press dragged handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>swipeThreshold</code></td><td>property</td><td><code>Double</code></td><td>structure</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pan on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pan on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pan on Canvas: the relay's report of the press dragged handed to the host, no pointer sent</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>onSwiped</code> (<code>swiped</code>)</td><td>event</td><td><code>SwipeDirection</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>onSwiped</code> (<code>swiped</code>)</td><td>event</td><td><code>ScreenDirection</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pan on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pan on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pan on Canvas: the relay's report of the press dragged handed to the host, no pointer sent</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>splitLength</code></td><td>property</td><td><code>GridLength</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>takesOneTapPerRun</code></td><td>property</td><td><code>Bool</code></td><td>structure</td><td align="center">✓</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: only through the host's own: tap on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.<br>Android Views: A touch's tap starts its own run: every tap on the view is one, as Android clicks a list's item on every tap.<br>WinUI 3: only through the host's own: tap on Canvas: the relay's report of the tap handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>tapCount</code></td><td>property</td><td><code>Int</code></td><td>structure</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: tap on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: tap on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: tap on Canvas: the relay's report of the tap handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onTapped</code> (<code>tapped</code>)</td><td>event</td><td></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pressDown on Canvas: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pressDown on Canvas: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pressDown on Canvas: the relay's report of the press handed to the host, no pointer sent</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>verticalAlignment</code></td><td>property</td><td><code>Alignment</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>transition</code></td><td>property</td><td><code>Transition</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>transitionID</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>transitionScope</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>verticalAlignment</code></td><td>property</td><td><code>VerticalAlignment</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [StyledElement](tiers/StyledElement.md)
@@ -241,6 +417,6 @@ The language a branch of the interface is written in: the one a screen reader sp
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>language</code></td><td>property</td><td><code>LocaleTag</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>language</code></td><td>property</td><td><code>LanguageTag</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: AppKit gives a view no language of its own: VoiceOver reads it in the system's.<br>Android Views: Android gives a view no language of its own: TalkBack reads it in the system's.<br>GTK 4: GTK gives a widget no language of its own: Orca reads it in the system's.</td></tr></tbody>
 </table>

@@ -8,8 +8,7 @@ extension View {
     ///
     ///     @State private var filtering = false
     ///
-    ///     Button("Filters")
-    ///         .onClicked { filtering = true }
+    ///     Button("Filters") { filtering = true }
     ///         .popover(isPresented: $filtering) { FiltersPanel() }
     ///
     /// The content sizes the popover, and stands with the view whether it shows or not: its state lasts from one
@@ -31,8 +30,7 @@ extension View {
     ///
     ///     @State private var explained: String?
     ///
-    ///     Button("Why?")
-    ///         .onClicked { explained = "Sync" }
+    ///     Button("Why?") { explained = "Sync" }
     ///         .popover(item: $explained) { topic in Text(topic) }
     ///
     /// - Parameters:
@@ -47,7 +45,7 @@ extension View {
             content: {
                 state.wrappedValue.map { item in
                     var shown = content(item).node
-                    shown.identify(item)
+                    shown.identify(LibraryIdentity(item))
                     return [shown]
                 } ?? []
             },
@@ -59,7 +57,8 @@ extension View {
     private func showing(_ popover: PopoverElement) -> Modified {
         modified {
             $0.children.removeAll { $0.type == PopoverContract.nodeType }
-            $0.children.append(popover.node)
+            // A declaration on a path of its own: a bar's action coming and going before it moves it nowhere.
+            $0.appendDeclared(popover.node)
         }
     }
 }
@@ -72,7 +71,7 @@ struct PopoverElement: ElementView {
     /// writes false.
     init(content: @escaping () -> [Node], presented state: Binding<Bool>) {
         node.producer = content
-        self = plain(PresentedElementContract.isPresented.token, by: state, mode: .inOut)
+        self = plain(PresentedElementContract.isPresented.token, by: state, direction: .inOut)
         node.destroying.append { if state.wrappedValue { state.wrappedValue = false } }
     }
 

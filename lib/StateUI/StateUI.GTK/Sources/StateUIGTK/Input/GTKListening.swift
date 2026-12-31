@@ -25,8 +25,9 @@ final class GTKListening {
     private var tapMoved = false
     private var tapHeld = false
 
-    /// Whether the view counts a run of taps, which GTK's click counts; a single tap is the press's.
-    var countsRuns = false
+    /// A tap's place in its window's run, at a point in the window at a time on the pointer's clock; nil where the
+    /// view counts no runs - a single tap is then the press's.
+    var tapRun: ((Point, Duration) -> Int)?
 
     /// Where the press on the view began, while one stands and is the view's own; whether a finger presses.
     private var pressFrom: Point?
@@ -44,8 +45,8 @@ final class GTKListening {
     private var drag = DragRecognition(distance: .eachAxis(x: 0, y: 0))
 
     /// The scale the pinch last said, since it began.
-    private var pinch = PinchStep()
-    private var rotation = RotationStep()
+    private var pinch = PinchSteps()
+    private var rotation = RotationSteps()
 
     /// The drag a press with Alt is, read as two fingers, while the view hears a pinch or a rotation; where that
     /// press went down, and whether one is under way.
@@ -58,6 +59,27 @@ final class GTKListening {
     private var handLast = Point(x: 0, y: 0)
     private var handPending = false
     private var handTaking = false
+
+    /// Whether a press of the hand's is down and told: its end is told once, by GTK's cancel or by the drag's end.
+    private var handDown = false
+
+    /// The widget the hand's moves are measured in, which the hand itself does not move - the layout placing the
+    /// view, else the widget above it - and where the press went down, in the view and there. A drag's offset is
+    /// the widget's own, and a widget the hand takes comes after it.
+    /// Design: docs/design/platforms/gtk/input.md#the-hand-over-a-layout
+    var handSpace: (() -> GTKWidget?)?
+    private var handFrom = Point(x: 0, y: 0)
+    private var handFromInSpace = Point(x: 0, y: 0)
+
+    /// `point` of the view as it stands now, in the widget the hand is measured in.
+    private func inHandSpace(_ point: Point) -> Point {
+        guard let space = handSpace?() ?? gtk_widget_get_parent(widget) else { return point }
+
+        var from = graphene_point_t(x: Float(point.x), y: Float(point.y))
+        var to = graphene_point_t()
+        guard gtk_widget_compute_point(widget, space, &from, &to) != 0 else { return point }
+        return Point(x: Double(to.x), y: Double(to.y))
+    }
 
     init(widget: GTKWidget, number: Int64) {
         self.widget = widget
@@ -73,7 +95,7 @@ final class GTKListening {
                 for controller in made { gtk_widget_add_controller(widget, controller) }
                 controllers[kind] = made
             } else {
-                for controller in controllers[kind] ?? [] { gtk_widget_remove_controller(widget, controller) }
+                for controller in controllers[kind] ?? [] { GTKControllers.takeOff(controller, from: widget) }
                 controllers[kind] = nil
             }
         }
@@ -87,7 +109,7 @@ final class GTKListening {
             gtk_widget_add_controller(widget, drag)
             mirroredDrag = drag
         } else if !mirrors, let drag = mirroredDrag {
-            gtk_widget_remove_controller(widget, drag)
+            GTKControllers.takeOff(drag, from: widget)
             mirroredDrag = nil
         }
     }
@@ -100,7 +122,8 @@ final class GTKListening {
     private func makeControllers(for kind: Hearing) -> [OpaquePointer] {
         switch kind {
         case .taps: [makeTaps(), makePress()]
-        case .holds: [makeHold()]
+        case .presses: [makePress()]
+        case .longPresses: [makeLongPress()]
         case .pointer: makePointer()
         case .drags: [makeDrag()]
         case .hand: makeHand()
@@ -126,7 +149,14 @@ final class GTKListening {
             let number = viewNumber(data)
             nonisolated(unsafe) let gesture = gesture
             MainActor.assumeIsolated {
-                GTKListening.find(number)?.tapReleased(OpaquePointer(gesture), run: Int(run), at: Point(x: x, y: y))
+                let click = OpaquePointer(gesture)
+                // A finger's taps are its view's own run - GTK's count; a pointer's are its window's.
+                let device: OpaquePointer? = gtk_event_controller_get_current_event_device(click)
+                let finger = device.map { gdk_device_get_source($0) == GDK_SOURCE_TOUCHSCREEN } ?? false
+                let pointer = finger ? nil : GTKListening.onWindow(click).map {
+                    ($0, Duration.milliseconds(gtk_event_controller_get_current_event_time(click)))
+                }
+                GTKListening.find(number)?.tapReleased(click, run: Int(run), at: Point(x: x, y: y), pointer: pointer)
             }
         }
         return click
@@ -147,14 +177,30 @@ final class GTKListening {
     }
 
     /// A press let go: a tap where it has not moved and is let go over the view, claimed so no view around it
-    /// answers it too.
-    func tapReleased(_ gesture: OpaquePointer?, run: Int, at point: Point) {
+    /// answers it too - a pointer's place in its run the window's (`tapRun`), from where it let go on the window and
+    /// when; GTK's own count (`run`) is the gesture's alone, and stands for a finger, whose taps are each view's own,
+    /// and where no event tells the pointer.
+    /// Design: docs/design/host/runtime.md#a-run-of-taps
+    func tapReleased(_ gesture: OpaquePointer?, run: Int, at point: Point, pointer: (at: Point, time: Duration)? = nil) {
         defer { tapMoved = false }
         guard !tapMoved, !tapHeld, gtk_widget_contains(widget, point.x, point.y) != 0 else { return }
 
-        guard countsRuns else { return }
+        guard let tapRun else { return }
         if let gesture { gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_CLAIMED) }
-        tell(.tap(run: run))
+        tell(.tap(run: pointer.map { tapRun($0.at, $0.time) } ?? run))
+    }
+
+    /// The double click of `widget`'s settings, as a run of taps: its time and its distance.
+    static func doubleClick(of widget: GTKWidget) -> TapRun {
+        func setting(_ name: String) -> Int32 {
+            var value = GValue()
+            g_value_init(&value, g_type_from_name("gint"))
+            defer { g_value_unset(&value) }
+            g_object_get_property(UnsafeMutablePointer<GObject>(gtk_widget_get_settings(widget)), name, &value)
+            return g_value_get_int(&value)
+        }
+        return TapRun(
+            interval: .milliseconds(Int(setting("gtk-double-click-time"))), slop: Double(setting("gtk-double-click-distance")))
     }
 
     // MARK: - A press as a button takes it
@@ -224,13 +270,13 @@ final class GTKListening {
         var box = graphene_rect_t()
         guard gtk_widget_compute_bounds(widget, widget, &box) != 0 else { return }
         let at = Point(x: point.x - Double(box.origin.x), y: point.y - Double(box.origin.y))
-        let size = LayoutSize(width: Double(box.size.width), height: Double(box.size.height))
+        let size = Size(width: Double(box.size.width), height: Double(box.size.height))
         _ = tell(.press(phase, at: at, size: size, byFinger: pressByFinger))
     }
 
-    // MARK: - A press held
+    // MARK: - A long press
 
-    private func makeHold() -> OpaquePointer {
+    private func makeLongPress() -> OpaquePointer {
         let hold = gtk_gesture_long_press_new()!
         connectSignal(UnsafeMutableRawPointer(hold), "pressed", number: number) { (gesture, _: Double, _: Double, data) in
             let number = viewNumber(data)
@@ -240,30 +286,30 @@ final class GTKListening {
         return hold
     }
 
-    /// GTK's long press came: a press not yet a drag is the hold's, by the host layer's rule - claimed, so no view
+    /// GTK's long press came: a press not yet a drag is the long press's, by the host layer's rule - claimed, so no view
     /// around it answers it, and no tap as it lets go.
-    /// Design: docs/design/platforms/gtk/input.md#a-press-held
+    /// Design: docs/design/platforms/gtk/input.md#a-long-press
     func held(_ gesture: OpaquePointer?) {
-        guard drag.held() else { return }
+        guard drag.longPressed() else { return }
         tapHeld = true
         if let gesture { gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_CLAIMED) }
-        tell(.hold)
+        tell(.longPress)
     }
 
-    /// Waits `milliseconds` for a hold - between half and twice GTK's long-press time, the most GTK waits apart from
+    /// Waits `milliseconds` for a long press - between half and twice GTK's long-press time, the most GTK waits apart from
     /// it - or GTK's own time for nil.
     func wait(_ milliseconds: Double?) {
-        guard let hold = controllers[.holds]?.first else { return }
-        let factor = milliseconds.map { $0 / Self.longPressTime(of: widget) } ?? 1
+        guard let hold = controllers[.longPresses]?.first else { return }
+        let factor = milliseconds.map { $0 / Self.platformLongPressTime(of: widget) } ?? 1
         gtk_gesture_long_press_set_delay_factor(hold, min(max(factor, 0.5), 2))
     }
 
-    /// How long the view's hold waits, in milliseconds; nil while it listens for none.
-    var holdTime: Double? {
-        controllers[.holds]?.first.map { gtk_gesture_long_press_get_delay_factor($0) * Self.longPressTime(of: widget) }
+    /// How long the view's long press waits, in milliseconds; nil while it listens for none.
+    var longPressTime: Double? {
+        controllers[.longPresses]?.first.map { gtk_gesture_long_press_get_delay_factor($0) * Self.platformLongPressTime(of: widget) }
     }
 
-    private static func longPressTime(of widget: GTKWidget) -> Double {
+    private static func platformLongPressTime(of widget: GTKWidget) -> Double {
         var value = GValue()
         g_value_init(&value, g_type_from_name("gint"))
         defer { g_value_unset(&value) }
@@ -391,6 +437,11 @@ final class GTKListening {
             nonisolated(unsafe) let gesture = gesture
             MainActor.assumeIsolated { GTKListening.find(number)?.handEnded(OpaquePointer(gesture)) }
         }
+        // GTK's own word that it took the press away, said before any end of the drag it may tell after.
+        connectSignal(UnsafeMutableRawPointer(drag), "cancel", number: number) { (_, _: UnsafeMutableRawPointer?, data) in
+            let number = viewNumber(data)
+            MainActor.assumeIsolated { GTKListening.find(number)?.handCancelled() }
+        }
 
         let scroll = gtk_event_controller_scroll_new(GTK_EVENT_CONTROLLER_SCROLL_BOTH_AXES)!
         connectSignal(UnsafeMutableRawPointer(scroll), "scroll-begin", number: number) { controller, data in
@@ -417,13 +468,13 @@ final class GTKListening {
         return [drag, scroll]
     }
 
-    /// The hand at `phase`, having moved what is under it by `moved`, lifting at `speed` where told, at `time` on the
-    /// events' clock, a press going down at `point` of the view: the host's entry. Whether the layout took it.
+    /// The hand at `phase`, having moved what is under it by `moved`, lifting at `velocity` where told, at `time` on
+    /// the events' clock, a press going down at `point` of the view: the host's entry. Whether the layout took it.
     @discardableResult
     func hand(
-        _ phase: GesturePhase, moved: Point, speed: Point? = nil, at time: Double? = nil, point: Point? = nil
+        _ phase: GesturePhase, moved: Point, velocity: Point? = nil, at time: Double? = nil, point: Point? = nil
     ) -> Bool {
-        tell(.hand(phase, moved: moved, speed: speed, at: time, point: point))
+        tell(.hand(phase, moved: moved, velocity: velocity, at: time, point: point))
     }
 
     /// A press going down at `point` of the view: told where at once - a press standing still may hold a view. A
@@ -433,15 +484,22 @@ final class GTKListening {
             gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_DENIED)
             return
         }
+        handDown = true
         handPending = true
         handTaking = false
         handLast = Point(x: 0, y: 0)
+        handFrom = point
+        handFromInSpace = inHandSpace(point)
         hand(.began, moved: .zero, at: Self.time(of: gesture), point: point)
     }
 
     /// The drag moved: past the threshold its first move says whose it is - claimed for the layout, so no view
     /// around it drags or scrolls with it, or denied, for a scroller holding it to take.
     private func handUpdated(_ gesture: OpaquePointer?, offset: Point) {
+        // How far the press has come where the hand is measured: the drag's own offset is the widget's, which
+        // comes after the hand.
+        let here = inHandSpace(Point(x: handFrom.x + offset.x, y: handFrom.y + offset.y))
+        let offset = Point(x: here.x - handFromInSpace.x, y: here.y - handFromInSpace.y)
         if handPending {
             guard dragDistance.isPassed(by: offset) else { return }
 
@@ -457,7 +515,9 @@ final class GTKListening {
 
     /// The press let go or taken away: told whatever it moved - a press that held a view and never moved lets it go.
     private func handEnded(_ gesture: OpaquePointer?) {
+        guard handDown else { return }
         defer {
+            handDown = false
             handPending = false
             handTaking = false
         }
@@ -468,6 +528,16 @@ final class GTKListening {
             letGo = type == GDK_BUTTON_RELEASE || type == GDK_TOUCH_END
         }
         hand(letGo ? .ended : .cancelled, moved: .zero, at: Self.time(of: gesture))
+    }
+
+    /// GTK took the press away - a touch cancelled, a grab broken, its controller reset: the hand ends as
+    /// cancelled, and the end of the drag GTK may tell after says nothing more.
+    func handCancelled() {
+        guard handDown else { return }
+        handDown = false
+        handPending = false
+        handTaking = false
+        hand(.cancelled, moved: .zero)
     }
 
     /// A scroll step: a wheel's notches - parts of one for a fine wheel - or a touchpad's move of what is under the
@@ -551,7 +621,7 @@ final class GTKListening {
         var y = 0.0
         let center: Point? = if let gesture, gtk_gesture_is_active(gesture) != 0,
                                 gtk_gesture_get_bounding_box_center(gesture, &x, &y) != 0 { Point(x: x, y: y) } else { nil }
-        let at = PinchStep.share(
+        let at = PinchSteps.share(
             of: center, width: Double(gtk_widget_get_width(widget)), height: Double(gtk_widget_get_height(widget)))
         tell(.pinch(phase, scale: step, at: at))
     }
@@ -651,7 +721,7 @@ final class GTKListening {
         return .eachAxis(x: threshold, y: threshold)
     }
 
-    private static func dragThreshold(of widget: GTKWidget) -> Double {
+    static func dragThreshold(of widget: GTKWidget) -> Double {
         var value = GValue()
         g_value_init(&value, g_type_from_name("gint"))
         defer { g_value_unset(&value) }

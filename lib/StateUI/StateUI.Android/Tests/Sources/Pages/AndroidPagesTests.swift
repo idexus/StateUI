@@ -11,7 +11,21 @@ import XCTest
 final class AndroidPagesTests: XCTestCase {
     static var allTests: [(String, (AndroidPagesTests) -> () throws -> Void)] {
         [
+            ("testAClosedEditorLeavesHardwareInputOnANeutralView", testAClosedEditorLeavesHardwareInputOnANeutralView),
+            ("testAFullScreenSheetsBarDeterminesTheStatusWords", testAFullScreenSheetsBarDeterminesTheStatusWords),
+            ("testSystemBackPopsAHiddenBarPageBeforeItsSheet", testSystemBackPopsAHiddenBarPageBeforeItsSheet),
+            ("testTheStatusWordsFollowTheDetailColumnsTabBar", testTheStatusWordsFollowTheDetailColumnsTabBar),
+            ("testAnOpenToolbarPickerChoosesTheDocumentItShowed", testAnOpenToolbarPickerChoosesTheDocumentItShowed),
+            ("testAFootBarsActionsStandClearOfTheSystemsSides", testAFootBarsActionsStandClearOfTheSystemsSides),
+            ("testAScrollerKeepsClearAcrossItsStationaryAxis", testAScrollerKeepsClearAcrossItsStationaryAxis),
+            ("testAPageWhoseContentIsHiddenStandsItsBars", testAPageWhoseContentIsHiddenStandsItsBars),
+            ("testAProgramTakingASearchOffTheBarKeepsItsWords", testAProgramTakingASearchOffTheBarKeepsItsWords),
+            ("testASearchThatGoesTakesItsMagnifierWithIt", testASearchThatGoesTakesItsMagnifierWithIt),
+            ("testTheSearchActionTakesTheFieldsEnablement", testTheSearchActionTakesTheFieldsEnablement),
+            ("testTheStatusBarsWordsAreTheThemesAboveAStacksTopInset", testTheStatusBarsWordsAreTheThemesAboveAStacksTopInset),
             ("testADrawerStandsAtTheEdgeTheLanguageStartsFrom", testADrawerStandsAtTheEdgeTheLanguageStartsFrom),
+            ("testABarsActionShowingItsWordsAloneStandsWithoutItsPicture", testABarsActionShowingItsWordsAloneStandsWithoutItsPicture),
+            ("testSingleWindowPageAttachesItsNativeToolbarsAsTheirItemsChange", testSingleWindowPageAttachesItsNativeToolbarsAsTheirItemsChange),
             ("testAStackShowsItsTopPageUnderItsBarAndGoesBack", testAStackShowsItsTopPageUnderItsBarAndGoesBack),
             ("testAPageStandsOnTheThemesGroundWhereTheWindowPaintsNone", testAPageStandsOnTheThemesGroundWhereTheWindowPaintsNone),
             ("testAPageStandsOnItsWindowsColor", testAPageStandsOnItsWindowsColor),
@@ -21,34 +35,44 @@ final class AndroidPagesTests: XCTestCase {
             ("testABarsColorTravelsOnTheDisplaysFrames", testABarsColorTravelsOnTheDisplaysFrames),
             ("testAPushAndAPopAreHeardByThePagesInOrder", testAPushAndAPopAreHeardByThePagesInOrder),
             ("testTheBarOpensTheSidebarAndBackClosesIt", testTheBarOpensTheSidebarAndBackClosesIt),
+            ("testADetailWhoseLastTabWentKeepsTheSidebarsToggle", testADetailWhoseLastTabWentKeepsTheSidebarsToggle),
+            ("testEmptySidebarTabsLeaveNoOldActions", testEmptySidebarTabsLeaveNoOldActions),
             ("testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt", testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt),
             ("testTheSidebarBesideTheDetailMovesWithIt", testTheSidebarBesideTheDetailMovesWithIt),
+            ("testTheDetailsWordsStandWhereTheSidebarRests", testTheDetailsWordsStandWhereTheSidebarRests),
+            ("testWithMotionReducedTheDetailsWordsRestAsTallAsTheyAre", testWithMotionReducedTheDetailsWordsRestAsTallAsTheyAre),
+            ("testEveryBoxOfAScrolledPageFollowsTheSlide", testEveryBoxOfAScrolledPageFollowsTheSlide),
             ("testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack", testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack),
-            ("testAPushedPageShowsOnlyTheWayBackWhereTheSplitViewOffersNoToggle", testAPushedPageShowsOnlyTheWayBackWhereTheSplitViewOffersNoToggle),
+            ("testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle", testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle),
             ("testTheSidebarsBarStandsAsHighAsTheDetails", testTheSidebarsBarStandsAsHighAsTheDetails),
             ("testTheSidebarBesideTheDetailStandsApartByALine", testTheSidebarBesideTheDetailStandsApartByALine),
             ("testALayoutWhileTheDrawerSlidesLeavesItSliding", testALayoutWhileTheDrawerSlidesLeavesItSliding),
             ("testASidebarWithNoPictureOpensFromTheMenuGlyph", testASidebarWithNoPictureOpensFromTheMenuGlyph),
             ("testAClosedDrawerStandsInvisible", testAClosedDrawerStandsInvisible),
             ("testADrawerUnderAClearWindowStandsOnASurfaceOfItsOwn", testADrawerUnderAClearWindowStandsOnASurfaceOfItsOwn),
-            ("testATabChosenShowsItsPageAndSaysSo", testATabChosenShowsItsPageAndSaysSo),
+            ("testATabSelectedShowsItsPageAndSaysSo", testATabSelectedShowsItsPageAndSaysSo),
             ("testTheRowMarksTheTabShown", testTheRowMarksTheTabShown),
             ("testAPagesToolbarItemsAreTheBarsActions", testAPagesToolbarItemsAreTheBarsActions),
             ("testGroupsBehindTheOverflowAreSectionsOfItsMenu", testGroupsBehindTheOverflowAreSectionsOfItsMenu),
+            ("testThePagesSearchIsTheBarsSearchActionHoldingItsField", testThePagesSearchIsTheBarsSearchActionHoldingItsField),
+            ("testASearchStandsOnTheBarItIsWrittenOn", testASearchStandsOnTheBarItIsWrittenOn),
+            ("testCollapsingTheBarsSearchEmptiesItsState", testCollapsingTheBarsSearchEmptiesItsState),
             ("testALeadingGroupStandsFirstAmongTheActions", testALeadingGroupStandsFirstAmongTheActions),
             ("testTheBarsActionsStandInItsWordsColor", testTheBarsActionsStandInItsWordsColor),
             ("testABarGivenNoForegroundStandsInTheThemesAgain", testABarGivenNoForegroundStandsInTheThemesAgain),
             ("testActionsCaptionedAlikeStandWhereEachIsPlaced", testActionsCaptionedAlikeStandWhereEachIsPlaced),
-            ("testAPagesTitleViewStandsInTheBarInPlaceOfItsTitle", testAPagesTitleViewStandsInTheBarInPlaceOfItsTitle),
+            ("testTheBarRestoresSearchOnReturnToThePage", testTheBarRestoresSearchOnReturnToThePage),
             ("testAStackAndItsPagesSayHowTheBarAndThePageLook", testAStackAndItsPagesSayHowTheBarAndThePageLook),
             ("testTabsOfStacksOnAStackStandUnderOneBar", testTabsOfStacksOnAStackStandUnderOneBar),
             ("testATabsAndAnActionsPicturesStandAtTheIconSize", testATabsAndAnActionsPicturesStandAtTheIconSize),
             ("testASheetPresentsOverThePageAndBackTakesItDown", testASheetPresentsOverThePageAndBackTakesItDown),
             ("testASheetStandsOnACardAsLargeAsItsPageInAWideWindow", testASheetStandsOnACardAsLargeAsItsPageInAWideWindow),
+            ("testASheetsCardHoldsTheBarAtItsPagesFoot", testASheetsCardHoldsTheBarAtItsPagesFoot),
             ("testASheetCrossesFromCardToWindowAsTheWindowDoes", testASheetCrossesFromCardToWindowAsTheWindowDoes),
             ("testAPageStandsClearOfTheSystemsBarsUnlessItSaysSo", testAPageStandsClearOfTheSystemsBarsUnlessItSaysSo),
             ("testARootDrawnEdgeToEdgeHearsTheStatusBar", testARootDrawnEdgeToEdgeHearsTheStatusBar),
             ("testAStacksBarReachesUnderTheStatusBar", testAStacksBarReachesUnderTheStatusBar),
+            ("testAStacksInsetsStandAroundItsBarAndItsPages", testAStacksInsetsStandAroundItsBarAndItsPages),
             ("testAPagesScrollerUnderTheNavigationBarKeepsItsLastRowClear", testAPagesScrollerUnderTheNavigationBarKeepsItsLastRowClear),
             ("testAPagesScrollerKeepsTheBarsClearAsItsAxesChange", testAPagesScrollerKeepsTheBarsClearAsItsAxesChange),
             ("testASheetStaysAsTheArrangementUnderItChanges", testASheetStaysAsTheArrangementUnderItChanges),
@@ -56,14 +80,113 @@ final class AndroidPagesTests: XCTestCase {
             ("testThePageUnderPagesTheProgramTakesDownShowsAgain", testThePageUnderPagesTheProgramTakesDownShowsAgain),
             ("testAnArrangementTheWindowShowsInsteadAppears", testAnArrangementTheWindowShowsInsteadAppears),
             ("testTheWindowsOverlayStandsOverItsPagesAndLetsATouchBesideItThrough", testTheWindowsOverlayStandsOverItsPagesAndLetsATouchBesideItThrough),
+            ("testTabsInTheDetailHaveTheColumnsBar", testTabsInTheDetailHaveTheColumnsBar),
+            ("testAnUnboundTabChangesTheBarOfTheStackAroundIt", testAnUnboundTabChangesTheBarOfTheStackAroundIt),
+            ("testTheStatusBarFollowsOnlyTheTabBarUnderIt", testTheStatusBarFollowsOnlyTheTabBarUnderIt),
+            ("testTheDriverCanPressTheActionItReadsOnALoneTab", testTheDriverCanPressTheActionItReadsOnALoneTab),
         ]
+    }
+
+    func testSingleWindowPageAttachesItsNativeToolbarsAsTheirItemsChange() {
+        onMainActor {
+            let showsTop = State(wrappedValue: true), showsFoot = State(wrappedValue: true)
+            let host = AndroidRuntime.running {
+                Text("Desk")
+                    .toolbar { if showsTop.wrappedValue { Button("Keep layout") {} } }
+                    .toolbar(.bottom) { if showsFoot.wrappedValue { Text("Saved") } }
+            }
+            defer { host.finish() }
+            let toolbar = Java.findClass("android/widget/Toolbar")
+            @MainActor func count(in view: jobject) -> Int {
+                if Java.jni.IsInstanceOf(Java.env, view, toolbar) != 0 { return 1 }
+                guard Java.jni.IsInstanceOf(Java.env, view, JavaAPI.viewGroup) != 0 else { return 0 }
+                return (0..<Java.callInt(view, TestJava.getChildCount)).reduce(0) { result, index in
+                    result + (Java.callObject(view, TestJava.getChildAt, .int(index)).map { count(in: $0) } ?? 0)
+                }
+            }
+            @MainActor func attached() -> Int { Java.frame { count(in: host.root.reference) } }
+            host.layOut()
+            XCTAssertEqual(attached(), 2, "the native action bar and status toolbar")
+            showsTop.wrappedValue = false
+            host.settle { attached() == 1 }
+            XCTAssertEqual(attached(), 1)
+            showsFoot.wrappedValue = false
+            host.settle { attached() == 0 }
+            XCTAssertEqual(attached(), 0, "a page with no toolbar items shows no bar")
+            showsTop.wrappedValue = true
+            host.settle { attached() == 1 }
+            XCTAssertEqual(attached(), 1, "the same page's action bar comes back")
+        }
+    }
+
+    /// The bar of tabs in a sidebar's detail stands under the system's status bar, whose words are read on it.
+    func testTheStatusWordsFollowTheDetailColumnsTabBar() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                SidebarView {
+                    Text("Folders")
+                } detail: {
+                    TabView([0, 1]) { index in
+                        Text("Page \(index)").pageTitle("Tab \(index)")
+                    }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            driver.standUnderSystemBars(top: 24, bottom: 0)
+            driver.step()
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            XCTAssertTrue(split.detailColumn.showsBar)
+            XCTAssertEqual(split.detailColumn.bar.words, .light)
+            XCTAssertEqual(host.statusWords, .light,
+                           "the system drew dark words on the dark detail bar")
+        }
+    }
+
+    /// A bar's menu left open as its picker's options move chooses the value its row was shown for: Android keeps the native
+    /// items, and two documents of one name read alike.
+    func testAnOpenToolbarPickerChoosesTheDocumentItShowed() throws {
+        try onMainActor {
+            let documents = State(wrappedValue: ["Document#1", "Document#2"])
+            let chosen = State<String?>(wrappedValue: nil)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Draft").toolbar {
+                        Picker(documents.wrappedValue, selection: chosen.projectedValue) {
+                            _ in "Document"
+                        }
+                        .placeholder("Choose")
+                    }
+                } destination: { _ in Text("Next") }
+            }
+            let stack = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+            let menu = try XCTUnwrap(Java.callObject(stack.bar.reference, TestMenus.getMenu))
+            let menus = Java.findClass("android/view/Menu")
+            let find = Java.method(menus, "findItem", "(I)Landroid/view/MenuItem;")
+            let submenu = Java.method(
+                Java.findClass("android/view/MenuItem"),
+                "getSubMenu", "()Landroid/view/SubMenu;")
+            let head = try XCTUnwrap(Java.callObject(menu, find, .int(1)))
+            let opened = JavaObject(try XCTUnwrap(Java.callObject(head, submenu)))
+            let choose = Java.method(menus, "performIdentifierAction", "(II)Z")
+
+            documents.wrappedValue.reverse()
+            host.runtime.pump.turn()
+
+            XCTAssertTrue(Java.callBool(opened.reference, choose, .int(3), .int(0)))
+            host.runtime.pump.turn()
+            XCTAssertEqual(chosen.wrappedValue, "Document#2",
+                           "the open toolbar menu chose the other document")
+        }
     }
 
     /// The root under a bar with its title and no way back; a pushed page with the way back; back pops it.
     func testAStackShowsItsTopPageUnderItsBarAndGoesBack() throws {
         try onMainActor {
             let path = State(wrappedValue: [Int]())
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(path.projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { number in
@@ -71,7 +194,7 @@ final class AndroidPagesTests: XCTestCase {
                 }
             }
             host.layOut()
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertEqual(navigation.bar.content.title, "Root")
             XCTAssertEqual(navigation.bar.content.navigation, .none)
             XCTAssertFalse(host.goBack(), "no way back from the root")
@@ -88,12 +211,54 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
+    func testAClosedEditorLeavesHardwareInputOnANeutralView() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            defer { driver.close() }
+            let path = State(wrappedValue: [Int]())
+            let actions = State(wrappedValue: 0)
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    TextField("Scan")
+                } destination: { _ in
+                    Button("Confirm") { actions.wrappedValue += 1 }
+                }
+            }
+            let host = try XCTUnwrap(driver.runtime)
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            let root = host.root.reference
+            let focused = Java.method(JavaAPI.view, "isFocused", "()Z")
+            let focusable = Java.method(JavaAPI.view, "isFocusable", "()Z")
+            let initial = Java.callBool(root, focusable)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            driver.step()
+            path.wrappedValue = [1]
+            for _ in 0..<30 {
+                driver.step()
+                if Java.callBool(root, focused) { break }
+            }
+            XCTAssertTrue(Java.callBool(root, focused), "input must leave the detached editor: \(TestWindow.focused)")
+            TestWindow.press(key: 66) {}
+            driver.step()
+            XCTAssertEqual(actions.wrappedValue, 0)
+            XCTAssertTrue(host.goBack())
+            for _ in 0..<30 {
+                driver.step()
+                if Java.callBool(editor.reference, JavaAPI.isAttachedToWindow) { break }
+            }
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            driver.step()
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.hasFocus))
+            XCTAssertEqual(Java.callBool(root, focusable), initial)
+        }
+    }
+
     /// A page stands on an opaque ground - every page of a stack, the one pushed too - so a page sliding over another
     /// hides it: the theme's where the window paints no color.
     func testAPageStandsOnTheThemesGroundWhereTheWindowPaintsNone() throws {
         try onMainActor {
             let path = State(wrappedValue: [Int]())
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(path.projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { number in
@@ -125,7 +290,7 @@ final class AndroidPagesTests: XCTestCase {
                     }
                 }
             })
-            let host = AndroidRenderer.start(context: TestContext.window, root: TestJava.root(), density: 2)
+            let host = AndroidRuntime.start(context: TestContext.window, root: TestJava.root(), density: 2)
             defer {
                 Java.callStatic(
                     JavaAPI.environment, JavaAPI.setWindowBackground, .object(TestContext.window.reference), .int(0),
@@ -143,7 +308,7 @@ final class AndroidPagesTests: XCTestCase {
     func testTabsOnAStackNameTheBarByTheirOwnTitle() throws {
         try onMainActor {
             let path = State(wrappedValue: [Int]())
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(path.projectedValue) {
                     TitledPage(title: "Items and Cards")
                 } destination: { _ in
@@ -151,7 +316,7 @@ final class AndroidPagesTests: XCTestCase {
                 }
             }
             host.layOut()
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertEqual(navigation.bar.content.title, "Items and Cards")
 
             path.wrappedValue = [1]
@@ -161,19 +326,19 @@ final class AndroidPagesTests: XCTestCase {
     }
 
     /// Words on a bar the tree paints stand light on a dark bar and dark on a light one, where the tree writes no
-    /// color for them (`BandWords`).
+    /// color for them (`BandTextColor`).
     func testWordsOnAPaintedBarFollowHowDarkItIs() throws {
         try onMainActor {
             let dark = State(wrappedValue: true)
             let (navy, yellow) = (Color(red: 0, green: 0, blue: 128), Color(red: 255, green: 230, blue: 0))
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { _ in TitledPage(title: "Pushed") }
                     .barBackground(dark.wrappedValue ? navy : yellow)
             }
             host.layOut()
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertEqual(navigation.bar.content.foreground, .color(red: 255, green: 255, blue: 255, alpha: 255))
 
             dark.wrappedValue = false
@@ -187,7 +352,7 @@ final class AndroidPagesTests: XCTestCase {
     func testTheStatusBarsWordsFollowThePaintedBarUnderThem() throws {
         onMainActor {
             let navy = State(wrappedValue: true)
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { _ in TitledPage(title: "Pushed") }
@@ -200,7 +365,7 @@ final class AndroidPagesTests: XCTestCase {
             host.runtime.pump.turn()
             XCTAssertEqual(host.statusWords, .dark, "over a light one")
 
-            let plain = AndroidRenderer.running(reducesMotion: true) {
+            let plain = AndroidRuntime.running(reducesMotion: true) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { _ in TitledPage(title: "Pushed") }
@@ -215,17 +380,17 @@ final class AndroidPagesTests: XCTestCase {
     func testABarsColorTravelsOnTheDisplaysFrames() throws {
         try onMainActor {
             let first = State(wrappedValue: true)
-            let clock = TestClock()
-            let host = AndroidRenderer.running(clock: clock) {
+            let clock = DriverClock()
+            let host = AndroidRuntime.running(clock: clock) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { _ in TitledPage(title: "Pushed") }
                     .barBackground(first.wrappedValue ? Color(red: 200, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 200))
             }
             host.layOut()
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             let (start, end) = (
-                HostValue.color(red: 200, green: 0, blue: 0, alpha: 255), HostValue.color(red: 0, green: 0, blue: 200, alpha: 255))
+                MemberValue.color(red: 200, green: 0, blue: 0, alpha: 255), MemberValue.color(red: 0, green: 0, blue: 200, alpha: 255))
             XCTAssertEqual(navigation.bar.content.background, start)
 
             first.wrappedValue = false
@@ -248,7 +413,7 @@ final class AndroidPagesTests: XCTestCase {
         onMainActor {
             let path = State(wrappedValue: [Int]())
             let log = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(path.projectedValue) {
                     TitledPage(title: "Root", log: log)
                 } destination: { number in
@@ -261,7 +426,7 @@ final class AndroidPagesTests: XCTestCase {
             path.wrappedValue.append(1)
             host.runtime.pump.turn()
             XCTAssertEqual(log.values, [
-                "Root navigatingFrom", "Root disappearing", "Root navigatedFrom",
+                "Root disappearing", "Root navigatedFrom",
                 "Pushed appearing", "Pushed navigatedTo",
             ])
 
@@ -273,26 +438,76 @@ final class AndroidPagesTests: XCTestCase {
     }
 
     /// A sidebar in a language written right to left is a drawer at the right edge, the edge that language starts
+    /// A bar's action showing its words alone stands with no picture beside them: read from the bar as it is laid out
+    /// - its words shown, none of its picture's pixels - as the driver reads it.
+    func testABarsActionShowingItsWordsAloneStandsWithoutItsPicture() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: false) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Page").pageTitle("Page").toolbar {
+                        Button {} label: { Label("Save", icon: "test_dot.png") }.shows(.textOnly).id("save")
+                    }
+                } destination: { _ in Text("Pushed") }
+            }
+            defer { driver.close() }
+            for _ in 0..<5 { driver.step() }
+            let save = try XCTUnwrap(tree.root?.first(id: .named("save")))
+
+            XCTAssertEqual(try driver.held(TextAndIconElementContract.shows.token, on: save),
+                           TextAndIconShown.textOnly.memberValue)
+        }
+    }
+
     /// from.
     func testADrawerStandsAtTheEdgeTheLanguageStartsFrom() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                SplitView {
+            let host = AndroidRuntime.running {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TitledPage(title: "Home")
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
-            let hebrew = try XCTUnwrap(HostLocaleInfo(words: ["he-IL", "Asia/Jerusalem", "1", "0", "1", "1"]))
-            let english = try XCTUnwrap(HostLocaleInfo(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
-            defer { host.runtime.environmentChanged { host.runtime.core.setLocaleInfo(english) } }
-            host.runtime.environmentChanged { host.runtime.core.setLocaleInfo(hebrew) }
+            let hebrew = try XCTUnwrap(HostUserLocale(words: ["he-IL", "Asia/Jerusalem", "1", "0", "1", "1"]))
+            let english = try XCTUnwrap(HostUserLocale(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
+            defer { host.runtime.environmentChanged { host.runtime.core.setUserLocale(english) } }
+            host.runtime.environmentChanged { host.runtime.core.setUserLocale(hebrew) }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             XCTAssertTrue(split.overlays, "a narrow window's sidebar is a drawer")
             XCTAssertEqual(
                 split.drawer.frame.x + split.drawer.frame.width, split.frame.width, "the drawer stands at the right edge")
+        }
+    }
+
+    /// A detail of tabs keeps its bar and the sidebar's toggle on it as the last tab goes: it is the way back to the list.
+    func testADetailWhoseLastTabWentKeepsTheSidebarsToggle() throws {
+        try onMainActor {
+            let (open, documents) = (State(wrappedValue: false), State(wrappedValue: [1]))
+            let host = AndroidRuntime.running {
+                SidebarView {
+                    TitledPage(title: "Menu", icon: "test_dot.png")
+                } detail: {
+                    TabView(documents.wrappedValue) { TitledPage(title: "Document \($0)") }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            host.layOut()
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            XCTAssertTrue(split.detailColumn.showsBar)
+            XCTAssertEqual(split.detailColumn.bar.content.navigation, .sidebar)
+
+            documents.wrappedValue = []
+            host.runtime.pump.turn()
+            XCTAssertTrue(split.detailColumn.showsBar, "the last document took the bar with it")
+            XCTAssertEqual(split.detailColumn.bar.content.navigation, .sidebar)
+            XCTAssertEqual(split.detailColumn.bar.content.title, "", "nothing is shown to name")
+
+            split.detailColumn.bar.clicked()
+            XCTAssertTrue(open.wrappedValue)
+            XCTAssertTrue(split.isPresented)
         }
     }
 
@@ -301,8 +516,8 @@ final class AndroidPagesTests: XCTestCase {
     func testTheBarOpensTheSidebarAndBackClosesIt() throws {
         try onMainActor {
             let open = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
-                SplitView {
+            let host = AndroidRuntime.running {
+                SidebarView {
                     TitledPage(title: "Menu", icon: "test_dot.png")
                 } detail: {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -314,8 +529,8 @@ final class AndroidPagesTests: XCTestCase {
                 .showsSidebar(open.projectedValue)
             }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertTrue(split.overlays)
             XCTAssertEqual(navigation.bar.content.navigation, .sidebar)
 
@@ -335,8 +550,8 @@ final class AndroidPagesTests: XCTestCase {
     func testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt() throws {
         try onMainActor {
             let open = State(wrappedValue: true)
-            let host = AndroidRenderer.running {
-                SplitView {
+            let host = AndroidRuntime.running {
+                SidebarView {
                     TitledPage(title: "Notes", icon: "test_wide.png")
                 } detail: {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -349,8 +564,8 @@ final class AndroidPagesTests: XCTestCase {
             }
             host.layOut(width: 2000, height: 1600)
             host.runtime.pump.turn()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             let sidebar = split.drawer.bar
             XCTAssertFalse(split.overlays, "beside the detail")
             XCTAssertEqual(sidebar.content.title, "Notes")
@@ -358,7 +573,7 @@ final class AndroidPagesTests: XCTestCase {
             XCTAssertEqual(sidebar.content.endButton, .sidebar)
             XCTAssertEqual(navigation.bar.content.navigation, .none, "the toggle on the sidebar's own bar")
 
-            sidebar.chose(Int(AndroidBarButton.atEnd.rawValue))
+            sidebar.chose(Int(AndroidBarButtonPlace.atEnd.rawValue))
             XCTAssertFalse(open.wrappedValue)
             XCTAssertFalse(split.isPresented)
             XCTAssertEqual(navigation.bar.content.navigation, .sidebar, "now on the detail's")
@@ -377,8 +592,8 @@ final class AndroidPagesTests: XCTestCase {
             for (width, height) in [(Int32(1080), Int32(1920)), (2000, 1600)] {
                 let open = State(wrappedValue: false)
                 let path = State(wrappedValue: [1])
-                let host = AndroidRenderer.running {
-                    SplitView {
+                let host = AndroidRuntime.running {
+                    SidebarView {
                         TitledPage(title: "Menu", icon: "test_dot.png")
                     } detail: {
                         NavigationStack(path.projectedValue) {
@@ -395,13 +610,13 @@ final class AndroidPagesTests: XCTestCase {
                 open.wrappedValue = false
                 host.runtime.pump.turn()
                 host.layOut(width: width, height: height)
-                let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
-                let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+                let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+                let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
                 XCTAssertFalse(split.isPresented, "\(width)")
                 XCTAssertEqual(navigation.bar.content.navigation, .sidebar, "\(width)")
                 XCTAssertEqual(navigation.bar.content.afterNavigation, .back, "\(width)")
 
-                navigation.bar.chose(Int(AndroidBarButton.afterNavigation.rawValue))
+                navigation.bar.chose(Int(AndroidBarButtonPlace.afterNavigation.rawValue))
                 host.runtime.pump.turn()
                 XCTAssertEqual(path.wrappedValue, [], "back pops the page, \(width)")
                 XCTAssertEqual(navigation.bar.content.afterNavigation, .none, "\(width)")
@@ -412,13 +627,13 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
-    /// A split view offering its toggle at the detail's root alone - a value from the path - leaves a pushed page
-    /// the way back first, and the root the toggle; the sidebar's own bar shows it as the split view says.
-    func testAPushedPageShowsOnlyTheWayBackWhereTheSplitViewOffersNoToggle() throws {
+    /// A sidebar view offering its toggle at the detail's root alone - a value from the path - leaves a pushed page
+    /// the way back first, and the root the toggle; the sidebar's own bar shows it as the sidebar view says.
+    func testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle() throws {
         try onMainActor {
             let path = State(wrappedValue: [1])
-            let host = AndroidRenderer.running {
-                SplitView {
+            let host = AndroidRuntime.running {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     NavigationStack(path.projectedValue) {
@@ -432,8 +647,8 @@ final class AndroidPagesTests: XCTestCase {
             }
             host.layOut(width: 1080, height: 1920)
             host.runtime.pump.turn()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertEqual(navigation.bar.content.navigation, .back, "the way back alone")
             XCTAssertEqual(navigation.bar.content.afterNavigation, .none)
             XCTAssertEqual(split.drawer.bar.content.endButton, .none, "no toggle on the sidebar's own bar")
@@ -449,8 +664,8 @@ final class AndroidPagesTests: XCTestCase {
     /// The sidebar's bar and the detail's stand as one: at one height, their words on one line.
     func testTheSidebarsBarStandsAsHighAsTheDetails() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                SplitView {
+            let host = AndroidRuntime.running {
+                SidebarView {
                     TitledPage(title: "Notes", icon: "test_wide.png")
                 } detail: {
                     NavigationStack(State(wrappedValue: [1]).projectedValue) {
@@ -467,8 +682,8 @@ final class AndroidPagesTests: XCTestCase {
                 host.layOut(width: 2000, height: 1600)
                 host.runtime.pump.turn()
             }
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertFalse(split.overlays)
             XCTAssertEqual(split.drawer.bar.frame.height, navigation.bar.frame.height, "one height")
             let beside = BarLines.middles(navigation.bar)
@@ -476,7 +691,7 @@ final class AndroidPagesTests: XCTestCase {
             XCTAssertEqual(beside.max() ?? 0, beside.min() ?? 0, accuracy: 2, "on one line")
             XCTAssertEqual(BarLines.middles(split.drawer.bar).first ?? 0, beside.first ?? 0, accuracy: 2, "both bars")
 
-            split.drawer.bar.chose(Int(AndroidBarButton.atEnd.rawValue))
+            split.drawer.bar.chose(Int(AndroidBarButtonPlace.atEnd.rawValue))
             for _ in 0..<3 {
                 host.runtime.pump.turn()
                 host.layOut(width: 2000, height: 1600)
@@ -491,14 +706,14 @@ final class AndroidPagesTests: XCTestCase {
     /// drawer over the detail it stands on its own edge, with no line.
     func testTheSidebarBesideTheDetailStandsApartByALine() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                SplitView { TitledPage(title: "Menu") } detail: { ZStack {} }.showsSidebar(State(wrappedValue: true).projectedValue)
+            let host = AndroidRuntime.running {
+                SidebarView { TitledPage(title: "Menu") } detail: { ZStack {} }.showsSidebar(State(wrappedValue: true).projectedValue)
             }
             for _ in 0..<2 {
                 host.layOut(width: 2000, height: 1600)
                 host.runtime.pump.turn()
             }
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let column = split.drawer
             XCTAssertTrue(column.heldViews().contains { $0 === column.edge }, "beside the detail")
             let line = column.edge.frame
@@ -511,14 +726,15 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
-    /// Beside the detail the sidebar moves as one with it - Android's own transition, in a window wide enough for
-    /// the sidebar beside the detail: hiding, it slides out by its own width as the detail widens, and showing, in
-    /// by it as the detail narrows; the detail's bar changes in place, nothing on it sliding.
+    /// Beside the detail the sidebar slides on the runtime's frames and the detail follows it live: hiding, the drawer
+    /// slides out by its own width as the detail widens, and showing, in by it as the detail narrows; the detail's bar
+    /// changes in place, nothing on it sliding.
     func testTheSidebarBesideTheDetailMovesWithIt() throws {
         try onMainActor {
+            let clock = DriverClock()
             let open = State(wrappedValue: true)
-            let host = AndroidRenderer.running {
-                SplitView {
+            let host = AndroidRuntime.running(clock: clock) {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     NavigationStack(State(wrappedValue: [1]).projectedValue) {
@@ -530,31 +746,24 @@ final class AndroidPagesTests: XCTestCase {
                 }
                 .showsSidebar(open.projectedValue)
             }
-            Java.call(TestContext.window.reference, AndroidDriver.setContentView, .object(host.root.reference))
-            TestWindow.run(for: 300)
-            let window = try XCTUnwrap(Java.callObject(host.root.reference, AndroidDriver.getParent))
-            let (width, height) = (Java.callInt(window, TestJava.getWidth), Java.callInt(window, TestJava.getHeight))
-            Java.release(local: window)
-            guard Double(width) / 2 >= AndroidSplitView.sideBySide else {
-                throw XCTSkip("the window is too narrow for the sidebar beside the detail")
+            defer { host.finish() }
+            for _ in 0..<2 {
+                host.layOut(width: 2000, height: 1600)
+                host.runtime.pump.turn()
             }
-            host.layOut(width: width, height: height)
-            TestWindow.run(for: 300)
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
-            let detail = try XCTUnwrap(host.view(id: .manual("detail")) as? AndroidNavigationView)
-            let beside = detail.frame.width
-            let column = Float(split.drawer.frame.width)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            let detail = try XCTUnwrap(host.view(id: .named("detail")) as? AndroidNavigationStackView)
+            let (width, beside, column) = (split.frame.width, detail.frame.width, Float(split.drawer.frame.width))
             XCTAssertLessThan(beside, width, "the detail beside the sidebar")
 
             for (shows, from, to) in [(false, beside, width), (true, width, beside)] {
                 open.wrappedValue = shows
                 host.runtime.pump.turn()
-                host.layOut(width: width, height: height)
-                TestWindow.run(for: 80)
+                for _ in 0..<6 { Self.frame(host, clock) }
                 let moving = detail.frame.width
                 let across = Java.callFloat(split.drawer.outermost, TestJava.getTranslationX)
                 let shifted = BarLines.shifted(detail.bar)
-                TestWindow.run(for: 500)
+                Self.slideToRest(split, host, clock)
 
                 XCTAssertTrue((min(from, to) + 1..<max(from, to)).contains(moving), "the detail on its way: \(moving)")
                 XCTAssertTrue((-column + 1..<0).contains(across), "the sidebar moving by its own width: \(across)")
@@ -564,13 +773,172 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
+    /// Beside a sliding sidebar the detail's words stand laid out as they will once the slide rests, from its start,
+    /// while their box follows the slide - every box's width travels, only the words stand where they are going - and
+    /// stand by themselves once it rests.
+    func testTheDetailsWordsStandWhereTheSidebarRests() throws {
+        try onMainActor {
+            let clock = DriverClock()
+            let open = State(wrappedValue: true)
+            let host = AndroidRuntime.running(clock: clock) {
+                SidebarView {
+                    TitledPage(title: "Menu")
+                } detail: {
+                    VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)).id("notes") }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            defer { host.finish() }
+            for _ in 0..<2 {
+                host.layOut(width: 2000, height: 1600)
+                host.runtime.pump.turn()
+            }
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            let text = try XCTUnwrap(host.view(id: .named("notes")))
+            var stood = (width: Double(text.frame.width), height: Double(text.frame.height))
+
+            for (shows, name) in [(false, "out"), (true, "in")] {
+                open.wrappedValue = shows
+                host.runtime.pump.turn()
+                for _ in 0..<6 { Self.frame(host, clock) }
+                let box = (width: Double(text.frame.width), height: Double(text.frame.height))
+                let words = text.wordsFrame.map { $0.width * text.density }
+                Self.slideToRest(split, host, clock)
+                let rest = (width: Double(text.frame.width), height: Double(text.frame.height))
+                let (rests, along) = (rest.width, (box.width - stood.width) / (rest.width - stood.width))
+
+                XCTAssertGreaterThan(abs(rests - stood.width), 100, "sliding \(name), the sidebar changed the detail's room")
+                XCTAssertTrue(box.width > min(stood.width, rests) + 1 && box.width < max(stood.width, rests) - 1, "sliding \(name), its box on the way: \(box)")
+                XCTAssertEqual(
+                    box.height, stood.height + (rest.height - stood.height) * along, accuracy: 2,
+                    "sliding \(name), its box grows straight from the one it stood in to the one it rests in")
+                XCTAssertEqual(words ?? -1, rests, accuracy: 1, "sliding \(name), its words laid out in the box it rests in")
+                XCTAssertNil(text.wordsFrame, "rested \(name), the words stand by themselves")
+                stood = rest
+            }
+        }
+    }
+
+    /// With motion reduced, the sidebar beside the detail hidden and shown again: the detail's text rests as tall as
+    /// its words in the room it rests in, framed nowhere.
+    func testWithMotionReducedTheDetailsWordsRestAsTallAsTheyAre() throws {
+        try onMainActor {
+            let open = State(wrappedValue: true)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                SidebarView {
+                    TitledPage(title: "Menu")
+                } detail: {
+                    VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)).id("notes") }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            defer { host.finish() }
+            for _ in 0..<2 {
+                host.layOut(width: 2000, height: 1600)
+                host.runtime.pump.turn()
+            }
+            let text = try XCTUnwrap(host.view(id: .named("notes")))
+
+            for (shows, name) in [(false, "hidden"), (true, "shown"), (false, "hidden again")] {
+                open.wrappedValue = shows
+                host.runtime.pump.turn()
+                host.layOut(width: 2000, height: 1600)
+                let (width, height) = (text.frame.width, Double(text.frame.height))
+                let needs = Double(text.measure(width: width | (1 << 30), height: 0).height)
+
+                XCTAssertNil(text.wordsFrame, "\(name), its words stand by themselves")
+                XCTAssertEqual(height, needs, accuracy: 2, "\(name), as tall as its words, \(width) wide")
+            }
+        }
+    }
+
+    /// On a page shaped as the Gallery's - a grid holding a scroller of stacks, a row a button holding content - every
+    /// box beside a sliding sidebar follows the slide live, a text's growing between the box it stood in and the one
+    /// it rests in, and only the words stand laid out as they will once it rests.
+    func testEveryBoxOfAScrolledPageFollowsTheSlide() throws {
+        try onMainActor {
+            let clock = DriverClock()
+            let open = State(wrappedValue: true)
+            let host = AndroidRuntime.running(clock: clock) {
+                SidebarView {
+                    TitledPage(title: "Menu")
+                } detail: {
+                    Grid {
+                        ScrollView {
+                            VStack {
+                                Text(String(repeating: "Words that wrap across the detail. ", count: 12)).id("summary")
+                                VStack {
+                                    Button("A row", action: {}) {
+                                        HStack { Text(String(repeating: "A row's words. ", count: 16)).id("rowWords") }
+                                    }
+                                    .id("row")
+                                }
+                            }
+                        }
+                    }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            defer { host.finish() }
+            for _ in 0..<2 {
+                host.layOut(width: 2000, height: 1600)
+                host.runtime.pump.turn()
+            }
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            let row = try XCTUnwrap(host.view(id: .named("row")))
+            let summary = try XCTUnwrap(host.view(id: .named("summary")))
+            let rowWords = try XCTUnwrap(host.view(id: .named("rowWords")))
+            let widths = { (row: Double(row.frame.width), summary: Double(summary.frame.width), rowWords: Double(rowWords.frame.width)) }
+            var stood = widths()
+
+            for (shows, name) in [(false, "out"), (true, "in")] {
+                open.wrappedValue = shows
+                host.runtime.pump.turn()
+                for _ in 0..<6 { Self.frame(host, clock) }
+                let midway = widths()
+                let words = summary.wordsFrame.map { $0.width * summary.density }
+                Self.slideToRest(split, host, clock)
+                let rests = widths()
+
+                XCTAssertGreaterThan(abs(rests.row - stood.row), 100, "sliding \(name), the detail's room changed")
+                for (part, was, now, end) in [
+                    ("row", stood.row, midway.row, rests.row), ("text", stood.summary, midway.summary, rests.summary),
+                    ("row's words", stood.rowWords, midway.rowWords, rests.rowWords),
+                ] {
+                    XCTAssertTrue(
+                        now > min(was, end) + 1 && now < max(was, end) - 1,
+                        "sliding \(name), the \(part)'s box on the way: \(now) from \(was) to \(end)")
+                }
+                XCTAssertEqual(words ?? -1, rests.summary, accuracy: 1, "sliding \(name), its words where it rests")
+                stood = rests
+            }
+        }
+    }
+
+    /// One display frame 16 ms after the last, the window laid out after it.
+    @MainActor
+    private static func frame(_ host: AndroidRuntime, _ clock: DriverClock) {
+        clock.now += 16
+        host.frame()
+        host.layOut(width: 2000, height: 1600)
+    }
+
+    /// Frames until the sidebar's slide rests - a slide moves at most one longest frame's way a frame.
+    @MainActor
+    private static func slideToRest(_ split: AndroidSidebarView, _ host: AndroidRuntime, _ clock: DriverClock) {
+        for _ in 0..<200 {
+            guard split.slide?.target != nil else { break }
+            frame(host, clock)
+        }
+    }
+
     /// The drawer slides open: a layout while it slides - opening it changes the bar, which lays the page out
     /// again - leaves it sliding rather than putting it where it ends. The test's frames never come, so a
     /// drawer still sliding stands where it started, off the leading edge.
     func testALayoutWhileTheDrawerSlidesLeavesItSliding() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                SplitView {
+            let host = AndroidRuntime.running {
+                SidebarView {
                     TitledPage(title: "Menu", icon: "test_dot.png")
                 } detail: {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -582,12 +950,12 @@ final class AndroidPagesTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: false).projectedValue)
             }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let drawer = try XCTUnwrap(split.heldViews().last)
             let closed = Java.callFloat(drawer.reference, TestJava.getTranslationX)
             XCTAssertLessThan(closed, 0, "a closed drawer stands off the leading edge")
 
-            try XCTUnwrap(host.views(AndroidNavigationView.self).first).bar.clicked()
+            try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar.clicked()
             host.runtime.pump.turn()
             Java.call(split.reference, JavaAPI.requestLayout)
             host.layOut()
@@ -600,9 +968,9 @@ final class AndroidPagesTests: XCTestCase {
     /// A sidebar page with no picture still gives the detail's bar its button: Android's menu glyph.
     func testASidebarWithNoPictureOpensFromTheMenuGlyph() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { drawerOverStack(sidebar: TitledPage(title: "Menu")) }
+            let host = AndroidRuntime.running { drawerOverStack(sidebar: TitledPage(title: "Menu")) }
             host.layOut()
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
 
             XCTAssertEqual(navigation.bar.content.navigation, .sidebar)
             let glyph = Java.frame { Java.callObject(navigation.bar.reference, TestJava.getNavigationIcon) != nil }
@@ -620,16 +988,16 @@ final class AndroidPagesTests: XCTestCase {
                 }
             })
             // In the activity's window, which the window's color paints; its theme's back comes back after.
-            let host = AndroidRenderer.start(context: TestContext.window, root: TestJava.root(), density: 2)
+            let host = AndroidRuntime.start(context: TestContext.window, root: TestJava.root(), density: 2)
             defer {
                 Java.callStatic(
                     JavaAPI.environment, JavaAPI.setWindowBackground, .object(TestContext.window.reference), .int(0),
                     .bool(false))
             }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let drawer = try XCTUnwrap(split.heldViews().last)
-            try XCTUnwrap(host.views(AndroidNavigationView.self).first).bar.clicked()
+            try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar.clicked()
 
             let color = Java.callStaticLong(JavaAPI.views, AndroidDriver.sidebarColor, .object(drawer.reference))
             XCTAssertNotEqual(color, Int64.min, "the drawer stands on a surface")
@@ -641,30 +1009,30 @@ final class AndroidPagesTests: XCTestCase {
     /// slides open, and stands invisible again once it has slid away.
     func testAClosedDrawerStandsInvisible() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 drawerOverStack(sidebar: TitledPage(title: "Menu", icon: "test_dot.png"))
             }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let drawer = try XCTUnwrap(split.heldViews().last)
             let visibility = { Java.callInt(drawer.reference, TestJava.getVisibility) }
-            XCTAssertEqual(visibility(), ViewConstants.invisible)
+            XCTAssertEqual(visibility(), AndroidViewConstants.invisible)
 
-            try XCTUnwrap(host.views(AndroidNavigationView.self).first).bar.clicked()
-            XCTAssertEqual(visibility(), ViewConstants.visible, "shown as it slides open")
+            try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar.clicked()
+            XCTAssertEqual(visibility(), AndroidViewConstants.visible, "shown as it slides open")
 
             XCTAssertTrue(host.goBack())
-            XCTAssertEqual(visibility(), ViewConstants.visible, "shown while it slides away")
-            TestWindow.run(for: AndroidSplitView.slide + 250)
-            XCTAssertEqual(visibility(), ViewConstants.invisible)
+            XCTAssertEqual(visibility(), AndroidViewConstants.visible, "shown while it slides away")
+            TestWindow.run(for: AndroidSidebarView.slide + 250)
+            XCTAssertEqual(visibility(), AndroidViewConstants.invisible)
         }
     }
 
-    /// The tabs' titles along the bottom; a tab the user chooses shows its page and lands on the selection.
-    func testATabChosenShowsItsPageAndSaysSo() throws {
+    /// The tabs' titles along the bottom; a tab the user selects shows its page and lands on the selection.
+    func testATabSelectedShowsItsPageAndSaysSo() throws {
         try onMainActor {
             let tab = State(wrappedValue: 0)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 TabView([0, 1]) { number in
                     TitledPage(title: "Tab \(number)")
                 }
@@ -681,24 +1049,25 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
-    /// A tab asked for past the last shows the last there is, and the row marks that one - no choice of the user's.
+    /// A tab asked for past the last shows the last there is, and the row marks that one - no selection of the user's.
     func testTheRowMarksTheTabShown() throws {
         try onMainActor {
             let tab = State(wrappedValue: 0)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 TabView([0, 1, 2]) { number in TitledPage(title: "Tab \(number)") }.selection(tab.projectedValue)
             }
             host.layOut()
             let tabs = try XCTUnwrap(host.views(AndroidTabView.self).first)
             let pages = host.views(AndroidSingleChildView.self)
             var row = AndroidTabView.Row()
-            row.tabs = (0..<3).map { AndroidTabView.Tab(title: "Tab \($0)", picture: nil) }
+            row.tabs = (0..<3).map { ShownChoice("Tab \($0)", picture: nil) }
+            let tabbed = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
 
-            tabs.show(row, requested: 5)
+            tabs.show(row, requested: 5, among: tabbed.arrangedChildren.map(\.id))
             host.layOut()
             XCTAssertEqual(tabs.markedTab, 2, "the row marks the tab shown")
             XCTAssertTrue(tabs.heldViews().first === pages.last, "the last there is")
-            XCTAssertEqual(tab.wrappedValue, 0, "and no choice of the user's heard")
+            XCTAssertEqual(tab.wrappedValue, 0, "and no selection of the user's heard")
         }
     }
 
@@ -709,7 +1078,7 @@ final class AndroidPagesTests: XCTestCase {
     func testAPagesToolbarItemsAreTheBarsActions() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Notes", actions: [
                         ToolbarButton("Delete").placement(at: .overflow).role(.destructive)
@@ -722,7 +1091,7 @@ final class AndroidPagesTests: XCTestCase {
                     TitledPage(title: "Note")
                 }
             }
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertEqual(navigation.bar.content.actions.map(\.onBar), [true, true, false])
 
             let menu = JavaObject(try XCTUnwrap(Java.callObject(navigation.bar.reference, TestMenus.getMenu)))
@@ -733,26 +1102,517 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
+    /// The page's search on its bar is the bar's search action, the search field its action view; the page's actions
+    /// changing keep the same action holding the same field, so a search the user opened stays open.
+    func testThePagesSearchIsTheBarsSearchActionHoldingItsField() throws {
+        try onMainActor {
+            let sharing = State(wrappedValue: false)
+            let query = State(wrappedValue: "")
+            let host = AndroidRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar {
+                        Button("Add") {}
+                        if sharing.wrappedValue { Button("Share") {} }
+                        SearchField(query.projectedValue).id("search")
+                    }
+                } destination: { _ in Text("Note") }
+            }
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+            let menu = try XCTUnwrap(Java.callObject(navigation.bar.reference, TestMenus.getMenu))
+            let findItem = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+            let getActionView = Java.method(
+                Java.findClass("android/view/MenuItem"), "getActionView", "()Landroid/view/View;")
+            let field = try XCTUnwrap(
+                (host.runtime.tree.root?.first(id: .named("search"))?.native as? AndroidElement)?.view)
+            let item = try XCTUnwrap(Java.callObject(menu, findItem, .int(Int32.max)), "the bar's search action")
+            let held = try XCTUnwrap(Java.callObject(item, getActionView))
+            XCTAssertTrue(Java.jni.IsSameObject(Java.env, held, field.reference) != 0, "the field its action view")
+
+            sharing.wrappedValue = true
+            host.runtime.pump.turn()
+            let kept = try XCTUnwrap(Java.callObject(menu, findItem, .int(Int32.max)), "kept as the actions change")
+            XCTAssertTrue(Java.jni.IsSameObject(Java.env, kept, item) != 0, "the same action")
+        }
+    }
+
+    /// A search at a page's foot is that bar's search action, and one in a toolbar in content the toolbar's: neither
+    /// stands on the page's top bar, and each is something its bar shows with no action beside it.
+    func testASearchStandsOnTheBarItIsWrittenOn() throws {
+        try onMainActor {
+            let query = State(wrappedValue: "")
+            let host = AndroidRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    VStack {
+                        Toolbar { SearchField(query.projectedValue).id("inner") }
+                    }
+                    .pageTitle("Notes")
+                    .toolbar(.bottom) { SearchField(query.projectedValue).collapses(.always).id("foot") }
+                } destination: { _ in Text("Note") }
+            }
+            let view = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? AndroidElement)?.view }
+            let bars = host.views(AndroidBarView.self)
+            XCTAssertNil(try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar.search, "none on the top bar")
+            let foot = try XCTUnwrap(host.views(AndroidPageView.self).first?.toolbar)
+            XCTAssertTrue(foot.search === view("foot"))
+            XCTAssertTrue(bars.contains { $0 !== foot && $0.search === view("inner") && view("inner") != nil })
+        }
+    }
+
+    /// Collapsing the bar's search by the bar's own arrow ends the search: its field empties, and so does the state -
+    /// no page stays filtered by words nobody sees.
+    func testCollapsingTheBarsSearchEmptiesItsState() throws {
+        try onMainActor {
+            let query = State(wrappedValue: "")
+            let host = AndroidRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes \(query.wrappedValue)").pageTitle("Notes").toolbar {
+                        SearchField(query.projectedValue).id("search")
+                    }
+                } destination: { _ in Text("Note") }
+            }
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+            let menu = try XCTUnwrap(Java.callObject(navigation.bar.reference, TestMenus.getMenu))
+            let findItem = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+            let item = try XCTUnwrap(Java.callObject(menu, findItem, .int(Int32.max)))
+            let menuItem = Java.findClass("android/view/MenuItem")
+            let expand = Java.method(menuItem, "expandActionView", "()Z")
+            let collapse = Java.method(menuItem, "collapseActionView", "()Z")
+            let setText = Java.method(Java.findClass("android/widget/TextView"), "setText", "(Ljava/lang/CharSequence;)V")
+            let field = try XCTUnwrap(
+                (host.runtime.tree.root?.first(id: .named("search"))?.native as? AndroidElement)?.view)
+
+            _ = Java.callBool(item, expand)
+            Java.frame { Java.call(field.reference, setText, .object(Java.string("Ga"))) }
+            host.runtime.pump.turn()
+            XCTAssertEqual(query.wrappedValue, "Ga", "typed")
+
+            _ = Java.callBool(item, collapse)
+            host.runtime.pump.turn()
+            XCTAssertEqual(query.wrappedValue, "", "collapsed, the search ends")
+        }
+    }
+
     /// Groups placed behind the bar's overflow are sections of its menu: each a group of Android's menu, a line
     /// between two.
     func testGroupsBehindTheOverflowAreSectionsOfItsMenu() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes").pageTitle("Notes").toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Rename")
-                            ToolbarButton("Move")
+                            Button("Rename")
+                            Button("Move")
                         }
                         .placement(at: .overflow)
-                        ToolbarButton("Delete").placement(at: .overflow)
+                        Button("Delete").placement(at: .overflow)
                     }
                 } destination: { _ in Text("Note") }
             }
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
 
             let menu = JavaObject(try XCTUnwrap(Java.callObject(navigation.bar.reference, TestMenus.getMenu)))
             XCTAssertEqual(TestMenus.describe(menu), "Rename, Move | Delete")
+        }
+    }
+
+    /// Past a stack's top inset its bar reaches under the status bar no more: the words there are the theme's, over the
+    /// window's own color, and the bar's again as the inset goes.
+    func testTheStatusBarsWordsAreTheThemesAboveAStacksTopInset() {
+        onMainActor {
+            let shows = State(wrappedValue: true)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    TitledPage(title: "Root")
+                } destination: { _ in TitledPage(title: "Pushed") }
+                    .safeAreaInset(edge: .top) { Rectangle().fill(.red).height(40).isVisible(shows.wrappedValue) }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+            }
+            host.layOut()
+            XCTAssertEqual(host.statusWords, .platform, "over the window's own color")
+            shows.wrappedValue = false
+            host.runtime.pump.turn()
+            XCTAssertEqual(host.statusWords, .light, "over the dark bar again")
+        }
+    }
+
+    /// A search its page declares no more takes its magnifier with it, off the stack's bar and off the page's foot.
+    func testASearchThatGoesTakesItsMagnifierWithIt() throws {
+        try onMainActor {
+            let findItem = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+            for edge in [ToolbarEdge.top, .bottom] {
+                let (query, searches) = (State(wrappedValue: ""), State(wrappedValue: true))
+                let host = AndroidRuntime.running(reducesMotion: true) {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Notes").pageTitle("Notes").toolbar(edge) {
+                            Button("Add") {}
+                            if searches.wrappedValue { SearchField(query.projectedValue).id("search") }
+                        }
+                    } destination: { _ in Text("Note") }
+                }
+                let stack = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+                let bar = try edge == .top ? stack.bar : XCTUnwrap(host.views(AndroidPageView.self).first?.toolbar)
+                let magnifier = {
+                    Java.frame {
+                        let menu = Java.callObject(bar.reference, TestMenus.getMenu)
+                        return menu.flatMap { Java.callObject($0, findItem, .int(Int32.max)) } != nil
+                    }
+                }
+                XCTAssertTrue(magnifier(), "\(edge): its search")
+
+                searches.wrappedValue = false
+                host.runtime.pump.turn()
+                XCTAssertFalse(magnifier(), "\(edge): gone with its search")
+            }
+        }
+    }
+
+    func testAProgramTakingASearchOffTheBarKeepsItsWords() throws {
+        try onMainActor {
+            let path = State(wrappedValue: [Int]())
+            let query = State(wrappedValue: "rain")
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar {
+                        SearchField(query.projectedValue).id("search")
+                    }
+                } destination: { _ in Text("Next").pageTitle("Next") }
+            }
+            defer { host.finish() }
+            let bar = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar
+            let field = try XCTUnwrap(bar.search as? AndroidTextInputView)
+            let menu = try XCTUnwrap(Java.callObject(bar.reference, TestMenus.getMenu))
+            let find = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+            let expanded = Java.method(Java.findClass("android/view/MenuItem"), "isActionViewExpanded", "()Z")
+            let visible = {
+                Java.frame {
+                    Java.callObject(menu, find, .int(Int32.max)).map { Java.callBool($0, expanded) } == true
+                }
+            }
+            XCTAssertEqual(field.text, "rain")
+            XCTAssertTrue(visible())
+            path.wrappedValue = [1]
+            host.runtime.pump.turn()
+            XCTAssertNil(bar.search)
+            XCTAssertEqual(query.wrappedValue, "rain")
+            XCTAssertEqual(field.text, "rain")
+
+            path.wrappedValue = []
+            host.runtime.pump.turn()
+            XCTAssertTrue(bar.search === field)
+            XCTAssertTrue(visible())
+            XCTAssertEqual(field.text, query.wrappedValue)
+            query.wrappedValue = ""
+            host.runtime.pump.turn()
+            XCTAssertFalse(visible())
+            query.wrappedValue = "snow"
+            host.runtime.pump.turn()
+            XCTAssertTrue(visible())
+            XCTAssertFalse(Java.callBool(field.reference, JavaAPI.hasFocus))
+        }
+    }
+
+    func testTheSearchActionTakesTheFieldsEnablement() throws {
+        try onMainActor {
+            let enabled = State(wrappedValue: false)
+            let query = State(wrappedValue: "")
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").toolbar {
+                        SearchField(query.projectedValue).isEnabled(enabled.wrappedValue)
+                    }
+                } destination: { _ in Text("Next") }
+            }
+            defer { host.finish() }
+            let bar = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar
+            let menu = try XCTUnwrap(Java.callObject(bar.reference, TestMenus.getMenu))
+            let find = Java.method(Java.findClass("android/view/Menu"), "findItem",
+                                   "(I)Landroid/view/MenuItem;")
+            let isEnabled = Java.method(Java.findClass("android/view/MenuItem"), "isEnabled", "()Z")
+            for value in [false, true, false] {
+                enabled.wrappedValue = value
+                host.runtime.pump.turn()
+                let item = try XCTUnwrap(Java.callObject(menu, find, .int(Int32.max)))
+                XCTAssertEqual(Java.callBool(item, isEnabled), value, "the native search action")
+            }
+        }
+    }
+
+    /// A page whose content is hidden stands its bars still: the bar at its foot along the page's foot, before the
+    /// content first shows.
+    func testAPageWhoseContentIsHiddenStandsItsBars() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").isVisible(false).pageTitle("Notes")
+                } destination: { _ in Text("Note") }
+                    .toolbar(.bottom) { Button("Add") {} }
+            }
+            host.layOut()
+            let page = try XCTUnwrap(host.views(AndroidPageView.self).first)
+            let foot = try XCTUnwrap(page.toolbar)
+            XCTAssertGreaterThan(foot.frame.height, 0, "it stands")
+            XCTAssertEqual(foot.frame.y + foot.frame.height, page.frame.height, "along the page's foot")
+        }
+    }
+
+    /// A SCROLLER KEEPS CLEAR ON EVERY SIDE of what stands over its page, across the way it scrolls too.
+    func testAScrollerKeepsClearAcrossItsStationaryAxis() throws {
+        try onMainActor {
+            for axes in [Orientations.vertical, .horizontal, .all] {
+                let host = AndroidRuntime.running(reducesMotion: true) {
+                    ScrollView {
+                        Rectangle().fill(.red).width(2000).height(2000)
+                    }
+                    .orientations(axes)
+                    .ignoresSafeArea(.all)
+                }
+                defer { host.finish() }
+
+                host.insetsChanged(
+                    left: 48, top: 72, right: 96, bottom: 120, keyboard: 0)
+                host.layOut()
+
+                let view = try XCTUnwrap(host.views(AndroidScrollView.self).first)
+                let sides = [
+                    JavaAPI.getPaddingLeft, JavaAPI.getPaddingTop,
+                    JavaAPI.getPaddingRight, JavaAPI.getPaddingBottom,
+                ]
+                let actual = view.scrollers.map { scroll in
+                    sides.map { Java.callInt(scroll.reference, $0) }
+                }
+                let expected: [[Int32]] = axes == .all
+                    ? [[0, 72, 0, 120], [48, 0, 96, 0]]
+                    : [[48, 72, 96, 120]]
+
+                XCTAssertEqual(actual, expected,
+                               "clear on every side, orientations \(axes.rawValue)")
+            }
+        }
+    }
+
+    /// A BAR AT A PAGE'S FOOT STANDS ITS ACTIONS CLEAR OF THE SYSTEM'S SIDES: a cutout, the navigation buttons of a phone on its side.
+    func testAFootBarsActionsStandClearOfTheSystemsSides() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                ZStack {}
+                    .toolbar(.bottom) { Button("Save") {} }
+            }
+            host.insetsChanged(
+                left: 48, top: 0, right: 96, bottom: 0, keyboard: 0)
+            host.layOut(width: 1920, height: 1080)
+
+            let page = try XCTUnwrap(host.views(AndroidPageView.self).first)
+            let foot = try XCTUnwrap(page.toolbar)
+            let first = foot.frame.x
+                + Java.callInt(foot.reference, JavaAPI.getPaddingLeft)
+            let last = foot.frame.x + foot.frame.width
+                - Java.callInt(foot.reference, JavaAPI.getPaddingRight)
+
+            XCTAssertGreaterThanOrEqual(first, 48, "clear of the cutout")
+            XCTAssertLessThanOrEqual(last, 1824, "clear of the navigation buttons")
+        }
+    }
+
+    /// Tabs in a sidebar view's detail stand under the detail column's bar: the shown tab's title and actions, and the way to
+    /// the sidebar.
+    func testTabsInTheDetailHaveTheColumnsBar() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                SidebarView {
+                    Text("Sections")
+                } detail: {
+                    TabView([0, 1]) { number in
+                        Text("Page \(number)")
+                            .pageTitle("Tab \(number)")
+                            .toolbar { Button("Edit \(number)") {} }
+                    }
+                }
+            }
+            defer { driver.close() }
+            let tabs = try XCTUnwrap(tree.root?.first(type: .tabView))
+            for index in [0, 1, 0] {
+                if index != 0 || tabs.selectedTab !== tabs.arrangedChildren[0] {
+                    try driver.perform(.choose(index), on: tabs)
+                }
+                driver.step()
+                let page = try XCTUnwrap(tabs.visiblePage)
+                let bar = try XCTUnwrap(AndroidDriver.bar(over: page),
+                                       "the detail's tab has no top bar")
+                XCTAssertEqual(bar.content.actions.map(\.text), ["Edit \(index)"])
+                XCTAssertEqual(bar.content.title, "Tab \(index)")
+            }
+        }
+    }
+
+    /// A tab the user selects with no state behind it changes the bar of the stack around the tabs, with no render to do it.
+    func testAnUnboundTabChangesTheBarOfTheStackAroundIt() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    TabView([0, 1]) { number in
+                        Text("Page \(number)")
+                            .pageTitle("Tab \(number)")
+                            .toolbar { Button("Edit \(number)") {} }
+                    }
+                } destination: { _ in
+                    Text("Next")
+                }
+            }
+            defer { driver.close() }
+            let tabs = try XCTUnwrap(tree.root?.first(type: .tabView))
+            let stack = try XCTUnwrap(
+                driver.runtime?.views(AndroidNavigationStackView.self).first)
+            XCTAssertEqual(stack.bar.content.actions.map(\.text), ["Edit 0"])
+
+            try driver.perform(.choose(1), on: tabs)
+            driver.step()
+            XCTAssertTrue(tabs.selectedTab === tabs.arrangedChildren[1])
+            XCTAssertEqual(stack.bar.content.actions.map(\.text), ["Edit 1"],
+                           "the bar still acts on the tab left behind")
+        }
+    }
+
+    /// The status bar's words follow the bar under them: a tab's own bar where nothing stands above it, on a frame too.
+    func testTheStatusBarFollowsOnlyTheTabBarUnderIt() throws {
+        try onMainActor {
+            let inset = State(wrappedValue: true)
+            let color = State(wrappedValue: Color(red: 0, green: 0, blue: 128))
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                TabView([0]) { _ in
+                    Text("Notes").toolbar { Button("Add") {} }
+                }
+                .barBackground(color.projectedValue)
+                .safeAreaInset(edge: .top) {
+                    Rectangle().fill(.white).height(40).isVisible(inset.wrappedValue)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            driver.standUnderSystemBars(top: 24, bottom: 0)
+            driver.step()
+            XCTAssertEqual(host.statusWords, .platform,
+                           "the tab's bar stands below the inset")
+
+            inset.wrappedValue = false
+            driver.turn()
+            driver.step()
+            XCTAssertEqual(host.statusWords, .light)
+
+            color.wrappedValue = Color(red: 255, green: 230, blue: 0)
+            for _ in 0..<5 { driver.step() }
+            XCTAssertEqual(host.statusWords, .dark,
+                           "the status words kept the old bar's color")
+        }
+    }
+
+    /// The driver presses the action it reads on the bar of a page in no stack.
+    func testTheDriverCanPressTheActionItReadsOnALoneTab() throws {
+        try onMainActor {
+            let heard = Received<Int>()
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: true) {
+                TabView([0]) { _ in
+                    Text("Draft").toolbar {
+                        Button("Save") { heard.values.append(1) }.id("save")
+                    }
+                }
+            }
+            defer { driver.close() }
+            driver.step()
+            let page = try XCTUnwrap(tree.root?.first(type: .tabView)?.visiblePage)
+            XCTAssertTrue(try driver.bar(of: page, at: .top).contains("save"))
+            let save = try XCTUnwrap(tree.root?.first(id: .named("save")))
+            try driver.perform(.activate, on: save)
+            driver.turn()
+            XCTAssertEqual(heard.values, [1])
+        }
+    }
+
+    /// The system's Back takes a sheet's page hiding its bar before it takes the sheet.
+    func testSystemBackPopsAHiddenBarPageBeforeItsSheet() throws {
+        onMainActor {
+            let open = State(wrappedValue: true)
+            let path = State(wrappedValue: [1])
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                Text("Under").sheet(isPresented: open.projectedValue) {
+                    NavigationStack(path.projectedValue) {
+                        Text("Draft")
+                    } destination: { _ in
+                        Text("Preview").showsNavigationBar(false)
+                    }
+                }
+            }
+            defer { host.finish() }
+            host.layOut()
+
+            XCTAssertTrue(host.goBack())
+            XCTAssertTrue(open.wrappedValue, "Back discarded the draft sheet")
+            XCTAssertEqual(path.wrappedValue, [], "the preview should go first")
+            XCTAssertTrue(host.goBack())
+            XCTAssertFalse(open.wrappedValue)
+        }
+    }
+
+    /// A sheet filling the window has its own bar under the status bar, whose words it says; gone, the page's again.
+    func testAFullScreenSheetsBarDeterminesTheStatusWords() throws {
+        onMainActor {
+            let showing = State(wrappedValue: false)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                Text("Under").sheet(isPresented: showing.projectedValue) {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Draft").pageTitle("Draft")
+                    } destination: { _ in Text("Next") }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+                }
+            }
+            defer { host.finish() }
+            let width = Java.callStaticInt(
+                JavaAPI.views, JavaAPI.windowDp,
+                .object(AndroidRuntime.context), .bool(true))
+            showing.wrappedValue = true
+            host.runtime.pump.turn()
+            host.layOut()
+
+            XCTAssertEqual(host.statusWords, width < 600 ? .light : .platform,
+                           "the status bar read the page behind the sheet")
+            showing.wrappedValue = false
+            host.runtime.pump.turn()
+            XCTAssertEqual(host.statusWords, .platform)
+        }
+    }
+
+    /// A sidebar of tabs keeps nothing of its last one as it goes: no title, no action, its toggle alone.
+    func testEmptySidebarTabsLeaveNoOldActions() throws {
+        try onMainActor {
+            let documents = State(wrappedValue: [1])
+            let host = AndroidRuntime.running {
+                SidebarView {
+                    TabView(documents.wrappedValue) { _ in
+                        Text("Folders")
+                            .pageTitle("Mail")
+                            .toolbar { Button("Archive") {} }
+                    }
+                } detail: {
+                    Text("Draft")
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+            host.layOut(width: 2000, height: 1600)
+            host.runtime.pump.turn()
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            XCTAssertEqual(split.drawer.bar.content.title, "Mail")
+            XCTAssertFalse(split.drawer.bar.items.isEmpty)
+
+            documents.wrappedValue = []
+            host.runtime.pump.turn()
+            XCTAssertNotEqual(split.drawer.bar.content.title, "Mail")
+            XCTAssertTrue(split.drawer.bar.items.isEmpty,
+                          "the sidebar kept the departed tab's actions")
+            XCTAssertTrue(split.drawer.bar.content.actions.isEmpty)
+            XCTAssertEqual(split.drawer.bar.content.endButton, .sidebar)
         }
     }
 }
@@ -762,14 +1622,14 @@ extension AndroidPagesTests {
     /// trailing ones after it.
     func testALeadingGroupStandsFirstAmongTheActions() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Notes", actions: [ToolbarButton("Save"), ToolbarButton("Filter").placement(at: .start)])
                 } destination: { _ in
                     TitledPage(title: "Note")
                 }
             }
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertEqual(navigation.bar.content.actions.map(\.text), ["Filter", "Save"])
         }
     }
@@ -780,7 +1640,7 @@ extension AndroidPagesTests {
     func testTheBarsActionsStandInItsWordsColor() throws {
         try onMainActor {
             let dark = State(wrappedValue: true)
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Notes", actions: [
                         ToolbarButton("Scan"),
@@ -793,7 +1653,7 @@ extension AndroidPagesTests {
                 .barForegroundColor(dark.wrappedValue ? .white : .navy)
             }
             host.layOut()
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             let onDark = TestMenus.onBar(navigation.bar)
 
             dark.wrappedValue = false
@@ -809,7 +1669,7 @@ extension AndroidPagesTests {
     /// given none: Android otherwise keeps the color it was last given.
     func testABarGivenNoForegroundStandsInTheThemesAgain() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Notes", actions: [ToolbarButton("Scan")])
                 } destination: { _ in
@@ -817,7 +1677,7 @@ extension AndroidPagesTests {
                 }
             }
             host.layOut()
-            let bar = try XCTUnwrap(host.views(AndroidNavigationView.self).first).bar
+            let bar = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar
             let theme = TestMenus.foreground(of: bar)
             var red = bar.content
             red.foreground = .color(red: 255, green: 0, blue: 0, alpha: 255)
@@ -835,7 +1695,7 @@ extension AndroidPagesTests {
     /// item each view of the bar stands for, never by its words.
     func testActionsCaptionedAlikeStandWhereEachIsPlaced() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Notes", actions: [
                         ToolbarButton("Same"), ToolbarButton("Same").placement(at: .overflow),
@@ -845,42 +1705,37 @@ extension AndroidPagesTests {
                 }
             }
             host.layOut()
-            let bar = try XCTUnwrap(host.views(AndroidNavigationView.self).first).bar
+            let bar = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar
             let onBar = TestMenus.laidOut(bar).map { $0.split(separator: " ").dropFirst(2).first.map(String.init) }
 
             XCTAssertEqual(onBar, ["1", "0"], "the first on the bar, the second behind its overflow")
         }
     }
 
-    /// A page's title view stands in the bar in place of its title; a page pushed over it, with none, shows
-    /// its own title and the view leaves the bar; back, and it stands there again.
-    func testAPagesTitleViewStandsInTheBarInPlaceOfItsTitle() throws {
+    func testTheBarRestoresSearchOnReturnToThePage() throws {
         try onMainActor {
             let path = State(wrappedValue: [Int]())
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(path.projectedValue) {
                     SearchingPage()
                 } destination: { _ in
                     TitledPage(title: "Result")
                 }
             }
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
-            let field = try XCTUnwrap(host.views(AndroidTextFieldView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             let bar = navigation.bar
-            XCTAssertTrue(bar.titleView === field)
-            XCTAssertGreaterThanOrEqual(Java.callInt(bar.reference, TestJava.indexOfChild, .object(field.reference)), 0)
-            XCTAssertEqual(Self.title(of: bar), "")
+            let field = try XCTUnwrap(bar.search)
+            XCTAssertEqual(Self.title(of: bar), "Search")
 
             path.wrappedValue = [1]
             host.runtime.pump.turn()
-            XCTAssertNil(bar.titleView)
-            XCTAssertEqual(Java.callInt(bar.reference, TestJava.indexOfChild, .object(field.reference)), -1)
+            XCTAssertNil(bar.search)
             XCTAssertEqual(Self.title(of: bar), "Result")
 
             XCTAssertTrue(host.goBack())
             host.runtime.pump.turn()
-            XCTAssertTrue(bar.titleView === field)
-            XCTAssertEqual(Self.title(of: bar), "")
+            XCTAssertIdentical(bar.search, field)
+            XCTAssertEqual(Self.title(of: bar), "Search")
         }
     }
 
@@ -889,7 +1744,7 @@ extension AndroidPagesTests {
     func testAStackAndItsPagesSayHowTheBarAndThePageLook() throws {
         try onMainActor {
             let path = State(wrappedValue: [Int]())
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(path.projectedValue) {
                     FurnishedPage(title: "Root")
                 } destination: { number in
@@ -899,7 +1754,7 @@ extension AndroidPagesTests {
                 .barForegroundColor(.white)
             }
             host.layOut()
-            let navigation = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertEqual(Self.color(of: navigation.bar), 0xFFFF_0000)
             XCTAssertEqual(navigation.bar.content.foreground.flatMap(AndroidView.argb), Int32(bitPattern: 0xFFFF_FFFF))
             let page = try XCTUnwrap(host.views(AndroidSingleChildView.self).first)
@@ -910,6 +1765,9 @@ extension AndroidPagesTests {
             path.wrappedValue = [1]
             host.runtime.pump.turn()
             XCTAssertEqual(navigation.bar.content.navigation, .none, "a page without a back button")
+            XCTAssertTrue(host.goBack(), "the system's back left the application from a page to finish")
+            host.runtime.pump.turn()
+            XCTAssertEqual(path.wrappedValue, [1], "and no page went")
             path.wrappedValue = [1, 2]
             host.runtime.pump.turn()
             XCTAssertFalse(navigation.showsBar, "a page without a navigation bar")
@@ -919,12 +1777,12 @@ extension AndroidPagesTests {
         }
     }
 
-    /// Tabs whose chosen tab is a stack, pushed on a stack, stand under that tab's bar alone: the outer stack's bar
+    /// Tabs whose selected tab is a stack, pushed on a stack, stand under that tab's bar alone: the outer stack's bar
     /// hides over them and shows again over its own page.
     func testTabsOfStacksOnAStackStandUnderOneBar() throws {
         try onMainActor {
             let path = State(wrappedValue: [1])
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 NavigationStack(path.projectedValue) {
                     TitledPage(title: "Root")
                 } destination: { _ in
@@ -935,13 +1793,15 @@ extension AndroidPagesTests {
                 }
             }
             host.layOut()
-            let stacks = host.views(AndroidNavigationView.self)
+            let stacks = host.views(AndroidNavigationStackView.self)
             let (outer, tab) = (try XCTUnwrap(stacks.first), try XCTUnwrap(stacks.dropFirst().first))
             XCTAssertFalse(outer.showsBar, "no bar laid over the tabs")
             XCTAssertTrue(tab.showsBar, "the tab's own")
 
-            path.wrappedValue = []
+            XCTAssertEqual(tab.bar.content.navigation, .back, "the only visible bar has no way back")
+            tab.bar.onNavigation?()
             host.runtime.pump.turn()
+            XCTAssertEqual(path.wrappedValue, [], "Back did not take the tabs off the outer stack")
             XCTAssertTrue(outer.showsBar, "the root's bar")
         }
     }
@@ -950,7 +1810,7 @@ extension AndroidPagesTests {
     /// a picture of 6 by 4 pixels and one of 40 by 20 points alike.
     func testATabsAndAnActionsPicturesStandAtTheIconSize() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 TabView([0, 1]) { number in
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         TitledPage(
@@ -964,7 +1824,7 @@ extension AndroidPagesTests {
             }
             host.layOut()
             let row = try XCTUnwrap(host.views(AndroidTabView.self).first?.heldViews().last)
-            let bar = try XCTUnwrap(host.views(AndroidNavigationView.self).first).bar
+            let bar = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar
             let tall = TestPictures.pixels(24)
             let icons = "\(Int((Double(tall) * 1.5).rounded()))x\(tall), \(tall * 2)x\(tall)"
 
@@ -999,7 +1859,7 @@ extension AndroidPagesTests {
         onMainActor {
             let (first, second) = (State(wrappedValue: false), State(wrappedValue: false))
             let log = Received<String>()
-            let host = AndroidRenderer.running(reducesMotion: true) { sheetsPage(first, second, log: log) }
+            let host = AndroidRuntime.running(reducesMotion: true) { sheetsPage(first, second, log: log) }
             XCTAssertEqual(Java.callInt(host.root.reference, TestJava.getChildCount), 1)
 
             log.values = []
@@ -1017,12 +1877,38 @@ extension AndroidPagesTests {
         }
     }
 
+    /// The card of a page with a bar at its foot holds the bar under what the page asks, never in its place.
+    func testASheetsCardHoldsTheBarAtItsPagesFoot() throws {
+        try onMainActor {
+            let bar = State(wrappedValue: false)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                    VStack { Rectangle().width(300).height(300) }
+                        .toolbar(.bottom) { if bar.wrappedValue { ToolbarButton("Keep") } }
+                }
+            }
+            defer { host.finish() }
+            host.runtime.pump.turn()
+            let window = try XCTUnwrap(host.runtime.tree.root?.first(type: .window))
+            let sheet = try XCTUnwrap(host.runtime.tree.presentedSheets(in: window).first)
+            let size = Size(width: 1000, height: 800)
+            let bare = AndroidSheets.card(for: sheet, in: size).height
+            XCTAssertEqual(bare, 600, "what the page asks, two pixels a point")
+
+            bar.wrappedValue = true
+            host.runtime.pump.turn()
+            let foot = try XCTUnwrap(((sheet.native as? AndroidElement)?.view as? AndroidPageView)?.toolbar).height(width: 560)
+            XCTAssertGreaterThan(foot, 0)
+            XCTAssertEqual(AndroidSheets.card(for: sheet, in: size).height, bare + Int32((foot * 2).rounded()))
+        }
+    }
+
     /// A sheet fills a window narrower than 600 points; in a wider one it stands on a card as large as its page asks
     /// - here the least, its words few - and one holding a stack, whose pages come and go, at the standard size, two
     /// pixels a point.
     func testASheetStandsOnACardAsLargeAsItsPageInAWideWindow() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) { Text("A note") }
                     Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) {
@@ -1038,7 +1924,7 @@ extension AndroidPagesTests {
             XCTAssertEqual(sheets.count, 2)
             let (note, stack) = (sheets[0], sheets[1])
             @MainActor func card(_ sheet: MountedElement, _ width: Double) -> [Int32] {
-                let card = AndroidModals.card(for: sheet, in: LayoutSize(width: width, height: 800))
+                let card = AndroidSheets.card(for: sheet, in: Size(width: width, height: 800))
                 return [card.width, card.height]
             }
 
@@ -1049,11 +1935,11 @@ extension AndroidPagesTests {
             let page = TestJava.root()
             let holder = try withExtendedLifetime(page) {
                 try XCTUnwrap(Java.callStaticObject(
-                    JavaAPI.views, JavaAPI.sheet, .object(AndroidRenderer.context), .object(page.reference),
+                    JavaAPI.views, JavaAPI.sheet, .object(AndroidRuntime.context), .object(page.reference),
                     .int(600), .int(400)).map(JavaObject.init))
             }
-            Java.call(holder.reference, JavaAPI.measure, .int(ViewConstants.spec(ViewConstants.exactly, 2000)),
-                      .int(ViewConstants.spec(ViewConstants.exactly, 1600)))
+            Java.call(holder.reference, JavaAPI.measure, .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, 2000)),
+                      .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, 1600)))
             Java.call(holder.reference, JavaAPI.layout, .int(0), .int(0), .int(2000), .int(1600))
             let shown = try XCTUnwrap(Java.callObject(holder.reference, TestJava.getChildAt, .int(0)).map(JavaObject.init))
             XCTAssertEqual([Java.callInt(shown.reference, TestJava.getWidth), Java.callInt(shown.reference, TestJava.getHeight)],
@@ -1065,12 +1951,12 @@ extension AndroidPagesTests {
     /// widens: the same page, and what is laid over it, moved from one to the other.
     func testASheetCrossesFromCardToWindowAsTheWindowDoes() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) { ZStack {} }
+            let host = AndroidRuntime.running(reducesMotion: true) { ZStack {} }
             defer { withExtendedLifetime(host) {} }
             let page = TestJava.root(), over = TestJava.root()
             let holder = try withExtendedLifetime(page) {
                 try XCTUnwrap(Java.callStaticObject(
-                    JavaAPI.views, JavaAPI.sheet, .object(AndroidRenderer.context), .object(page.reference),
+                    JavaAPI.views, JavaAPI.sheet, .object(AndroidRuntime.context), .object(page.reference),
                     .int(600), .int(400)).map(JavaObject.init))
             }
             @MainActor func child(of parent: jobject, _ index: Int32 = 0) -> JavaObject? {
@@ -1092,8 +1978,8 @@ extension AndroidPagesTests {
 
             XCTAssertTrue(size(600, 400), "moved back")
             XCTAssertFalse(size(600, 400), "standing where it is")
-            Java.call(holder.reference, JavaAPI.measure, .int(ViewConstants.spec(ViewConstants.exactly, 2000)),
-                      .int(ViewConstants.spec(ViewConstants.exactly, 1600)))
+            Java.call(holder.reference, JavaAPI.measure, .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, 2000)),
+                      .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, 1600)))
             Java.call(holder.reference, JavaAPI.layout, .int(0), .int(0), .int(2000), .int(1600))
             let widened = try XCTUnwrap(child(of: holder.reference))
             XCTAssertTrue(same(child(of: widened.reference), page), "on a card again as the window widens")
@@ -1108,7 +1994,7 @@ extension AndroidPagesTests {
     /// status bar at the top.
     func testARootDrawnEdgeToEdgeHearsTheStatusBar() {
         onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) { ZStack {} }
+            let host = AndroidRuntime.running(reducesMotion: true) { ZStack {} }
             let (window, root) = (TestContext.window.reference, host.root.reference)
             Java.call(window, AndroidDriver.setContentView, .object(root))
             Java.callStatic(JavaAPI.views, Self.edgeToEdge, .object(window), .object(root), .bool(true))
@@ -1129,12 +2015,12 @@ extension AndroidPagesTests {
     func testAPageStandsClearOfTheSystemsBarsUnlessItSaysSo() throws {
         try onMainActor {
             let under = State(wrappedValue: false)
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 ZStack {}.ignoresSafeArea(under.wrappedValue ? .all : []).id("content")
             }
             host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: 0)
             host.layOut()
-            let content = try XCTUnwrap(host.view(id: .manual("content")))
+            let content = try XCTUnwrap(host.view(id: .named("content")))
             XCTAssertEqual([content.frame.y, content.frame.height], [48, 1920 - 48 - 96], "clear of both bars")
 
             under.wrappedValue = true
@@ -1148,28 +2034,75 @@ extension AndroidPagesTests {
     /// the navigation bar.
     func testAStacksBarReachesUnderTheStatusBar() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     ZStack {}.id("content").pageTitle("Under the bar")
                 } destination: { _ in Text("Next") }
             }
             host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: 0)
             host.layOut()
-            let stack = try XCTUnwrap(host.views(AndroidNavigationView.self).first)
+            let stack = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             let bar = stack.bar
             XCTAssertEqual(bar.frame.y, 0, "from the screen's top")
             XCTAssertEqual(Java.callInt(bar.reference, TestJava.getPaddingTop), 48, "its words clear of the status bar")
-            let content = try XCTUnwrap(host.view(id: .manual("content")))
+            let content = try XCTUnwrap(host.view(id: .named("content")))
             XCTAssertEqual(content.frame.y, 0, "the page right below the bar, in its own place")
             XCTAssertEqual(content.frame.height, 1920 - bar.frame.height - 96, "clear of the navigation bar")
         }
+    }
+
+    /// A STACK'S INSETS STAND AROUND ITS BAR AND ITS PAGES: a banner below the status bar with the stack's bar below it,
+    /// a player over the navigation bar - and a page pushed leaves both where they stand, the same views.
+    func testAStacksInsetsStandAroundItsBarAndItsPages() throws {
+        try onMainActor {
+            let path = State(wrappedValue: [Int]())
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    ZStack {}.id("root").pageTitle("Root")
+                } destination: { _ in ZStack {}.id("next").pageTitle("Next") }
+                .safeAreaInset(edge: .top) { Rectangle().fill(.red).height(40).id("banner") }
+                .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(60).id("player") }
+            }
+            host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: 0)
+            host.layOut()
+            let stack = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+            let views = try ["banner", "player"].map { try XCTUnwrap(host.view(id: .named($0))) }
+            // The system's bars are told in pixels, the insets asked in points.
+            let (banner, player) = (40 * stack.density, 60 * stack.density)
+            for page in ["root", "next"] {
+                let content = try XCTUnwrap(host.view(id: .named(page)))
+                XCTAssertEqual(Self.top(views[0]), 48, "\(page): the banner below the status bar")
+                XCTAssertEqual(Self.top(stack.bar), 48 + banner, "\(page): the stack's bar below the banner")
+                XCTAssertEqual(Java.callInt(stack.bar.reference, TestJava.getPaddingTop), 0, "no status bar over it")
+                XCTAssertEqual(Self.top(views[1]), 1920 - 96 - player, "\(page): the player over the navigation bar")
+                XCTAssertEqual(Self.top(content) + Double(content.frame.height), 1920 - 96 - player, "\(page): its page above it")
+                path.wrappedValue = [1]
+                host.runtime.pump.turn()
+                host.layOut()
+                XCTAssertTrue(try ["banner", "player"].map { try XCTUnwrap(host.view(id: .named($0))) }
+                    .elementsEqual(views, by: ===), "the same views")
+            }
+        }
+    }
+
+    /// Where `view` stands down from the window's top, in pixels.
+    @MainActor private static func top(_ view: AndroidView) -> Double {
+        var (y, each) = (0.0, Optional(view.outermost))
+        Java.frame {
+            while let one = each {
+                y += Double(Java.callInt(one, TestJava.getTop))
+                let parent = Java.callObject(one, JavaAPI.getParent)
+                each = parent.flatMap { Java.jni.IsInstanceOf(Java.env, $0, JavaAPI.view) != 0 ? $0 : nil }
+            }
+        }
+        return y
     }
 
     /// A page's scroller let under the navigation bar keeps its depth clear at its end, Android's padding drawn
     /// through, so its last row scrolls out from under it.
     func testAPagesScrollerUnderTheNavigationBarKeepsItsLastRowClear() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 Grid { ScrollView { Text("rows").height(2000) } }.ignoresSafeArea(.all)
             }
             host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: 0)
@@ -1180,14 +2113,15 @@ extension AndroidPagesTests {
         }
     }
 
-    /// A page's scroller keeps the bars clear as its axes change: the scrollers made for the new axes keep them too.
+    /// A page's scroller keeps the bars clear as its orientations change: the scrollers made for the new orientations
+    /// keep them too.
     func testAPagesScrollerKeepsTheBarsClearAsItsAxesChange() throws {
         try onMainActor {
             let both = State(wrappedValue: false)
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 Grid {
                     ScrollView { Text("rows").height(2000).width(2000) }
-                        .axes(both.wrappedValue ? .all : .vertical)
+                        .orientations(both.wrappedValue ? .all : .vertical)
                 }
                 .ignoresSafeArea(.all)
             }
@@ -1220,19 +2154,19 @@ extension AndroidPagesTests {
     func testASheetStaysAsTheArrangementUnderItChanges() throws {
         try onMainActor {
             let (swapped, presented) = (State(wrappedValue: false), State(wrappedValue: true))
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 Swapping(swapped: swapped.wrappedValue)
                     .sheet(isPresented: presented.projectedValue) { Text("Sheet").id("sheet") }
             }
             host.layOut()
-            let sheet = try XCTUnwrap(host.view(id: .manual("sheet")))
+            let sheet = try XCTUnwrap(host.view(id: .named("sheet")))
             XCTAssertEqual(Java.callInt(host.root.reference, TestJava.getChildCount), 2, "the page and the sheet")
 
             swapped.wrappedValue = true
             host.runtime.pump.turn()
             host.layOut()
-            XCTAssertNotNil(host.view(id: .manual("after")), "the new arrangement")
-            XCTAssertTrue(host.view(id: .manual("sheet")) === sheet, "the same sheet")
+            XCTAssertNotNil(host.view(id: .named("after")), "the new arrangement")
+            XCTAssertTrue(host.view(id: .named("sheet")) === sheet, "the same sheet")
             XCTAssertEqual(Java.callInt(host.root.reference, TestJava.getChildCount), 2, "the new page and the sheet")
             XCTAssertTrue(Self.standsIn(host.root.reference, sheet.outermost), "the sheet still stands in the window")
         }
@@ -1243,20 +2177,20 @@ extension AndroidPagesTests {
     func testASheetStaysAsTheWindowIsArrangedAnew() throws {
         try onMainActor {
             let (stacked, presented) = (State(wrappedValue: false), State(wrappedValue: true))
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 Arranging(stacked: stacked.wrappedValue)
                     .sheet(isPresented: presented.projectedValue) { Text("Sheet").id("sheet") }
             }
             host.layOut()
-            let sheet = try XCTUnwrap(host.view(id: .manual("sheet")))
+            let sheet = try XCTUnwrap(host.view(id: .named("sheet")))
             XCTAssertTrue(Self.standsIn(host.root.reference, sheet.outermost), "the sheet stands in the window")
 
             stacked.wrappedValue = true
             host.runtime.pump.turn()
             host.layOut()
-            let stack = try XCTUnwrap(host.view(id: .manual("stacked")), "the stack")
+            let stack = try XCTUnwrap(host.view(id: .named("stacked")), "the stack")
             XCTAssertTrue(Self.standsIn(host.root.reference, stack.outermost), "the stack stands in the window")
-            let shown = try XCTUnwrap(host.view(id: .manual("sheet")), "the sheet")
+            let shown = try XCTUnwrap(host.view(id: .named("sheet")), "the sheet")
             XCTAssertTrue(shown === sheet, "the same sheet")
             XCTAssertTrue(Self.standsIn(host.root.reference, shown.outermost), "the sheet still stands in the window")
         }
@@ -1268,7 +2202,7 @@ extension AndroidPagesTests {
         onMainActor {
             let (first, second) = (State(wrappedValue: false), State(wrappedValue: false))
             let log = Received<String>()
-            let host = AndroidRenderer.running(reducesMotion: true) { sheetsPage(first, second, log: log) }
+            let host = AndroidRuntime.running(reducesMotion: true) { sheetsPage(first, second, log: log) }
             (first.wrappedValue, second.wrappedValue) = (true, true)
             host.runtime.pump.turn()
             XCTAssertEqual(Java.callInt(host.root.reference, TestJava.getChildCount), 3)
@@ -1294,7 +2228,7 @@ extension AndroidPagesTests {
             let stacked = State(wrappedValue: false)
             let path = State(wrappedValue: [Int]())
             let log = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 if !stacked.wrappedValue { return TitledPage(title: "Page", log: log) }
                 return NavigationStack(path.projectedValue) {
                     TitledPage(title: "Root", log: log)
@@ -1317,7 +2251,7 @@ extension AndroidPagesTests {
         try onMainActor {
             let (first, second) = (State(wrappedValue: false), State(wrappedValue: false))
             let windows = Received<WindowSession>()
-            let host = AndroidRenderer.running(reducesMotion: true) { sheetsPage(first, second, windows: windows) }
+            let host = AndroidRuntime.running(reducesMotion: true) { sheetsPage(first, second, windows: windows) }
             let session = try XCTUnwrap(windows.values.last)
             defer { session.debugInspector = nil }
             host.layOut()
@@ -1363,14 +2297,14 @@ private struct FurnishedPage: View {
     }
 }
 
-/// A page whose search field stands in its bar in place of its title.
+/// A page with search in the toolbar.
 private struct SearchingPage: View {
     @State private var query = ""
 
     var body: some View {
         let query = $query
         return Text("Results")
-            .titleView { SearchField(query).placeholder("Search") }
+            .toolbar { SearchField(query).placeholder("Search") }
             .pageTitle("Search")
     }
 }
@@ -1428,7 +2362,7 @@ private struct ScenePage: View {
 /// A split whose sidebar slides over a stack, as on a phone.
 @MainActor
 private func drawerOverStack(sidebar: some View) -> some View {
-    SplitView {
+    SidebarView {
         sidebar
     } detail: {
         NavigationStack(State(wrappedValue: [Int]()).projectedValue) {

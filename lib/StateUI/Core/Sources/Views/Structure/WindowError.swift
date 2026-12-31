@@ -24,4 +24,8 @@ public enum WindowError: Error, Equatable, Sendable {
 
     /// The platform opens no second window - a phone, a page in a browser.
     case unsupported
+
+    /// A page of the window answered that it stays open (`onWindowCloseRequested`): nothing closed - of a
+    /// group or a scene asked to close, not one window.
+    case closeRefused
 }

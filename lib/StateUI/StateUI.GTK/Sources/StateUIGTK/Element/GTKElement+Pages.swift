@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Pages and their arrangements on GTK: the chrome each page's header bar shows - its title or title view, its
+/// Pages and their arrangements on GTK: the chrome each page's header bar shows - its title, its
 /// actions, whether it offers the way back - and the user's choices handed to the host layer, which tells the pages
 /// and the states.
 /// Design: docs/design/platforms/gtk/pages.md
@@ -12,38 +12,38 @@ extension GTKElement {
     /// What stands in a frame of its own, with a header bar: a page, and a tabbed view.
     static let framedTypes: Set<NodeType> = [.page, .tabView]
 
-    /// The tab the user chose on a tabbed view, which the host layer shows.
-    var chosenTab: Int? {
-        (view as? GTKTabView)?.choice.chosen
+    /// The tab the user selected on a tabbed view, which the host layer shows.
+    var selectedTabIndex: Int? {
+        (view as? GTKTabView)?.selection.selected
     }
 
-    /// Whether a split view's sidebar shows on screen.
+    /// Whether a sidebar view's sidebar shows on screen.
     var showsSidebar: Bool? {
-        (view as? GTKSplitView)?.isPresented
+        (view as? GTKSidebarView)?.isPresented
     }
 
     // MARK: - The header bar
 
-    /// What a framed element's header bar shows. A page's own: its title or title view, its actions as the host layer
-    /// orders them, whether its bar shows and whether it offers the way back. A tabbed view's: the chosen tab's
-    /// page's, named by the page that names the window (`titledPage`), its switcher beneath the bar.
+    /// What a framed element's header bar shows. A page's own: its title, its actions as the host layer
+    /// orders them, whether its bar shows and whether it offers the way back. A tabbed view's: the selected tab's
+    /// page's, named by the page that names the window (`titledPage`), its switcher beneath the bar - over one of tabs in
+    /// the tab - whether or not the page shows its bar.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
     var chrome: GTKPageChrome {
         if type == .tabView {
             // Over a tab that is a stack the stack's page shows the bar, the tabs beneath it (`composeChrome`).
-            guard element.showsTheStacksBar else {
+            guard element.visibleNavigationStack == nil else {
                 var chrome = GTKPageChrome()
                 chrome.showsBar = false
                 chrome.barStandsElsewhere = true
                 return chrome
             }
-            var chrome = element.selectedTab?.visiblePage?.gtk.chrome ?? GTKPageChrome()
-            chrome.title = element.titledPage?.value(PageElementContract.title.token)?.string
-                ?? element.enclosing(type: .window)?.value(WindowContract.title.token)?.string ?? ""
+            var chrome = element.selectedTab?.gtk.chrome ?? GTKPageChrome()
+            chrome.title = WindowChrome.title(of: element.titledPage, in: element.enclosing(type: .window)) ?? ""
             chrome.showsTitle = element.titledPage?.value(.showsTitle)?.bool != false
-            chrome.tabs = (view as? GTKTabView)?.switcher
-            chrome.showsBar = value(.showsNavigationBar)?.bool != false
-            chrome.offersBack = value(.showsBackButton)?.bool != false
+            if let tabs = view as? GTKTabView { chrome.tabRows.insert(tabs.switcher, at: 0) }
+            chrome.showsBar = chrome.showsBar && value(.showsNavigationBar)?.bool != false
+            chrome.offersBack = chrome.offersBack && value(.showsBackButton)?.bool != false
             (chrome.barBackground, chrome.barForeground) = element.restingBarColors
             return chrome
         }
@@ -51,24 +51,19 @@ extension GTKElement {
         var chrome = GTKPageChrome()
         chrome.title = element.barTitle(applicationName: host?.runtime.core.applicationName ?? "")
         chrome.showsTitle = value(.showsTitle)?.bool != false
-        chrome.titleView = element.chromeTitleView?.gtk.view
-        chrome.bottomBar = element.chromeBottomBar?.gtk.view
-        chrome.bottomBarEdge = element.chromeBottomBarEdge
-        chrome.bottomBarScroller = element.pageScroller?.gtk.view as? GTKPageScroller
-        chrome.barScrollEdge = element.barScrollEdge
+        chrome.page = view as? GTKPageView
         chrome.showsBar = value(.showsNavigationBar)?.bool != false
         chrome.offersBack = value(.showsBackButton)?.bool != false
         chrome.offersClose = element.enclosing(type: .sheet) == nil || element.offersItsSheetsClose
         (chrome.barBackground, chrome.barForeground) = element.restingBarColors
 
         let actions = element.chromeActions
-        chrome.leading = actions.start.map { $0.map(GTKToolbarAction.init) }
-        chrome.trailing = actions.end.map { $0.map(GTKToolbarAction.init) }
+        chrome.leading = BarPart.groups(of: actions.start, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) }
+        chrome.trailing = BarPart.groups(of: actions.end, leavingRoomOn: "GNOME's header bar").map { $0.map(GTKToolbarAction.init) }
         chrome.overflow = actions.overflowSections.map { $0.map(GTKToolbarAction.init) }
-        let foot = element.chromeBottomActions
-        chrome.foot = GTKFootActions(
-            leading: foot.start.map { $0.map(GTKToolbarAction.init) }, trailing: foot.end.map { $0.map(GTKToolbarAction.init) },
-            overflow: foot.overflowSections.map { $0.map(GTKToolbarAction.init) })
+        chrome.search = actions.search?.gtk.view
+        chrome.foot = GTKBottomToolbarActions(element.chromeBottomActions)
+        if !chrome.foot.isEmpty { chrome.foot.inSidebar = element.splitBarPane?.pane == .sidebar }
         // GNOME keeps no Edit menu of its own: one the page joins holds the field's undoing, clipboard and selection.
         chrome.mainMenu = element.chromeMenus
             .editing(CoreLink().editWords, redo: KeyboardShortcut("z", modifiers: [.primary, .shift])).menus
@@ -76,77 +71,90 @@ extension GTKElement {
     }
 
     /// Writes each framed element's chrome on its header bar, through this arrangement and every one it holds;
-    /// `sidebar` shows a split view's sidebar, and `tabs` a tabbed view's switcher, from the header bar of the page the
-    /// user sees in it.
-    func composeChrome(showingSidebar sidebar: (shows: Bool, toggle: () -> Void)? = nil, tabs: GTKView? = nil) {
+    /// `sidebar` shows a sidebar view's sidebar, and `tabs` the switchers of the tabbed views around it, from the header bar of
+    /// the page the user sees in it.
+    func composeChrome(showingSidebar sidebar: (shows: Bool, toggle: () -> Void)? = nil, tabs: [GTKView] = []) {
         switch type {
         case .navigationStack:
-            guard let navigation = view as? GTKNavigationView else { return }
+            guard let navigation = view as? GTKNavigationStackView else { return }
             let pages = arranged
-            for (index, (page, frame)) in zip(pages, navigation.frames).enumerated() {
+            for (index, (page, bars)) in zip(pages, navigation.pageBars).enumerated() {
                 var chrome = page.chrome
-                if index == pages.count - 1 {
+                let isTop = index == pages.count - 1
+                // The page on top goes back where the whole path under it lets it, a stack in it with nothing left to pop.
+                if isTop, index > 0 { chrome.offersBack = element.backStack(underABar: false) === element }
+                // Tabs with a stack in the one shown leave the bar, and what stands on it, to that stack.
+                let passesOn = isTop && chrome.barStandsElsewhere
+                if isTop, !passesOn {
                     chrome.sidebar = sidebar
-                    if let tabs { chrome.tabs = tabs }
+                    chrome.tabRows.insert(contentsOf: tabs, at: 0)
                 }
-                frame.show(chrome)
+                bars.show(chrome)
                 navigation.describe(
-                    frame, title: page.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "", canPop: chrome.offersBack)
-                page.composeChrome()
+                    bars, title: page.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "", canPop: chrome.offersBack)
+                page.composeChrome(showingSidebar: passesOn ? sidebar : nil, tabs: passesOn ? tabs : [])
             }
-        case .splitView:
-            guard let split = view as? GTKSplitView else { return }
+        case .sidebarView:
+            guard let split = view as? GTKSidebarView else { return }
             groundSidebar()
             let shows = element.sidebarIsVisible
-            // The sidebar's toggle on the detail's bar, where the split view offers it.
+            // The sidebar's toggle on the detail's bar, where the sidebar view offers it.
             let showing: (shows: Bool, toggle: () -> Void)? = element.offersSidebarToggle
                 ? (shows, { [weak self] in self?.changeSidebarVisibility(to: !shows) })
                 : nil
             if let sidebar = arranged.first {
-                split.sidebarFrame?.show(sidebar.chrome)
+                split.sidebarBars?.show(sidebar.chrome)
                 sidebar.composeChrome()
             }
             if let detail = arranged.dropFirst().first {
-                if let frame = split.detailFrame {
+                if let bars = split.detailBars {
                     var chrome = detail.chrome
                     chrome.sidebar = showing
-                    frame.show(chrome)
+                    bars.show(chrome)
                     detail.composeChrome(showingSidebar: chrome.showsBar ? nil : showing)
                 } else {
                     detail.composeChrome(showingSidebar: showing)
                 }
             }
         case .tabView:
-            let handsDown = !element.showsTheStacksBar
+            let handsDown = element.visibleNavigationStack != nil
+            let own = (view as? GTKTabView).map { [$0.switcher as GTKView] } ?? []
             element.selectedTab?.gtk.composeChrome(
-                showingSidebar: handsDown ? sidebar : nil, tabs: handsDown ? (view as? GTKTabView)?.switcher : nil)
+                showingSidebar: handsDown ? sidebar : nil, tabs: handsDown ? tabs + own : [])
         default:
             break
         }
     }
 
     /// Keeps an arrangement's own parts with the tree: a stack hears the user take its top page away, a tabbed view
-    /// names its tabs and hears the user choose one, a split view shows its sidebar as the tree says.
-    func arrangePages(changed: Set<Prop>) {
+    /// names its tabs and hears the user select one, a sidebar view shows its sidebar as the tree says.
+    func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .navigationStack:
-            (view as? GTKNavigationView)?.onPopped = { [weak self] remaining in self?.userPopped(remaining: remaining) }
+            (view as? GTKNavigationStackView)?.onPopped = { [weak self] remaining in self?.userPopped(remaining: remaining) }
         case .tabView:
             guard let tabs = view as? GTKTabView else { return }
-            tabs.show(arranged.map { $0.value(PageElementContract.title.token)?.string ?? "" }, requested: element.whole(.selectedTab))
-            tabs.onSelection = { [weak self] previous, selected in self?.tabChosen(from: previous, to: selected) }
-        case .splitView:
-            guard let split = view as? GTKSplitView else { return }
+            if let shownInstead = tabs.show(
+                element.shownTabs, requested: element.whole(.selectedTab),
+                among: element.arrangedChildren.map(\.id)) {
+                host?.runtime.tabShownInstead(element, shownInstead)
+            }
+            tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
+        case .sidebarView:
+            guard let split = view as? GTKSidebarView else { return }
             split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
+            split.layouts = host?.runtime.travelingLayouts
+            let mounted = element
+            split.detailElement = { [weak mounted] in mounted?.arrangedChildren.dropFirst().first }
             if changed.contains(.showsSidebar) { split.present(value(.showsSidebar)?.bool == true) }
         default:
             break
         }
     }
 
-    /// The user chose another tab: the host layer tells the pages and the state, and shows the chrome again.
-    private func tabChosen(from previous: Int, to selected: Int) {
-        host?.runtime.tabChosen(element, from: previous, to: selected)
+    /// The user selected another tab: the host layer tells the pages and the state, and shows the chrome again.
+    private func tabSelected(from previous: Int, to selected: Int) {
+        host?.runtime.tabSelected(element, from: previous, to: selected)
     }
 
     // MARK: - The way back, and the sidebar
@@ -158,9 +166,9 @@ extension GTKElement {
         host?.runtime.stackPopped(element, staying: remaining)
     }
 
-    /// The user showed or hid a split view's sidebar through a header bar's button.
+    /// The user showed or hid a sidebar view's sidebar through a header bar's button.
     func changeSidebarVisibility(to presented: Bool) {
-        guard type == .splitView, let split = view as? GTKSplitView, split.isPresented != presented else { return }
+        guard type == .sidebarView, let split = view as? GTKSidebarView, split.isPresented != presented else { return }
 
         split.present(presented)
         sidebarChanged(to: presented)
@@ -172,10 +180,10 @@ extension GTKElement {
         host?.refreshChrome()
     }
 
-    /// Stands a split view's sidebar on its materials - GTK blurs nothing inside a window, so a blur stands as its
+    /// Stands a sidebar view's sidebar on its materials - GTK blurs nothing inside a window, so a blur stands as its
     /// color.
     func groundSidebar() {
-        guard let split = view as? GTKSplitView else { return }
+        guard let split = view as? GTKSidebarView else { return }
         let color = { (over: Bool) in
             self.element.sidebarMaterial(over: over).painted.flatMap { GTKBrush($0).firstColor }
         }

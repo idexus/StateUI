@@ -14,15 +14,15 @@
         /// Makes the element's view, its reports handed to the functions given
         /// - nil where the registration made something that is no `View`.
         let make: @MainActor (
-            @escaping @MainActor (Event, [HostValue]) -> Void,
-            @escaping @MainActor (Prop, Event, HostValue) -> Void, HostPatch?
+            @escaping @MainActor (EventKey, [MemberValue]) -> Void,
+            @escaping @MainActor (PropertyKey, EventKey?, MemberValue) -> Void, HostPatch?
         ) -> View?
 
         /// Puts the changed properties it takes on the view, each read through
         /// the functions given, and answers them.
         let apply: @MainActor (
-            View, Set<Prop>, @escaping @MainActor (Prop) -> HostValue?, @escaping @MainActor (Prop) -> Bool, @escaping @MainActor (Prop) -> HostValue?
-        ) -> Set<Prop>
+            View, Set<PropertyKey>, @escaping @MainActor (PropertyKey) -> MemberValue?, @escaping @MainActor (PropertyKey) -> Bool, @escaping @MainActor (PropertyKey) -> MemberValue?
+        ) -> Set<PropertyKey>
 
         /// Every member registered.
         let members: Set<HostRealizedMember>
@@ -122,7 +122,7 @@
         _ contract: Realized.Type,
         members: @MainActor (Registration<Realized, Made>) -> Void,
         making make: @escaping @MainActor (
-            @escaping @MainActor (Event, [HostValue]) -> Void, @escaping @MainActor (Prop, Event, HostValue) -> Void, HostPatch?
+            @escaping @MainActor (EventKey, [MemberValue]) -> Void, @escaping @MainActor (PropertyKey, EventKey?, MemberValue) -> Void, HostPatch?
         ) -> View?
     ) {
         let registration = Registration<Realized, Made>()
@@ -150,7 +150,7 @@
                     return []
                 }
 
-                var applied: Set<Prop> = []
+                var applied: Set<PropertyKey> = []
 
                 if changed.count == 1, let key = changed.first {
                     if let apply = appliers[key] {
@@ -183,10 +183,12 @@
 
     /// A property the host's shared element machinery realizes on every
     /// element wearing its contract - a view's opacity, its margins, its
-    /// visibility - rather than one registration.
+    /// visibility - rather than one registration. A tier's alone: an element's own member is its registration's.
     ///
     /// - Parameter member: the property, written with its contract.
-    public func everyElementRealizes<Owner: WornContract, Value>(_ member: ElementProperty<Owner, Value>) {
+    public func everyElementRealizes<Owner: Tier, Value>(
+        _ member: ElementProperty<Owner, Value>
+    ) {
         everyElement.append((owner: Owner.self, member: member.name))
         realized = nil
     }
@@ -196,8 +198,17 @@
     /// registration.
     ///
     /// - Parameter event: the event, written with its contract.
-    public func everyElementRaises<Owner: WornContract, Payload>(_ event: ElementEvent<Owner, Payload>) {
+    public func everyElementRaises<Owner: Tier, Payload>(_ event: ElementEvent<Owner, Payload>) {
         everyElement.append((owner: Owner.self, member: event.name))
+        realized = nil
+    }
+
+    /// A program the host's shared element machinery runs on every element wearing its contract - what the hand
+    /// moves on a view - rather than one registration.
+    ///
+    /// - Parameter program: the program, written with its contract.
+    public func everyElementRuns<Owner: Tier, Definition>(_ program: ElementProgram<Owner, Definition>) {
+        everyElement.append((owner: Owner.self, member: program.name))
         realized = nil
     }
 
@@ -231,8 +242,8 @@
     /// - Returns: the view, or nil.
     public func makeView(
         for type: NodeType,
-        sending send: @escaping @MainActor (Event, [HostValue]) -> Void,
-        reporting carry: @escaping @MainActor (Prop, Event, HostValue) -> Void,
+        sending send: @escaping @MainActor (EventKey, [MemberValue]) -> Void,
+        reporting carry: @escaping @MainActor (PropertyKey, EventKey?, MemberValue) -> Void,
         made: HostPatch? = nil
     ) -> View? {
         entries[type].flatMap { $0.make(send, carry, made) }
@@ -254,17 +265,17 @@
     ///     it.
     ///   - carried: whether a key's value is carried in - the host's to write.
     ///   - heading: where a key's value is headed - the destination of the
-    ///     journey a state carries it on, nil where none does.
+    ///     channel a state carries it on, nil where none does.
     /// - Returns: the properties a registration took.
     @discardableResult
     public func apply(
-        _ changed: Set<Prop>,
+        _ changed: Set<PropertyKey>,
         to view: View,
         of type: NodeType,
-        reading read: @escaping @MainActor (Prop) -> HostValue?,
-        carriedIn carried: @escaping @MainActor (Prop) -> Bool = { _ in false },
-        heading: @escaping @MainActor (Prop) -> HostValue? = { _ in nil }
-    ) -> Set<Prop> {
+        reading read: @escaping @MainActor (PropertyKey) -> MemberValue?,
+        carriedIn carried: @escaping @MainActor (PropertyKey) -> Bool = { _ in false },
+        heading: @escaping @MainActor (PropertyKey) -> MemberValue? = { _ in nil }
+    ) -> Set<PropertyKey> {
         entries[type]?.apply(view, changed, read, carried, heading) ?? []
     }
 

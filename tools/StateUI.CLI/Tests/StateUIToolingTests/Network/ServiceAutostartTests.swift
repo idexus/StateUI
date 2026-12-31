@@ -18,7 +18,7 @@ final class ServiceAutostartTests: XCTestCase {
         XCTAssertEqual(agent["ProgramArguments"] as? [String], ["/opt/stateui", "service", "--listen", "0.0.0.0:7979"])
         XCTAssertEqual(agent["RunAtLoad"] as? Bool, true)
         XCTAssertEqual(agent["KeepAlive"] as? Bool, true)
-        XCTAssertEqual(ServiceAutostart(home: home).file.path, "/Users/me/Library/LaunchAgents/com.stateui.service.plist")
+        XCTAssertEqual(ServiceAutostart(home: home).file.path, "/Users/me/Library/LaunchAgents/dev.stateui.service.plist")
         #elseif os(Linux)
         let unit = String(decoding: laid, as: UTF8.self)
         XCTAssertTrue(unit.contains(#"ExecStart="/opt/stateui" service --listen 0.0.0.0:7979"#), unit)

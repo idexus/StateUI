@@ -24,8 +24,8 @@ public final class State<Value> {
     @usableFromInline private(set) var storage: Storage
 
     /// What pairs this state with the scene it is built in - a `SceneKey` state only
-    /// (SceneRecord.swift).
-    private var sceneClaim: ((SceneRecord) -> Void)?
+    /// (OpenScene.swift).
+    private var sceneClaim: ((OpenScene) -> Void)?
 
     /// The one initializer the others go through, and the only place a storage is
     /// made.
@@ -47,12 +47,6 @@ public final class State<Value> {
     /// value is first wanted.
     public convenience init(wrappedValue: @autoclosure @escaping () -> Value) {
         self.init(making: wrappedValue)
-    }
-
-    /// State holding `value`, whatever it is - what Observable.swift's
-    /// initializers delegate to without resolving back to themselves.
-    convenience init(holding value: @autoclosure @escaping () -> Value) {
-        self.init(making: value)
     }
 
     /// The value. Writing asks the views that read it for a render; reading records
@@ -79,7 +73,8 @@ public final class State<Value> {
     /// Hand it to a child that writes it (`@Binding`), to a control that shows it
     /// and writes it back (`TextField($name)`), to a modifier the host carries it
     /// through (`.opacity($fade)`), or to an engine that follows it. Handing it over
-    /// reads nothing, so it makes nobody a reader.
+    /// reads nothing, so it makes nobody a reader. One field of a record is lent
+    /// the same way: `TextField($draft.title)`.
     public var projectedValue: Binding<Value> { Binding(self) }
 
     // Declared in the class body: the compiler passes over it in an extension.
@@ -94,8 +89,9 @@ public final class State<Value> {
     /// Each property behaves as a `@State` in a view does: a read at build records
     /// that property and a write names it, so `profile.visits += 1` rebuilds the
     /// closures that read `visits` and none that read `name`. The model's own
-    /// `$name` is the whole state; `$profile.name` is a part of the state holding
-    /// the model.
+    /// `$name` is that property's state, which a control takes; `$profile.name`
+    /// reaches the property through the state holding the model, whichever
+    /// model that state holds.
     ///
     /// - Parameters:
     ///   - model: the object the property belongs to.
@@ -123,62 +119,6 @@ public final class State<Value> {
     var lender: AnyObject { storage }
 }
 
-extension State where Value: Walked {
-    /// State declared with its journey's law - how this value animates wherever it
-    /// is shown.
-    ///
-    ///     @State(motion: .spring()) private var lift = 1.0    // a spring, wherever it is shown
-    ///     @State(motion: .none) private var box = Rect.zero    // lands at once, wherever it is written
-    ///
-    /// The value's own law comes ahead of the element's `.motion(_:)`, the
-    /// application's and the library's. It can be changed later through
-    /// `$x.journey.motion`.
-    ///
-    /// - Parameters:
-    ///   - wrappedValue: what the state holds, and where the journey starts.
-    ///   - motion: the law the value animates under.
-    public convenience init(wrappedValue: @autoclosure @escaping () -> Value, motion: Motion) {
-        self.init(making: wrappedValue)
-
-        storage.law = motion
-    }
-
-    /// State an engine of the application's animates: a write moves only where
-    /// the value is going, the host animates nothing, and the engine writes
-    /// where the value is and how fast it goes, frame by frame.
-    ///
-    ///     @State(animatedBy: .engine) private var ball = 0.0
-    ///
-    ///     Rectangle()
-    ///         .translationY($ball)
-    ///         .engine(tracking: $ball) { cycle in
-    ///             let journey = $ball.journey
-    ///             let seconds = cycle.elapsedSeconds
-    ///             // A spring towards the destination, damped by the speed.
-    ///             let pull = (journey.destination - journey.value) * 180 - journey.velocity * 24
-    ///             journey.velocity += pull * seconds
-    ///             journey.value += journey.velocity * seconds
-    ///             let resting = abs(journey.destination - journey.value) < 0.5 && abs(journey.velocity) < 1
-    ///             guard resting else { return .again }
-    ///             journey.snap(to: journey.destination)
-    ///             return .wait
-    ///         }
-    ///
-    /// Who animates a state is settled here: the host is told at its first
-    /// crossing, and the state takes no law later.
-    ///
-    /// - Parameters:
-    ///   - wrappedValue: what the state holds, and where the journey starts.
-    ///   - owner: who animates it.
-    public convenience init(wrappedValue: @autoclosure @escaping () -> Value, animatedBy owner: AnimationOwner) {
-        self.init(making: wrappedValue)
-
-        switch owner {
-        case .engine: storage.law = .custom
-        }
-    }
-}
-
 extension State where Value: PersistentValue {
     /// State the application keeps: the same state, under a name, still there on
     /// the next launch.
@@ -193,7 +133,7 @@ extension State where Value: PersistentValue {
     ///
     /// - Parameters:
     ///   - wrappedValue: what the state holds when the store has nothing.
-    ///   - persistentKey: the name it is kept under, of this state's type.
+    ///   - key: the name it is kept under, of this state's type.
     public convenience init(
         wrappedValue: @autoclosure @escaping () -> Value,
         persistentKey key: PersistentKey<Value>
@@ -205,17 +145,17 @@ extension State where Value: PersistentValue {
         // Design: docs/design/core/state.md#kept-state
         let own = storage
 
-        if let shared = PersistentStore.shared.claim(
+        let shared = PersistentStore.shared.claim(
             key,
             orAdopt: own,
             landing: { held in
-                if let value = Value(persistentValue: held) {
-                    own.value = value
+                if held != .nothing, let value = Value(persistentValue: held) {
+                    own.land(kept: value)
+                } else {
+                    complain("Could not read persistent key '\(key.name)' as \(Value.self).", code: .unreadableState)
                 }
-            }) as? Storage {
-            storage = shared
-        }
-
+            })
+        guard adopt(shared, named: key.name) else { return }
         storage.keep = { PersistentStore.shared.record(key, $0.persistentValue) }
     }
 }
@@ -233,7 +173,7 @@ extension State where Value: Codable {
     ///
     /// - Parameters:
     ///   - wrappedValue: what the state holds in a scene that kept nothing.
-    ///   - sceneKey: the name it is kept under, of this state's type.
+    ///   - key: the name it is kept under, of this state's type.
     public convenience init(
         wrappedValue: @autoclosure @escaping () -> Value,
         sceneKey key: SceneKey<Value>
@@ -252,32 +192,53 @@ extension State where Value: Codable {
 
     /// Pairs this state with the scene it is built in: the scene's storage for the
     /// key, with what the platform kept landed, and the scene as where it is kept.
-    private func claim(_ key: SceneKey<Value>, in record: SceneRecord) {
+    private func claim(_ key: SceneKey<Value>, in scene: OpenScene) {
         let own = storage
 
-        if let kept = record.claim(
+        let kept = scene.claim(
             key.key,
             orAdopt: own,
             landing: { held in
-                if let text = held.string, let value = ValueText.read(Value.self, from: text) {
-                    own.value = value
+                if let text = held.string, let value = JSONText.read(Value.self, from: text) {
+                    own.land(kept: value)
+                } else {
+                    complain("Could not read scene key '\(key.name)' as \(Value.self).", code: .unreadableState)
                 }
-            }) as? Storage {
-            storage = kept
-        }
-
-        storage.keep = { [weak record] value in
-            guard let text = try? ValueText.write(value) else {
+            })
+        guard adopt(kept, named: key.name) else { return }
+        storage.keep = { [weak scene] value in
+            guard let text = try? JSONText.write(value) else {
                 return complain("'\(key.name)' holds a value its scene cannot write down: it is not kept")
             }
-            record?.record(key.key, .string(text))
+            scene?.record(key.key, .string(text))
         }
     }
 }
 
+extension State {
+    private func adopt(_ claimed: any KeptStorage, named name: String) -> Bool {
+        guard let shared = claimed as? Storage else {
+            complain("Key '\(name)' already holds \(claimed.valueType). The \(Value.self) state stays local.",
+                code: .conflictingStateKey)
+            return false
+        }
+        storage = shared
+        return true
+    }
+}
+
+@MainActor
+protocol KeptStorage: AnyObject {
+    var valueType: Any.Type { get }
+}
+
+extension State.Storage: KeptStorage {
+    var valueType: Any.Type { Value.self }
+}
+
 extension State: SceneClaiming {
-    func claimScene(_ record: SceneRecord) {
-        sceneClaim?(record)
+    func claimScene(_ scene: OpenScene) {
+        sceneClaim?(scene)
     }
 }
 
@@ -287,7 +248,7 @@ extension State {
     /// Design: docs/design/core/state.md#model-state
     @usableFromInline
     func name(within model: AnyObject) {
-        guard storage.origin == nil else { return }
+        guard storage.authorName == nil else { return }
 
         var mirror: Mirror? = Mirror(reflecting: model)
 
@@ -321,11 +282,11 @@ extension State: AnyModelState {
 
 extension State: StateBox {
     /// Whether the storage has its name.
-    var isNamed: Bool { storage.origin != nil }
+    var isNamed: Bool { storage.authorName != nil }
 
     /// Tells the storage what the author calls it, tidied from the walk's path.
     func named(_ path: String) {
-        storage.origin = BuildScope.readable(path)
+        storage.authorName = BuildScope.readable(path)
     }
 
     /// Takes over the other box's storage - how a view's `@State` survives the view
@@ -339,10 +300,10 @@ extension State: StateBox {
     }
 }
 
-extension State where Value: StateValue {
+extension State where Value: CarriedValue {
     /// The image the host carries this state on, whichever shape - what a test
     /// reaches for where an application writes `$x`.
-    var image: HostStorage { storage.image ?? storage.carry()! }
+    var image: CarriedImage { storage.image ?? storage.carry()! }
 
     /// The number the host quotes this state by; asking has the host carry it.
     var number: Int32 { Renderer.shared.number(for: image) }

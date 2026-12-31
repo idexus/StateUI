@@ -6,7 +6,7 @@
 //
 // The mechanism is in Environment.swift (the wrapper and the slots),
 // Differ.swift and Differ+Element.swift (the scope, kept through both walks,
-// and the memo's environment snapshot) and Stateful.swift (the slots collected
+// and the memo's environment snapshot) and Node+Composed.swift (the slots collected
 // beside the state boxes, and the structural `built` path). The promises pinned
 // here, each proven to fail without its half of the mechanism:
 //
@@ -32,7 +32,7 @@ private final class Session {
 /// A second context type: types are independent domains, and a write to one
 /// must never rebuild the other's readers.
 @MainActor
-private final class Theme {
+private final class AppTheme {
     @State var accent = "violet"
 }
 
@@ -56,7 +56,7 @@ private struct NameLabel: View {
 /// Reads the theme - the other domain's reader.
 private struct AccentLabel: View {
     let builds: Builds
-    @Environment var theme: Theme
+    @Environment var theme: AppTheme
 
     var body: some View {
         builds.count += 1
@@ -83,7 +83,7 @@ private struct VisitButton: View {
     @Environment var session: Session
 
     var body: some View {
-        Button("visits \(session.visits)").onClicked { session.visits += 1 }
+        Button("visits \(session.visits)") { session.visits += 1 }
     }
 }
 
@@ -92,7 +92,7 @@ private struct NameButton: View {
     @Environment var session: Session
 
     var body: some View {
-        Button(session.name).onClicked { session.visits += 1 }
+        Button(session.name) { session.visits += 1 }
     }
 }
 
@@ -121,7 +121,7 @@ private struct RenameButton: View {
     @Environment var session: Session
 
     var body: some View {
-        Button("rename").onClicked {
+        Button("rename") {
             let name: Binding<String> = session.$name
             name.wrappedValue = "typed"
         }
@@ -177,6 +177,16 @@ private struct Placed: View {
     var body: some View { VStack { shared.button }.environment(providing.session) }
 }
 
+/// Holds a button in a property and stands it under a provider of its own.
+private struct Lending: View {
+    let own: Session
+    let held: NameButton
+
+    var body: some View {
+        VStack { held.environment(own) }
+    }
+}
+
 @MainActor
 final class EnvironmentTests: XCTestCase {
     override func setUp() async throws {
@@ -188,7 +198,7 @@ final class EnvironmentTests: XCTestCase {
     /// The handlers of the buttons captioned `caption` that `patch` says, in walk order.
     private func clicks(_ caption: String, in patch: HostPatch) -> [Int] {
         patch.subtree
-            .filter { $0.type == .button && $0.props[.text] == .string(caption) }
+            .filter { $0.type == .button && $0.properties[.text] == .string(caption) }
             .compactMap { $0.events?[.clicked] }
     }
 
@@ -206,7 +216,7 @@ final class EnvironmentTests: XCTestCase {
         let patch = renders.render(stack([provider.node], id: "root"))
 
         XCTAssertEqual(
-            patch.child(.auto(1))?.child(.auto(2))?.props["text"], .string("guest"))
+            patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("guest"))
     }
 
     func testANearerProviderWinsForItsBranch() {
@@ -233,10 +243,10 @@ final class EnvironmentTests: XCTestCase {
 
         // A composed view adds no element of its own: the placeholder IS the
         // VStack it unwraps to, and each NameLabel is its label.
-        let row = patch.child(.auto(1))
+        let row = patch.child(.numbered(1))
 
-        XCTAssertEqual(row?.child(.auto(2))?.props["text"], .string("outer"))
-        XCTAssertEqual(row?.child(.auto(3))?.props["text"], .string("inner"))
+        XCTAssertEqual(row?.child(.numbered(2))?.properties["text"], .string("outer"))
+        XCTAssertEqual(row?.child(.numbered(3))?.properties["text"], .string("inner"))
     }
 
     func testAStructuralReadResolvesTheEnvironment() {
@@ -246,7 +256,7 @@ final class EnvironmentTests: XCTestCase {
         // it keeps a scope of its own. See Node.built(within:).
         let tree = stack([provider.node], id: "root").built
 
-        XCTAssertEqual(tree.children[0].children[0].props[.text], .string("guest"))
+        XCTAssertEqual(tree.children[0].children[0].properties[.text], .string("guest"))
     }
 
     // MARK: - Who rebuilds
@@ -267,19 +277,19 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertEqual(owner.count, 1, "the provider passes a reference and reads no property")
         XCTAssertEqual(reader.count, 2, "the reader's build read what moved")
         XCTAssertEqual(
-            patch.child(.auto(1))?.child(.auto(2))?.props["text"], .string("anna"))
+            patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("anna"))
     }
 
     func testContextTypesAreIndependentDomains() {
         let renders = Renders()
         let names = Builds(), accents = Builds()
-        let session = Session(), theme = Theme()
+        let session = Session(), theme = AppTheme()
 
         struct Both: View {
             let names: Builds
             let accents: Builds
             let session: Session
-            let theme: Theme
+            let theme: AppTheme
 
             var body: some View {
                 VStack {
@@ -300,7 +310,7 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertEqual(names.count, 1, "the session's reader has no business with the theme")
         XCTAssertEqual(accents.count, 2)
         XCTAssertEqual(
-            patch.child(.auto(1))?.child(.auto(3))?.props["text"], .string("orange"))
+            patch.child(.numbered(1))?.child(.numbered(3))?.properties["text"], .string("orange"))
     }
 
     func testReplacingTheProvidedObjectReachesTheBranch() {
@@ -320,7 +330,7 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertEqual(owner.count, 2, "replacing the object writes the @State box the provider reads")
         XCTAssertEqual(reader.count, 2, "a rebuilt provider rebuilds what it writes")
         XCTAssertEqual(
-            patch.child(.auto(1))?.child(.auto(2))?.props["text"], .string("fresh"))
+            patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("fresh"))
 
         // The reader's reads were re-recorded against the NEW object, so the
         // old one's changes are nobody's business now.
@@ -340,14 +350,14 @@ final class EnvironmentTests: XCTestCase {
 
         let first = renders.render(
             stack([VisitButton().environment(session).node], id: "root"))
-        let id = first.child(.auto(1))?.events?["clicked"]
+        let id = first.child(.numbered(1))?.events?["clicked"]
         XCTAssertNotNil(id)
 
         XCTAssertTrue(renders.fire(id!))
         XCTAssertEqual(session.visits, 1, "the handler resolved the provided object")
 
         let patch = renders.revisit(changed: changed)
-        XCTAssertEqual(patch.child(.auto(1))?.props["text"], .string("visits 1"))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties["text"], .string("visits 1"))
     }
 
     /// One view value standing in two places, each under its own provider: the first place's handler writes the
@@ -362,11 +372,11 @@ final class EnvironmentTests: XCTestCase {
         let patch = renders.render(
             stack([button.environment(a).node, button.environment(b).node], id: "root"))
 
-        XCTAssertEqual(patch.child(.auto(1))?.props["text"], .string("a"))
-        XCTAssertTrue(renders.fire(try XCTUnwrap(patch.child(.auto(1))?.events?["clicked"])))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties["text"], .string("a"))
+        XCTAssertTrue(renders.fire(try XCTUnwrap(patch.child(.numbered(1))?.events?["clicked"])))
         XCTAssertEqual(a.visits, 1, "the first place's handler writes the object provided there")
         XCTAssertEqual(b.visits, 0, "the sibling's object is untouched")
-        XCTAssertEqual(patch.child(.auto(2))?.type, .anchor, "the second place shows nothing")
+        XCTAssertEqual(patch.child(.numbered(2))?.type, .anchor, "the second place shows nothing")
         XCTAssertTrue(hasComplained("NameButton value stands in two places under different environments"))
     }
 
@@ -384,12 +394,12 @@ final class EnvironmentTests: XCTestCase {
             stack([button.environment(b).id("same").node], id: "second"),
         ], id: "root"))
 
-        let first = try XCTUnwrap(patch.child(.manual("first"))?.child(.manual("same")))
-        XCTAssertEqual(first.props["text"], .string("a"))
+        let first = try XCTUnwrap(patch.child(.named("first"))?.child(.named("same")))
+        XCTAssertEqual(first.properties["text"], .string("a"))
         XCTAssertTrue(renders.fire(try XCTUnwrap(first.events?["clicked"])))
         XCTAssertEqual(a.visits, 1, "the first place's handler writes the object provided there")
         XCTAssertEqual(b.visits, 0, "the other parent's object is untouched")
-        XCTAssertEqual(patch.child(.manual("second"))?.child(.manual("same"))?.type, .anchor,
+        XCTAssertEqual(patch.child(.named("second"))?.child(.named("same"))?.type, .anchor,
                        "the second place shows nothing")
         XCTAssertTrue(hasComplained("NameButton value stands in two places under different environments"))
     }
@@ -404,9 +414,9 @@ final class EnvironmentTests: XCTestCase {
         let patch = renders.render(
             stack([button.environment(session).node, button.environment(session).node], id: "root"))
 
-        XCTAssertEqual(patch.child(.auto(1))?.props["text"], .string("same"))
-        XCTAssertEqual(patch.child(.auto(2))?.props["text"], .string("same"))
-        XCTAssertTrue(renders.fire(try XCTUnwrap(patch.child(.auto(2))?.events?["clicked"])))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties["text"], .string("same"))
+        XCTAssertEqual(patch.child(.numbered(2))?.properties["text"], .string("same"))
+        XCTAssertTrue(renders.fire(try XCTUnwrap(patch.child(.numbered(2))?.events?["clicked"])))
         XCTAssertEqual(session.visits, 1)
     }
 
@@ -553,13 +563,32 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertEqual(b.visits, 0)
     }
 
+    /// A view its holder keeps in a property and stands under a provider of its own stands there as the holder is
+    /// carried: its slots are placed where they were placed as it was built.
+    func testAHeldViewUnderItsHoldersProviderStandsAsTheHolderIsCarried() {
+        let renders = Renders()
+        let outer = Session(), own = Session()
+        outer.name = "outer"
+        own.name = "own"
+        let lending = Lending(own: own, held: NameButton())
+        func tree() -> Node { stack([lending.environment(outer).node], id: "root") }
+
+        let first = renders.render(tree())
+        XCTAssertEqual(clicks("own", in: first).count, 1)
+        XCTAssertEqual(anchors(in: first), [])
+
+        let again = renders.render(tree())
+        XCTAssertEqual(anchors(in: again), [], "the held view stands as its holder is carried")
+        XCTAssertEqual(renders.words(), ["own"], "showing what its holder provides")
+    }
+
     func testAProvidedObjectsStateIsHandedOnByItsOwnBinding() {
         let renders = Renders()
         let session = Session()
 
         let first = renders.render(
             stack([RenameButton().environment(session).node], id: "root"))
-        let id = first.child(.auto(1))?.events?["clicked"]
+        let id = first.child(.numbered(1))?.events?["clicked"]
 
         XCTAssertTrue(renders.fire(id!))
         XCTAssertEqual(session.name, "typed",
@@ -586,7 +615,7 @@ final class EnvironmentTests: XCTestCase {
         // the two renders apart.
         XCTAssertEqual(reader.count, 2, "a carried view must not keep a replaced provider")
         XCTAssertEqual(
-            patch.child(.auto(1))?.child("m")?.props["text"], .string("fresh"))
+            patch.child(.numbered(1))?.child("m")?.properties["text"], .string("fresh"))
     }
 
     func testTheSameProviderLeavesACarriedViewAlone() {
@@ -622,9 +651,9 @@ final class EnvironmentTests: XCTestCase {
     /// Read by its type, the library's object is said once with the name it is read by - and is the object that
     /// name reads: the program goes on.
     func testALibraryObjectReadByItsTypeIsSaidOnceAndRead() {
-        let byType = Environment<LocaleInfo>()
+        let byType = Environment<UserLocale>()
 
-        XCTAssertTrue(hasComplained("LocaleInfo is the library's: read it by its name, @Environment(\\.locale)"))
-        XCTAssertTrue(byType.wrappedValue === Environment<LocaleInfo>(\.locale).wrappedValue)
+        XCTAssertTrue(hasComplained("UserLocale is the library's: read it by its name, @Environment(\\.locale)"))
+        XCTAssertTrue(byType.wrappedValue === Environment<UserLocale>(\.locale).wrappedValue)
     }
 }

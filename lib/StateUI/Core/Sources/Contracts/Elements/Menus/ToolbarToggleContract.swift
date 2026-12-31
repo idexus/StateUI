@@ -19,9 +19,6 @@ public enum ToolbarToggleContract: ElementContract {
         PaddingElementContract.self, ToggleElementContract.self, PressElementContract.self,
     ]
 
-    /// The picture it shows while on, in place of its own; unwritten, its own picture both ways.
-    public static let onIcon = ElementProperty<Self, ImageSource>("onIcon", layer: .adaptive)
-
-    /// The element's own members.
-    public static let members: [any ContractMember] = [onIcon]
+    /// The element's own members: none - its pictures are its tiers'.
+    public static let members: [any ContractMember] = []
 }

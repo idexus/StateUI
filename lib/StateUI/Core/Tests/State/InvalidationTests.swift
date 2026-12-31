@@ -6,10 +6,11 @@
 // that runs when it should not - and one that fails to run when it should -
 // look identical in the patch.
 //
-// The mechanism under test is in Invalidation.swift (reads), Renderer
+// The mechanism under test is in ReadScope.swift (reads), Renderer
 // (changes and the choice of path) and Differ.revisit (the walk). The promise
 // the whole thing rests on: a view is built again when its own recorded reads
-// moved OR when its parent was built again - never skipped on a guess.
+// moved OR when its parent, built again, hands it other inputs - never skipped
+// on a guess, and carried where nothing it stands on moved.
 
 import XCTest
 @_spi(Host) @testable import StateUI
@@ -114,7 +115,7 @@ private struct TapCounter: View {
     @State var count = 0
 
     var body: some View {
-        Button("Count: \(count)").onClicked { count += 1 }
+        Button("Count: \(count)") { count += 1 }
     }
 }
 
@@ -128,7 +129,7 @@ private struct Switcher: View {
 
     var body: some View {
         if editing {
-            Button("done").onClicked { taps += 1 }
+            Button("done") { taps += 1 }
         } else {
             Text("view \(taps)")
         }
@@ -317,7 +318,7 @@ final class InvalidationTests: XCTestCase {
 
         XCTAssertEqual(builds.inner, 2, "the inner body, for what it read")
         XCTAssertEqual(builds.outer, 1, "and not the outer one, which read nothing of it")
-        XCTAssertEqual(patch.subtree.first { $0.type == .text }?.props[.text], .string("1"))
+        XCTAssertEqual(patch.subtree.first { $0.type == .text }?.properties[.text], .string("1"))
     }
 
     /// OF THREE VIEWS ON ONE ELEMENT, a write builds from the outermost that read it: the middle one's builds it and
@@ -347,7 +348,7 @@ final class InvalidationTests: XCTestCase {
         let patch = renders.revisit(changed: changed)
 
         XCTAssertEqual([builds.outer, builds.inner], [1, 2])
-        XCTAssertEqual(patch.subtree.first { $0.type == .text }?.props[.text], .string("hello 1"))
+        XCTAssertEqual(patch.subtree.first { $0.type == .text }?.properties[.text], .string("hello 1"))
     }
 
     func testAChangedStateRebuildsOnlyTheViewThatReadIt() {
@@ -366,8 +367,8 @@ final class InvalidationTests: XCTestCase {
 
         XCTAssertEqual(a.count, 1, "nothing the left tile reads has changed")
         XCTAssertEqual(b.count, 2, "the right tile read what moved")
-        XCTAssertEqual(patch.child(.auto(2))?.props["text"], .string("R42"))
-        XCTAssertNil(patch.child(.auto(1)), "the message says nothing about the left tile")
+        XCTAssertEqual(patch.child(.numbered(2))?.properties["text"], .string("R42"))
+        XCTAssertNil(patch.child(.numbered(1)), "the message says nothing about the left tile")
     }
 
     func testACleanWalkWithNothingDirtyBuildsNothing() {
@@ -417,7 +418,7 @@ final class InvalidationTests: XCTestCase {
         XCTAssertEqual(parent.count, 2)
         XCTAssertEqual(child.count, 2)
         XCTAssertEqual(
-            patch.child(.auto(1))?.child(.auto(3))?.props["text"], .string("T0"))
+            patch.child(.numbered(1))?.child(.numbered(3))?.properties["text"], .string("T0"))
     }
 
     func testAParentsRebuildSendsOnlyWhatChanged() {
@@ -434,9 +435,9 @@ final class InvalidationTests: XCTestCase {
         // carries the title's label and nothing else.
         XCTAssertEqual(child.count, 1)
         XCTAssertEqual(
-            patch.child(.auto(1))?.child(.auto(2))?.props["text"], .string("T"))
+            patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("T"))
         XCTAssertNil(
-            patch.child(.auto(1))?.child(.auto(3))?.props["text"],
+            patch.child(.numbered(1))?.child(.numbered(3))?.properties["text"],
             "the child's text did not change, so the rebuild sent nothing for it")
     }
 
@@ -456,7 +457,7 @@ final class InvalidationTests: XCTestCase {
         XCTAssertEqual(owner.count, 1, "the owner lends the flag and never reads it")
         XCTAssertEqual(reader.count, 2, "the reader's build read it through the binding")
         XCTAssertEqual(
-            patch.child(.auto(1))?.child(.auto(2))?.props["text"], .string("true"))
+            patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("true"))
     }
 
     func testHandlersSurviveTheCleanWalk() {
@@ -464,7 +465,7 @@ final class InvalidationTests: XCTestCase {
         let view = TapCounter()
 
         let first = renders.render(stack([view.node], id: "root"))
-        let id = first.child(.auto(1))?.events?["clicked"]
+        let id = first.child(.numbered(1))?.events?["clicked"]
         XCTAssertNotNil(id)
 
         // Walks that carry the button over untouched.
@@ -476,7 +477,7 @@ final class InvalidationTests: XCTestCase {
         // The tap wrote tracked state, so the walk that follows knows exactly
         // which view to build again - the whole loop, closed.
         let patch = renders.revisit(changed: changed)
-        XCTAssertEqual(patch.child(.auto(1))?.props["text"], .string("Count: 1"))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties["text"], .string("Count: 1"))
     }
 
     // MARK: - Builder paths under the clean walk
@@ -497,15 +498,15 @@ final class InvalidationTests: XCTestCase {
 
         let first = renders.render(Node.page(page))
         let grid = first.children.first
-        XCTAssertEqual(grid?.child("one")?.props["isVisible"], .bool(true))
-        XCTAssertEqual(grid?.child("two")?.props["isVisible"], .bool(false))
+        XCTAssertEqual(grid?.child("one")?.properties["isVisible"], .bool(true))
+        XCTAssertEqual(grid?.child("two")?.properties["isVisible"], .bool(false))
 
         page.showing = 1
         let patch = renders.revisit(changed: changed)
 
         let moved = patch.children.first
-        XCTAssertEqual(moved?.child("one")?.props["isVisible"], .bool(false))
-        XCTAssertEqual(moved?.child("two")?.props["isVisible"], .bool(true))
+        XCTAssertEqual(moved?.child("one")?.properties["isVisible"], .bool(false))
+        XCTAssertEqual(moved?.child("two")?.properties["isVisible"], .bool(true))
     }
 
     func testABranchSwitchUnderTheCleanWalkReplacesAndForgetsItsHandler() {
@@ -513,14 +514,14 @@ final class InvalidationTests: XCTestCase {
         let view = Switcher()
 
         let first = renders.render(stack([view.node], id: "root"))
-        XCTAssertEqual(first.child(.auto(1))?.props["text"], .string("view 0"))
+        XCTAssertEqual(first.child(.numbered(1))?.properties["text"], .string("view 0"))
 
         view.editing = true
         let toButton = renders.revisit(changed: changed)
 
-        XCTAssertEqual(toButton.child(.auto(1))?.replace, true,
+        XCTAssertEqual(toButton.child(.numbered(1))?.replace, true,
                        "a Text cannot become a Button by patching")
-        let id = toButton.child(.auto(1))?.events?["clicked"]
+        let id = toButton.child(.numbered(1))?.events?["clicked"]
         XCTAssertNotNil(id)
 
         // The tap writes `taps` - which THIS branch does not read, so the walk
@@ -536,7 +537,7 @@ final class InvalidationTests: XCTestCase {
         Renderer.shared.clearInvalidation()
         view.editing = false
         let toLabel = renders.revisit(changed: changed)
-        XCTAssertEqual(toLabel.child(.auto(1))?.props["text"], .string("view 1"))
+        XCTAssertEqual(toLabel.child(.numbered(1))?.properties["text"], .string("view 1"))
 
         // The button is gone, and so is its handler - kept, it would be the
         // registry's leak.
@@ -556,20 +557,20 @@ final class InvalidationTests: XCTestCase {
         // replace, no properties - it kept its element, riding the arranged
         // list as a stub, and with it whatever a control holds. The banner is
         // the one new child.
-        let stackPatch = patch.child(.auto(1))
-        let sibling = stackPatch?.child(.auto(2))
-        XCTAssertEqual(stackPatch?.children.map(\.id), [.auto(3), .auto(2)],
+        let stackPatch = patch.child(.numbered(1))
+        let sibling = stackPatch?.child(.numbered(2))
+        XCTAssertEqual(stackPatch?.children.map(\.id), [.numbered(3), .numbered(2)],
                        "the banner above, the sibling below - the list is the order")
         XCTAssertEqual(sibling?.replace, false)
-        XCTAssertEqual(sibling?.props.isEmpty, true)
-        XCTAssertEqual(stackPatch?.child(.auto(3))?.props["text"], .string("banner"))
+        XCTAssertEqual(sibling?.properties.isEmpty, true)
+        XCTAssertEqual(stackPatch?.child(.numbered(3))?.properties["text"], .string("banner"))
 
         Renderer.shared.clearInvalidation()
         view.editing = false
         let back = renders.revisit(changed: changed)
 
-        XCTAssertEqual(back.child(.auto(1))?.arranged, true)
-        XCTAssertEqual(back.child(.auto(1))?.children.map(\.id), [.auto(2)],
+        XCTAssertEqual(back.child(.numbered(1))?.arranged, true)
+        XCTAssertEqual(back.child(.numbered(1))?.children.map(\.id), [.numbered(2)],
                        "the banner is simply no longer in the list")
     }
 
@@ -582,8 +583,8 @@ final class InvalidationTests: XCTestCase {
         view.n = 3
         let grown = renders.revisit(changed: changed)
 
-        let stackPatch = grown.child(.auto(1))
-        XCTAssertEqual(stackPatch?.child("r2")?.props["text"], .string("row 2"))
+        let stackPatch = grown.child(.numbered(1))
+        XCTAssertEqual(stackPatch?.child("r2")?.properties["text"], .string("row 2"))
         XCTAssertEqual(stackPatch?.child("r0")?.isEmpty, true,
                        "an unchanged row rides the arranged list as a stub")
         XCTAssertEqual(stackPatch?.child("r1")?.isEmpty, true)
@@ -593,7 +594,7 @@ final class InvalidationTests: XCTestCase {
         view.n = 1
         let shrunk = renders.revisit(changed: changed)
 
-        XCTAssertEqual(shrunk.child(.auto(1))?.children.map(\.id), [.manual("r0")],
+        XCTAssertEqual(shrunk.child(.numbered(1))?.children.map(\.id), [.named("r0")],
                        "the rows that left are the ones the complete list no longer names")
     }
 
@@ -614,7 +615,7 @@ final class InvalidationTests: XCTestCase {
         XCTAssertEqual(outer.count, 1, "the outer view was not even walked into a build")
         XCTAssertEqual(inner.count, 2)
         XCTAssertEqual(
-            patch.child(.auto(1))?.child(.auto(3))?.props["text"], .string("inner 7"))
+            patch.child(.numbered(1))?.child(.numbered(3))?.properties["text"], .string("inner 7"))
 
         // The outer's own state rebuilds the outer alone: the inner was built
         // with the same inputs and read nothing that moved.
@@ -640,8 +641,8 @@ final class InvalidationTests: XCTestCase {
 
         XCTAssertEqual(a.count, 2)
         XCTAssertEqual(b.count, 2)
-        XCTAssertEqual(patch.child(.auto(1))?.props["text"], .string("L1"))
-        XCTAssertEqual(patch.child(.auto(2))?.props["text"], .string("R2"))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties["text"], .string("L1"))
+        XCTAssertEqual(patch.child(.numbered(2))?.properties["text"], .string("R2"))
     }
 
     // MARK: - State under a memo
@@ -665,7 +666,7 @@ final class InvalidationTests: XCTestCase {
         view.n = 1
         let patch = renders.render(tree(), changed: changed)
         XCTAssertEqual(builds.count, 2, "the view read what moved")
-        XCTAssertEqual(patch.child("row")?.props["text"], .string("m1"))
+        XCTAssertEqual(patch.child("row")?.properties["text"], .string("m1"))
     }
 
     /// A render that names nothing - an untracked cause - still carries a
@@ -684,7 +685,7 @@ final class InvalidationTests: XCTestCase {
         renders.render(tree())
         let patch = renders.render(tree())
         XCTAssertEqual(builds.count, 1, "nothing it was built with moved, and it read nothing that did")
-        XCTAssertNil(patch.child("row")?.props["text"], "and nothing was sent")
+        XCTAssertNil(patch.child("row")?.properties["text"], "and nothing was sent")
     }
 
     /// `setNeedsRender()` names nothing because what moved is outside StateUI, so no view's inputs or reads can
@@ -1100,7 +1101,7 @@ final class InvalidationTests: XCTestCase {
         counter.wrappedValue = 2
         let patch = renders.revisit(changed: changed)
         XCTAssertEqual(builds.count, 3)
-        XCTAssertEqual(patch.child(.auto(1))?.props["text"], .string("2"))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties["text"], .string("2"))
     }
 }
 

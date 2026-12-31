@@ -32,7 +32,7 @@
     /// The dialog `call` asks for; nil for an act that asks for none.
     public init?(_ call: HostActCall) {
         let arguments = AskedWindow.arguments(of: call)
-        func kinds(_ index: Int) -> [FileType] { arguments.value(index).flatMap([FileType].init(propValue:)) ?? [] }
+        func kinds(_ index: Int) -> [FileType] { arguments.value(index).flatMap([FileType].init(memberValue:)) ?? [] }
         switch call.act {
         case .openFiles:
             kind = arguments.value(1)?.bool == true ? .openSeveral : .open
@@ -80,7 +80,7 @@
     }
 
     /// The act's answer: the files an open chose, or the file a save wrote - nothing where it was cancelled.
-    public func answer(_ files: [ChosenFile]) -> [HostValue] {
-        kind == .save ? [files.first.propValue] : [files.propValue]
+    public func answer(_ files: [ChosenFile]) -> [MemberValue] {
+        kind == .save ? [files.first.memberValue] : [files.memberValue]
     }
 }

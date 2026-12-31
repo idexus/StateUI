@@ -77,7 +77,7 @@ private struct Shelving: View {
     var body: some View {
         VStack {
             Shelf(titles.map { title in Book(title).onOpened { said = "opened \(title)" } })
-            Button("Shorter").onClicked { titles = ["Emma"] }
+            Button("Shorter") { titles = ["Emma"] }
             Text(said)
         }
     }
@@ -102,7 +102,7 @@ final class GTKDrawnChildrenTests: XCTestCase {
     func testTheControlIsHandedItsChildrenAndNoneHasAWidget() throws {
         try onUIThread {
             Self.registerShelf()
-            let host = GTKRenderer.running { Shelving() }
+            let host = GTKRuntime.running { Shelving() }
             let shelf = try XCTUnwrap(host.views(GTKHostedView<ShelfControl>.self).first).control
 
             XCTAssertEqual(shelf.books.map { $0.value(BookContract.title) }, ["Dune", "Emma"])
@@ -120,7 +120,7 @@ final class GTKDrawnChildrenTests: XCTestCase {
     func testAChildsEventReachesItsHandlerAndAChildTakenAwayLeavesTheRest() throws {
         try onUIThread {
             Self.registerShelf()
-            let host = GTKRenderer.running { Shelving() }
+            let host = GTKRuntime.running { Shelving() }
             let shelf = try XCTUnwrap(host.views(GTKHostedView<ShelfControl>.self).first).control
             let emma = try XCTUnwrap(shelf.books.last)
 

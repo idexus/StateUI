@@ -14,15 +14,15 @@
     public let key: String
 
     /// The acts a window asks: a question, a file dialog, the keyboard taken down.
-    public static let acts: Set<Act> = [
+    public static let acts: Set<ActKey> = [
         .alert, .confirm, .chooseAction, .prompt, .openFiles, .saveFile, .share, .hideOnScreenKeyboard,
     ]
 
     /// The window `call` asks in, its keys the names the core sends; nil for an act no window asks.
     public init?(_ call: HostActCall) {
         guard Self.acts.contains(call.act) else { return nil }
-        scene = call.arguments.value(0).flatMap(Name.init(propValue:))?.text ?? ""
-        key = call.arguments.value(1).flatMap(Name.init(propValue:))?.text ?? ""
+        scene = call.arguments.value(0).flatMap(Name.init(memberValue:))?.text ?? ""
+        key = call.arguments.value(1).flatMap(Name.init(memberValue:))?.text ?? ""
     }
 
     /// Whether the act names no window, and asks in the one the user is in.
@@ -32,11 +32,11 @@
     @MainActor public func element(in root: MountedElement?) -> MountedElement? {
         guard let scene = SceneValues.scenes(of: root).first(where: { SceneValues.key(of: $0) == self.scene })
         else { return nil }
-        return scene.windows.first { $0.id.hostValue.string == key }
+        return scene.windows.first { $0.id.memberValue.string == key }
     }
 
     /// `call`'s arguments after the window it names - all of them for an act no window asks.
-    public static func arguments(of call: HostActCall) -> [HostValue] {
+    public static func arguments(of call: HostActCall) -> [MemberValue] {
         acts.contains(call.act) ? Array(call.arguments.dropFirst(2)) : call.arguments
     }
 }

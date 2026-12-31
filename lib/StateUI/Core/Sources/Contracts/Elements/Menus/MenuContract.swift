@@ -11,7 +11,7 @@ public enum MenuContract: ElementContract {
     public static let layer: ElementLayer = .structure
 
     /// The tiers it wears.
-    public static let tiers: [any Tier.Type] = [EnabledElementContract.self, TextElementContract.self]
+    public static let tiers: [any Tier.Type] = [EnabledElementContract.self, TextElementContract.self, IconElementContract.self]
 
     /// The element's own members.
     public static let members: [any ContractMember] = []

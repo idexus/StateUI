@@ -16,7 +16,7 @@ final class WebGesturePaceTests: XCTestCase {
 
     /// STEPS A TENTH OF A SECOND APART LIFT AT THE SPEED THEY WENT: two fingers turning and a press dragged, each
     /// step reaching the page 150 ms after the last, as a busy machine takes them.
-    func testAGestureTakenSlowlyLiftsAtTheSpeedItWent() {
+    func testAGestureTakenSlowlyLiftsAtTheVelocityItWent() {
         WebDriver.pace = 150
         defer { WebDriver.pace = 0 }
         XCTAssertEqual(SlowGestures.cases.map(\.name), SlowGestures.names)
@@ -31,7 +31,7 @@ final class WebGesturePaceTests: XCTestCase {
         var failures: [String] = []
         _ = Conformance.run(OwnClock.self, on: WebDriver(), report: { failures.append($0.message) })
         XCTAssertEqual(failures, [
-            "Web · turned: rotate goes as fast as the clock says: its case starts on a TestClock, "
+            "Web · turned: rotate goes as fast as the clock says: its case starts on a DriverClock, "
                 + "not at the machine's pace",
         ])
     }
@@ -39,24 +39,24 @@ final class WebGesturePaceTests: XCTestCase {
 
 /// The View cases that read how fast a gesture lifts, on a rectangle.
 private enum SlowGestures: ConformanceFamily {
-    static let name = ViewTests.name
+    static let name = ViewFamily.name
     static let names = [
-        "Rectangle.aPanIsHeardAndCarriesItsStateAcross", "Rectangle.twoFingersTurningAreHeardFromTheirStart",
+        "Rectangle.aPanIsHeardFromItsStartToItsEnd", "Rectangle.twoFingersTurningAreHeardFromTheirStart",
     ]
 
     static var cases: [ConformanceCase] {
-        ViewTests.cases.filter { names.contains($0.name) }
+        ViewFamily.cases.filter { names.contains($0.name) }
     }
 }
 
 /// A case that turns two fingers on the page's own clock.
 private enum OwnClock: ConformanceFamily {
-    static let name = ViewTests.name
+    static let name = ViewFamily.name
 
     static var cases: [ConformanceCase] {
-        [ConformanceCase("turned", proves: [Covered(ViewContract.rotationUpdated, on: "Rectangle")]) { s in
+        [ConformanceCase("turned", proves: [VerdictSubject(ViewContract.rotationUpdated, on: "Rectangle")]) { s in
             s.start { Rectangle().fill(.red).width(100).height(100).id("specimen") }
-            try s.perform(.rotate(degrees: 30, at: Point(0.5, 0.5)), on: s.element("specimen"))
+            try s.perform(.rotate(degrees: 30, at: Point(x: 0.5, y: 0.5)), on: s.element("specimen"))
         }]
     }
 }

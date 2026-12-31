@@ -4,7 +4,7 @@
 // A closed vocabulary, numbered by StateUI: append a case, never insert one.
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-/// The first day of a calendar week reported by `LocaleInfo.firstDayOfWeek`.
+/// The first day of a calendar week reported by `UserLocale.firstDayOfWeek`.
 public enum Weekday: Int32, Sendable {
     /// Sunday.
     case sunday = 0

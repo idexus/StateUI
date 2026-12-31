@@ -23,6 +23,9 @@ struct HostRender {
     let generation: Int32
     let complete: Bool
     let root: HostPatch
+    let returnsAs: [ElementID: ElementID]
+    let changes: [HostPresentationChange]
+    let shownReadings: [HostShownReading]?
 }
 
 struct HostPatch {
@@ -30,14 +33,20 @@ struct HostPatch {
     let type: NodeType
 
     var menuKey: HostMenuKey?
+    var frames: HostFrameUpdate?
+    var scopedIdentity = false
+    var wrapsContent: Bool?
 
     var replace = false
-    var properties: [Prop: HostValue] = [:]
-    var clearedProperties: [Prop] = []
-    var transitions: [Prop: HostTransition] = [:]
+    var properties: [PropertyKey: MemberValue] = [:]
+    var clearedProperties: [PropertyKey] = []
+    var describedMotions: [PropertyKey: HostDescribedMotion] = [:]
     var driven: HostDrivenUpdate?
+    var consumed: HostConsumedUpdate?
+    var layout: HostLayoutUpdate?
+    var interaction: HostInteractionUpdate?
     var events: HostEventUpdate?
-    var motion: HostLayoutMotion?
+    var layoutMotion: HostLayoutMotion?
     var children: HostChildrenUpdate = .unchanged
 }
 
@@ -48,26 +57,46 @@ enum HostChildrenUpdate {
 }
 
 enum HostDrivenUpdate {
-    case replace([Prop: HostStateBinding])
+    case replace([PropertyKey: HostStateAttachment], covered: [PropertyKey] = [])
+    case cover([PropertyKey])
+}
+
+enum HostConsumedUpdate {
+    case replace([HostStateAttachment])
+}
+
+enum HostLayoutUpdate {
+    case replace(HostLayoutProgram)
+    case clear
+}
+
+enum HostInteractionUpdate {
+    case replace(HostInteraction)
+    case clear
+}
+
+enum HostFrameUpdate {
+    case replace(HostFrameRequest?)
 }
 
 enum HostEventUpdate {
-    case replace([Event: Int32])
+    case replace([EventKey: Int32])
 }
 
-struct HostStateBinding {
+struct HostStateAttachment {
     let state: Int32
-    let mode: HostStateMode
-    let kind: HostStateKind
-    let laneKind: HostLaneKind?
+    let direction: AttachmentDirection
+    let door: AttachmentDoor
+    let laneKind: LaneKind?
+    let lane: Int?
 }
 
-struct HostTransition {
-    let motion: Motion
+struct HostDescribedMotion {
+    let law: MotionLaw
 }
 
 struct HostLayoutMotion {
-    let motion: Motion
+    let law: MotionLaw
     let lanes: MotionLanes
 }
 ```
@@ -75,8 +104,19 @@ struct HostLayoutMotion {
 Absence is meaningful:
 
 - `nil` and `.unchanged` mean no update;
-- `.replace([:])` clears a complete binding or event map;
+- `.replace([:])` clears a complete binding or event map, and `.replace([])`
+  lets every followed state go;
+- `.clear` ends the element's layout program, or what the user's hand moves on
+  it;
+- `HostFrameUpdate.replace(nil)` lets the element's frame key and its collector
+  go;
+- `wrapsContent` says the first child as written stands for the element, and
+  the others are its own: an inset's layer, for one;
 - `.arranged([])` removes every child;
+- `HostDrivenUpdate.cover` keeps every attachment and says which properties a
+  state the control is in covers now, and none of the others: while covered,
+  the host shows the value in `properties` in place of the state's, and the
+  state's channel goes on;
 - `replace` rebuilds the native element from a complete patch for that
   identity.
 
@@ -103,12 +143,18 @@ A host applies one generation as one transaction:
    a new complete patch;
 3. replace an element only when `replace` says so;
 4. clear `clearedProperties`, then take the changed `properties`;
-5. replace driven bindings and event subscriptions only when their optional
-   update is present;
-6. apply the changed layout-motion rule;
+5. replace driven bindings, followed states, the layout program, the
+   interaction - `.clear` takes it away - and event subscriptions only when
+   their optional update is present - a followed
+   state is a consumer of its channel as a driven one is
+   ([state channels](../design/host/motion.md#state-channels)), and a layout
+   program is told the room the element stands in and asked after each
+   cycle that stirred it and at each frame its parameters moved
+   ([a layout program](../design/host/layout.md#a-layout-program));
+6. apply the changed layout motion;
 7. reconcile children according to `changed` or `arranged`;
 8. tell the native half the element's changes with its children in place:
-   each property - its animation beginning there, along its `transitions` -
+   each property - its animation beginning there, along its `describedMotions` -
    the stacking, the enablement and the direction;
 9. detach every external subscription, recognizer, menu, timer, and native
    object belonging to an element that left;
@@ -157,15 +203,15 @@ not ask the application to construct a separate recovery tree.
 
 ## State cycles
 
-The host resolves every `HostStateBinding` against the state board owned by
-StateUI. `HostStateMode` states which direction may write. `HostStateKind`
-states whether the channel carries a discrete value, journey lanes, text, a
+The host resolves every `HostStateAttachment` against the state board owned by
+StateUI. `AttachmentDirection` states which direction may write. `AttachmentDoor`
+states whether the channel carries a discrete value, channel lanes, text, a
 feed, or another declared host shape.
 
 On a native display frame the host:
 
 1. commits the user's reports since the last frame as one batch;
-2. advances active property transitions, layout motion, and journey channels;
+2. advances active property animations, layout motion, and state channels;
 3. runs the core's cycle: pending program writes latched, StateUI engines run
    in deterministic priority order, and the complete value and changed-lane
    mask published for every changed state;
@@ -174,14 +220,19 @@ On a native display frame the host:
    needs one;
 5. requests another display frame only while motion or an engine continues.
 
-All journey values emitted by one clock tick are applied in one post-order tree
+A change may say the state is `renewed`: its value is another model's now.
+The common host layer ends that state's animation with no answer - the core
+answered its waiter - and takes every lane a hand holds of it
+(`StateChannels.receive`); an adapter does nothing of its own.
+
+All channel values emitted by one clock tick are applied in one post-order tree
 walk, so a shared ancestor is rearranged once for that frame. A native host
 updates ordinary content views in place; it reconciles scene and window chrome
 only when the changed property is presented by that outer shell.
 
 Native input is committed to the matching channel before its event handler is
 dispatched. Program writes never dispatch user events. Motion completion lands
-on the exact destination once, and an interrupted awaited journey answers that
+on the exact destination once, and an interrupted awaited movement answers that
 it did not reach its target.
 
 Each lifecycle phase a host reports - a scene's, a window's or a page's - is
@@ -195,31 +246,31 @@ causes, never two phases into one render.
 Every element's contract declares the layer that realizes it, and so does each
 of its members - an `ElementLayer`:
 
-- `native` — every base host is required to map the semantic capability to its
+- `native`: every base host is required to map the semantic capability to its
   toolkit;
-- `adaptive` — each host follows its platform convention while preserving the
+- `adaptive`: each host follows its platform convention while preserving the
   StateUI state contract;
-- `stateUI` — StateUI decides it, in the core or the shared host layer, and the
+- `stateUI`: StateUI decides it, in the core or the shared host layer, and the
   host draws what was decided;
-- `structure` — it carries tree or protocol structure;
-- `provider` — an optional package owns the capability.
+- `structure`: it carries tree or protocol structure;
+- `provider`: an optional package owns the capability.
 
-`NodeType`, `Prop`, `Event`, and `Act` remain open at the value level. An
-extension or provider that introduces one must also supply the host adapter,
-tests, Gallery coverage, and documentation that give it meaning. A host shows
-an unknown node as unsupported, and an unknown property has no effect. A token
-alone is not an implementation.
+`NodeType`, `PropertyKey`, `EventKey`, and `ActKey` remain open at the value
+level. An extension or provider that introduces one must also supply the host
+adapter, tests, Gallery coverage, and documentation that give it meaning. A
+host shows an unknown node as unsupported, and an unknown property has no
+effect. A token alone is not an implementation.
 
-The human-readable inventory and implementation matrix for AppKit, UIKit,
-Android Views, WinUI 3, GTK 4 and Web are maintained in
-[Platform contract](../platform-contract.md), and member by member in the
-[control dictionary](../controls/README.md). A check mark is evidence about a
-host implementation, not merely the existence of a Swift declaration.
+What each host realizes is in the [control
+dictionary](../controls/README.md) and the [platform
+contract](../platform-contract.md), by the verdict of a test.
 
-A public control belongs in the base library only when the target host families
-support one honest semantic contract. A control decision is vertical: its Swift
-API, vocabulary, every applicable host, tests, Gallery example, and
-documentation change together.
+A public control belongs in the base library only where the host families
+support one honest meaning, or where StateUI derives it once from smaller
+pieces they do support. An optional capability belongs to a provider package,
+and what meets neither does not stay as an inert name. How such a change goes
+through every layer: [Changing the public
+contract](development.md#changing-the-public-contract).
 
 ## Thin native hosts
 
@@ -243,8 +294,8 @@ tokens. They never enter application source, `HostPatch`, event payloads, or
 state values.
 
 Each host is a sibling package linked to the `StateUI` library, so platform
-dependencies never enter the core. `MotionLayout` and
-`GalleryView` are StateUI's own layouts: a host stands the motion layout on its
+dependencies never enter the core. `Layout` and
+`CarouselView` are StateUI's own layouts: a host stands the custom layout on its
 ZStack and wears the run of placements it is handed, and neither justifies a
 larger renderer surface.
 
@@ -260,15 +311,15 @@ Nothing new crosses the boundary for it. Every identity the list shows, in
 order and in sections, is one property, `ItemsViewContract.items`. The
 identities within reach of those the host holds in its cells - as many
 before and after each cell as the cells hold, eight at least - come back as
-an event, `realizedChanged`, and the element's children are those entries
-alone, each keyed by its identity; the host layer's `ItemsCells` sends the
+an event, `itemsReachChanged`, and the element's children are those entries
+alone, each keyed by its identity; the host layer's `ItemHolders` sends the
 event, asks for the next ones half a reach before a cell finds one unbuilt,
 and runs the turn at once, so the toolkit's synchronous call for a cell
 finds its subtree mounted ([items](../design/host/items.md)).
 
 ## Values a host is handed
 
-Every carried value is one case of `HostValue`:
+Every carried value is one case of `MemberValue`:
 
 | Value | Meaning |
 | --- | --- |

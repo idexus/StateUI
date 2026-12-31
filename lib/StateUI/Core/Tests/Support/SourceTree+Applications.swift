@@ -28,6 +28,9 @@ extension SourceTree {
         "node_modules", "out",
     ]
 
+    /// The applications written for a Mac alone, whose one head is AppKit's: the first-day example.
+    static let macOnlyApplications: Set<String> = ["Notes"]
+
     /// Every application under `apps/`, sorted by name.
     ///
     /// A directory holding nothing but byproducts is no application: it is

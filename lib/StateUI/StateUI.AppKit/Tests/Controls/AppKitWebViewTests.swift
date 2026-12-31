@@ -16,7 +16,7 @@ final class AppKitWebViewTests: XCTestCase {
         let before = "<html><body>OLD_DOCUMENT</body></html>"
         let current = "<html><body>CURRENT_DOCUMENT</body></html>"
         let sources: [(String, StateUI.WebViewSource)] = [
-            ("address", .address(WebDocument.address(of: current))),
+            ("address", .address(WebDocumentAddress.address(of: current))),
             ("HTML without base", .html(current, baseAddress: nil)),
             ("HTML with base", .html(current, baseAddress: "file:///tmp/stateui-webkit-tests/")),
         ]
@@ -63,7 +63,7 @@ final class AppKitWebViewTests: XCTestCase {
             web.show(.html("<html><body>AUTHORED_DOCUMENT</body></html>", baseAddress: nil), userAgent: nil)
             try Self.wait(until: { !heard.arrived.isEmpty && !web.isLoading }, stage: "the authored page")
 
-            let visited = WebDocument.address(of: "<html><body>VISITED_DOCUMENT</body></html>")
+            let visited = WebDocumentAddress.address(of: "<html><body>VISITED_DOCUMENT</body></html>")
             let address = try XCTUnwrap(URL(string: visited))
             let before = heard.arrived.count
             web.load(URLRequest(url: address))
@@ -89,7 +89,7 @@ final class AppKitWebViewTests: XCTestCase {
     func testReloadAfterCommitWhileResourcesLoadKeepsTheDocumentAndItsCause() throws {
         let driver = AppKitDriver()
         let address = try driver.served()
-        let heldBefore = try driver.held().taken
+        let heldBefore = try driver.heldRequests().taken
         try Self.withPage { web, heard in
             let observer = CommitObserver(web)
             web.navigationDelegate = observer
@@ -101,7 +101,8 @@ final class AppKitWebViewTests: XCTestCase {
             let current = "<html><body>CURRENT_DOCUMENT<img src=\"\(address)/held\" width=\"1\" height=\"1\" alt=\"\"></body></html>"
             web.show(.html(current, baseAddress: address + "/document/"), userAgent: nil)
             try Self.wait(until: {
-                observer.commits > commits && web.isLoading && ((try? driver.held().taken) ?? heldBefore) > heldBefore
+                observer.commits > commits && web.isLoading
+                    && ((try? driver.heldRequests().taken) ?? heldBefore) > heldBefore
             }, stage: "a committed main document with its loopback resource still loading")
             XCTAssertEqual(try Self.body(of: web), "CURRENT_DOCUMENT")
             XCTAssertTrue(web.isLoading, "the delayed resource keeps the committed document loading")
@@ -121,6 +122,44 @@ final class AppKitWebViewTests: XCTestCase {
             XCTAssertEqual(try Self.body(of: web), "NEXT_DOCUMENT")
             XCTAssertEqual(heard.began.last, .newPage)
             XCTAssertEqual(heard.arrived.last, .newPage)
+        }
+    }
+
+    /// A web view let go as its next page commits, still loading, leaves the next web view's page arriving: a
+    /// conformance case ends there, and the case after it waits for its own first page.
+    func testAViewLetGoWhileItsPageLoadsLeavesTheNextViewsPageArriving() throws {
+        _ = NSApplication.shared
+        let driver = AppKitDriver()
+        let address = try driver.served()
+        for round in 1...5 {
+            try autoreleasepool {
+                let left = WebKitView()
+                let observer = CommitObserver(left)
+                left.navigationDelegate = observer
+                var arrived = 0
+                left.onNavigated = { result, _, _ in if result == .success { arrived += 1 } }
+                let window = NSWindow(
+                    contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),
+                    styleMask: [.borderless], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.contentView = left
+                left.show(.html("<html><body>FIRST</body></html>", baseAddress: nil), userAgent: nil)
+                try Self.wait(until: { arrived == 1 }, stage: "the first page, round \(round)")
+                // The second page holds a picture the server keeps from it: committed, it still loads.
+                let (held, commits) = (try driver.heldRequests().taken, observer.commits)
+                let second = "<html><body>SECOND<img src=\"\(address)/held\" width=\"1\" height=\"1\" alt=\"\"></body></html>"
+                left.show(.html(second, baseAddress: address + "/document/"), userAgent: nil)
+                try Self.wait(until: {
+                    observer.commits > commits && ((try? driver.heldRequests().taken) ?? held) > held
+                }, stage: "the second page committed, its picture held, round \(round)")
+                XCTAssertTrue(left.isLoading, "the second page still loads as its view is let go, round \(round)")
+                window.contentView = nil
+                window.close()
+            }
+            try Self.withPage { web, heard in
+                web.show(.html("<html><body>NEXT_VIEW</body></html>", baseAddress: nil), userAgent: nil)
+                try Self.wait(until: { !heard.arrived.isEmpty }, stage: "the next view's page, round \(round)")
+            }
         }
     }
 

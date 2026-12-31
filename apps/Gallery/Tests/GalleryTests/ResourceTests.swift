@@ -27,7 +27,8 @@ final class ResourceTests: XCTestCase {
     /// they belong here whichever host this build is for, and the list comes
     /// from `GalleryElements` rather than from a copy that could fall behind.
     private static var elements: Set<String> {
-        Set(LibraryContracts.elements.map { $0.nodeType.name }).union(GalleryElements.names)
+        // A link's styles are filed under its own name: a link is a button's node in a link's form.
+        Set(LibraryContracts.elements.map { $0.nodeType.name }).union(GalleryElements.names).union([Link.nodeType.name])
     }
 
     func testEveryStyleTargetsAnElementAContractDeclares() {
@@ -48,7 +49,7 @@ final class ResourceTests: XCTestCase {
             let key = style.key ?? style.target.name
             let takesOff = style.key != nil && implicit.contains(style.target.name)
 
-            XCTAssertFalse(style.props.isEmpty && !takesOff, "\(key) sets nothing")
+            XCTAssertFalse(style.properties.isEmpty && !takesOff, "\(key) sets nothing")
 
             for state in style.states {
                 XCTAssertFalse(state.setters.isEmpty, "\(key) in \(state.key.name) sets nothing")
@@ -56,8 +57,9 @@ final class ResourceTests: XCTestCase {
         }
     }
 
-    /// Two styles under one key, or for one variant - a role, a presentation -
-    /// means one of them is not there, and nothing says so.
+    /// Two styles under one key of one kind of control, or for one variant - a role, a presentation - means one of
+    /// them is not there, and nothing says so. A key is typed by its control: a button's and a toggle's of one name
+    /// are two.
     func testNothingIsFiledTwice() {
         var keys: Set<String> = []
         var variants: [StyleVariant] = []
@@ -65,7 +67,8 @@ final class ResourceTests: XCTestCase {
 
         for style in styles {
             if let key = style.key {
-                XCTAssertTrue(keys.insert(key).inserted, "two styles answer to \"\(key)\"")
+                XCTAssertTrue(keys.insert("\(style.target.name).\(key)").inserted,
+                              "two styles of \(style.target.name) answer to \"\(key)\"")
             } else if let variant = style.variant {
                 XCTAssertFalse(variants.contains(variant), "two styles for \(variant.member) \(variant.value)")
                 variants.append(variant)
@@ -85,7 +88,7 @@ final class ResourceTests: XCTestCase {
     /// a color standing bare is one written for a single theme.
     func testTheStylesAreWrittenForBothThemes() {
         for style in styles {
-            for (name, value) in style.props {
+            for (name, value) in style.properties {
                 if case .color(_, _, _, let alpha) = value {
                     XCTAssertEqual(alpha, 0, "\(style.key ?? style.target.name).\(name) is written for one theme")
                 }
@@ -107,14 +110,14 @@ final class ResourceTests: XCTestCase {
     }
 
     /// The menu is a page and its selected section is application state. A
-    /// chosen row writes its fill over the shared style, so the invariant
-    /// worth pinning is that chosen and resting rows render differently.
-    func testTheChosenMenuRowIsDrawnDifferentlyFromTheRest() {
-        func drawn(chosen: Bool) -> Node {
-            MenuRow("Layout", action: {}).icon("nav_layout.png").chosen(chosen).body.node
+    /// current row writes its fill over the shared style, so the invariant
+    /// worth pinning is that current and resting rows render differently.
+    func testTheCurrentMenuRowIsDrawnDifferentlyFromTheRest() {
+        func drawn(current: Bool) -> Node {
+            MenuRow("Layout", action: {}).icon("nav_layout.png").current(current).body.node
         }
 
-        XCTAssertNotEqual(drawn(chosen: true).props["background"], drawn(chosen: false).props["background"],
+        XCTAssertNotEqual(drawn(current: true).properties["background"], drawn(current: false).properties["background"],
                           "the row you are on looks like every other row")
     }
 }

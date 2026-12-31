@@ -16,14 +16,14 @@ final class WinUICanvasView: WinUIView {
     /// What the canvas is filled with under its drawing: a color, or a brush's first color; nil for nothing. Its
     /// panel's own background is the surface its drawing is replayed on, so the ground is painted there.
     /// Design: docs/design/platforms/winui/drawing.md#a-views-background
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         stateui_winui_canvas_set_ground(handle, WinUIBrush(value).colors.first ?? 0)
     }
 
     /// The drawing, its instructions in the order they were written - its words at the size of body text until it
     /// sets one; nil draws nothing.
     func draw(_ drawing: [DrawCommand]?) {
-        let flat = HostDrawing(drawing ?? [], wordsSize: TextStyle.body.winUISize)
+        let flat = HostDrawing(drawing ?? [], wordsSize: TextRole.body.winUISize)
         let words = flat.strings.flatMap { $0.utf8.map { CChar(bitPattern: $0) } }
         let lengths = flat.strings.map { Int32($0.utf8.count) }
         flat.ints.withUnsafeBufferPointer { ints in

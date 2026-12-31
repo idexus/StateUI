@@ -23,7 +23,25 @@ struct GTKHead {
         }
         let images = application.appendingPathComponent("Resources/Images")
         if files.fileExists(atPath: images.path) {
-            try files.copyItem(at: images, to: staging.appendingPathComponent("Images"))
+            try copyImages(from: images, to: staging.appendingPathComponent("Images"))
+        }
+    }
+
+    // Only the image bytes and relative paths belong in the app. A checkout can have a different owner or group.
+    private func copyImages(from source: URL, to destination: URL) throws {
+        let files = FileManager.default
+        try files.createDirectory(at: destination, withIntermediateDirectories: false)
+        for name in try files.contentsOfDirectory(atPath: source.path).sorted() {
+            let item = source.appendingPathComponent(name)
+            let target = destination.appendingPathComponent(name)
+            let kind = try item.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            if kind.isSymbolicLink == true {
+                try files.copyItem(at: item, to: target)
+            } else if kind.isDirectory == true {
+                try copyImages(from: item, to: target)
+            } else {
+                try Data(contentsOf: item).write(to: target)
+            }
         }
     }
 }

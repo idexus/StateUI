@@ -11,14 +11,21 @@ import AppKit
 /// (`AppKitPressRecognizer`).
 /// Design: docs/design/platforms/appkit/input.md#what-the-user-does
 @MainActor
-final class AppKitTapRecognizer: NSClickGestureRecognizer {
-    private let hearing: AppKitHearing
+final class AppKitTapRecognizer: NSClickGestureRecognizer, NSGestureRecognizerDelegate {
+    private let onHeard: (HeardInput) -> Void
 
-    init(hearing: @escaping AppKitHearing) {
-        self.hearing = hearing
+    init(onHeard: @escaping (HeardInput) -> Void) {
+        self.onHeard = onHeard
         super.init(target: nil, action: nil)
         target = self
         action = #selector(recognized(_:))
+        delegate = self
+    }
+
+    /// A click begun on a control inside the view, or on a view inside it hearing its own taps, is that one's: the
+    /// recognizer takes no part in it, and AppKit hands the control the click it held back.
+    func gestureRecognizer(_ recognizer: NSGestureRecognizer, shouldAttemptToRecognizeWith event: NSEvent) -> Bool {
+        event.type != .leftMouseDown || AppKitPressRecognizer.isOwn(event, on: view)
     }
 
     @available(*, unavailable)
@@ -37,7 +44,7 @@ final class AppKitTapRecognizer: NSClickGestureRecognizer {
 
     /// A click, the `run`th of a quick run, where the view counts runs.
     func clicked(run: Int) {
-        if countsRuns { hearing(.tap(run: run)) }
+        if countsRuns { onHeard(.tap(run: run)) }
     }
 }
 

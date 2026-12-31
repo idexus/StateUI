@@ -82,7 +82,7 @@ window its size, and the platform acts on the message that makes the element:
 a page presented without its style is presented wrong.
 
 So after the walk, the handlers it found - `.onDestroying` of what left, then
-`.onCreated`, `.onChanged` and `.onVisualStateChanged` in the order they were
+`.onCreated`, `.onChanged` and `.onControlStateChanged` in the order they were
 reached - run at once,
 each up to its first suspension. What they wrote is walked and merged into
 the same message, up to `settleLimit` passes. Three passes cover a handler
@@ -112,14 +112,14 @@ Every handler runs on `MainActor`, inside a task, which gives it somewhere to
 suspend. There are three ways in, one path each:
 
 ```text
-  start(registration)  an event the host dispatched: the payload is read NOW,
+  start(handlers)      an event the host dispatched: the payload is read NOW,
                        each of the event's handlers handed to its gate's
-                       RunSlot, which starts a run as the gate says (runs.md)
-  run(fired)           a handler a render's walk found, started in a settle
+                       GateRuns, which starts a run as the gate says (runs.md)
+  run(found)           a handler a render's walk found, started in a settle
                        pass through its gate, under an owner its element's
-                       RunSlots keep; a farewell (.onDestroying) through
+                       ElementRuns keep; a farewell (.onDestroying) through
                        begin, a plain Task.immediate with no run
-  queue(fired)         a handler found with no settle pass left: libraryTask,
+  queue(found)         a handler found with no settle pass left: libraryTask,
                        a later turn of the UI thread
 ```
 
@@ -164,14 +164,29 @@ application's own `@State` properties are named by reflection once, as it is
 made, because the application is never walked like a view.
 
 Until an application registers, the tree is an application with one scene,
-one window and a page holding a label, in the shape a real one produces, so a
+one window and a page holding a text, in the shape a real one produces, so a
 host has one thing to read.
+
+## Ending a walk
+
+A walk notes what it may settle only once it is done: the states whose
+consumers it changed, the handles it moved, the motion laws its views
+declared, the shared presentations it named. Every walk ends in one place
+(`Differ.endWalk`) - the whole one, the clean one, and the last tree going with
+no walk after it - which settles each and lets go of what was noted.
+
+The trap is a second ending written beside the first. What one of them forgets
+is wrong on that road alone, and grows there: a view whose body runs again
+under the clean walk pins its handle at every render.
 
 ## Ending an application
 
 Each application registration has a number. `clearApplication(expected:)`
 ends only that registration, so a host retained from an earlier test cannot
-remove the application standing now. It releases the rendered tree, root
+remove the application standing now. It answers the presentation changes no
+host will answer any more, releases the rendered tree - with it the last
+consumers of its states, whose channels close there and then, their movements
+`.detached` (`Differ.release`), as no walk follows - root
 reads, application and pending factory, resets the open scenes and session,
 and immediately starts the disappearing and destroying handlers through the
 renderer's ordinary dispatch. Registering the next application uses this

@@ -15,10 +15,53 @@ final class WebScrollOffsetTests: XCTestCase {
         WebTestLoop.started
     }
 
+    func testRightToLeftDistinguishesAnExplicitZeroFromTheBrowsersNaturalStart() throws {
+        let offset = State(wrappedValue: Point.zero)
+        let host = WebRuntime.running {
+            VStack {
+                ScrollView { Rectangle().width(320).height(40) }
+                    .orientations(.horizontal).scrollOffset(offset.projectedValue)
+                    .width(100).height(80).id("bound")
+                ScrollView { Rectangle().width(320).height(40) }
+                    .orientations(.horizontal)
+                    .width(100).height(80).id("free")
+            }.layoutDirection(.rightToLeft)
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        let bound = try XCTUnwrap(node("bound"))
+        let free = try XCTUnwrap(node("free"))
+        host.settle { (try? WebBrowser.number("e.scrollLeft", on: bound)) == -220 }
+        XCTAssertEqual(try WebBrowser.number("e.scrollLeft", on: bound), -220)
+        XCTAssertEqual(try WebBrowser.number("e.scrollLeft", on: free), 0)
+    }
+
+    func testRightToLeftOffsetsUseTheLeftEdgeForWritesAndUserReports() throws {
+        let offset = State(wrappedValue: Point(x: 100, y: 0))
+        let host = WebRuntime.running {
+            VStack {
+                ScrollView { Rectangle().width(320).height(40) }
+                    .orientations(.horizontal)
+                    .scrollOffset(offset.projectedValue)
+                    .layoutDirection(.rightToLeft)
+                    .width(100).height(80)
+            }
+        }
+        let scroller = try XCTUnwrap(host.views(WebScrollView.self).first)
+        host.settle { (try? WebBrowser.number("e.scrollLeft", on: scroller.node)) == -120 }
+        XCTAssertEqual(try WebBrowser.number("e.scrollLeft", on: scroller.node), -120)
+        XCTAssertEqual(scroller.offset.x, 100)
+        try WebBrowser.run("e.scrollLeft = -30", on: scroller.node)
+        host.settle { offset.wrappedValue.x == 190 }
+        XCTAssertEqual(offset.wrappedValue.x, 190)
+        offset.wrappedValue = .zero
+        host.settle { (try? WebBrowser.number("e.scrollLeft", on: scroller.node)) == -220 }
+        XCTAssertEqual(try WebBrowser.number("e.scrollLeft", on: scroller.node), -220)
+    }
+
     func testAnOffsetWrittenBeforeTheFirstLayoutIsMovedToAfterIt() throws {
         let offset = State(wrappedValue: Point(x: 0, y: 300))
-        let host = WebRenderer.running {
-            ScrollView { VStack { ForEach(Array(0..<40)) { Text("Row \($0)").height(30) } } }
+        let host = WebRuntime.running {
+            ScrollView { VStack { ForEach(0..<40) { Text("Row \($0)").height(30) } } }
                 .scrollOffset(offset.projectedValue)
                 .height(200)
         }
@@ -29,11 +72,11 @@ final class WebScrollOffsetTests: XCTestCase {
     }
 
     func testAScrollerThatScrollsNeitherWayStandsAtItsBeginning() throws {
-        let orientation = State(wrappedValue: ScrollAxes.vertical)
+        let orientation = State(wrappedValue: Orientations.vertical)
         let offset = State(wrappedValue: Point(x: 0, y: 100))
-        let host = WebRenderer.running {
-            ScrollView { VStack { ForEach(Array(0..<40)) { Text("Row \($0)").height(30) } } }
-                .axes(orientation.projectedValue)
+        let host = WebRuntime.running {
+            ScrollView { VStack { ForEach(0..<40) { Text("Row \($0)").height(30) } } }
+                .orientations(orientation.projectedValue)
                 .scrollOffset(offset.projectedValue)
                 .height(200)
         }

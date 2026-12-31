@@ -7,9 +7,24 @@
 public protocol TextInputProperties: ViewProperties {}
 
 /// A view the user types into.
-public protocol TextInput: ElementView, TextInputProperties, FocusElement, PlaceholderElement {}
+public protocol TextInput: ElementView, TextInputProperties, FocusElement, KeyboardElement, PlaceholderElement {}
 
 extension TextInput {
+    /// Reports the range after a user selection, even without a selection binding.
+    /// Writing a selection from the application does not fire this event, and words an input method composes report
+    /// none until the composition ends. A `SearchField` reports in the page alone: on a bar it keeps the field off the
+    /// bar, and a platform whose search box keeps no selection reports none.
+    ///
+    ///     TextEditor($draft).onSelectionChanged { range in count = range.count }
+    public func onSelectionChanged(_ handler: @escaping @MainActor (TextSelection) throws -> Void) -> Modified {
+        onEvent(TextInputContract.selectionChanged, handler)
+    }
+
+    /// Reports user selections asynchronously under the given overlap policy.
+    public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<TextSelection>) -> Modified {
+        onEvent(TextInputContract.selectionChanged, policy: policy, handler)
+    }
+
     /// Fires on every edit, with the whole of the new text. Runs after a
     /// binding's write, so the state already holds it.
     public func onTextChanged(_ handler: @escaping @MainActor (String) throws -> Void) -> Modified {
@@ -20,11 +35,6 @@ extension TextInput {
     /// again while a run is under way.
     public func onTextChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Modified {
         onEvent(TextInputContract.textChanged, policy: policy, handler)
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onTextChanged(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Modified {
-        onEvent(TextInputContract.textChanged, gate: gate, handler)
     }
 }
 
@@ -69,21 +79,6 @@ extension TextInputProperties {
 }
 
 extension TextInput {
-    /// Where the caret sits, counted in characters from the start.
-    ///
-    /// Typing moves it by itself; write it to put the caret somewhere else,
-    /// such as the end of text just filled in. A position past the end lands
-    /// at the end.
-    public func cursorPosition(_ value: Int) -> Modified {
-        setValue(TextInputContract.cursorPosition, value)
-    }
-
-    /// `cursorPosition` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func cursorPosition(_ state: Binding<Int>) -> Modified {
-        twin(TextInputContract.cursorPosition, by: state)
-    }
-
     /// `isReadOnly` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func isReadOnly(_ state: Binding<Bool>) -> Modified {
@@ -120,18 +115,21 @@ extension TextInput {
         twin(TextInputContract.placeholderColor, by: state)
     }
 
-    /// How many characters from the caret are selected, 0 being none.
+    /// The part of the text that is selected - the caret alone where it holds no character.
     ///
-    ///     TextField($name).cursorPosition(0).selectionLength(name.count)
+    ///     TextField($name).selection(TextSelection(start: 0, count: .max))
     ///
-    /// selects the lot, for a field filled in for the user to replace.
-    public func selectionLength(_ value: Int) -> Modified {
-        setValue(TextInputContract.selectionLength, value)
+    /// selects the lot, for a field filled in for the user to replace. Typing and the user's own selecting move it
+    /// by themselves; a selection past the text's end is held to the text.
+    public func selection(_ value: TextSelection) -> Modified {
+        setValue(TextInputContract.selection, value)
     }
 
-    /// `selectionLength` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func selectionLength(_ state: Binding<Int>) -> Modified {
-        twin(TextInputContract.selectionLength, by: state)
+    /// The selection from a state carried both ways: the field shows each selection the state is written, and
+    /// writes back the one its user makes - by the keyboard, the pointer or a finger.
+    ///
+    ///     TextEditor($draft).selection($selection)
+    public func selection(_ state: Binding<TextSelection>) -> Modified {
+        plain(TextInputContract.selection.token, by: state, direction: .inOut)
     }
 }

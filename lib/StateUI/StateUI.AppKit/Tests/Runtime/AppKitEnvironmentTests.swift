@@ -46,6 +46,26 @@ final class AppKitEnvironmentTests: XCTestCase {
             blue: channel(accent.blueComponent), opacity: Double(accent.alphaComponent)))
     }
 
+    /// The words color is stated for both appearances as the theme is first told: `labelColor`, as each draws it.
+    func testTheWordsColorStatedIsTheLabelOfEitherAppearance() {
+        let info = StandardEnvironment.application.info
+        let before = (info.textColorLight, info.textColorDark)
+        defer { (info.textColorLight, info.textColorDark) = before }
+        (info.textColorLight, info.textColorDark) = (nil, nil)
+
+        AppKitEnvironment(core: CoreLink()).startTheme { $0() }
+
+        for (name, theme) in [(NSAppearance.Name.aqua, Theme.light), (.darkAqua, .dark)] {
+            var words = NSColor.black
+            NSAppearance(named: name)?.performAsCurrentDrawingAppearance {
+                words = NSColor.labelColor.usingColorSpace(.sRGB) ?? .black
+            }
+            XCTAssertEqual(HostBoundary.statedTextColor(for: theme), Color(fractions: (
+                Double(words.redComponent), Double(words.greenComponent), Double(words.blueComponent),
+                Double(words.alphaComponent))), "\(theme)")
+        }
+    }
+
     /// The accessibility settings reported are the Mac's own: less motion, more contrast and VoiceOver as the
     /// workspace says them, and the scale of words 1, which a Mac keeps none of.
     func testTheAccessibilitySettingsReportedAreTheMacs() {
@@ -72,19 +92,20 @@ final class AppKitEnvironmentTests: XCTestCase {
     @MainActor
     func testTheLocaleReportedIsTheUsers() {
         let locale = StandardEnvironment.locale
-        let before = HostLocaleInfo(
+        let before = HostUserLocale(
             language: locale.language, timeZone: locale.timeZone,
             uses24HourClock: locale.uses24HourClock, firstDayOfWeek: locale.firstDayOfWeek,
             isMetric: locale.isMetric, writingDirection: locale.writingDirection, languages: locale.languages)
-        defer { HostBoundary.setLocaleInfo(before) }
+        defer { HostBoundary.setUserLocale(before) }
         locale.language = nil
         locale.writingDirection = .rightToLeft
 
         AppKitEnvironment(core: CoreLink()).reportLocale()
 
-        XCTAssertEqual(locale.language, LocaleTag(Locale.current.identifier(.bcp47)))
+        XCTAssertEqual(locale.language, LanguageTag(Locale.current.identifier(.bcp47)))
         XCTAssertEqual(locale.language?.language, Locale.current.language.languageCode?.identifier)
-        XCTAssertEqual(locale.languages, Locale.preferredLanguages.map { LocaleTag($0) }, "the user's languages, in order")
+        XCTAssertEqual(locale.languages, Locale.preferredLanguages.map { LanguageTag($0) },
+            "the user's languages, in order")
         XCTAssertFalse(locale.languages.isEmpty)
         XCTAssertEqual(locale.timeZone?.identifier, TimeZone.current.identifier)
         XCTAssertEqual(
@@ -99,14 +120,14 @@ final class AppKitEnvironmentTests: XCTestCase {
         let battery = StandardEnvironment.device.battery
         let before = HostBatteryInfo(
             chargeLevel: battery.chargeLevel, state: battery.state, powerSource: battery.powerSource,
-            energySaverStatus: battery.energySaverStatus)
+            energySaver: battery.energySaver)
         defer { HostBoundary.setBatteryInfo(before) }
         battery.state = .unknown
 
         AppKitEnvironment(core: CoreLink()).reportBattery()
 
         XCTAssertNotEqual(battery.state, .unknown)
-        XCTAssertNotEqual(battery.energySaverStatus, .unknown)
+        XCTAssertNotEqual(battery.energySaver, .unknown)
         if battery.state == .notPresent {
             XCTAssertNil(battery.chargeLevel)
         } else {

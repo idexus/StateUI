@@ -1,7 +1,7 @@
 import StateUI
 
 /// A page's own menus: File joined by its identity with the platform's where it has one, an entry that comes and
-/// goes with the state, and a menu of its own.
+/// goes with the state, a choice standing in the menu, and a menu of its own.
 struct MenuBarSample: SampleContent, ExampleContent {
     // listing: MenuBarSample
     @State private var saved = 0
@@ -12,6 +12,12 @@ struct MenuBarSample: SampleContent, ExampleContent {
 
     /// Whether this page adds a menu of its own.
     @State private var ownMenu = false
+
+    /// Where new documents are kept, chosen in File.
+    @State private var place = "Home"
+
+    /// Whether documents stay at home: a choice of another place is taken back.
+    @State private var pinned = false
 
     /// Words to edit through the Edit menu's own entries.
     @State private var note = "Edit me"
@@ -28,18 +34,19 @@ struct MenuBarSample: SampleContent, ExampleContent {
             // this closure.
             DebugInfoLabel()
 
-            Text("Saved \(saved) time(s), exported \(exported)")
-                .fontSize(17)
+            Text("Saved \(saved) time(s), exported \(exported), kept in \(place)")
+                .font(.size(17))
 
-            Text("Open the File menu - on Android, in the bar's overflow; on GNOME, in its main menu.")
-                .fontSize(12)
+            Text("Open File from the menu bar, More on iPhone, Android and Web, or the main menu on GNOME.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             switchRow($pageSaves, "This page saves", id: "menubar.pageSaves")
             switchRow($ownMenu, "A menu of its own", id: "menubar.ownMenu")
+            switchRow($pinned, "Keep documents at home", id: "menubar.pinned")
 
-            Text("Select words here, then Cut, Copy, Paste or Undo from Edit.")
-                .fontSize(12)
+            Text("Type here, then choose Clear from Edit.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             TextField($note)
@@ -52,30 +59,44 @@ struct MenuBarSample: SampleContent, ExampleContent {
         .menuBar {
             Menu("File") {
                 if pageSaves {
-                    MenuItem("Save")
-                        .id("save")
-                        .onClicked { saved += 1 }
+                    Button {
+                        saved += 1
+                    } label: {
+                        Label("Save", icon: .save)
+                    }
+                    .id("save")
                 }
 
-                MenuItem("Export…")
+                Button("Export…") { exported += 1 }
                     .id("export")
-                    .onClicked { exported += 1 }
+
+                // A choice standing in the menu under the words heading its
+                // section: its options checked as one.
+                Text("Keep documents in")
+                Picker(["Home", "Work", "Travel"], selection: $place)
+                    .onSelectionChanged { if pinned { place = "Home" } }
+                    .id("place")
             }
             .joins(.file)
 
             // Edit holds the platform's own entries, acting on the field the
             // user typed into; Clear stands after them, this page's own.
             Menu("Edit") {
-                MenuItem("Clear")
+                Button("Clear") { note = "" }
                     .id("clear")
-                    .onClicked { note = "" }
             }
             .joins(.edit)
 
+            // A link: the command opening its address in the browser.
+            Menu("Help") {
+                Link("StateUI on the Web", address: "https://stateui.dev")
+                    .id("web")
+            }
+            .joins(.help)
+
             if ownMenu {
                 Menu("Sample") {
-                    MenuItem("Save twice")
-                        .onClicked { saved += 2 }
+                    Button("Save twice") { saved += 2 }
                 }
                 .id("sample")
             }
@@ -84,31 +105,36 @@ struct MenuBarSample: SampleContent, ExampleContent {
 
     /// A switch and what it says, told apart for scripts by `id`.
     private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-        Switch(words, isOn: value)
+        Toggle(words, isOn: value).kind(.switch)
             .accessibilityIdentifier(id)
     }
     // listing: end
 
     var notes: (any View)? {
         VStack {
-            Text("This page declares File: Save while it saves, and Export…. On the Mac it joins the "
-                + "system's own File menu, its entries a section after a line. Going to another page "
-                + "takes them away.")
-                .fontSize(12)
+            Text("This page declares File: Save while it saves, Export…, and where documents are kept - "
+                + "a Picker, its options standing in the menu under a Text heading their section, the chosen "
+                + "one checked - with Keep documents at home on, a choice of another is taken back and the check "
+                + "stays on Home. On the Mac it joins the system's own File menu, its entries a section after a "
+                + "line. Going to another page takes them away.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A menu of its own stands after File, before the platform's Window and "
-                + "Help. File is joined by `.joins(.file)`, never by its caption. Android "
-                + "puts the menus behind the bar's overflow, GNOME in the bar's main menu; an "
-                + "iPhone shows none.")
-                .fontSize(12)
+                + "Help. File is joined by `.joins(.file)`. On iPhone, Android and Web, open "
+                + "More to find the menus after the toolbar actions.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Edit, joined by `.joins(.edit)`, holds the platform's own Undo, Redo, Cut, "
-                + "Copy, Paste, Delete and Select All before this page's Clear - on the Mac and the iPad "
-                + "the system's own, on Windows, GNOME and the Web the same entries StateUI keeps. They "
-                + "act on the field you typed into, though opening the menu took the focus.")
-                .fontSize(12)
+            Text("Edit, joined by `.joins(.edit)`, includes this page's Clear command. On Mac and iPad "
+                + "it joins the system's Edit menu. On iPhone and Android select text in the field "
+                + "to use the system's editing commands.")
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Text("Help, joined by `.joins(.help)`, holds a `Link`: choosing it opens its address in the "
+                + "browser, as a link on a page does.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

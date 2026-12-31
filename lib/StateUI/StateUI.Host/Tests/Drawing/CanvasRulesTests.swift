@@ -5,13 +5,13 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// A canvas's drawing as every host drawing in Swift replays it: its instructions read from their records, the pen
-/// they set, and its arcs as curves.
+/// A canvas's drawing as every host drawing in Swift replays it: its instructions read from their records, the
+/// settings they set, and its arcs as curves.
 @MainActor
 final class CanvasRulesTests: XCTestCase {
     /// Each instruction reads as what `Draw` wrote; a record that does not read whole is left out.
     func testAnInstructionReadsAsDrawWroteIt() throws {
-        let broken = try XCTUnwrap(DrawCommand(propValue: .values([.enumeration(6), .number(1)])))
+        let broken = try XCTUnwrap(DrawCommand(memberValue: .values([.enumeration(6), .number(1)])))
         let drawing = [
             Draw.fillColor(.red), Draw.lineWidth(3),
             Draw.fillRoundedRectangle(x: 1, y: 2, width: 30, height: 40, cornerRadius: 5),
@@ -21,9 +21,9 @@ final class CanvasRulesTests: XCTestCase {
         ]
 
         XCTAssertEqual(CanvasInstruction.instructions(drawing), [
-            .fillColor(Color.red.propValue), .lineWidth(3),
+            .fillColor(Color.red.memberValue), .lineWidth(3),
             .fillRoundedRectangle(Rect(x: 1, y: 2, width: 30, height: 40), radius: 5),
-            .text("Go", in: Rect(x: 0, y: 0, width: 90, height: 30), horizontal: .center, vertical: .start),
+            .text("Go", in: Rect(x: 0, y: 0, width: 90, height: 30), horizontal: .center, vertical: .top),
             .strokeArc(Rect(x: 0, y: 0, width: 10, height: 10), start: 0, end: 90, clockwise: true, closed: false),
             .saveGraphics, .rotate(degrees: 45), .restoreGraphics,
         ])
@@ -31,18 +31,18 @@ final class CanvasRulesTests: XCTestCase {
 
     /// A setting holds until the next of its kind; a saved state is put back whole.
     func testASettingHoldsTillChangedAndASavedStateComesBack() {
-        var pen = CanvasPen()
-        XCTAssertTrue(pen.take(.fillColor(Color.red.propValue)))
-        XCTAssertTrue(pen.take(.lineWidth(-2)))
-        XCTAssertEqual(pen.lineWidth, 0, "never below nothing")
-        XCTAssertTrue(pen.take(.saveGraphics))
-        XCTAssertTrue(pen.take(.opacity(2)))
-        XCTAssertTrue(pen.take(.fillColor(Color.blue.propValue)))
-        XCTAssertEqual(pen.alpha, 1, "never past whole")
-        XCTAssertTrue(pen.take(.restoreGraphics))
-        XCTAssertEqual(pen.fill, Color.red.propValue)
-        XCTAssertEqual(pen.savedDepth, 0)
-        XCTAssertFalse(pen.take(.strokeEllipse(Rect(x: 0, y: 0, width: 1, height: 1))), "a drawing is no setting")
+        var settings = CanvasSettings()
+        XCTAssertTrue(settings.take(.fillColor(Color.red.memberValue)))
+        XCTAssertTrue(settings.take(.lineWidth(-2)))
+        XCTAssertEqual(settings.lineWidth, 0, "never below nothing")
+        XCTAssertTrue(settings.take(.saveGraphics))
+        XCTAssertTrue(settings.take(.opacity(2)))
+        XCTAssertTrue(settings.take(.fillColor(Color.blue.memberValue)))
+        XCTAssertEqual(settings.alpha, 1, "never past whole")
+        XCTAssertTrue(settings.take(.restoreGraphics))
+        XCTAssertEqual(settings.fill, Color.red.memberValue)
+        XCTAssertEqual(settings.savedDepth, 0)
+        XCTAssertFalse(settings.take(.strokeEllipse(Rect(x: 0, y: 0, width: 1, height: 1))), "a drawing is no setting")
     }
 
     /// An arc begins and ends where its angles say, clockwise down from the right; a whole turn draws the ellipse
@@ -82,15 +82,15 @@ final class CanvasRulesTests: XCTestCase {
         XCTAssertEqual(CanvasArithmetic.arc(in: room, start: 0, end: .nan, clockwise: false, closed: true, wedge: true), [])
     }
 
-    /// A replay takes each setting into its pen, saves and puts back in turn - a put back with none saved doing
-    /// nothing - and draws everything else with the pen as it stands.
-    func testAReplayDrawsWithThePenAsItStands() {
+    /// A replay takes each setting in, saves and puts back in turn - a put back with none saved doing nothing - and
+    /// draws everything else with the settings as they stand.
+    func testAReplayDrawsWithTheSettingsAsTheyStand() {
         var told: [String] = []
-        CanvasPen.replay(
+        CanvasSettings.replay(
             [.lineWidth(3), .saveGraphics, .lineWidth(5), .strokeLine(from: Point(x: 0, y: 0), to: Point(x: 1, y: 1)),
              .restoreGraphics, .restoreGraphics, .strokeEllipse(Rect(x: 0, y: 0, width: 4, height: 4))],
             save: { told.append("save") }, restore: { told.append("restore") },
-            draw: { instruction, pen in told.append("draw \(pen.lineWidth)") })
+            draw: { instruction, settings in told.append("draw \(settings.lineWidth)") })
         XCTAssertEqual(told, ["save", "draw 5.0", "restore", "draw 3.0"])
     }
 
@@ -98,7 +98,7 @@ final class CanvasRulesTests: XCTestCase {
     /// stood before the drawing, whatever it saved.
     func testAReplayPutsBackEveryStateLeftSaved() {
         var told: [String] = []
-        CanvasPen.replay(
+        CanvasSettings.replay(
             [.saveGraphics, .rotate(degrees: 45), .saveGraphics, .strokeEllipse(Rect(x: 0, y: 0, width: 4, height: 4))],
             save: { told.append("save") }, restore: { told.append("restore") },
             draw: { _, _ in told.append("draw") })
@@ -125,15 +125,15 @@ final class CanvasRulesTests: XCTestCase {
     /// the page reads - and down it at its top, its middle or its bottom; a toolkit writing them from a point anchors
     /// them at the edge they stand at.
     func testACanvassWordsStandInTheirBoxByTheCanvassOwnCoordinates() {
-        XCTAssertEqual(CanvasArithmetic.wordsEdge(.start), .left)
-        XCTAssertEqual(CanvasArithmetic.wordsEdge(.center), .center)
-        XCTAssertEqual(CanvasArithmetic.wordsEdge(.end), .right)
+        XCTAssertEqual(CanvasArithmetic.wordsSide(.start), .left)
+        XCTAssertEqual(CanvasArithmetic.wordsSide(.center), .center)
+        XCTAssertEqual(CanvasArithmetic.wordsSide(.end), .right)
 
         let box = Rect(x: 10, y: 20, width: 100, height: 60)
-        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .start), 20)
+        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .top), 20)
         XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .center), 40)
-        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .end), 60)
-        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 90, in: box, down: .end), -10, "taller than its box")
+        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .bottom), 60)
+        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 90, in: box, down: .bottom), -10, "taller than its box")
 
         XCTAssertEqual(CanvasArithmetic.wordsAnchor(.left, in: box), 10)
         XCTAssertEqual(CanvasArithmetic.wordsAnchor(.center, in: box), 60)

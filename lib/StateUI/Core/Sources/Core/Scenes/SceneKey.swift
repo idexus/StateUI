@@ -18,12 +18,12 @@ public struct SceneKey<Value: Codable>: Hashable, Sendable, CustomStringConverti
     /// The name - what the value is written down under.
     public var name: String { key.name }
 
-    /// The name and the number the key is worked by (`KeyName`).
-    let key: KeyName
+    /// The name and the number the key is worked by (`InternedName`).
+    let key: InternedName
 
     /// A key from the application's own name for it.
     public init(_ name: String) {
-        key = KeyName(name)
+        key = InternedName(name)
     }
 
     /// The name, so an interpolated diagnostic prints it plainly.

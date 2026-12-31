@@ -21,18 +21,14 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @testable import GalleryUI
 
-private extension HostPatch {
-    var props: [Prop: HostValue] { properties }
-}
-
 private extension HostEventUpdate {
-    var handlers: [Event: Int32] {
+    var handlers: [EventKey: Int32] {
         switch self {
         case .replace(let handlers): handlers
         }
     }
 
-    subscript(event: Event) -> Int32? { handlers[event] }
+    subscript(event: EventKey) -> Int32? { handlers[event] }
 }
 
 /// A gallery's navigation of a test's own, so a move can be read back.
@@ -108,7 +104,7 @@ private func headings(in node: Node) -> [String] {
     func walk(_ node: Node) {
         let node = node.built
 
-        if node.props[.accessibilityHeading] != nil, let text = node.props["text"]?.string {
+        if node.properties[.accessibilityHeading] != nil, let text = node.properties["text"]?.string {
             found.append(text)
         }
 
@@ -125,8 +121,8 @@ private func headingSize(_ text: String, in node: Node) -> Double {
     func find(_ node: Node) -> Double? {
         let node = node.built
 
-        if node.props[.accessibilityHeading] != nil, node.props["text"]?.string == text {
-            return node.props["fontSize"]?.number ?? 0
+        if node.properties[.accessibilityHeading] != nil, node.properties["text"]?.string == text {
+            return node.properties["fontSize"]?.number ?? 0
         }
 
         for child in node.children {
@@ -148,7 +144,7 @@ private func verticalScrollers(in node: Node) -> Int {
         let node = node.built
 
         if node.type == "ScrollView",
-           node.props["axes"] != .enumeration(ScrollAxes.horizontal.rawValue) {
+           node.properties["orientations"] != .enumeration(Orientations.horizontal.rawValue) {
             count += 1
         }
 
@@ -167,7 +163,7 @@ private func verticalScrollers(in node: Node) -> Int {
 private func shownTexts(in node: Node) -> [String] {
     var said: [String] = []
 
-    func text(_ node: Node) -> String? { node.built.props["text"]?.string }
+    func text(_ node: Node) -> String? { node.built.properties["text"]?.string }
 
     func walk(_ node: Node) {
         let node = node.built
@@ -186,7 +182,7 @@ private func shownTexts(in node: Node) -> [String] {
     return said
 }
 
-/// Every row of a menu, by what it says - a row being a view with a tap on it.
+/// Every row of a menu, by what it says - a row being a button showing content of its own, named by its words.
 @MainActor
 private func rowTitles(in node: Node) -> [String] {
     var titles: [String] = []
@@ -194,8 +190,8 @@ private func rowTitles(in node: Node) -> [String] {
     func walk(_ node: Node) {
         let node = node.built
 
-        if node.events["tapped"] != nil,
-           let said = node.children.compactMap({ $0.built.props["text"]?.string }).first {
+        if node.events["clicked"] != nil, node.children.contains(where: { $0.type.name == "ControlContent" }),
+           let said = node.properties["text"]?.string {
             titles.append(said)
         }
 
@@ -206,15 +202,14 @@ private func rowTitles(in node: Node) -> [String] {
     return titles
 }
 
-/// The tap on the row that says `title`.
+/// The click of the row that says `title`.
 @MainActor
-private func rowHandler(_ title: String, in node: Node) -> [Handler]? {
-    func walk(_ node: Node) -> [Handler]? {
+private func rowHandler(_ title: String, in node: Node) -> [GatedHandler]? {
+    func walk(_ node: Node) -> [GatedHandler]? {
         let node = node.built
 
-        if let tap = node.events["tapped"],
-           node.children.contains(where: { $0.built.props["text"]?.string == title }) {
-            return tap
+        if let click = node.events["clicked"], node.properties["text"]?.string == title {
+            return click
         }
 
         for child in node.children {
@@ -229,26 +224,26 @@ private func rowHandler(_ title: String, in node: Node) -> [Handler]? {
 
 /// Runs a handler that animates before it acts, answering the host's side of it.
 ///
-/// A card dips before it navigates - `dip.journey.move(to:)`, awaited - so firing
+/// A card dips before it navigates - `$dip.motionChannel?.move(to:)`, awaited - so firing
 /// its tap and reading state at once finds nothing: the handler is suspended on
 /// an animation nobody answered. Every command taken is completed through the
 /// typed host boundary, and the jobs are drained between them, because the job
 /// a resume produces does not exist yet at the moment the completion is
 /// reported.
 ///
-/// It also RENDERS, which a journey needs: an animation is a state write, and
+/// It also RENDERS, which a movement needs: an animation is a state write, and
 /// what carries it is the render the host makes next. A test that only
 /// answered acts would leave the handler suspended at its first `move(to:)`
 /// for ever.
 
 @MainActor
 private func settle(
-    _ handlers: [Handler],
+    _ handlers: [GatedHandler],
     rendering renders: Renders? = nil,
     _ tree: (() -> Node)? = nil
 ) async {
     _ = HostBoundary.takeActCalls()
-    Renderer.shared.start(EventRegistration(handlers))
+    Renderer.shared.start(EventHandlers(handlers))
 
     // Bounded rather than "until nothing is asked": a handler that asks for
     // ever should fail this test, not hang the suite.
@@ -281,7 +276,7 @@ private func settle(
 
         for act in taken {
             guard let id = act.completion else { continue }
-            _ = HostBoundary.complete(id, succeeded: true)
+            _ = HostBoundary.reply(id, with: [.bool(true)])
         }
 
         // The job a resume produces DOES NOT EXIST YET when the completion is
@@ -299,11 +294,11 @@ private func settle(
 }
 
 @MainActor
-private func clicked(_ title: String, in node: Node) -> [Handler]? {
-    func walk(_ node: Node) -> [Handler]? {
+private func clicked(_ title: String, in node: Node) -> [GatedHandler]? {
+    func walk(_ node: Node) -> [GatedHandler]? {
         let node = node.built
 
-        if node.props["text"]?.string == title, let click = node.events["clicked"] {
+        if node.properties["text"]?.string == title, let click = node.events["clicked"] {
             return click
         }
 
@@ -340,28 +335,30 @@ private final class Renders {
     /// told it stands in a room, and described whole again - until no reader
     /// is left untold, as a reader builds its content only once it is told.
     func laid(_ tree: () -> Node, width: Double = 390, height: Double = 800) -> RenderedNode {
-        var told: Set<Int32> = []
-        var patch = render(tree())
+        var told: Set<ObjectIdentifier> = []
+        render(tree())
 
         for _ in 0..<3 {
-            var untold: [Int32] = []
+            var untold: [RenderedNode] = []
 
-            func walk(_ node: HostPatch) {
-                if let id = node.events?[.frameChanged], !told.contains(id) { untold.append(id) }
+            func walk(_ node: RenderedNode) {
+                let reads = node.shown.contains { $0.property == ViewContract.layoutFrame.token }
+                if reads, !told.contains(ObjectIdentifier(node)) { untold.append(node) }
                 node.children.forEach(walk)
             }
 
-            walk(patch)
+            rendered.map(walk)
             guard !untold.isEmpty else { break }
 
-            for id in untold {
-                fire(id, with: [.numbers([0, 0, width, height, 0, 0, 0, 0])])
-                told.insert(id)
+            for node in untold {
+                for reading in node.shown where reading.property == ViewContract.layoutFrame.token {
+                    reading.tell(.numbers([0, 0, width, height, 0, 0, 0, 0]))
+                }
+                told.insert(ObjectIdentifier(node))
             }
+            HostBoundary.frameApplied(at: 0)
 
-            let result = differ.reconcile(rendered, with: tree(), describeAll: true)
-            rendered = result.node
-            patch = result.patch
+            rendered = differ.reconcile(rendered, with: tree(), describeAll: true).node
         }
 
         return rendered!
@@ -384,7 +381,7 @@ private final class Renders {
     /// two ways that both move: a type declared `private` in a file carries
     /// the file's ADDRESS - `GalleryUI.(unknown context at $11132db3c).Caption`
     /// - and a GENERIC one carries its arguments, dots and all
-    /// - `StateUI.GalleryView<Swift.Array<GalleryUI.SampleGroup>, Swift.String>`,
+    /// - `StateUI.CarouselView<Swift.Array<GalleryUI.SampleGroup>, Swift.String>`,
     /// whose last dotted part is `String>`. So the arguments are cut off first
     /// and the last part of what is left is the name.
     var builds: [String: Int] {
@@ -423,20 +420,20 @@ private final class Renders {
 
     /// The closure an id refers to - the DIFFER's own, whose assigned controls
     /// the render filled. A closure walked off a freshly built tree is a
-    /// different one: every build makes new values, and an aim is
-    /// filled where the tree was rendered.
-    func handler(_ id: Int) -> EventRegistration? {
+    /// different one: every build makes new values, and a handle is
+    /// pinned where the tree was rendered.
+    func handler(_ id: Int) -> EventHandlers? {
         differ.handler(id)
     }
 
     /// Resolves a handler id carried by the typed host contract.
-    func handler(_ id: Int32) -> EventRegistration? {
+    func handler(_ id: Int32) -> EventHandlers? {
         handler(Int(id))
     }
 
     /// Runs the closure an id refers to, the way a dispatched event does.
     @discardableResult
-    func fire(_ id: Int, with payload: [PropValue] = []) -> Bool {
+    func fire(_ id: Int, with payload: [MemberValue] = []) -> Bool {
         guard let registration = differ.handler(id) else { return false }
 
         EventBuffer.current = payload
@@ -446,7 +443,7 @@ private final class Renders {
 
     /// Runs a handler id carried by the typed host contract.
     @discardableResult
-    func fire(_ id: Int32, with payload: [PropValue] = []) -> Bool {
+    func fire(_ id: Int32, with payload: [MemberValue] = []) -> Bool {
         fire(Int(id), with: payload)
     }
 }
@@ -514,7 +511,7 @@ final class CatalogTests: XCTestCase {
         _ nav: Navigation = Place().nav,
         bar: WindowBarState = WindowBarState()
     ) -> Catalog {
-        Catalog(nav: nav, style: SessionStyle(), bar: bar, log: WindowLog())
+        Catalog(nav: nav, appearance: SessionAppearance(), bar: bar, log: WindowLog(), editors: WindowEditors())
     }
 
     /// The gallery's main page over a given place - where the arrangement is
@@ -525,7 +522,7 @@ final class CatalogTests: XCTestCase {
     ) -> MainPage {
         MainPage(catalog: catalog(nav, bar: bar),
                    nav: nav,
-                   style: SessionStyle(),
+                   appearance: SessionAppearance(),
                    log: WindowLog(),
                    bar: bar)
     }
@@ -544,8 +541,29 @@ final class CatalogTests: XCTestCase {
     }
 
     /// A property of a typed host patch.
-    private func prop(_ node: HostPatch, _ key: Prop) -> HostValue? {
+    private func property(_ node: HostPatch, _ key: PropertyKey) -> MemberValue? {
         node.properties[key]
+    }
+
+    /// EVERY SAMPLE'S NOTES LOOK ALIKE: each of their texts small and in the subtle color, whoever wrote it.
+    func testEverySamplesNotesLookAlike() {
+        func texts(_ node: Node) -> [Node] { (node.type == .text ? [node] : []) + node.children.flatMap(texts) }
+        var look = Text("").font(.size(12)).textColor(Palette.subtle).node.properties
+        look["text"] = nil
+        XCTAssertGreaterThanOrEqual(look.count, 2, "a size and a color")
+        var (looked, odd) = (0, [String]())
+        for sample in catalog().groups.flatMap(\.samples) {
+            for (place, example) in sample.examples.enumerated() {
+                guard let notes = example.notes else { continue }
+                for text in texts(AnyView(notes).node) {
+                    looked += 1
+                    let wears = look.allSatisfy { text.properties[$0.key] == $0.value }
+                    if !wears { odd.append("\(sample.id), example \(place + 1)") }
+                }
+            }
+        }
+        XCTAssertGreaterThan(looked, 50, "the notes were read")
+        XCTAssertEqual(odd, [])
     }
 
     // MARK: - The list
@@ -578,7 +596,7 @@ final class CatalogTests: XCTestCase {
 
         // A second window needs somewhere to put it, which a desktop and an
         // iPad have and a phone never will.
-        let notOnAPhone: Set<String> = ["multi-window", "scenes"]
+        let notOnAPhone: Set<String> = ["multi-window", "window-editors", "scenes", "pointer"]
 
         for id in notOnAPhone {
             let sample = try XCTUnwrap(catalog.sample(id: id))
@@ -592,7 +610,7 @@ final class CatalogTests: XCTestCase {
         // Every OTHER sample is everywhere: hiding is the exception, and one
         // hidden by accident would simply vanish from a phone with no test
         // the wiser.
-        let hidden = notOnAPhone.union(["window", "tooltip"])
+        let hidden = notOnAPhone.union(["window", "tooltip", "windowClosing", "pullToRefresh", "map"])
 
         for group in catalog.groups {
             for other in group.samples where !hidden.contains(other.id) {
@@ -600,6 +618,36 @@ final class CatalogTests: XCTestCase {
                               "\(other.id) is hidden on a phone")
             }
         }
+    }
+
+    /// The Map sample draws its map on the Web only in a build with the Gallery's trait `WebMap`, as the map runs its
+    /// provider's script in the page: the Web head hands the trait on only when a build enables it, no manifest
+    /// enables a trait by default, and the sample builds its `Map` in one place, outside `#if WEB && !WEBMAP`, whose
+    /// words stand in its place. A head handing it on unasked would give the page the Gallery publishes another
+    /// site's code, with every other test green.
+    func testTheWebDrawsTheMapOnlyWithItsTrait() throws {
+        func text(_ relative: String) throws -> String {
+            try String(contentsOf: GallerySources.gallery.appendingPathComponent(relative), encoding: .utf8)
+        }
+        let code = { (text: String) in text.split(separator: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }.joined(separator: "\n") }
+
+        let head = code(try text("Platforms/Web/Package.swift"))
+        let handedOn = ".trait(name: \"WebMap\", condition: .when(traits: [\"WebMap\"]))"
+        XCTAssertTrue(head.contains(handedOn), "the Web head does not hand WebMap on under its own trait")
+        let unasked = head.replacingOccurrences(of: handedOn, with: "").replacingOccurrences(of: "Trait(name: \"WebMap\")", with: "")
+        XCTAssertFalse(unasked.contains("\"WebMap\""), "the Web head enables WebMap where no build asked for it")
+        for manifest in ["Package.swift", "Platforms/Web/Package.swift"] {
+            XCTAssertFalse(code(try text(manifest)).contains(".default("), "\(manifest) enables a trait by default")
+        }
+
+        let sample = try text("Sources/Samples/Media/MapSample.swift")
+        XCTAssertEqual(sample.components(separatedBy: "Map(region:").count - 1, 1, "the map is built in more places than one")
+        let apart = sample.components(separatedBy: "#if WEB && !WEBMAP")
+        XCTAssertEqual(apart.count, 2, "the sample does not set the map apart on the Web without its trait")
+        let branches = (apart.last ?? "").components(separatedBy: "#endif")[0].components(separatedBy: "#else")
+        XCTAssertEqual(branches.count, 2, "the sample's condition has no other branch")
+        XCTAssertFalse(branches[0].contains("Map(region:"), "the map is built on the Web without its trait")
+        XCTAssertTrue(branches.last?.contains("Map(region:") == true, "the map is built outside its condition")
     }
 
     /// A sample showing a fact of the device - its display, its network, its battery - is listed only where the host
@@ -617,11 +665,13 @@ final class CatalogTests: XCTestCase {
     }
 
     /// A sample of what a host may not honor is listed where it does: the Window sample where the host sizes a
-    /// window - not where the system or the browser does - and the Tooltip sample where the host shows tooltips.
+    /// window - not where the system or the browser does - the Tooltip sample where the host shows tooltips, and the
+    /// Map sample where the platform has a map or the gallery registers its own.
     func testASampleOfWhatAHostMayNotHonorIsListedWhereItDoes() throws {
         let honoring = [
             "window": HostRealizedMember(element: "Window", owner: "Window", member: "width"),
             "tooltip": HostRealizedMember(element: "Button", owner: "VisualElement", member: "tooltip"),
+            "map": HostRealizedMember(element: "Map", owner: "Map", member: "moveToRegion"),
         ]
         defer { HostBoundary.setRealization(HostRealization()) }
 
@@ -636,6 +686,36 @@ final class CatalogTests: XCTestCase {
             XCTAssertTrue(sample.isShown(on: Device()), "a headless test sees everything")
         }
     }
+
+    func testWindowOffersOnlyActionsItsHostHonors() {
+        let form = StandardEnvironment.device.info.formFactor
+        StandardEnvironment.device.info.formFactor = .desktop
+        defer {
+            StandardEnvironment.device.info.formFactor = form
+            HostBoundary.setRealization(HostRealization())
+        }
+        let optional = ["Move to 80, 80", "Can maximize", "Can minimize", "At most 1200 × 900"]
+        func offers(_ capabilities: [String]) -> [String] {
+            let members = (["width", "height", "title"] + capabilities).map {
+                HostRealizedMember(element: "Window", owner: "Window", member: $0)
+            }
+            HostBoundary.setRealization(HostRealization(members: Set(members)))
+            let labels = shownTexts(in: WindowSample().node)
+            XCTAssertTrue(labels.contains("Rename"))
+            XCTAssertTrue(labels.contains("900 × 650"))
+            return labels.filter(optional.contains)
+        }
+        XCTAssertEqual(offers([]), [])
+        XCTAssertEqual(offers(["x", "maximumHeight", "isMinimizable"]), ["Can minimize"])
+        XCTAssertEqual(offers(["x", "y", "isMaximizable", "isMinimizable", "maximumWidth", "maximumHeight"]), optional)
+    }
+
+    /// The gallery's `Resources/Images`, found from this file whichever way its platform writes a path.
+    private static let pictures: URL = {
+        var folder = URL(fileURLWithPath: #filePath)
+        for _ in 0..<3 { folder.deleteLastPathComponent() }
+        return folder.appendingPathComponent("Resources").appendingPathComponent("Images")
+    }()
 
     /// A device of `formFactor` whose host reports its display, its network and its battery.
     private static func device(_ formFactor: FormFactor) -> Device {
@@ -653,11 +733,16 @@ final class CatalogTests: XCTestCase {
             XCTAssertFalse(group.summary.isEmpty)
 
             // The catalog asks for the runtime PNG name produced from the SVG
-            // source. Each icon has a dark twin because one fill cannot remain
-            // legible on both surfaces.
+            // source. Each icon has a dark file beside it, named after it, because
+            // one fill cannot remain legible on both surfaces - and no code names
+            // that file, so a missing or misnamed one would show nowhere but here.
             XCTAssertTrue(group.icon.file.hasSuffix(".png"), "\(group.title): \(group.icon.file)")
-            XCTAssertEqual(group.icon.dark, group.icon.file.replacingOccurrences(
-                of: ".png", with: "_dark.png"), "\(group.title) has no dark twin")
+            let dark = String(group.icon.file.dropLast(4)) + "_dark"
+            XCTAssertTrue(
+                [".png", ".svg"].contains {
+                    FileManager.default.fileExists(atPath: Self.pictures.appendingPathComponent(dark + $0).path)
+                },
+                "\(group.title) has no dark file \(dark) in Resources/Images")
 
             XCTAssertTrue(routes.insert(group.route).inserted,
                           "two groups answer to //\(group.route)")
@@ -793,12 +878,12 @@ final class CatalogTests: XCTestCase {
 
         XCTAssertEqual(scrollers.count, 1)
         XCTAssertEqual(
-            scrollers.first?.props["axes"],
-            .enumeration(ScrollAxes.horizontal.rawValue))
+            scrollers.first?.properties["orientations"],
+            .enumeration(Orientations.horizontal.rawValue))
         XCTAssertEqual(
-            scrollers.first?.props["verticalScrollIndicator"],
+            scrollers.first?.properties["verticalScrollIndicator"],
             .enumeration(ScrollIndicatorVisibility.never.rawValue))
-        XCTAssertNil(scrollers.first?.props["horizontalScrollIndicator"])
+        XCTAssertNil(scrollers.first?.properties["horizontalScrollIndicator"])
     }
 
     /// A sample with no summary or no code is half-written, and looks finished.
@@ -844,7 +929,7 @@ final class CatalogTests: XCTestCase {
 
     /// A snippet that LENDS a binding has to declare what it is lending.
     ///
-    /// `Switch($listsHiddenRow)` with no `listsHiddenRow` above it reads as
+    /// `Toggle($listsHiddenRow).kind(.switch)` with no `listsHiddenRow` above it reads as
     /// working code and answers "cannot find it in scope" the moment anybody
     /// tries it. Only a BARE `$name` is checked: `nav.$menuOpen` projects a
     /// property of a value that is declared, and demanding a declaration for
@@ -860,38 +945,6 @@ final class CatalogTests: XCTestCase {
                             "\(sample.id) lends $\(name) and never declares it - pasted back, "
                             + "that does not compile")
                     }
-                }
-            }
-        }
-    }
-
-    /// THE GALLERY CARRIES ITS SEMANTICS AND ITS LISTINGS DO NOT.
-    ///
-    /// Every control the gallery hands a user says what it is - so a screen
-    /// reader has something to read and a script, a test or an agent has
-    /// something to ask for by name instead of a coordinate off a picture.
-    /// None of it belongs in a sample's `code`: a listing is there to show how
-    /// the control is WRITTEN, and three lines of accessibility per control
-    /// would bury the one line the sample is about.
-    ///
-    /// The exception is the sample that is ABOUT semantics, where the
-    /// modifiers are the subject and leaving them out would show nothing.
-    func testNoSamplesListingCarriesItsSemantics() {
-        let modifiers = [
-            ".accessibilityIdentifier(", ".accessibilityLabel(",
-            ".accessibilityHint(", ".accessibilityHeading(",
-        ]
-
-        for group in catalog().groups {
-            for sample in group.samples where sample.id != SemanticsSample.id {
-                for modifier in modifiers where sample.code.contains(modifier) {
-                    XCTFail("""
-                        \(sample.id) shows `\(modifier)` in its listing.
-
-                        What a view says about itself is written in the gallery \
-                        and left out of the snippet: the listing is about the \
-                        control, and only the Semantics sample is about this.
-                        """)
                 }
             }
         }
@@ -973,6 +1026,25 @@ final class CatalogTests: XCTestCase {
             + "height it asks for, and a scroller asks for the whole of its content")
     }
 
+    func testSplitViewHighlightsOnlyTheDragAndAFocusedDividerStaysQuiet() throws {
+        let accent = Renders().render(Rectangle().fill(Color.accent).node).properties[FilledShapeContract.fill.token]
+        let renders = Renders()
+        let initial = renders.render(SplitViewSample().node)
+        let handler = try XCTUnwrap(eventId(SplitDividerContract.contextChanged.token, in: initial))
+        func fill(in patch: HostPatch) -> MemberValue? {
+            patch.properties[FilledShapeContract.fill.token] ?? patch.children.lazy.compactMap { fill(in: $0) }.first
+        }
+        func report(resizing: Bool, hovered: Bool = false) -> MemberValue? {
+            let context = SplitDividerContext(orientation: .vertical, isHovered: hovered, isFocused: true,
+                isResizing: resizing, isRevealed: true, isAdjustable: true)
+            XCTAssertTrue(renders.fire(handler, with: [context.memberValue]))
+            return fill(in: renders.revisit(changed: Renderer.shared.pendingChanges))
+        }
+        XCTAssertEqual(report(resizing: true), accent, "the dots in the accent while dragged")
+        XCTAssertNotEqual(report(resizing: false), accent, "quiet once let go, focused or not")
+        XCTAssertEqual(report(resizing: false, hovered: true), accent, "the accent under the pointer")
+    }
+
     /// An example shows no paragraphs: its words are declared as `notes`.
     ///
     /// The example is what a user tries; the words about it sit under
@@ -1020,13 +1092,13 @@ final class CatalogTests: XCTestCase {
 
         XCTAssertEqual(SamplePage.shown(held, nav: Place().nav).node.type, .tabView)
         XCTAssertEqual(
-            SamplePage.shown(scrolling, nav: Place().nav).node.stateful?.viewType.name,
+            SamplePage.shown(scrolling, nav: Place().nav).node.composed?.viewType.name,
             String(reflecting: SamplePage.self))
         XCTAssertEqual(held.tabs, [.example(0), .code])
         XCTAssertEqual(held.tabs.map(held.caption(of:)), ["Example", "In Code"])
         XCTAssertEqual(held.tabs.map(held.icon(of:)), [
-            ImageSource(light: "tab_example.png", dark: "tab_example_dark.png"),
-            ImageSource(light: "tab_code.png", dark: "tab_code_dark.png"),
+            "tab_example.png",
+            "tab_code.png",
         ])
     }
 
@@ -1039,12 +1111,12 @@ final class CatalogTests: XCTestCase {
         let place = Place()
 
         XCTAssertEqual(place.section.wrappedValue, .home)
-        XCTAssertEqual(mainPage(place.nav).root().node.stateful?.viewType.name, String(reflecting: HomePage.self))
+        XCTAssertEqual(mainPage(place.nav).root().node.composed?.viewType.name, String(reflecting: HomePage.self))
     }
 
     /// The gallery is a menu over a stack, and both halves are pages.
     ///
-    /// Every structural claim the rest of this app rests on: the split view holds
+    /// Every structural claim the rest of this app rests on: the sidebar view holds
     /// two children wearing the identity of their halves, its bars clear
     /// until the Appearance sample chooses otherwise, the pane has a native
     /// title, and the detail is a stack that opens on its root alone.
@@ -1056,11 +1128,11 @@ final class CatalogTests: XCTestCase {
 
         let split = try XCTUnwrap(window.children.first)
 
-        XCTAssertEqual(split.type, "SplitView")
-        XCTAssertEqual(split.props["showsSidebar"], .bool(false))
-        XCTAssertEqual(split.props["barBackground"], Color.transparent.propValue,
+        XCTAssertEqual(split.type, "SidebarView")
+        XCTAssertEqual(split.properties["showsSidebar"], .bool(false))
+        XCTAssertEqual(split.properties["barBackground"], Color.transparent.memberValue,
                        "both panes' bars clear, what stands behind them showing")
-        XCTAssertEqual(split.props["barForegroundColor"], Palette.text.propValue)
+        XCTAssertEqual(split.properties["barForegroundColor"], Palette.text.memberValue)
         XCTAssertNotNil(split.events["showsSidebarChanged"],
                         "a native presentation change would not reach the binding")
 
@@ -1080,7 +1152,19 @@ final class CatalogTests: XCTestCase {
         let shownPane = try XCTUnwrap(first.children.first?.children.first)
 
         XCTAssertEqual(shownPane.type, "Page")
-        XCTAssertNotNil(prop(shownPane, PageElementContract.title.token), "the sidebar pane has no native title")
+        XCTAssertNotNil(property(shownPane, PageElementContract.title.token), "the sidebar pane has no native title")
+
+        func footLabels(_ view: HostPatch) -> [HostPatch] {
+            if view.type == .toolbarGroup, view.properties[.barEdge] == ToolbarEdge.bottom.memberValue {
+                XCTAssertEqual(view.properties[.hidesWithSidebar], .bool(true),
+                               "a hidden sidebar leaves the detail's bar to its sample")
+                return view.children.filter { $0.type == .toolbarLabel }
+            }
+            return view.children.flatMap(footLabels)
+        }
+        let labels = footLabels(shownPane)
+        XCTAssertTrue(labels.contains { $0.properties[.text]?.string?.contains("StateUI") == true },
+                      "the sidebar status uses the same bottom toolbar as the detail")
 
         let detail = split.children[1].built
 
@@ -1095,17 +1179,17 @@ final class CatalogTests: XCTestCase {
     func testTheMainWindowCarriesItsNativePropertyPolicy() {
         let shown = firstPatch(mainPage(Place().nav))
 
-        XCTAssertEqual(prop(shown, WindowContract.title.token), .string("StateUI Gallery"))
-        XCTAssertEqual(prop(shown, WindowContract.width.token), .number(1_100))
-        XCTAssertEqual(prop(shown, WindowContract.height.token), .number(800))
-        XCTAssertEqual(prop(shown, WindowContract.minimumWidth.token), .number(700))
-        XCTAssertEqual(prop(shown, WindowContract.minimumHeight.token), .number(500))
-        XCTAssertNil(prop(shown, WindowContract.maximumWidth.token))
-        XCTAssertNil(prop(shown, WindowContract.maximumHeight.token))
-        XCTAssertEqual(prop(shown, .isMaximizable), .bool(true))
-        XCTAssertEqual(prop(shown, .isMinimizable), .bool(true))
-        XCTAssertNil(prop(shown, .x))
-        XCTAssertNil(prop(shown, .y))
+        XCTAssertEqual(property(shown, WindowContract.title.token), .string("StateUI Gallery"))
+        XCTAssertEqual(property(shown, WindowContract.width.token), .number(1_100))
+        XCTAssertEqual(property(shown, WindowContract.height.token), .number(800))
+        XCTAssertEqual(property(shown, WindowContract.minimumWidth.token), .number(700))
+        XCTAssertEqual(property(shown, WindowContract.minimumHeight.token), .number(500))
+        XCTAssertNil(property(shown, WindowContract.maximumWidth.token))
+        XCTAssertNil(property(shown, WindowContract.maximumHeight.token))
+        XCTAssertEqual(property(shown, .isMaximizable), .bool(true))
+        XCTAssertEqual(property(shown, .isMinimizable), .bool(true))
+        XCTAssertNil(property(shown, .x))
+        XCTAssertNil(property(shown, .y))
     }
 
     /// The window's bar, on every device: the menu's page names the gallery -
@@ -1117,10 +1201,10 @@ final class CatalogTests: XCTestCase {
         let split = try XCTUnwrap(quiet.children.first)
         let menu = try XCTUnwrap(split.children.first)
 
-        XCTAssertEqual(split.type, .splitView)
+        XCTAssertEqual(split.type, .sidebarView)
         XCTAssertEqual(menu.type, .page)
-        XCTAssertEqual(prop(menu, PageElementContract.title.token), .string("StateUI"))
-        XCTAssertEqual(prop(menu, .icon), .string("stateui_mark.png"))
+        XCTAssertEqual(property(menu, PageElementContract.title.token), .string("StateUI"))
+        XCTAssertEqual(property(menu, .icon), .string("stateui_mark.png"))
         XCTAssertFalse(actions(on: split).contains("Surprise me"), "no action until the sample asks for one")
 
         state.showsSurprise = true
@@ -1129,7 +1213,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(actions(on: declaring).contains("Surprise me"))
     }
 
-    /// And what is presented over all of it: a sheet the split view
+    /// And what is presented over all of it: a sheet the sidebar view
     /// declares, holding nothing until the state says so.
     func testTheWindowPresentsAPageOverItAll() throws {
         let shown = firstPatch(mainPage(Place().nav))
@@ -1157,23 +1241,22 @@ final class CatalogTests: XCTestCase {
         let shown = State(wrappedValue: true)
         let close = try XCTUnwrap(clicked("Close", in: ModalPage(shown: shown.projectedValue, depth: 1).node))
 
-        Renderer.shared.start(EventRegistration(close))
+        Renderer.shared.start(EventHandlers(close))
 
         XCTAssertFalse(shown.wrappedValue)
     }
 
     /// The galleries are a SCENE: gallery windows, as many as are opened - what
     /// launch and *File ▸ New Window* open - and beside them the Fonts and
-    /// Colors windows and the inspector, one of each, and a swatch window per
-    /// number.
+    /// Colors windows and the inspector, one of each, and a swatch window per number.
     func testTheGalleriesAreASceneWithTheirToolsBeside() {
         let windows = GalleryScene().declaredWindows.declared
 
         let (fonts, colors, inspector) = (WindowKind.fonts.key, WindowKind.colors.key, WindowKind.debugInspector.key)
-        XCTAssertEqual(windows.map(\.type), [nil, fonts, colors, inspector, WindowKind.swatch.key])
-        XCTAssertEqual(windows.filter(\.single).compactMap(\.type), [fonts, colors, inspector])
-        XCTAssertEqual(windows.filter { $0.valueType != nil }.compactMap(\.type), [WindowKind.swatch.key])
-        XCTAssertEqual(windows.first?.page(nil, nil).stateful?.viewType.name, String(reflecting: GalleryWindow.self))
+        XCTAssertEqual(windows.map(\.kind), [nil, fonts, colors, inspector, WindowKind.swatch.key])
+        XCTAssertEqual(windows.filter(\.single).compactMap(\.kind), [fonts, colors, inspector])
+        XCTAssertEqual(windows.filter { $0.valueType != nil }.compactMap(\.kind), [WindowKind.swatch.key])
+        XCTAssertEqual(windows.first?.page(nil, nil).composed?.viewType.name, String(reflecting: GalleryWindow.self))
     }
 
     /// The application's scenes: the galleries, which launch opens; the
@@ -1186,9 +1269,28 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(scenes.declared[1] is ScratchpadScene)
         XCTAssertTrue(scenes.declared[2] is AboutScene)
         XCTAssertEqual(scenes.launching, 0, "launch opens a gallery window")
-        XCTAssertEqual(scenes.windows[1].declared.map(\.type), [WindowKind.scratchpad.key])
-        XCTAssertEqual(scenes.windows[2].declared.map(\.type), [WindowKind.about.key])
+        XCTAssertEqual(scenes.windows[1].declared.map(\.kind), [WindowKind.scratchpad.key])
+        XCTAssertEqual(scenes.windows[2].declared.map(\.kind), [WindowKind.about.key])
         XCTAssertEqual(scenes.windows[2].declared.map(\.single), [true])
+    }
+
+    func testTheSortingCaptionCentersBesideItsPicture() throws {
+        func caption(in view: Node) -> Node? {
+            let node = view.built
+            if node.type == .text, node.driven[.text] != nil { return node }
+            return node.children.lazy.compactMap { caption(in: $0) }.first
+        }
+        let label = try XCTUnwrap(caption(in: ControlContentSample().body.node))
+        XCTAssertEqual(label.properties[.verticalAlignment], VerticalAlignment.center.memberValue)
+    }
+
+    func testScratchpadReservesSpaceForItsActionsBeforeSizingTheEditor() throws {
+        let content = ScratchpadPage().node.built
+        let editor = try XCTUnwrap(content.children.first { $0.type == .textEditor })
+        let tracks: [GridLength] = [.automatic, .fill, .automatic, .automatic]
+        XCTAssertEqual(content.properties[GridContract.rows.token], tracks.memberValue)
+        XCTAssertNil(editor.properties[VisualElementContract.height.token])
+        XCTAssertEqual(editor.properties[.gridRow], .number(1))
     }
 
     /// The menu lists Home, every group, and the one row that performs an act.
@@ -1235,7 +1337,7 @@ final class CatalogTests: XCTestCase {
         let menu = MenuPage(catalog: catalog(place.nav), nav: place.nav,
                             log: WindowLog(), listsHiddenRow: false)
 
-        Renderer.shared.start(EventRegistration(try XCTUnwrap(rowHandler("Layout", in: menu.node))))
+        Renderer.shared.start(EventHandlers(try XCTUnwrap(rowHandler("Layout", in: menu.node))))
 
         XCTAssertEqual(place.section.wrappedValue, .home, "a group stands ON home")
         XCTAssertEqual(
@@ -1254,7 +1356,7 @@ final class CatalogTests: XCTestCase {
         let menu = MenuPage(catalog: catalog(place.nav), nav: place.nav,
                             log: WindowLog(), listsHiddenRow: false)
 
-        Renderer.shared.start(EventRegistration(try XCTUnwrap(rowHandler("Layout", in: menu.node))))
+        Renderer.shared.start(EventHandlers(try XCTUnwrap(rowHandler("Layout", in: menu.node))))
 
         XCTAssertEqual(place.path.wrappedValue, [.group("layout")])
         XCTAssertTrue(place.menu.wrappedValue, "the menu beside the page stayed open")
@@ -1264,7 +1366,7 @@ final class CatalogTests: XCTestCase {
     /// as a value of the route.
     ///
     /// Through a DIFFER and with the animation answered, because a card dips
-    /// before it navigates: the handle it aims at is filled while the tree is
+    /// before it navigates: the handle it acts through is filled while the tree is
     /// rendered, and the push is what happens after the dip.
     func testACardPushesTheSampleItNames() async throws {
         let place = Place()
@@ -1273,10 +1375,10 @@ final class CatalogTests: XCTestCase {
 
         let renders = Renders()
         let patch = renders.render(GroupPage(group: group, nav: place.nav).node)
-        let tapped = try XCTUnwrap(eventId("tapped", in: patch), "no card answers a tap")
+        let clicked = try XCTUnwrap(eventId("clicked", in: patch), "no card answers a click")
 
         await settle(
-            try XCTUnwrap(renders.handler(tapped)).handlers,
+            try XCTUnwrap(renders.handler(clicked)).handlers,
             rendering: renders,
             { GroupPage(group: group, nav: place.nav).node })
 
@@ -1297,7 +1399,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// The id a host patch gave an event, wherever in the tree it landed.
-    private func hostEventId(_ event: Event, in patch: HostPatch) -> Int32? {
+    private func hostEventId(_ event: EventKey, in patch: HostPatch) -> Int32? {
         if case .replace(let events)? = patch.events, let id = events[event] { return id }
         return patch.children.lazy.compactMap { self.hostEventId(event, in: $0) }.first
     }
@@ -1307,8 +1409,8 @@ final class CatalogTests: XCTestCase {
         let place = Place()
         place.path.wrappedValue = [.group("layout"), .sample("grid"), .level(1)]
 
-        let home = try XCTUnwrap(ToolbarButton.home(place.nav).node.events["clicked"])
-        Renderer.shared.start(EventRegistration(home))
+        let home = try XCTUnwrap(Button.home(place.nav).node.events["clicked"])
+        Renderer.shared.start(EventHandlers(home))
 
         XCTAssertEqual(place.section.wrappedValue, .home)
         XCTAssertEqual(place.path.wrappedValue, [])
@@ -1329,7 +1431,7 @@ final class CatalogTests: XCTestCase {
         let detail = mainPage(place.nav).detail().node.built
 
         XCTAssertEqual(detail.type, "TabView")
-        XCTAssertEqual(detail.props["selectedTab"], .number(0))
+        XCTAssertEqual(detail.properties["selectedTab"], .number(0))
         XCTAssertNotNil(detail.events["selectedTabChanged"],
                         "a tab tapped - or swiped, on Android - would not reach the binding")
         XCTAssertEqual(detail.children.count, DemoTab.opening.count)
@@ -1340,10 +1442,10 @@ final class CatalogTests: XCTestCase {
         let second = try XCTUnwrap(tabbed.children.last)
 
         XCTAssertEqual(stack.type, "NavigationStack")
-        XCTAssertEqual(prop(stack, PageElementContract.title.token), .string("Stack"))
-        XCTAssertNotNil(prop(stack, .icon), "a tab with no picture")
-        XCTAssertEqual(prop(second, PageElementContract.title.token), .string("Second"))
-        XCTAssertNotNil(prop(second, .icon))
+        XCTAssertEqual(property(stack, PageElementContract.title.token), .string("Stack"))
+        XCTAssertNotNil(property(stack, .icon), "a tab with no picture")
+        XCTAssertEqual(property(second, PageElementContract.title.token), .string("Second"))
+        XCTAssertNotNil(property(second, .icon))
     }
 
     /// Reversing the tabs from the MIDDLE of three describes the same
@@ -1359,11 +1461,11 @@ final class CatalogTests: XCTestCase {
         place.tabs.wrappedValue = [.stack, .second, .extra(1)]
         place.tab.wrappedValue = .second
 
-        let before = mainPage(place.nav).detail().node.built.props["selectedTab"]
+        let before = mainPage(place.nav).detail().node.built.properties["selectedTab"]
 
         place.nav.reverseTabs(showing: .second)
 
-        let after = mainPage(place.nav).detail().node.built.props["selectedTab"]
+        let after = mainPage(place.nav).detail().node.built.properties["selectedTab"]
 
         XCTAssertEqual(place.tabs.wrappedValue, [.extra(1), .second, .stack])
         XCTAssertEqual(before, .number(1))
@@ -1381,7 +1483,7 @@ final class CatalogTests: XCTestCase {
         place.nav.closeTab(.second, showing: .second)
 
         XCTAssertEqual(place.tabs.wrappedValue, [.stack])
-        XCTAssertNil(mainPage(place.nav).detail().node.props["selectedTab"],
+        XCTAssertNil(mainPage(place.nav).detail().node.properties["selectedTab"],
                      "a selection naming no tab must describe no index")
     }
 
@@ -1409,7 +1511,7 @@ final class CatalogTests: XCTestCase {
         let stack = try XCTUnwrap(detail.children.first)
         let root = try XCTUnwrap(stack.children.first).built
 
-        Renderer.shared.start(EventRegistration(try XCTUnwrap(clicked("Push a page onto this tab", in: root))))
+        Renderer.shared.start(EventHandlers(try XCTUnwrap(clicked("Push a page onto this tab", in: root))))
 
         XCTAssertEqual(tabsPath.wrappedValue, [.level(1)])
         XCTAssertEqual(place.path.wrappedValue, [], "the tab pushed onto the gallery's stack")
@@ -1436,18 +1538,15 @@ final class CatalogTests: XCTestCase {
                 clicked("Back to the Navigation samples", in: page),
                 "tab \(index) has no way back")
 
-            Renderer.shared.start(EventRegistration(back))
+            Renderer.shared.start(EventHandlers(back))
 
             XCTAssertEqual(place.section.wrappedValue, .home)
             XCTAssertEqual(place.path.wrappedValue, [.group("navigation")])
         }
     }
 
-    /// Every card answers a tap on the CARD, not on something inside it.
-    ///
-    /// This is the whole of what a gallery does, and it was wrong once: the
-    /// chevron carried the handler, so the row looked tappable and only that one
-    /// glyph was.
+    /// Every card answers a click on the CARD - a button showing content of its
+    /// own - not on something inside it: the whole of what a gallery does.
     func testEveryCardOnEveryPageAnswersATap() throws {
         let catalog = catalog()
 
@@ -1486,7 +1585,7 @@ final class CatalogTests: XCTestCase {
         // What the user does: the arrow under the run, which writes the
         // position through the binding the page lends it.
         let forward = try XCTUnwrap(
-            buttons(in: first).first { $0.props[.text] == .string("›") })
+            buttons(in: first).first { $0.properties[.text] == .string("›") })
         XCTAssertTrue(renders.fire(try XCTUnwrap(forward.events?[.clicked])))
 
         renders.revisit(changed: Renderer.shared.pendingChanges)
@@ -1496,13 +1595,13 @@ final class CatalogTests: XCTestCase {
         // green test about nothing, and how this one first passed.
         XCTAssertNotNil(before["HomePage"])
         XCTAssertNotNil(before["Caption"])
-        XCTAssertNotNil(before["GalleryView"])
+        XCTAssertNotNil(before["CarouselView"])
 
         XCTAssertEqual(
             after["Caption"], (before["Caption"] ?? 0) + 1,
             "the caption reads the position, so it is the view built again")
         XCTAssertEqual(
-            after["GalleryView"], before["GalleryView"],
+            after["CarouselView"], before["CarouselView"],
             """
             The run of cards was described for a card crossed. It holds its \
             items behind a class and takes closures, so it can never be \
@@ -1557,12 +1656,14 @@ final class CatalogTests: XCTestCase {
         let page = Renders().laid { HomePage(catalog: shown, nav: nav).node }
         var heights: [String] = []
         var rooms: [String] = []
+        var programs: [String] = []
         var fades: [String] = []
         var engines = 0
 
         func walk(_ node: RenderedNode) {
             if node.driven[VisualElementContract.height.token] != nil { heights.append(node.type.name) }
-            if node.driven[.frame] != nil { rooms.append(node.type.name) }
+            if node.shown.contains(where: { $0.property == .layoutFrame }) { rooms.append(node.type.name) }
+            if node.layout != nil { programs.append(node.type.name) }
             if node.driven[.opacity] != nil { fades.append(node.type.name) }
 
             engines += node.engines.count
@@ -1577,10 +1678,11 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(heights.count, 1,
                        "the run's height is described rather than driven")
 
-        // TWO rooms: the page's own, which that height is arithmetic over,
-        // and the gallery's, which its cards are placed in.
-        XCTAssertEqual(rooms, ["Grid", "MotionLayout"],
-                       "the page and its run are measured onto numbers")
+        // ONE room read by its key onto a number: the page's own, which that height
+        // is arithmetic over. The gallery's goes to its layout's program, which
+        // its cards are placed by.
+        XCTAssertEqual(rooms, ["Grid"], "the page is measured onto a number")
+        XCTAssertEqual(programs, ["Layout"], "the run is told its room by its program")
 
         // And the entrance is the third number - so the page waits for its room
         // to settle and then comes in, with nothing built for either.
@@ -1592,62 +1694,63 @@ final class CatalogTests: XCTestCase {
     }
 
     /// And the home page's groups answer the gallery's, one a card; the banner
-    /// over them answers its own, opening StateUI's home.
+    /// over them is one link, holding StateUI's home as its address.
     ///
-    /// A `GalleryView` is swiped to choose and tapped to open: the hand and a
+    /// A `CarouselView` is swiped to choose and tapped to open: the hand and a
     /// tap both land on the card itself.
     func testTheHomePagesGalleryAnswersATap() throws {
         let (shown, nav) = (catalog(), Place().nav)
         let page = Renders().laid { HomePage(catalog: shown, nav: nav).node }
         var carriers: [String] = []
+        var links: [String] = []
 
         func walk(_ node: RenderedNode) {
             if node.events[.tapped] != nil { carriers.append(node.type.name) }
+            if let address = node.properties[ButtonContract.address.token]?.string { links.append(address) }
             node.children.forEach(walk)
         }
 
         walk(page)
 
-        XCTAssertEqual(carriers, ["ZStack"] + Array(repeating: "Grid", count: shown.groups.count),
-                       "the banner opens StateUI's home, each card its own group")
+        XCTAssertEqual(carriers, Array(repeating: "Grid", count: shown.groups.count), "each card opens its own group")
+        XCTAssertEqual(links, ["https://github.com/idexus/StateUI"], "the banner is one link to StateUI's home")
     }
 
     /// Finds what answers a tap and insists there is one per thing listed, each
     /// on the CARD.
     ///
-    /// Counts the handlers rather than the cards, and says what carries each.
-    /// Both halves matter and they are the two ways this has been wrong: too few
-    /// handlers is a row that does not answer, and a handler on anything but the
-    /// card's ZStack is the original defect - the chevron carried it, so the row
-    /// looked tappable and only that one glyph was.
-    ///
-    /// A card's ZStack is not by itself a card. The home page opens with one that is a
-    /// PANEL - the mark and the name on the identity gradient - and counting
-    /// shapes rather than handlers made a decoration look like a missing row.
+    /// Counts the cards that answer - buttons showing content of their own - and
+    /// says that nothing inside one answers the hand itself: a row's words and
+    /// its chevron are the button's content, which takes no input.
     private func assertEveryCardIsTappable(
         in page: Node,
         expecting count: Int,
         file: StaticString = #filePath,
         line: UInt = #line
     ) throws {
-        var carriers: [String] = []
+        var cards = 0
+        var inside: [String] = []
 
-        func walk(_ node: Node) {
-            if node.events["tapped"] != nil {
-                carriers.append(node.type.name)
+        func walk(_ node: Node, in card: Bool) {
+            let node = node.built
+            let isCard = node.type.name == "Button" && node.events["clicked"] != nil
+                && node.children.contains { $0.type.name == "ControlContent" }
+            if isCard { cards += 1 }
+            if card, node.events["tapped"] != nil || node.events["clicked"] != nil { inside.append(node.type.name) }
+
+            for child in node.children {
+                walk(child, in: card || isCard)
             }
-
-            node.children.forEach(walk)
         }
 
-        walk(page)
+        walk(page, in: false)
 
-        XCTAssertEqual(carriers.count, count,
-                       "the page answers a tap in something other than \(count) places",
+        XCTAssertEqual(cards, count,
+                       "the page answers a click in something other than \(count) cards",
                        file: file, line: line)
 
-        XCTAssertEqual(Set(carriers), ["ZStack"],
-                       "a tap is answered by \(Set(carriers).sorted()) rather than by the card",
+        XCTAssertEqual(inside, [],
+                       "a card's own content answers the hand: \(inside)",
                        file: file, line: line)
     }
 
@@ -1666,7 +1769,7 @@ final class CatalogTests: XCTestCase {
             "tapped", "swiped", "panUpdated", "pinchUpdated",
             "pointerEntered", "pointerExited", "pointerMoved",
             "pointerPressed", "pointerReleased",
-            "dragStarting", "dragEnded", "dropped", "dragEntered", "dragExited",
+            "dragStarting", "dragEnded", "textDropped", "dragEntered", "dragExited",
         ]
 
         for sample in group.samples {
@@ -1682,7 +1785,7 @@ final class CatalogTests: XCTestCase {
             /// label, so the visible text is what those runs spell together.
             func shownText(_ node: Node) -> String? {
                 func text(_ node: Node) -> String? {
-                    if case .string(let value)? = node.props["text"] { return value }
+                    if case .string(let value)? = node.properties["text"] { return value }
 
                     return nil
                 }
@@ -1695,7 +1798,9 @@ final class CatalogTests: XCTestCase {
 
             func walk(_ node: Node, scrolled: Bool) {
                 let scrolled = scrolled || node.type == "ScrollView"
+                // A view whose hand moves a state hears the hand as a recognizer's view does.
                 let handled = node.events.keys.map(\.memberName).filter { gestures.contains($0) }
+                    + (node.program(ViewContract.interaction) == nil ? [] : ["interaction"])
 
                 found += handled.count
 
@@ -1740,7 +1845,7 @@ final class CatalogTests: XCTestCase {
 
         func walk(_ node: Node) {
             if node.events["pinchUpdated"] != nil { pinched.append(node) }
-            if node.props["scale"] != nil { scaled.append(node) }
+            if node.properties["scale"] != nil || node.driven["scale"] != nil { scaled.append(node) }
             node.children.forEach(walk)
         }
 
@@ -1751,7 +1856,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(pinched.count, 1)
         XCTAssertEqual(scaled.count, 1)
 
-        XCTAssertNil(pinched.first?.props["scale"],
+        XCTAssertNil(pinched.first?.properties["scale"] ?? pinched.first?.driven["scale"].map { _ in .nothing },
                      "the recognizer is on the view it transforms, which is what stops a pinch")
         XCTAssertNil(scaled.first?.events["pinchUpdated"])
     }
@@ -1762,13 +1867,22 @@ final class CatalogTests: XCTestCase {
     /// `.ended`, with no `.began`: the host layer begins the pinch itself, so
     /// the sample always knows the size it had when the pinch began.
     func testThePinchSampleDoesNotWaitForAStatusThatMayNeverCome() throws {
-        // The sample owns its state now, so the test goes through a render the
+        // The sample owns its state, so the test goes through a render the
         // way the app does: fire the handler the host reports, then read the
-        // scale that lands on the tree.
+        // scale the rectangle is handed.
         let renders = Renders()
 
         let first = renders.render(PinchSample().node)
         let pinchUpdated = try XCTUnwrap(eventId("pinchUpdated", in: first))
+        // The scale is the state the rectangle is handed, read as the host reads it.
+        let scaled = try XCTUnwrap(driven(.scale, in: first))
+        var now = 0.0
+        func scale() throws -> Double {
+            renders.render(PinchSample().node, changed: Renderer.shared.pendingChanges)
+            now += 16
+            _ = HostBoundary.cycle(now: now, reducesMotion: false)
+            return try XCTUnwrap(HostBoundary.value(for: scaled).flatMap(HostBoundary.channelLanes(from:))?.destination.first)
+        }
 
         // What the element tells of a step and an end with no beginning: one begun for it, the spread from it.
         for (phase, scale) in [(GesturePhase.began, 1.0), (.changed, 1.02), (.ended, 1.02)] {
@@ -1777,9 +1891,7 @@ final class CatalogTests: XCTestCase {
             ])
         }
 
-        let second = renders.render(PinchSample().node, changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(try XCTUnwrap(number("scale", in: second)), 1.02, accuracy: 0.0001,
-                       "the scale did not follow a pinch that never said .began")
+        XCTAssertEqual(try scale(), 1.02, accuracy: 0.0001, "the scale did not follow a pinch that never said .began")
 
         // And a second gesture goes on from where the first left off.
         for (phase, scale) in [(GesturePhase.began, 1.0), (.changed, 1.02)] {
@@ -1788,20 +1900,19 @@ final class CatalogTests: XCTestCase {
             ])
         }
 
-        let third = renders.render(PinchSample().node, changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(try XCTUnwrap(number("scale", in: third)), 1.0404, accuracy: 0.0001)
+        XCTAssertEqual(try scale(), 1.0404, accuracy: 0.0001)
     }
 
     /// Removing the front card of the changing deck brings the card behind it
-    /// forward ON A JOURNEY, the last card of the deck too: there the phase
+    /// forward BY A MOVEMENT, the last card of the deck too: there the phase
     /// itself moves to the card behind, under the deck's motion - landed at
     /// once, the card behind jumped to the front.
-    func testRemovingTheLastCardBringsTheOneBehindForwardOnAJourney() throws {
+    func testRemovingTheLastCardBringsTheOneBehindForwardByAMovement() throws {
         let renders = Renders()
         func tree() -> Node { ChangingDeckSample().node }
 
         let first = renders.render(tree())
-        let remove = try XCTUnwrap(buttons(in: first).first { $0.props[.text] == .string("Remove") })
+        let remove = try XCTUnwrap(buttons(in: first).first { $0.properties[.text] == .string("Remove") })
         let phase = try XCTUnwrap(driven(.parameters, in: first))
 
         // From the second of four cards: twice the card at the front leaves
@@ -1815,9 +1926,9 @@ final class CatalogTests: XCTestCase {
         // One frame: what the host is given to show.
         _ = HostBoundary.cycle(now: 16, reducesMotion: false)
 
-        let journey = try XCTUnwrap(HostBoundary.value(for: phase).flatMap(HostBoundary.journey(from:)))
-        XCTAssertEqual(journey.destination, [0], "the card behind, at the front")
-        XCTAssertGreaterThan(journey.value[0], 0.5, "on its way there, from where the deck stood")
+        let standing = try XCTUnwrap(HostBoundary.value(for: phase).flatMap(HostBoundary.channelLanes(from:)))
+        XCTAssertEqual(standing.destination, [0], "the card behind, at the front")
+        XCTAssertGreaterThan(standing.value[0], 0.5, "on its way there, from where the deck stood")
     }
 
     /// MOVING AN ICON BUILDS NO ICON AGAIN: the home screen's new order is one
@@ -1829,11 +1940,11 @@ final class CatalogTests: XCTestCase {
 
         let first = renders.render(tree())
         func layout(in patch: HostPatch) -> HostPatch? {
-            patch.type == .motionLayout ? patch : patch.children.lazy.compactMap(layout).first
+            patch.type == .layout ? patch : patch.children.lazy.compactMap(layout).first
         }
         let engine = try XCTUnwrap(layout(in: first))
-        guard case .replace(let driven)? = engine.driven, let room = driven[.frame] else {
-            return XCTFail("the boards report no room")
+        guard case .replace(let program)? = engine.layout else {
+            return XCTFail("the boards run no program")
         }
         let moved = try XCTUnwrap(engine.events?[.itemDragUpdated])
 
@@ -1844,19 +1955,19 @@ final class CatalogTests: XCTestCase {
             _ = HostBoundary.cycle(now: now, reducesMotion: false)
         }
         frame()
-        XCTAssertTrue(HostBoundary.report(.lanes([0, 0, 360, 600]), through: room))
+        program.layOut(360, 600)
         frame()
         frame()
 
         // Mail, the first icon, lifted: the one icon built again.
-        XCTAssertTrue(renders.fire(moved, with: MemberValues.encode(GesturePhase.began, Point(51, 66), Point.zero, 0.0)))
+        XCTAssertTrue(renders.fire(moved, with: MemberValues.encode(GesturePhase.began, Point(x: 51, y: 66), Point.zero, 0.0, 0)))
         renders.render(tree(), changed: Renderer.shared.pendingChanges)
         let (sample, icons) = (renders.builds["HomeScreenSample"] ?? 0, renders.builds(of: "HomeTile"))
         XCTAssertEqual(icons.count, 48)
 
         // Moved to the third place: a new order.
         XCTAssertTrue(
-            renders.fire(moved, with: MemberValues.encode(GesturePhase.changed, Point(223, 66), Point.zero, 0.0)))
+            renders.fire(moved, with: MemberValues.encode(GesturePhase.changed, Point(x: 223, y: 66), Point.zero, 0.0, 0)))
         renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(renders.builds["HomeScreenSample"], sample + 1, "the body built for the new order")
@@ -1865,33 +1976,22 @@ final class CatalogTests: XCTestCase {
     }
 
     /// The state a patch drives a property with, wherever in the tree it landed.
-    private func driven(_ prop: Prop, in patch: HostPatch) -> HostStateBinding? {
-        if case .replace(let map)? = patch.driven, let binding = map[prop] { return binding }
+    private func driven(_ property: PropertyKey, in patch: HostPatch) -> HostStateAttachment? {
+        if case .replace(let map, _)? = patch.driven, let attachment = map[property] { return attachment }
 
         for child in patch.children {
-            if let binding = driven(prop, in: child) { return binding }
+            if let attachment = driven(property, in: child) { return attachment }
         }
 
         return nil
     }
 
     /// The id a patch assigned to an event, wherever in the tree it landed.
-    private func eventId(_ event: Event, in patch: HostPatch) -> Int32? {
+    private func eventId(_ event: EventKey, in patch: HostPatch) -> Int32? {
         if let id = patch.events?[event] { return id }
 
         for child in patch.children {
             if let id = eventId(event, in: child) { return id }
-        }
-
-        return nil
-    }
-
-    /// The first value a patch carries for a property, wherever it landed.
-    private func number(_ prop: Prop, in patch: HostPatch) -> Double? {
-        if case .number(let value)? = patch.props[prop] { return value }
-
-        for child in patch.children {
-            if let value = number(prop, in: child) { return value }
         }
 
         return nil

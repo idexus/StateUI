@@ -29,8 +29,8 @@ struct CodeBlock: View {
         ScrollView {
             snippet
         }
-        .axes(.horizontal)
-        .verticalScrollIndicator(.never)
+        .orientations(.horizontal)
+        .scrollIndicator(vertical: .never)
         .background(Palette.shade)
         .stroke(Palette.edge)
         .lineWidth(1)
@@ -50,8 +50,7 @@ struct CodeBlock: View {
     /// per block rather than once per render.
     private var snippet: some View {
         VStack {
-            Text()
-                .spans {
+            Text {
                     // Matched by where each run sits: two runs may be the same
                     // words in the same color, and the snippet never changes.
                     // The size goes on every run rather than on the Text. A
@@ -61,7 +60,7 @@ struct CodeBlock: View {
                     CodeHighlight.runs(in: code, language: spoken).map { run in
                         TextSpan(run.text)
                             .textColor(run.color)
-                            .fontSize(size)
+                            .font(.size(size))
                     }
                 }
                 .padding(14)

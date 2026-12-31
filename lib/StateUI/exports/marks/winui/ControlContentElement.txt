@@ -1,0 +1,3 @@
+# revision 12.3
+Button.showsContent: ✅
+Toggle.showsContent: ✅

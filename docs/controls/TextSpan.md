@@ -1,12 +1,11 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # TextSpan
 
-One run of text inside a label, with its own color, size and weight.
+One run of text inside a text, with its own color, size and weight.
 
 ```swift
-Text()
-    .spans {
+Text {
         TextSpan("Sold out")
             .textColor(.firebrick)
             .background(.yellow)
@@ -14,9 +13,64 @@ Text()
     }
 ```
 
+## A run
+
+A span is one run of a [Text](Text.md) with a look of its own. It is no view: it is in a text's closure and nowhere
+else, and takes a font, a color, a ground, `letterSpacing` and `textDecorations`.
+
+```swift
+Text {
+    TextSpan("Now ")
+    TextSpan("15 €").font(.weight(.bold)).textColor(.firebrick)
+    TextSpan(" was 20 €").textDecorations(.strikethrough)
+}
+```
+
+What the text says applies to every run, and a run's own word wins over it:
+
+```swift
+Text {
+    TextSpan("Press ")
+    TextSpan("Save").font(.monospaced)
+    TextSpan(" to keep the changes")
+}
+.font(.size(15))
+.textColor(.gray)
+```
+
+## From a state, from data
+
+A run's words may come from a state, and a write changes that run alone. Runs made of a list go in as an array:
+
+```swift
+struct Token {
+    let text: String
+    let isKeyword: Bool
+}
+
+@State var count = "3"
+let tokens = [Token(text: "let ", isKeyword: true), Token(text: "total", isKeyword: false)]
+
+VStack {
+    Text {
+        TextSpan("Unread: ")
+        TextSpan($count).font(.weight(.semibold))
+    }
+    Text {
+        tokens.map { TextSpan($0.text).textColor($0.isKeyword ? .purple : .black) }
+    }
+}
+```
+
+## Where platforms differ
+
+- Android spaces the letters of a whole text, never of one run.
+
+## On each host
+
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 
-Inherits: [TextualElement](tiers/TextualElement.md) · [TextElement](tiers/TextElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [TrackingElement](tiers/TrackingElement.md) · [DecorableTextElement](tiers/DecorableTextElement.md)
+Inherits: [TextualElement](tiers/TextualElement.md) · [TextElement](tiers/TextElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [TextColorElement](tiers/TextColorElement.md) · [FontElement](tiers/FontElement.md) · [LetterSpacingElement](tiers/LetterSpacingElement.md) · [TextDecorationsElement](tiers/TextDecorationsElement.md)
 
 | Mark | Meaning |
 | :---: | --- |
@@ -38,7 +92,7 @@ See [the dictionary](README.md) for how a mark is given.
 <thead><tr><th>Host</th><th>Created</th><th>Members (12)</th><th>Realization</th></tr></thead>
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>11 ✅ · 1 –</td><td><code>NSTextField</code> label; <code>NSAttributedString</code> runs</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>12 ✅</td><td><code>UILabel</code>; <code>NSAttributedString</code> runs</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>10 ✅ · 1 –</td><td><code>TextView</code>; <code>SpannableStringBuilder</code> spans</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>11 ✅ · 1 –</td><td><code>TextView</code>; <code>SpannableStringBuilder</code> spans</td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>11 ✅ · 1 –</td><td><code>TextBlock</code>; <code>Run</code> inlines</td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>12 ✅</td><td><code>GtkLabel</code>; <code>PangoAttrList</code> runs</td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>12 ✅</td><td><code>&lt;span&gt;</code>; <code>&lt;span&gt;</code> runs</td></tr></tbody>
@@ -94,25 +148,24 @@ The font text is drawn in: its step of the platform's type ramp, its family, its
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>fontAttributes</code></td><td>property</td><td><code>FontAttributes</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>fontWeight</code></td><td>property</td><td><code>FontWeight</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>textStyle</code></td><td>property</td><td><code>TextStyle</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>textRole</code></td><td>property</td><td><code>TextRole</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>isFontAutoScalingEnabled</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: macOS gives an application no text size of the user's to follow.<br>WinUI 3: WinUI scales a text's runs with the text: a run has no text scaling of its own.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>fontFamily</code></td><td>property</td><td><code>Name</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">·</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">Android Views: cannot read a family - Android's typeface keeps no family's name</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>fontFamily</code></td><td>property</td><td><code>FontFamily</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>fontSize</code></td><td>property</td><td><code>Double</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
-## From [TrackingElement](tiers/TrackingElement.md)
+## From [LetterSpacingElement](tiers/LetterSpacingElement.md)
 
 The space between the letters of words an element draws as written - a text, a button's caption, a run.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>tracking</code></td><td>property</td><td><code>Double</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>letterSpacing</code></td><td>property</td><td><code>Double</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">Android Views: Android spaces the letters of a whole text: no span spaces a run's own.</td></tr></tbody>
 </table>
 
-## From [DecorableTextElement](tiers/DecorableTextElement.md)
+## From [TextDecorationsElement](tiers/TextDecorationsElement.md)
 
 The lines drawn through or under text.
 

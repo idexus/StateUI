@@ -13,16 +13,16 @@ struct IconSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Grid {
-                ForEach(Array(Icon.allCases.enumerated()), id: \.offset) { place, icon in
+                ForEach(Array(ImageSource.platformIcons.enumerated()), id: \.offset) { place, icon in
                     VStack {
-                        Image(.icon(icon))
+                        Image(icon)
                             .width(24)
                             .height(24)
-                            .horizontalAlignment(.center)
+                            .alignment(horizontal: .center)
 
                         Text("\(icon)")
-                            .textStyle(.caption)
-                            .horizontalTextAlignment(.center)
+                            .font(.caption)
+                            .textAlignment(horizontal: .center)
                     }
                     .spacing(4)
                     .gridColumn(place % 4)
@@ -33,34 +33,46 @@ struct IconSample: SampleContent, ExampleContent {
             .rows(.automatic(count: 8))
             .rowSpacing(12)
 
+            SectionTitle("In a tint of their own")
+
+            HStack {
+                Image(.star).tint(.orange).width(24).height(24)
+                Image(.heart).tint(.red).width(24).height(24)
+                Image(.checkmark).tint(.green).width(24).height(24)
+            }
+            .spacing(12)
+
             SectionTitle("In the button's color")
 
             HStack {
-                Button("Share")
-                    .icon(.icon(.share))
+                Button {} label: {
+                    Label("Share", icon: .share)
+                }
 
-                Button("Delete")
-                    .icon(.icon(.delete))
-                    .role(.destructive)
+                Button {} label: {
+                    Label("Delete", icon: .delete)
+                }
+                .role(.destructive)
 
-                Button("Settings")
-                    .icon(.icon(.settings))
-                    .showsText(false)
+                Button {} label: {
+                    Label("Settings", icon: .settings)
+                }
+                .shows(.iconOnly)
             }
             .spacing(12)
+            .wraps(true)
 
             SectionTitle("Made as bytes")
 
             HStack {
                 // Four pixels a point, shown as large as the icons above.
-                Image(ImageSource(bytes: MadePicture.rings(side: 96, hue: hue)))
+                Image(.bytes(MadePicture.rings(side: 96, hue: hue)))
                     .width(24)
                     .height(24)
-                    .verticalAlignment(.center)
+                    .alignment(vertical: .center)
 
-                Button("Make another")
-                    .onClicked { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
-                    .verticalAlignment(.center)
+                Button("Make another") { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
+                    .alignment(vertical: .center)
             }
             .spacing(12)
         }
@@ -69,8 +81,8 @@ struct IconSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each icon is the platform's own, in the color of what holds it; press Make another for new bytes.")
-            .fontSize(12)
+        Text("Each icon is the platform's own, in the color of what holds it or its tint; press Make another for new bytes.")
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

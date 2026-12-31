@@ -11,12 +11,25 @@ import Darwin
 /// passing - what is missing, or why the host's family never has it.
 @MainActor
 final class HostRegisterTests: XCTestCase {
+    func testPartialSupportIsSpecificToOneWearerAndValue() {
+        let register = HostRegister(records: [
+            .notPlanned(BarElementContract.barItemLook, reason: "Platform appearance"),
+            .partial(BarElementContract.barItemLook, on: ToolbarContract.self,
+                     supporting: [.plain, .glass], missing: "No rounded appearance")
+        ])
+        for look in [BarItemLook.plain, .glass, .rounded] {
+            XCTAssertEqual(register.honors(look.rawValue, of: "barItemLook", on: "Toolbar", from: "BarElement"),
+                           look != .rounded)
+            XCTAssertFalse(register.honors(look.rawValue, of: "barItemLook", on: "NavigationStack", from: "BarElement"))
+        }
+    }
+
     /// A member the runtime realizes is judged whole, so a test of it runs; one realized nowhere runs nothing.
     func testWhatTheRuntimeRealizesRuns() {
         let register = HostRegister(records: []).and([.complete(ToggleElementContract.isOn)])
 
-        XCTAssertEqual(register.judgment(of: "isOn", on: "Switch", from: "ToggleElement"), .complete)
-        XCTAssertTrue(register.realizes("isOn", on: "Switch", from: "ToggleElement"), "a test of it runs")
+        XCTAssertEqual(register.judgment(of: "isOn", on: "Toggle", from: "ToggleElement"), .complete)
+        XCTAssertTrue(register.realizes("isOn", on: "Toggle", from: "ToggleElement"), "a test of it runs")
         XCTAssertNil(register.judgment(of: "value", on: "Stepper", from: nil))
         XCTAssertFalse(register.realizes("value", on: "Stepper", from: nil), "nothing realized, nothing runs")
     }
@@ -87,17 +100,77 @@ final class HostRegisterTests: XCTestCase {
 
         XCTAssertEqual(
             register.judgment(of: "accessibilityIdentifier", on: "ToolbarButton", from: "AutomationElement"),
-            .unrealized(why: "The toolbar item holds none."))
+            .unrealized(reason: "The toolbar item holds none."))
         XCTAssertFalse(register.realizes("accessibilityIdentifier", on: "ToolbarButton", from: "AutomationElement"))
         XCTAssertTrue(register.realizes("accessibilityIdentifier", on: "Button", from: "AutomationElement"))
+    }
+
+    /// A member one form of an element never has is never on that form alone: a test of it there does not run, and
+    /// the element - each of its other forms - realizes it in part, missing what the form's record says, joined to
+    /// what a written record already says is missing.
+    func testAFormNeverHavingAMemberLeavesItsElementPartial() {
+        let accent = "The switch takes the user's accent color."
+        let register = HostRegister(records: [
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: accent),
+        ]).and([.complete(TintElementContract.tint, on: ToggleContract.self)])
+
+        XCTAssertEqual(register.judgment(of: "tint", on: "Toggle", from: "TintElement", form: "switch"),
+                       .notPlanned(reason: accent))
+        XCTAssertEqual(register.judgment(of: "tint", on: "Toggle", from: "TintElement", form: "checkbox"),
+                       .partial(missing: accent))
+        XCTAssertEqual(register.judgment(of: "tint", on: "Toggle", from: "TintElement"), .partial(missing: accent))
+        XCTAssertEqual(register.problems, [])
+
+        let track = HostRegister(records: [
+            .partial(BackgroundElementContract.background, missing: "A color alone."),
+            .notPlanned(BackgroundElementContract.background, where: ToggleContract.kind, is: .switch, reason: "Its track."),
+        ])
+        XCTAssertEqual(track.judgment(of: "background", on: "Toggle", from: "BackgroundElement", form: "checkbox"),
+                       .partial(missing: "A color alone. Its track."))
+        XCTAssertNil(track.judgment(of: "background", on: "Toggle", from: "BackgroundElement", form: nil).flatMap {
+            if case .notPlanned = $0 { $0 } else { nil }
+        }, "the element itself has it, in part")
+
+        let unrealized = HostRegister(records: [
+            .unrealized(TintElementContract.tint, where: ToggleContract.kind, is: .switch, why: "Not yet."),
+        ]).and([.complete(TintElementContract.tint, on: ToggleContract.self)])
+        XCTAssertEqual(unrealized.judgment(of: "tint", on: "Toggle", from: "TintElement", form: "switch"),
+                       .unrealized(reason: "Not yet."), "a form the host does not realize it in yet")
+        XCTAssertEqual(unrealized.judgment(of: "tint", on: "Toggle", from: "TintElement", form: "checkbox"),
+                       .partial(missing: "Not yet."))
+
+        let pictures = "A switch and a box show their words alone."
+        let alike = HostRegister(records: [
+            .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .switch, reason: pictures),
+            .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .checkbox, reason: pictures),
+        ]).and([.complete(IconElementContract.icon, on: ToggleContract.self)])
+        XCTAssertEqual(alike.judgment(of: "icon", on: "Toggle", from: "IconElement", form: "button"),
+                       .partial(missing: pictures), "two forms missing it alike say so once")
+    }
+
+    /// A form's record is named by its element and its form: written twice, naming what the element does not wear,
+    /// or saying no reason.
+    func testTheProblemsOfAFormsRecordAreNamed() {
+        let register = HostRegister(records: [
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "Accent."),
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "Accent."),
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .checkbox, reason: "Accent."),
+            .notPlanned(ChoiceElementContract.options, where: ToggleContract.kind, is: .checkbox, reason: ""),
+        ])
+
+        XCTAssertEqual(register.problems, [
+            "Toggle(switch).tint is recorded twice",
+            "Toggle(checkbox).options names what no contract of Toggle declares",
+            "Toggle(checkbox).options is never and says no reason",
+        ])
     }
 
     /// A tier's mark promises every wearer: a member a host realizes on only some of its elements wearing the
     /// tier declaring it is recorded on those alone, and one it realizes on all of them on the tier.
     func testAMemberRealizedOnSomeWearersIsRecordedOnThoseAlone() {
         let declaration = HostDeclaration(elements: [
-            "Text": HostDeclaration.Element(members: ["text", "textCase"]),
-            "TextField": HostDeclaration.Element(members: ["text"]),
+            "Text": HostDeclaration.DeclaredElement(members: ["text", "textCase"]),
+            "TextField": HostDeclaration.DeclaredElement(members: ["text"]),
         ])
         let records = Set(HostRegister.records(of: declaration).map { "\($0.owner).\($0.member)" })
 
@@ -148,11 +221,11 @@ final class HostRegisterTests: XCTestCase {
     /// An element left to the application is neither unrealized nor never.
     func testWhatIsLeftToTheApplicationIsNamedOnce() {
         let register = HostRegister(
-            records: [], unrealized: [MapContract.self], notPlanned: [(MarkerContract.self, "No pins.")],
-            byApplication: [MapContract.self, MarkerContract.self])
+            records: [], unrealized: [MapContract.self], notPlanned: [(MapMarkerContract.self, "No pins.")],
+            byApplication: [MapContract.self, MapMarkerContract.self])
 
         XCTAssertEqual(register.problems, [
-            "Marker is both the application's and never",
+            "MapMarker is both the application's and never",
             "Map is both unrealized and the application's",
         ])
     }
@@ -179,13 +252,113 @@ final class HostRegisterTests: XCTestCase {
             HostRecord(owner: $0.element.name, member: $0.member.name, judgment: .partial(missing: "a note"))
         }
 
-        let started = ContinuousClock.now
-        let register = HostRegister(records: Array(notes))
-            .and(HostDeclaration(realization: realization, shared: [], acts: []))
-        let built = ContinuousClock.now - started
+        var register = HostRegister(records: [])
+        let built = ProcessorTime.least {
+            register = HostRegister(records: Array(notes)).and(HostDeclaration(realization: realization, shared: [], acts: []))
+        }
 
         XCTAssertFalse(register.records.isEmpty)
         XCTAssertLessThan(built, .milliseconds(100), "built in \(built)")
+    }
+
+    /// The same register answers every member of every element in little time: a host's suite asks it of each case
+    /// it runs, and a walk of every closed vocabulary of each case's member.
+    func testARegisterOfTheWholeLibraryAnswersEveryMemberInLittleTime() throws {
+        try XCTSkipIf(Self.underThreadSanitizer, "the thread sanitizer pays for every access to memory")
+        let register = Self.wholeLibrary()
+        let asked = Self.everyMember
+
+        var realized = 0
+        let answered = ProcessorTime.least {
+            realized = asked.filter { register.realizes($0.member, on: $0.element, from: $0.owner) }.count
+        }
+
+        XCTAssertGreaterThan(realized, 0)
+        XCTAssertLessThan(answered, .milliseconds(100), "\(asked.count) answered in \(answered)")
+    }
+
+    /// The register answers as a walk of its records, in their order, answers: the first record of a member wins,
+    /// a form's own record before the element's, the element's before a tier's, a viewless element takes no tier's,
+    /// and an element never had, unrealized or the application's judges each of its members so.
+    func testEveryAnswerIsTheWalkOfTheRecordsInTheirOrder() {
+        let register = HostRegister(
+            records: [
+                .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "Accent."),
+                .partial(BackgroundElementContract.background, missing: "A color alone."),
+                .notPlanned(BackgroundElementContract.background, where: ToggleContract.kind, is: .switch, reason: "Track."),
+                .partial(TextElementContract.text, on: ButtonContract.self, missing: "Its own."),
+                .complete(TextElementContract.text),
+                .partial(VisualElementContract.opacity, on: ButtonContract.self, missing: "First."),
+                .complete(VisualElementContract.opacity, on: ButtonContract.self),
+                .complete(VisualElementContract.opacity),
+                .unrealized(AutomationElementContract.accessibilityIdentifier, on: ToolbarButtonContract.self,
+                    why: "None held."),
+            ],
+            unrealized: [SliderContract.self], notPlanned: [(MenuBarContract.self, "No bar.")],
+            byApplication: [MapContract.self]
+        ).and([.complete(TintElementContract.tint, on: ToggleContract.self),
+               .complete(TextElementContract.text, on: TextContract.self)])
+
+        for asked in Self.everyMember {
+            for form in [nil, "switch", "checkbox"] {
+                XCTAssertEqual(
+                    register.judgment(of: asked.member, on: asked.element, from: asked.owner, form: form),
+                    Self.walked(register, asked.member, on: asked.element, from: asked.owner, form: form),
+                    "\(asked.element).\(asked.member) \(form ?? "")")
+            }
+        }
+    }
+
+    /// Every member every element of the library wears, with the contract declaring it.
+    private static var everyMember: [(element: String, owner: String, member: String)] {
+        LibraryContracts.elements.flatMap { element in
+            element.worn.flatMap { contract in
+                contract.members.map { (element.nodeType.name, contract.name, $0.name) }
+            }
+        }
+    }
+
+    /// A register of what a runtime realizes of every member of every element of the library, after a note on 300.
+    private static func wholeLibrary() -> HostRegister {
+        let members = Set(everyMember.map {
+            HostRealizedMember(element: $0.element, owner: $0.owner, member: $0.member)
+        })
+        let realization = HostRealization(elements: Set(LibraryContracts.elements.map { $0.nodeType }), members: members)
+        let notes = members.sorted { "\($0.element.name).\($0.member.name)" < "\($1.element.name).\($1.member.name)" }
+            .prefix(300).map {
+                HostRecord(owner: $0.element.name, member: $0.member.name, judgment: .partial(missing: "a note"))
+            }
+        return HostRegister(records: Array(notes)).and(HostDeclaration(realization: realization, shared: [], acts: []))
+    }
+
+    /// What the records say of `member` on `element`, walked one after another in their order.
+    private static func walked(
+        _ register: HostRegister, _ member: String, on element: String, from tier: String?, form: String?
+    ) -> HostRecord.Judgment? {
+        let records = register.records
+        if let form, let own = records.first(where: { $0.owner == element && $0.member == member && $0.form == form }) {
+            return own.judgment
+        }
+        let lacking = records.filter { $0.owner == element && $0.member == member && $0.form != nil }
+        var whole: HostRecord.Judgment?
+        switch register.judgment(ofElement: element) {
+        case nil: whole = nil
+        case .notPlanned(let reason)?: whole = .notPlanned(reason: reason)
+        case .byApplication?: whole = .byApplication
+        default:
+            let worn = LibraryContracts.elements.first { $0.nodeType.name == element }?.worn.map { $0.name } ?? []
+            let owners = [element] + (HostRegister.viewless.contains { $0.name == element } ? [] : worn + [tier].compactMap { $0 })
+            whole = owners.lazy.compactMap { owner in
+                records.first { $0.owner == owner && $0.member == member && $0.form == nil }?.judgment
+            }.first
+        }
+        let reasons = lacking.compactMap(\.reason).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        guard !reasons.isEmpty else { return whole }
+        switch whole {
+        case .complete?: return .partial(missing: reasons.joined(separator: " "))
+        case .partial(let missing)?: return .partial(missing: ([missing] + reasons).joined(separator: " "))
+        default: return whole
+        }
     }
 
     /// Whether the process runs under the thread sanitizer, whose runtime is linked into it.

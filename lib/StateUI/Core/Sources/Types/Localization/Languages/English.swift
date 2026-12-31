@@ -23,11 +23,12 @@ extension LanguageConventions {
 extension LibraryWords {
     static let english = LibraryWords(
         ok: "OK", cancel: "Cancel",
-        chrome: ChromeWords(back: "Back", sidebar: "Sidebar", close: "Close", more: "More", mainMenu: "Main Menu"),
+        chrome: ChromeWords(back: "Back", sidebar: "Sidebar", close: "Close", more: "More", mainMenu: "Main Menu",
+            search: "Search"),
         edit: EditWords(
             undo: "Undo", redo: "Redo", cut: "Cut", copy: "Copy", paste: "Paste", delete: "Delete",
             selectAll: "Select All"),
-        control: ControlWords(decrease: "Decrease", increase: "Increase", details: "Details"),
+        control: ControlWords(divider: "Panel divider", decrease: "Decrease", increase: "Increase", details: "Details"),
         menu: MenuWords(
             file: "File", newWindow: "New Window", edit: "Edit", window: "Window", minimize: "Minimize",
             bringAllToFront: "Bring All to Front", quit: "Quit"),

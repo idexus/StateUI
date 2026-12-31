@@ -5,24 +5,29 @@
 @_spi(Host) import StateUIHost
 
 /// The Web's icons: a browser ships none, so StateUI draws its own - one stroke on a 24-point square for each
-/// `Icon`, worn as a mask over the color of the words around it.
+/// `PlatformIcon`, worn as a mask over the color of the words around it.
 /// Design: docs/design/platforms/web/controls.md#icons
 enum WebIcons {
     /// The icon's drawing as an SVG document, black on nothing - a mask takes its shape alone.
-    static func svg(_ icon: Icon) -> String {
+    static func svg(_ icon: PlatformIcon) -> String {
         "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' "
             + "stroke-linecap='round' stroke-linejoin='round'>" + drawing(icon) + "</svg>"
     }
+
+    /// The share of an icon's side its drawing keeps to: the strokes of a framed icon - a circle, a house - stand
+    /// from 2 to 22 of its 24, which a square written for one holds (`PictureArithmetic.iconCanvas`).
+    /// Design: docs/design/platforms/web/controls.md#icons
+    static let liveArea = 20.0 / 24.0
 
     /// A drawing of nothing, 24 points square: what an icon's picture stands at.
     static let room = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'/%3E"
 
     /// The icon's drawing as a URL CSS reads.
-    static func url(_ icon: Icon) -> String {
+    static func url(_ icon: PlatformIcon) -> String {
         "url(\"data:image/svg+xml," + svg(icon).replacing("<", with: "%3C").replacing(">", with: "%3E") + "\")"
     }
 
-    private static func drawing(_ icon: Icon) -> String {
+    private static func drawing(_ icon: PlatformIcon) -> String {
         switch icon {
         case .add: "<path d='M12 5v14M5 12h14'/>"
         case .remove: "<path d='M5 12h14'/>"
@@ -64,6 +69,17 @@ enum WebIcons {
         case .link:
             "<path d='M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3"
                 + "a4 4 0 0 0 5.7 5.7l1-1'/>"
+        case .maximize: "<path d='M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'/>"
+        case .restore: "<path d='M14 4v6h6M14 10l6-6M10 20v-6H4M10 14l-6 6'/>"
+        case .splitRight:
+            "<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M13 5h6v14h-6z' fill='black' stroke='none'/>"
+        case .splitDown:
+            "<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M4 12h16v7H4z' fill='black' stroke='none'/>"
+        case .newWindow: "<path d='M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5M15 3h6v6M21 3l-9 9'/>"
+        case .move: "<rect x='4' y='4' width='16' height='16' rx='2'/><path d='M8 12h8M13 8.5l3.5 3.5-3.5 3.5'/>"
+        case .preview: "<path d='M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z'/><circle cx='12' cy='12' r='3'/>"
+        case .save: "<path d='M5 4h11l3 3v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 4v5h7V4M8 20v-6h8v6'/>"
+        case .unlock: "<path fill='black' stroke='none' d='\(PictureArithmetic.openLock)'/>"
         }
     }
 }

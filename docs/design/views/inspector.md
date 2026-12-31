@@ -6,14 +6,15 @@ the views here show it.
 
 ## What it shows
 
-An application offers the inspector in one line: `ToolbarButton.debugInspector(window)`
-in a page's toolbar items, `DebugInspectorButton()` anywhere a view goes, or, for a
-scene that may show it in a window of its own,
-`Window(.debugInspector) { DebugInspector() }`.
+An application reaches the inspector through its window, `@Environment(\.window)`:
+`window.toggleDebugInspector()` is what its own ⓘ does - a `Button` on a page's
+bar or anywhere a view goes, worded and drawn as the application says - and
+`window.debugInspector` is where it shows. A scene that may show it in a window
+of its own declares `Window(.debugInspector) { DebugInspector() }`.
 
 Each render is listed as it happens: what caused it, which road it took, how
 long describing it took in Swift and applying it took in the host, in
-microseconds, and how many composed views it built and carried. A chosen
+microseconds, and how many composed views it built and carried. A selected
 render shows its tree - every composed view it reached, built with the reason
 it could not be carried, carried whole, or walked past on the way to one below
 it - with each one's time, its own and with what is under it. Its Complaints,
@@ -29,7 +30,7 @@ as a landed render does.
   DebugInspector ──page──▶ InspectorPage                        in a window of its own
         │
         ▼
-  InspectorView: head (actions) · summary line · list of renders · chosen render's tree
+  InspectorView: head (actions) · summary line · list of renders · selected render's tree
                  · or the complaints said
 ```
 
@@ -82,4 +83,8 @@ drawing itself; where it docks is its scene's (`dockedInspector`), so a pass
 that docks or moves it is kept. It is built again at most once per
 `Inspector.pace` milliseconds however fast the application renders. Nothing is
 recorded while every inspector is closed or paused, so an application that
-offers one costs nothing until somebody looks.
+offers one costs nothing until somebody looks - unless the host takes the
+passes as text for its diagnostic log, which records for good from its first
+ask, through a pause and a close alike. A paused inspector holds the renders it
+showed (`InspectorModel.shownPasses`) while that log records on, and shows what
+came meanwhile once it records again.

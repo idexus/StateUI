@@ -26,7 +26,7 @@ struct WindowBarSample: SampleContent, ExampleContent {
 
     // listing: WindowBarSample
     var body: some View {
-        Switch("Surprise me on every page", isOn: bar.$showsSurprise)
+        Toggle("Surprise me on every page", isOn: bar.$showsSurprise).kind(.switch)
             .accessibilityIdentifier("windowBar.surprise")
     }
     // listing: end

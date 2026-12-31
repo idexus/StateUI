@@ -34,8 +34,8 @@ enum HostRealizations {
 
     /// A member under the contract declaring it.
     private struct Owned: Hashable {
-        let owner: KeyName
-        let member: KeyName
+        let owner: InternedName
+        let member: InternedName
     }
 
     /// Every member the host said it realizes, on any element - worked out when first asked, as a host says what
@@ -48,8 +48,9 @@ enum HostRealizations {
         return realized
     }
 
-    /// The members the host realizes in full or in part by its register - each by its first record, on an element
-    /// it does not leave out - else those it said it realizes; worked out when first asked.
+    /// The members the host realizes in full or in part by its register - each by its first record written for
+    /// every form, on an element it does not leave out - else those it said it realizes; worked out when first asked.
+    /// A form's own record says nothing of the element as a whole, whose other forms have the member.
     private static var honoredMembers: Set<Owned>?
     private static var honored: Set<Owned> {
         if let honoredMembers { return honoredMembers }
@@ -57,9 +58,9 @@ enum HostRealizations {
 
         var judged: Set<Owned> = []
         var honored: Set<Owned> = []
-        for record in register.records {
+        for record in register.records where record.form == nil {
             let declaring = register.declaring(record.member, on: record.owner) ?? record.owner
-            let owned = Owned(owner: KeyName(record.owner), member: KeyName("\(declaring).\(record.member)"))
+            let owned = Owned(owner: InternedName(record.owner), member: InternedName("\(declaring).\(record.member)"))
             guard judged.insert(owned).inserted, case .complete? = register.judgment(ofElement: record.owner)
             else { continue }
             switch record.judgment {
@@ -67,10 +68,14 @@ enum HostRealizations {
                 honored.insert(owned)
                 // A tier's member recorded on one of its wearers is honored by the tier too, in part at least.
                 if declaring != record.owner {
-                    honored.insert(Owned(owner: KeyName(declaring), member: owned.member))
+                    honored.insert(Owned(owner: InternedName(declaring), member: owned.member))
                 }
             case .notPlanned, .unrealized, .byApplication: break
             }
+        }
+        // An element left to the application is honored as its own registration realizes it.
+        for member in current.members where register.byApplication.contains(member.element) {
+            honored.insert(Owned(owner: member.owner, member: member.member))
         }
         honoredMembers = honored
         return honored
@@ -79,7 +84,7 @@ enum HostRealizations {
     /// Whether the host realizes `member` of the contract `owner` - in full or in part - by its register, else by
     /// what it said it realizes.
     /// Design: docs/design/core/contracts.md#what-a-platform-honors
-    static func honors(_ member: KeyName, of owner: KeyName) -> Bool {
+    static func honors(_ member: InternedName, of owner: InternedName) -> Bool {
         honored.contains(Owned(owner: owner, member: member))
     }
 
@@ -88,16 +93,18 @@ enum HostRealizations {
     /// Design: docs/design/core/contracts.md#what-a-platform-honors
     static func honors(_ member: String, of tier: String, on element: String) -> Bool {
         guard let register else {
-            return realized.contains(Owned(owner: KeyName(tier), member: KeyName("\(tier).\(member)")))
+            return current.members.contains(HostRealizedMember(element: element, owner: tier, member: member))
         }
         switch register.judgment(of: member, on: element, from: tier) {
         case .complete?, .partial?: return true
+        case .byApplication?:
+            return current.members.contains(HostRealizedMember(element: element, owner: tier, member: member))
         default: return false
         }
     }
 
     /// Whether the host said it realizes `member` of the contract `owner`, on any element.
-    static func realizes(_ member: KeyName, of owner: KeyName) -> Bool {
+    static func realizes(_ member: InternedName, of owner: InternedName) -> Bool {
         realized.contains(Owned(owner: owner, member: member))
     }
 
@@ -120,7 +127,7 @@ enum HostRealizations {
     /// realize it there, or never will, with the register's reason - nothing where it realizes it, in part at least,
     /// where the register says nothing of it, and on an element the host realizes none of.
     /// Design: docs/design/core/contracts.md#unrealized-names
-    static func unhonored(_ member: KeyName, on type: NodeType) -> String? {
+    static func unhonored(_ member: InternedName, on type: NodeType) -> String? {
         let owner = member.name.lastIndex(of: ".").map { String(member.name[..<$0]) }
         let name = owner.map { String(member.name.dropFirst($0.count + 1)) } ?? member.name
         let key = "\(type.name).\(name)"
@@ -148,7 +155,7 @@ enum HostRealizations {
     /// What to say about an event of the application's a handler listens for:
     /// nothing where the host raises it, or has said nothing at all, and
     /// otherwise that it does not - with the events it raises nearest in name.
-    static func unraised(_ event: KeyName) -> String? {
+    static func unraised(_ event: InternedName) -> String? {
         let realization = current
 
         guard realization != HostRealization(), !realization.members.contains(where: { $0.member == event })

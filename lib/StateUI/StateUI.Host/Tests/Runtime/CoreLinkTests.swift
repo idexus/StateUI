@@ -25,6 +25,6 @@ final class CoreLinkTests: XCTestCase {
         XCTAssertNil(HostRealizations.unrealized(PageContract.nodeType))
         XCTAssertNil(HostRealizations.unrealized("Test.Lamp"))
         XCTAssertEqual(HostRealizations.unrealized(MapContract.nodeType), "the host realizes no `Map`.")
-        XCTAssertNil(HostRealizations.unraised(KeyName("Test.batteryChanged")))
+        XCTAssertNil(HostRealizations.unraised(InternedName("Test.batteryChanged")))
     }
 }

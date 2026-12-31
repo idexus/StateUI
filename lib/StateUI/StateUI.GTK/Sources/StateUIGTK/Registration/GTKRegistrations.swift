@@ -14,7 +14,6 @@ enum GTKRegistrations {
 
         text(registry)
         buttons(registry)
-        links(registry)
         toggles(registry)
         values(registry)
         indicators(registry)
@@ -27,6 +26,7 @@ enum GTKRegistrations {
         shapes(registry)
         canvas(registry)
         items(registry)
+        toolbars(registry)
         shared(registry)
 
         return registry
@@ -45,7 +45,9 @@ enum GTKRegistrations {
         registry.everyElementShowsItsTooltip()
         registry.everyElementTakesItsPlace()
         registry.everyElementIsDrawnOverItsPlace()
+        registry.everyElementEntersByItsTransition()
         registry.everyElementHearsTheUser()
+        registry.everyElementTakesOneTapPerRun()
         registry.everyElementTakesItsKeys()
         registry.everyElementDragsAndDrops()
         registry.everyElementTakesDroppedFiles()

@@ -1,0 +1,29 @@
+name: Swift for Ubuntu
+description: Install the matching swift.org toolchain on Ubuntu x86_64.
+runs:
+  using: composite
+  steps:
+    - name: Install Swift
+      shell: bash
+      env:
+        SWIFT_VERSION: 6.4.2
+      run: |
+        set -euo pipefail
+        . /etc/os-release
+        tag="swift-$SWIFT_VERSION-RELEASE"
+        channel="swift-$SWIFT_VERSION-release"
+        folder="$RUNNER_TEMP/$tag"
+        curl -fL --retry 3 -o "$RUNNER_TEMP/swift.tar.gz" \
+          "https://download.swift.org/$channel/ubuntu${VERSION_ID//./}/$tag/$tag-ubuntu$VERSION_ID.tar.gz"
+        mkdir -p "$folder"
+        tar -xzf "$RUNNER_TEMP/swift.tar.gz" -C "$folder" --strip-components=1
+        rm "$RUNNER_TEMP/swift.tar.gz"
+        echo "$folder/usr/bin" >> "$GITHUB_PATH"
+        echo "SWIFT_TAG=$tag" >> "$GITHUB_ENV"
+        echo "SWIFT_CHANNEL=$channel" >> "$GITHUB_ENV"
+    - name: Check the selected compiler
+      shell: bash
+      run: |
+        set -euo pipefail
+        swift --version | tee "$RUNNER_TEMP/swift-version.txt"
+        grep -F "($SWIFT_TAG" "$RUNNER_TEMP/swift-version.txt"

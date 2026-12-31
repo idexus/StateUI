@@ -6,8 +6,9 @@ import StateUIToolingProtocol
 import Synchronization
 
 /// The clients a service admits, kept on its machine, and the code a new one pairs with: shown by the service, good
-/// for ten minutes and one pairing, retired after five wrong tries. Each connection is challenged once, and a client
-/// proves its token by the HMAC of that challenge - the token itself never crosses the network.
+/// for ten minutes and one pairing, retired after five wrong tries. A client is given its token once, in the pairing's
+/// answer; each connection after it is challenged once, and the client proves its token by the HMAC of that challenge
+/// - the token itself never crosses again.
 /// Design: docs/design/tooling/service.md#pairing
 public final class ServicePairing: Sendable {
     /// A paired client: its id, its name, the token it proves itself with.

@@ -139,7 +139,7 @@ extern "C" void gallery_rating_bar_set_rating(GalleryObjectRef bar, double value
 }
 
 // listing: InteropActsSample.WinUI.flash.cpp
-// The act aimed at the bar: a Storyboard fading WinUI's RatingControl down and back, twice.
+// The act on the bar: a Storyboard fading WinUI's RatingControl down and back, twice.
 extern "C" void gallery_rating_bar_flash(GalleryObjectRef bar) {
     try {
         auto rating = as<controls::RatingControl>(bar);

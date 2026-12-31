@@ -24,7 +24,7 @@ final class AndroidScrollViewTests: XCTestCase {
     /// The content takes the scroller's width, and its own height, however tall.
     func testAScrollerDownHoldsItsContentToItsWidth() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ScrollView {
                     VStack { Text("tall").height(2000) }.padding(10)
                 }
@@ -40,7 +40,7 @@ final class AndroidScrollViewTests: XCTestCase {
     /// where any other StateUI layout draws past them.
     func testAScrollerCutsItsContentOffAtItsEdges() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ScrollView { Text("tall").height(2000) }
             }
             let scroll = try XCTUnwrap(host.views(AndroidScrollView.self).first)
@@ -51,11 +51,11 @@ final class AndroidScrollViewTests: XCTestCase {
 
     func testAScrollerAcrossLeavesItsContentItsOwnWidth() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ScrollView {
                     Text("wide").width(1000).height(40)
                 }
-                .axes(.horizontal)
+                .orientations(.horizontal)
                 .height(100)
             }
             host.layOut()
@@ -68,11 +68,11 @@ final class AndroidScrollViewTests: XCTestCase {
     /// A write moves Android's scroller there at once where motion is off; one past the end stops at the end.
     func testAnOffsetTheTreeWritesMovesTheScrollerWithinReach() throws {
         try onMainActor {
-            let offset = State(wrappedValue: Point(0, 0))
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let offset = State(wrappedValue: Point(x: 0, y: 0))
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("Down").onClicked { offset.wrappedValue = Point(0, 300) }
-                    Button("Past").onClicked { offset.wrappedValue = Point(0, 5000) }
+                    Button("Down") { offset.wrappedValue = Point(x: 0, y: 300) }
+                    Button("Past") { offset.wrappedValue = Point(x: 0, y: 5000) }
                     ScrollView { Text("tall").height(2000) }
                         .scrollOffset(offset.projectedValue)
                         .height(500)
@@ -83,11 +83,11 @@ final class AndroidScrollViewTests: XCTestCase {
             let scroll = try XCTUnwrap(host.views(AndroidScrollView.self).first)
 
             buttons[0].click()
-            XCTAssertEqual(scroll.offset, Point(0, 300))
+            XCTAssertEqual(scroll.offset, Point(x: 0, y: 300))
             XCTAssertEqual(Java.callInt(scroll.scrollers[0].reference, JavaAPI.getScrollY), 600)
 
             buttons[1].click()
-            XCTAssertEqual(scroll.offset, Point(0, 1500))
+            XCTAssertEqual(scroll.offset, Point(x: 0, y: 1500))
         }
     }
 
@@ -95,10 +95,10 @@ final class AndroidScrollViewTests: XCTestCase {
     /// hear where it went, and once it has stood still long enough it rests, once.
     func testTheUsersScrollingReachesItsStateOnTheFrameAndRestsOnce() throws {
         try onMainActor {
-            let clock = TestClock()
-            let offset = State(wrappedValue: Point(0, 0))
+            let clock = DriverClock()
+            let offset = State(wrappedValue: Point(x: 0, y: 0))
             let rests = Received<Int>()
-            let host = AndroidRenderer.running(clock: clock) {
+            let host = AndroidRuntime.running(clock: clock) {
                 ScrollView { Text("tall").height(2000) }
                     .scrollOffset(offset.projectedValue)
                     .onScrollStopped { rests.values.append(1) }
@@ -108,11 +108,11 @@ final class AndroidScrollViewTests: XCTestCase {
             let scroll = try XCTUnwrap(host.views(AndroidScrollView.self).first)
 
             Java.call(scroll.scrollers[0].reference, JavaAPI.scrollTo, .int(0), .int(200))
-            XCTAssertEqual(offset.projectedValue.journey.value, Point(0, 0), "said on the display's frame")
+            XCTAssertEqual(offset.wrappedValue, Point(x: 0, y: 0), "said on the display's frame")
 
             clock.now = 16
             host.frame()
-            XCTAssertEqual(offset.projectedValue.journey.value, Point(0, 100))
+            XCTAssertEqual(offset.wrappedValue, Point(x: 0, y: 100), "the state takes where the user left it")
 
             clock.now = 100
             host.frame()
@@ -132,16 +132,16 @@ final class AndroidScrollViewTests: XCTestCase {
     /// A root in no window stands nowhere in one, so its place in the window is walked on a device.
     func testAViewSaysWhereItStandsOnTheFrameAfterALayout() {
         onMainActor {
-            let clock = TestClock()
-            let room = State(wrappedValue: Rect(0, 0, 0, 0))
+            let clock = DriverClock()
+            let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
             let reports = Received<[Double]>()
-            let host = AndroidRenderer.running(clock: clock) {
+            let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     Text("above").height(30)
                     Text("read")
                         .height(20)
-                        .frame(into: room.projectedValue)
-                        .onEvent(ViewContract.frameChanged) { numbers in reports.values.append(numbers) }
+                        .samples(\.layoutFrame, into: room.projectedValue)
+                        .hearsLayoutFrame { numbers in reports.values.append(numbers) }
                 }
                 .padding(10)
             }
@@ -151,7 +151,7 @@ final class AndroidScrollViewTests: XCTestCase {
             host.frame()
 
             XCTAssertEqual(reports.values.map { Array($0.prefix(4)) }, [[10, 40, 520, 20]])
-            XCTAssertEqual(room.wrappedValue, Rect(10, 40, 520, 20))
+            XCTAssertEqual(room.wrappedValue, Rect(x: 10, y: 40, width: 520, height: 20))
 
             host.runtime.frames.laidOut()
             clock.now = 32
@@ -163,7 +163,7 @@ final class AndroidScrollViewTests: XCTestCase {
     /// A scroller outlines itself on its shape and cuts what it shows to that shape.
     func testAScrollerOutlinesItselfAndCutsWhatItShowsToItsShape() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 ScrollView {
                     Rectangle()
                         .fill(.red)
@@ -175,8 +175,7 @@ final class AndroidScrollViewTests: XCTestCase {
                 .lineWidth(2)
                 .width(100)
                 .height(80)
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -191,10 +190,10 @@ final class AndroidScrollViewTests: XCTestCase {
     /// its first column under a page laid out right to left, and one right to left starts at its end.
     func testAScrollerScrollsInItsOwnDirection() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
-                    ScrollView { Text("code") }.axes(.horizontal).layoutDirection(.leftToRight)
-                    ScrollView { Text("words") }.axes(.horizontal)
+                    ScrollView { Text("code") }.orientations(.horizontal).layoutDirection(.leftToRight)
+                    ScrollView { Text("words") }.orientations(.horizontal)
                 }
                 .layoutDirection(.rightToLeft)
             }

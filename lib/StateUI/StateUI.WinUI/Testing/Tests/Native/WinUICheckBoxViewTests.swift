@@ -11,15 +11,33 @@ final class WinUICheckBoxViewTests: XCTestCase {
     /// A check box is the box and nothing else: it takes no caption's room.
     func testACheckBoxTakesItsBoxsRoomAlone() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
-                VStack { CheckBox(State(wrappedValue: true).projectedValue) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+            let host = WinUIRuntime.running {
+                VStack { Toggle(State(wrappedValue: true).projectedValue).kind(.checkbox) }
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let box = try XCTUnwrap(host.views(WinUICheckBoxView.self).first)
 
             XCTAssertLessThanOrEqual(box.frame.width, 32, "no wider than its box")
             XCTAssertGreaterThan(box.frame.width, 0)
+        }
+    }
+
+    /// A toggle's button is named by its words as its picture comes and goes beside them: no text block the picture
+    /// stood beside, gone, still names it.
+    func testAToggleButtonIsNamedByItsWordsAsItsPictureComesAndGoes() throws {
+        try onUIThread {
+            let shows = State(wrappedValue: TextAndIconShown.automatic)
+            let host = WinUIRuntime.running {
+                VStack { Toggle(isOn: false) { Label("Lock", icon: .lock) }.kind(.button).shows(shows.wrappedValue) }
+            }
+            let button = try XCTUnwrap(host.views(WinUIToggleButtonView.self).first)
+            host.settle { button.automationWords.name == "Lock" }
+            XCTAssertEqual(button.automationWords.name, "Lock", "beside its picture")
+            for shown in [TextAndIconShown.textOnly, .iconOnly, .textAndIcon, .textOnly] {
+                shows.wrappedValue = shown
+                host.settle { button.automationWords.name == "Lock" }
+                XCTAssertEqual(button.automationWords.name, "Lock", "\(shown)")
+            }
         }
     }
 }

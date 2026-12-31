@@ -32,7 +32,7 @@ contract declares them.
   sendRequest            application.send           answers the server's status, headers and body
   persistValue           a kept state's write       a key's new value, to its store
   persistSceneValue      a scene state's write      a scene key's new value, to the platform's scene record
-  useColorScheme         application.colorScheme    the theme the application shows in
+  useTheme               application.theme          the theme the application shows in
   useAccentColor         application.accentColor    the accent its controls are drawn in where the user chose none
   cancelCall             a run's end                stops what the host performs for a call nobody waits for
   handlerFailed          the runtime                a handler's escaped error, told to the host
@@ -48,9 +48,10 @@ them, which belong to the application: `ApplicationContract` is one, and no
 element lists one among the tiers it wears. An application declares one
 exactly as the library declares its contracts: its acts are called with `application.call`,
 which awaits the answer as the declared types, or with `application.tell`, which
-does not wait; its events are heard with `HostEvents.on`. None of them aims
-at a control.
+does not wait; its events are heard with `HostEvents.on`. None of them names
+a control.
 
 An act of an element's own, such as `focus` or a web view's `goBack`, is
-called through the element's aim instead: `Aim.call` puts the aimed element
-first, and the act reaches whatever wears the contract declaring it.
+called through the element's handle instead: `Control.call` puts the element
+the handle is pinned on first, and refuses an act no contract that element
+wears declares (`StateUIError.notAnAct`).

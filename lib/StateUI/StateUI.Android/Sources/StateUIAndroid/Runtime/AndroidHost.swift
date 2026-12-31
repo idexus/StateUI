@@ -26,7 +26,7 @@ import CStateUIAndroid
 public enum AndroidHost {
     /// The activity the host runs in, which a view of the application's own control is made with; read while the
     /// host runs.
-    @MainActor public static var context: jobject { AndroidRenderer.context }
+    @MainActor public static var context: jobject { AndroidRuntime.context }
 
     /// Registers the host's native methods with the Java layer and answers the JNI version the host needs.
     ///
@@ -42,38 +42,38 @@ public enum AndroidHost {
         }
 
         let env = raw.assumingMemoryBound(to: JNIEnv?.self)
-        return JavaNatives.register(env) ? JNI_VERSION_1_6 : JNI_ERR
+        return AndroidCallbacks.register(env) ? JNI_VERSION_1_6 : JNI_ERR
     }
 }
 
 /// The native methods `stateui.android.StateUIHost` declares, each registered by name.
 /// Design: docs/design/platforms/android/jni.md#the-natives
-enum JavaNatives {
+enum AndroidCallbacks {
     typealias Environment = UnsafeMutablePointer<JNIEnv?>?
 
     /// Registers every native method with the class declaring them.
     static func register(_ env: UnsafeMutablePointer<JNIEnv?>) -> Bool {
         let start: @convention(c) (Environment, jclass?, jobject?, jobject?, jfloat) -> Void = {
             env, _, activity, root, density in
-            JavaNatives.start(env: env!, activity: activity!, root: root!, density: Double(density))
+            AndroidCallbacks.start(env: env!, activity: activity!, root: root!, density: Double(density))
         }
         let phase: @convention(c) (Environment, jclass?, jint, jboolean) -> Void = { _, _, phase, madeAgain in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.setPhase(
+                AndroidRuntime.shared?.setPhase(
                     SessionPhase(rawValue: phase) ?? .active, beingMadeAgain: madeAgain != 0)
             }
         }
         let insets: @convention(c) (Environment, jclass?, jint, jint, jint, jint, jint) -> Void = {
             _, _, left, top, right, bottom, keyboard in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.insetsChanged(left: left, top: top, right: right, bottom: bottom, keyboard: keyboard)
+                AndroidRuntime.shared?.insetsChanged(left: left, top: top, right: right, bottom: bottom, keyboard: keyboard)
             }
         }
         let configured: @convention(c) (Environment, jclass?) -> Void = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.configured() }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.configured() }
         }
         let back: @convention(c) (Environment, jclass?) -> jboolean = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.goBack() == true ? 1 : 0 }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.goBack() == true ? 1 : 0 }
         }
         let frame: @convention(c) (Environment, jclass?, jlong) -> Void = { _, _, time in
             MainActor.assumeIsolated {
@@ -87,13 +87,13 @@ enum JavaNatives {
         }
         let keyPressed: @convention(c) (Environment, jclass?, jint, jint, jint) -> jboolean = { _, _, code, character, meta in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.pressed(code: code, character: character, meta: meta) == true ? 1 : 0
+                AndroidRuntime.shared?.pressed(code: code, character: character, meta: meta) == true ? 1 : 0
             }
         }
         let keyTaken: @convention(c) (Environment, jclass?, jboolean, jint, jint, jint) -> jboolean = {
             _, _, down, code, character, meta in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.taken(down: down != 0, code: code, character: character, meta: meta) == true
+                AndroidRuntime.shared?.taken(down: down != 0, code: code, character: character, meta: meta) == true
                     ? 1 : 0
             }
         }
@@ -108,10 +108,18 @@ enum JavaNatives {
                 return heard(.accessibilityAction(Java.text(action))) ? 1 : 0
             }
         }
+        let arrowAsked: @convention(c) (Environment, jclass?, jlong) -> jboolean = { _, _, number in
+            MainActor.assumeIsolated { (AndroidView.find(number) as? AndroidButtonView)?.arrowAsked() == true ? 1 : 0 }
+        }
         let accessibilityStepped: @convention(c) (Environment, jclass?, jlong, jboolean) -> jboolean = { _, _, number, up in
             MainActor.assumeIsolated {
                 guard let heard = AndroidView.find(number)?.readerHeard else { return 0 }
                 return heard(.accessibilityAdjustment(up != 0 ? .increment : .decrement)) ? 1 : 0
+            }
+        }
+        let dividerAdjusted: @convention(c) (Environment, jclass?, jlong, jdouble) -> jboolean = { _, _, number, value in
+            MainActor.assumeIsolated {
+                (AndroidView.find(number) as? AndroidSplitDividerView)?.adjust(to: value) == true ? 1 : 0
             }
         }
         let menuChose: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, number, item in
@@ -136,12 +144,12 @@ enum JavaNatives {
         }
         let finger: @convention(c) (
             Environment, jclass?, jlong, jint, jint, jfloat, jfloat, jfloat, jfloat, jfloat, jfloat
-        ) -> jboolean = { _, _, number, phase, finger, x, y, inViewX, inViewY, speedX, speedY in
+        ) -> jboolean = { _, _, number, phase, finger, x, y, inViewX, inViewY, velocityX, velocityY in
             MainActor.assumeIsolated {
                 let taken = AndroidView.find(number)?.heardFinger(
                     phase: phase, finger: Int(finger), at: Point(x: Double(x), y: Double(y)),
                     inView: Point(x: Double(inViewX), y: Double(inViewY)),
-                    speed: Point(x: Double(speedX), y: Double(speedY)))
+                    velocity: Point(x: Double(velocityX), y: Double(velocityY)))
                 return taken == true ? 1 : 0
             }
         }
@@ -160,34 +168,33 @@ enum JavaNatives {
         }
         let focusChanged: @convention(c) (Environment, jclass?, jlong, jboolean) -> Void = { _, _, number, focused in
             MainActor.assumeIsolated {
+                guard !AndroidDisplacedFocus.holdsBack(number, focused: focused != 0) else { return }
                 AndroidView.find(number)?.onFocusChanged?(focused != 0)
             }
         }
+        let focusMoved: @convention(c) (Environment, jclass?) -> Void = { _, _ in
+            MainActor.assumeIsolated { AndroidRuntime.shared?.focusMoved() }
+        }
         let destroying: @convention(c) (Environment, jclass?) -> Void = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.destroying() }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.destroying() }
         }
         let linkOpened: @convention(c) (Environment, jclass?, jstring?) -> Void = { _, _, address in
             nonisolated(unsafe) let address = address
-            MainActor.assumeIsolated { AndroidRenderer.shared?.runtime.openLink(Java.text(address)) }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.runtime.openLink(Java.text(address)) }
         }
         let environmentChanged: @convention(c) (Environment, jclass?) -> Void = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.environmentChanged() }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.environmentChanged() }
         }
-        let menuOpening: @convention(c) (Environment, jclass?, jlong, jobject?) -> Void = { _, _, number, menu in
+        let opensMenu: @convention(c) (Environment, jclass?, jlong, jobject?) -> Void = { _, _, number, menu in
             nonisolated(unsafe) let menu = menu
             MainActor.assumeIsolated {
                 guard let menu else { return }
-                AndroidView.find(number)?.menuOpening(menu)
-            }
-        }
-        let tabSelected: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, number, tab in
-            MainActor.assumeIsolated {
-                (AndroidView.find(number) as? AndroidTabsView)?.onChosen?(Int(tab))
+                AndroidView.find(number)?.opensMenu(menu)
             }
         }
         let toggled: @convention(c) (Environment, jclass?, jlong, jboolean) -> Void = { _, _, number, on in
             MainActor.assumeIsolated {
-                (AndroidView.find(number) as? AndroidToggleView)?.onToggled?(on != 0)
+                (AndroidView.find(number) as? AndroidToggleView)?.turned(on != 0)
             }
         }
         let moved: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, number, progress in
@@ -211,7 +218,8 @@ enum JavaNatives {
             nonisolated(unsafe) let text = text
             nonisolated(unsafe) var held: jstring?
             MainActor.assumeIsolated {
-                held = InputWords.held(Java.text(text), in: nil, toBound: Int(bound), composing: composing != 0)
+                held = InputWordsArithmetic.held(Java.text(text), in: nil, toBound: Int(bound),
+                    composing: composing != 0)
                     .flatMap(Java.string)
             }
             return held
@@ -220,12 +228,19 @@ enum JavaNatives {
             _, _, number, text, composing in
             nonisolated(unsafe) let text = text
             MainActor.assumeIsolated {
-                (AndroidView.find(number) as? AndroidTextFieldView)?.typed(Java.text(text), composing: composing != 0)
+                (AndroidView.find(number) as? AndroidTextInputView)?.typed(Java.text(text), composing: composing != 0)
+            }
+        }
+        let selectionChanged: @convention(c) (Environment, jclass?, jlong, jint, jint, jboolean) -> Void = {
+            _, _, number, start, end, composing in
+            MainActor.assumeIsolated {
+                (AndroidView.find(number) as? AndroidTextInputView)?
+                    .selectionMoved(from: Int(start), to: Int(end), composing: composing != 0)
             }
         }
         let submitted: @convention(c) (Environment, jclass?, jlong) -> Void = { _, _, number in
             MainActor.assumeIsolated {
-                (AndroidView.find(number) as? AndroidTextFieldView)?.onSubmitted?()
+                (AndroidView.find(number) as? AndroidTextInputView)?.submitted()
             }
         }
         let scrolled: @convention(c) (Environment, jclass?, jlong) -> Void = { _, _, number in
@@ -264,17 +279,17 @@ enum JavaNatives {
             _, _, ticket, accepted, words in
             nonisolated(unsafe) let words = words
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.answered(ticket: ticket, accepted: accepted != 0, words: words.map { Java.text($0) })
+                AndroidRuntime.answered(ticket: ticket, accepted: accepted != 0, words: words.map { Java.text($0) })
             }
         }
         let actionChosen: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, ticket, place in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.actionChosen(ticket: ticket, place: Int(place)) }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.actionChosen(ticket: ticket, place: Int(place)) }
         }
         let filesChosen: @convention(c) (Environment, jclass?, jlong, jobjectArray?, jobjectArray?, jstring?) -> Void = {
             _, _, ticket, addresses, names, failure in
             nonisolated(unsafe) let (addresses, names, failure) = (addresses, names, failure)
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.filesChosen(
+                AndroidRuntime.shared?.filesChosen(
                     ticket: ticket, addresses: Java.texts(addresses), names: Java.texts(names),
                     failure: failure.map { Java.text($0) })
             }
@@ -283,7 +298,7 @@ enum JavaNatives {
             _, _, ticket, bytes, failure in
             nonisolated(unsafe) let (bytes, failure) = (bytes, failure)
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.fileRead(
+                AndroidRuntime.fileRead(
                     ticket: ticket, bytes: Java.bytesOf(bytes), failure: failure.map { Java.text($0) })
             }
         }
@@ -291,14 +306,21 @@ enum JavaNatives {
             _, _, ticket, status, headers, body, failure in
             nonisolated(unsafe) let (headers, body, failure) = (headers, body, failure)
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.requestAnswered(
+                AndroidRuntime.requestAnswered(
                     ticket: ticket, status: Int(status), headers: Java.texts(headers), body: Java.bytesOf(body),
                     failure: failure.map { Java.text($0) })
             }
         }
+        let pictureRead: @convention(c) (Environment, jclass?, jlong, jobject?) -> Void = { _, _, ticket, bitmap in
+            nonisolated(unsafe) let bitmap = bitmap
+            MainActor.assumeIsolated { AndroidPictures.landed(ticket: ticket, bitmap: bitmap.map { JavaObject($0) }) }
+        }
         let dragHeard: @convention(c) (Environment, jclass?, jlong, jint, jstring?) -> Void = { _, _, number, kind, words in
             nonisolated(unsafe) let words = words
             MainActor.assumeIsolated { AndroidView.find(number)?.heardDrag(kind: kind, words: words.map { Java.text($0) }) }
+        }
+        let partDragged: @convention(c) (Environment, jclass?, jlong, jint, jfloat, jfloat) -> Void = { _, _, number, phase, x, y in
+            MainActor.assumeIsolated { AndroidView.find(number)?.heardPart(phase, x: Double(x), y: Double(y)) }
         }
         let filesDragged: @convention(c) (Environment, jclass?, jlong, jobjectArray?, jobjectArray?) -> Void = {
             _, _, number, addresses, names in
@@ -308,7 +330,7 @@ enum JavaNatives {
             }
         }
         let launched: @convention(c) (Environment, jclass?, jlong, jboolean) -> Void = { _, _, ticket, taken in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.launched(ticket: ticket, taken: taken != 0) }
+            MainActor.assumeIsolated { AndroidRuntime.launched(ticket: ticket, taken: taken != 0) }
         }
         let webNavigating: @convention(c) (Environment, jclass?, jlong, jstring?) -> Void = {
             _, _, number, address in
@@ -368,6 +390,12 @@ enum JavaNatives {
                 list.letGo(cell)
             }
         }
+        let itemsUserScrolled: @convention(c) (Environment, jclass?, jlong) -> Void = { _, _, number in
+            MainActor.assumeIsolated { (AndroidView.find(number) as? AndroidItemsView)?.holders.userScrolled() }
+        }
+        let itemsAtRest: @convention(c) (Environment, jclass?, jlong) -> jboolean = { _, _, number in
+            MainActor.assumeIsolated { (AndroidView.find(number) as? AndroidItemsView)?.rested() == true ? 1 : 0 }
+        }
         let itemsShowing: @convention(c) (Environment, jclass?, jlong, jobjectArray?) -> Void = {
             _, _, number, identities in
             nonisolated(unsafe) let identities = identities
@@ -376,19 +404,19 @@ enum JavaNatives {
             }
         }
         let itemsDistance: @convention(c) (Environment, jclass?, jlong, jint, jint, jint, jint, jint) -> jint = {
-            _, _, number, anchor, start, end, boxStart, boxEnd in
+            _, _, number, alignment, start, end, boxStart, boxEnd in
             MainActor.assumeIsolated {
                 (AndroidView.find(number) as? AndroidItemsView)?.distance(
-                    anchor: anchor, start: start, end: end, boxStart: boxStart, boxEnd: boxEnd) ?? 0
+                    alignment: alignment, start: start, end: end, boxStart: boxStart, boxEnd: boxEnd) ?? 0
             }
         }
         let laidOut: @convention(c) (Environment, jclass?) -> Void = { _, _ in
             MainActor.assumeIsolated {
-                AndroidRenderer.shared?.runtime.frames.laidOut()
+                AndroidRuntime.shared?.runtime.frames.laidOut()
             }
         }
         let reportLaidOut: @convention(c) (Environment, jclass?) -> jboolean = { _, _ in
-            MainActor.assumeIsolated { AndroidRenderer.shared?.runtime.frames.reportLaidOut() == true ? 1 : 0 }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.runtime.frames.reportLaidOut() == true ? 1 : 0 }
         }
         let measure: @convention(c) (Environment, jclass?, jlong, jint, jint) -> jlong = {
             _, _, number, widthSpec, heightSpec in
@@ -416,7 +444,9 @@ enum JavaNatives {
             ("clicked", "(J)V", unsafeBitCast(clicked, to: UnsafeMutableRawPointer.self)),
             ("longClicked", "(J)Z", unsafeBitCast(longClicked, to: UnsafeMutableRawPointer.self)),
             ("accessibilityActed", "(JLjava/lang/String;)Z", unsafeBitCast(accessibilityActed, to: UnsafeMutableRawPointer.self)),
+            ("arrowAsked", "(J)Z", unsafeBitCast(arrowAsked, to: UnsafeMutableRawPointer.self)),
             ("accessibilityStepped", "(JZ)Z", unsafeBitCast(accessibilityStepped, to: UnsafeMutableRawPointer.self)),
+            ("dividerAdjusted", "(JD)Z", unsafeBitCast(dividerAdjusted, to: UnsafeMutableRawPointer.self)),
             ("menuChose", "(JI)V", unsafeBitCast(menuChose, to: UnsafeMutableRawPointer.self)),
             ("keyPressed", "(III)Z", unsafeBitCast(keyPressed, to: UnsafeMutableRawPointer.self)),
             ("keyTaken", "(ZIII)Z", unsafeBitCast(keyTaken, to: UnsafeMutableRawPointer.self)),
@@ -426,16 +456,17 @@ enum JavaNatives {
             ("fingers", "(JIFFFF)V", unsafeBitCast(fingers, to: UnsafeMutableRawPointer.self)),
             ("notched", "(JFF)Z", unsafeBitCast(notched, to: UnsafeMutableRawPointer.self)),
             ("focusChanged", "(JZ)V", unsafeBitCast(focusChanged, to: UnsafeMutableRawPointer.self)),
+            ("focusMoved", "()V", unsafeBitCast(focusMoved, to: UnsafeMutableRawPointer.self)),
             ("destroying", "()V", unsafeBitCast(destroying, to: UnsafeMutableRawPointer.self)),
             ("linkOpened", "(Ljava/lang/String;)V", unsafeBitCast(linkOpened, to: UnsafeMutableRawPointer.self)),
             ("environmentChanged", "()V", unsafeBitCast(environmentChanged, to: UnsafeMutableRawPointer.self)),
-            ("menuOpening", "(JLandroid/view/Menu;)V", unsafeBitCast(menuOpening, to: UnsafeMutableRawPointer.self)),
-            ("tabSelected", "(JI)V", unsafeBitCast(tabSelected, to: UnsafeMutableRawPointer.self)),
+            ("opensMenu", "(JLandroid/view/Menu;)V", unsafeBitCast(opensMenu, to: UnsafeMutableRawPointer.self)),
             ("toggled", "(JZ)V", unsafeBitCast(toggled, to: UnsafeMutableRawPointer.self)),
             ("moved", "(JI)V", unsafeBitCast(moved, to: UnsafeMutableRawPointer.self)),
             ("dragStarted", "(J)V", unsafeBitCast(dragStarted, to: UnsafeMutableRawPointer.self)),
             ("dragCompleted", "(J)V", unsafeBitCast(dragCompleted, to: UnsafeMutableRawPointer.self)),
             ("textChanged", "(JLjava/lang/String;Z)V", unsafeBitCast(textChanged, to: UnsafeMutableRawPointer.self)),
+            ("selectionChanged", "(JIIZ)V", unsafeBitCast(selectionChanged, to: UnsafeMutableRawPointer.self)),
             ("heldWords", "(Ljava/lang/String;IZ)Ljava/lang/String;", unsafeBitCast(heldWords, to: UnsafeMutableRawPointer.self)),
             ("submitted", "(J)V", unsafeBitCast(submitted, to: UnsafeMutableRawPointer.self)),
             ("scrolled", "(J)V", unsafeBitCast(scrolled, to: UnsafeMutableRawPointer.self)),
@@ -452,8 +483,10 @@ enum JavaNatives {
             ("fileRead", "(J[BLjava/lang/String;)V", unsafeBitCast(fileRead, to: UnsafeMutableRawPointer.self)),
             ("requestAnswered", "(JI[Ljava/lang/String;[BLjava/lang/String;)V",
              unsafeBitCast(requestAnswered, to: UnsafeMutableRawPointer.self)),
+            ("pictureRead", "(JLandroid/graphics/Bitmap;)V", unsafeBitCast(pictureRead, to: UnsafeMutableRawPointer.self)),
             ("launched", "(JZ)V", unsafeBitCast(launched, to: UnsafeMutableRawPointer.self)),
             ("dragHeard", "(JILjava/lang/String;)V", unsafeBitCast(dragHeard, to: UnsafeMutableRawPointer.self)),
+            ("partDragged", "(JIFF)V", unsafeBitCast(partDragged, to: UnsafeMutableRawPointer.self)),
             ("filesDragged", "(J[Ljava/lang/String;[Ljava/lang/String;)V",
              unsafeBitCast(filesDragged, to: UnsafeMutableRawPointer.self)),
             ("webNavigating", "(JLjava/lang/String;)V", unsafeBitCast(webNavigating, to: UnsafeMutableRawPointer.self)),
@@ -464,6 +497,8 @@ enum JavaNatives {
             ("itemHeld", "(JJLjava/lang/String;)V", unsafeBitCast(itemHeld, to: UnsafeMutableRawPointer.self)),
             ("itemShown", "(JJLjava/lang/String;)V", unsafeBitCast(itemShown, to: UnsafeMutableRawPointer.self)),
             ("itemLetGo", "(JJ)V", unsafeBitCast(itemLetGo, to: UnsafeMutableRawPointer.self)),
+            ("itemsUserScrolled", "(J)V", unsafeBitCast(itemsUserScrolled, to: UnsafeMutableRawPointer.self)),
+            ("itemsAtRest", "(J)Z", unsafeBitCast(itemsAtRest, to: UnsafeMutableRawPointer.self)),
             ("itemsShowing", "(J[Ljava/lang/String;)V", unsafeBitCast(itemsShowing, to: UnsafeMutableRawPointer.self)),
             ("itemsDistance", "(JIIIII)I", unsafeBitCast(itemsDistance, to: UnsafeMutableRawPointer.self)),
             ("laidOut", "()V", unsafeBitCast(laidOut, to: UnsafeMutableRawPointer.self)),
@@ -475,7 +510,7 @@ enum JavaNatives {
         let functions = env.pointee!.pointee
         guard let host = functions.FindClass(env, "stateui/android/StateUIHost") else {
             functions.ExceptionClear(env)
-            AndroidRenderer.log.error("stateui.android.StateUIHost is missing from the application")
+            AndroidRuntime.log.error("stateui.android.StateUIHost is missing from the application")
             return false
         }
 
@@ -502,12 +537,12 @@ enum JavaNatives {
         nonisolated(unsafe) let root = root
 
         MainActor.assumeIsolated {
-            AndroidStandardStreams.redirect()
+            AndroidLog.redirect()
             Java.env = env
             if Java.classLoader == nil, let loader = Java.callObject(activity, JavaAPI.getClassLoader) {
                 Java.classLoader = JavaObject(loader)
             }
-            AndroidRenderer.start(
+            AndroidRuntime.start(
                 context: JavaObject(Java.jni.NewLocalRef(env, activity)!),
                 root: JavaObject(Java.jni.NewLocalRef(env, root)!),
                 density: density)

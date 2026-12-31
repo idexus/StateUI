@@ -7,7 +7,7 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 /// A ScrollView: a StateUI layout holding UIKit's own scroll view around the document it moves. What the user does
-/// to it is said on the display's frames, by the host layer's reading of it (`ScrollMovement`).
+/// to it is said on the display's frames, by the host layer's reading of it (`UserScroll`).
 /// Design: docs/design/platforms/uikit/layout.md#scrolling
 @MainActor
 final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefreshing, UIKitPageScroller {
@@ -20,20 +20,20 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     /// Asks for the display's frames: the scroller moves, or has something to say.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = ScrollAxes.vertical
+    private(set) var orientations = Orientations.vertical
 
     /// Where the scroller stands, as it last said.
     var offset: Point { scrollerOffset.standing }
 
     /// The user's movement, and its rest.
-    private let movement = ScrollMovement()
+    private let userScroll = UserScroll()
 
-    let scroller = UIScrollView()
+    let scroller: UIScrollView = UIKitEnteringScroller()
     private(set) lazy var refresh = UIKitRefresh(scroller)
     private let document = UIKitScrollDocument()
 
     /// Holds the content in a stack where the scroller was given more than one child.
-    private let wrapper = UIKitStackView(axis: .vertical)
+    private let wrapper = UIKitStackView(orientation: .vertical)
     private var wraps = false
 
     /// Where the scroller stands as the host knows it, and the offset the tree writes (`ScrollerOffset`).
@@ -50,25 +50,25 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
 
     override init() {
         super.init()
-        movement.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
+        userScroll.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
         scroller.delegate = self
         scroller.contentInsetAdjustmentBehavior = .never
+        // A drag takes the keyboard down with the finger. Design: docs/design/types/keyboard.md#the-keyboard-down
+        scroller.keyboardDismissMode = .interactive
         scroller.addSubview(document)
         addSubview(scroller)
         configure(vertical: .automatic, horizontal: .automatic)
     }
 
     /// The content: one child, or several stacked down.
-    override func setItems(_ items: [UIKitLayoutItem]) {
+    @discardableResult
+    override func setItems(_ items: [UIKitLayoutChild]) -> Bool {
         if items.count > 1 { wraps = true }
-        if wraps {
-            wrapper.setItems(items)
-            document.setItems([UIKitLayoutItem(view: wrapper)])
-        } else {
-            document.setItems(items)
-        }
+        let changed = wraps ? wrapper.setItems(items) : document.setItems(items)
+        if wraps { document.setItems([UIKitLayoutChild(view: wrapper)]) }
         forgetMeasurements()
         setNeedsLayout()
+        return changed
     }
 
     override func forgetMeasurements() {
@@ -77,26 +77,26 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
         wrapper.forgetMeasurements()
     }
 
-    /// The scroller's axes, padding, bars, and an offset the tree moved it to.
+    /// The scroller's orientations, padding, bars, and an offset the tree moved it to.
     func apply(
-        axes: ScrollAxes, padding: Insets, verticalBar: ScrollIndicatorVisibility,
+        orientations: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility, offset: Point?
     ) {
-        if axes != self.axes {
-            self.axes = axes
+        if orientations != self.orientations {
+            self.orientations = orientations
             setNeedsLayout()
         }
         configure(vertical: verticalBar, horizontal: horizontalBar)
         document.padding = padding
-        document.axes = axes
+        document.orientations = orientations
 
-        if let target = scrollerOffset.written(offset, axes: axes) {
+        if let target = scrollerOffset.written(offset, orientations: orientations) {
             move(to: target)
         }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
-        document.contentSize(width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        document.contentSize(width: width, height: height)
     }
 
     /// Stands UIKit's scroll view over the whole of the room and the document in it, then an offset the tree wrote
@@ -105,22 +105,37 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     override func arrange(in bounds: Rect) {
         let frame = CGRect(x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height)
         if scroller.frame != frame { scroller.frame = frame }
-        let size = document.documentSize(in: LayoutSize(width: bounds.width, height: bounds.height))
+        let viewport = ScrollArithmetic.viewport(
+            Size(width: bounds.width, height: bounds.height), keeping: kept.clearance)
+        let size = document.documentSize(in: viewport)
         let documentSize = CGSize(width: size.width, height: size.height)
         if document.frame.size != documentSize { document.frame = CGRect(origin: .zero, size: documentSize) }
         if scroller.contentSize != documentSize { scroller.contentSize = documentSize }
-        if let target = scrollerOffset.laidOutNow() { move(to: target) }
+        let turn = room.turned(to: Size(width: bounds.width, height: bounds.height), standing: kept.stands(scroller))
+        if let target = scrollerOffset.laidOutNow() {
+            move(to: target)
+        } else if let end = turn?.end {
+            scroller.contentOffset = native(of: end)
+        }
     }
+
+    /// The room its content scrolls in: one that shrank keeps a scroller at its end there.
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    private var room = ScrollerRoom()
 
     /// What the scroller keeps clear on each edge - the bars a room's scroller reaches under - so its first and last
     /// content scroll out from under them; its offsets are counted from its first content clear of them.
     private let kept = UIKitScrollClearance()
 
+    var scrollClearances = ScrollClearances()
+
     /// Keeps `clearance` clear, the scroller standing where the tree has it - or at its end still where it stood at
     /// its end, a move of its own told as the user's is (`ScrollArithmetic.keptAtEnd`).
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    func keepClear(_ clearance: Clearance) {
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    func applyClearance(_ clearance: Clearance) {
+        guard clearance != kept.clearance else { return }
         kept.keep(clearance, on: scroller) { move in ProgramWrite.perform(move) }
+        setNeedsLayout()
     }
 
     /// The toolkit's offset for the scroller to stand at `offset`, counted from its first content kept clear.
@@ -138,29 +153,30 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     func scrollViewDidScroll(_ scroller: UIScrollView) {
         // A scroll moves whatever stands in the scroller, whoever moved it: a frame read under it is said again.
         laidOut?()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: toolkitStanding) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
     func scrollViewWillBeginDragging(_ scroller: UIScrollView) {
         scrollerOffset.userTookHold()
-        movement.holdBegan()
+        userScroll.holdBegan()
     }
 
     func scrollViewDidEndDragging(_ scroller: UIScrollView, willDecelerate decelerate: Bool) {
-        movement.holdEnded(rests: !decelerate)
+        userScroll.holdEnded(rests: !decelerate)
     }
 
     func scrollViewDidEndDecelerating(_ scroller: UIScrollView) {
-        movement.rest()
+        userScroll.rest()
     }
 
     /// Whether the scroller needs the display's frames.
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     /// One frame of the display: what the scroller has to say, said here and nowhere else.
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to): onOffsetChanged?(from, to)
             case .rested: onScrollStopped?()
@@ -169,11 +185,11 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     }
 
     private func configure(vertical: ScrollIndicatorVisibility, horizontal: ScrollIndicatorVisibility) {
-        scroller.isScrollEnabled = !axes.isEmpty
-        scroller.alwaysBounceVertical = axes.contains(.vertical)
-        scroller.alwaysBounceHorizontal = axes.contains(.horizontal)
-        scroller.showsVerticalScrollIndicator = vertical != .never && axes != .horizontal
-        scroller.showsHorizontalScrollIndicator = horizontal != .never && axes != .vertical
+        scroller.isScrollEnabled = !orientations.isEmpty
+        scroller.alwaysBounceVertical = orientations.contains(.vertical)
+        scroller.alwaysBounceHorizontal = orientations.contains(.horizontal)
+        scroller.showsVerticalScrollIndicator = vertical != .never && orientations != .horizontal
+        scroller.showsHorizontalScrollIndicator = horizontal != .never && orientations != .vertical
     }
 
     /// Moves the scroller to `target`, kept within what it reaches, as the program's move.

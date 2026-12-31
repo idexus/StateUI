@@ -11,7 +11,7 @@ extension UIKitElement {
     /// view holds it - UIKit hands a view's language to none in it - and every element following this one's holds
     /// it again where this one's changed.
     /// Design: docs/design/platforms/uikit/controls.md#the-language-of-the-words
-    func speakLanguage(changed: Set<Prop>) {
+    func speakLanguage(changed: Set<PropertyKey>) {
         for each in changed.contains(.language) ? element.followingLanguage : [element] {
             guard let view = each.uiKit.view else { continue }
             let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view

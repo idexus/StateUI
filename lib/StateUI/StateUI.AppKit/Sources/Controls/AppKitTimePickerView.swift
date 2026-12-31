@@ -11,7 +11,7 @@ import AppKit
 @MainActor
 final class AppKitTimePickerView: NSDatePicker {
     /// What the picker does as the user picks a time.
-    var onChosen: ((ClockTime) -> Void)?
+    var onChosen: ((LocalTime) -> Void)?
 
     init() {
         super.init(frame: .zero)
@@ -26,10 +26,10 @@ final class AppKitTimePickerView: NSDatePicker {
     }
 
     /// The time the picker shows.
-    var time: ClockTime { time(of: dateValue) }
+    var time: LocalTime { time(of: dateValue) }
 
     /// The time shown, added up from midnight around the day; none leaves the time shown.
-    func setTime(_ time: ClockTime?) {
+    func setTime(_ time: LocalTime?) {
         guard let time, let instant = instant(of: CalendarArithmetic.clock(time)) else { return }
         ProgramWrite.perform { dateValue = instant }
     }
@@ -40,7 +40,7 @@ final class AppKitTimePickerView: NSDatePicker {
     }
 
     /// Picks `time` as the user does.
-    func chooseForTesting(_ time: ClockTime) {
+    func chooseForTesting(_ time: LocalTime) {
         guard let instant = instant(of: CalendarArithmetic.clock(time)) else { return }
         dateValue = instant
         changed(self)

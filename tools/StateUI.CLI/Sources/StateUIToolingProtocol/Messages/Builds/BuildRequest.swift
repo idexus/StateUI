@@ -23,11 +23,15 @@ public struct BuildRequest: Codable, Equatable, Sendable {
     public var machine: String?
     /// Where a package is laid, as a file URI; `<workspace>/artifacts/<Name>/<Host>` when left out.
     public var outputUri: String?
+    /// The traits of the application's head the build enables, beside the one naming its host, which its head's
+    /// manifest declares; none when left out.
+    public var traits: [String]?
 
     /// A build of `application` of the project at `projectUri` for `host`.
     public init(
         projectUri: String? = nil, application: String? = nil, host: HostFamily? = nil, configuration: BuildConfiguration? = nil,
-        architecture: Architecture? = nil, device: String? = nil, machine: String? = nil, outputUri: String? = nil
+        architecture: Architecture? = nil, device: String? = nil, machine: String? = nil, outputUri: String? = nil,
+        traits: [String]? = nil
     ) {
         self.projectUri = projectUri
         self.application = application
@@ -37,5 +41,6 @@ public struct BuildRequest: Codable, Equatable, Sendable {
         self.device = device
         self.machine = machine
         self.outputUri = outputUri
+        self.traits = traits
     }
 }

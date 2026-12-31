@@ -54,11 +54,16 @@ and a control's enabled state, a button's and a label's padding, its
 transform as its layer holds it, what VoiceOver meets, a control's font and
 colors, a menu entry's and a bar item's action - never from what the host
 last wrote. A run of a text's words is the label's attributes over the
-letters the host layer's runs place it at (`RunPlace`). A text view takes
+letters the host layer's runs place it at (`TextRunPlace`). A text view takes
 input while the user can edit or select it,
 and is read only while they can select it and not edit it. A color at a point is read from the screen: the view drawn as the
 screen shows it into a bitmap in sRGB - a page's on its controller's view,
-which its background stands on behind its bars. Whether a touch reaches a view is the
+which its background stands on behind its bars. A grid of points shares one
+hierarchy drawing after screen updates. An empty view size, an incomplete draw or a missing
+bitmap makes the sample unavailable. The driver retries for up to 150 steps,
+then reports that it cannot obtain a complete drawing. The tint cases wait for ink and check the same sample that satisfied
+the wait. A missing platform icon or undecodable image is reported at the
+image view. Whether a touch reaches a view is the
 window's own hit testing at that point.
 
 A layout's box and a shape's paint are layers UIKit holds: a box's fill and
@@ -84,12 +89,12 @@ tells the keyboard gone.
 UIKit lets a test send no touch and moves no scene, so the driver hands some
 acts to the host's own entry: the gestures and the pointer to the view's
 listening as the recognizers' states, a drag between views and files dropped
-to the interactions' handlers, a picker's choice, a question's answer and a
-file dialog's to the host, a scene's phases to the renderer, a web view's end
-of content to its delegate, an ItemsView's choice and opening to its
+to the interactions' handlers, a picker's selection, a question's answer and a
+file dialog's to the host, a scene's phases to the runtime, a web view's end
+of content to its delegate, an ItemsView's selection and opening to its
 collection's delegate, and a marker's callout to the map's delegate. A few
 reads are the host's own too: a check's and a picker's state, the menu bar's
-entries, a split view's sidebar material, a layout's blur or glass as given,
+entries, a sidebar view's sidebar material, a layout's blur or glass as given,
 a question's captions, the document picker it presented, what it announced
 and launched, and a transform checked against the layer it composed. The
 driver names each (`byHost`), and a member a case proves only through them is

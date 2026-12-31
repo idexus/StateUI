@@ -9,7 +9,7 @@ import XCTest
 final class GeometryBoundsTests: XCTestCase {
     func testNonfiniteInsetsContributeNoDistanceToEveryHost() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         patch.properties = [
             .padding: .numbers([.nan, 8, .infinity, -4]),
             .margin: .numbers([-12, -.infinity, .nan, 6]),
@@ -26,9 +26,9 @@ final class GeometryBoundsTests: XCTestCase {
 
     func testFiniteSignedInsetsKeepTheirValuesWithoutAToolkitLimit() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         let insets = Insets(start: -16, top: 0.25, end: 1e100, bottom: -1e100)
-        patch.properties = [.padding: insets.propValue, .margin: insets.propValue]
+        patch.properties = [.padding: insets.memberValue, .margin: insets.memberValue]
         runtime.tree.apply(patch, complete: true)
         let element = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(element.insets(.padding), insets)
@@ -38,31 +38,31 @@ final class GeometryBoundsTests: XCTestCase {
 
     func testPlainCarriedInsetsUseTheSameDistanceRule() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         patch.driven = .replace([
-            .padding: HostStateBinding(state: 900, mode: .inOut, kind: .plain, laneKind: .number),
+            .padding: HostStateAttachment(state: 900, direction: .inOut, door: .plain, laneKind: .number),
         ])
         runtime.tree.apply(patch, complete: true)
         _ = runtime.tree.present(states: [900: .lanes([.nan, 8, .infinity, -4])], properties: [:])
         let element = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(element.value(.padding)?.numbers, [0, 8, 0, -4])
-        XCTAssertNil(element.destination(.padding), "a plain channel has no journey")
+        XCTAssertNil(element.destination(.padding), "a plain value has no channel")
         withExtendedLifetime(runtime) {}
     }
 
-    func testAMalformedJourneyKeepsTheDescribedFallback() throws {
+    func testMalformedChannelLanesKeepTheDescribedFallback() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         patch.properties = [.padding: .numbers([2, 4, 6, 8])]
         patch.driven = .replace([
-            .padding: HostStateBinding(state: 900, mode: .inOut, kind: .property, laneKind: .number),
+            .padding: HostStateAttachment(state: 900, direction: .inOut, door: .animated, laneKind: .number),
         ])
         runtime.tree.apply(patch, complete: true)
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: [.nan, 8, .infinity, -4], destination: [-12, -.infinity, .nan, 6], velocity: [0, 0, 0, 0],
-            motion: .none, completion: nil, stopped: 0)
-        let malformed = HostBoundary.value(of: journey)
-        XCTAssertNil(HostBoundary.journey(from: malformed), "the core refuses nonfinite journey images")
+            law: .none, completion: nil, stopped: 0)
+        let malformed = HostBoundary.value(of: standing)
+        XCTAssertNil(HostBoundary.channelLanes(from: malformed), "the core refuses nonfinite channel lanes")
         _ = runtime.tree.present(states: [900: malformed], properties: [:])
         let element = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(element.value(.padding)?.numbers, [2, 4, 6, 8])
@@ -70,17 +70,17 @@ final class GeometryBoundsTests: XCTestCase {
         withExtendedLifetime(runtime) {}
     }
 
-    func testAValidJourneyKeepsItsSignedDistancesAndDestination() throws {
+    func testValidChannelLanesKeepTheirSignedDistancesAndDestination() throws {
         let runtime = HostRuntime.still()
-        var patch = HostPatch(id: .manual("item"), type: .button)
+        var patch = HostPatch(id: .named("item"), type: .button)
         patch.driven = .replace([
-            .padding: HostStateBinding(state: 900, mode: .inOut, kind: .property, laneKind: .number),
+            .padding: HostStateAttachment(state: 900, direction: .inOut, door: .animated, laneKind: .number),
         ])
         runtime.tree.apply(patch, complete: true)
-        let journey = HostJourney(
+        let standing = HostChannelLanes(
             value: [-1, 2, 3, -4], destination: [7, -8, 9, 10], velocity: [0, 0, 0, 0],
-            motion: .spring(), completion: nil, stopped: 0)
-        _ = runtime.tree.present(states: [900: HostBoundary.value(of: journey)], properties: [:])
+            law: .spring(), completion: nil, stopped: 0)
+        _ = runtime.tree.present(states: [900: HostBoundary.value(of: standing)], properties: [:])
         let element = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(element.value(.padding)?.numbers, [-1, 2, 3, -4])
         XCTAssertEqual(element.destination(.padding)?.numbers, [7, -8, 9, 10])
@@ -88,6 +88,10 @@ final class GeometryBoundsTests: XCTestCase {
     }
 
     func testPixelsAreWholeNumbersInt32HoldsOrNothing() {
+        XCTAssertEqual(GeometryArithmetic.pixels(124.0.nextUp, density: 2, rounding: .up), 248)
+        XCTAssertEqual(GeometryArithmetic.pixels(124.0.nextDown, density: 2, rounding: .down), 248)
+        XCTAssertEqual(GeometryArithmetic.pixels(124.00001, density: 2, rounding: .up), 249)
+        XCTAssertEqual(GeometryArithmetic.pixels(123.99999, density: 2, rounding: .down), 247)
         XCTAssertEqual(GeometryArithmetic.pixels(-3.5, density: 2), -7)
         XCTAssertEqual(GeometryArithmetic.pixels(2.2, rounding: .up), 3)
         XCTAssertEqual(GeometryArithmetic.pixels(-2.2, rounding: .down), -3)

@@ -1,1333 +1,1666 @@
-# revision 28.1
+# revision 72.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.area: ✅
+Button.dismissed: ✅
 Button.dragEnded: ✓ dragAndDrop on Button: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.dragStarting: ✓ dragAndDrop on Button: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.dragText: ✓ dragAndDrop on Button: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Button.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.droppedFileTypes: ✓ dropFiles on Button: the drop target's signal told the driver's files, no drag GTK began
 Button.filesDropped: ✓ dropFiles on Button: the drop target's signal told the driver's files, no drag GTK began
-Button.frameChanged: ✅
 Button.gridColumn: ✅
 Button.gridColumnSpan: ✅
 Button.gridRow: ✅
 Button.gridRowSpan: ✅
-Button.held: ✅
-Button.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Button.heldChanged: ✅
 Button.horizontalAlignment: ✅
+Button.interaction: ✅
 Button.isDraggable: ✓ dragAndDrop on Button: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.layoutBody: ✅
+Button.layoutFrame: ✅
+Button.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Button.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Button.longPressed: ✅
 Button.margin: ✅
 Button.panTouchCount: ✅
 Button.panUpdated: ✅
-Button.panXChannel: ✅
-Button.panYChannel: ✅
 Button.pinchUpdated: ✓ pinch on Button: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Button.pointerMoved: ✅
 Button.pointerPressed: ✅
 Button.pointerReleased: ✅
+Button.presentationFrame: ✅
+Button.presentationSample: ✅
 Button.rotationUpdated: ✓ rotate on Button: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Button.splitLength: ✅
 Button.swipeDirections: ✅
 Button.swipeThreshold: ✅
 Button.swiped: ✅
+Button.takesOneTapPerRun: ✅
 Button.tapCount: ✅
 Button.tapped: ✅
+Button.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Button.transition: ✅
+Button.transitionID: ✅
+Button.transitionScope: ✅
 Button.verticalAlignment: ✅
 Canvas.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Canvas.area: ✅
+Canvas.dismissed: ✅
 Canvas.dragEnded: ✓ dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Canvas.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Canvas.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Canvas.dragStarting: ✓ dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Canvas.dragText: ✓ dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Canvas.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Canvas.droppedFileTypes: ✓ dropFiles on Canvas: the drop target's signal told the driver's files, no drag GTK began
 Canvas.filesDropped: ✓ dropFiles on Canvas: the drop target's signal told the driver's files, no drag GTK began
-Canvas.frameChanged: ✅
 Canvas.gridColumn: ✅
 Canvas.gridColumnSpan: ✅
 Canvas.gridRow: ✅
 Canvas.gridRowSpan: ✅
-Canvas.held: ✅
-Canvas.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Canvas.heldChanged: ✅
 Canvas.horizontalAlignment: ✅
+Canvas.interaction: ✅
 Canvas.isDraggable: ✓ dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Canvas.layoutBody: ✅
+Canvas.layoutFrame: ✅
+Canvas.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Canvas.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Canvas.longPressed: ✅
 Canvas.margin: ✅
 Canvas.panTouchCount: ✅
 Canvas.panUpdated: ✅
-Canvas.panXChannel: ✅
-Canvas.panYChannel: ✅
 Canvas.pinchUpdated: ✓ pinch on Canvas: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Canvas.pointerMoved: ✅
 Canvas.pointerPressed: ✅
 Canvas.pointerReleased: ✅
+Canvas.presentationFrame: ✅
+Canvas.presentationSample: ✅
 Canvas.rotationUpdated: ✓ rotate on Canvas: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Canvas.splitLength: ✅
 Canvas.swipeDirections: ✅
 Canvas.swipeThreshold: ✅
 Canvas.swiped: ✅
+Canvas.takesOneTapPerRun: ✅
 Canvas.tapCount: ✅
 Canvas.tapped: ✅
+Canvas.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Canvas.transition: ✅
+Canvas.transitionID: ✅
+Canvas.transitionScope: ✅
 Canvas.verticalAlignment: ✅
 Capsule.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Capsule.area: ✅
+Capsule.dismissed: ✅
 Capsule.dragEnded: ✓ dragAndDrop on Capsule: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Capsule.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Capsule.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Capsule.dragStarting: ✓ dragAndDrop on Capsule: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Capsule.dragText: ✓ dragAndDrop on Capsule: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Capsule.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Capsule.droppedFileTypes: ✓ dropFiles on Capsule: the drop target's signal told the driver's files, no drag GTK began
 Capsule.filesDropped: ✓ dropFiles on Capsule: the drop target's signal told the driver's files, no drag GTK began
-Capsule.frameChanged: ✅
 Capsule.gridColumn: ✅
 Capsule.gridColumnSpan: ✅
 Capsule.gridRow: ✅
 Capsule.gridRowSpan: ✅
-Capsule.held: ✅
-Capsule.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Capsule.heldChanged: ✅
 Capsule.horizontalAlignment: ✅
+Capsule.interaction: ✅
 Capsule.isDraggable: ✓ dragAndDrop on Capsule: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Capsule.layoutBody: ✅
+Capsule.layoutFrame: ✅
+Capsule.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Capsule.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Capsule.longPressed: ✅
 Capsule.margin: ✅
 Capsule.panTouchCount: ✅
 Capsule.panUpdated: ✅
-Capsule.panXChannel: ✅
-Capsule.panYChannel: ✅
 Capsule.pinchUpdated: ✓ pinch on Capsule: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Capsule.pointerMoved: ✅
 Capsule.pointerPressed: ✅
 Capsule.pointerReleased: ✅
+Capsule.presentationFrame: ✅
+Capsule.presentationSample: ✅
 Capsule.rotationUpdated: ✓ rotate on Capsule: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Capsule.splitLength: ✅
 Capsule.swipeDirections: ✅
 Capsule.swipeThreshold: ✅
 Capsule.swiped: ✅
+Capsule.takesOneTapPerRun: ✅
 Capsule.tapCount: ✅
 Capsule.tapped: ✅
+Capsule.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Capsule.transition: ✅
+Capsule.transitionID: ✅
+Capsule.transitionScope: ✅
 Capsule.verticalAlignment: ✅
-CheckBox.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.area: ✅
-CheckBox.dragEnded: ✓ dragAndDrop on CheckBox: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.dragStarting: ✓ dragAndDrop on CheckBox: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.dragText: ✓ dragAndDrop on CheckBox: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.droppedFileTypes: ✓ dropFiles on CheckBox: the drop target's signal told the driver's files, no drag GTK began
-CheckBox.filesDropped: ✓ dropFiles on CheckBox: the drop target's signal told the driver's files, no drag GTK began
-CheckBox.frameChanged: ✅
-CheckBox.gridColumn: ✅
-CheckBox.gridColumnSpan: ✅
-CheckBox.gridRow: ✅
-CheckBox.gridRowSpan: ✅
-CheckBox.held: ✅
-CheckBox.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-CheckBox.horizontalAlignment: ✅
-CheckBox.isDraggable: ✓ dragAndDrop on CheckBox: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.layoutBody: ✅
-CheckBox.margin: ✅
-CheckBox.panTouchCount: ✅
-CheckBox.panUpdated: ✅
-CheckBox.panXChannel: ✅
-CheckBox.panYChannel: ✅
-CheckBox.pinchUpdated: ✓ pinch on CheckBox: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-CheckBox.pointerMoved: ✅
-CheckBox.pointerPressed: ✅
-CheckBox.pointerReleased: ✅
-CheckBox.rotationUpdated: ✓ rotate on CheckBox: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-CheckBox.swipeDirections: ✅
-CheckBox.swipeThreshold: ✅
-CheckBox.swiped: ✅
-CheckBox.tapCount: ✅
-CheckBox.tapped: ✅
-CheckBox.verticalAlignment: ✅
 ColorPicker.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.area: ✅
+ColorPicker.dismissed: ✅
 ColorPicker.dragEnded: ✓ dragAndDrop on ColorPicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.dragStarting: ✓ dragAndDrop on ColorPicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.dragText: ✓ dragAndDrop on ColorPicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-ColorPicker.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.droppedFileTypes: ✓ dropFiles on ColorPicker: the drop target's signal told the driver's files, no drag GTK began
 ColorPicker.filesDropped: ✓ dropFiles on ColorPicker: the drop target's signal told the driver's files, no drag GTK began
-ColorPicker.frameChanged: ✅
 ColorPicker.gridColumn: ✅
 ColorPicker.gridColumnSpan: ✅
 ColorPicker.gridRow: ✅
 ColorPicker.gridRowSpan: ✅
-ColorPicker.held: ✅
-ColorPicker.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ColorPicker.heldChanged: ✅
 ColorPicker.horizontalAlignment: ✅
+ColorPicker.interaction: ✅
 ColorPicker.isDraggable: ✓ dragAndDrop on ColorPicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.layoutBody: ✅
+ColorPicker.layoutFrame: ✅
+ColorPicker.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+ColorPicker.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ColorPicker.longPressed: ✅
 ColorPicker.margin: ✅
 ColorPicker.panTouchCount: ✅
 ColorPicker.panUpdated: ✅
-ColorPicker.panXChannel: ✅
-ColorPicker.panYChannel: ✅
 ColorPicker.pinchUpdated: ✓ pinch on ColorPicker: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 ColorPicker.pointerMoved: ✅
 ColorPicker.pointerPressed: ✅
 ColorPicker.pointerReleased: ✅
+ColorPicker.presentationFrame: ✅
+ColorPicker.presentationSample: ✅
 ColorPicker.rotationUpdated: ✓ rotate on ColorPicker: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+ColorPicker.splitLength: ✅
 ColorPicker.swipeDirections: ✅
 ColorPicker.swipeThreshold: ✅
 ColorPicker.swiped: ✅
+ColorPicker.takesOneTapPerRun: ✅
 ColorPicker.tapCount: ✅
 ColorPicker.tapped: ✅
+ColorPicker.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+ColorPicker.transition: ✅
+ColorPicker.transitionID: ✅
+ColorPicker.transitionScope: ✅
 ColorPicker.verticalAlignment: ✅
 DatePicker.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 DatePicker.area: ✅
+DatePicker.dismissed: ✅
 DatePicker.dragEnded: ✓ dragAndDrop on DatePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 DatePicker.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 DatePicker.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 DatePicker.dragStarting: ✓ dragAndDrop on DatePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 DatePicker.dragText: ✓ dragAndDrop on DatePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-DatePicker.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 DatePicker.droppedFileTypes: ✓ dropFiles on DatePicker: the drop target's signal told the driver's files, no drag GTK began
 DatePicker.filesDropped: ✓ dropFiles on DatePicker: the drop target's signal told the driver's files, no drag GTK began
-DatePicker.frameChanged: ✅
 DatePicker.gridColumn: ✅
 DatePicker.gridColumnSpan: ✅
 DatePicker.gridRow: ✅
 DatePicker.gridRowSpan: ✅
-DatePicker.held: ✅
-DatePicker.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+DatePicker.heldChanged: ✅
 DatePicker.horizontalAlignment: ✅
+DatePicker.interaction: ✅
 DatePicker.isDraggable: ✓ dragAndDrop on DatePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 DatePicker.layoutBody: ✅
+DatePicker.layoutFrame: ✅
+DatePicker.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+DatePicker.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+DatePicker.longPressed: ✅
 DatePicker.margin: ✅
 DatePicker.panTouchCount: ✅
 DatePicker.panUpdated: ✅
-DatePicker.panXChannel: ✅
-DatePicker.panYChannel: ✅
 DatePicker.pinchUpdated: ✓ pinch on DatePicker: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 DatePicker.pointerMoved: ✅
 DatePicker.pointerPressed: ✅
 DatePicker.pointerReleased: ✅
+DatePicker.presentationFrame: ✅
+DatePicker.presentationSample: ✅
 DatePicker.rotationUpdated: ✓ rotate on DatePicker: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+DatePicker.splitLength: ✅
 DatePicker.swipeDirections: ✅
 DatePicker.swipeThreshold: ✅
 DatePicker.swiped: ✅
+DatePicker.takesOneTapPerRun: ✅
 DatePicker.tapCount: ✅
 DatePicker.tapped: ✅
+DatePicker.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+DatePicker.transition: ✅
+DatePicker.transitionID: ✅
+DatePicker.transitionScope: ✅
 DatePicker.verticalAlignment: ✅
 Ellipse.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Ellipse.area: ✅
+Ellipse.dismissed: ✅
 Ellipse.dragEnded: ✓ dragAndDrop on Ellipse: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Ellipse.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Ellipse.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Ellipse.dragStarting: ✓ dragAndDrop on Ellipse: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Ellipse.dragText: ✓ dragAndDrop on Ellipse: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Ellipse.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Ellipse.droppedFileTypes: ✓ dropFiles on Ellipse: the drop target's signal told the driver's files, no drag GTK began
 Ellipse.filesDropped: ✓ dropFiles on Ellipse: the drop target's signal told the driver's files, no drag GTK began
-Ellipse.frameChanged: ✅
 Ellipse.gridColumn: ✅
 Ellipse.gridColumnSpan: ✅
 Ellipse.gridRow: ✅
 Ellipse.gridRowSpan: ✅
-Ellipse.held: ✅
-Ellipse.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Ellipse.heldChanged: ✅
 Ellipse.horizontalAlignment: ✅
+Ellipse.interaction: ✅
 Ellipse.isDraggable: ✓ dragAndDrop on Ellipse: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Ellipse.layoutBody: ✅
+Ellipse.layoutFrame: ✅
+Ellipse.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Ellipse.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Ellipse.longPressed: ✅
 Ellipse.margin: ✅
 Ellipse.panTouchCount: ✅
 Ellipse.panUpdated: ✅
-Ellipse.panXChannel: ✅
-Ellipse.panYChannel: ✅
 Ellipse.pinchUpdated: ✓ pinch on Ellipse: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Ellipse.pointerMoved: ✅
 Ellipse.pointerPressed: ✅
 Ellipse.pointerReleased: ✅
+Ellipse.presentationFrame: ✅
+Ellipse.presentationSample: ✅
 Ellipse.rotationUpdated: ✓ rotate on Ellipse: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Ellipse.splitLength: ✅
 Ellipse.swipeDirections: ✅
 Ellipse.swipeThreshold: ✅
 Ellipse.swiped: ✅
+Ellipse.takesOneTapPerRun: ✅
 Ellipse.tapCount: ✅
 Ellipse.tapped: ✅
+Ellipse.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Ellipse.transition: ✅
+Ellipse.transitionID: ✅
+Ellipse.transitionScope: ✅
 Ellipse.verticalAlignment: ✅
-Fill.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Fill.area: ✅
-Fill.dragEnded: ✓ dragAndDrop on Fill: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Fill.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Fill.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Fill.dragStarting: ✓ dragAndDrop on Fill: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Fill.dragText: ✓ dragAndDrop on Fill: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Fill.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Fill.droppedFileTypes: ✓ dropFiles on Fill: the drop target's signal told the driver's files, no drag GTK began
-Fill.filesDropped: ✓ dropFiles on Fill: the drop target's signal told the driver's files, no drag GTK began
-Fill.frameChanged: ✅
-Fill.gridColumn: ✅
-Fill.gridColumnSpan: ✅
-Fill.gridRow: ✅
-Fill.gridRowSpan: ✅
-Fill.held: ✅
-Fill.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-Fill.horizontalAlignment: ✅
-Fill.isDraggable: ✓ dragAndDrop on Fill: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Fill.layoutBody: ✅
-Fill.margin: ✅
-Fill.panTouchCount: ✅
-Fill.panUpdated: ✅
-Fill.panXChannel: ✅
-Fill.panYChannel: ✅
-Fill.pinchUpdated: ✓ pinch on Fill: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-Fill.pointerMoved: ✅
-Fill.pointerPressed: ✅
-Fill.pointerReleased: ✅
-Fill.rotationUpdated: ✓ rotate on Fill: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-Fill.swipeDirections: ✅
-Fill.swipeThreshold: ✅
-Fill.swiped: ✅
-Fill.tapCount: ✅
-Fill.tapped: ✅
-Fill.verticalAlignment: ✅
 Grid.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Grid.area: ✅
+Grid.dismissed: ✅
 Grid.dragEnded: ✓ dragAndDrop on Grid: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Grid.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Grid.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Grid.dragStarting: ✓ dragAndDrop on Grid: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Grid.dragText: ✓ dragAndDrop on Grid: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Grid.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Grid.droppedFileTypes: ✓ dropFiles on Grid: the drop target's signal told the driver's files, no drag GTK began
 Grid.filesDropped: ✓ dropFiles on Grid: the drop target's signal told the driver's files, no drag GTK began
-Grid.frameChanged: ✅
 Grid.gridColumn: ✅
 Grid.gridColumnSpan: ✅
 Grid.gridRow: ✅
 Grid.gridRowSpan: ✅
-Grid.held: ✅
-Grid.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Grid.heldChanged: ✅
 Grid.horizontalAlignment: ✅
+Grid.interaction: ✅
 Grid.isDraggable: ✓ dragAndDrop on Grid: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Grid.layoutBody: ✅
+Grid.layoutFrame: ✅
+Grid.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Grid.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Grid.longPressed: ✅
 Grid.margin: ✅
 Grid.panTouchCount: ✅
 Grid.panUpdated: ✅
-Grid.panXChannel: ✅
-Grid.panYChannel: ✅
 Grid.pinchUpdated: ✓ pinch on Grid: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Grid.pointerMoved: ✅
 Grid.pointerPressed: ✅
 Grid.pointerReleased: ✅
+Grid.presentationFrame: ✅
+Grid.presentationSample: ✅
 Grid.rotationUpdated: ✓ rotate on Grid: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Grid.splitLength: ✅
 Grid.swipeDirections: ✅
 Grid.swipeThreshold: ✅
 Grid.swiped: ✅
+Grid.takesOneTapPerRun: ✅
 Grid.tapCount: ✅
 Grid.tapped: ✅
+Grid.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Grid.transition: ✅
+Grid.transitionID: ✅
+Grid.transitionScope: ✅
 Grid.verticalAlignment: ✅
-HStack.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-HStack.area: ✅
-HStack.dragEnded: ✓ dragAndDrop on HStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-HStack.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-HStack.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-HStack.dragStarting: ✓ dragAndDrop on HStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-HStack.dragText: ✓ dragAndDrop on HStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-HStack.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-HStack.droppedFileTypes: ✓ dropFiles on HStack: the drop target's signal told the driver's files, no drag GTK began
-HStack.filesDropped: ✓ dropFiles on HStack: the drop target's signal told the driver's files, no drag GTK began
-HStack.frameChanged: ✅
-HStack.gridColumn: ✅
-HStack.gridColumnSpan: ✅
-HStack.gridRow: ✅
-HStack.gridRowSpan: ✅
-HStack.held: ✅
-HStack.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-HStack.horizontalAlignment: ✅
-HStack.isDraggable: ✓ dragAndDrop on HStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-HStack.layoutBody: ✅
-HStack.margin: ✅
-HStack.panTouchCount: ✅
-HStack.panUpdated: ✅
-HStack.panXChannel: ✅
-HStack.panYChannel: ✅
-HStack.pinchUpdated: ✓ pinch on HStack: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-HStack.pointerMoved: ✅
-HStack.pointerPressed: ✅
-HStack.pointerReleased: ✅
-HStack.rotationUpdated: ✓ rotate on HStack: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-HStack.swipeDirections: ✅
-HStack.swipeThreshold: ✅
-HStack.swiped: ✅
-HStack.tapCount: ✅
-HStack.tapped: ✅
-HStack.verticalAlignment: ✅
 Image.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Image.area: ✅
+Image.dismissed: ✅
 Image.dragEnded: ✓ dragAndDrop on Image: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Image.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Image.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Image.dragStarting: ✓ dragAndDrop on Image: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Image.dragText: ✓ dragAndDrop on Image: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Image.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Image.droppedFileTypes: ✓ dropFiles on Image: the drop target's signal told the driver's files, no drag GTK began
 Image.filesDropped: ✓ dropFiles on Image: the drop target's signal told the driver's files, no drag GTK began
-Image.frameChanged: ✅
 Image.gridColumn: ✅
 Image.gridColumnSpan: ✅
 Image.gridRow: ✅
 Image.gridRowSpan: ✅
-Image.held: ✅
-Image.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Image.heldChanged: ✅
 Image.horizontalAlignment: ✅
+Image.interaction: ✅
 Image.isDraggable: ✓ dragAndDrop on Image: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Image.layoutBody: ✅
+Image.layoutFrame: ✅
+Image.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Image.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Image.longPressed: ✅
 Image.margin: ✅
 Image.panTouchCount: ✅
 Image.panUpdated: ✅
-Image.panXChannel: ✅
-Image.panYChannel: ✅
 Image.pinchUpdated: ✓ pinch on Image: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Image.pointerMoved: ✅
 Image.pointerPressed: ✅
 Image.pointerReleased: ✅
+Image.presentationFrame: ✅
+Image.presentationSample: ✅
 Image.rotationUpdated: ✓ rotate on Image: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Image.splitLength: ✅
 Image.swipeDirections: ✅
 Image.swipeThreshold: ✅
 Image.swiped: ✅
+Image.takesOneTapPerRun: ✅
 Image.tapCount: ✅
 Image.tapped: ✅
+Image.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Image.transition: ✅
+Image.transitionID: ✅
+Image.transitionScope: ✅
 Image.verticalAlignment: ✅
 ItemsView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ItemsView.area: ✅
+ItemsView.dismissed: ✅
 ItemsView.dragEnded: ✓ dragAndDrop on ItemsView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ItemsView.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ItemsView.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ItemsView.dragStarting: ✓ dragAndDrop on ItemsView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ItemsView.dragText: ✓ dragAndDrop on ItemsView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-ItemsView.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ItemsView.droppedFileTypes: ✓ dropFiles on ItemsView: the drop target's signal told the driver's files, no drag GTK began
 ItemsView.filesDropped: ✓ dropFiles on ItemsView: the drop target's signal told the driver's files, no drag GTK began
-ItemsView.frameChanged: ✅
 ItemsView.gridColumn: ✅
 ItemsView.gridColumnSpan: ✅
 ItemsView.gridRow: ✅
 ItemsView.gridRowSpan: ✅
-ItemsView.held: ✅
-ItemsView.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ItemsView.heldChanged: ✅
 ItemsView.horizontalAlignment: ✅
+ItemsView.interaction: ✅
 ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ItemsView.layoutBody: ✅
+ItemsView.layoutFrame: ✅
+ItemsView.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+ItemsView.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ItemsView.longPressed: ✅
 ItemsView.margin: ✅
 ItemsView.panTouchCount: ✅
 ItemsView.panUpdated: ✅
-ItemsView.panXChannel: ✅
-ItemsView.panYChannel: ✅
 ItemsView.pinchUpdated: ✓ pinch on ItemsView: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 ItemsView.pointerMoved: ✅
 ItemsView.pointerPressed: ✅
 ItemsView.pointerReleased: ✅
+ItemsView.presentationFrame: ✅
+ItemsView.presentationSample: ✅
 ItemsView.rotationUpdated: ✓ rotate on ItemsView: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+ItemsView.splitLength: ✅
 ItemsView.swipeDirections: ✅
 ItemsView.swipeThreshold: ✅
 ItemsView.swiped: ✅
+ItemsView.takesOneTapPerRun: ✅
 ItemsView.tapCount: ✅
 ItemsView.tapped: ✅
+ItemsView.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+ItemsView.transition: ✅
+ItemsView.transitionID: ✅
+ItemsView.transitionScope: ✅
 ItemsView.verticalAlignment: ✅
+Layout.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.area: ✅
+Layout.dismissed: ✅
+Layout.dragEnded: ✓ dragAndDrop on Layout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.dragStarting: ✓ dragAndDrop on Layout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.dragText: ✓ dragAndDrop on Layout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.droppedFileTypes: ✓ dropFiles on Layout: the drop target's signal told the driver's files, no drag GTK began
+Layout.filesDropped: ✓ dropFiles on Layout: the drop target's signal told the driver's files, no drag GTK began
+Layout.gridColumn: ✅
+Layout.gridColumnSpan: ✅
+Layout.gridRow: ✅
+Layout.gridRowSpan: ✅
+Layout.heldChanged: ✅
+Layout.horizontalAlignment: ✅
+Layout.interaction: ✅
+Layout.isDraggable: ✓ dragAndDrop on Layout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.layoutBody: ✅
+Layout.layoutFrame: ✅
+Layout.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Layout.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Layout.longPressed: ✅
+Layout.margin: ✅
+Layout.panTouchCount: ✅
+Layout.panUpdated: ✅
+Layout.pinchUpdated: ✓ pinch on Layout: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+Layout.pointerMoved: ✅
+Layout.pointerPressed: ✅
+Layout.pointerReleased: ✅
+Layout.presentationFrame: ✅
+Layout.presentationSample: ✅
+Layout.rotationUpdated: ✓ rotate on Layout: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Layout.splitLength: ✅
+Layout.swipeDirections: ✅
+Layout.swipeThreshold: ✅
+Layout.swiped: ✅
+Layout.takesOneTapPerRun: ✅
+Layout.tapCount: ✅
+Layout.tapped: ✅
+Layout.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Layout.transition: ✅
+Layout.transitionID: ✅
+Layout.transitionScope: ✅
+Layout.verticalAlignment: ✅
 Line.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.area: ✅
+Line.dismissed: ✅
 Line.dragEnded: ✓ dragAndDrop on Line: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.dragStarting: ✓ dragAndDrop on Line: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.dragText: ✓ dragAndDrop on Line: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Line.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.droppedFileTypes: ✓ dropFiles on Line: the drop target's signal told the driver's files, no drag GTK began
 Line.filesDropped: ✓ dropFiles on Line: the drop target's signal told the driver's files, no drag GTK began
-Line.frameChanged: ✅
 Line.gridColumn: ✅
 Line.gridColumnSpan: ✅
 Line.gridRow: ✅
 Line.gridRowSpan: ✅
-Line.held: ✅
-Line.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Line.heldChanged: ✅
 Line.horizontalAlignment: ✅
+Line.interaction: ✅
 Line.isDraggable: ✓ dragAndDrop on Line: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.layoutBody: ✅
+Line.layoutFrame: ✅
+Line.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Line.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Line.longPressed: ✅
 Line.margin: ✅
 Line.panTouchCount: ✅
 Line.panUpdated: ✅
-Line.panXChannel: ✅
-Line.panYChannel: ✅
 Line.pinchUpdated: ✓ pinch on Line: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Line.pointerMoved: ✅
 Line.pointerPressed: ✅
 Line.pointerReleased: ✅
+Line.presentationFrame: ✅
+Line.presentationSample: ✅
 Line.rotationUpdated: ✓ rotate on Line: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Line.splitLength: ✅
 Line.swipeDirections: ✅
 Line.swipeThreshold: ✅
 Line.swiped: ✅
+Line.takesOneTapPerRun: ✅
 Line.tapCount: ✅
 Line.tapped: ✅
+Line.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Line.transition: ✅
+Line.transitionID: ✅
+Line.transitionScope: ✅
 Line.verticalAlignment: ✅
-Link.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.area: ✅
-Link.dragEnded: ✓ dragAndDrop on Link: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.dragStarting: ✓ dragAndDrop on Link: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.dragText: ✓ dragAndDrop on Link: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.droppedFileTypes: ✓ dropFiles on Link: the drop target's signal told the driver's files, no drag GTK began
-Link.filesDropped: ✓ dropFiles on Link: the drop target's signal told the driver's files, no drag GTK began
-Link.frameChanged: ✅
-Link.gridColumn: ✅
-Link.gridColumnSpan: ✅
-Link.gridRow: ✅
-Link.gridRowSpan: ✅
-Link.held: ✅
-Link.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-Link.horizontalAlignment: ✅
-Link.isDraggable: ✓ dragAndDrop on Link: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Link.layoutBody: ✅
-Link.margin: ✅
-Link.panTouchCount: ✅
-Link.panUpdated: ✅
-Link.panXChannel: ✅
-Link.panYChannel: ✅
-Link.pinchUpdated: ✓ pinch on Link: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-Link.pointerMoved: ✅
-Link.pointerPressed: ✅
-Link.pointerReleased: ✅
-Link.rotationUpdated: ✓ rotate on Link: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-Link.swipeDirections: ✅
-Link.swipeThreshold: ✅
-Link.swiped: ✅
-Link.tapCount: ✅
-Link.tapped: ✅
-Link.verticalAlignment: ✅
 Map.allowsDrop: 🧩
 Map.area: 🧩
+Map.dismissed: 🧩
 Map.dragEnded: 🧩
 Map.dragEntered: 🧩
 Map.dragExited: 🧩
 Map.dragStarting: 🧩
 Map.dragText: 🧩
-Map.dropped: 🧩
 Map.droppedFileTypes: 🧩
 Map.filesDropped: 🧩
-Map.frameChanged: 🧩
 Map.gridColumn: 🧩
 Map.gridColumnSpan: 🧩
 Map.gridRow: 🧩
 Map.gridRowSpan: 🧩
-Map.held: 🧩
-Map.holdDuration: 🧩
+Map.heldChanged: 🧩
 Map.horizontalAlignment: 🧩
+Map.interaction: 🧩
 Map.isDraggable: 🧩
 Map.layoutBody: 🧩
+Map.layoutFrame: 🧩
+Map.localDragScope: 🧩
+Map.longPressDuration: 🧩
+Map.longPressed: 🧩
 Map.margin: 🧩
 Map.panTouchCount: 🧩
 Map.panUpdated: 🧩
-Map.panXChannel: 🧩
-Map.panYChannel: 🧩
 Map.pinchUpdated: 🧩
 Map.pointerMoved: 🧩
 Map.pointerPressed: 🧩
 Map.pointerReleased: 🧩
+Map.presentationFrame: 🧩
+Map.presentationSample: 🧩
 Map.rotationUpdated: 🧩
+Map.splitLength: 🧩
 Map.swipeDirections: 🧩
 Map.swipeThreshold: 🧩
 Map.swiped: 🧩
+Map.takesOneTapPerRun: 🧩
 Map.tapCount: 🧩
 Map.tapped: 🧩
+Map.textDropped: 🧩
+Map.transition: 🧩
+Map.transitionID: 🧩
+Map.transitionScope: 🧩
 Map.verticalAlignment: 🧩
-MotionLayout.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-MotionLayout.area: ✅
-MotionLayout.dragEnded: ✓ dragAndDrop on MotionLayout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-MotionLayout.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-MotionLayout.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-MotionLayout.dragStarting: ✓ dragAndDrop on MotionLayout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-MotionLayout.dragText: ✓ dragAndDrop on MotionLayout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-MotionLayout.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-MotionLayout.droppedFileTypes: ✓ dropFiles on MotionLayout: the drop target's signal told the driver's files, no drag GTK began
-MotionLayout.filesDropped: ✓ dropFiles on MotionLayout: the drop target's signal told the driver's files, no drag GTK began
-MotionLayout.frameChanged: ✅
-MotionLayout.gridColumn: ✅
-MotionLayout.gridColumnSpan: ✅
-MotionLayout.gridRow: ✅
-MotionLayout.gridRowSpan: ✅
-MotionLayout.held: ✅
-MotionLayout.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-MotionLayout.horizontalAlignment: ✅
-MotionLayout.isDraggable: ✓ dragAndDrop on MotionLayout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-MotionLayout.layoutBody: ✅
-MotionLayout.margin: ✅
-MotionLayout.panTouchCount: ✅
-MotionLayout.panUpdated: ✅
-MotionLayout.panXChannel: ✅
-MotionLayout.panYChannel: ✅
-MotionLayout.pinchUpdated: ✓ pinch on MotionLayout: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-MotionLayout.pointerMoved: ✅
-MotionLayout.pointerPressed: ✅
-MotionLayout.pointerReleased: ✅
-MotionLayout.rotationUpdated: ✓ rotate on MotionLayout: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-MotionLayout.swipeDirections: ✅
-MotionLayout.swipeThreshold: ✅
-MotionLayout.swiped: ✅
-MotionLayout.tapCount: ✅
-MotionLayout.tapped: ✅
-MotionLayout.verticalAlignment: ✅
 Path.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Path.area: ✅
+Path.dismissed: ✅
 Path.dragEnded: ✓ dragAndDrop on Path: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Path.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Path.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Path.dragStarting: ✓ dragAndDrop on Path: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Path.dragText: ✓ dragAndDrop on Path: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Path.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Path.droppedFileTypes: ✓ dropFiles on Path: the drop target's signal told the driver's files, no drag GTK began
 Path.filesDropped: ✓ dropFiles on Path: the drop target's signal told the driver's files, no drag GTK began
-Path.frameChanged: ✅
 Path.gridColumn: ✅
 Path.gridColumnSpan: ✅
 Path.gridRow: ✅
 Path.gridRowSpan: ✅
-Path.held: ✅
-Path.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Path.heldChanged: ✅
 Path.horizontalAlignment: ✅
+Path.interaction: ✅
 Path.isDraggable: ✓ dragAndDrop on Path: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Path.layoutBody: ✅
+Path.layoutFrame: ✅
+Path.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Path.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Path.longPressed: ✅
 Path.margin: ✅
 Path.panTouchCount: ✅
 Path.panUpdated: ✅
-Path.panXChannel: ✅
-Path.panYChannel: ✅
 Path.pinchUpdated: ✓ pinch on Path: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Path.pointerMoved: ✅
 Path.pointerPressed: ✅
 Path.pointerReleased: ✅
+Path.presentationFrame: ✅
+Path.presentationSample: ✅
 Path.rotationUpdated: ✓ rotate on Path: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Path.splitLength: ✅
 Path.swipeDirections: ✅
 Path.swipeThreshold: ✅
 Path.swiped: ✅
+Path.takesOneTapPerRun: ✅
 Path.tapCount: ✅
 Path.tapped: ✅
+Path.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Path.transition: ✅
+Path.transitionID: ✅
+Path.transitionScope: ✅
 Path.verticalAlignment: ✅
 Picker.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Picker.area: ✅
+Picker.dismissed: ✅
 Picker.dragEnded: ✓ dragAndDrop on Picker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Picker.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Picker.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Picker.dragStarting: ✓ dragAndDrop on Picker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Picker.dragText: ✓ dragAndDrop on Picker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Picker.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Picker.droppedFileTypes: ✓ dropFiles on Picker: the drop target's signal told the driver's files, no drag GTK began
 Picker.filesDropped: ✓ dropFiles on Picker: the drop target's signal told the driver's files, no drag GTK began
-Picker.frameChanged: ✅
 Picker.gridColumn: ✅
 Picker.gridColumnSpan: ✅
 Picker.gridRow: ✅
 Picker.gridRowSpan: ✅
-Picker.held: ✅
-Picker.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Picker.heldChanged: ✅
 Picker.horizontalAlignment: ✅
+Picker.interaction: ✅
 Picker.isDraggable: ✓ dragAndDrop on Picker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Picker.layoutBody: ✅
+Picker.layoutFrame: ✅
+Picker.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Picker.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Picker.longPressed: ✅
 Picker.margin: ✅
 Picker.panTouchCount: ✅
 Picker.panUpdated: ✅
-Picker.panXChannel: ✅
-Picker.panYChannel: ✅
 Picker.pinchUpdated: ✓ pinch on Picker: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Picker.pointerMoved: ✅
 Picker.pointerPressed: ✅
 Picker.pointerReleased: ✅
+Picker.presentationFrame: ✅
+Picker.presentationSample: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Picker.splitLength: ✅
 Picker.swipeDirections: ✅
 Picker.swipeThreshold: ✅
 Picker.swiped: ✅
+Picker.takesOneTapPerRun: ✅
 Picker.tapCount: ✅
 Picker.tapped: ✅
+Picker.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Picker.transition: ✅
+Picker.transitionID: ✅
+Picker.transitionScope: ✅
 Picker.verticalAlignment: ✅
 Polygon.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.area: ✅
+Polygon.dismissed: ✅
 Polygon.dragEnded: ✓ dragAndDrop on Polygon: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.dragStarting: ✓ dragAndDrop on Polygon: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.dragText: ✓ dragAndDrop on Polygon: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Polygon.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.droppedFileTypes: ✓ dropFiles on Polygon: the drop target's signal told the driver's files, no drag GTK began
 Polygon.filesDropped: ✓ dropFiles on Polygon: the drop target's signal told the driver's files, no drag GTK began
-Polygon.frameChanged: ✅
 Polygon.gridColumn: ✅
 Polygon.gridColumnSpan: ✅
 Polygon.gridRow: ✅
 Polygon.gridRowSpan: ✅
-Polygon.held: ✅
-Polygon.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Polygon.heldChanged: ✅
 Polygon.horizontalAlignment: ✅
+Polygon.interaction: ✅
 Polygon.isDraggable: ✓ dragAndDrop on Polygon: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.layoutBody: ✅
+Polygon.layoutFrame: ✅
+Polygon.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Polygon.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Polygon.longPressed: ✅
 Polygon.margin: ✅
 Polygon.panTouchCount: ✅
 Polygon.panUpdated: ✅
-Polygon.panXChannel: ✅
-Polygon.panYChannel: ✅
 Polygon.pinchUpdated: ✓ pinch on Polygon: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Polygon.pointerMoved: ✅
 Polygon.pointerPressed: ✅
 Polygon.pointerReleased: ✅
+Polygon.presentationFrame: ✅
+Polygon.presentationSample: ✅
 Polygon.rotationUpdated: ✓ rotate on Polygon: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Polygon.splitLength: ✅
 Polygon.swipeDirections: ✅
 Polygon.swipeThreshold: ✅
 Polygon.swiped: ✅
+Polygon.takesOneTapPerRun: ✅
 Polygon.tapCount: ✅
 Polygon.tapped: ✅
+Polygon.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Polygon.transition: ✅
+Polygon.transitionID: ✅
+Polygon.transitionScope: ✅
 Polygon.verticalAlignment: ✅
 Polyline.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polyline.area: ✅
+Polyline.dismissed: ✅
 Polyline.dragEnded: ✓ dragAndDrop on Polyline: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polyline.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polyline.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polyline.dragStarting: ✓ dragAndDrop on Polyline: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polyline.dragText: ✓ dragAndDrop on Polyline: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Polyline.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polyline.droppedFileTypes: ✓ dropFiles on Polyline: the drop target's signal told the driver's files, no drag GTK began
 Polyline.filesDropped: ✓ dropFiles on Polyline: the drop target's signal told the driver's files, no drag GTK began
-Polyline.frameChanged: ✅
 Polyline.gridColumn: ✅
 Polyline.gridColumnSpan: ✅
 Polyline.gridRow: ✅
 Polyline.gridRowSpan: ✅
-Polyline.held: ✅
-Polyline.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Polyline.heldChanged: ✅
 Polyline.horizontalAlignment: ✅
+Polyline.interaction: ✅
 Polyline.isDraggable: ✓ dragAndDrop on Polyline: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polyline.layoutBody: ✅
+Polyline.layoutFrame: ✅
+Polyline.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Polyline.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Polyline.longPressed: ✅
 Polyline.margin: ✅
 Polyline.panTouchCount: ✅
 Polyline.panUpdated: ✅
-Polyline.panXChannel: ✅
-Polyline.panYChannel: ✅
 Polyline.pinchUpdated: ✓ pinch on Polyline: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Polyline.pointerMoved: ✅
 Polyline.pointerPressed: ✅
 Polyline.pointerReleased: ✅
+Polyline.presentationFrame: ✅
+Polyline.presentationSample: ✅
 Polyline.rotationUpdated: ✓ rotate on Polyline: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Polyline.splitLength: ✅
 Polyline.swipeDirections: ✅
 Polyline.swipeThreshold: ✅
 Polyline.swiped: ✅
+Polyline.takesOneTapPerRun: ✅
 Polyline.tapCount: ✅
 Polyline.tapped: ✅
+Polyline.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Polyline.transition: ✅
+Polyline.transitionID: ✅
+Polyline.transitionScope: ✅
 Polyline.verticalAlignment: ✅
 ProgressBar.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ProgressBar.area: ✅
+ProgressBar.dismissed: ✅
 ProgressBar.dragEnded: ✓ dragAndDrop on ProgressBar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ProgressBar.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ProgressBar.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ProgressBar.dragStarting: ✓ dragAndDrop on ProgressBar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ProgressBar.dragText: ✓ dragAndDrop on ProgressBar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-ProgressBar.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ProgressBar.droppedFileTypes: ✓ dropFiles on ProgressBar: the drop target's signal told the driver's files, no drag GTK began
 ProgressBar.filesDropped: ✓ dropFiles on ProgressBar: the drop target's signal told the driver's files, no drag GTK began
-ProgressBar.frameChanged: ✅
 ProgressBar.gridColumn: ✅
 ProgressBar.gridColumnSpan: ✅
 ProgressBar.gridRow: ✅
 ProgressBar.gridRowSpan: ✅
-ProgressBar.held: ✅
-ProgressBar.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ProgressBar.heldChanged: ✅
 ProgressBar.horizontalAlignment: ✅
+ProgressBar.interaction: ✅
 ProgressBar.isDraggable: ✓ dragAndDrop on ProgressBar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ProgressBar.layoutBody: ✅
+ProgressBar.layoutFrame: ✅
+ProgressBar.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+ProgressBar.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ProgressBar.longPressed: ✅
 ProgressBar.margin: ✅
 ProgressBar.panTouchCount: ✅
 ProgressBar.panUpdated: ✅
-ProgressBar.panXChannel: ✅
-ProgressBar.panYChannel: ✅
 ProgressBar.pinchUpdated: ✓ pinch on ProgressBar: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 ProgressBar.pointerMoved: ✅
 ProgressBar.pointerPressed: ✅
 ProgressBar.pointerReleased: ✅
+ProgressBar.presentationFrame: ✅
+ProgressBar.presentationSample: ✅
 ProgressBar.rotationUpdated: ✓ rotate on ProgressBar: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+ProgressBar.splitLength: ✅
 ProgressBar.swipeDirections: ✅
 ProgressBar.swipeThreshold: ✅
 ProgressBar.swiped: ✅
+ProgressBar.takesOneTapPerRun: ✅
 ProgressBar.tapCount: ✅
 ProgressBar.tapped: ✅
+ProgressBar.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+ProgressBar.transition: ✅
+ProgressBar.transitionID: ✅
+ProgressBar.transitionScope: ✅
 ProgressBar.verticalAlignment: ✅
 Rectangle.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Rectangle.area: ✅
+Rectangle.dismissed: ✅
 Rectangle.dragEnded: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Rectangle.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Rectangle.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Rectangle.dragStarting: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Rectangle.dragText: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Rectangle.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Rectangle.droppedFileTypes: ✓ dropFiles on Rectangle: the drop target's signal told the driver's files, no drag GTK began
 Rectangle.filesDropped: ✓ dropFiles on Rectangle: the drop target's signal told the driver's files, no drag GTK began
-Rectangle.frameChanged: ✅
 Rectangle.gridColumn: ✅
 Rectangle.gridColumnSpan: ✅
 Rectangle.gridRow: ✅
 Rectangle.gridRowSpan: ✅
-Rectangle.held: ✅
-Rectangle.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Rectangle.heldChanged: ✅
 Rectangle.horizontalAlignment: ✅
+Rectangle.interaction: ✅
 Rectangle.isDraggable: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Rectangle.layoutBody: ✅
+Rectangle.layoutFrame: ✅
+Rectangle.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Rectangle.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Rectangle.longPressed: ✅
 Rectangle.margin: ✅
 Rectangle.panTouchCount: ✅
 Rectangle.panUpdated: ✅
-Rectangle.panXChannel: ✅
-Rectangle.panYChannel: ✅
 Rectangle.pinchUpdated: ✓ pinch on Rectangle: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Rectangle.pointerMoved: ✅
 Rectangle.pointerPressed: ✅
 Rectangle.pointerReleased: ✅
+Rectangle.presentationFrame: ✅
+Rectangle.presentationSample: ✅
 Rectangle.rotationUpdated: ✓ rotate on Rectangle: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Rectangle.splitLength: ✅
 Rectangle.swipeDirections: ✅
 Rectangle.swipeThreshold: ✅
 Rectangle.swiped: ✅
+Rectangle.takesOneTapPerRun: ✅
 Rectangle.tapCount: ✅
 Rectangle.tapped: ✅
+Rectangle.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Rectangle.transition: ✅
+Rectangle.transitionID: ✅
+Rectangle.transitionScope: ✅
 Rectangle.verticalAlignment: ✅
+SafeAreaInset.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SafeAreaInset.area: ✅
+SafeAreaInset.dismissed: ✅
+SafeAreaInset.dragEnded: ✓ dragAndDrop on SafeAreaInset: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SafeAreaInset.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SafeAreaInset.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SafeAreaInset.dragStarting: ✓ dragAndDrop on SafeAreaInset: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SafeAreaInset.dragText: ✓ dragAndDrop on SafeAreaInset: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SafeAreaInset.droppedFileTypes: ✓ dropFiles on SafeAreaInset: the drop target's signal told the driver's files, no drag GTK began
+SafeAreaInset.filesDropped: ✓ dropFiles on SafeAreaInset: the drop target's signal told the driver's files, no drag GTK began
+SafeAreaInset.gridColumn: ✅
+SafeAreaInset.gridColumnSpan: ✅
+SafeAreaInset.gridRow: ✅
+SafeAreaInset.gridRowSpan: ✅
+SafeAreaInset.heldChanged: ✅
+SafeAreaInset.horizontalAlignment: ✅
+SafeAreaInset.interaction: ✅
+SafeAreaInset.isDraggable: ✓ dragAndDrop on SafeAreaInset: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SafeAreaInset.layoutBody: ✅
+SafeAreaInset.layoutFrame: ✅
+SafeAreaInset.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+SafeAreaInset.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+SafeAreaInset.longPressed: ✅
+SafeAreaInset.margin: ✅
+SafeAreaInset.panTouchCount: ✅
+SafeAreaInset.panUpdated: ✅
+SafeAreaInset.pinchUpdated: ✓ pinch on SafeAreaInset: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+SafeAreaInset.pointerMoved: ✅
+SafeAreaInset.pointerPressed: ✅
+SafeAreaInset.pointerReleased: ✅
+SafeAreaInset.presentationFrame: ✅
+SafeAreaInset.presentationSample: ✅
+SafeAreaInset.rotationUpdated: ✓ rotate on SafeAreaInset: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+SafeAreaInset.splitLength: ✅
+SafeAreaInset.swipeDirections: ✅
+SafeAreaInset.swipeThreshold: ✅
+SafeAreaInset.swiped: ✅
+SafeAreaInset.takesOneTapPerRun: ✅
+SafeAreaInset.tapCount: ✅
+SafeAreaInset.tapped: ✅
+SafeAreaInset.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SafeAreaInset.transition: ✅
+SafeAreaInset.transitionID: ✅
+SafeAreaInset.transitionScope: ✅
+SafeAreaInset.verticalAlignment: ✅
 ScrollView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.area: ✅
+ScrollView.dismissed: ✅
 ScrollView.dragEnded: ✓ dragAndDrop on ScrollView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.dragStarting: ✓ dragAndDrop on ScrollView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.dragText: ✓ dragAndDrop on ScrollView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-ScrollView.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.droppedFileTypes: ✓ dropFiles on ScrollView: the drop target's signal told the driver's files, no drag GTK began
 ScrollView.filesDropped: ✓ dropFiles on ScrollView: the drop target's signal told the driver's files, no drag GTK began
-ScrollView.frameChanged: ✅
 ScrollView.gridColumn: ✅
 ScrollView.gridColumnSpan: ✅
 ScrollView.gridRow: ✅
 ScrollView.gridRowSpan: ✅
-ScrollView.held: ✅
-ScrollView.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ScrollView.heldChanged: ✅
 ScrollView.horizontalAlignment: ✅
+ScrollView.interaction: ✅
 ScrollView.isDraggable: ✓ dragAndDrop on ScrollView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.layoutBody: ✅
+ScrollView.layoutFrame: ✅
+ScrollView.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+ScrollView.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ScrollView.longPressed: ✅
 ScrollView.margin: ✅
 ScrollView.panTouchCount: ✅
 ScrollView.panUpdated: ✅
-ScrollView.panXChannel: ✅
-ScrollView.panYChannel: ✅
 ScrollView.pinchUpdated: ✓ pinch on ScrollView: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 ScrollView.pointerMoved: ✅
 ScrollView.pointerPressed: ✅
 ScrollView.pointerReleased: ✅
+ScrollView.presentationFrame: ✅
+ScrollView.presentationSample: ✅
 ScrollView.rotationUpdated: ✓ rotate on ScrollView: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+ScrollView.splitLength: ✅
 ScrollView.swipeDirections: ✅
 ScrollView.swipeThreshold: ✅
 ScrollView.swiped: ✅
+ScrollView.takesOneTapPerRun: ✅
 ScrollView.tapCount: ✅
 ScrollView.tapped: ✅
+ScrollView.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+ScrollView.transition: ✅
+ScrollView.transitionID: ✅
+ScrollView.transitionScope: ✅
 ScrollView.verticalAlignment: ✅
 SearchField.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SearchField.area: ✅
+SearchField.dismissed: ✅
 SearchField.dragEnded: ✓ dragAndDrop on SearchField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SearchField.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SearchField.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SearchField.dragStarting: ✓ dragAndDrop on SearchField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SearchField.dragText: ✓ dragAndDrop on SearchField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-SearchField.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SearchField.droppedFileTypes: ✓ dropFiles on SearchField: the drop target's signal told the driver's files, no drag GTK began
 SearchField.filesDropped: ✓ dropFiles on SearchField: the drop target's signal told the driver's files, no drag GTK began
-SearchField.frameChanged: ✅
 SearchField.gridColumn: ✅
 SearchField.gridColumnSpan: ✅
 SearchField.gridRow: ✅
 SearchField.gridRowSpan: ✅
-SearchField.held: ✅
-SearchField.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+SearchField.heldChanged: ✅
 SearchField.horizontalAlignment: ✅
+SearchField.interaction: ✅
 SearchField.isDraggable: ✓ dragAndDrop on SearchField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SearchField.layoutBody: ✅
+SearchField.layoutFrame: ✅
+SearchField.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+SearchField.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+SearchField.longPressed: ✅
 SearchField.margin: ✅
 SearchField.panTouchCount: ✅
 SearchField.panUpdated: ✅
-SearchField.panXChannel: ✅
-SearchField.panYChannel: ✅
 SearchField.pinchUpdated: ✓ pinch on SearchField: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 SearchField.pointerMoved: ✅
 SearchField.pointerPressed: ✅
 SearchField.pointerReleased: ✅
+SearchField.presentationFrame: ✅
+SearchField.presentationSample: ✅
 SearchField.rotationUpdated: ✓ rotate on SearchField: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+SearchField.splitLength: ✅
 SearchField.swipeDirections: ✅
 SearchField.swipeThreshold: ✅
 SearchField.swiped: ✅
+SearchField.takesOneTapPerRun: ✅
 SearchField.tapCount: ✅
 SearchField.tapped: ✅
+SearchField.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SearchField.transition: ✅
+SearchField.transitionID: ✅
+SearchField.transitionScope: ✅
 SearchField.verticalAlignment: ✅
 Separator.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Separator.area: ✅
+Separator.dismissed: ✅
 Separator.dragEnded: ✓ dragAndDrop on Separator: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Separator.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Separator.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Separator.dragStarting: ✓ dragAndDrop on Separator: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Separator.dragText: ✓ dragAndDrop on Separator: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Separator.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Separator.droppedFileTypes: ✓ dropFiles on Separator: the drop target's signal told the driver's files, no drag GTK began
 Separator.filesDropped: ✓ dropFiles on Separator: the drop target's signal told the driver's files, no drag GTK began
-Separator.frameChanged: ✅
 Separator.gridColumn: ✅
 Separator.gridColumnSpan: ✅
 Separator.gridRow: ✅
 Separator.gridRowSpan: ✅
-Separator.held: ✅
-Separator.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Separator.heldChanged: ✅
 Separator.horizontalAlignment: ✅
+Separator.interaction: ✅
 Separator.isDraggable: ✓ dragAndDrop on Separator: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Separator.layoutBody: ✅
+Separator.layoutFrame: ✅
+Separator.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Separator.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Separator.longPressed: ✅
 Separator.margin: ✅
 Separator.panTouchCount: ✅
 Separator.panUpdated: ✅
-Separator.panXChannel: ✅
-Separator.panYChannel: ✅
 Separator.pinchUpdated: ✓ pinch on Separator: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Separator.pointerMoved: ✅
 Separator.pointerPressed: ✅
 Separator.pointerReleased: ✅
+Separator.presentationFrame: ✅
+Separator.presentationSample: ✅
 Separator.rotationUpdated: ✓ rotate on Separator: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Separator.splitLength: ✅
 Separator.swipeDirections: ✅
 Separator.swipeThreshold: ✅
 Separator.swiped: ✅
+Separator.takesOneTapPerRun: ✅
 Separator.tapCount: ✅
 Separator.tapped: ✅
+Separator.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Separator.transition: ✅
+Separator.transitionID: ✅
+Separator.transitionScope: ✅
 Separator.verticalAlignment: ✅
 Slider.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Slider.area: ✅
+Slider.dismissed: ✅
 Slider.dragEnded: ✓ dragAndDrop on Slider: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Slider.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Slider.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Slider.dragStarting: ✓ dragAndDrop on Slider: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Slider.dragText: ✓ dragAndDrop on Slider: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Slider.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Slider.droppedFileTypes: ✓ dropFiles on Slider: the drop target's signal told the driver's files, no drag GTK began
 Slider.filesDropped: ✓ dropFiles on Slider: the drop target's signal told the driver's files, no drag GTK began
-Slider.frameChanged: ✅
 Slider.gridColumn: ✅
 Slider.gridColumnSpan: ✅
 Slider.gridRow: ✅
 Slider.gridRowSpan: ✅
-Slider.held: ✅
-Slider.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Slider.heldChanged: ✅
 Slider.horizontalAlignment: ✅
+Slider.interaction: ✅
 Slider.isDraggable: ✓ dragAndDrop on Slider: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Slider.layoutBody: ✅
+Slider.layoutFrame: ✅
+Slider.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Slider.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Slider.longPressed: ✅
 Slider.margin: ✅
 Slider.panTouchCount: ✅
 Slider.panUpdated: ✅
-Slider.panXChannel: ✅
-Slider.panYChannel: ✅
 Slider.pinchUpdated: ✓ pinch on Slider: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Slider.pointerMoved: ✅
 Slider.pointerPressed: ✅
 Slider.pointerReleased: ✅
+Slider.presentationFrame: ✅
+Slider.presentationSample: ✅
 Slider.rotationUpdated: ✓ rotate on Slider: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Slider.splitLength: ✅
 Slider.swipeDirections: ✅
 Slider.swipeThreshold: ✅
 Slider.swiped: ✅
+Slider.takesOneTapPerRun: ✅
 Slider.tapCount: ✅
 Slider.tapped: ✅
+Slider.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Slider.transition: ✅
+Slider.transitionID: ✅
+Slider.transitionScope: ✅
 Slider.verticalAlignment: ✅
-Space.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Space.area: ✅
-Space.dragEnded: ✓ dragAndDrop on Space: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Space.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Space.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Space.dragStarting: ✓ dragAndDrop on Space: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Space.dragText: ✓ dragAndDrop on Space: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Space.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Space.droppedFileTypes: ✓ dropFiles on Space: the drop target's signal told the driver's files, no drag GTK began
-Space.filesDropped: ✓ dropFiles on Space: the drop target's signal told the driver's files, no drag GTK began
-Space.frameChanged: ✅
-Space.gridColumn: ✅
-Space.gridColumnSpan: ✅
-Space.gridRow: ✅
-Space.gridRowSpan: ✅
-Space.held: ✅
-Space.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-Space.horizontalAlignment: ✅
-Space.isDraggable: ✓ dragAndDrop on Space: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Space.layoutBody: ✅
-Space.margin: ✅
-Space.panTouchCount: ✅
-Space.panUpdated: ✅
-Space.panXChannel: ✅
-Space.panYChannel: ✅
-Space.pinchUpdated: ✓ pinch on Space: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-Space.pointerMoved: ✅
-Space.pointerPressed: ✅
-Space.pointerReleased: ✅
-Space.rotationUpdated: ✓ rotate on Space: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-Space.swipeDirections: ✅
-Space.swipeThreshold: ✅
-Space.swiped: ✅
-Space.tapCount: ✅
-Space.tapped: ✅
-Space.verticalAlignment: ✅
+Spacer.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Spacer.area: ✅
+Spacer.dismissed: ✅
+Spacer.dragEnded: ✓ dragAndDrop on Spacer: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Spacer.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Spacer.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Spacer.dragStarting: ✓ dragAndDrop on Spacer: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Spacer.dragText: ✓ dragAndDrop on Spacer: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Spacer.droppedFileTypes: ✓ dropFiles on Spacer: the drop target's signal told the driver's files, no drag GTK began
+Spacer.filesDropped: ✓ dropFiles on Spacer: the drop target's signal told the driver's files, no drag GTK began
+Spacer.gridColumn: ✅
+Spacer.gridColumnSpan: ✅
+Spacer.gridRow: ✅
+Spacer.gridRowSpan: ✅
+Spacer.heldChanged: ✅
+Spacer.horizontalAlignment: ✅
+Spacer.interaction: ✅
+Spacer.isDraggable: ✓ dragAndDrop on Spacer: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Spacer.layoutBody: ✅
+Spacer.layoutFrame: ✅
+Spacer.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Spacer.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Spacer.longPressed: ✅
+Spacer.margin: ✅
+Spacer.panTouchCount: ✅
+Spacer.panUpdated: ✅
+Spacer.pinchUpdated: ✓ pinch on Spacer: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+Spacer.pointerMoved: ✅
+Spacer.pointerPressed: ✅
+Spacer.pointerReleased: ✅
+Spacer.presentationFrame: ✅
+Spacer.presentationSample: ✅
+Spacer.rotationUpdated: ✓ rotate on Spacer: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Spacer.splitLength: ✅
+Spacer.swipeDirections: ✅
+Spacer.swipeThreshold: ✅
+Spacer.swiped: ✅
+Spacer.takesOneTapPerRun: ✅
+Spacer.tapCount: ✅
+Spacer.tapped: ✅
+Spacer.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Spacer.transition: ✅
+Spacer.transitionID: ✅
+Spacer.transitionScope: ✅
+Spacer.verticalAlignment: ✅
 Spinner.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spinner.area: ✅
+Spinner.dismissed: ✅
 Spinner.dragEnded: ✓ dragAndDrop on Spinner: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spinner.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spinner.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spinner.dragStarting: ✓ dragAndDrop on Spinner: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spinner.dragText: ✓ dragAndDrop on Spinner: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Spinner.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spinner.droppedFileTypes: ✓ dropFiles on Spinner: the drop target's signal told the driver's files, no drag GTK began
 Spinner.filesDropped: ✓ dropFiles on Spinner: the drop target's signal told the driver's files, no drag GTK began
-Spinner.frameChanged: ✅
 Spinner.gridColumn: ✅
 Spinner.gridColumnSpan: ✅
 Spinner.gridRow: ✅
 Spinner.gridRowSpan: ✅
-Spinner.held: ✅
-Spinner.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Spinner.heldChanged: ✅
 Spinner.horizontalAlignment: ✅
+Spinner.interaction: ✅
 Spinner.isDraggable: ✓ dragAndDrop on Spinner: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spinner.layoutBody: ✅
+Spinner.layoutFrame: ✅
+Spinner.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Spinner.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Spinner.longPressed: ✅
 Spinner.margin: ✅
 Spinner.panTouchCount: ✅
 Spinner.panUpdated: ✅
-Spinner.panXChannel: ✅
-Spinner.panYChannel: ✅
 Spinner.pinchUpdated: ✓ pinch on Spinner: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Spinner.pointerMoved: ✅
 Spinner.pointerPressed: ✅
 Spinner.pointerReleased: ✅
+Spinner.presentationFrame: ✅
+Spinner.presentationSample: ✅
 Spinner.rotationUpdated: ✓ rotate on Spinner: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Spinner.splitLength: ✅
 Spinner.swipeDirections: ✅
 Spinner.swipeThreshold: ✅
 Spinner.swiped: ✅
+Spinner.takesOneTapPerRun: ✅
 Spinner.tapCount: ✅
 Spinner.tapped: ✅
+Spinner.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Spinner.transition: ✅
+Spinner.transitionID: ✅
+Spinner.transitionScope: ✅
 Spinner.verticalAlignment: ✅
+SplitView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitView.area: ✅
+SplitView.dismissed: ✅
+SplitView.dragEnded: ✓ dragAndDrop on SplitView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitView.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitView.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitView.dragStarting: ✓ dragAndDrop on SplitView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitView.dragText: ✓ dragAndDrop on SplitView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitView.droppedFileTypes: ✓ dropFiles on SplitView: the drop target's signal told the driver's files, no drag GTK began
+SplitView.filesDropped: ✓ dropFiles on SplitView: the drop target's signal told the driver's files, no drag GTK began
+SplitView.gridColumn: ✅
+SplitView.gridColumnSpan: ✅
+SplitView.gridRow: ✅
+SplitView.gridRowSpan: ✅
+SplitView.heldChanged: ✅
+SplitView.horizontalAlignment: ✅
+SplitView.interaction: ✅
+SplitView.isDraggable: ✓ dragAndDrop on SplitView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitView.layoutBody: ✅
+SplitView.layoutFrame: ✅
+SplitView.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+SplitView.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+SplitView.longPressed: ✅
+SplitView.margin: ✅
+SplitView.panTouchCount: ✅
+SplitView.panUpdated: ✅
+SplitView.pinchUpdated: ✓ pinch on SplitView: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+SplitView.pointerMoved: ✅
+SplitView.pointerPressed: ✅
+SplitView.pointerReleased: ✅
+SplitView.presentationFrame: ✅
+SplitView.presentationSample: ✅
+SplitView.rotationUpdated: ✓ rotate on SplitView: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+SplitView.splitLength: ✅
+SplitView.swipeDirections: ✅
+SplitView.swipeThreshold: ✅
+SplitView.swiped: ✅
+SplitView.takesOneTapPerRun: ✅
+SplitView.tapCount: ✅
+SplitView.tapped: ✅
+SplitView.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitView.transition: ✅
+SplitView.transitionID: ✅
+SplitView.transitionScope: ✅
+SplitView.verticalAlignment: ✅
+Stack.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Stack.area: ✅
+Stack.dismissed: ✅
+Stack.dragEnded: ✓ dragAndDrop on Stack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Stack.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Stack.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Stack.dragStarting: ✓ dragAndDrop on Stack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Stack.dragText: ✓ dragAndDrop on Stack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Stack.droppedFileTypes: ✓ dropFiles on Stack: the drop target's signal told the driver's files, no drag GTK began
+Stack.filesDropped: ✓ dropFiles on Stack: the drop target's signal told the driver's files, no drag GTK began
+Stack.gridColumn: ✅
+Stack.gridColumnSpan: ✅
+Stack.gridRow: ✅
+Stack.gridRowSpan: ✅
+Stack.heldChanged: ✅
+Stack.horizontalAlignment: ✅
+Stack.interaction: ✅
+Stack.isDraggable: ✓ dragAndDrop on Stack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Stack.layoutBody: ✅
+Stack.layoutFrame: ✅
+Stack.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Stack.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Stack.longPressed: ✅
+Stack.margin: ✅
+Stack.panTouchCount: ✅
+Stack.panUpdated: ✅
+Stack.pinchUpdated: ✓ pinch on Stack: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+Stack.pointerMoved: ✅
+Stack.pointerPressed: ✅
+Stack.pointerReleased: ✅
+Stack.presentationFrame: ✅
+Stack.presentationSample: ✅
+Stack.rotationUpdated: ✓ rotate on Stack: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Stack.splitLength: ✅
+Stack.swipeDirections: ✅
+Stack.swipeThreshold: ✅
+Stack.swiped: ✅
+Stack.takesOneTapPerRun: ✅
+Stack.tapCount: ✅
+Stack.tapped: ✅
+Stack.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Stack.transition: ✅
+Stack.transitionID: ✅
+Stack.transitionScope: ✅
+Stack.verticalAlignment: ✅
 Stepper.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stepper.area: ✅
+Stepper.dismissed: ✅
 Stepper.dragEnded: ✓ dragAndDrop on Stepper: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stepper.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stepper.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stepper.dragStarting: ✓ dragAndDrop on Stepper: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stepper.dragText: ✓ dragAndDrop on Stepper: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Stepper.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stepper.droppedFileTypes: ✓ dropFiles on Stepper: the drop target's signal told the driver's files, no drag GTK began
 Stepper.filesDropped: ✓ dropFiles on Stepper: the drop target's signal told the driver's files, no drag GTK began
-Stepper.frameChanged: ✅
 Stepper.gridColumn: ✅
 Stepper.gridColumnSpan: ✅
 Stepper.gridRow: ✅
 Stepper.gridRowSpan: ✅
-Stepper.held: ✅
-Stepper.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Stepper.heldChanged: ✅
 Stepper.horizontalAlignment: ✅
+Stepper.interaction: ✅
 Stepper.isDraggable: ✓ dragAndDrop on Stepper: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stepper.layoutBody: ✅
+Stepper.layoutFrame: ✅
+Stepper.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Stepper.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Stepper.longPressed: ✅
 Stepper.margin: ✅
 Stepper.panTouchCount: ✅
 Stepper.panUpdated: ✅
-Stepper.panXChannel: ✅
-Stepper.panYChannel: ✅
 Stepper.pinchUpdated: ✓ pinch on Stepper: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Stepper.pointerMoved: ✅
 Stepper.pointerPressed: ✅
 Stepper.pointerReleased: ✅
+Stepper.presentationFrame: ✅
+Stepper.presentationSample: ✅
 Stepper.rotationUpdated: ✓ rotate on Stepper: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Stepper.splitLength: ✅
 Stepper.swipeDirections: ✅
 Stepper.swipeThreshold: ✅
 Stepper.swiped: ✅
+Stepper.takesOneTapPerRun: ✅
 Stepper.tapCount: ✅
 Stepper.tapped: ✅
+Stepper.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Stepper.transition: ✅
+Stepper.transitionID: ✅
+Stepper.transitionScope: ✅
 Stepper.verticalAlignment: ✅
-Switch.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.area: ✅
-Switch.dragEnded: ✓ dragAndDrop on Switch: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.dragStarting: ✓ dragAndDrop on Switch: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.dragText: ✓ dragAndDrop on Switch: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.droppedFileTypes: ✓ dropFiles on Switch: the drop target's signal told the driver's files, no drag GTK began
-Switch.filesDropped: ✓ dropFiles on Switch: the drop target's signal told the driver's files, no drag GTK began
-Switch.frameChanged: ✅
-Switch.gridColumn: ✅
-Switch.gridColumnSpan: ✅
-Switch.gridRow: ✅
-Switch.gridRowSpan: ✅
-Switch.held: ✅
-Switch.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-Switch.horizontalAlignment: ✅
-Switch.isDraggable: ✓ dragAndDrop on Switch: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.layoutBody: ✅
-Switch.margin: ✅
-Switch.panTouchCount: ✅
-Switch.panUpdated: ✅
-Switch.panXChannel: ✅
-Switch.panYChannel: ✅
-Switch.pinchUpdated: ✓ pinch on Switch: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-Switch.pointerMoved: ✅
-Switch.pointerPressed: ✅
-Switch.pointerReleased: ✅
-Switch.rotationUpdated: ✓ rotate on Switch: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-Switch.swipeDirections: ✅
-Switch.swipeThreshold: ✅
-Switch.swiped: ✅
-Switch.tapCount: ✅
-Switch.tapped: ✅
-Switch.verticalAlignment: ✅
+Surface.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Surface.area: ✅
+Surface.dismissed: ✅
+Surface.dragEnded: ✓ dragAndDrop on Surface: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Surface.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Surface.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Surface.dragStarting: ✓ dragAndDrop on Surface: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Surface.dragText: ✓ dragAndDrop on Surface: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Surface.droppedFileTypes: ✓ dropFiles on Surface: the drop target's signal told the driver's files, no drag GTK began
+Surface.filesDropped: ✓ dropFiles on Surface: the drop target's signal told the driver's files, no drag GTK began
+Surface.gridColumn: ✅
+Surface.gridColumnSpan: ✅
+Surface.gridRow: ✅
+Surface.gridRowSpan: ✅
+Surface.heldChanged: ✅
+Surface.horizontalAlignment: ✅
+Surface.interaction: ✅
+Surface.isDraggable: ✓ dragAndDrop on Surface: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Surface.layoutBody: ✅
+Surface.layoutFrame: ✅
+Surface.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Surface.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Surface.longPressed: ✅
+Surface.margin: ✅
+Surface.panTouchCount: ✅
+Surface.panUpdated: ✅
+Surface.pinchUpdated: ✓ pinch on Surface: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+Surface.pointerMoved: ✅
+Surface.pointerPressed: ✅
+Surface.pointerReleased: ✅
+Surface.presentationFrame: ✅
+Surface.presentationSample: ✅
+Surface.rotationUpdated: ✓ rotate on Surface: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Surface.splitLength: ✅
+Surface.swipeDirections: ✅
+Surface.swipeThreshold: ✅
+Surface.swiped: ✅
+Surface.takesOneTapPerRun: ✅
+Surface.tapCount: ✅
+Surface.tapped: ✅
+Surface.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Surface.transition: ✅
+Surface.transitionID: ✅
+Surface.transitionScope: ✅
+Surface.verticalAlignment: ✅
 Text.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.area: ✅
+Text.dismissed: ✅
 Text.dragEnded: ✓ dragAndDrop on Text: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.dragStarting: ✓ dragAndDrop on Text: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.dragText: ✓ dragAndDrop on Text: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Text.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.droppedFileTypes: ✓ dropFiles on Text: the drop target's signal told the driver's files, no drag GTK began
 Text.filesDropped: ✓ dropFiles on Text: the drop target's signal told the driver's files, no drag GTK began
-Text.frameChanged: ✅
 Text.gridColumn: ✅
 Text.gridColumnSpan: ✅
 Text.gridRow: ✅
 Text.gridRowSpan: ✅
-Text.held: ✅
-Text.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Text.heldChanged: ✅
 Text.horizontalAlignment: ✅
+Text.interaction: ✅
 Text.isDraggable: ✓ dragAndDrop on Text: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.layoutBody: ✅
+Text.layoutFrame: ✅
+Text.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Text.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Text.longPressed: ✅
 Text.margin: ✅
 Text.panTouchCount: ✅
 Text.panUpdated: ✅
-Text.panXChannel: ✅
-Text.panYChannel: ✅
 Text.pinchUpdated: ✓ pinch on Text: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 Text.pointerMoved: ✅
 Text.pointerPressed: ✅
 Text.pointerReleased: ✅
+Text.presentationFrame: ✅
+Text.presentationSample: ✅
 Text.rotationUpdated: ✓ rotate on Text: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Text.splitLength: ✅
 Text.swipeDirections: ✅
 Text.swipeThreshold: ✅
 Text.swiped: ✅
+Text.takesOneTapPerRun: ✅
 Text.tapCount: ✅
 Text.tapped: ✅
+Text.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Text.transition: ✅
+Text.transitionID: ✅
+Text.transitionScope: ✅
 Text.verticalAlignment: ✅
 TextEditor.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextEditor.area: ✅
+TextEditor.dismissed: ✅
 TextEditor.dragEnded: ✓ dragAndDrop on TextEditor: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextEditor.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextEditor.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextEditor.dragStarting: ✓ dragAndDrop on TextEditor: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextEditor.dragText: ✓ dragAndDrop on TextEditor: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-TextEditor.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextEditor.droppedFileTypes: ✓ dropFiles on TextEditor: the drop target's signal told the driver's files, no drag GTK began
 TextEditor.filesDropped: ✓ dropFiles on TextEditor: the drop target's signal told the driver's files, no drag GTK began
-TextEditor.frameChanged: ✅
 TextEditor.gridColumn: ✅
 TextEditor.gridColumnSpan: ✅
 TextEditor.gridRow: ✅
 TextEditor.gridRowSpan: ✅
-TextEditor.held: ✅
-TextEditor.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+TextEditor.heldChanged: ✅
 TextEditor.horizontalAlignment: ✅
+TextEditor.interaction: ✅
 TextEditor.isDraggable: ✓ dragAndDrop on TextEditor: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextEditor.layoutBody: ✅
+TextEditor.layoutFrame: ✅
+TextEditor.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+TextEditor.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+TextEditor.longPressed: ✅
 TextEditor.margin: ✅
 TextEditor.panTouchCount: ✅
 TextEditor.panUpdated: ✅
-TextEditor.panXChannel: ✅
-TextEditor.panYChannel: ✅
 TextEditor.pinchUpdated: ✓ pinch on TextEditor: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 TextEditor.pointerMoved: ✅
 TextEditor.pointerPressed: ✅
 TextEditor.pointerReleased: ✅
+TextEditor.presentationFrame: ✅
+TextEditor.presentationSample: ✅
 TextEditor.rotationUpdated: ✓ rotate on TextEditor: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+TextEditor.splitLength: ✅
 TextEditor.swipeDirections: ✅
 TextEditor.swipeThreshold: ✅
 TextEditor.swiped: ✅
+TextEditor.takesOneTapPerRun: ✅
 TextEditor.tapCount: ✅
 TextEditor.tapped: ✅
+TextEditor.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+TextEditor.transition: ✅
+TextEditor.transitionID: ✅
+TextEditor.transitionScope: ✅
 TextEditor.verticalAlignment: ✅
 TextField.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextField.area: ✅
+TextField.dismissed: ✅
 TextField.dragEnded: ✓ dragAndDrop on TextField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextField.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextField.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextField.dragStarting: ✓ dragAndDrop on TextField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextField.dragText: ✓ dragAndDrop on TextField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-TextField.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextField.droppedFileTypes: ✓ dropFiles on TextField: the drop target's signal told the driver's files, no drag GTK began
 TextField.filesDropped: ✓ dropFiles on TextField: the drop target's signal told the driver's files, no drag GTK began
-TextField.frameChanged: ✅
 TextField.gridColumn: ✅
 TextField.gridColumnSpan: ✅
 TextField.gridRow: ✅
 TextField.gridRowSpan: ✅
-TextField.held: ✅
-TextField.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+TextField.heldChanged: ✅
 TextField.horizontalAlignment: ✅
+TextField.interaction: ✅
 TextField.isDraggable: ✓ dragAndDrop on TextField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextField.layoutBody: ✅
+TextField.layoutFrame: ✅
+TextField.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+TextField.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+TextField.longPressed: ✅
 TextField.margin: ✅
 TextField.panTouchCount: ✅
 TextField.panUpdated: ✅
-TextField.panXChannel: ✅
-TextField.panYChannel: ✅
 TextField.pinchUpdated: ✓ pinch on TextField: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 TextField.pointerMoved: ✅
 TextField.pointerPressed: ✅
 TextField.pointerReleased: ✅
+TextField.presentationFrame: ✅
+TextField.presentationSample: ✅
 TextField.rotationUpdated: ✓ rotate on TextField: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+TextField.splitLength: ✅
 TextField.swipeDirections: ✅
 TextField.swipeThreshold: ✅
 TextField.swiped: ✅
+TextField.takesOneTapPerRun: ✅
 TextField.tapCount: ✅
 TextField.tapped: ✅
+TextField.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+TextField.transition: ✅
+TextField.transitionID: ✅
+TextField.transitionScope: ✅
 TextField.verticalAlignment: ✅
 TimePicker.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TimePicker.area: ✅
+TimePicker.dismissed: ✅
 TimePicker.dragEnded: ✓ dragAndDrop on TimePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TimePicker.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TimePicker.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TimePicker.dragStarting: ✓ dragAndDrop on TimePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TimePicker.dragText: ✓ dragAndDrop on TimePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-TimePicker.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TimePicker.droppedFileTypes: ✓ dropFiles on TimePicker: the drop target's signal told the driver's files, no drag GTK began
 TimePicker.filesDropped: ✓ dropFiles on TimePicker: the drop target's signal told the driver's files, no drag GTK began
-TimePicker.frameChanged: ✅
 TimePicker.gridColumn: ✅
 TimePicker.gridColumnSpan: ✅
 TimePicker.gridRow: ✅
 TimePicker.gridRowSpan: ✅
-TimePicker.held: ✅
-TimePicker.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+TimePicker.heldChanged: ✅
 TimePicker.horizontalAlignment: ✅
+TimePicker.interaction: ✅
 TimePicker.isDraggable: ✓ dragAndDrop on TimePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TimePicker.layoutBody: ✅
+TimePicker.layoutFrame: ✅
+TimePicker.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+TimePicker.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+TimePicker.longPressed: ✅
 TimePicker.margin: ✅
 TimePicker.panTouchCount: ✅
 TimePicker.panUpdated: ✅
-TimePicker.panXChannel: ✅
-TimePicker.panYChannel: ✅
 TimePicker.pinchUpdated: ✓ pinch on TimePicker: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 TimePicker.pointerMoved: ✅
 TimePicker.pointerPressed: ✅
 TimePicker.pointerReleased: ✅
+TimePicker.presentationFrame: ✅
+TimePicker.presentationSample: ✅
 TimePicker.rotationUpdated: ✓ rotate on TimePicker: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+TimePicker.splitLength: ✅
 TimePicker.swipeDirections: ✅
 TimePicker.swipeThreshold: ✅
 TimePicker.swiped: ✅
+TimePicker.takesOneTapPerRun: ✅
 TimePicker.tapCount: ✅
 TimePicker.tapped: ✅
+TimePicker.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+TimePicker.transition: ✅
+TimePicker.transitionID: ✅
+TimePicker.transitionScope: ✅
 TimePicker.verticalAlignment: ✅
-VStack.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-VStack.area: ✅
-VStack.dragEnded: ✓ dragAndDrop on VStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-VStack.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-VStack.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-VStack.dragStarting: ✓ dragAndDrop on VStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-VStack.dragText: ✓ dragAndDrop on VStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-VStack.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-VStack.droppedFileTypes: ✓ dropFiles on VStack: the drop target's signal told the driver's files, no drag GTK began
-VStack.filesDropped: ✓ dropFiles on VStack: the drop target's signal told the driver's files, no drag GTK began
-VStack.frameChanged: ✅
-VStack.gridColumn: ✅
-VStack.gridColumnSpan: ✅
-VStack.gridRow: ✅
-VStack.gridRowSpan: ✅
-VStack.held: ✅
-VStack.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-VStack.horizontalAlignment: ✅
-VStack.isDraggable: ✓ dragAndDrop on VStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-VStack.layoutBody: ✅
-VStack.margin: ✅
-VStack.panTouchCount: ✅
-VStack.panUpdated: ✅
-VStack.panXChannel: ✅
-VStack.panYChannel: ✅
-VStack.pinchUpdated: ✓ pinch on VStack: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-VStack.pointerMoved: ✅
-VStack.pointerPressed: ✅
-VStack.pointerReleased: ✅
-VStack.rotationUpdated: ✓ rotate on VStack: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-VStack.swipeDirections: ✅
-VStack.swipeThreshold: ✅
-VStack.swiped: ✅
-VStack.tapCount: ✅
-VStack.tapped: ✅
-VStack.verticalAlignment: ✅
+Toggle.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.area: ✅
+Toggle.dismissed: ✅
+Toggle.dragEnded: ✓ dragAndDrop on Toggle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.dragStarting: ✓ dragAndDrop on Toggle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.dragText: ✓ dragAndDrop on Toggle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.droppedFileTypes: ✓ dropFiles on Toggle: the drop target's signal told the driver's files, no drag GTK began
+Toggle.filesDropped: ✓ dropFiles on Toggle: the drop target's signal told the driver's files, no drag GTK began
+Toggle.gridColumn: ✅
+Toggle.gridColumnSpan: ✅
+Toggle.gridRow: ✅
+Toggle.gridRowSpan: ✅
+Toggle.heldChanged: ✅
+Toggle.horizontalAlignment: ✅
+Toggle.interaction: ✅
+Toggle.isDraggable: ✓ dragAndDrop on Toggle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.layoutBody: ✅
+Toggle.layoutFrame: ✅
+Toggle.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Toggle.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Toggle.longPressed: ✅
+Toggle.margin: ✅
+Toggle.panTouchCount: ✅
+Toggle.panUpdated: ✅
+Toggle.pinchUpdated: ✓ pinch on Toggle: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+Toggle.pointerMoved: ✅
+Toggle.pointerPressed: ✅
+Toggle.pointerReleased: ✅
+Toggle.presentationFrame: ✅
+Toggle.presentationSample: ✅
+Toggle.rotationUpdated: ✓ rotate on Toggle: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Toggle.splitLength: ✅
+Toggle.swipeDirections: ✅
+Toggle.swipeThreshold: ✅
+Toggle.swiped: ✅
+Toggle.takesOneTapPerRun: ✅
+Toggle.tapCount: ✅
+Toggle.tapped: ✅
+Toggle.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.transition: ✅
+Toggle.transitionID: ✅
+Toggle.transitionScope: ✅
+Toggle.verticalAlignment: ✅
+Toolbar.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toolbar.area: ✅
+Toolbar.dismissed: ✅
+Toolbar.dragEnded: ✓ dragAndDrop on Toolbar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toolbar.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toolbar.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toolbar.dragStarting: ✓ dragAndDrop on Toolbar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toolbar.dragText: ✓ dragAndDrop on Toolbar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toolbar.droppedFileTypes: ✓ dropFiles on Toolbar: the drop target's signal told the driver's files, no drag GTK began
+Toolbar.filesDropped: ✓ dropFiles on Toolbar: the drop target's signal told the driver's files, no drag GTK began
+Toolbar.gridColumn: ✅
+Toolbar.gridColumnSpan: ✅
+Toolbar.gridRow: ✅
+Toolbar.gridRowSpan: ✅
+Toolbar.heldChanged: ✅
+Toolbar.horizontalAlignment: ✅
+Toolbar.interaction: ✅
+Toolbar.isDraggable: ✓ dragAndDrop on Toolbar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toolbar.layoutBody: ✅
+Toolbar.layoutFrame: ✅
+Toolbar.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+Toolbar.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Toolbar.longPressed: ✅
+Toolbar.margin: ✅
+Toolbar.panTouchCount: ✅
+Toolbar.panUpdated: ✅
+Toolbar.pinchUpdated: ✓ pinch on Toolbar: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+Toolbar.pointerMoved: ✅
+Toolbar.pointerPressed: ✅
+Toolbar.pointerReleased: ✅
+Toolbar.presentationFrame: ✅
+Toolbar.presentationSample: ✅
+Toolbar.rotationUpdated: ✓ rotate on Toolbar: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Toolbar.splitLength: ✅
+Toolbar.swipeDirections: ✅
+Toolbar.swipeThreshold: ✅
+Toolbar.swiped: ✅
+Toolbar.takesOneTapPerRun: ✅
+Toolbar.tapCount: ✅
+Toolbar.tapped: ✅
+Toolbar.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toolbar.transition: ✅
+Toolbar.transitionID: ✅
+Toolbar.transitionScope: ✅
+Toolbar.verticalAlignment: ✅
 WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.area: ✅
+WebView.dismissed: ✅
 WebView.dragEnded: ✓ dragAndDrop on WebView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.dragStarting: ✓ dragAndDrop on WebView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.dragText: ✓ dragAndDrop on WebView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-WebView.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.droppedFileTypes: ✓ dropFiles on WebView: the drop target's signal told the driver's files, no drag GTK began
 WebView.filesDropped: ✓ dropFiles on WebView: the drop target's signal told the driver's files, no drag GTK began
-WebView.frameChanged: ✅
 WebView.gridColumn: ✅
 WebView.gridColumnSpan: ✅
 WebView.gridRow: ✅
 WebView.gridRowSpan: ✅
-WebView.held: ✅
-WebView.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+WebView.heldChanged: ✅
 WebView.horizontalAlignment: ✅
+WebView.interaction: ✅
 WebView.isDraggable: ✓ dragAndDrop on WebView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.layoutBody: ✅
+WebView.layoutFrame: ✅
+WebView.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+WebView.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+WebView.longPressed: ✅
 WebView.margin: ✅
 WebView.panTouchCount: ✅
 WebView.panUpdated: ✅
-WebView.panXChannel: ✅
-WebView.panYChannel: ✅
 WebView.pinchUpdated: ✓ pinch on WebView: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 WebView.pointerMoved: ✅
 WebView.pointerPressed: ✅
 WebView.pointerReleased: ✅
+WebView.presentationFrame: ✅
+WebView.presentationSample: ✅
 WebView.rotationUpdated: ✓ rotate on WebView: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+WebView.splitLength: ✅
 WebView.swipeDirections: ✅
 WebView.swipeThreshold: ✅
 WebView.swiped: ✅
+WebView.takesOneTapPerRun: ✅
 WebView.tapCount: ✅
 WebView.tapped: ✅
+WebView.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+WebView.transition: ✅
+WebView.transitionID: ✅
+WebView.transitionScope: ✅
 WebView.verticalAlignment: ✅
 ZStack.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ZStack.area: ✅
+ZStack.dismissed: ✅
 ZStack.dragEnded: ✓ dragAndDrop on ZStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ZStack.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ZStack.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ZStack.dragStarting: ✓ dragAndDrop on ZStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ZStack.dragText: ✓ dragAndDrop on ZStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-ZStack.dropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ZStack.droppedFileTypes: ✓ dropFiles on ZStack: the drop target's signal told the driver's files, no drag GTK began
 ZStack.filesDropped: ✓ dropFiles on ZStack: the drop target's signal told the driver's files, no drag GTK began
-ZStack.frameChanged: ✅
 ZStack.gridColumn: ✅
 ZStack.gridColumnSpan: ✅
 ZStack.gridRow: ✅
 ZStack.gridRowSpan: ✅
-ZStack.held: ✅
-ZStack.holdDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ZStack.heldChanged: ✅
 ZStack.horizontalAlignment: ✅
+ZStack.interaction: ✅
 ZStack.isDraggable: ✓ dragAndDrop on ZStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ZStack.layoutBody: ✅
+ZStack.layoutFrame: ✅
+ZStack.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
+ZStack.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+ZStack.longPressed: ✅
 ZStack.margin: ✅
 ZStack.panTouchCount: ✅
 ZStack.panUpdated: ✅
-ZStack.panXChannel: ✅
-ZStack.panYChannel: ✅
 ZStack.pinchUpdated: ✓ pinch on ZStack: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
 ZStack.pointerMoved: ✅
 ZStack.pointerPressed: ✅
 ZStack.pointerReleased: ✅
+ZStack.presentationFrame: ✅
+ZStack.presentationSample: ✅
 ZStack.rotationUpdated: ✓ rotate on ZStack: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+ZStack.splitLength: ✅
 ZStack.swipeDirections: ✅
 ZStack.swipeThreshold: ✅
 ZStack.swiped: ✅
+ZStack.takesOneTapPerRun: ✅
 ZStack.tapCount: ✅
 ZStack.tapped: ✅
+ZStack.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+ZStack.transition: ✅
+ZStack.transitionID: ✅
+ZStack.transitionScope: ✅
 ZStack.verticalAlignment: ✅

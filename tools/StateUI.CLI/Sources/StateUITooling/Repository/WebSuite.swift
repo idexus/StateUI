@@ -9,61 +9,24 @@ import StateUIToolingProtocol
 /// the conformance families and the host's tests that need its layout, focus, dialogs and input.
 /// Design: docs/design/tooling/repository.md#the-web-hosts-suite
 struct WebSuite {
+    let plan: HostTestPlan
     let checkout: URL
     let tools: ToolResolver
-    /// Whether the API phase writes its records rather than holds them.
-    var recordingAPI = false
+    let permit: BuildPermit
+    /// What the API phase does with its records: holds them, writes them, or is left out of the run.
+    var api = APIRecords.held
 
-    /// The host's own test classes that need a browser's own page: they run a host.
-    static let inBrowser = [
-        "WebDrawnChildrenTests",
-        "WebGesturePaceTests",
-        "WebRequestTests",
-        "WebShapeRoomTests",
-        "WebKeyboardTests",
-        "WebFrameReportTests",
-        "WebWindowClosingTests",
-        "WebHistoryTests",
-        "WebLinksTests",
-        "WebTabTitleTests",
-        "WebLeaveTests",
-        // Before WebLookTests, whose page holds a desktop's pointer after a touch screen's run.
-        "WebTouchScreenTests",
-        "WebLookTests",
-        "WebRelayWritesTests",
-        "WebScrollOffsetTests",
-        "WebHandTests",
-        "WebPointerTests",
-        "WebTabStripTests",
-        "WebPageElementTests",
-        "WebCanvasViewTests",
-        "WebEnvironmentTests",
-        "WebToggleTests",
-        "WebChoiceTests",
-        "WebEditMenuTests",
-        "WebTestWindowTests",
-        "WebHeldMenuTests",
-        "WebWordsOnTheWayTests",
-        "WebScreenReaderTests",
-        "WebItemCellTests",
-        "WebItemsViewTests",
-        "WebVocabularyTests",
-        "WebWakeTests",
-        "WebBoxBlurTests",
-        "WebTextRunsTests",
-        "WebDriverBarMenuTests",
-        "WebDriverAimTests",
-    ]
-
-    private var testing: URL { checkout.appendingPathComponent("lib/StateUI/StateUI.Web/Testing") }
+    private var testing: URL { plan.package }
     private var relay: String { checkout.appendingPathComponent("lib/StateUI/StateUI.Web/JavaScript/stateui-web.js").path }
 
-    func run(filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
+    func run(filter: TestFilter?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
         let target = try await BuildTarget.web(compiler: tools.swift, configuration: .debug)
         guard let sdk = target.webSDK else { throw ToolingError(.internalError, "The Web target named no Swift SDK.") }
         let scratch = testing.appendingPathComponent(".build/web")
+        let lease = try await permit.hold(.folder(scratch), for: "the Web host's suite", reporter: reporter)
+        defer { lease.release() }
         // The tests' archive only gains members: one of a source since renamed or gone would link twice. Made anew.
-        try? FileManager.default.removeItem(at: scratch.appendingPathComponent("out/Products/Debug-webassembly-wasm32/libStateUIWebTests.a"))
+        try? FileManager.default.removeItem(at: scratch.appendingPathComponent("out/Products/Debug-webassembly-wasm32/lib\(plan.product).a"))
         let common = ["--package-path", testing.path, "--scratch-path", scratch.path, "--swift-sdk", sdk]
         let building = environment
         reporter.progress("building the Web host's tests")
@@ -73,12 +36,24 @@ struct WebSuite {
         guard built.succeeded else { return [SuiteResult.Phase(name: "tests", passed: false)] }
         let products = try await ProductFolder.of(tools.swift, placing: common, environment: building).path
 
-        var phases = [SuiteResult.Phase(name: "api StateUIWeb", passed: try await recordAPI(sdk: sdk, products: products, environment: environment, reporter: reporter))]
-        let program = "\(products)/StateUIWebTests-test-runner.wasm"
+        var phases: [SuiteResult.Phase] = []
+        if api != .leftOut {
+            for module in plan.apiModules {
+                let passed = try await recordAPI(sdk: sdk, products: products, module: module, environment: environment, reporter: reporter)
+                phases.append(SuiteResult.Phase(name: "api \(module)", passed: passed))
+            }
+        }
+        let program = "\(products)/\(plan.product)-test-runner.wasm"
         let runner = testing.appendingPathComponent("JavaScript").path
+        let selection = try WebTestSelection(plan)
         let listed = (await ToolOutput.standardOutput(.name("node"), ["\(runner)/run.mjs", relay, program, "--list-tests"]) ?? "")
-            .split(separator: "\n").map(String.init).filter { $0.hasPrefix("StateUIWebTests.") }
-        let (inNode, inBrowser) = Self.split(listed, filter: filter)
+            .split(whereSeparator: \.isNewline).map(String.init).filter(selection.lists)
+        // A listing that failed or ran out of time lists nothing, and a name it holds nothing of runs nothing.
+        let (missing, (inNode, inBrowser)) = selection.resolve(listed, filter: filter)
+        guard missing.isEmpty else {
+            reporter.progress("no test listed for \(missing.joined(separator: ", "))")
+            return phases + [SuiteResult.Phase(name: "tests listed", passed: false)]
+        }
         if !inNode.isEmpty {
             reporter.progress("running the Web host's tests in Node")
             phases.append(SuiteResult.Phase(name: "tests in Node", passed: try await node(
@@ -95,28 +70,6 @@ struct WebSuite {
         return phases
     }
 
-    /// The tests `listed` split where they run - the browser's the conformance families and the host's classes that
-    /// need one, Node's the rest - or, `filter`ed, the class, test or family it names where it belongs.
-    static func split(_ listed: [String], filter: String?) -> (node: [String], browser: [String]) {
-        let conformance = "StateUIWebTests.WebConformanceTests"
-        let browserClasses = [conformance] + inBrowser.map { "StateUIWebTests.\($0)" }
-        let needsBrowser = { (test: String) in browserClasses.contains { test == $0 || test.hasPrefix($0 + "/") } }
-        guard let filter else {
-            return (listed.filter { !needsBrowser($0) }, listed.filter { $0.hasPrefix(conformance + "/") } + inBrowser.map { "StateUIWebTests.\($0)" })
-        }
-        var node: [String] = []
-        var browser: [String] = []
-        for name in filter.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) }) where !name.isEmpty {
-            // A family's name selects its test, or each of its parts: `testVisualElement1`, …
-            let family = listed.filter { test in
-                test.hasPrefix("\(conformance)/test\(name)") && test.dropFirst("\(conformance)/test\(name)".count).allSatisfy(\.isNumber)
-            }
-            let named = name.hasPrefix("StateUIWebTests.") ? name : "StateUIWebTests.\(name)"
-            if !family.isEmpty { browser += family } else if needsBrowser(named) { browser.append(named) } else { node.append(named) }
-        }
-        return (node, browser)
-    }
-
     /// Google Chrome or Chromium, as the browser tests drive them over DevTools - or the one `STATEUI_BROWSER` names.
     static func chromium(environment: ProcessEnvironment) async -> String? {
         if let named = ProcessInfo.processInfo.environment["STATEUI_BROWSER"], !named.isEmpty { return named }
@@ -129,26 +82,24 @@ struct WebSuite {
     }
 
     private func node(_ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter) async throws -> Bool {
-        let outcome = try await ProcessRunner().run(ProcessRequest(.name("node"), arguments: arguments, environment: environment), output: reporter.output)
+        let result = try await ProcessRunner().run(ProcessRequest(.name("node"), arguments: arguments, environment: environment), output: reporter.output)
         try Task.checkCancellation()
-        return outcome.succeeded
+        return result.succeeded
     }
 
     /// The facade the WebAssembly build made, held to its API record.
-    private func recordAPI(sdk: String, products: String, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> Bool {
+    private func recordAPI(sdk: String, products: String, module: String, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> Bool {
         let shown = await ToolOutput.text(tools.swift, ["sdk", "configure", "--show-configuration", sdk]) ?? ""
         let value = { (key: String) in
             shown.split(separator: "\n").first { $0.hasPrefix("\(key): ") }.map { String($0.dropFirst(key.count + 2)) } ?? ""
         }
         let map = checkout.appendingPathComponent("lib/StateUI/StateUI.Web/Sources/CStateUIWeb/module.modulemap").path
-        let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: "StateUIWeb")
+        let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
             .setting("STATEUI_API_MODULES", to: products).setting("STATEUI_API_TRIPLE", to: "wasm32-unknown-wasip1")
             .setting("STATEUI_API_SDK", to: value("sdkRootPath"))
             .setting("STATEUI_API_ARGUMENTS", to: ["-resource-dir", value("swiftResourcesPath"), "-Xcc", "-fmodule-map-file=\(map)"].joined(separator: "\n"))
-        let outcome = try await ProcessRunner().run(ProcessRequest(tools.swift, arguments: [
-            "test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord",
-        ], environment: held), output: reporter.output)
-        try Task.checkCancellation()
-        return outcome.succeeded
+        return try await TestRun.swift(
+            tools.swift, TestManifest(checkout).check("api.module"),
+            held, reporter, scratch: .leased(permit))
     }
 }

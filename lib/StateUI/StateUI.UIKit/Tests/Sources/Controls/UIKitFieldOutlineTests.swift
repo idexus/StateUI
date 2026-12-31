@@ -14,7 +14,7 @@ final class UIKitFieldOutlineTests: XCTestCase {
     /// its words in from its edge as its own frame does.
     func testAnOutlinedFieldStandsAsAFieldInItsOwnFrame() throws {
         let words = State(wrappedValue: "")
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 TextField(words.projectedValue)
                 TextField(words.projectedValue).stroke(.red).lineWidth(1.5).shape(.capsule)
@@ -32,5 +32,22 @@ final class UIKitFieldOutlineTests: XCTestCase {
         host.settle { fields.allSatisfy { $0.text == "Dddddd" } }
         fields.forEach { $0.superview?.layoutIfNeeded() }
         XCTAssertEqual(fields[1].frame.height, fields[0].frame.height, accuracy: 0.5, "as tall, holding words")
+    }
+
+    /// An outline nought wide is none at all: the field's own frame steps aside; a field nothing outlines keeps it.
+    func testAnOutlineNoughtWideTakesTheFieldsOwnFrameAway() throws {
+        let words = State(wrappedValue: "")
+        let host = UIKitRuntime.running {
+            VStack {
+                TextField(words.projectedValue)
+                TextField(words.projectedValue).lineWidth(0)
+            }
+        }
+        defer { host.finish() }
+        let fields = host.views(UIKitTextFieldView.self)
+        host.settle { fields.count == 2 && fields.allSatisfy { $0.frame.height > 0 } }
+        fields.forEach { $0.superview?.layoutIfNeeded() }
+        XCTAssertNotEqual(fields[0].borderStyle, .none, "the platform's own")
+        XCTAssertEqual(fields[1].borderStyle, .none, "no frame")
     }
 }

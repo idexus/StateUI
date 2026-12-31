@@ -11,20 +11,20 @@ public protocol VisualElementProperties: PropertyContainer {}
 extension VisualElement {
     /// How this view's values animate when they change.
     ///
-    ///     VStack { … }.motion(.spring(response: .milliseconds(260)))
-    ///     Text(count).motion(.none)
+    ///     VStack { … }.motionLaw(.spring(response: .milliseconds(260)))
+    ///     Text(count).motionLaw(.none)
     ///
     /// A changed value animates to its new setting by default; `.none` snaps,
     /// which is what a value rewritten every frame wants. It applies to this
-    /// view only, not to the views inside it; `application.motion` sets the
+    /// view only, not to the views inside it; `application.motionLaw` sets the
     /// whole application.
     ///
-    /// - Parameter motion: how its values animate.
-    /// - Returns: the view, with the motion on it.
-    public func motion(_ motion: Motion) -> Modified {
+    /// - Parameter law: how its values animate.
+    /// - Returns: the view, with the law on it.
+    public func motionLaw(_ law: MotionLaw) -> Modified {
         modified { node in
             var plan = node.motion ?? MotionPlan(base: nil)
-            plan.base = motion
+            plan.base = law
             node.motion = plan
         }
     }
@@ -32,23 +32,45 @@ extension VisualElement {
     /// How some of this view's values animate, leaving the rest as they were.
     ///
     ///     VStack { … }
-    ///         .motion(.spring(response: .milliseconds(240)))
-    ///         .motion(.none, .size)
+    ///         .motionLaw(.spring(response: .milliseconds(240)))
+    ///         .motionLaw(.none, .size)
     ///
-    /// The last rule that names a value answers for it. The usual use is a view
+    /// The last law that names a value answers for it. The usual use is a view
     /// whose shape changes: it takes its new size at once while still
     /// animating to its new place.
     ///
     /// - Parameters:
-    ///   - motion: how those values animate.
+    ///   - law: how those values animate.
     ///   - values: which of them. See `MotionValues` for what each name covers.
-    /// - Returns: the view, with the rule on it.
-    public func motion(_ motion: Motion, _ values: MotionValues) -> Modified {
+    /// - Returns: the view, with the law on it.
+    public func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Modified {
         modified { node in
             var plan = node.motion ?? MotionPlan(base: nil)
-            plan.rules.append((values: values, motion: motion))
+            plan.laws.append((values: values, law: law))
             node.motion = plan
         }
+    }
+
+    /// How the destinations of the state `binding` lends travel, wherever the state is shown: one law for
+    /// every view the binding is handed to, so a slider's thumb and the bar beside it go together.
+    ///
+    ///     VStack {
+    ///         Slider($width)
+    ///         Rectangle().width($width)
+    ///     }
+    ///     .motionLaw(.eased(.milliseconds(300)), for: $width)
+    ///
+    /// The law is the binding's, not this view's: it stands while this view does, whichever views show the
+    /// state, and declaring it opens nothing. Where several views declare one for the same binding, the motions
+    /// agree - or the state's writes land at once and a movement of it is refused until they do. A field of a
+    /// state of several numbers takes a law of its own, `for: $table.zoom`, beside its whole state's.
+    ///
+    /// - Parameters:
+    ///   - law: how its destinations travel.
+    ///   - binding: the state, or the part of one, the law is for.
+    /// - Returns: the view, with the law declared on it.
+    public func motionLaw<Value: ChannelValue>(_ law: MotionLaw, for binding: Binding<Value>) -> Modified {
+        modified { node in node.motionDeclarations.append(binding.law(law)) }
     }
 
     /// Who this view is among its siblings: its key across renders.
@@ -73,76 +95,13 @@ extension VisualElement {
     /// struct or class - compared as the value it is; one written twice among
     /// siblings is said.
     ///
+    /// An id is who a view is, not what it is drawn as: two views drawn as
+    /// one as one leaves and the other comes share a `transitionID(_:)`.
+    ///
     /// - Parameter value: who this view is - distinct among its siblings and
     ///   the same across renders.
     public func id(_ value: some Hashable) -> Modified {
-        modified { $0.identify(value) }
-    }
-
-    /// Puts an aim on this control, which is how an act reaches it.
-    ///
-    ///     @Aim(TextField.self) private var field
-    ///
-    ///     TextField($address).aim(field)
-    ///     Button("Edit").onClicked(policy: .ignoreWhileRunning) { try await field.focus() }
-    ///
-    /// A model may declare its aims beside its state. An aim is not a key: a
-    /// view carrying only an aim is still matched by where it was written, so
-    /// rows keep wanting `.id()`, and the two compose - `.id("row-7").aim(row)`.
-    /// On a composed view, write it directly on the initializer's result.
-    ///
-    /// - Parameter aim: the aim the control answers to.
-    public func aim(_ aim: Aim<Self>) -> Modified {
-        modified { $0.aim = aim.box }
-    }
-
-    /// Reads where a value the host is animating has got to, at most so many
-    /// times a second, into a state of your own.
-    ///
-    ///     @State private var fade = 1.0
-    ///     @State private var shown = 1.0
-    ///
-    ///     VStack {
-    ///         Text("\(Int(shown * 100))%")
-    ///     }
-    ///     .opacity($fade)
-    ///     .samples($fade, into: $shown, .every(.milliseconds(100)))
-    ///
-    /// Reading `fade` answers where it is going, and `$fade.journey.value` in a
-    /// body rebuilds that body on every frame; this copies some of those frames
-    /// into an ordinary state instead. It stops when the value lands, the last
-    /// sample being where the value ended. A value that is only shown wants a
-    /// driven text (`Text($fade.journey.convert { … })`), which costs no render.
-    ///
-    /// - Parameters:
-    ///   - source: the value the host is animating, `$x` of a `@State`.
-    ///   - target: the state to read it into, `$y`.
-    ///   - cadence: how often, at most.
-    /// - Returns: the element, with that reading asked for.
-    public func samples<Value: Walked>(
-        _ source: Binding<Value>,
-        into target: Binding<Value>,
-        _ cadence: Cadence
-    ) -> Modified {
-        modified {
-            let from = source.storage, into = target.storage
-            guard let image = from.walkedImage() else {
-                complain("`.samples` was given a state the host carries as the value itself, so there is no "
-                    + "journey to read. Hand it a state the host walks.")
-                return
-            }
-
-            $0.samples.append((image: image, into: ObjectIdentifier(into), cadence: cadence, take: {
-                // Off the lanes, not the journey's own read, so the element being
-                // built does not become a reader of the value.
-                guard let now = from.journeyLanes?.value else { return }
-
-                guard StateImage.bytes(of: now.carried(in: .current))
-                    != StateImage.bytes(of: into.value.carried(in: .current)) else { return }
-
-                target.wrappedValue = now
-            }))
-        }
+        modified { node in node.identify(value) }
     }
 
     /// Provides an object to this view and everything under it, resolved by

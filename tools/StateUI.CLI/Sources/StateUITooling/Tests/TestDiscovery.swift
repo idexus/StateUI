@@ -25,7 +25,7 @@ enum TestDiscovery {
                 .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
         }
         let owned = applications.map(\.standardizedFileURL.path).sorted()
-        let grouped = [root.appendingPathComponent("lib"), root.appendingPathComponent("lib/StateUI")].flatMap(children)
+        let grouped = ["lib", "lib/StateUI", "lib/Extensions"].flatMap { children(root.appendingPathComponent($0)) }
         var seen = Set<String>()
         let packages = ([root] + grouped.flatMap { [$0, $0.appendingPathComponent("Testing")] } + owned.map { URL(fileURLWithPath: $0) })
             .filter { seen.insert($0.standardizedFileURL.path).inserted }
@@ -42,10 +42,9 @@ enum TestDiscovery {
                     id: id, detail: "stateui repo test - the \(own.folder) host's tests\(elsewhere ? " on the machine chosen" : ""), every verdict held, then its API records",
                     kind: .host, packageUri: uri, host: own, onDevice: elsewhere))
             } else if host == .appkit, owned.contains(folder.standardizedFileURL.path) {
-                suites.append(TestSuiteDescription(id: id, detail: "swift test as an AppKit build, on .build/appkit", kind: .package,
-                                                   packageUri: uri, host: .appkit))
+                suites += appKitTests(id: id, in: folder)
             } else {
-                suites.append(TestSuiteDescription(id: id, detail: "swift test", kind: .package, packageUri: uri))
+                suites.append(TestSuiteDescription(id: id, detail: "SwiftPM package", kind: .package, packageUri: uri))
             }
         }
         for (device, folder, words) in [(HostFamily.android, "lib/StateUI/StateUI.Android/Tests", "the Android host's own tests on the device chosen, every verdict held, then its API record"),
@@ -57,24 +56,29 @@ enum TestDiscovery {
         }
         return suites
     }
+
+    /// An application's shared tests built for AppKit, and its AppKit head's own tests when the head declares them.
+    static func appKitTests(id: String, in application: URL) -> [TestSuiteDescription] {
+        let shared = TestSuiteDescription(id: id, detail: "AppKit build in .build/appkit", kind: .package,
+                                          packageUri: FileURI.string(application), host: .appkit)
+        let head = application.appendingPathComponent("Platforms/AppKit")
+        guard let manifest = try? String(contentsOf: head.appendingPathComponent("Package.swift"), encoding: .utf8),
+              manifest.contains(".testTarget(") else { return [shared] }
+        let native = TestSuiteDescription(id: "\(id)/Platforms/AppKit", detail: "AppKit head",
+                                          kind: .package, packageUri: FileURI.string(head))
+        return [shared, native]
+    }
 }
 
-/// One suite run as `TestDiscovery` describes it: a package's by `swift test` - an application built as an AppKit head
+/// One suite run as `TestDiscovery` describes it: a package's through SwiftPM - an application built as an AppKit head
 /// with the trait `AppKit` in `.build/appkit`, every other as plain Swift - a host's by its repository suite.
 /// Design: docs/design/tooling/tests.md
 struct TestRunner {
     let tools: ToolResolver
+    var permit = BuildPermit()
 
-    /// Runs `suite`, a host's on `device` where it runs on one, the checkout's suites from `checkout`, `filter`ed where
-    /// given.
-    func run(
-        _ suite: TestSuiteDescription, device: String?, filter: String? = nil, checkout: URL?, reporter: BuildReporter
-    ) async throws -> SuiteResult {
-        if suite.kind == .host, let host = suite.host {
-            guard let checkout else { throw ToolingError(.projectNotFound, "A host's suite runs in a StateUI checkout.") }
-            let ran = try await HostSuite(checkout: checkout).run(host, filter: filter, device: device, reporter: reporter)
-            return SuiteResult(suite: suite.id, phases: ran.phases)
-        }
+    /// Runs the package `suite` here, `filter`ed where given; a host's suite goes `ToolingService.testSuite`'s road.
+    func run(_ suite: TestSuiteDescription, filter: String? = nil, reporter: BuildReporter) async throws -> SuiteResult {
         let package = try FileURI.url(suite.packageUri)
         let environment = ProcessEnvironment.inherited.removing(
             "STATEUI_UPDATE_EXPORTS", "STATEUI_UPDATE_DOCS", "STATEUI_UPDATE_SAMPLES", "STATEUI_STALE_ONLY")
@@ -84,7 +88,7 @@ struct TestRunner {
         }
         if let filter { arguments += ["--filter", filter] }
         reporter.progress("testing \(suite.id)")
-        let passed = try await TestRun.swift(tools.swift, arguments, environment, reporter)
-        return SuiteResult(suite: suite.id, phases: [SuiteResult.Phase(name: "tests", passed: passed)])
+        let status = try await TestRun.status(tools.swift, arguments, environment, reporter, scratch: .leased(permit))
+        return SuiteResult(suite: suite.id, phases: [SuiteResult.Phase(name: "tests", status: status)])
     }
 }

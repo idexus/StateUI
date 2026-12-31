@@ -1,21 +1,61 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # Overlay
 
-A view shown above a window's page, over everything else it holds.
+A view a window lays over its page, under its sheets; a sheet lays its own over itself.
 
 ```swift
 @State var offline = true
 
-Switch($offline)
+Toggle($offline)
     .overlays {
         if offline {
             Text("Working offline")
-                .horizontalAlignment(.center)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .center, vertical: .top)
         }
     }
 ```
+
+## Over every page
+
+`.overlays` lays views over the window, above whichever page shows: a notice, a player. A click beside them goes through
+to the page:
+
+```swift
+struct Library: View {
+    @State private var offline = false
+    @State private var path: [Int] = []
+
+    var body: some View {
+        NavigationStack($path) {
+            Toggle("Offline", isOn: $offline)
+        } destination: { number in
+            Text("Page \(number)")
+        }
+        .overlays {
+            if offline {
+                HStack { Text("Working offline") }
+                    .padding(horizontal: 14, vertical: 8)
+                    .background(.gold)
+                    .shape(.capsule)
+                    .alignment(horizontal: .center, vertical: .top)
+                    .margin(12)
+            }
+        }
+    }
+}
+```
+
+| Declared on | It is over |
+| --- | --- |
+| the window's page, or an arrangement there | every page, under the window's sheets |
+| a page of a stack | that page, while it is shown |
+| a sheet's page | that sheet |
+
+Something over one part of a page is a [ZStack](ZStack.md); a question that waits for an answer `window.alert` or
+`window.confirm`; a page over the window a [Sheet](Sheet.md).
+
+## On each host
 
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 

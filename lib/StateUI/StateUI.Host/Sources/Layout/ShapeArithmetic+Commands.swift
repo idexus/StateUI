@@ -8,7 +8,7 @@
 extension ShapeArithmetic {
     /// Points joined by lines - a move, then lines - closed where the shape is; a point that is no number is left
     /// out.
-    public static func curves(through points: [Point], closed: Bool) -> [HostCurveCommand] {
+    public static func curves(through points: [Point], closed: Bool) -> [HostArclessCommand] {
         let finite = points.filter { $0.x.isFinite && $0.y.isFinite }
         guard let first = finite.first else { return [] }
         return [.move(first)] + finite.dropFirst().map { .line($0) } + (closed ? [.close] : [])

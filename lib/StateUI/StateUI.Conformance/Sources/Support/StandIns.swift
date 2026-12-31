@@ -11,8 +11,8 @@ import StateUIFoundation
     /// The material a view painting `painted` shows: a blur, where `painted` is the color a host that blurs nothing
     /// draws for one, else the color.
     @MainActor public static func material(painted: Color) -> Material {
-        let drawn = painted.propValue
-        let blur = Blur.Thickness.allCases.first { HostMaterial(Material.blur(Blur($0)).propValue).standIn == drawn }
+        let drawn = painted.memberValue
+        let blur = Blur.Thickness.allCases.first { HostMaterial(Material.blur(Blur($0)).memberValue).standIn == drawn }
         return blur.map { .blur(Blur($0)) } ?? .color(painted)
     }
 
@@ -20,12 +20,12 @@ import StateUIFoundation
     /// itself; nil for nothing, or a color that is none.
     @MainActor public static func material(painted: HostBrush) -> Material? {
         func stops(_ stops: [HostBrush.Stop]) -> [GradientStop]? {
-            let read = stops.compactMap { stop in Color(propValue: stop.color).map { GradientStop($0, stop.offset) } }
+            let read = stops.compactMap { stop in Color(memberValue: stop.color).map { GradientStop($0, stop.offset) } }
             return read.count == stops.count ? read : nil
         }
         switch painted {
         case .none: return nil
-        case .solid(let color): return Color(propValue: color).map { material(painted: $0) }
+        case .solid(let color): return Color(memberValue: color).map { material(painted: $0) }
         case .linear(let from, let to, let run):
             return stops(run).map { .gradient(.linearGradient($0, from: from, to: to)) }
         case .radial(let center, let radius, let run):

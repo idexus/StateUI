@@ -47,7 +47,7 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     /// The host's local date and time of day, as seven numbers: year, month, day, hour, minute, second,
     /// millisecond.
     ///
-    /// See `WallClock.now()` and `WallClock.today()`.
+    /// See `SystemClock.now()` and `SystemClock.today()`.
     @_spi(Host) public static let currentTime = ElementAct<Self, Void, [Double]>("currentTime", layer: .native)
 
     /// A handler's escaped error, reported to the host.
@@ -74,8 +74,8 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     /// Shows the whole application in a theme - light, dark, or the system's,
     /// which follows the user's setting again.
     ///
-    /// See `ApplicationSession.colorScheme`.
-    @_spi(Host) public static let useColorScheme = ElementAct<Self, ColorScheme?, Void>("useColorScheme", layer: .native)
+    /// See `ApplicationSession.theme`.
+    @_spi(Host) public static let useTheme = ElementAct<Self, Theme?, Void>("useTheme", layer: .native)
 
     /// Draws the application's controls in its own accent where the user
     /// chooses none for the system; nil gives the platform's back.
@@ -92,10 +92,10 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
 
     /// A scene key's new value, on its way to the platform's record of that
     /// scene: the scene, the key, the value.
-    @_spi(Host) public static let persistSceneValue = ElementAct<Self, (Name, Name, PropValue), Void>("persistSceneValue", layer: .native)
+    @_spi(Host) public static let persistSceneValue = ElementAct<Self, (Name, Name, MemberValue), Void>("persistSceneValue", layer: .native)
 
     /// A kept key's new value, on its way to the store the host keeps it in.
-    @_spi(Host) public static let persistValue = ElementAct<Self, (Name, PropValue), Void>("persistValue", layer: .native)
+    @_spi(Host) public static let persistValue = ElementAct<Self, (Name, MemberValue), Void>("persistValue", layer: .native)
 
     /// Asks the user to type something over a window - the window, the title,
     /// the message, the captions that accept and cancel, the placeholder, the
@@ -118,6 +118,11 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     /// See `ChosenFile.read()` and `ChosenFile.read(atMost:)`.
     @_spi(Host) public static let readFile = ElementAct<Self, (ChosenFile, Int?), [UInt8]>("readFile", layer: .native)
 
+    /// Replaces an existing document selected by the user. Nil means the provider reported success.
+    ///
+    /// See `ChosenFile.replaceContents(_:)`.
+    @_spi(Host) public static let replaceFile = ElementAct<Self, (ChosenFile, [UInt8]), DocumentWriteError?>("replaceFile", layer: .native)
+
     /// Asks the user where to save in the dialog over a window, and writes the
     /// contents there - the window, the contents, the name it suggests and the
     /// kinds it offers - answering the file saved, or nothing where it was
@@ -135,18 +140,17 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
         "sendRequest", layer: .native)
 
     /// Offers words, an address or both to the platform's share sheet over a
-    /// window - the window, the words, the address - answering whether the user
-    /// shared them.
+    /// window - the window, the words, the address - returning the platform's confirmation.
     ///
     /// See `WindowSession.share(text:address:)`.
-    @_spi(Host) public static let share = ElementAct<Self, (Name, Name, String?, String?), Bool>("share", layer: .native)
+    @_spi(Host) public static let share = ElementAct<Self, (Name, Name, String?, String?), ShareResult>("share", layer: .native)
 
     /// How far a zone is from UTC on a day, in minutes: the zone's identifier,
     /// the local one where there is none, and the day, now where there is
     /// none.
     ///
-    /// See `WallClock.utcOffset(of:on:)`.
-    @_spi(Host) public static let utcOffset = ElementAct<Self, (String?, CalendarDate?), Int>("utcOffset", layer: .native)
+    /// See `SystemClock.utcOffset(of:on:)`.
+    @_spi(Host) public static let utcOffset = ElementAct<Self, (String?, LocalDate?), Int>("utcOffset", layer: .native)
 
     /// Puts words on the system's clipboard, in place of whatever it held.
     ///
@@ -157,7 +161,7 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     public static let members: [any ContractMember] = [
         alert, announce, cancelCall, chooseAction, confirm, currentTime, handlerFailed,
         hideOnScreenKeyboard, launchAddress, launchFile, openFiles, persistSceneValue, persistValue, prompt,
-        readClipboard, readFile, saveFile, sendRequest, share, useAccentColor, useColorScheme, utcOffset,
+        readClipboard, readFile, replaceFile, saveFile, sendRequest, share, useAccentColor, useTheme, utcOffset,
         writeClipboard,
     ]
 }

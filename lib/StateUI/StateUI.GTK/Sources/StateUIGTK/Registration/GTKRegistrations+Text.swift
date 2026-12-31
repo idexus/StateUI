@@ -19,16 +19,16 @@ extension GTKRegistrations {
                 view.setAlignment(horizontal: alignment ?? .start)
             }
             label.property(TextContract.verticalTextAlignment) { view, alignment in
-                view.setAlignment(vertical: alignment ?? .start)
+                view.setAlignment(vertical: alignment ?? .top)
             }
             label.property(TextContract.isSelectable) { view, selectable in view.setSelectable(selectable ?? false) }
-            label.property(TrackingElementContract.tracking) { view, spacing in
+            label.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
                 view.setLook { $0.letterSpacing = spacing ?? 0 }
             }
             label.property(LineHeightElementContract.lineHeight) { view, height in
                 view.setLook { $0.lineHeight = height }
             }
-            label.property(DecorableTextElementContract.textDecorations) { view, decorations in
+            label.property(TextDecorationsElementContract.textDecorations) { view, decorations in
                 view.setLook { $0.decorations = decorations ?? [] }
             }
         }

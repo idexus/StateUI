@@ -3,7 +3,7 @@ import StateUI
 /// The first tab of the tabs demonstration - the one holding a stack of its own.
 ///
 /// It is the ROOT of a `NavigationStack` that lives inside a `TabView`, and
-/// that `TabView` is the detail of the same split view every other section
+/// that `TabView` is the detail of the same sidebar view every other section
 /// is shown in. All three are pages, and pages nest - so a tab may hold a
 /// stack, and the stack it holds is its own array.
 struct TabsPage: View {
@@ -22,31 +22,27 @@ struct TabsPage: View {
                 SectionTitle("A section arranged as tabs")
 
                 Text("A TabView whose tabs come and go")
-                    .fontSize(26)
-                    .fontWeight(.bold)
+                    .font(.size(26).weight(.bold))
 
                 Text("Push a page, change tabs, come back: it is still on top.")
-                    .fontSize(13)
+                    .font(.size(13))
                     .textColor(Palette.subtle)
 
-                Button("Push a page onto this tab")
-                    .horizontalAlignment(.center)
-                    .onClicked { path.append(.level(1)) }
+                Button("Push a page onto this tab") { path.append(.level(1)) }
+                    .alignment(horizontal: .center)
 
                 Text("Depth here: \(path.count)")
-                    .fontSize(13)
-                    .fontFamily("Menlo")
+                    .font(.monospaced.size(13))
                     .textColor(Palette.accent)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 TabsControls(nav: nav, thisTab: .stack)
 
                 // One move, landing where it says: the section becomes home
                 // and the group is pushed onto it, so the back button leads
                 // home from there.
-                Button("Back to the Navigation samples")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.openGroup("navigation") }
+                Button("Back to the Navigation samples") { nav.openGroup("navigation") }
+                    .alignment(horizontal: .center)
             }
             .spacing(14)
             .padding(24)

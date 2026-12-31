@@ -19,7 +19,7 @@ extension ApplicationSession {
     /// It resumes where it was called, and may be called from a handler, a
     /// child task or a detached task. Acts queued without an `await` between them
     /// start in order and finish in whatever order the host's work does. An act of
-    /// an element is called through its aim: `Aim.call`.
+    /// an element is called through its handle: `Control.call`.
     ///
     /// - Parameters:
     ///   - act: the member, written with its contract.

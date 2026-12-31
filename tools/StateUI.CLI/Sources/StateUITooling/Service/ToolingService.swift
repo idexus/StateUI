@@ -42,23 +42,48 @@ public struct ToolingService: Sendable {
         return NameVerdict(problem: rule ?? parent.flatMap { Folders.taken(RealPath.of($0).appendingPathComponent(name)) })
     }
 
-    /// Makes application `name` in `parent` from a checkout's HelloWorld - `checkout`, else the workspace's library,
-    /// else the checkout `parent` stands in - named `identifier`, and lists it in the workspace, else gives it the
-    /// `.gitignore` a workspace has - `project/create`.
-    public func createApplication(
-        _ name: String, identifier: String? = nil, platforms: [HostFamily]? = nil, in parent: URL, from checkout: URL?
-    ) async throws -> ProjectCreation {
-        var workspace = try Workspace.nearest(from: parent)
+    /// Creates a reusable library and its tests without adding an application to the workspace.
+    public func createComponent(_ name: String, in parent: URL, from checkout: URL?) throws -> String {
+        let library = try Self.library(for: parent, requested: checkout, workspace: Workspace.nearest(from: parent))
+        return try ComponentMaker.make(name, in: parent, from: library).path
+    }
+
+    private static func library(for parent: URL, requested checkout: URL?, workspace: Workspace?) throws -> URL {
+        // A workspace has one library: an application listed in it builds with that, never with a checkout of its own.
+        if let checkout, let workspace, let library = workspace.library, RealPath.of(checkout).path != RealPath.of(library).path {
+            throw ToolingError(
+                .invalidConfiguration,
+                "\(workspace.folder.path) builds with \(library.path): a package made in it does too. Change the"
+                    + " workspace's library (`stateui project library`), or make the package outside the workspace.")
+        }
         guard let checkout = checkout ?? workspace?.library ?? Checkout.holding(parent)?.root else {
             throw ToolingError(
                 .projectNotFound, "No StateUI checkout is named for \(parent.path): name one with --checkout, or in a"
                     + " stateui-workspace.json's library.")
         }
+        return checkout
+    }
+
+    /// Makes application `name` in `parent` from a checkout's HelloWorld - `checkout`, else the workspace's library,
+    /// else the checkout `parent` stands in - named `identifier`, and lists it in the workspace, else gives it the
+    /// `.gitignore` a workspace has - `project/create`. A standalone application can turn off the authoring guide.
+    public func createApplication(
+        _ name: String, identifier: String? = nil, platforms: [HostFamily]? = nil, in parent: URL, from checkout: URL?,
+        authoring: Bool = true
+    ) async throws -> ProjectCreation {
+        var workspace = try Workspace.nearest(from: parent)
+        if let workspace, !authoring {
+            throw ToolingError(.invalidConfiguration,
+                "This workspace shares one AGENTS.md. Run stateui project authoring --disable in \(workspace.folder.path).")
+        }
+        let checkout = try Self.library(for: parent, requested: checkout, workspace: workspace)
         let made = try ApplicationMaker().make(name, identifier: identifier, platforms: platforms, in: parent, from: checkout)
         var created = [FileURI.string(made)]
         if workspace == nil {
-            // An application standing alone keeps what its builds and the tool write out of git, as a workspace does.
+            // An application standing alone keeps what its builds and the tool write out of git, and holds the StateUI
+            // section of its `AGENTS.md`, as a workspace does for those it lists.
             try Data(WorkspaceMaker.ignored(cloned: false).utf8).write(to: made.appendingPathComponent(".gitignore"))
+            try (authoring ? AuthorInstructions.enable(checkout) : .disable).write(in: made)
         }
         if workspace != nil {
             try workspace?.add(made)
@@ -76,17 +101,19 @@ public struct ToolingService: Sendable {
     }
 
     /// Makes workspace `name` in `parent`, building with `checkout` or `release`, with a first `application` -
-    /// `workspace/create`.
+    /// `workspace/create`. The workspace's authoring choice applies to every application in it.
     public func createWorkspace(
-        _ name: String, in parent: URL, checkout: URL?, release: String?, repository: String?, application: String?
+        _ name: String, in parent: URL, checkout: URL?, release: String?, repository: String?, application: String?,
+        authoring: Bool = true
     ) async throws -> WorkspaceChange {
         try await WorkspaceMaker().make(
-            name, in: parent, library: try Self.library(checkout, release, repository), application: application)
+            name, in: parent, library: try Self.library(checkout, release, repository), application: application, authoring: authoring)
     }
 
     /// Makes `checkout` or `release` the library of the project `folder` stands in - `project/useLibrary`: the
-    /// application, whose manifest names a checkout from then on, else the workspace, every listed application's
-    /// manifest and its file naming a checkout or a release cloned into it.
+    /// application standing alone, whose manifest names a checkout from then on, else the workspace, every listed
+    /// application's manifest and its file naming a checkout or a release cloned into it. An application a workspace
+    /// lists builds with the workspace's.
     /// Design: docs/design/tooling/projects.md#a-library-changed
     public func useLibrary(in folder: URL, checkout: URL?, release: String?, repository: String?) async throws -> LibraryChange {
         let folder = RealPath.of(RealPath.lexical(folder))
@@ -98,10 +125,20 @@ public struct ToolingService: Sendable {
                     "A release is cloned into a workspace's StateUI/: name a checkout for \(application.lastPathComponent),"
                         + " or change its workspace's library.")
             }
-            guard Checkout(at: named) != nil else {
+            if let workspace = try Workspace.nearest(from: application),
+               try workspace.applications().contains(where: { RealPath.of($0).path == RealPath.of(application).path }) {
+                throw ToolingError(
+                    .invalidConfiguration,
+                    "\(application.lastPathComponent) builds with its workspace's library: change it in"
+                        + " \(workspace.folder.path).")
+            }
+            guard Checkout.library(at: named) != nil else {
                 throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(named.path).")
             }
-            let rewritten = try ApplicationManifest.naming(named, in: application)
+            var rewritten = try ApplicationManifest.naming(named, in: application)
+            if let guide = try AuthorInstructions.refresh(named).change(in: application) {
+                rewritten.append(guide)
+            }
             for (manifest, text) in rewritten { try Data(text.utf8).write(to: manifest) }
             return LibraryChange(
                 projectUri: FileURI.string(application), library: ApplicationMaker.relativePath(from: application, to: named),
@@ -112,16 +149,26 @@ public struct ToolingService: Sendable {
                 .projectNotFound, "No StateUI application or stateui-workspace.json stands in or above \(folder.path).")
         }
         let library: URL
+        var cloned: ClonedRelease?
         switch chosen {
         case .checkout(let named):
-            guard Checkout(at: named) != nil else {
+            guard Checkout.library(at: named) != nil else {
                 throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(named.path).")
             }
             library = named
         case .release(let release, let repository):
-            library = try await Self.replaceClone(in: workspace.folder, with: release, of: repository)
+            let clone = try await Self.replaceClone(in: workspace.folder, with: release, of: repository)
+            cloned = clone
+            library = clone.clone
         }
-        let rewritten = try workspace.use(library)
+        let rewritten: [URL]
+        do {
+            rewritten = try workspace.use(library)
+        } catch {
+            cloned?.undo()
+            throw error
+        }
+        cloned?.keep()
         return LibraryChange(
             projectUri: FileURI.string(workspace.folder), library: workspace.file.library?.path ?? "",
             changedUris: rewritten.map(FileURI.string))
@@ -135,28 +182,55 @@ public struct ToolingService: Sendable {
         }
     }
 
-    /// Clones `release` into `workspace`'s `StateUI/`, in place of a clone there with no changes of its own.
-    private static func replaceClone(in workspace: URL, with release: String, of repository: String) async throws -> URL {
+    /// A release cloned into a workspace's `StateUI/`, the clone it replaced kept aside until the change stands:
+    /// `keep()` lets that go, `undo()` puts it back, so a change refused after the clone leaves the workspace as it was.
+    /// Design: docs/design/tooling/projects.md#a-library-changed
+    private struct ClonedRelease {
+        let clone: URL
+        let aside: URL?
+
+        func keep() {
+            if let aside { try? FileManager.default.removeItem(at: aside) }
+        }
+
+        func undo() {
+            let files = FileManager.default
+            try? files.removeItem(at: clone)
+            if let aside { try? files.moveItem(at: aside, to: clone) }
+        }
+    }
+
+    /// Clones `release` into `workspace`'s `StateUI/`, in place of a clone there with no changes of its own, which
+    /// stands aside until the change is kept or undone.
+    private static func replaceClone(in workspace: URL, with release: String, of repository: String) async throws -> ClonedRelease {
         let files = FileManager.default
         let clone = workspace.appendingPathComponent("StateUI")
         let staging = workspace.appendingPathComponent(".StateUI.stateui-new-\(UUID().uuidString.lowercased())")
+        let aside = workspace.appendingPathComponent(".StateUI.stateui-old-\(UUID().uuidString.lowercased())")
         if files.fileExists(atPath: clone.path) {
             let changes = Gathered()
             let status = ProcessRequest(ToolResolver().git, arguments: ["-C", clone.path, "status", "--porcelain"])
-            let outcome = try? await ProcessRunner().run(status, output: changes.add)
-            guard outcome?.succeeded == true, changes.lines(of: .standardOutput).isEmpty else {
+            let result = try? await ProcessRunner().run(status, output: changes.add)
+            guard result?.succeeded == true, changes.lines(of: .standardOutput).isEmpty else {
                 throw ToolingError(.alreadyExists, "\(clone.path) holds changes of its own; it is left as it is.")
             }
         }
         do {
             _ = try await ReleaseCatalog().clone(release, of: repository, into: staging)
-            if files.fileExists(atPath: clone.path) { try files.removeItem(at: clone) }
-            try files.moveItem(at: staging, to: clone)
         } catch {
             try? files.removeItem(at: staging)
             throw error
         }
-        return clone
+        let replacing = files.fileExists(atPath: clone.path)
+        if replacing { try files.moveItem(at: clone, to: aside) }
+        do {
+            try files.moveItem(at: staging, to: clone)
+        } catch {
+            try? files.removeItem(at: staging)
+            if replacing { try? files.moveItem(at: aside, to: clone) }
+            throw error
+        }
+        return ClonedRelease(clone: clone, aside: replacing ? aside : nil)
     }
 
     /// What this machine has of every component it needs - `toolchain/check` - and, where `query` names a guest, then
@@ -214,7 +288,27 @@ public struct ToolingService: Sendable {
 
     /// The suites the folder holding `folder` - a checkout, a workspace, an application - holds for `host`, in the
     /// order they are best run - `tests/discover`.
-    public func discoverTests(for host: HostFamily?, in folder: URL) async throws -> TestSuiteList {
+    public func discoverTests(for host: HostFamily?, in folder: URL, suite id: String? = nil) async throws -> TestSuiteList {
+        var list = try await discoverSuites(for: host, in: folder)
+        if let id {
+            guard let suite = list.suites.first(where: { $0.id == id }) else {
+                throw ToolingError(.invalidConfiguration, "Unknown suite \(id).")
+            }
+            list.tests = try await Self.package(suite, manifest: TestManifest.nearest(folder)).list(BuildReporter())
+        }
+        return list
+    }
+
+    private func discoverSuites(for host: HostFamily?, in folder: URL) async throws -> TestSuiteList {
+        if let manifest = try TestManifest.nearest(folder) {
+            let elsewhere = RemoteWork.elsewhere(host, remotes: try RemoteMachines(project: folder).list())
+            return try manifest.discover(host, elsewhere: elsewhere)
+        }
+        if FileManager.default.fileExists(atPath: folder.appendingPathComponent("Package.swift").path),
+           !FileManager.default.fileExists(atPath: folder.appendingPathComponent("stateui.json").path),
+           !FileManager.default.fileExists(atPath: folder.appendingPathComponent(WorkspaceFile.name).path) {
+            return TestSuiteList(host: host, suites: TestDiscovery.suites(in: folder, host: host, applications: []))
+        }
         let project = try await describeProject(containing: folder)
         let root = try project.workspaceUri.map(FileURI.url) ?? FileURI.url(project.rootUri)
         let applications = try project.applications.map { try FileURI.url($0.packageUri) }
@@ -231,15 +325,37 @@ public struct ToolingService: Sendable {
         guard let suite = listed.suites.first(where: { $0.id == request.suite }) else {
             throw ToolingError(.invalidConfiguration, "No suite \(request.suite) here for \(request.host?.rawValue ?? "plain Swift"): \(listed.suites.map(\.id).joined(separator: ", ")).")
         }
+        if suite.kind == .host, let names = request.selectors, request.filter == nil, request.ids == nil {
+            var hostRequest = request
+            hostRequest.selectors = nil
+            hostRequest.filter = try TestFilter(names.joined(separator: ",")).written
+            return try await runTests(hostRequest, in: folder, reporter: reporter)
+        }
+        if request.ids != nil || request.selectors != nil {
+            guard request.filter == nil, request.device == nil else {
+                throw ToolingError(.invalidConfiguration, "Conflicting selection or unsupported remote selection.")
+            }
+            return try await Self.package(suite, manifest: TestManifest.nearest(folder))
+                .run(names: request.selectors, ids: request.ids, reporter: reporter)
+        }
+        // A package run here takes no device - its project's runner neither: refused before anything opens it.
+        if suite.kind != .host, let device = request.device {
+            throw ToolingError(.invalidConfiguration, "\(suite.id) runs here and takes no device, so --device \(device) would go unused.")
+        }
+        if let manifest = try TestManifest.nearest(folder),
+           manifest.suites.contains(where: { $0.id == suite.id && $0.runner == .project }) {
+            guard request.filter == nil else { throw ToolingError(.invalidConfiguration, "Use selectors or IDs for a project runner.") }
+            return try await Self.package(suite, manifest: manifest).run(names: nil, ids: nil, reporter: reporter)
+        }
         if suite.onDevice, request.device == nil {
             throw ToolingError(.invalidConfiguration, "\(suite.id) runs on a device: name it.")
         }
-        if suite.kind == .host, let host = suite.host, suite.onDevice {
+        // A host's suite goes the repository's one road: where it runs, and whether its device is taken.
+        if suite.kind == .host, let host = suite.host {
             let ran = try await testSuite("host:\(host.rawValue)", filter: request.filter, device: request.device, in: folder, reporter: reporter)
             return SuiteResult(suite: suite.id, phases: ran.phases)
         }
-        return try await TestRunner(tools: ToolResolver()).run(
-            suite, device: request.device, filter: request.filter, checkout: Checkout.holding(folder)?.root, reporter: reporter)
+        return try await TestRunner(tools: ToolResolver()).run(suite, filter: request.filter, reporter: reporter)
     }
 
     /// What an editor's language server indexes `host`'s code with - `index/describe`: its scratch folder, and the
@@ -372,11 +488,25 @@ public struct ToolingService: Sendable {
     ///   none of.
     public func testSuite(
         _ suite: String, filter: String?, device: String? = nil, buildOnly: Bool = false, architecture: Architecture? = nil,
-        artifact: URL? = nil, in folder: URL, reporter: BuildReporter
+        artifact: URL? = nil, testID: String? = nil, configuration: BuildConfiguration? = nil,
+        threadSanitizer: Bool = false, in folder: URL, reporter: BuildReporter
     ) async throws -> SuiteResult {
+        if !suite.hasPrefix("host:") {
+            guard !buildOnly, architecture == nil, artifact == nil else {
+                throw ToolingError(.invalidConfiguration, "These build options require a host suite.")
+            }
+            return try await packageSuite(suite, filter: filter, testID: testID, device: device,
+                                          configuration: configuration, threadSanitizer: threadSanitizer, in: folder, reporter: reporter)
+        }
+        guard configuration == nil, !threadSanitizer else {
+            throw ToolingError(.invalidConfiguration, "A host suite controls its own build settings.")
+        }
+        guard testID == nil else { throw ToolingError(.invalidConfiguration, "Use --filter with a host suite.") }
         guard let checkout = Checkout.holding(folder)?.root else {
             throw ToolingError(.projectNotFound, "No StateUI checkout holds \(folder.path).")
         }
+        // A filter no host reads is refused here, before anything is copied to another machine.
+        _ = try filter.map(TestFilter.init)
         guard suite.hasPrefix("host:"), let host = HostFamily(rawValue: String(suite.dropFirst("host:".count))) else {
             throw ToolingError(.invalidConfiguration, "No suite \(suite): host:appkit, host:uikit, host:android, host:winui, host:gtk and host:web are.")
         }
@@ -386,6 +516,10 @@ public struct ToolingService: Sendable {
                 throw ToolingError(.invalidConfiguration, "\(suite) runs on another machine: name a guest or a machine paired with --device (`stateui devices --host \(host.rawValue)`).")
             }
             return try await RemoteWork(guests: ParallelsGuests(), remotes: remotes).test(host, filter: filter, device: device, checkout: checkout, reporter: reporter)
+        }
+        // A device a suite run here takes none of would go unsaid: refused, naming the road to another machine.
+        if let device, host != .uikit, host != .android {
+            throw ToolingError(.invalidConfiguration, "\(suite) runs on this Mac and takes no device, so --device \(device) would go unused. To run it on another machine, take it through the plan: `stateui repo test --plan native --suite \(suite) --device \(device)`.")
         }
         return try await HostSuite(checkout: checkout).run(
             host, filter: filter, device: device, buildOnly: buildOnly, architecture: architecture, artifact: artifact, reporter: reporter)
@@ -399,12 +533,8 @@ public struct ToolingService: Sendable {
         guard let checkout = Checkout.holding(folder)?.root else {
             throw ToolingError(.projectNotFound, "No StateUI checkout holds \(folder.path).")
         }
-        let metadata = ConformanceMetadata(checkout: checkout, tools: ToolResolver())
-        var statuses: [ConformanceStatus] = []
-        for host in hosts.isEmpty ? HostFamily.allCases : hosts {
-            statuses.append(try await metadata.status(of: host, reporter: reporter))
-        }
-        return statuses
+        return try await ConformanceMetadata(checkout: checkout, tools: ToolResolver())
+            .statuses(of: hosts.isEmpty ? HostFamily.allCases : hosts, reporter: reporter)
     }
 
     /// Holds the API records of the StateUI checkout holding `folder` - the library's, or with `host` its facade's,
@@ -417,7 +547,7 @@ public struct ToolingService: Sendable {
         }
         let suites = HostSuite(checkout: checkout)
         guard let host else { return try await suites.runLibraryAPI(recording: record, reporter: reporter) }
-        return try await suites.run(host, device: device, recordingAPI: record, reporter: reporter)
+        return try await suites.run(host, device: device, api: record ? .recorded : .held, reporter: reporter)
     }
 
     /// Runs the `kind` plan of the StateUI checkout holding `folder` - its suite `only` where named - on the device
@@ -457,26 +587,29 @@ public struct ToolingService: Sendable {
         return SuiteResult(suite: samples ? "samples" : "docs", phases: [phase])
     }
 
-    /// Runs `host`'s conformance families `selection` takes in the StateUI checkout holding `folder` - on the machine
-    /// `device` names where this one works the host on another - recording their verdicts and rendering the documents
-    /// where `record`.
+    /// Runs the conformance families `selection` takes of each of `hosts`, at once, in the StateUI checkout holding
+    /// `folder` - UIKit's and Android's on the device of `devices` that is theirs, a host this machine works on
+    /// another on the machine of `devices` that works it - recording their verdicts where `record`, then holding the
+    /// documents to the marks, or rendering them, once: unless the one asking keeps them itself (`documents`).
     ///
-    /// - Throws: ``ToolingError`` `PROJECT_NOT_FOUND` outside a checkout, `INVALID_CONFIGURATION` for an unknown family.
+    /// - Throws: ``ToolingError`` `PROJECT_NOT_FOUND` outside a checkout; `INVALID_CONFIGURATION`, before any host
+    ///   starts, for an unknown family, a device that is not one host's, and a host worked elsewhere whose machine is
+    ///   not named.
     public func runConformance(
-        _ host: HostFamily, selection: ConformanceSelection, record: Bool, device: String?, in folder: URL, reporter: BuildReporter
+        _ hosts: [HostFamily], selection: ConformanceSelection, record: Bool, devices: [String], documents: Bool = true, in folder: URL,
+        reporter: BuildReporter
     ) async throws -> SuiteResult {
         guard let checkout = Checkout.holding(folder)?.root else {
             throw ToolingError(.projectNotFound, "No StateUI checkout holds \(folder.path).")
         }
         let remotes = try RemoteMachines(project: folder).list()
-        if RemoteWork.elsewhere(host, remotes: remotes) || RemoteWork.asks(host, device: device, remotes: remotes) {
-            guard device != nil else {
-                throw ToolingError(.invalidConfiguration, "\(host.folder)'s families run on another machine: name a guest or a machine paired with --device (`stateui devices --host \(host.rawValue)`).")
-            }
-            return try await RemoteWork(guests: ParallelsGuests(), remotes: remotes).conformance(
-                host, selection: selection, record: record, device: device, checkout: checkout, reporter: reporter)
-        }
-        return try await ConformanceRun(checkout: checkout).run(host, selection: selection, record: record, device: device, reporter: reporter)
+        let away = Set(hosts.filter { host in
+            RemoteWork.elsewhere(host, remotes: remotes) || devices.contains { RemoteWork.asks(host, device: $0, remotes: remotes) }
+        })
+        let elsewhere = away.isEmpty
+            ? nil : ConformanceRun.Elsewhere(hosts: away, work: RemoteWork(guests: ParallelsGuests(), remotes: remotes), checkout: checkout)
+        return try await ConformanceRun(checkout: checkout).run(
+            hosts, selection: selection, record: record, devices: devices, elsewhere: elsewhere, documents: documents, reporter: reporter)
     }
 
     /// Packages `editor`'s extension from the checkout holding `folder` - `repository/integrationPackage`.
@@ -565,7 +698,7 @@ public struct ToolingService: Sendable {
         }
         methods.query("index/describe") { (query: IndexQuery) in await describeIndex(of: query.host) }
         methods.query("tests/discover") { (query: TestDiscoveryQuery, caller: RequestContext) in
-            try await discoverTests(for: query.host, in: try query.folderUri.map(FileURI.url) ?? Self.folder(of: caller))
+            try await discoverTests(for: query.host, in: try query.folderUri.map(FileURI.url) ?? Self.folder(of: caller), suite: query.suite)
         }
         methods.mutation("tests/run") { (request: TestRunRequest, context: OperationContext, caller: RequestContext) in
             try await Self.reporting(context) { reporter in
@@ -577,8 +710,9 @@ public struct ToolingService: Sendable {
         methods.mutation("repository/conformance") { (request: ConformanceRequest, context: OperationContext, caller: RequestContext) in
             try await Self.reporting(context) { reporter in
                 try await runConformance(
-                    request.host, selection: request.selection, record: request.record, device: request.device,
-                    in: try request.folderUri.map(FileURI.url) ?? Self.folder(of: caller), reporter: reporter.build)
+                    [request.host], selection: request.selection, record: request.record, devices: request.device.map { [$0] } ?? [],
+                    documents: request.documents ?? true, in: try request.folderUri.map(FileURI.url) ?? Self.folder(of: caller),
+                    reporter: reporter.build)
             }
         }
         methods.mutation("repository/plan") { (request: PlanRequest, context: OperationContext, caller: RequestContext) in

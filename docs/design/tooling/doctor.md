@@ -15,7 +15,7 @@ for the editor extension's own build. Then what this machine's hosts need:
 macOS     macOS and Xcode (AppKit, UIKit), an iOS simulator runtime, an Apple
           Development certificate (a device), the swift.org toolchain with the
           Swift SDK for Android, the Android SDK, the NDK, JDK 21
-Linux     pkg-config, GTK, libadwaita, WebKitGTK (the web view), gdk-pixbuf's
+Linux     pkg-config, GTK, libadwaita, libsoup, WebKitGTK (the web view), gdk-pixbuf's
           SVG loader, a desktop session
 Windows   Swift from swift.org, Visual Studio with the C++ tools, the WebView2
           runtime (the web view), the Windows SDK

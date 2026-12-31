@@ -15,7 +15,7 @@ final class WebWindowClosingTests: XCTestCase {
     }
 
     func testAWindowClosingTakesItsSheetsAway() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                 Text("On sheet 1").sheet(isPresented: State(wrappedValue: true).projectedValue) { Text("On sheet 2") }
             }

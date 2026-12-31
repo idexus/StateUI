@@ -5,7 +5,7 @@ import PackageDescription
 // GTK host's registration of an application's own controls. A package of its
 // own because WebKitGTK is a library the platform does not ship with GTK: an
 // application showing a web view on GTK depends on it from its GTK head and
-// calls WebViewGTK.register() before it runs; nothing else links WebKit.
+// calls GTKWebViewBackend.register() before it runs; nothing else links WebKit.
 // The GTK host's tests register it and run the web view's family through it.
 
 // NonisolatedNonsendingByDefault, as every StateUI package; see ../../../Package.swift.
@@ -31,6 +31,7 @@ let package = Package(
                 "CWebKitGTK",
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUIGTK", package: "StateUIGTK"),
+                .product(name: "StateUIFoundation", package: "StateUIRoot"),
                 .product(name: "StateUI", package: "StateUIRoot"),
             ],
             path: "Sources/StateUIWebViewGTK", swiftSettings: settings),

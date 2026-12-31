@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The native parts of a window and its arrangements of pages: the window's
-// chrome in WinUI's TitleBar, a split view's SplitView, and a row of tabs.
+// chrome in WinUI's TitleBar, a sidebar view's SplitView, and a row of tabs.
 // Each says what the user chose by the view's number and the entry's place.
 // Design: docs/design/platforms/winui/pages.md
 
@@ -59,8 +59,8 @@ namespace {
         if (found.trailing) found.trailing.MaxWidth(found.trailingRoom);
     }
 
-    /// Whether the program is setting a row of tabs: a selection it makes - a tab chosen, or the row's own after
-    /// the chosen tab is taken away - is heard by nobody.
+    /// Whether the program is setting a row of tabs: a selection it makes - a tab selected, or the row's own after
+    /// the selected tab is taken away - is heard by nobody.
     bool settingTabs = false;
 
     /// The actions on the bar stand in its words' color where the tree gives one, "more" and the lines between
@@ -71,7 +71,7 @@ namespace {
         stateui::paintActions(actionEdges(bar), given ? bar.Foreground() : nullptr);
     }
 
-    /// The place on the bar a title view stands in: no stop of Tab's itself, as the view in it may be.
+    /// Only the search field itself participates in keyboard traversal.
     controls::ContentControl slot() {
         controls::ContentControl slot;
         slot.IsTabStop(false);
@@ -86,45 +86,53 @@ namespace {
 
     /// Shows the sidebar in the split's pane, or collapses it: a closed pane keeps what it holds, where the keyboard
     /// and Narrator would still reach it.
-    /// Design: docs/design/platforms/winui/pages.md#a-split-view
+    /// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
     void showSidebar(controls::SplitView const &split, bool shown) {
         auto sidebar = split.Pane();
         auto visibility = shown ? xaml::Visibility::Visible : xaml::Visibility::Collapsed;
         if (sidebar && sidebar.Visibility() != visibility) sidebar.Visibility(visibility);
     }
 
-    /// A split view's pane: a head over the sidebar page holding the actions of the sidebar's part of the bar, at its
+    /// The columns of a bar's start and end: its end as wide as what it holds, its start the rest - its command bar
+    /// bounded there, so what it holds past that room steps behind its own "more", the end and its actions standing
+    /// inside the room the bar is given.
+    /// Design: docs/design/platforms/winui/pages.md#the-bar-at-the-foot
+    void standApart(controls::Grid const &bar) {
+        controls::ColumnDefinition start, end;
+        start.Width(xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star));
+        end.Width(xaml::GridLengthHelper::Auto());
+        bar.ColumnDefinitions().Append(start);
+        bar.ColumnDefinitions().Append(end);
+    }
+
+    /// A sidebar view's pane: a head over the sidebar page holding the actions of the sidebar's part of the bar, at its
     /// start and at its end with "more" - a press chosen on `view` by its place - as a Windows application's
     /// navigation pane holds its commands over what it lists.
-    /// Design: docs/design/platforms/winui/pages.md#a-split-view
+    /// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
     controls::Grid paneColumn(int64_t view) {
         auto column = rows({true, false});
         controls::Grid head;
         head.Tag(winrt::box_value(view));
-        auto star = xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star);
-        auto fitting = xaml::GridLengthHelper::Auto();
-        for (auto width : {fitting, star, fitting}) {
-            controls::ColumnDefinition each;
-            each.Width(width);
-            head.ColumnDefinitions().Append(each);
-        }
+        standApart(head);
         head.Padding({4, 4, 4, 0});
         head.Visibility(xaml::Visibility::Collapsed);
         auto leading = actionBar(), trailing = actionBar();
         leading.Visibility(xaml::Visibility::Collapsed);
-        controls::Grid::SetColumn(trailing, 2);
+        // A command bar draws its commands from its far end: the leading one hugs the start of its column.
+        leading.HorizontalAlignment(xaml::HorizontalAlignment::Left);
+        controls::Grid::SetColumn(trailing, 1);
         head.Children().Append(leading);
         head.Children().Append(trailing);
         column.Children().Append(head);
         return column;
     }
 
-    /// The head over a split view's sidebar page.
+    /// The head over a sidebar view's sidebar page.
     controls::Grid paneHead(controls::SplitView const &split) {
         return split.Pane().as<controls::Grid>().Children().GetAt(0).as<controls::Grid>();
     }
 
-    /// The edges of a split view's pane's head.
+    /// The edges of a sidebar view's pane's head.
     ActionEdges headEdges(controls::Grid const &head) {
         return {head.Children().GetAt(0).as<controls::CommandBar>(), head.Children().GetAt(1).as<controls::CommandBar>()};
     }
@@ -138,7 +146,7 @@ namespace {
         if (head.Visibility() != visibility) head.Visibility(visibility);
     }
 
-    /// The card a split view's detail stands in: WinUI's own layer and its edge, as a Windows application's content
+    /// The card a sidebar view's detail stands in: WinUI's own layer and its edge, as a Windows application's content
     /// stands beside its navigation pane, by the theme resources that card is named by - which a window writing its
     /// background clears (`stateui_winui_window_clear_detail`).
     controls::Border detailCard() {
@@ -180,7 +188,7 @@ namespace {
     /// Stands the split as its place says - the pane beside the detail, the card's edge along the top and the pane's
     /// side and its corner rounded where they meet, or over it, the edge along the top alone - and the pane on its
     /// ground for that place: the split's own, else WinUI's navigation pane's.
-    /// Design: docs/design/platforms/winui/pages.md#a-split-view
+    /// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
     void stand(controls::SplitView const &split) {
         bool beside = split.DisplayMode() == controls::SplitViewDisplayMode::Inline;
         auto card = split.Content().as<controls::Border>();
@@ -266,6 +274,16 @@ namespace {
         if (destructive) markDestructive(control, {foreground, foreground + L"PointerOver", foreground + L"Pressed"});
     }
 
+    /// Stands `toggle` as a setting on a bar, checked while `on`, its click choosing the setting at `index`. WinUI turned the
+    /// button over by itself: it stands as the tree says, which makes another as that moves.
+    void hearSetting(controls::Primitives::ToggleButton const &toggle, bool on, int64_t view, int32_t index) {
+        toggle.IsChecked(on);
+        toggle.Click(guarded("handling Click", [on, view, index](IInspectable const &sender, xaml::RoutedEventArgs const &) {
+            sender.as<controls::Primitives::ToggleButton>().IsChecked(on);
+            callbacks.chosen(view, index);
+        }));
+    }
+
     /// The button of an action whose menu opens apart from its click - a split button's arrow - or by its click with
     /// WinUI's chevron - a drop-down button's.
     controls::ContentControl menuButton(bool splits, int64_t view, int32_t index) {
@@ -320,8 +338,7 @@ namespace {
         auto chosen = [view, index](IInspectable const &, xaml::RoutedEventArgs const &) { callbacks.chosen(view, index); };
         if (state >= 0) {
             controls::Primitives::ToggleButton toggle;
-            toggle.IsChecked(state == 1);
-            toggle.Click(guarded("handling Click", chosen));
+            hearSetting(toggle, state == 1, view, index);
             control = toggle;
             prefix = L"ToggleButton";
         } else if (opening != 0) {
@@ -366,13 +383,12 @@ namespace {
     }
 
     /// Dresses the button behind "more" of the action at `index` - an action's or a setting's: its place in the list,
-    /// which a press tells and a reader names it by, its words, whether it can be chosen, its identifier, its picture
+    /// which a reader names it by, its words, whether it can be chosen, its identifier, its picture
     /// with its words beside it only where it says so - else they name it to Narrator and in its tip - and its keys.
     template <typename Button>
     void dressAction(
-        Button const &button, xaml::FrameworkElement const &owner, int64_t view, int32_t index, char const *words,
-        char const *identifier, char const *icon, bool showsWords, bool enabled, int32_t key, int32_t modifiers,
-        bool givesWay
+        Button const &button, xaml::FrameworkElement const &owner, int32_t index, char const *words, char const *identifier,
+        char const *icon, bool showsWords, bool enabled, int32_t key, int32_t modifiers, bool givesWay
     ) {
         button.Tag(winrt::box_value(index));
         button.Label(text(words));
@@ -387,9 +403,6 @@ namespace {
             }
         }
         if (key != 0) button.KeyboardAccelerators().Append(accelerator(key, modifiers, givesWay));
-        button.Click(guarded("handling Click", [view, index](IInspectable const &, xaml::RoutedEventArgs const &) {
-            callbacks.chosen(view, index);
-        }));
     }
 
     /// What a bar's words nobody chooses are told by in place of a setting's state.
@@ -399,7 +412,7 @@ namespace {
     /// secondary color of words, standing on the bar itself - no fill, no stop for the keyboard - told by its place as
     /// an action is.
     /// Design: docs/design/platforms/winui/pages.md#the-bar-at-the-foot
-    controls::Control barLabel(int32_t index, char const *words, char const *icon) {
+    controls::Control barLabel(int32_t index, char const *words, char const *identifier, char const *icon) {
         controls::StackPanel content;
         content.Orientation(controls::Orientation::Horizontal);
         content.Spacing(6);
@@ -424,6 +437,7 @@ namespace {
         label.VerticalAlignment(xaml::VerticalAlignment::Center);
         label.VerticalContentAlignment(xaml::VerticalAlignment::Center);
         xaml::Automation::AutomationProperties::SetName(label, text(words));
+        if (identifier && *identifier) xaml::Automation::AutomationProperties::SetAutomationId(label, text(identifier));
         return label;
     }
 
@@ -505,7 +519,7 @@ extern "C" void stateui_winui_title_bar_caption_room(
 
 extern "C" int32_t stateui_winui_title_bar_theme(StateUIObjectRef handle) {
     try {
-        return colorScheme(borrow<controls::TitleBar>(handle).RequestedTheme());
+        return stateUITheme(borrow<controls::TitleBar>(handle).RequestedTheme());
     } catch (...) {
         report("reading a title bar's theme");
         return 0;
@@ -572,13 +586,16 @@ void stateui::setActions(
             controls::ICommandBarElement button{nullptr};
             if (states[index] >= 0) {
                 controls::AppBarToggleButton toggle;
-                toggle.IsChecked(states[index] == 1);
-                dressAction(toggle, owner, view, index, texts[index], identifiers[index], icons[index], words[index],
+                hearSetting(toggle, states[index] == 1, view, index);
+                dressAction(toggle, owner, index, texts[index], identifiers[index], icons[index], words[index],
                             enabled[index], keys[index], modifiers[index], givesWay[index]);
                 button = toggle;
             } else {
                 controls::AppBarButton action;
-                dressAction(action, owner, view, index, texts[index], identifiers[index], icons[index], words[index],
+                action.Click(guarded("handling Click", [view, index](IInspectable const &, xaml::RoutedEventArgs const &) {
+                    callbacks.chosen(view, index);
+                }));
+                dressAction(action, owner, index, texts[index], identifiers[index], icons[index], words[index],
                             enabled[index], keys[index], modifiers[index], givesWay[index]);
                 if (destructive[index])
                     markDestructive(action, {L"AppBarButtonForeground", L"AppBarButtonForegroundPointerOver",
@@ -596,7 +613,7 @@ void stateui::setActions(
         bool onCapsule = capsules[index] > 0;
         if (capsules[index] == 1 || capsules[index] == 2) commands.Append(capsule(row));
         auto action = states[index] == labelState
-            ? barLabel(index, texts[index], icons[index])
+            ? barLabel(index, texts[index], identifiers[index], icons[index])
             : barAction(owner, view, index, texts[index], identifiers[index], icons[index], words[index],
                         destructive[index], enabled[index], keys[index], modifiers[index], givesWay[index],
                         states[index], openings[index], onCapsule);
@@ -607,11 +624,33 @@ void stateui::setActions(
     if (leading.Visibility() != shown) leading.Visibility(shown);
 }
 
-extern "C" void stateui_winui_title_bar_set_title_view(StateUIObjectRef handle, StateUIObjectRef view) {
+extern "C" bool stateui_winui_title_bar_middle_holds(StateUIObjectRef handle, StateUIObjectRef view) {
     try {
-        fill(borrow<controls::TitleBar>(handle).Content().as<controls::ContentControl>(), view);
+        auto shown = borrow<controls::TitleBar>(handle).Content().as<controls::ContentControl>().Content();
+        return view ? shown == as<xaml::UIElement>(view) : shown == nullptr;
     } catch (...) {
-        report("filling a title bar");
+        report("reading a title bar's middle");
+        return false;
+    }
+}
+
+extern "C" void stateui_winui_title_bar_set_search(StateUIObjectRef handle, StateUIObjectRef view) {
+    try {
+        // As wide as WinUI's applications make the search box in their title bar's middle.
+        if (view) {
+            auto search = as<xaml::FrameworkElement>(view);
+            search.MinWidth(320);
+            search.MaxWidth(500);
+        }
+        auto place = borrow<controls::TitleBar>(handle).Content().as<controls::ContentControl>();
+        // One that goes on to another bar is as wide as that bar stands it.
+        if (auto before = place.Content().try_as<xaml::FrameworkElement>(); before && !view) {
+            before.ClearValue(xaml::FrameworkElement::MinWidthProperty());
+            before.ClearValue(xaml::FrameworkElement::MaxWidthProperty());
+        }
+        fill(place, view);
+    } catch (...) {
+        report("standing a title bar's search");
     }
 }
 
@@ -642,7 +681,7 @@ extern "C" StateUIObjectRef stateui_winui_split_make(int64_t view) {
         }));
         return detach(split);
     } catch (...) {
-        report("making a split view");
+        report("making a sidebar view");
         return nullptr;
     }
 }
@@ -671,7 +710,7 @@ extern "C" void stateui_winui_split_set(
         if (open || anew || beside || !split.IsLoaded()) showSidebar(split, open);
         if (split.IsPaneOpen() != open) split.IsPaneOpen(open);
     } catch (...) {
-        report("setting a split view");
+        report("setting a sidebar view");
     }
 }
 
@@ -688,21 +727,21 @@ extern "C" void stateui_winui_split_set_actions(
                    capsules, count);
         showPaneHead(head);
     } catch (...) {
-        report("setting a split view's sidebar actions");
+        report("setting a sidebar view's sidebar actions");
     }
 }
 
 extern "C" void stateui_winui_split_set_action_menu(
-    StateUIObjectRef handle, int32_t place, bool held, int32_t first, int32_t const *kinds, char const *const *titles,
+    StateUIObjectRef handle, int32_t place, bool longPress, void *snapshot, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         auto head = paneHead(borrow<controls::SplitView>(handle));
-        setActionMenu(headEdges(head), winrt::unbox_value<int64_t>(head.Tag()), place, held, first, kinds,
+        setActionMenu(headEdges(head), winrt::unbox_value<int64_t>(head.Tag()), place, longPress, snapshot, kinds,
                       titles, enabled, identifiers, icons, destructive, keys, modifiers, givesWay, count);
     } catch (...) {
-        report("giving a split view's sidebar action its menu");
+        report("giving a sidebar view's sidebar action its menu");
     }
 }
 
@@ -710,21 +749,17 @@ ActionEdges stateui::paneActionEdges(controls::SplitView const &split) {
     return headEdges(paneHead(split));
 }
 
-extern "C" StateUIObjectRef stateui_winui_foot_bar_make(int64_t view) {
+extern "C" StateUIObjectRef stateui_winui_bottom_toolbar_make(int64_t view) {
     try {
         // A row of its own beneath the page: its leading actions at its start, the rest at its end.
         controls::Grid foot;
         foot.Tag(winrt::box_value(view));
-        auto star = xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star);
-        auto fitting = xaml::GridLengthHelper::Auto();
-        for (auto width : {fitting, star, fitting}) {
-            controls::ColumnDefinition each;
-            each.Width(width);
-            foot.ColumnDefinitions().Append(each);
-        }
+        standApart(foot);
         foot.Padding({4, 0, 4, 0});
         auto leading = actionBar(), trailing = actionBar();
-        controls::Grid::SetColumn(trailing, 2);
+        // A command bar draws its commands from its far end: the leading one hugs the start of its column.
+        leading.HorizontalAlignment(xaml::HorizontalAlignment::Left);
+        controls::Grid::SetColumn(trailing, 1);
         foot.Children().Append(leading);
         foot.Children().Append(trailing);
         return detach(foot);
@@ -734,7 +769,7 @@ extern "C" StateUIObjectRef stateui_winui_foot_bar_make(int64_t view) {
     }
 }
 
-extern "C" void stateui_winui_foot_bar_set_actions(
+extern "C" void stateui_winui_bottom_toolbar_set_actions(
     StateUIObjectRef handle, char const *const *texts, char const *const *identifiers, char const *const *icons,
     bool const *words, bool const *destructive, int32_t const *groups, int32_t leadingGroups, bool const *enabled,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t const *states,
@@ -750,17 +785,85 @@ extern "C" void stateui_winui_foot_bar_set_actions(
     }
 }
 
-extern "C" void stateui_winui_foot_bar_set_action_menu(
-    StateUIObjectRef handle, int32_t place, bool held, int32_t first, int32_t const *kinds, char const *const *titles,
+extern "C" void stateui_winui_bottom_toolbar_set_search(StateUIObjectRef handle, StateUIObjectRef view) {
+    try {
+        // The search stands in a column of its own, as wide as the command bars at either side leave.
+        auto foot = borrow<controls::Grid>(handle);
+        auto children = foot.Children();
+        auto columns = foot.ColumnDefinitions();
+        auto search = view ? as<xaml::FrameworkElement>(view) : xaml::FrameworkElement{nullptr};
+        if (children.Size() > 2) {
+            if (search && children.GetAt(2) == search.as<xaml::UIElement>()) return;
+            children.RemoveAt(2);
+        }
+        if (!search && columns.Size() == 2) return;
+        auto trailing = headEdges(foot).trailing;
+        auto star = xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star);
+        columns.GetAt(0).Width(search ? xaml::GridLengthHelper::Auto() : star);
+        if (search && columns.Size() == 2) {
+            controls::ColumnDefinition middle;
+            middle.Width(star);
+            columns.InsertAt(1, middle);
+        } else if (!search) {
+            columns.RemoveAt(1);
+        }
+        controls::Grid::SetColumn(trailing, search ? 2 : 1);
+        if (!search) return;
+        controls::Grid::SetColumn(search, 1);
+        search.VerticalAlignment(xaml::VerticalAlignment::Center);
+        search.Margin({8, 0, 8, 0});
+        children.Append(search);
+    } catch (...) {
+        report("standing the search of a page's bar at its foot");
+    }
+}
+
+extern "C" double stateui_winui_bottom_toolbar_actions_width(StateUIObjectRef handle) {
+    try {
+        auto foot = borrow<controls::Grid>(handle);
+        auto edges = headEdges(foot);
+        double width = foot.Padding().Left + foot.Padding().Right;
+        for (auto const &actions : {edges.leading, edges.trailing}) {
+            actions.Measure({INFINITY, INFINITY});
+            width += actions.DesiredSize().Width;
+        }
+        return width;
+    } catch (...) {
+        report("measuring the actions of a page's bar at its foot");
+        return 0;
+    }
+}
+
+extern "C" void stateui_winui_bottom_toolbar_set_action_menu(
+    StateUIObjectRef handle, int32_t place, bool longPress, void *snapshot, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         auto foot = borrow<controls::Grid>(handle);
-        setActionMenu(headEdges(foot), winrt::unbox_value<int64_t>(foot.Tag()), place, held, first, kinds, titles,
+        setActionMenu(headEdges(foot), winrt::unbox_value<int64_t>(foot.Tag()), place, longPress, snapshot, kinds, titles,
                       enabled, identifiers, icons, destructive, keys, modifiers, givesWay, count);
     } catch (...) {
         report("giving an action of a page's bar at its foot its menu");
+    }
+}
+
+extern "C" void stateui_winui_bottom_toolbar_set_look(
+    StateUIObjectRef handle, StateUIGround kind, uint32_t argb, float opacity, float tintOpacity, StateUIBrush gradient,
+    bool hasForeground, uint32_t foreground, int32_t theme
+) {
+    try {
+        // A toolbar standing in content wears a bar's look as the title bar does: its ground, its own theme, and
+        // its actions' words in the color written.
+        // Design: docs/design/platforms/winui/pages.md#a-toolbar-standing-in-content
+        auto foot = borrow<controls::Grid>(handle);
+        if (auto painted = barGround(kind, argb, opacity, tintOpacity, gradient)) foot.Background(painted);
+        else foot.ClearValue(controls::Panel::BackgroundProperty());
+        if (foot.RequestedTheme() != elementTheme(theme)) foot.RequestedTheme(elementTheme(theme));
+        auto words = hasForeground ? xaml::Media::Brush(media::SolidColorBrush(color(foreground))) : nullptr;
+        paintActions(headEdges(foot), words);
+    } catch (...) {
+        report("painting a toolbar standing in content");
     }
 }
 
@@ -775,7 +878,7 @@ extern "C" double stateui_winui_split_pane_width(StateUIObjectRef) {
         auto width = xaml::Application::Current().Resources().TryLookup(key);
         return winrt::unbox_value_or<double>(width, 320);
     } catch (...) {
-        report("reading a split view's pane");
+        report("reading a sidebar view's pane");
         return 320;
     }
 }
@@ -791,7 +894,7 @@ extern "C" void stateui_winui_split_slide(StateUIObjectRef handle, double pane, 
             sidebar.HorizontalAlignment(xaml::HorizontalAlignment::Right);
         }
     } catch (...) {
-        report("sliding a split view's pane");
+        report("sliding a sidebar view's pane");
     }
 }
 
@@ -799,13 +902,15 @@ extern "C" void stateui_winui_split_measure_pane_again(StateUIObjectRef handle) 
     try {
         if (auto pane = borrow<controls::SplitView>(handle).Pane()) measureAgain(pane);
     } catch (...) {
-        report("measuring a split view's pane again");
+        report("measuring a sidebar view's pane again");
     }
 }
 
 void stateui::paintActions(ActionEdges const &edges, media::Brush const &foreground) {
+    // One that cannot be chosen keeps the theme's look of that: a color written over it would stand in its place at
+    // every painting of the bar.
     auto paint = [&](controls::Control const &control) {
-        if (foreground) control.Foreground(foreground);
+        if (foreground && control.IsEnabled()) control.Foreground(foreground);
         else control.ClearValue(controls::Control::ForegroundProperty());
     };
     for (auto const &actions : {edges.leading, edges.trailing}) {
@@ -849,7 +954,7 @@ extern "C" void stateui_winui_split_set_pane_grounds(
 ) {
     try {
         // Each place's own brush - the whole pane's, around the page in it too; none is WinUI's own.
-        // Design: docs/design/platforms/winui/pages.md#a-split-view
+        // Design: docs/design/platforms/winui/pages.md#a-sidebar-view
         auto split = borrow<controls::SplitView>(handle);
         auto keep = [&](wchar_t const *name, xaml::Media::Brush const &brush) {
             auto key = winrt::box_value(name);
@@ -860,7 +965,7 @@ extern "C" void stateui_winui_split_set_pane_grounds(
         keep(L"StateUIPaneOver", ground(overKind, overArgb, overOpacity, overTintOpacity));
         stand(split);
     } catch (...) {
-        report("standing a split view's sidebar");
+        report("standing a sidebar view's sidebar");
     }
 }
 
@@ -910,7 +1015,8 @@ extern "C" void stateui_winui_tabs_choose_as_user(StateUIObjectRef handle, int32
 }
 
 extern "C" void stateui_winui_tabs_set(
-    StateUIObjectRef handle, char const *const *titles, char const *const *icons, int32_t count, int32_t selected
+    StateUIObjectRef handle, char const *const *titles, bool const *saysWords, char const *const *icons, int32_t count,
+    int32_t selected
 ) {
     struct Setting {
         Setting() { settingTabs = true; }
@@ -919,22 +1025,7 @@ extern "C" void stateui_winui_tabs_set(
     try {
         auto tabs = borrow<controls::SelectorBar>(handle);
         auto items = tabs.Items();
-        auto tabIconHeight = winrt::unbox_value<double>(
-            xaml::Application::Current().Resources().Lookup(winrt::box_value(L"TabViewItemHeaderIconSize")));
-        while (static_cast<int32_t>(items.Size()) > count) items.RemoveAtEnd();
-        for (int32_t index = 0; index < count; ++index) {
-            if (index >= static_cast<int32_t>(items.Size())) items.Append(controls::SelectorBarItem());
-            auto item = items.GetAt(index);
-            if (item.Text() != text(titles[index])) item.Text(text(titles[index]));
-            if (iconFile(item.Icon()) != pictureName(icons[index])) {
-                // The row stands a tab's picture at its own size: as tall as the theme's tab icons, as wide as its
-                // shape makes it; an icon's glyph as tall.
-                auto icon = pictureIcon(icons[index]);
-                if (icon) icon.Height(tabIconHeight);
-                if (auto glyph = icon ? icon.try_as<controls::FontIcon>() : nullptr) glyph.FontSize(tabIconHeight);
-                item.Icon(icon);
-            }
-        }
+        showChoices(tabs, titles, saysWords, icons, count);
         if (selected >= 0 && selected < count && tabs.SelectedItem() != items.GetAt(selected)) {
             tabs.SelectedItem(items.GetAt(selected));
         }

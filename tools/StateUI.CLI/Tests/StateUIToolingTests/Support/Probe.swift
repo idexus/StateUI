@@ -41,11 +41,11 @@ enum Probe {
         ProcessRequest(.path(path), arguments: arguments, timeout: timeout)
     }
 
-    /// Runs `request` and gives its outcome with every line it wrote, in the order each stream wrote them.
-    static func run(_ request: ProcessRequest) async throws -> (outcome: ProcessOutcome, lines: Lines) {
+    /// Runs `request` and gives its result with every line it wrote, in the order each stream wrote them.
+    static func run(_ request: ProcessRequest) async throws -> (result: ProcessResult, lines: Lines) {
         let lines = Lines()
-        let outcome = try await ProcessRunner().run(request) { lines.add($0) }
-        return (outcome, lines)
+        let result = try await ProcessRunner().run(request) { lines.add($0) }
+        return (result, lines)
     }
 
     /// Whether the process `identifier` still runs.
@@ -67,8 +67,9 @@ enum Probe {
         #endif
     }
 
-    /// Waits up to `limit` for the process `identifier` to be gone; whether it went.
-    static func waitUntilGone(_ identifier: Int32, limit: Duration = .seconds(10)) async throws -> Bool {
+    /// Waits for the process `identifier` to be gone - up to `limit`, which only a program never stopped reaches: a
+    /// loaded machine takes its time to end one; whether it went.
+    static func waitUntilGone(_ identifier: Int32, limit: Duration = .seconds(60)) async throws -> Bool {
         let deadline = ContinuousClock.now + limit
         while ContinuousClock.now < deadline {
             if !isRunning(identifier) { return true }

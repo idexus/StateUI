@@ -4,7 +4,7 @@
 // Pictures from the application's own folder: an Image showing one by file
 // name, an SVG found under the PNG name it is asked for, at the size it
 // declares, drawn at the size it shows at - one source a file and a size.
-// A picture's own bytes are read from memory; an icon is a FontIcon's glyph.
+// A picture's own bytes are read from memory. An icon is a glyph or a path.
 // Design: docs/design/platforms/winui/controls.md#pictures
 
 #include "Relay.h"
@@ -24,12 +24,16 @@
 #include <shlwapi.h>
 
 #include <winrt/Microsoft.UI.Xaml.Automation.h>
+#include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
+#include <winrt/Microsoft.UI.Xaml.Markup.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Storage.Streams.h>
+#include <winrt/Windows.UI.Xaml.Interop.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Imaging.h>
 
 using namespace stateui;
 namespace imaging = winrt::Microsoft::UI::Xaml::Media::Imaging;
+namespace peers = winrt::Microsoft::UI::Xaml::Automation::Peers;
 
 namespace {
     /// The folder pictures are read from; empty for `Images` beside the executable.
@@ -199,6 +203,55 @@ namespace {
         return icon;
     }
 
+    /// An Image element's icon, to assistive technology: an image, as a picture from a file is - not the group
+    /// WinUI's own icon says it is - its glyph no part of what is met.
+    /// Design: docs/design/platforms/winui/controls.md#icons
+    struct StateUIIconPeer : peers::FrameworkElementAutomationPeerT<StateUIIconPeer> {
+        using Base = peers::FrameworkElementAutomationPeerT<StateUIIconPeer>;
+        explicit StateUIIconPeer(xaml::FrameworkElement const &owner) : Base(owner) {}
+        peers::AutomationControlType GetAutomationControlTypeCore() { return peers::AutomationControlType::Image; }
+        winrt::hstring GetClassNameCore() { return L"Image"; }
+        winrt::Windows::Foundation::Collections::IVector<peers::AutomationPeer> GetChildrenCore() {
+            return winrt::single_threaded_vector<peers::AutomationPeer>();
+        }
+    };
+
+    template<template<typename, typename...> class Native>
+    struct StateUIIcon : Native<StateUIIcon<Native>> {
+        peers::AutomationPeer OnCreateAutomationPeer() {
+            IInspectable self = *this;
+            return winrt::make<StateUIIconPeer>(self.as<xaml::FrameworkElement>());
+        }
+    };
+
+    /// The icon an Image element draws a glyph in: WinUI's own, met as the image it is.
+    controls::FontIcon imageIcon(wchar_t glyph) {
+        controls::FontIcon icon = winrt::make<StateUIIcon<controls::FontIconT>>();
+        icon.Glyph(glyphText(glyph));
+        return icon;
+    }
+
+    /// Icons sharing an outline can use the same geometry. Keep only a weak reference for readback.
+    std::map<std::wstring, winrt::weak_ref<xaml::Media::Geometry>> outlines;
+
+    xaml::Media::Geometry outline(std::wstring const &name) {
+        auto &held = outlines[name];
+        if (auto shape = held.get()) return shape;
+        auto shape = xaml::Markup::XamlBindingHelper::ConvertValue(
+            winrt::xaml_typename<xaml::Media::Geometry>(), winrt::box_value(winrt::hstring(name.substr(5)))
+        ).as<xaml::Media::Geometry>();
+        held = winrt::make_weak(shape);
+        return shape;
+    }
+
+    controls::PathIcon pathIcon(std::wstring const &name, bool image = false) {
+        controls::PathIcon icon = image ? winrt::make<StateUIIcon<controls::PathIconT>>().as<controls::PathIcon>()
+                                        : controls::PathIcon();
+        icon.Data(outline(name));
+        icon.Tag(winrt::box_value(winrt::hstring(name)));
+        return icon;
+    }
+
     /// What an SVG source is drawn from: its file, the pixels it is drawn at - none for WinUI's own - and whether
     /// its proportions are let go.
     struct Drawn {
@@ -212,15 +265,48 @@ namespace {
         }
     };
 
+    /// An SVG source standing, read once and shared: whether it is drawn, and the images drawing it under the one
+    /// shown, each by its view's number and the DIPs it asked - told once, as it is drawn or cannot be.
+    struct Standing {
+        enum class Drawing { coming, drawn, failed };
+        struct Waiting {
+            int64_t view;
+            double width, height;
+            winrt::weak_ref<controls::Image> coming;
+        };
+        winrt::weak_ref<imaging::SvgImageSource> source;
+        Drawing drawing = Drawing::coming;
+        std::vector<Waiting> waiting;
+    };
+
     /// The SVG sources standing, each read once and shared by every picture and window showing it.
-    std::map<Drawn, winrt::weak_ref<imaging::SvgImageSource>> drawn;
+    std::map<Drawn, Standing> drawn;
+
+    /// The source `key` names is drawn, or cannot be: each image still drawing it is told - one given another
+    /// picture or another drawing since waits for this one no more.
+    void told(Drawn const &key, bool made) {
+        auto found = drawn.find(key);
+        if (found == drawn.end()) return;
+        found->second.drawing = made ? Standing::Drawing::drawn : Standing::Drawing::failed;
+        auto source = found->second.source.get();
+        auto waiting = std::move(found->second.waiting);
+        found->second.waiting.clear();
+        for (auto const &each : waiting) {
+            auto coming = each.coming.get();
+            if (!source || !coming || !coming.Source()) continue;
+            if (coming.Source().as<winrt::Windows::Foundation::IUnknown>() != source.as<winrt::Windows::Foundation::IUnknown>())
+                continue;
+            if (callbacks.pictureDrawn) callbacks.pictureDrawn(each.view, each.width, each.height, made);
+        }
+    }
 
     /// How many SVG sources were made - each a rasterization the picture stands blank through; what a test counts.
     int32_t svgsMade = 0;
 
     /// Where the SVG `file` stands with its proportions let go: a copy of its text with `preserveAspectRatio="none"`
-    /// on its root among the system's temporary files, named by what it holds - every run showing the picture shares
-    /// it, and none is left behind a run - written where it is missing, whole before it takes its name.
+    /// on its root among the system's temporary files, named by what it holds: every run showing the picture shares
+    /// it, and it stays for the next. Where it is missing it is written to a file named by the process, which takes
+    /// the copy's name whole or is removed - no run leaves a file of its own behind.
     std::wstring stretchedCopy(std::wstring const &file) {
         static std::map<std::wstring, std::wstring> copies;
         if (auto found = copies.find(file); found != copies.end()) return found->second;
@@ -251,8 +337,9 @@ namespace {
     imaging::SvgImageSource svg(std::wstring const &file, uint32_t width = 0, uint32_t height = 0, bool stretched = false) {
         Drawn key{file, width, height, stretched};
         if (auto found = drawn.find(key); found != drawn.end())
-            if (auto source = found->second.get()) return source;
-        for (auto each = drawn.begin(); each != drawn.end();) each = each->second.get() ? std::next(each) : drawn.erase(each);
+            if (auto source = found->second.source.get()) return source;
+        for (auto each = drawn.begin(); each != drawn.end();)
+            each = each->second.source.get() ? std::next(each) : drawn.erase(each);
 
         imaging::SvgImageSource source(address(stretched ? stretchedCopy(file) : pictures() + file));
         ++svgsMade;
@@ -260,7 +347,9 @@ namespace {
             source.RasterizePixelWidth(width);
             source.RasterizePixelHeight(height);
         }
-        drawn[key] = winrt::make_weak(source);
+        source.Opened(guarded("handling Opened", [key](auto const &, auto const &) { told(key, true); }));
+        source.OpenFailed(guarded("handling OpenFailed", [key](auto const &, auto const &) { told(key, false); }));
+        drawn[key] = Standing{winrt::make_weak(source)};
         return source;
     }
 
@@ -270,15 +359,16 @@ namespace {
     }
 
     /// What lines `names` - UTF-8, each ended by a line feed - ask to show: an icon's glyph (`glyph:` and its code
-    /// point in hex), a picture's own bytes (`bytes:` and their base64), or the first of the files the pictures
+    /// point in hex) or outline (`path:`), a picture's own bytes (`bytes:` and their base64), or the first file the pictures
     /// hold; and its name, by which a picture shown is told from another.
     struct Asked {
         wchar_t glyph = 0;
+        bool path = false;
         std::vector<uint8_t> bytes;
         std::wstring file;
         std::wstring name;
 
-        bool none() const { return !glyph && bytes.empty() && file.empty(); }
+        bool none() const { return !glyph && !path && bytes.empty() && file.empty(); }
     };
 
     Asked asked(char const *names) {
@@ -288,6 +378,9 @@ namespace {
         if (first.rfind("glyph:", 0) == 0) {
             asked.glyph = static_cast<wchar_t>(std::strtoul(std::string(first.substr(6)).c_str(), nullptr, 16));
             asked.name = glyphName(glyphText(asked.glyph));
+        } else if (first.rfind("path:M", 0) == 0) {
+            asked.path = true;
+            asked.name = winrt::to_hstring(first).c_str();
         } else if (first.rfind("bytes:", 0) == 0) {
             asked.bytes = decoded(first.substr(6));
             asked.name = L"bytes:" + std::to_wstring(asked.bytes.size()) + L":"
@@ -304,9 +397,34 @@ namespace {
         return picture.bytes.empty() ? pictureSource(picture.file) : bitmapOf(picture.bytes);
     }
 
+    /// The panel the Image element `handle` stands its picture in: the element shown last, an image drawing the
+    /// picture on its way under it.
+    controls::Grid stageOf(StateUIObjectRef handle) {
+        return borrow<controls::Border>(handle).Child().as<controls::Grid>();
+    }
+
+    /// The element `stage` shows - an image, or an icon's box; null for none.
+    xaml::UIElement shownIn(controls::Grid const &stage) {
+        auto children = stage.Children();
+        return children.Size() ? children.GetAt(children.Size() - 1) : nullptr;
+    }
+
+    /// The image under the one `stage` shows, drawing the picture on its way; null for none.
+    controls::Image comingIn(controls::Grid const &stage) {
+        auto children = stage.Children();
+        return children.Size() > 1 ? children.GetAt(0).try_as<controls::Image>() : nullptr;
+    }
+
+    /// `stage` showing `element` alone.
+    void show(controls::Grid const &stage, xaml::UIElement const &element) {
+        stage.Children().Clear();
+        stage.Children().Append(element);
+    }
+
     /// The image the Image element `handle` shows a bitmap or an SVG in; null while it shows an icon.
     controls::Image imageOf(StateUIObjectRef handle) {
-        return borrow<controls::Border>(handle).Child().try_as<controls::Image>();
+        auto shown = shownIn(stageOf(handle));
+        return shown ? shown.try_as<controls::Image>() : nullptr;
     }
 
     /// Hands `taking` what assistive technology met of `leaving`: the element shown in its place.
@@ -346,6 +464,7 @@ std::wstring stateui::pictureName(char const *names) {
 controls::IconElement stateui::pictureIcon(char const *names) {
     auto picture = asked(names);
     if (picture.glyph) return fontIcon(picture.glyph);
+    if (picture.path) return pathIcon(picture.name);
     if (picture.none()) return nullptr;
     controls::ImageIcon icon;
     icon.Source(sourceOf(picture));
@@ -353,9 +472,20 @@ controls::IconElement stateui::pictureIcon(char const *names) {
     return icon;
 }
 
+controls::IconElement stateui::choiceIcon(char const *names) {
+    auto icon = pictureIcon(names);
+    if (!icon) return nullptr;
+    auto height = winrt::unbox_value<double>(
+        xaml::Application::Current().Resources().Lookup(winrt::box_value(L"TabViewItemHeaderIconSize")));
+    icon.Height(height);
+    if (auto glyph = icon.try_as<controls::FontIcon>()) glyph.FontSize(height);
+    return icon;
+}
+
 xaml::FrameworkElement stateui::pictureImage(char const *names) {
     auto picture = asked(names);
     if (picture.glyph) return fontIcon(picture.glyph);
+    if (picture.path) return pathIcon(picture.name);
     if (picture.none()) return nullptr;
     controls::Image image;
     if (isSvg(picture.file)) {
@@ -371,6 +501,11 @@ xaml::FrameworkElement stateui::pictureImage(char const *names) {
 
 controls::IconSource stateui::pictureIconSource(char const *names) {
     auto picture = asked(names);
+    if (picture.path) {
+        controls::PathIconSource icon;
+        icon.Data(outline(picture.name));
+        return icon;
+    }
     if (picture.glyph) {
         controls::FontIconSource icon;
         icon.Glyph(glyphText(picture.glyph));
@@ -393,7 +528,7 @@ std::wstring stateui::sourceFile(xaml::Media::ImageSource const &source) {
     if (!source) return {};
     if (auto shown = source.try_as<imaging::SvgImageSource>()) {
         for (auto const &[key, held] : drawn)
-            if (held.get() == shown) return key.file;
+            if (held.source.get() == shown) return key.file;
         return {};
     }
     auto bitmap = source.try_as<imaging::BitmapImage>();
@@ -404,15 +539,20 @@ std::wstring stateui::sourceFile(xaml::Media::ImageSource const &source) {
 }
 
 std::wstring stateui::sourceFile(controls::IconSource const &icon) {
+    if (auto path = icon ? icon.try_as<controls::PathIconSource>() : nullptr) {
+        for (auto const &[name, held] : outlines)
+            if (held.get() == path.Data()) return name;
+        return {};
+    }
     if (auto glyph = icon ? icon.try_as<controls::FontIconSource>() : nullptr) return glyphName(glyph.Glyph());
     auto pictured = icon ? icon.try_as<controls::ImageIconSource>() : nullptr;
     return pictured ? sourceFile(pictured.ImageSource()) : std::wstring();
 }
 
 std::wstring stateui::iconFile(controls::IconElement const &icon) {
-    if (auto glyph = icon ? icon.try_as<controls::FontIcon>() : nullptr) return glyphName(glyph.Glyph());
-    auto pictured = icon ? icon.try_as<controls::ImageIcon>() : nullptr;
-    if (!pictured) return {};
+    if (!icon) return {};
+    auto pictured = icon.try_as<controls::ImageIcon>();
+    if (!pictured) return shownName(icon);
     auto file = sourceFile(pictured.Source());
     return file.empty() ? shownName(pictured) : file;
 }
@@ -426,15 +566,41 @@ extern "C" void stateui_winui_set_pictures(char const *utf8) {
     }
 }
 
+extern "C" bool stateui_winui_picture_found(char const *names) {
+    try {
+        return !asked(names).none();
+    } catch (...) {
+        report("finding a picture");
+        return false;
+    }
+}
+
 extern "C" StateUIObjectRef stateui_winui_image_make(void) {
     try {
-        // The picture stands in a border, which holds an image, or a FontIcon in a box for an icon.
+        // The picture stands in a border holding the panel it is shown in: an image, or an IconElement in a box for an
+        // icon - and, while a drawing is on its way, the image making it under the one shown.
         controls::Border frame;
-        frame.Child(controls::Image());
+        controls::Grid stage;
+        stage.Children().Append(controls::Image());
+        frame.Child(stage);
         return detach(frame);
     } catch (...) {
         report("making an image");
         return nullptr;
+    }
+}
+
+extern "C" void stateui_winui_image_tint(StateUIObjectRef handle, uint32_t argb, bool tinted) {
+    try {
+        // An icon is an IconElement in a box, drawn in the words' color it inherits unless a tint is said; a picture of
+        // the application's keeps its own colors.
+        auto box = shownIn(stageOf(handle)).try_as<controls::Viewbox>();
+        auto icon = box ? box.Child().try_as<controls::IconElement>() : controls::IconElement{nullptr};
+        if (!icon) return;
+        if (tinted) icon.Foreground(xaml::Media::SolidColorBrush(color(argb)));
+        else icon.ClearValue(controls::IconElement::ForegroundProperty());
+    } catch (...) {
+        report("tinting an image's icon");
     }
 }
 
@@ -453,26 +619,32 @@ extern "C" bool stateui_winui_image_set(
         for (int32_t index = 0; index < count; ++index) listed += std::string(names[index] ? names[index] : "") + "\n";
         auto picture = asked(listed.c_str());
 
-        // An icon is a FontIcon at its own size, fitted to the room by a box; what assistive technology met of the
+        // An icon stands at its own size, fitted to the room by a box; what assistive technology met of the
         // picture before - an image, or the icon the box held - is the new icon's.
         // Design: docs/design/platforms/winui/controls.md#icons
-        auto shown = frame.Child().as<xaml::UIElement>();
-        if (picture.glyph) {
-            auto icon = fontIcon(picture.glyph);
+        auto stage = frame.Child().as<controls::Grid>();
+        auto shown = shownIn(stage);
+        if (picture.glyph || picture.path) {
+            controls::IconElement icon{nullptr};
+            if (picture.path) icon = pathIcon(picture.name, true);
+            else icon = imageIcon(picture.glyph);
             controls::Viewbox box;
             box.Stretch(stretch);
             box.Child(icon);
             auto held = shown.try_as<controls::Viewbox>();
             takeOver(held ? held.Child() : shown, icon);
-            frame.Child(box);
-            size[0] = size[1] = icon.FontSize();
+            show(stage, box);
+            size[0] = size[1] = picture.path ? 20 : icon.as<controls::FontIcon>().FontSize();
             return true;
         }
         auto image = shown.try_as<controls::Image>();
         if (!image) {
             image = controls::Image();
             if (auto box = shown.try_as<controls::Viewbox>()) takeOver(box.Child(), image);
-            frame.Child(image);
+            show(stage, image);
+        } else if (comingIn(stage)) {
+            // A drawing on its way was of the picture or the fit before.
+            stage.Children().RemoveAt(0);
         }
         image.Stretch(stretch);
         image.HorizontalAlignment(centered ? xaml::HorizontalAlignment::Center : xaml::HorizontalAlignment::Stretch);
@@ -537,6 +709,32 @@ extern "C" void stateui_winui_image_size(StateUIObjectRef handle, double *size) 
     }
 }
 
+extern "C" void stateui_winui_image_play(StateUIObjectRef handle, bool playing) {
+    try {
+        auto image = imageOf(handle);
+        auto bitmap = image ? image.Source().try_as<imaging::BitmapImage>() : nullptr;
+        if (!bitmap) return;
+        bitmap.AutoPlay(playing);
+        if (bitmap.IsAnimatedBitmap()) {
+            if (playing) bitmap.Play();
+            else bitmap.Stop();
+        }
+    } catch (...) {
+        report("running a picture's frames");
+    }
+}
+
+extern "C" bool stateui_winui_image_playing(StateUIObjectRef handle) {
+    try {
+        auto image = imageOf(handle);
+        auto bitmap = image ? image.Source().try_as<imaging::BitmapImage>() : nullptr;
+        return bitmap && bitmap.AutoPlay();
+    } catch (...) {
+        report("reading whether a picture runs its frames");
+        return false;
+    }
+}
+
 extern "C" void stateui_winui_svgs_read(StateUIObjectRef handle, int32_t *counts) {
     counts[0] = counts[1] = 0;
     try {
@@ -564,18 +762,67 @@ extern "C" int32_t stateui_winui_svgs_made(void) {
     }
 }
 
-extern "C" void stateui_winui_image_draw(StateUIObjectRef handle, double width, double height) {
+extern "C" bool stateui_winui_image_draw(StateUIObjectRef handle, int64_t view, double width, double height) {
     try {
         // The source of its file drawn at that size, which every picture showing it at that size shares.
-        auto image = imageOf(handle);
-        if (!image) return;
+        auto stage = stageOf(handle);
+        auto shown = shownIn(stage);
+        auto image = shown ? shown.try_as<controls::Image>() : nullptr;
+        if (!image) return true;
         std::wstring file(winrt::unbox_value_or<winrt::hstring>(image.Tag(), L"").c_str());
-        if (!isSvg(file)) return;
+        if (!isSvg(file)) return true;
         auto scale = image.XamlRoot() ? image.XamlRoot().RasterizationScale() : 1.0;
-        image.Source(svg(file, static_cast<uint32_t>(std::ceil(width * scale)),
-                         static_cast<uint32_t>(std::ceil(height * scale)),
-                         image.Stretch() == xaml::Media::Stretch::Fill));
+        Drawn key{file, static_cast<uint32_t>(std::ceil(width * scale)), static_cast<uint32_t>(std::ceil(height * scale)),
+                  image.Stretch() == xaml::Media::Stretch::Fill};
+        auto source = svg(key.file, key.width, key.height, key.stretched);
+        auto &standing = drawn[key];
+        // Shown at once where no drawing stands to keep, or this one is drawn already.
+        if (!image.Source() || standing.drawing != Standing::Drawing::coming) {
+            if (comingIn(stage)) stage.Children().RemoveAt(0);
+            image.Source(source);
+            return true;
+        }
+        // Else drawn by an image under the one shown, which keeps its drawing until this one is drawn.
+        auto coming = comingIn(stage);
+        if (!coming) {
+            // Met by nobody until it is shown: assistive technology meets the picture once, the image shown.
+            coming = controls::Image();
+            xaml::Automation::AutomationProperties::SetAccessibilityView(
+                coming, xaml::Automation::Peers::AccessibilityView::Raw);
+            stage.Children().InsertAt(0, coming);
+        }
+        coming.Tag(image.Tag());
+        coming.Stretch(image.Stretch());
+        coming.HorizontalAlignment(image.HorizontalAlignment());
+        coming.VerticalAlignment(image.VerticalAlignment());
+        coming.Width(image.Width());
+        coming.Height(image.Height());
+        coming.Source(source);
+        standing.waiting.push_back({view, width, height, winrt::make_weak(coming)});
+        return false;
     } catch (...) {
         report("drawing a picture");
+        return true;
     }
+}
+
+extern "C" void stateui_winui_image_take(StateUIObjectRef handle) {
+    try {
+        auto stage = stageOf(handle);
+        if (!comingIn(stage)) return;
+        auto children = stage.Children();
+        children.GetAt(0).ClearValue(xaml::Automation::AutomationProperties::AccessibilityViewProperty());
+        takeOver(children.GetAt(children.Size() - 1), children.GetAt(0));
+        children.RemoveAt(children.Size() - 1);
+    } catch (...) {
+        report("showing a picture's new drawing");
+    }
+}
+
+xaml::UIElement stateui::pictureShown(IInspectable const &element) {
+    // A picture's stage holds images and icons' boxes alone: a sheet's card is a border holding a grid too.
+    auto frame = element.try_as<controls::Border>();
+    auto stage = frame ? frame.Child().try_as<controls::Grid>() : nullptr;
+    auto shown = stage ? shownIn(stage) : nullptr;
+    return shown && (shown.try_as<controls::Image>() || shown.try_as<controls::Viewbox>()) ? shown : nullptr;
 }

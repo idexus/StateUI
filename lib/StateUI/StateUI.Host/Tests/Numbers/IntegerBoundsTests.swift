@@ -30,7 +30,7 @@ final class IntegerBoundsTests: XCTestCase {
     func testInvalidChromeOrdersKeepDeclarationOrder() throws {
         for number in invalid {
             let runtime = HostRuntime.still()
-            runtime.tree.apply(node("root", .vStack, children: [
+            runtime.tree.apply(node("root", .stack, children: [
                 node("first", .toolbarGroup, [ToolbarGroupContract.order.token: .number(number)], children: [node("one", .toolbarButton)]),
                 node("second", .toolbarGroup, children: [node("two", .toolbarButton)]),
                 node("barOne", .menuBar, [MenuBarContract.order.token: .number(number)], children: [node("menuOne", .menu, [.text: .string("One")])]),
@@ -38,22 +38,22 @@ final class IntegerBoundsTests: XCTestCase {
             ]), complete: true)
             let children = try XCTUnwrap(runtime.tree.root).children
             let actions = ChromeActions(children.prefix(2).map {
-                ChromeActions.Declared($0, depth: 0, declarersPart: .detail)
-            }, part: nil, sidebarShown: true)
-            XCTAssertEqual(actions.primary.map(\.id), [.manual("one"), .manual("two")])
+                ChromeActions.Declared($0, depth: 0, declarersPane: .detail)
+            }, pane: nil, sidebarShown: true)
+            XCTAssertEqual(actions.primary.map(\.id), [.named("one"), .named("two")])
             let menus = ChromeMenus(children.suffix(2).map { (element: $0, level: 0) })
             XCTAssertEqual(menus.menus.map(\.title), ["One", "Two"])
             withExtendedLifetime(runtime) {}
         }
     }
 
-    func testInvalidTabNumbersChooseTheFirstTab() throws {
+    func testInvalidTabNumbersSelectTheFirstTab() throws {
         for number in invalid {
             let runtime = HostRuntime.still()
             runtime.tree.apply(node("tabs", .tabView, [.selectedTab: .number(number)], children: [
                 node("first", .page), node("second", .page),
             ]), complete: true)
-            XCTAssertEqual(try XCTUnwrap(runtime.tree.root).selectedTab?.id, .manual("first"))
+            XCTAssertEqual(try XCTUnwrap(runtime.tree.root).selectedTab?.id, .named("first"))
             withExtendedLifetime(runtime) {}
         }
     }
@@ -62,7 +62,7 @@ final class IntegerBoundsTests: XCTestCase {
         for number in invalid {
             let choice = try XCTUnwrap(HostQuestion(HostActCall(
                 act: .chooseAction, arguments: HostActCall.usersWindow + [
-                    .string("Choose"), ["One", "Two"].propValue, .number(number),
+                    .string("Choose"), ["One", "Two"].memberValue, .number(number),
                 ], completion: nil)))
             XCTAssertNil(choice.destructive)
             let prompt = try XCTUnwrap(HostQuestion(HostActCall(
@@ -93,17 +93,17 @@ final class IntegerBoundsTests: XCTestCase {
 
     func testChoiceLanesOutsideTheirIntegerRangeHaveNoValue() {
         for number in [Double(Int32.max) + 1, Double(Int32.min) - 1, .infinity, -.infinity, .nan] {
-            XCTAssertNil(MountedElement.value(of: [number], as: .choice))
+            XCTAssertNil(CarriedForm.lanes([number]).memberValue(as: .choice))
         }
-        XCTAssertEqual(MountedElement.value(of: [3.6], as: .choice), .enumeration(4))
-        XCTAssertEqual(MountedElement.value(of: [Double(Int32.min)], as: .choice), .enumeration(Int32.min))
+        XCTAssertEqual(CarriedForm.lanes([3.6]).memberValue(as: .choice), .enumeration(4))
+        XCTAssertEqual(CarriedForm.lanes([Double(Int32.min)]).memberValue(as: .choice), .enumeration(Int32.min))
     }
 
-    func testAnAimedNumberOutsideIntIsRefusedAsAnInvalidTarget() throws {
+    func testAViewNumberOutsideIntIsRefusedAsAnInvalidTarget() throws {
         let runtime = HostRuntime.still()
         runtime.tree.apply(node("view", .button), complete: true)
         for number in invalid {
-            XCTAssertThrowsError(try runtime.tree.aimed(HostActCall(
+            XCTAssertThrowsError(try runtime.tree.element(for: HostActCall(
                 act: .focus, arguments: [.number(number)], completion: nil))) { error in
                 XCTAssertEqual((error as? ActFailure)?.reason, "FocusElement.focus has to say which view it is for")
             }
@@ -111,9 +111,9 @@ final class IntegerBoundsTests: XCTestCase {
     }
 
     private func node(
-        _ id: String, _ type: NodeType, _ properties: [Prop: HostValue] = [:], children: [HostPatch] = []
+        _ id: String, _ type: NodeType, _ properties: [PropertyKey: MemberValue] = [:], children: [HostPatch] = []
     ) -> HostPatch {
-        var patch = HostPatch(id: .manual(id), type: type)
+        var patch = HostPatch(id: .named(id), type: type)
         patch.properties = properties
         patch.children = .arranged(children)
         return patch

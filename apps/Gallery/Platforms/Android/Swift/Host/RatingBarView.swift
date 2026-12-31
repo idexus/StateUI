@@ -6,7 +6,7 @@ import GalleryUI
 import StateUI
 import StateUIAndroid
 
-/// Stars, as many lit as the rating: the gallery's own Java view, com.stateui.gallery.RatingBarView. A tap sets the
+/// Stars, as many lit as the rating: the gallery's own Java view, dev.stateui.gallery.RatingBarView. A tap sets the
 /// rating and reports it; the bar flashes when its act asks.
 @MainActor
 final class RatingBarView: AndroidControl {
@@ -22,7 +22,7 @@ final class RatingBarView: AndroidControl {
 
     private let number: Int64
 
-    private static let viewClass = Java.findClass("com/stateui/gallery/RatingBarView")
+    private static let viewClass = Java.findClass("dev/stateui/gallery/RatingBarView")
     private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
     private static let showing = Java.method(viewClass, "show", "(DI)V")
     private static let flashing = Java.method(viewClass, "flash", "()V")
@@ -50,7 +50,7 @@ final class RatingBarView: AndroidControl {
 
 // listing: InteropActsSample.Android.swift
 extension RatingBarView {
-    /// Adds the bar for `RatingBarContract`, and the act aimed at it. Said once, as the library loads.
+    /// Adds the bar for `RatingBarContract`, and the act on it. Said once, as the library loads.
     @MainActor
     static func register() {
         // listing: android.md.applies
@@ -71,7 +71,7 @@ extension RatingBarView {
         // listing: end
 
         // listing: android.md.acts
-        // An act aimed at a control is its control's: the identity the aim sent is turned back into the control
+        // An act on a control is its control's: the place its handle sent is turned back into the control
         // this host made, and the performer is handed that control.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             // The Java view fades itself, with its own animate().

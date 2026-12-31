@@ -16,11 +16,10 @@ private struct OverlaidPage: View {
     var body: some View {
         let notice = notice
         return Button("Beneath")
-            .horizontalAlignment(.fill)
-            .verticalAlignment(.fill)
+            .alignment(horizontal: .fill, vertical: .fill)
             .overlays {
                 if notice.wrappedValue {
-                    Text("Offline").horizontalAlignment(.center).verticalAlignment(.start)
+                    Text("Offline").alignment(horizontal: .center, vertical: .top)
                 }
             }
     }
@@ -34,8 +33,7 @@ private struct ScenePage: View {
     var body: some View {
         let (windows, window) = (self.windows, self.window)
         return Button("Beneath")
-            .horizontalAlignment(.fill)
-            .verticalAlignment(.fill)
+            .alignment(horizontal: .fill, vertical: .fill)
             .onCreated { windows.values.append(window) }
     }
 }
@@ -47,7 +45,7 @@ final class GTKOverlayTests: XCTestCase {
     func testAnOverlayThePageDeclaresStandsOverThePage() throws {
         try onUIThread {
             let notice = State(wrappedValue: false)
-            let host = GTKRenderer.running { OverlaidPage(notice: notice) }
+            let host = GTKRuntime.running { OverlaidPage(notice: notice) }
             let beneath = try XCTUnwrap(host.views(GTKButtonView.self).first)
             let offline = { host.views(GTKTextView.self).first { $0.text == "Offline" } }
             XCTAssertNil(offline())
@@ -72,7 +70,7 @@ final class GTKOverlayTests: XCTestCase {
     func testTheWindowsOverlayStandsOverItsPageLettingAClickBesideItThrough() throws {
         try onUIThread {
             let windows = Received<WindowSession>()
-            let host = GTKRenderer.running { ScenePage(windows: windows) }
+            let host = GTKRuntime.running { ScenePage(windows: windows) }
             let window = try XCTUnwrap(host.window)
             let session = try XCTUnwrap(windows.values.last)
             defer { session.debugInspector = nil }

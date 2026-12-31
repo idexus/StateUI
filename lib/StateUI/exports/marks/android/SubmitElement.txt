@@ -1,5 +1,7 @@
-# revision 1.1
+# revision 2.1
 SearchField.submitLabel: ✅
 SearchField.submitted: ✅
 TextField.submitLabel: ✅
 TextField.submitted: ✅
+ToolbarSearchField.submitLabel: ✅
+ToolbarSearchField.submitted: ✅

@@ -7,7 +7,7 @@
 /// A ScrollView: a StateUI layout holding WinUI's own scroller around the document it moves.
 /// Design: docs/design/platforms/winui/layout.md#scrolling
 @MainActor
-final class WinUIScrollView: WinUILayoutView {
+final class WinUIScrollView: WinUILayoutView, InsetScroller {
     /// Says, on a display frame, where the user moved the scroller from and to, in DIPs.
     var onOffsetChanged: ((Point, Point) -> Void)?
 
@@ -17,13 +17,13 @@ final class WinUIScrollView: WinUILayoutView {
     /// Asks for the display's frames: the scroller moves, or has something to say.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = ScrollAxes.vertical
+    private(set) var orientations = Orientations.vertical
 
     /// Where the scroller stands, in DIPs, as it last said.
     var offset: Point { scrollerOffset.standing }
 
     /// The user's movement, and its rest.
-    private let movement = ScrollMovement()
+    private let userScroll = UserScroll()
 
     let scroller = WinUIScrollerView()
 
@@ -31,7 +31,7 @@ final class WinUIScrollView: WinUILayoutView {
     private let document = WinUIScrollDocument()
 
     /// Holds the content in a stack where the scroller was given more than one child.
-    private let wrapper = WinUIStackView(axis: .vertical)
+    private let wrapper = WinUIStackView(orientation: .vertical)
     private var wraps = false
 
     /// Where the scroller stands as the host knows it, the program's move on its way, and the offset the tree
@@ -55,12 +55,17 @@ final class WinUIScrollView: WinUILayoutView {
         didSet {
             document.direction = direction
             wrapper.direction = direction
+            padDocument()
         }
     }
 
+    /// The author's padding, and what the scroller keeps clear of a view standing over it (`keepClear`).
+    private var padding = Insets(0)
+    private var clearance = Clearance.none
+
     override init() {
         super.init()
-        movement.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
+        userScroll.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
         scroller.onScrolled = { [weak self] standing in self?.scrolled(to: standing) }
         scroller.onHeld = { [weak self] holding in self?.scrollerHeld(holding) }
         scroller.placingLayout = self
@@ -68,15 +73,20 @@ final class WinUIScrollView: WinUILayoutView {
         configure()
     }
 
+    /// Whether a press where the content leaves the scroller empty goes through to what stands beneath.
+    func letPressesThrough(_ through: Bool) {
+        scroller.letPressesThrough(through)
+    }
+
     /// The content: one child, or several stacked down.
     @discardableResult
-    override func setItems(_ items: [WinUILayoutItem]) -> Bool {
+    override func setItems(_ items: [WinUILayoutChild]) -> Bool {
         if items.count > 1 { wraps = true }
 
         var changed = false
         if wraps {
             changed = wrapper.setItems(items)
-            changed = document.setItems([WinUILayoutItem(view: wrapper)]) || changed
+            changed = document.setItems([WinUILayoutChild(view: wrapper)]) || changed
         } else {
             changed = document.setItems(items)
         }
@@ -90,63 +100,78 @@ final class WinUIScrollView: WinUILayoutView {
         wrapper.forgetMeasurements()
     }
 
-    /// The scroller's axes, padding, bars, and an offset the tree moved it to.
+    /// The scroller's orientations, padding, bars, and an offset the tree moved it to.
     func apply(
-        axes: ScrollAxes, padding: Insets, verticalBar: ScrollIndicatorVisibility,
+        orientations: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility, offset: Point?
     ) {
-        if axes != self.axes || verticalBar != bars.vertical || horizontalBar != bars.horizontal {
-            self.axes = axes
+        if orientations != self.orientations || verticalBar != bars.vertical || horizontalBar != bars.horizontal {
+            self.orientations = orientations
             bars = (verticalBar, horizontalBar)
             configure()
         }
-        document.padding = padding
-        document.axes = axes
+        self.padding = padding
+        padDocument()
+        document.orientations = orientations
 
-        if let target = scrollerOffset.written(offset, axes: axes) {
+        if let target = scrollerOffset.written(offset, orientations: orientations) {
             move(to: target)
         }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
-        document.contentSize(width: width)
+    var scrollClearances = ScrollClearances()
+
+    /// Keeps `clearance` clear: the document's first and last content scroll out from under what stands over it.
+    func applyClearance(_ clearance: Clearance) {
+        guard clearance != self.clearance else { return }
+        room.keepClear(clearance, from: (offset, scroller.standing.reach))
+        self.clearance = clearance
+        padDocument()
+        // WinUI arranges no view whose own place stands: the document alone grew.
+        invalidateArrange()
+    }
+
+    private func padDocument() {
+        document.padding = SafeAreaArithmetic.padding(padding, keeping: clearance, direction: direction)
+    }
+
+    /// Its content's size with the author's padding: what it keeps clear is its place's, never its size's.
+    /// Design: docs/design/host/layout.md#scrolling
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        ScrollArithmetic.contentSize(
+            of: document.items.first, padding: padding, orientations: orientations, width: width, height: height)
     }
 
     /// Measures WinUI's scroller in every pass, as every child is, with no room the way it scrolls: it measures its
     /// document without bound there itself, and asking for none it stands exactly where it is placed.
     /// Design: docs/design/platforms/winui/layout.md#scrolling
-    override func measure(width: Double, height: Double) -> LayoutSize {
-        let across = axes.contains(.horizontal)
-        let down = axes.contains(.vertical)
+    override func measure(width: Double, height: Double) -> Size {
+        let across = orientations.contains(.horizontal)
+        let down = orientations.contains(.vertical)
         _ = outermost.measure(
             width: across ? 0 : (width.isFinite ? width : nil),
             height: down ? 0 : (height.isFinite ? height : nil))
         return super.measure(width: width, height: height)
     }
 
-    /// What runs as the scroller moves, whoever moved it: a bottom bar beside the page follows the rows going on.
-    var standingChanged: (() -> Void)?
-
     /// Where the scroller stands and the farthest it stands, in DIPs.
     var standing: (offset: Point, reach: Point) { scroller.standing }
 
-    /// The room the scroller last stood in; nil before its first arrangement.
-    private var laidOutIn: Rect?
+    /// The room its content scrolls in.
+    private var room = ScrollerRoom()
 
     /// Stands WinUI's scroller over the whole of the room, then an offset the tree wrote before there was one - or at
-    /// its end still where it stood at its end as its room changed, a move of its own told as the user's is. WinUI
-    /// tells the new reach once its own pass is over: it is the old one and what the room lost.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
+    /// its end still where it stood at its end as its room turned, a move of its own told as the user's is. Where it
+    /// stood is the host's word, a move of the program's on its way included.
+    /// Design: docs/design/platforms/winui/layout.md#the-programs-move
     override func arrange(in bounds: Rect) {
-        let (before, was) = (scroller.standing, laidOutIn)
-        laidOutIn = bounds
+        let before = (offset, scroller.standing.reach)
         outermost.layout(bounds)
+        let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: before)
         if let target = scrollerOffset.laidOutNow() {
             move(to: target)
-        } else if let was {
-            let now = Point(
-                x: max(0, before.reach.x + was.width - bounds.width), y: max(0, before.reach.y + was.height - bounds.height))
-            if let end = ScrollArithmetic.keptAtEnd(before.offset, reach: before.reach, now: now) { scroller.move(to: end) }
+        } else if let end = turn?.end {
+            scroller.move(to: end)
         }
     }
 
@@ -155,27 +180,27 @@ final class WinUIScrollView: WinUILayoutView {
     /// The scroller's view changed: the program's move arriving, or the user's, joined to the moves before it until
     /// the display's next frame.
     private func scrolled(to standing: Point) {
-        standingChanged?()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: standing) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
     /// The user took hold of the scroller, or let go of it and left it to throw on.
     private func scrollerHeld(_ holding: Bool) {
         if holding {
             scrollerOffset.userTookHold()
-            movement.holdBegan()
+            userScroll.holdBegan()
         } else {
-            movement.holdEnded(rests: false)
+            userScroll.holdEnded(rests: false)
         }
     }
 
     /// Whether the scroller needs the display's frames.
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     /// One frame of the display: what the scroller has to say, said here and nowhere else.
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to): onOffsetChanged?(from, to)
             case .rested: onScrollStopped?()
@@ -216,7 +241,7 @@ final class WinUIScrollView: WinUILayoutView {
 
     private func configure() {
         scroller.set(
-            content: document, axes: axes, verticalBar: bars.vertical, horizontalBar: bars.horizontal)
+            content: document, orientations: orientations, verticalBar: bars.vertical, horizontalBar: bars.horizontal)
     }
 
     /// Moves the scroller to `target`, kept within what it reaches, as the program's move; one already there is

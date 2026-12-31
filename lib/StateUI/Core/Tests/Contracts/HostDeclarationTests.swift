@@ -18,7 +18,7 @@ final class HostDeclarationTests: XCTestCase {
     /// acts included.
     func testADeclarationReadsBackAsItWasWritten() {
         var sample = Self.sample
-        sample.shared = HostDeclaration.Element(members: ["opacity"], events: ["tapped"])
+        sample.shared = HostDeclaration.DeclaredElement(members: ["opacity"], events: ["tapped"])
         sample.acts = ["focus"]
 
         XCTAssertEqual(HostDeclaration(text: sample.text), sample)
@@ -28,9 +28,9 @@ final class HostDeclarationTests: XCTestCase {
     /// written sorted.
     func testTheSameDeclarationIsTheSameText() {
         let same = HostDeclaration(elements: [
-            "Slider": HostDeclaration.Element(
+            "Slider": HostDeclaration.DeclaredElement(
                 members: ["value", "minimum", "maximum"], events: ["valueChanged"]),
-            "Text": HostDeclaration.Element(members: ["maximumLines", "fontSize"]),
+            "Text": HostDeclaration.DeclaredElement(members: ["maximumLines", "fontSize"]),
         ])
 
         XCTAssertEqual(same.text, Self.sample.text)
@@ -95,7 +95,7 @@ final class HostDeclarationTests: XCTestCase {
     /// owner: it is a host and the contracts disagreeing, and it is named.
     func testAMemberNoContractDeclaresIsNamedRatherThanGuessedAt() {
         let wrong = HostDeclaration(elements: [
-            "Text": HostDeclaration.Element(members: ["maximumLines", "nosuchmember"]),
+            "Text": HostDeclaration.DeclaredElement(members: ["maximumLines", "nosuchmember"]),
         ])
 
         XCTAssertFalse(wrong.realization.members.contains { $0.member.name == "nosuchmember" })
@@ -158,10 +158,10 @@ final class HostDeclarationTests: XCTestCase {
         let declaration = HostDeclaration(realization: realization, shared: ["opacity", "tapped"], acts: ["focus"])
 
         XCTAssertEqual(declaration.elements, [
-            "Text": HostDeclaration.Element(members: ["maximumLines"]),
-            "Slider": HostDeclaration.Element(events: ["valueChanged"]),
+            "Text": HostDeclaration.DeclaredElement(members: ["maximumLines"]),
+            "Slider": HostDeclaration.DeclaredElement(events: ["valueChanged"]),
         ])
-        XCTAssertEqual(declaration.shared, HostDeclaration.Element(members: ["opacity"], events: ["tapped"]))
+        XCTAssertEqual(declaration.shared, HostDeclaration.DeclaredElement(members: ["opacity"], events: ["tapped"]))
         XCTAssertEqual(declaration.acts, ["focus"])
         XCTAssertTrue(
             declaration.realization.members.contains(
@@ -186,8 +186,8 @@ final class HostDeclarationTests: XCTestCase {
     /// A host declaring a label with a member of its own and one of a tier it
     /// wears, and a slider with the value a user moves.
     private static let sample = HostDeclaration(elements: [
-        "Text": HostDeclaration.Element(members: ["fontSize", "maximumLines"]),
-        "Slider": HostDeclaration.Element(
+        "Text": HostDeclaration.DeclaredElement(members: ["fontSize", "maximumLines"]),
+        "Slider": HostDeclaration.DeclaredElement(
             members: ["maximum", "minimum", "value"], events: ["valueChanged"]),
     ])
 }

@@ -36,6 +36,11 @@ namespace {
             auto bytes = winrt::to_string(sender.Text());
             callbacks.textChanged(view, bytes.c_str(), composing.count(view) > 0);
         }));
+        box.SelectionChanged(guarded("handling SelectionChanged",
+            [view](IInspectable const &sender, xaml::RoutedEventArgs const &) {
+            auto box = sender.as<controls::TextBox>();
+            callbacks.selectionChanged(view, box.SelectionStart(), box.SelectionLength(), composing.count(view) > 0);
+        }));
         box.TextCompositionStarted(guarded("handling TextCompositionStarted",
             [view](controls::TextBox const &, controls::TextCompositionStartedEventArgs const &) { composing.insert(view); }));
         box.TextCompositionEnded(guarded("handling TextCompositionEnded",
@@ -190,9 +195,15 @@ extern "C" double stateui_winui_editor_line_height(StateUIObjectRef editor, Stat
     }
 }
 
-extern "C" StateUIObjectRef stateui_winui_search_make(int64_t view) {
+extern "C" StateUIObjectRef stateui_winui_search_make(int64_t view, bool onBar) {
     try {
         controls::AutoSuggestBox search;
+        if (onBar) {
+            search.Tag(winrt::box_value(L"barSearch"));
+            nameThemedBrushes(search, {
+                {L"TextControlBackgroundFocused", L"{ThemeResource ControlFillColorDefault}"},
+            });
+        }
         search.QueryIcon(controls::SymbolIcon(controls::Symbol::Find));
         search.TextChanged(guarded("handling TextChanged",
             [view](controls::AutoSuggestBox const &sender, controls::AutoSuggestBoxTextChangedEventArgs const &args) {
@@ -346,6 +357,11 @@ extern "C" void stateui_winui_field_set_outline(
         if (outline) {
             control.BorderBrush(outline);
             control.BorderThickness({lineWidth, lineWidth, lineWidth, lineWidth});
+        } else if (lineWidth >= 0) {
+            // An outline nought wide is none, the template's neither: in every state, a focused field's thicker one too.
+            outline = xaml::Media::SolidColorBrush(winrt::Windows::UI::Color{0, 0, 0, 0});
+            control.BorderBrush(outline);
+            control.BorderThickness({0, 0, 0, 0});
         } else {
             control.ClearValue(controls::Control::BorderBrushProperty());
             control.ClearValue(controls::Control::BorderThicknessProperty());
@@ -421,6 +437,24 @@ extern "C" void stateui_winui_field_edit(StateUIObjectRef handle, int32_t comman
         }
     } catch (...) {
         report("doing an Edit menu's entry to a field");
+    }
+}
+
+extern "C" void stateui_winui_field_type_as_user(StateUIObjectRef handle, char const *utf8) {
+    try {
+        auto words = text(utf8);
+        if (auto password = as<IInspectable>(handle).try_as<controls::PasswordBox>()) {
+            if (password.Password() != words) password.Password(words);
+            return;
+        }
+        auto box = boxOf(handle);
+        if (!box || box.Text() == words) return;
+        box.Focus(xaml::FocusState::Programmatic);
+        box.SelectAll();
+        box.SelectedText(words);
+        box.Select(static_cast<int32_t>(box.Text().size()), 0);
+    } catch (...) {
+        report("typing into a field as its user");
     }
 }
 

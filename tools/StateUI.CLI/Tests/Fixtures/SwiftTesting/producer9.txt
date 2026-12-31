@@ -1,0 +1,22 @@
+􀟈  Test run started.
+􀄵  Testing Library Version: 2084
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite Judgment9ProducerTests started.
+􀙟  Test offline() skipped: "offline"
+􀟈  Test "mixed" started.
+􀟈  Test case passing 1 argument value → 1 to "mixed" started.
+􀟈  Test case passing 1 argument value → 2 to "mixed" started.
+􁁛  Test "mixed" with 2 test cases passed after 0.001 seconds.
+􀟈  Test "all" started.
+􀟈  Test case passing 1 argument value → 1 to "all" started.
+􀟈  Test case passing 1 argument value → 2 to "all" started.
+􁁛  Test "all" with 2 test cases passed after 0.001 seconds.
+􀟈  Test "stopped" started.
+􀙟  Test "stopped" was cancelled after 0.001 seconds: "line 1
+line 2"
+􀟈  Test "started" started.
+􁁛  Test "started" passed after 0.001 seconds.
+􀟈  Test later() started.
+􁁛  Test later() passed after 0.001 seconds.
+􁁛  Suite Judgment9ProducerTests passed after 0.002 seconds.
+􁁛  Test run with 6 tests in 1 suite passed after 0.002 seconds.

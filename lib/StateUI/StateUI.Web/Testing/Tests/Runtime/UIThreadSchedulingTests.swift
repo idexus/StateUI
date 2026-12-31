@@ -7,7 +7,7 @@ import XCTest
 /// On WebAssembly no thread sleeps: a task's sleep is kept for later by the UI thread's executor, which says when it
 /// comes due, and it comes due on the first drain after its time.
 ///
-/// XCTest's own main runs on Swift's cooperative executor, which stays this process's default - a renderer made here
+/// XCTest's own main runs on Swift's cooperative executor, which stays this process's default - a runtime made here
 /// would make the UI thread's executor the main one under it - so the woken task resumes there, between drains.
 @MainActor
 final class UIThreadSchedulingTests: XCTestCase {
@@ -20,10 +20,16 @@ final class UIThreadSchedulingTests: XCTestCase {
             woke = true
         }
 
-        executor.drain()
-        await Task.yield()
-        XCTAssertFalse(woke, "a sleep of 20 ms woke at once")
-        let due = executor.nextDue
+        // The task reaches its sleep on a drain of its own: the test waits for the sleep to be kept, not for the
+        // first drain - beside other runs the task had not run by then.
+        var due = executor.nextDue
+        for _ in 0..<10_000 {
+            guard due == nil, !woke, since.duration(to: .now) < .seconds(2) else { break }
+            executor.drain()
+            await Task.yield()
+            due = executor.nextDue
+        }
+        XCTAssertFalse(woke, "a sleep of 20 ms woke before it was kept")
         XCTAssertNotNil(due, "the sleep is not kept for later")
         XCTAssertLessThanOrEqual(due ?? .seconds(1), .milliseconds(20))
 

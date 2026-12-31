@@ -1,4 +1,4 @@
-# revision 31.1
+# revision 51.1
 Button.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Button.accessibilityActions: – ARIA offers no action of an application's own words.
 Button.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -8,7 +8,6 @@ Button.accessibilityLabel: ✅
 Button.accessibilityPresence: ✅
 Button.accessibilityRole: ✅
 Button.accessibilityValue: ✅
-Button.frame: ✅
 Button.height: ✅
 Button.ignoresInput: ✅
 Button.isVisible: ✅
@@ -40,7 +39,6 @@ Canvas.accessibilityLabel: ✅
 Canvas.accessibilityPresence: ✅
 Canvas.accessibilityRole: ✅
 Canvas.accessibilityValue: ✅
-Canvas.frame: ✅
 Canvas.height: ✅
 Canvas.ignoresInput: ✅
 Canvas.isVisible: ✅
@@ -72,7 +70,6 @@ Capsule.accessibilityLabel: ✅
 Capsule.accessibilityPresence: ✅
 Capsule.accessibilityRole: ✅
 Capsule.accessibilityValue: ✅
-Capsule.frame: ✅
 Capsule.height: ✅
 Capsule.ignoresInput: ✅
 Capsule.isVisible: ✅
@@ -95,38 +92,6 @@ Capsule.translationX: ✓ read translationX of Capsule: the host's own transform
 Capsule.translationY: ✓ read translationY of Capsule: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Capsule.width: ✅
 Capsule.zIndex: ✅
-CheckBox.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-CheckBox.accessibilityActions: – ARIA offers no action of an application's own words.
-CheckBox.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-CheckBox.accessibilityHeading: ✅
-CheckBox.accessibilityHint: ✅
-CheckBox.accessibilityLabel: ✅
-CheckBox.accessibilityPresence: ✅
-CheckBox.accessibilityRole: ✅
-CheckBox.accessibilityValue: ✅
-CheckBox.frame: ✅
-CheckBox.height: ✅
-CheckBox.ignoresInput: ✅
-CheckBox.isVisible: ✅
-CheckBox.layoutDirection: ✅
-CheckBox.maximumHeight: ✅
-CheckBox.maximumWidth: ✅
-CheckBox.minimumHeight: ✅
-CheckBox.minimumWidth: ✅
-CheckBox.opacity: ✅
-CheckBox.pivotX: ✓ read pivotX of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.pivotY: ✓ read pivotY of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.rotation: ✓ read rotation of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.rotationX: ✓ read rotationX of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.rotationY: ✓ read rotationY of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.scale: ✓ read scale of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.scaleX: ✓ read scaleX of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.scaleY: ✓ read scaleY of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.tooltip: ✅
-CheckBox.translationX: ✓ read translationX of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.translationY: ✓ read translationY of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.width: ✅
-CheckBox.zIndex: ✅
 ColorPicker.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 ColorPicker.accessibilityActions: – ARIA offers no action of an application's own words.
 ColorPicker.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -136,7 +101,6 @@ ColorPicker.accessibilityLabel: ✅
 ColorPicker.accessibilityPresence: ✅
 ColorPicker.accessibilityRole: ✅
 ColorPicker.accessibilityValue: ✅
-ColorPicker.frame: ✅
 ColorPicker.height: ✅
 ColorPicker.ignoresInput: ✅
 ColorPicker.isVisible: ✅
@@ -168,7 +132,6 @@ DatePicker.accessibilityLabel: ✅
 DatePicker.accessibilityPresence: ✅
 DatePicker.accessibilityRole: ✅
 DatePicker.accessibilityValue: ✅
-DatePicker.frame: ✅
 DatePicker.height: ✅
 DatePicker.ignoresInput: ✅
 DatePicker.isVisible: ✅
@@ -200,7 +163,6 @@ Ellipse.accessibilityLabel: ✅
 Ellipse.accessibilityPresence: ✅
 Ellipse.accessibilityRole: ✅
 Ellipse.accessibilityValue: ✅
-Ellipse.frame: ✅
 Ellipse.height: ✅
 Ellipse.ignoresInput: ✅
 Ellipse.isVisible: ✅
@@ -223,38 +185,6 @@ Ellipse.translationX: ✓ read translationX of Ellipse: the host's own transform
 Ellipse.translationY: ✓ read translationY of Ellipse: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Ellipse.width: ✅
 Ellipse.zIndex: ✅
-Fill.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-Fill.accessibilityActions: – ARIA offers no action of an application's own words.
-Fill.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-Fill.accessibilityHeading: ✅
-Fill.accessibilityHint: ✅
-Fill.accessibilityLabel: ✅
-Fill.accessibilityPresence: ✅
-Fill.accessibilityRole: ✅
-Fill.accessibilityValue: ✅
-Fill.frame: ✅
-Fill.height: ✅
-Fill.ignoresInput: ✅
-Fill.isVisible: ✅
-Fill.layoutDirection: ✅
-Fill.maximumHeight: ✅
-Fill.maximumWidth: ✅
-Fill.minimumHeight: ✅
-Fill.minimumWidth: ✅
-Fill.opacity: ✅
-Fill.pivotX: ✓ read pivotX of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.pivotY: ✓ read pivotY of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.rotation: ✓ read rotation of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.rotationX: ✓ read rotationX of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.rotationY: ✓ read rotationY of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.scale: ✓ read scale of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.scaleX: ✓ read scaleX of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.scaleY: ✓ read scaleY of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.tooltip: ✅
-Fill.translationX: ✓ read translationX of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.translationY: ✓ read translationY of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.width: ✅
-Fill.zIndex: ✅
 Grid.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Grid.accessibilityActions: – ARIA offers no action of an application's own words.
 Grid.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -264,7 +194,6 @@ Grid.accessibilityLabel: ✅
 Grid.accessibilityPresence: ✅
 Grid.accessibilityRole: ✅
 Grid.accessibilityValue: ✅
-Grid.frame: ✅
 Grid.height: ✅
 Grid.ignoresInput: ✅
 Grid.isVisible: ✅
@@ -287,38 +216,6 @@ Grid.translationX: ✓ read translationX of Grid: the host's own transform: the 
 Grid.translationY: ✓ read translationY of Grid: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Grid.width: ✅
 Grid.zIndex: ✅
-HStack.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-HStack.accessibilityActions: – ARIA offers no action of an application's own words.
-HStack.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-HStack.accessibilityHeading: ✅
-HStack.accessibilityHint: ✅
-HStack.accessibilityLabel: ✅
-HStack.accessibilityPresence: ✅
-HStack.accessibilityRole: ✅
-HStack.accessibilityValue: ✅
-HStack.frame: ✅
-HStack.height: ✅
-HStack.ignoresInput: ✅
-HStack.isVisible: ✅
-HStack.layoutDirection: ✅
-HStack.maximumHeight: ✅
-HStack.maximumWidth: ✅
-HStack.minimumHeight: ✅
-HStack.minimumWidth: ✅
-HStack.opacity: ✅
-HStack.pivotX: ✓ read pivotX of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.pivotY: ✓ read pivotY of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.rotation: ✓ read rotation of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.rotationX: ✓ read rotationX of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.rotationY: ✓ read rotationY of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.scale: ✓ read scale of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.scaleX: ✓ read scaleX of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.scaleY: ✓ read scaleY of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.tooltip: ✅
-HStack.translationX: ✓ read translationX of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.translationY: ✓ read translationY of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.width: ✅
-HStack.zIndex: ✅
 Image.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Image.accessibilityActions: – ARIA offers no action of an application's own words.
 Image.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -328,7 +225,6 @@ Image.accessibilityLabel: ✅
 Image.accessibilityPresence: ✅
 Image.accessibilityRole: ✅
 Image.accessibilityValue: ✅
-Image.frame: ✅
 Image.height: ✅
 Image.ignoresInput: ✅
 Image.isVisible: ✅
@@ -360,7 +256,6 @@ ItemsView.accessibilityLabel: ✅
 ItemsView.accessibilityPresence: ✅
 ItemsView.accessibilityRole: ✅
 ItemsView.accessibilityValue: ✅
-ItemsView.frame: ✅
 ItemsView.height: ✅
 ItemsView.ignoresInput: ✅
 ItemsView.isVisible: ✅
@@ -383,6 +278,37 @@ ItemsView.translationX: ✓ read translationX of ItemsView: the host's own trans
 ItemsView.translationY: ✓ read translationY of ItemsView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ItemsView.width: ✅
 ItemsView.zIndex: ✅
+Layout.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Layout.accessibilityActions: – ARIA offers no action of an application's own words.
+Layout.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Layout.accessibilityHeading: ✅
+Layout.accessibilityHint: ✅
+Layout.accessibilityLabel: ✅
+Layout.accessibilityPresence: ✅
+Layout.accessibilityRole: ✅
+Layout.accessibilityValue: ✅
+Layout.height: ✅
+Layout.ignoresInput: ✅
+Layout.isVisible: ✅
+Layout.layoutDirection: ✅
+Layout.maximumHeight: ✅
+Layout.maximumWidth: ✅
+Layout.minimumHeight: ✅
+Layout.minimumWidth: ✅
+Layout.opacity: ✅
+Layout.pivotX: ✓ read pivotX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.pivotY: ✓ read pivotY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.rotation: ✓ read rotation of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.rotationX: ✓ read rotationX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.rotationY: ✓ read rotationY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.scale: ✓ read scale of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.scaleX: ✓ read scaleX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.scaleY: ✓ read scaleY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.tooltip: ✅
+Layout.translationX: ✓ read translationX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.translationY: ✓ read translationY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Layout.width: ✅
+Layout.zIndex: ✅
 Line.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Line.accessibilityActions: – ARIA offers no action of an application's own words.
 Line.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -392,7 +318,6 @@ Line.accessibilityLabel: ✅
 Line.accessibilityPresence: ✅
 Line.accessibilityRole: ✅
 Line.accessibilityValue: ✅
-Line.frame: ✅
 Line.height: ✅
 Line.ignoresInput: ✅
 Line.isVisible: ✅
@@ -415,38 +340,6 @@ Line.translationX: ✓ read translationX of Line: the host's own transform: the 
 Line.translationY: ✓ read translationY of Line: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Line.width: ✅
 Line.zIndex: ✅
-Link.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-Link.accessibilityActions: – ARIA offers no action of an application's own words.
-Link.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-Link.accessibilityHeading: ✅
-Link.accessibilityHint: ✅
-Link.accessibilityLabel: ✅
-Link.accessibilityPresence: ✅
-Link.accessibilityRole: ✅
-Link.accessibilityValue: ✅
-Link.frame: ✅
-Link.height: ✅
-Link.ignoresInput: ✅
-Link.isVisible: ✅
-Link.layoutDirection: ✅
-Link.maximumHeight: ✅
-Link.maximumWidth: ✅
-Link.minimumHeight: ✅
-Link.minimumWidth: ✅
-Link.opacity: ✅
-Link.pivotX: ✓ read pivotX of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.pivotY: ✓ read pivotY of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.rotation: ✓ read rotation of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.rotationX: ✓ read rotationX of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.rotationY: ✓ read rotationY of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.scale: ✓ read scale of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.scaleX: ✓ read scaleX of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.scaleY: ✓ read scaleY of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.tooltip: ✅
-Link.translationX: ✓ read translationX of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.translationY: ✓ read translationY of Link: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Link.width: ✅
-Link.zIndex: ✅
 Map.accessibilityActionPerformed: 🧩
 Map.accessibilityActions: 🧩
 Map.accessibilityAdjusted: 🧩
@@ -456,7 +349,6 @@ Map.accessibilityLabel: 🧩
 Map.accessibilityPresence: 🧩
 Map.accessibilityRole: 🧩
 Map.accessibilityValue: 🧩
-Map.frame: 🧩
 Map.height: 🧩
 Map.ignoresInput: 🧩
 Map.isVisible: 🧩
@@ -479,38 +371,6 @@ Map.translationX: 🧩
 Map.translationY: 🧩
 Map.width: 🧩
 Map.zIndex: 🧩
-MotionLayout.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-MotionLayout.accessibilityActions: – ARIA offers no action of an application's own words.
-MotionLayout.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-MotionLayout.accessibilityHeading: ✅
-MotionLayout.accessibilityHint: ✅
-MotionLayout.accessibilityLabel: ✅
-MotionLayout.accessibilityPresence: ✅
-MotionLayout.accessibilityRole: ✅
-MotionLayout.accessibilityValue: ✅
-MotionLayout.frame: ✅
-MotionLayout.height: ✅
-MotionLayout.ignoresInput: ✅
-MotionLayout.isVisible: ✅
-MotionLayout.layoutDirection: ✅
-MotionLayout.maximumHeight: ✅
-MotionLayout.maximumWidth: ✅
-MotionLayout.minimumHeight: ✅
-MotionLayout.minimumWidth: ✅
-MotionLayout.opacity: ✅
-MotionLayout.pivotX: ✓ read pivotX of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.pivotY: ✓ read pivotY of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.rotation: ✓ read rotation of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.rotationX: ✓ read rotationX of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.rotationY: ✓ read rotationY of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.scale: ✓ read scale of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.scaleX: ✓ read scaleX of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.scaleY: ✓ read scaleY of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.tooltip: ✅
-MotionLayout.translationX: ✓ read translationX of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.translationY: ✓ read translationY of MotionLayout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-MotionLayout.width: ✅
-MotionLayout.zIndex: ✅
 Path.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Path.accessibilityActions: – ARIA offers no action of an application's own words.
 Path.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -520,7 +380,6 @@ Path.accessibilityLabel: ✅
 Path.accessibilityPresence: ✅
 Path.accessibilityRole: ✅
 Path.accessibilityValue: ✅
-Path.frame: ✅
 Path.height: ✅
 Path.ignoresInput: ✅
 Path.isVisible: ✅
@@ -552,7 +411,6 @@ Picker.accessibilityLabel: ✅
 Picker.accessibilityPresence: ✅
 Picker.accessibilityRole: ✅
 Picker.accessibilityValue: ✅
-Picker.frame: ✅
 Picker.height: ✅
 Picker.ignoresInput: ✅
 Picker.isVisible: ✅
@@ -584,7 +442,6 @@ Polygon.accessibilityLabel: ✅
 Polygon.accessibilityPresence: ✅
 Polygon.accessibilityRole: ✅
 Polygon.accessibilityValue: ✅
-Polygon.frame: ✅
 Polygon.height: ✅
 Polygon.ignoresInput: ✅
 Polygon.isVisible: ✅
@@ -616,7 +473,6 @@ Polyline.accessibilityLabel: ✅
 Polyline.accessibilityPresence: ✅
 Polyline.accessibilityRole: ✅
 Polyline.accessibilityValue: ✅
-Polyline.frame: ✅
 Polyline.height: ✅
 Polyline.ignoresInput: ✅
 Polyline.isVisible: ✅
@@ -648,7 +504,6 @@ ProgressBar.accessibilityLabel: ✅
 ProgressBar.accessibilityPresence: ✅
 ProgressBar.accessibilityRole: ✅
 ProgressBar.accessibilityValue: ✅
-ProgressBar.frame: ✅
 ProgressBar.height: ✅
 ProgressBar.ignoresInput: ✅
 ProgressBar.isVisible: ✅
@@ -680,7 +535,6 @@ Rectangle.accessibilityLabel: ✅
 Rectangle.accessibilityPresence: ✅
 Rectangle.accessibilityRole: ✅
 Rectangle.accessibilityValue: ✅
-Rectangle.frame: ✅
 Rectangle.height: ✅
 Rectangle.ignoresInput: ✅
 Rectangle.isVisible: ✅
@@ -703,6 +557,37 @@ Rectangle.translationX: ✅
 Rectangle.translationY: ✓ read translationY of Rectangle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Rectangle.width: ✅
 Rectangle.zIndex: ✅
+SafeAreaInset.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+SafeAreaInset.accessibilityActions: – ARIA offers no action of an application's own words.
+SafeAreaInset.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+SafeAreaInset.accessibilityHeading: ✅
+SafeAreaInset.accessibilityHint: ✅
+SafeAreaInset.accessibilityLabel: ✅
+SafeAreaInset.accessibilityPresence: ✅
+SafeAreaInset.accessibilityRole: ✅
+SafeAreaInset.accessibilityValue: ✅
+SafeAreaInset.height: ✅
+SafeAreaInset.ignoresInput: ✅
+SafeAreaInset.isVisible: ✅
+SafeAreaInset.layoutDirection: ✅
+SafeAreaInset.maximumHeight: ✅
+SafeAreaInset.maximumWidth: ✅
+SafeAreaInset.minimumHeight: ✅
+SafeAreaInset.minimumWidth: ✅
+SafeAreaInset.opacity: ✅
+SafeAreaInset.pivotX: ✓ read pivotX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.pivotY: ✓ read pivotY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.rotation: ✓ read rotation of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.rotationX: ✓ read rotationX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.rotationY: ✓ read rotationY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.scale: ✓ read scale of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.scaleX: ✓ read scaleX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.scaleY: ✓ read scaleY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.tooltip: ✅
+SafeAreaInset.translationX: ✓ read translationX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.translationY: ✓ read translationY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.width: ✅
+SafeAreaInset.zIndex: ✅
 ScrollView.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 ScrollView.accessibilityActions: – ARIA offers no action of an application's own words.
 ScrollView.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -712,7 +597,6 @@ ScrollView.accessibilityLabel: ✅
 ScrollView.accessibilityPresence: ✅
 ScrollView.accessibilityRole: ✅
 ScrollView.accessibilityValue: ✅
-ScrollView.frame: ✅
 ScrollView.height: ✅
 ScrollView.ignoresInput: ✅
 ScrollView.isVisible: ✅
@@ -744,7 +628,6 @@ SearchField.accessibilityLabel: ✅
 SearchField.accessibilityPresence: ✅
 SearchField.accessibilityRole: ✅
 SearchField.accessibilityValue: ✅
-SearchField.frame: ✅
 SearchField.height: ✅
 SearchField.ignoresInput: ✅
 SearchField.isVisible: ✅
@@ -776,7 +659,6 @@ Separator.accessibilityLabel: ✅
 Separator.accessibilityPresence: ✅
 Separator.accessibilityRole: ✅
 Separator.accessibilityValue: ✅
-Separator.frame: ✅
 Separator.height: ✅
 Separator.ignoresInput: ✅
 Separator.isVisible: ✅
@@ -808,7 +690,6 @@ Slider.accessibilityLabel: ✅
 Slider.accessibilityPresence: ✅
 Slider.accessibilityRole: ✅
 Slider.accessibilityValue: ✅
-Slider.frame: ✅
 Slider.height: ✅
 Slider.ignoresInput: ✅
 Slider.isVisible: ✅
@@ -831,38 +712,37 @@ Slider.translationX: ✓ read translationX of Slider: the host's own transform: 
 Slider.translationY: ✓ read translationY of Slider: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Slider.width: ✅
 Slider.zIndex: ✅
-Space.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-Space.accessibilityActions: – ARIA offers no action of an application's own words.
-Space.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-Space.accessibilityHeading: ✅
-Space.accessibilityHint: ✅
-Space.accessibilityLabel: ✅
-Space.accessibilityPresence: ✅
-Space.accessibilityRole: ✅
-Space.accessibilityValue: ✅
-Space.frame: ✅
-Space.height: ✅
-Space.ignoresInput: ✅
-Space.isVisible: ✅
-Space.layoutDirection: ✅
-Space.maximumHeight: ✅
-Space.maximumWidth: ✅
-Space.minimumHeight: ✅
-Space.minimumWidth: ✅
-Space.opacity: ✅
-Space.pivotX: ✓ read pivotX of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.pivotY: ✓ read pivotY of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.rotation: ✓ read rotation of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.rotationX: ✓ read rotationX of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.rotationY: ✓ read rotationY of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.scale: ✓ read scale of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.scaleX: ✓ read scaleX of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.scaleY: ✓ read scaleY of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.tooltip: ✅
-Space.translationX: ✓ read translationX of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.translationY: ✓ read translationY of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.width: ✅
-Space.zIndex: ✅
+Spacer.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Spacer.accessibilityActions: – ARIA offers no action of an application's own words.
+Spacer.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Spacer.accessibilityHeading: ✅
+Spacer.accessibilityHint: ✅
+Spacer.accessibilityLabel: ✅
+Spacer.accessibilityPresence: ✅
+Spacer.accessibilityRole: ✅
+Spacer.accessibilityValue: ✅
+Spacer.height: ✅
+Spacer.ignoresInput: ✅
+Spacer.isVisible: ✅
+Spacer.layoutDirection: ✅
+Spacer.maximumHeight: ✅
+Spacer.maximumWidth: ✅
+Spacer.minimumHeight: ✅
+Spacer.minimumWidth: ✅
+Spacer.opacity: ✅
+Spacer.pivotX: ✓ read pivotX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.pivotY: ✓ read pivotY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.rotation: ✓ read rotation of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.rotationX: ✓ read rotationX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.scale: ✓ read scale of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.scaleX: ✓ read scaleX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.scaleY: ✓ read scaleY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.tooltip: ✅
+Spacer.translationX: ✓ read translationX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.translationY: ✓ read translationY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.width: ✅
+Spacer.zIndex: ✅
 Spinner.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Spinner.accessibilityActions: – ARIA offers no action of an application's own words.
 Spinner.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -872,7 +752,6 @@ Spinner.accessibilityLabel: ✅
 Spinner.accessibilityPresence: ✅
 Spinner.accessibilityRole: ✅
 Spinner.accessibilityValue: ✅
-Spinner.frame: ✅
 Spinner.height: ✅
 Spinner.ignoresInput: ✅
 Spinner.isVisible: ✅
@@ -895,6 +774,68 @@ Spinner.translationX: ✓ read translationX of Spinner: the host's own transform
 Spinner.translationY: ✓ read translationY of Spinner: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Spinner.width: ✅
 Spinner.zIndex: ✅
+SplitView.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+SplitView.accessibilityActions: – ARIA offers no action of an application's own words.
+SplitView.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+SplitView.accessibilityHeading: ✅
+SplitView.accessibilityHint: ✅
+SplitView.accessibilityLabel: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.accessibilityRole: ✅
+SplitView.accessibilityValue: ✅
+SplitView.height: ✅
+SplitView.ignoresInput: ✅
+SplitView.isVisible: ✅
+SplitView.layoutDirection: ✅
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.minimumHeight: ✅
+SplitView.minimumWidth: ✅
+SplitView.opacity: ✅
+SplitView.pivotX: ✓ read pivotX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.rotation: ✓ read rotation of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.rotationX: ✓ read rotationX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.rotationY: ✓ read rotationY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.scale: ✓ read scale of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.scaleX: ✓ read scaleX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.scaleY: ✓ read scaleY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.tooltip: ✅
+SplitView.translationX: ✓ read translationX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.translationY: ✓ read translationY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.width: ✅
+SplitView.zIndex: ✅
+Stack.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Stack.accessibilityActions: – ARIA offers no action of an application's own words.
+Stack.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Stack.accessibilityHeading: ✅
+Stack.accessibilityHint: ✅
+Stack.accessibilityLabel: ✅
+Stack.accessibilityPresence: ✅
+Stack.accessibilityRole: ✅
+Stack.accessibilityValue: ✅
+Stack.height: ✅
+Stack.ignoresInput: ✅
+Stack.isVisible: ✅
+Stack.layoutDirection: ✅
+Stack.maximumHeight: ✅
+Stack.maximumWidth: ✅
+Stack.minimumHeight: ✅
+Stack.minimumWidth: ✅
+Stack.opacity: ✅
+Stack.pivotX: ✓ read pivotX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.pivotY: ✓ read pivotY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.rotation: ✓ read rotation of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.rotationX: ✓ read rotationX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.rotationY: ✓ read rotationY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.scale: ✓ read scale of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.scaleX: ✓ read scaleX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.scaleY: ✓ read scaleY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.tooltip: ✅
+Stack.translationX: ✓ read translationX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.translationY: ✓ read translationY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.width: ✅
+Stack.zIndex: ✅
 Stepper.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Stepper.accessibilityActions: – ARIA offers no action of an application's own words.
 Stepper.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -904,7 +845,6 @@ Stepper.accessibilityLabel: ✅
 Stepper.accessibilityPresence: ✅
 Stepper.accessibilityRole: ✅
 Stepper.accessibilityValue: ✅
-Stepper.frame: ✅
 Stepper.height: ✅
 Stepper.ignoresInput: ✅
 Stepper.isVisible: ✅
@@ -927,38 +867,37 @@ Stepper.translationX: ✓ read translationX of Stepper: the host's own transform
 Stepper.translationY: ✓ read translationY of Stepper: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Stepper.width: ✅
 Stepper.zIndex: ✅
-Switch.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-Switch.accessibilityActions: – ARIA offers no action of an application's own words.
-Switch.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-Switch.accessibilityHeading: ✅
-Switch.accessibilityHint: ✅
-Switch.accessibilityLabel: ✅
-Switch.accessibilityPresence: ✅
-Switch.accessibilityRole: ✅
-Switch.accessibilityValue: ✅
-Switch.frame: ✅
-Switch.height: ✅
-Switch.ignoresInput: ✅
-Switch.isVisible: ✅
-Switch.layoutDirection: ✅
-Switch.maximumHeight: ✅
-Switch.maximumWidth: ✅
-Switch.minimumHeight: ✅
-Switch.minimumWidth: ✅
-Switch.opacity: ✅
-Switch.pivotX: ✓ read pivotX of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.pivotY: ✓ read pivotY of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.rotation: ✓ read rotation of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.rotationX: ✓ read rotationX of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.rotationY: ✓ read rotationY of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.scale: ✓ read scale of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.scaleX: ✓ read scaleX of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.scaleY: ✓ read scaleY of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.tooltip: ✅
-Switch.translationX: ✓ read translationX of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.translationY: ✓ read translationY of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.width: ✅
-Switch.zIndex: ✅
+Surface.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Surface.accessibilityActions: – ARIA offers no action of an application's own words.
+Surface.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Surface.accessibilityHeading: ✅
+Surface.accessibilityHint: ✅
+Surface.accessibilityLabel: ✅
+Surface.accessibilityPresence: ✅
+Surface.accessibilityRole: ✅
+Surface.accessibilityValue: ✅
+Surface.height: ✅
+Surface.ignoresInput: ✅
+Surface.isVisible: ✅
+Surface.layoutDirection: ✅
+Surface.maximumHeight: ✅
+Surface.maximumWidth: ✅
+Surface.minimumHeight: ✅
+Surface.minimumWidth: ✅
+Surface.opacity: ✅
+Surface.pivotX: ✓ read pivotX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.pivotY: ✓ read pivotY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.rotation: ✓ read rotation of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.rotationX: ✓ read rotationX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.rotationY: ✓ read rotationY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.scale: ✓ read scale of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.scaleX: ✓ read scaleX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.scaleY: ✓ read scaleY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.tooltip: ✅
+Surface.translationX: ✓ read translationX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.translationY: ✓ read translationY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.width: ✅
+Surface.zIndex: ✅
 Text.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Text.accessibilityActions: – ARIA offers no action of an application's own words.
 Text.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -968,7 +907,6 @@ Text.accessibilityLabel: ✅
 Text.accessibilityPresence: ✅
 Text.accessibilityRole: ✅
 Text.accessibilityValue: ✅
-Text.frame: ✅
 Text.height: ✅
 Text.ignoresInput: ✅
 Text.isVisible: ✅
@@ -1000,7 +938,6 @@ TextEditor.accessibilityLabel: ✅
 TextEditor.accessibilityPresence: ✅
 TextEditor.accessibilityRole: ✅
 TextEditor.accessibilityValue: ✅
-TextEditor.frame: ✅
 TextEditor.height: ✅
 TextEditor.ignoresInput: ✅
 TextEditor.isVisible: ✅
@@ -1032,7 +969,6 @@ TextField.accessibilityLabel: ✅
 TextField.accessibilityPresence: ✅
 TextField.accessibilityRole: ✅
 TextField.accessibilityValue: ✅
-TextField.frame: ✅
 TextField.height: ✅
 TextField.ignoresInput: ✅
 TextField.isVisible: ✅
@@ -1064,7 +1000,6 @@ TimePicker.accessibilityLabel: ✅
 TimePicker.accessibilityPresence: ✅
 TimePicker.accessibilityRole: ✅
 TimePicker.accessibilityValue: ✅
-TimePicker.frame: ✅
 TimePicker.height: ✅
 TimePicker.ignoresInput: ✅
 TimePicker.isVisible: ✅
@@ -1087,38 +1022,68 @@ TimePicker.translationX: ✓ read translationX of TimePicker: the host's own tra
 TimePicker.translationY: ✓ read translationY of TimePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TimePicker.width: ✅
 TimePicker.zIndex: ✅
-VStack.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-VStack.accessibilityActions: – ARIA offers no action of an application's own words.
-VStack.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-VStack.accessibilityHeading: ✅
-VStack.accessibilityHint: ✅
-VStack.accessibilityLabel: ✅
-VStack.accessibilityPresence: ✅
-VStack.accessibilityRole: ✅
-VStack.accessibilityValue: ✅
-VStack.frame: ✅
-VStack.height: ✅
-VStack.ignoresInput: ✅
-VStack.isVisible: ✅
-VStack.layoutDirection: ✅
-VStack.maximumHeight: ✅
-VStack.maximumWidth: ✅
-VStack.minimumHeight: ✅
-VStack.minimumWidth: ✅
-VStack.opacity: ✅
-VStack.pivotX: ✓ read pivotX of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.pivotY: ✓ read pivotY of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.rotation: ✓ read rotation of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.rotationX: ✓ read rotationX of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.rotationY: ✓ read rotationY of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.scale: ✓ read scale of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.scaleX: ✓ read scaleX of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.scaleY: ✓ read scaleY of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.tooltip: ✅
-VStack.translationX: ✓ read translationX of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.translationY: ✓ read translationY of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.width: ✅
-VStack.zIndex: ✅
+Toggle.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Toggle.accessibilityActions: – ARIA offers no action of an application's own words.
+Toggle.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Toggle.accessibilityHeading: ✅
+Toggle.accessibilityHint: ✅
+Toggle.accessibilityLabel: ✅
+Toggle.accessibilityPresence: ✅
+Toggle.accessibilityRole: ✅
+Toggle.accessibilityValue: ✅
+Toggle.height: ✅
+Toggle.ignoresInput: ✅
+Toggle.isVisible: ✅
+Toggle.layoutDirection: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.opacity: ✅
+Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.rotation: ✓ read rotation of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.scale: ✓ read scale of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.scaleX: ✓ read scaleX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.scaleY: ✓ read scaleY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.tooltip: ✅
+Toggle.translationX: ✓ read translationX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.translationY: ✓ read translationY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.width: ✅
+Toggle.zIndex: ✅
+Toolbar.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Toolbar.accessibilityActions: – ARIA offers no action of an application's own words.
+Toolbar.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Toolbar.accessibilityHeading: ✅
+Toolbar.accessibilityHint: ✅
+Toolbar.accessibilityLabel: ✅
+Toolbar.accessibilityPresence: ✅
+Toolbar.accessibilityRole: ✅
+Toolbar.accessibilityValue: ✅
+Toolbar.height: ✅
+Toolbar.ignoresInput: ✅
+Toolbar.isVisible: ✅
+Toolbar.layoutDirection: ✅
+Toolbar.maximumHeight: ✅
+Toolbar.maximumWidth: ✅
+Toolbar.minimumHeight: ✅
+Toolbar.minimumWidth: ✅
+Toolbar.opacity: ✅
+Toolbar.pivotX: ✓ read pivotX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.pivotY: ✓ read pivotY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.rotation: ✓ read rotation of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.rotationX: ✓ read rotationX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.rotationY: ✓ read rotationY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.scale: ✓ read scale of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.scaleX: ✓ read scaleX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.scaleY: ✓ read scaleY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.tooltip: ✅
+Toolbar.translationX: ✓ read translationX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.translationY: ✓ read translationY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toolbar.width: ✅
+Toolbar.zIndex: ✅
 WebView.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 WebView.accessibilityActions: – ARIA offers no action of an application's own words.
 WebView.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -1128,7 +1093,6 @@ WebView.accessibilityLabel: ✅
 WebView.accessibilityPresence: ✅
 WebView.accessibilityRole: ✅
 WebView.accessibilityValue: ✅
-WebView.frame: ✅
 WebView.height: ✅
 WebView.ignoresInput: ✅
 WebView.isVisible: ✅
@@ -1160,7 +1124,6 @@ ZStack.accessibilityLabel: ✅
 ZStack.accessibilityPresence: ✅
 ZStack.accessibilityRole: ✅
 ZStack.accessibilityValue: ✅
-ZStack.frame: ✅
 ZStack.height: ✅
 ZStack.ignoresInput: ✅
 ZStack.isVisible: ✅

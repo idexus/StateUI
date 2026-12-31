@@ -12,10 +12,14 @@ import AppKit
 /// The separate pass-through label keeps StateUI's placeholder outside the
 /// choice collection, so every native index remains a StateUI item index.
 @MainActor
-final class AppKitPickerView: NSView, NSMenuDelegate {
+final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
+    var picture: ((HostPicture) -> NSImage?)?
 
     private let button = NSPopUpButton(frame: .zero, pullsDown: false)
     private let placeholder = AppKitPickerPlaceholder()
@@ -24,8 +28,8 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     private var openingScheduled = false
     /// Who opened or closed the list: only the user's are heard.
     private var opening = PickerOpening()
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -34,6 +38,7 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
         button.target = self
         button.action = #selector(changed(_:))
         button.menu?.delegate = self
+        button.imageHugsTitle = true
 
         placeholder.translatesAutoresizingMaskIntoConstraints = false
         placeholder.lineBreakMode = .byTruncatingTail
@@ -79,7 +84,7 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     }
 
     func apply(
-        items: [String],
+        items: [ShownChoice],
         selectedIndex: Int,
         writeSelection: Bool,
         title: String?,
@@ -93,10 +98,15 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     ) {
         let alignment = NSTextAlignment(alignment, in: userInterfaceLayoutDirection)
         ProgramWrite.perform {
-            let write = written.write(items, chosen: selectedIndex, choiceChanged: writeSelection)
-            if let choices = write.choices {
+            let write = written.write(items, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+            if let choices = write.options {
                 button.removeAllItems()
-                button.addItems(withTitles: choices)
+                // Into its menu: the button's own way takes away the item that had the same words, and two values may.
+                for choice in choices {
+                    let item = NSMenuItem(title: choice.words, action: nil, keyEquivalent: "")
+                    item.image = choice.glyph(picture, tinted: false)
+                    button.menu?.addItem(item)
+                }
                 button.menu?.delegate = self
             }
 
@@ -106,8 +116,8 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
             button.contentTintColor = tint
             styleItems(font: font, color: textColor, alignment: alignment)
 
-            if write.writesChoice {
-                if let chosen = write.chosen { button.selectItem(at: chosen) } else { button.select(nil) }
+            if write.writesSelection {
+                if let selected = write.selectedIndex { button.selectItem(at: selected) } else { button.select(nil) }
             }
 
             placeholder.stringValue = title ?? ""
@@ -123,7 +133,7 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     private func styleItems(font: NSFont, color: NSColor, alignment: NSTextAlignment) {
         for (index, item) in button.itemArray.enumerated() {
             item.attributedTitle = styled(
-                written.choices[index],
+                written.options[index].words,
                 font: font,
                 color: color,
                 alignment: alignment)
@@ -147,8 +157,16 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
             ])
     }
 
+    /// The placeholder while none is selected, and of the one that is its picture, its words or both, as it shows; the list's
+    /// rows are read, and say their words beside their pictures whatever the field shows.
     private func updatePlaceholder() {
-        placeholder.isHidden = button.indexOfSelectedItem >= 0
+        let selected = button.indexOfSelectedItem
+        placeholder.isHidden = selected >= 0
+        guard written.options.indices.contains(selected), button.selectedItem?.image != nil else { return button.imagePosition = .noImage }
+        let option = written.options[selected]
+        // The field is one line tall: a picture over its words, or under them, would stand out of it.
+        let side = option.side().isBeside ? option.side() : .start
+        button.imagePosition = option.showsWords ? AppKitRegistrations.imagePosition(side) : .imageOnly
     }
 
     private func setOpen(_ open: Bool) {
@@ -205,7 +223,7 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     var contentTintForTesting: NSColor? { button.contentTintColor }
 
     func chooseForTesting(index: Int) {
-        if written.choices.indices.contains(index) {
+        if written.options.indices.contains(index) {
             button.selectItem(at: index)
         } else {
             button.select(nil)

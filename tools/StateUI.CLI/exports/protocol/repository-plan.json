@@ -22,7 +22,7 @@
     "phases" : [
       {
         "name" : "tool",
-        "passed" : true
+        "status" : "passed"
       }
     ],
     "suite" : "plan:portable"

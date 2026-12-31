@@ -17,10 +17,10 @@ final class WebItemCellTests: XCTestCase {
     /// A list made a row while it runs: an item scrolled far away keeps the width it took, and no height of the
     /// list's.
     func testACellScrolledAwayKeepsItsWidthInAListMadeARow() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let layout = State(wrappedValue: ItemsLayout.list())
-        let host = WebRenderer.running {
-            ItemsView(0..<200) { Text("Item \($0)").padding(12) }.itemsLayout(layout.wrappedValue).width(300).height(60)
+        let host = WebRuntime.running {
+            ItemsView(0..<200) { Text("Item \($0)").padding(12) }.layout(layout.wrappedValue).width(300).height(60)
         }
         let first = "document.querySelector('.stateui-item')"
         host.settle { (try? WebBrowser.truth("!!\(first)?.firstChild", on: 0)) == true }
@@ -43,10 +43,10 @@ final class WebItemCellTests: XCTestCase {
 
     /// An item a list scrolled far away keeps its height, which goes as the list turns into a row.
     func testAListTurnedIntoARowKeepsNoItemsHeight() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let layout = State(wrappedValue: ItemsLayout.list())
-        let host = WebRenderer.running {
-            ItemsView(0..<200) { Text("Item \($0)").padding(12) }.itemsLayout(layout.wrappedValue).width(300).height(60)
+        let host = WebRuntime.running {
+            ItemsView(0..<200) { Text("Item \($0)").padding(12) }.layout(layout.wrappedValue).width(300).height(60)
         }
         let first = "document.querySelector('.stateui-item')"
         host.settle { (try? WebBrowser.truth("!!\(first)?.firstChild", on: 0)) == true }

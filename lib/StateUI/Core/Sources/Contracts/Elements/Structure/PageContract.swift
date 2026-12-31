@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What a container shows as a screen: a window's page, a stack's root and
-/// destinations, a tab, either half of a split view, a sheet.
+/// destinations, a tab, either half of a sidebar view, a sheet.
 public enum PageContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Page"
@@ -36,19 +36,19 @@ public enum PageContract: ElementContract {
     /// names the window and the way back all the same.
     public static let showsTitle = ElementProperty<Self, Bool>("showsTitle", layer: .adaptive)
 
+    /// Where the page's title stands on its bar: where the platform stands it, or at the bar's start.
+    public static let titlePosition = ElementProperty<Self, TitlePosition>("titlePosition", layer: .adaptive)
+
     /// The user has left the page for another.
     public static let navigatedFrom = ElementEvent<Self, Void>("navigatedFrom", layer: .adaptive)
 
     /// The user has arrived at the page.
     public static let navigatedTo = ElementEvent<Self, Void>("navigatedTo", layer: .adaptive)
 
-    /// The user is leaving the page for another.
-    public static let navigatingFrom = ElementEvent<Self, Void>("navigatingFrom", layer: .adaptive)
-
     /// The element's own members.
     public static let members: [any ContractMember] = [
         appearing, backButtonTitle, disappearing, showsBackButton, showsCloseButton, showsNavigationBar,
-        showsTitle,
-        navigatedFrom, navigatedTo, navigatingFrom,
+        showsTitle, titlePosition,
+        navigatedFrom, navigatedTo,
     ]
 }

@@ -21,7 +21,7 @@ public protocol ViewProperties: VisualElementProperties {}
 ///         }
 ///
 ///         var body: some View {
-///             Text(title).fontSize(28).fontWeight(.bold)
+///             Text(title).font(.size(28).weight(.bold))
 ///         }
 ///     }
 ///
@@ -50,8 +50,8 @@ extension ViewProperties {
     /// The space kept outside the view, between it and its neighbors.
     /// Padding is the space inside.
     ///
-    ///     Text("Total").margin(16)                      // all four sides
-    ///     Text("Total").margin(Insets(start: 16, top: 0, end: 0, bottom: 0))  // the start only
+    ///     Text("Total").margin(16)                                   // all four sides
+    ///     Text("Total").margin(start: 16, top: 0, end: 0, bottom: 0)  // the start only
     public func margin(_ value: Insets) -> Modified { setValue(ViewContract.margin, value) }
 
     /// The same at the start and the end, and the same above and below.
@@ -64,18 +64,6 @@ extension ViewProperties {
         margin(Insets(start: start, top: top, end: end, bottom: bottom))
     }
 
-    /// How the view uses the width its parent offers - filling it, or sitting at
-    /// one end of it.
-    ///
-    ///     Button("Save").horizontalAlignment(.center)
-    public func horizontalAlignment(_ value: Alignment) -> Modified {
-        setValue(ViewContract.horizontalAlignment, value)
-    }
-
-    /// The same, for the height.
-    public func verticalAlignment(_ value: Alignment) -> Modified {
-        setValue(ViewContract.verticalAlignment, value)
-    }
 }
 
 extension View {
@@ -83,13 +71,16 @@ extension View {
     ///
     ///     Text(item.name)
     ///         .contextMenu {
-    ///             MenuItem("Rename").onClicked { rename(item) }
-    ///             MenuSeparator()
-    ///             MenuItem("Delete").role(.destructive).onClicked { remove(item) }
+    ///             Button("Rename") { rename(item) }
+    ///             Separator()
+    ///             Button("Delete") { remove(item) }.role(.destructive)
     ///         }
     ///
-    /// The same entries a menu bar takes - `MenuItem`, `Menu`
-    /// and `MenuSeparator` - attached to a view instead of to a page.
+    /// A `Menu` already opens its entries. Put related commands inside it.
+    /// On a `Button` inside a menu, these commands follow the primary action and
+    /// any `.menu` entries in one submenu.
+    ///
+    /// The entries are those of any menu (`MenuBuilder`), attached to a view.
     ///
     /// On an item of an `ItemsView` it is the item's actions: a platform that
     /// swipes a list's items - UIKit - offers its items as the item's swipe
@@ -101,30 +92,21 @@ extension View {
     /// - Parameter items: the entries, in the order they are shown.
     public func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Modified {
         modified {
-            // After the view's own children, one; the host finds it by type, and written again it stands in.
+            guard $0.menuOpening != .click else {
+                complain("A Menu already opens its entries. Put these commands inside the Menu instead of attaching a context menu.",
+                         code: .unsupportedContext)
+                return
+            }
             // Design: docs/design/views/modifiers.md#slot-children
-            $0.children.removeAll { $0.type == ContextMenuContract.nodeType }
-            $0.children.append(Node(contract: ContextMenuContract.self, children: items().nodes))
+            $0.stand(slot: Node(contract: ContextMenuContract.self, children: items().nodes))
         }
     }
 }
 
 extension View {
-    /// `horizontalAlignment` from a state, `$x`: the host sets each new value
-    /// as it stands, and no view is rebuilt for it.
-    public func horizontalAlignment(_ state: Binding<Alignment>) -> Modified {
-        twin(ViewContract.horizontalAlignment, by: state)
-    }
-
     /// `margin` from a state, `$x`: the host animates the property to each new
     /// value, and no view is rebuilt for it.
     public func margin(_ state: Binding<Insets>) -> Modified {
         twin(ViewContract.margin, by: state)
-    }
-
-    /// `verticalAlignment` from a state, `$x`: the host sets each new value as
-    /// it stands, and no view is rebuilt for it.
-    public func verticalAlignment(_ state: Binding<Alignment>) -> Modified {
-        twin(ViewContract.verticalAlignment, by: state)
     }
 }

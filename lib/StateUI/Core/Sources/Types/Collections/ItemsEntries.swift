@@ -69,7 +69,7 @@ public struct ItemsEntries: Equatable, Sendable, HostRepresentable {
 
     /// The header and footer, each named or nothing, then each section by its
     /// name, the same way with its items.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         .values([
             Self.named(header), Self.named(footer),
             .values(sections.map {
@@ -79,9 +79,9 @@ public struct ItemsEntries: Equatable, Sendable, HostRepresentable {
     }
 
     /// The entries the parts name - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, parts.count == 3,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, parts.count == 3,
               let header = Self.identity(parts[0]), let footer = Self.identity(parts[1]),
               case .values(let written) = parts[2]
         else { return nil }
@@ -98,12 +98,12 @@ public struct ItemsEntries: Equatable, Sendable, HostRepresentable {
     }
 
     /// An identity as it crosses: its text, or nothing.
-    private static func named(_ identity: String?) -> PropValue {
+    private static func named(_ identity: String?) -> MemberValue {
         identity.map { .string($0) } ?? .nothing
     }
 
     /// An identity read back - itself or none - and nil where the part is neither.
-    private static func identity(_ part: PropValue) -> String?? {
+    private static func identity(_ part: MemberValue) -> String?? {
         switch part {
         case .string(let identity): identity
         case .nothing: .some(nil)

@@ -8,8 +8,9 @@ import CStateUIWinUI
 /// A brush as the relay takes it, read from a color or a brush as it crosses.
 /// Design: docs/design/types/brushes.md#as-a-host-is-handed-it
 struct WinUIBrush: Equatable {
-    /// 0 none, 1 solid, 2 linear, 3 radial.
     var kind: StateUIBrushKind = .none
+    private var luminosityOpacity: Float = 0
+    private var tintOpacity: Float = 0
 
     /// A line's two points, or a center and a radius, in fractions of the painted box.
     var geometry: [Double] = [0, 0, 0, 0]
@@ -24,8 +25,22 @@ struct WinUIBrush: Equatable {
 
     init() {}
 
+    @MainActor init(material value: MemberValue?) {
+        let material = HostMaterial(value)
+        guard material.blur != nil else {
+            self.init(material.paint)
+            return
+        }
+        let ground = WinUIGround(material)
+        self.init()
+        kind = .acrylic
+        colors = [ground.argb]
+        luminosityOpacity = ground.opacity
+        tintOpacity = ground.tintOpacity
+    }
+
     /// The brush the tree's `value` describes, read by the host layer's rule (`HostBrush`), in ARGB.
-    init(_ value: HostValue?) {
+    init(_ value: MemberValue?) {
         switch HostBrush(value) {
         case .none: self.init()
         case .solid(let color): self.init(kind: .solid, geometry: [0, 0, 0, 0], [(0, color.argb ?? 0)])
@@ -50,7 +65,7 @@ struct WinUIBrush: Equatable {
     /// Runs `body` with the brush as the relay's struct for a box of `size`, its stops held for the call: a radial
     /// gradient's radius per axis, one circle's reach (`HostBrush.reach`) in fractions of each side.
     /// Design: docs/design/platforms/winui/drawing.md#a-box-and-its-brush
-    func withRelayBrush<Result>(over size: LayoutSize, _ body: (StateUIBrush) -> Result) -> Result {
+    func withRelayBrush<Result>(over size: Size, _ body: (StateUIBrush) -> Result) -> Result {
         colors.withUnsafeBufferPointer { colors in
             offsets.withUnsafeBufferPointer { offsets in
                 var g = geometry
@@ -60,7 +75,8 @@ struct WinUIBrush: Equatable {
                 }
                 return body(StateUIBrush(
                     kind: kind, geometry: (g[0], g[1], g[2], g[3]), count: Int32(colors.count),
-                    colors: colors.baseAddress, offsets: offsets.baseAddress))
+                    colors: colors.baseAddress, offsets: offsets.baseAddress,
+                    luminosityOpacity: luminosityOpacity, tintOpacity: tintOpacity))
             }
         }
     }

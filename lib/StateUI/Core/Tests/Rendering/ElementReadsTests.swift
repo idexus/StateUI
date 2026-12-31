@@ -45,14 +45,14 @@ private struct Tabs: View {
     }
 }
 
-/// A split view standing as the page, the same way.
+/// A sidebar view standing as the page, the same way.
 private struct Split: View {
     let builds: Builds
     let shows: Binding<Bool>
 
     var body: some View {
         builds.count += 1
-        return SplitView { Text("s") } detail: { Text("d") }.showsSidebar(shows)
+        return SidebarView { Text("s") } detail: { Text("d") }.showsSidebar(shows)
     }
 }
 
@@ -83,16 +83,16 @@ final class ElementReadsTests: XCTestCase {
 
     /// The same, the element carrying its new value.
     private func assertTheElementReads(
-        _ name: String, type: NodeType, prop: Prop, becomes value: PropValue,
+        _ name: String, type: NodeType, prop: PropertyKey, becomes value: MemberValue,
         root: (Builds) -> some View, write: () -> Void
     ) {
         assertTheParentStands(name, root: root, write: write) { patch in
-            XCTAssertEqual(patch.subtree.first { $0.type == type }?.props[prop], value,
+            XCTAssertEqual(patch.subtree.first { $0.type == type }?.properties[prop], value,
                            "\(name): the element read the new value")
         }
     }
 
-    func testAPickerReadsItsChoice() {
+    func testAPickerReadsItsSelection() {
         let size = State(wrappedValue: "M")
         assertTheElementReads("Picker", type: "Picker", prop: "selectedIndex", becomes: .number(2),
                               root: { Handing(builds: $0) {
@@ -108,29 +108,29 @@ final class ElementReadsTests: XCTestCase {
                               write: { tab.wrappedValue = 3 })
     }
 
-    func testASplitViewReadsItsSidebar() {
+    func testASidebarViewReadsItsSidebar() {
         let shows = State(wrappedValue: true)
-        assertTheElementReads("SplitView", type: "SplitView", prop: "showsSidebar", becomes: .bool(false),
+        assertTheElementReads("SidebarView", type: "SidebarView", prop: "showsSidebar", becomes: .bool(false),
                               root: { Split(builds: $0, shows: shows.projectedValue) },
                               write: { shows.wrappedValue = false })
     }
 
     func testAListReadsItsSelection() throws {
-        let chosen = State<Int?>(wrappedValue: 1)
+        let selected = State<Int?>(wrappedValue: 1)
         let builds = Builds()
         let renders = Renders()
         let first = renders.render(Node.page(Handing(builds: builds) {
-            AnyView(ItemsView(0..<3) { Text("\($0)") }.selection(chosen.projectedValue))
+            AnyView(ItemsView(0..<3) { Text("\($0)") }.selection(selected.projectedValue))
         }))
         let list = try XCTUnwrap(first.subtree.first { $0.type == .itemsView })
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(propValue:)))
+        let entries = try XCTUnwrap(list.properties[.items].flatMap(ItemsEntries.init(memberValue:)))
         let target = try XCTUnwrap(entries.sections.first?.items.dropFirst(2).first)
         XCTAssertEqual(builds.count, 1)
 
-        chosen.wrappedValue = 2
+        selected.wrappedValue = 2
         let patch = renders.revisit(changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(builds.count, 1, "handing the selection over makes no parent reader")
-        XCTAssertEqual(patch.subtree.first { $0.type == .itemsView }?.props[.selectedItems], .strings([target]))
+        XCTAssertEqual(patch.subtree.first { $0.type == .itemsView }?.properties[.selectedItems], .strings([target]))
     }
 
     func testAMenuToggleReadsItsState() {
@@ -149,6 +149,26 @@ final class ElementReadsTests: XCTestCase {
                                   AnyView(Text("page").toolbar { ToolbarToggle("Inspector", isOn: on.projectedValue) })
                               } },
                               write: { on.wrappedValue = true })
+    }
+
+    func testATextOnABarReadsItsWords() {
+        let caption = State(wrappedValue: "Draft")
+        assertTheElementReads("Text on a bar", type: "ToolbarLabel", prop: TextElementContract.text.token, becomes: .string("Saved"),
+                              root: { Handing(builds: $0) {
+                                  AnyView(Text("page").toolbar(.bottom) { Text(caption.projectedValue).id("caption") })
+                              } },
+                              write: { caption.wrappedValue = "Saved" })
+    }
+
+    func testARunReadsItsWords() {
+        let second = State(wrappedValue: "x")
+        assertTheParentStands("TextSpan", root: { Handing(builds: $0) {
+                                  AnyView(Text { TextSpan("let "); TextSpan(second.projectedValue) })
+                              } },
+                              write: { second.wrappedValue = "y" }) { patch in
+            XCTAssertEqual(patch.subtree.filter { $0.type == TextSpanContract.nodeType }
+                .map { $0.properties[TextElementContract.text.token] }, [.string("y")], "TextSpan: the run read the new words")
+        }
     }
 
     func testAStackReadsItsPath() {
@@ -193,7 +213,7 @@ final class ElementReadsTests: XCTestCase {
         assertTheElementReads("setValue(_:whenDescribed:)", type: "Picker", prop: "selectedIndex", becomes: .number(1),
                               root: { Handing(builds: $0) {
                                   AnyView(node: Node(contract: PickerContract.self)).setValue(
-                                      PickerContract.selectedIndex, whenDescribed: { place.wrappedValue })
+                                      ChoiceElementContract.selectedIndex, whenDescribed: { place.wrappedValue })
                               } },
                               write: { place.wrappedValue = 1 })
     }

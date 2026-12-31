@@ -39,7 +39,20 @@ final class GTKHeadTests: XCTestCase {
         let staging = root.appendingPathComponent("staging")
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
 
+        let images = application.appendingPathComponent("Resources/Images")
+        let nested = images.appendingPathComponent("Nested")
+        try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: false)
+        let bytes = Data([0, 127, 255])
+        try bytes.write(to: nested.appendingPathComponent("photo.png"))
+        #if !os(Windows)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: images.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: images.path) }
+        #endif
+
         try GTKHead(application: application, product: "NotesGTK", binaries: binaries).assemble(in: staging)
+        let copied = staging.appendingPathComponent("Images")
+        XCTAssertEqual(try Data(contentsOf: copied.appendingPathComponent("Nested/photo.png")), bytes)
+        XCTAssertTrue(FileManager.default.isWritableFile(atPath: copied.path), "the staging folder has its own permissions")
 
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: staging.path).sorted(),
                        ["Images", "NotesGTK", "libStateUI.so", "libStateUIGTK.so"])
@@ -51,14 +64,14 @@ final class GTKHeadTests: XCTestCase {
         let application = try application(in: try folder())
         XCTAssertEqual(GTKDesktop.schemes(of: application), ["notes", "stateui-notes"])
         let entry = GTKDesktop.entry(
-            name: "Notes", program: URL(fileURLWithPath: "/a/NotesGTK"), product: "NotesGTK", identifier: "com.stateui.notes",
+            name: "Notes", program: URL(fileURLWithPath: "/a/NotesGTK"), product: "NotesGTK", identifier: "dev.stateui.notes",
             schemes: ["notes"])
         XCTAssertEqual(entry, """
             [Desktop Entry]
             Type=Application
             Name=Notes
             Exec=/a/NotesGTK %u
-            Icon=com.stateui.notes
+            Icon=dev.stateui.notes
             StartupWMClass=NotesGTK
             Terminal=false
             Categories=Development;
@@ -79,17 +92,17 @@ final class GTKHeadTests: XCTestCase {
             ArtifactManifest(
                 id: "gtk-x-debug", producerOperationId: "op", createdAt: "now", applicationUri: FileURI.string(application),
                 host: host, configuration: .debug, architecture: .arm64, productName: "NotesGTK", entryPoints: ["NotesGTK"],
-                signing: .none, applicationName: "Notes", identifier: "com.stateui.notes")
+                signing: .none, applicationName: "Notes", identifier: "dev.stateui.notes")
         }
         try JSONEncoder().encode(manifest(.gtk)).write(to: artifact.appendingPathComponent("artifact.json"))
         let data = root.appendingPathComponent("data")
 
         let installed = try await ApplicationInstaller(environment: ["XDG_DATA_HOME": data.path], home: root).install(artifact)
 
-        let entry = data.appendingPathComponent("applications/com.stateui.notes.desktop")
+        let entry = data.appendingPathComponent("applications/dev.stateui.notes.desktop")
         XCTAssertEqual(installed.writtenUris.count, 2)
         XCTAssertTrue(try String(contentsOf: entry, encoding: .utf8).contains("Exec=\(artifact.appendingPathComponent("NotesGTK").path) %u"))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: data.appendingPathComponent("icons/hicolor/scalable/apps/com.stateui.notes.svg").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: data.appendingPathComponent("icons/hicolor/scalable/apps/dev.stateui.notes.svg").path))
 
         try JSONEncoder().encode(manifest(.appkit)).write(to: artifact.appendingPathComponent("artifact.json"))
         for (folder, code) in [(artifact, ToolingErrorCode.invalidConfiguration), (root, .notFound)] {
@@ -125,11 +138,11 @@ final class GTKHeadTests: XCTestCase {
         #endif
         for (script, status, stops) in [("exit 3", Int32(3), false), ("exit 0", 0, false), ("kill -SEGV $$", 139, true)] {
             let said = Gathered()
-            let outcome = try await ProcessRunner().run(
+            let result = try await ProcessRunner().run(
                 ProcessRequest(.path("/usr/bin/gdb"), arguments: ["-batch", "-x", commands.path, "--args", "/bin/sh", "-c", script]),
                 output: said.add)
             let words = said.lines(of: .standardOutput) + said.lines(of: .standardError)
-            XCTAssertEqual(outcome.exitStatus, status, "\(script): \(words.suffix(4))")
+            XCTAssertEqual(result.exitStatus, status, "\(script): \(words.suffix(4))")
             XCTAssertEqual(words.contains("=== STOPPED"), stops, script)
         }
     }

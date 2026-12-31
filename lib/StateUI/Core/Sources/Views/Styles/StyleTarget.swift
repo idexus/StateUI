@@ -16,9 +16,9 @@ extension StyleTarget {
     /// key, which applies to every control of its type by itself.
     ///
     ///     Text("Welcome").style(.headline)
-    ///     Button("Save").style(plain ? .platform : nil)
+    ///     Button("Save") { save() }.style(plain ? .platform : nil)
     public func style(_ key: StyleKey<Self>?) -> Modified {
-        guard let key else { return modified { $0.props[StyledElementContract.style.token] = nil } }
+        guard let key else { return modified { $0.properties[StyledElementContract.style.token] = nil } }
         return setValue(StyledElementContract.style, Name(key.name))
     }
 }
@@ -32,8 +32,8 @@ extension Button: StyleTarget {
     public static var nodeType: NodeType { ButtonContract.nodeType }
 }
 extension Link: StyleTarget {
-    /// Link's node type.
-    public static var nodeType: NodeType { LinkContract.nodeType }
+    /// The name a link's style is filed under: a button in a link's form wears it, never a button's.
+    public static var nodeType: NodeType { Node.linkStyle }
 }
 extension ColorPicker: StyleTarget {
     /// ColorPicker's node type.
@@ -59,13 +59,9 @@ extension TimePicker: StyleTarget {
     /// TimePicker's node type.
     public static var nodeType: NodeType { TimePickerContract.nodeType }
 }
-extension Switch: StyleTarget {
-    /// Switch's node type.
-    public static var nodeType: NodeType { SwitchContract.nodeType }
-}
-extension CheckBox: StyleTarget {
-    /// CheckBox's node type.
-    public static var nodeType: NodeType { CheckBoxContract.nodeType }
+extension Toggle: StyleTarget {
+    /// Toggle's node type.
+    public static var nodeType: NodeType { ToggleContract.nodeType }
 }
 extension Slider: StyleTarget {
     /// Slider's node type.
@@ -95,13 +91,13 @@ extension Separator: StyleTarget {
     /// Separator's node type.
     public static var nodeType: NodeType { SeparatorContract.nodeType }
 }
-extension Space: StyleTarget {
-    /// Space's node type.
-    public static var nodeType: NodeType { SpaceContract.nodeType }
+extension Spacer: StyleTarget {
+    /// Spacer's node type.
+    public static var nodeType: NodeType { SpacerContract.nodeType }
 }
-extension Fill: StyleTarget {
-    /// Fill's node type.
-    public static var nodeType: NodeType { FillContract.nodeType }
+extension Surface: StyleTarget {
+    /// Surface's node type.
+    public static var nodeType: NodeType { SurfaceContract.nodeType }
 }
 extension Grid: StyleTarget {
     /// Grid's node type.
@@ -111,13 +107,14 @@ extension ScrollView: StyleTarget {
     /// ScrollView's node type.
     public static var nodeType: NodeType { ScrollViewContract.nodeType }
 }
-extension VStack: StyleTarget {
-    /// VStack's node type.
-    public static var nodeType: NodeType { VStackContract.nodeType }
+extension Stack: StyleTarget {
+    /// Stack's node type, shared by both orientations.
+    public static var nodeType: NodeType { StackContract.nodeType }
 }
-extension HStack: StyleTarget {
-    /// HStack's node type.
-    public static var nodeType: NodeType { HStackContract.nodeType }
+
+extension SplitView: StyleTarget {
+    /// A style of split views.
+    public static var nodeType: NodeType { SplitViewContract.nodeType }
 }
 extension ZStack: StyleTarget {
     /// ZStack's node type.
@@ -163,13 +160,13 @@ extension Map: StyleTarget {
     /// Map's node type.
     public static var nodeType: NodeType { MapContract.nodeType }
 }
-extension ToolbarButton: StyleTarget {
-    /// ToolbarButton's node type.
-    public static var nodeType: NodeType { ToolbarButtonContract.nodeType }
+extension Label: StyleTarget, TextColorElement, FontElement {
+    /// The style target of a label on a bar. In page content a label composes an image and text.
+    public static var nodeType: NodeType { ToolbarLabelContract.nodeType }
 }
-extension ToolbarToggle: StyleTarget {
-    /// ToolbarToggle's node type.
-    public static var nodeType: NodeType { ToolbarToggleContract.nodeType }
+extension Toolbar: StyleTarget {
+    /// Toolbar's node type.
+    public static var nodeType: NodeType { ToolbarContract.nodeType }
 }
 extension ToolbarGroup: StyleTarget {
     /// ToolbarGroup's node type.
@@ -179,7 +176,7 @@ extension ItemsView: StyleTarget {
     /// A list's node type, whatever its identities are.
     public static var nodeType: NodeType { ItemsViewContract.nodeType }
 }
-extension MotionLayout: StyleTarget {
-    /// A motion layout's node type, whatever its items and parameters are.
-    public static var nodeType: NodeType { MotionLayoutContract.nodeType }
+extension Layout: StyleTarget {
+    /// A custom layout's node type, whatever its items and parameters are.
+    public static var nodeType: NodeType { LayoutContract.nodeType }
 }

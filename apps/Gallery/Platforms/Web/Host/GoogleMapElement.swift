@@ -11,13 +11,13 @@ import StateUIWeb
 /// out, sets `StateUI.googleMapsKey` - and `StateUI.googleMapsMapId`, where the key's project has a map of its own.
 @MainActor
 final class GoogleMapElement: WebControl {
-    let element = WebPageElement(tag: "gallery-map")
+    let element = WebDOMElement(tag: "gallery-map")
 
     private let reports: ControlReports<MapContract>
 
     /// Each marker shown, by the number the element knows it by.
-    private var markers: [Int: ControlChild<MarkerContract>] = [:]
-    private var numbers: [ControlChild<MarkerContract>: Int] = [:]
+    private var markers: [Int: ControlChild<MapMarkerContract>] = [:]
+    private var numbers: [ControlChild<MapMarkerContract>: Int] = [:]
     private var nextNumber = 1
 
     /// How many times the map was sent somewhere, so the same place asked twice moves it twice.
@@ -28,13 +28,13 @@ final class GoogleMapElement: WebControl {
         element.listen("mapclick", words: { [weak self] words in
             let place = words.split(separator: " ").compactMap { Double($0) }
             guard let self, place.count == 2 else { return }
-            self.reports.raise(MapContract.locationTapped, Location(latitude: place[0], longitude: place[1]))
+            self.reports.raise(MapContract.locationClicked, MapLocation(latitude: place[0], longitude: place[1]))
         })
         element.listen("markerselect", words: { [weak self] number in
-            self?.marker(number)?.reports.raise(MarkerContract.selected)
+            self?.marker(number)?.reports.raise(MapMarkerContract.selected)
         })
         element.listen("markerdetails", words: { [weak self] number in
-            self?.marker(number)?.reports.raise(MarkerContract.detailsClicked)
+            self?.marker(number)?.reports.raise(MapMarkerContract.detailsClicked)
         })
     }
 
@@ -55,8 +55,8 @@ final class GoogleMapElement: WebControl {
     }
 
     /// How the world is drawn.
-    func show(_ type: MapKind?) {
-        let name = switch type ?? .standard {
+    func show(_ imagery: MapImagery?) {
+        let name = switch imagery ?? .standard {
         case .standard: "standard"
         case .satellite: "satellite"
         case .hybrid: "hybrid"
@@ -64,32 +64,32 @@ final class GoogleMapElement: WebControl {
         element.setAttribute("map-type", name)
     }
 
-    /// Shows `children` as the map's markers, a line each - its number, where it stands, its kind, its label and
-    /// what is under the label - so the element keeps a marker the same for as long as its child lives.
-    func show(_ children: [ControlChild<MarkerContract>]) {
-        var kept: [ControlChild<MarkerContract>: Int] = [:]
+    /// Shows `children` as the map's markers, a line each - its number, where it stands, its role, its words and
+    /// what is under them - so the element keeps a marker the same for as long as its child lives.
+    func show(_ children: [ControlChild<MapMarkerContract>]) {
+        var kept: [ControlChild<MapMarkerContract>: Int] = [:]
         markers = [:]
         let lines = children.compactMap { child -> String? in
-            guard let location = child.value(MarkerContract.location) else { return nil }
+            guard let location = child.value(MapMarkerContract.location) else { return nil }
             let number = numbers[child] ?? nextNumber
             if number == nextNumber { nextNumber += 1 }
             kept[child] = number
             markers[number] = child
-            let kind = switch child.value(MarkerContract.kind) ?? .generic {
+            let role = switch child.value(MapMarkerContract.role) ?? .generic {
             case .generic: "generic"
             case .place: "place"
             case .saved: "saved"
             case .searchResult: "searchResult"
             }
-            return [String(number), String(location.latitude), String(location.longitude), kind,
-                    Self.line(child.value(MarkerContract.title)), Self.line(child.value(MarkerContract.subtitle))]
+            return [String(number), String(location.latitude), String(location.longitude), role,
+                    Self.line(child.value(TextElementContract.text)), Self.line(child.value(MapMarkerContract.subtitle))]
                 .joined(separator: "\t")
         }
         numbers = kept
         element.setAttribute("markers", lines.joined(separator: "\n"))
     }
 
-    private func marker(_ number: String) -> ControlChild<MarkerContract>? {
+    private func marker(_ number: String) -> ControlChild<MapMarkerContract>? {
         Int(number).flatMap { markers[$0] }
     }
 
@@ -112,16 +112,17 @@ extension GoogleMapElement {
         // listing: web.md.children
         StateUIControls.add(MapContract.self, create: { reports in GoogleMapElement(reports) }) { map in
             map.property(MapContract.region) { control, region in control.show(region) }
-            map.property(MapContract.kind) { control, type in control.show(type) }
+            map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
             map.property(MapContract.showsTraffic) { control, on in control.set("traffic", on ?? false) }
             map.property(MapContract.showsUserLocation) { control, on in control.set("user-location", on ?? false) }
             map.property(MapContract.isZoomEnabled) { control, on in control.set("no-zoom", on == false) }
             map.property(MapContract.isScrollEnabled) { control, on in control.set("no-scroll", on == false) }
-            map.declares(MapContract.locationTapped)
+            map.declares(MapContract.locationClicked)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.location, MarkerContract.kind,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.role,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
             }

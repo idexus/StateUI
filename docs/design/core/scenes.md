@@ -27,7 +27,7 @@ never the platform's, which keeps the patch the same on every run; it is the
 scene's name in an act and in what a host keeps. A window's key is its kind
 and a number of its own in its scene, in the order its windows opened, which
 keeps it the same window when the value it stands for changes. In the tree
-both stand behind the record separator (`OwnKey`, RS above): `scene<RS>1`,
+both stand behind the record separator (`StructuralKey`, RS above): `scene<RS>1`,
 `window<RS>1`, `fonts<RS>2` - keys no author's `.id()` equals, so a view
 named `1` beside scene 1 is found as itself by whoever searches from the
 root, and the differ reads a scene's number out of its key (`record(key:)`).
@@ -83,6 +83,60 @@ front and whether it floats are written on every build, either way, so none of
 them is ever cleared off a window it was on - those members have no host
 default (contracts.md). A window of the group with no name carries no kind.
 
+## A close that is asked
+
+A page, and an arrangement standing where a page stands, answers whether the
+window it stands in may close: `.onWindowCloseRequested { … -> Bool }`, said of
+the page as its title is. The answer is an ordinary handler under the event
+`windowCloseRequested`, so it leaves with its element and a host reads from
+the tree that a window is asked.
+
+The asking belongs to the core, one per open window:
+
+- **Who asks.** `WindowSession.close()`, `SceneSession.close()`,
+  `ApplicationSession.closeWindow`, and the user's request, which a host
+  raises as the window's `closeRequested` once it has kept the window open.
+  All come to `OpenScene.close(_:)`.
+- **One question.** While the pages of a window answer, its key holds the
+  answer's task in `closeQuestions`; a request made meanwhile waits for that
+  task and asks nothing. The task clears its own entry.
+- **Who is asked.** Every element of the window that hears
+  `windowCloseRequested` on the visible path, starting with the top sheet,
+  and each one's answers one after another in the order written; the first
+  that refuses ends the asking. A window in no render yet, or with
+  nothing asked, closes at once, in the caller's own step, as it did before
+  the question existed.
+- **What counts as consent.** Each handler answering `true`. A handler
+  that threw, a run superseded - its page left, or is no longer asked - gives
+  no answer, and no answer keeps the window: what the window shows now was not
+  asked. Nor does an answer count that was given as its view's answers came or
+  went: they are known by their places, so one withdrawn while it is awaited
+  would agree for the one that takes its place. An answer that takes its own
+  view away as it agrees stands: nothing there is left unasked.
+- **All or none.** Several windows - a group, a scene - are asked in the order
+  they opened and taken out in one write once all agreed; one refusal throws
+  `WindowError.closeRefused` and closes nothing.
+- **Outside every run.** The asking and the removal run in a task of no
+  handler's run. A requester whose run is superseded while the pages answer -
+  its button left - neither stops the question nor loses the close.
+- **Its own answer.** A close asked from inside the answer it would wait for -
+  directly, or through a question asked within it (`CloseQuestion.asker`) - is
+  refused with a complaint; answering `true` is how a page closes its window.
+  A question is over once its handler's run ended: a task the answer started -
+  refuse now, save, then close - still reads the question and is held by it
+  no longer.
+- **A window gone meanwhile.** The user closed it where nothing can be asked
+  first, or its scene ended: the waiters return, the window being closed as
+  they asked, and the late answer closes nothing.
+- **An empty payload.** The asking starts the handlers with nothing in the
+  event buffer: what the last event left there is not its payload.
+
+The library's own window - the inspector's - is closed unasked
+(`closeUnasked`): no page of the application stands in it.
+
+What is not asked: a window the platform closes with no way to keep it - a
+scene swiped away, a browser's tab - and the application quitting.
+
 ## What the platform hands over
 
 A window the platform made comes through one entry,
@@ -108,7 +162,7 @@ it the values of its scene's `@State(sceneKey:)`. What comes back at launch is
 what the system restores; nothing of the library's decides it.
 
 A window's value is any `Codable` the author chose, and the platform keeps text,
-so `ValueText` writes a value as JSON and reads it back - by hand, with no
+so `JSONText` writes a value as JSON and reads it back - by hand, with no
 Foundation, and with an object's members by their keys, so one value is one text
 on every run: a dictionary hands its members over in its hash's order. A set,
 and a dictionary keyed by other than words or whole numbers - which writes its
@@ -116,7 +170,9 @@ pairs as a list - hand theirs over in that order too; each element is written
 apart and the list is sorted by the elements' text (the key's, for a pair).
 It reads only what JSON writes - a number in JSON's grammar, words with no raw
 control - and a number its type cannot hold, which `write` refuses, reads as
-nothing, so a value read back can always be written again.
+nothing, so a value read back can always be written again. Text nested past
+256 lists and objects reads as nothing: a reader recursing as deep as text
+anyone writes - a link - would run out of stack first.
 
 ## A window for a value
 

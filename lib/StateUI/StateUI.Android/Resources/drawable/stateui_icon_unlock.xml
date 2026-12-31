@@ -1,0 +1,13 @@
+<!-- SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="?android:attr/colorControlNormal">
+  <path
+      android:fillColor="@android:color/white"
+      android:pathData="M3 8H12V6C12 3.24 14.24 1 17 1C19.76 1 22 3.24 22 6V8H20V6C20 4.34 18.66 3 17 3C15.34 3 14 4.34 14 6V8H15Q17 8 17 10V20Q17 22 15 22H3Q1 22 1 20V10Q1 8 3 8ZM3 10V20H15V10ZM9 13C10.1 13 11 13.9 11 15C11 16.1 10.1 17 9 17C7.9 17 7 16.1 7 15C7 13.9 7.9 13 9 13Z"/>
+</vector>

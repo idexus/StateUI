@@ -1,9 +1,9 @@
-# revision 4.2
+# revision 7.2
 Map: 🧩
+Map.imagery: 🧩
 Map.isScrollEnabled: 🧩
 Map.isZoomEnabled: 🧩
-Map.kind: 🧩
-Map.locationTapped: 🧩
+Map.locationClicked: 🧩
 Map.moveToRegion: 🧩
 Map.region: 🧩
 Map.showsTraffic: 🧩

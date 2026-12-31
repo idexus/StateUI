@@ -13,6 +13,8 @@
 /// Design: docs/design/host/runtime.md#acts
 @_spi(Host) @MainActor public final class HostActPerformer {
     private let toolkit: any ActToolkit
+    private var chosenFiles: Set<ChosenFile> = []
+    private var writingFiles: Set<String> = []
     private let files: (any FileToolkit)?
     private let network: (any NetworkToolkit)?
     private let answers: any ActAnswering
@@ -39,7 +41,7 @@
     }
 
     /// A performer for the acts called on the host whose toolkit `toolkit` is - `files` its toolkit for files and
-    /// `network` for requests, where it has them - its answers through `answers`, its aimed acts found in `tree`. A
+    /// `network` for requests, where it has them - its answers through `answers`, the elements its acts are on found in `tree`. A
     /// caller an answer resumes runs in a job of its own, which asks for its turn.
     public init(
         toolkit: any ActToolkit, files: (any FileToolkit)? = nil, network: (any NetworkToolkit)? = nil,
@@ -61,10 +63,12 @@
     public func perform(_ call: HostActCall) {
         switch call.act {
         case .currentTime:
-            reply(call, HostActs.currentTime(toolkit.localTime()))
+            reply(call, HostActs.currentTime(toolkit.localDateTime()))
         case .utcOffset:
-            let (zone, day) = HostActs.utcOffsetQuestion(call)
+            guard let (zone, day) = HostActs.utcOffsetQuestion(call) else { return fail(call, "the act names no day it asks of") }
             if let day, !CalendarArithmetic.exists(day) { return fail(call, HostActs.noDay(day).reason) }
+            // An empty name is no zone, never the device's own.
+            if zone?.isEmpty == true { return fail(call, HostActs.unknownZone(zone).reason) }
             guard let minutes = toolkit.utcOffset(of: zone, on: day) else {
                 return fail(call, HostActs.unknownZone(zone).reason)
             }
@@ -75,7 +79,7 @@
         case .share:
             guard let shared = HostShare(call) else { return fail(call, "the act offers nothing to share") }
             ask(call, .share(shared), in: AskedWindow(call))
-        case .openFiles, .saveFile, .readFile, .launchFile, .launchAddress:
+        case .openFiles, .saveFile, .readFile, .replaceFile, .launchFile, .launchAddress:
             guard let files else { return fail(call, notPerformed(call)) }
             perform(call, files: files)
         case .sendRequest:
@@ -86,8 +90,9 @@
             toolkit.announce(call.arguments.first?.string ?? "")
             reply(call, [])
         case .writeClipboard:
-            toolkit.writeClipboard(call.arguments.first?.string ?? "")
-            reply(call, [])
+            toolkit.writeClipboard(call.arguments.first?.string ?? "") { [weak self] result in
+                self?.deliver(call, result.map { [] })
+            }
         case .readClipboard:
             toolkit.readClipboard { [weak self] read in
                 switch read {
@@ -95,13 +100,13 @@
                 case .failure(let failure): self?.fail(call, failure.reason)
                 }
             }
-        case .useColorScheme:
-            let theme = call.arguments.first.flatMap(ColorScheme.init(propValue:))
-            toolkit.useColorScheme(theme)
-            CoreLink().holdColorScheme(theme)
+        case .useTheme:
+            let theme = call.arguments.first.flatMap(Theme.init(memberValue:))
+            toolkit.useTheme(theme)
+            CoreLink().holdTheme(theme)
             reply(call, [])
         case .useAccentColor:
-            let accent = call.arguments.first.flatMap(Color.init(propValue:))
+            let accent = call.arguments.first.flatMap(Color.init(memberValue:))
             CoreLink().holdAccentColor(toolkit.useAccentColor(accent) ? accent : nil)
             reply(call, [])
         case .hideOnScreenKeyboard:
@@ -111,6 +116,8 @@
             }
         case .focus, .unfocus:
             aim(call)
+        case .presentationSample:
+            sample(call)
         case .handlerFailed:
             toolkit.log("a handler failed: \(call.arguments.first?.string ?? "")")
             reply(call, [])
@@ -161,9 +168,13 @@
                 answer(ticket, given.map(question.answer))
             }
         case .files(let dialog):
-            files?.show(dialog, over: over) { [weak self] chosen in self?.answer(ticket, chosen.map(dialog.answer)) }
+            files?.show(dialog, over: over) { [weak self] chosen in
+                guard let self, showing?.ticket == ticket, showing?.count == count else { return }
+                if case .success(let granted) = chosen { chosenFiles.formUnion(granted) }
+                answer(ticket, chosen.map(dialog.answer))
+            }
         case .share(let shared):
-            toolkit.share(shared, over: over) { [weak self] done in self?.answer(ticket, done.map { [.bool($0)] }) }
+            toolkit.share(shared, over: over) { [weak self] done in self?.answer(ticket, done.map { [$0.memberValue] }) }
         }
         if let window {
             if showing?.ticket == ticket { askedIn = window }
@@ -216,7 +227,7 @@
         switch asked {
         case .question(let question): deliver(call, .success(question.answer(.dismissed)))
         case .files(let dialog): deliver(call, .success(dialog.answer([])))
-        case .share: deliver(call, .success([.bool(false)]))
+        case .share: deliver(call, .success([ShareResult.unconfirmed.memberValue]))
         }
     }
 
@@ -228,7 +239,7 @@
     }
 
     /// What was asked under `ticket` was answered: its caller hears the answer, and the next shows.
-    private func answer(_ ticket: Int64, _ answer: Result<[HostValue], ActFailure>) {
+    private func answer(_ ticket: Int64, _ answer: Result<[MemberValue], ActFailure>) {
         forget(ticket)
         guard let (asked, next) = questions.answered(ticket) else { return }
         deliver(asked.call, answer)
@@ -236,7 +247,7 @@
     }
 
     /// Hands `call`'s caller its answer; the caller resumes in a job of its own, which asks for its turn.
-    private func deliver(_ call: HostActCall, _ answer: Result<[HostValue], ActFailure>) {
+    private func deliver(_ call: HostActCall, _ answer: Result<[MemberValue], ActFailure>) {
         switch answer {
         case .success(let values): reply(call, values)
         case .failure(let failure): fail(call, failure.reason)
@@ -249,20 +260,37 @@
     /// Design: docs/design/host/runtime.md#files
     private func perform(_ call: HostActCall, files: any FileToolkit) {
         if let dialog = HostFileDialog(call) { return ask(call, .files(dialog), in: AskedWindow(call)) }
-        let file = call.arguments.value(0).flatMap(ChosenFile.init(propValue:))
+        let file = call.arguments.value(0).flatMap(ChosenFile.init(memberValue:))
         let launched: (Bool) -> Void = { [weak self] took in self?.deliver(call, .success([.bool(took)])) }
         switch call.act {
+        case .replaceFile:
+            guard let file, chosenFiles.contains(file) else {
+                return reply(call, [DocumentWriteError.accessLost.memberValue])
+            }
+            guard let contents = call.arguments.value(1)?.bytes else {
+                return reply(call, [DocumentWriteError.failed.memberValue])
+            }
+            guard writingFiles.insert(file.address).inserted else {
+                return reply(call, [DocumentWriteError.conflict.memberValue])
+            }
+            files.replace(file, contents: contents) { [weak self] error in
+                guard let self, writingFiles.remove(file.address) != nil else { return }
+                deliver(call, .success([error.memberValue]))
+            }
         case .readFile:
             guard let file else { return fail(call, "the act names no file") }
             let maximum = call.arguments.value(1)?.number.map {
-                Int(propValue: .number(min(max($0, 0), 0x1p52))) ?? 0
+                Int(memberValue: .number(min(max($0, 0), 0x1p52))) ?? 0
             }
-            files.read(file, atMost: maximum) { [weak self] read in self?.deliver(call, read.map { [$0.propValue] }) }
+            files.read(file, atMost: maximum) { [weak self] read in self?.deliver(call, read.map { [$0.memberValue] }) }
         case .launchFile:
             guard let file else { return fail(call, "the act names no file") }
             files.launch(file, answered: launched)
         default:
-            files.launch(address: call.arguments.value(0)?.string ?? "", answered: launched)
+            let address = call.arguments.value(0)?.string ?? ""
+            // An address naming no scheme opens nothing, wherever it was chosen; the toolkit is never asked.
+            guard HostAddress.namesItsScheme(address) else { return reply(call, [.bool(false)]) }
+            files.launch(address: address, answered: launched)
         }
     }
 
@@ -270,6 +298,7 @@
     /// it - with no caller to answer; nothing where the host launches nothing.
     /// Design: docs/design/host/runtime.md#a-link-chosen
     public func open(link address: String) {
+        guard HostAddress.namesItsScheme(address) else { return }
         files?.launch(address: address) { _ in }
     }
 
@@ -299,7 +328,7 @@
     /// its turn leaves the queue unasked. A question showing stays for the user, its answer reaching no one.
     /// Design: docs/design/core/acts.md#a-call-ends-with-its-run
     private func stop(_ call: HostActCall) {
-        guard let id = call.arguments.value(0).flatMap(Int.init(propValue:)) else { return }
+        guard let id = call.arguments.value(0).flatMap(Int.init(memberValue:)) else { return }
         stops.removeValue(forKey: id)?()
         if let ticket = questions.ticket(where: { $0.call.completion == id }), ticket != showing?.ticket {
             _ = questions.answered(ticket)
@@ -308,12 +337,12 @@
 
     // MARK: - The focus
 
-    /// Puts the focus on the view the act names, or takes it off (`MountedTree.aimed`).
+    /// Puts the focus on the view the act names, or takes it off (`MountedTree.element(for:)`).
     private func aim(_ call: HostActCall) {
         guard let tree = tree() else { return fail(call, "no tree is shown") }
         let element: MountedElement
         do {
-            element = try tree.aimed(call)
+            element = try tree.element(for: call)
         } catch {
             return fail(call, error.reason)
         }
@@ -325,7 +354,22 @@
         reply(call, [.bool(took)])
     }
 
-    private func reply(_ call: HostActCall, _ values: [HostValue]) {
+    /// Answers how the act's view stands now; one that stands nowhere yet, or is the application's no more, fails.
+    /// Design: docs/design/core/acts.md#where-a-view-stands-asked
+    private func sample(_ call: HostActCall) {
+        guard let tree = tree() else { return fail(call, "no tree is shown") }
+        do {
+            let element = try tree.element(for: call)
+            guard let sample = element.presentationSample else {
+                return fail(call, "\(element.id) stands nowhere on a page yet")
+            }
+            reply(call, [sample.memberValue])
+        } catch {
+            fail(call, error.reason)
+        }
+    }
+
+    private func reply(_ call: HostActCall, _ values: [MemberValue]) {
         answers.reply(call, values)
     }
 

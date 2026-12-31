@@ -90,6 +90,22 @@ final class AppsTests: XCTestCase {
         }
     }
 
+    func testTheCompatibilityClientAndExtensionUseOnlyPublicInterfaces() throws {
+        for folder in ["apps/PackLight", "lib/Extensions/CapacityKit"] {
+            let root = SourceTree.repository.appendingPathComponent(folder)
+            let files = SourceTree.files(under: root, leavingOut: SourceTree.isByproduct)
+                .filter { $0.hasSuffix(".swift") }
+            XCTAssertTrue(files.contains { $0.hasPrefix("Sources/") })
+            XCTAssertTrue(files.contains { $0.hasPrefix("Tests/") })
+            for file in files {
+                let code = try String(contentsOf: root.appendingPathComponent(file), encoding: .utf8)
+                for marker in ["@_spi", "@testable", "import StateUIHost", "import StateUIConformance"] {
+                    XCTAssertFalse(code.contains(marker), "\(folder)/\(file) reaches beyond the client API with \(marker)")
+                }
+            }
+        }
+    }
+
     // MARK: - The artwork
 
     /// Every SVG an application holds opens with its element. Linux ships the
@@ -166,7 +182,7 @@ final class AppsTests: XCTestCase {
     /// tool lays for every application (AppKitBundleTests), else the `Resources` beside an unbundled program - and
     /// never looks for it itself.
     func testAnAppKitHeadReadsItsArtworkFromWhatCarriesIt() throws {
-        let carried = try SourceTree.runtimeSources().first { $0.path.hasSuffix("/CarriedArtwork.swift") }?.text ?? ""
+        let carried = try SourceTree.runtimeSources().first { $0.path.hasSuffix("/AppKitCarriedArtwork.swift") }?.text ?? ""
         XCTAssertTrue(carried.contains("bundleResources") && carried.contains(#"appendingPathComponent("Resources", isDirectory: true)"#),
                       "the AppKit host reads its artwork from the bundle, else beside the program")
         let apps = SourceTree.repository.appendingPathComponent("apps")
@@ -176,6 +192,29 @@ final class AppsTests: XCTestCase {
             let text = try String(contentsOf: head, encoding: .utf8)
             XCTAssertFalse(text.contains("Bundle.main") || text.contains("#filePath"),
                            "\(app)'s AppKit head finds its artwork itself")
+        }
+    }
+
+    /// Every application begins as HelloWorld's copy, so its Android head may do what the library offers every application: a
+    /// request to a server and a web view fail without the network's permission.
+    func testANewApplicationReachesTheNetworkOnAndroid() throws {
+        let manifest = try String(
+            contentsOf: SourceTree.repository.appendingPathComponent("apps/HelloWorld/Platforms/Android/AndroidManifest.xml"),
+            encoding: .utf8)
+        for permission in ["INTERNET", "ACCESS_NETWORK_STATE"] {
+            XCTAssertTrue(manifest.contains("android.permission.\(permission)\""), "the template asks for no \(permission)")
+        }
+    }
+
+    /// A native control's or an activity's own Java stands in the head's `Java/`, as the Android page says: every head's build
+    /// takes the folder, whether or not it stands yet.
+    func testEveryAndroidHeadCompilesItsOwnJava() throws {
+        for folder in try SourceTree.applications() {
+            let application = folder.lastPathComponent
+            guard !SourceTree.macOnlyApplications.contains(application) else { continue }
+            let head = folder.appendingPathComponent("Platforms/Android")
+            let build = try String(contentsOf: head.appendingPathComponent("build.gradle.kts"), encoding: .utf8)
+            XCTAssertTrue(build.contains("java.srcDir(\"Java\")"), "\(application)'s Android head leaves its own Java out")
         }
     }
 

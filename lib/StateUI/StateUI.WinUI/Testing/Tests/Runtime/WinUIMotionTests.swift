@@ -20,35 +20,71 @@ private struct CutPage: View {
                 .height(40)
                 .background(Color(hex: 0xFF0000))
                 .clipsContent(true)
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
                 .translationX(moved ? 50 : 0)
-            Button("Move").onClicked { moved = true }
+            Button("Move") { moved = true }
         }
         .width(100)
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
     }
 }
 
 final class WinUIMotionTests: XCTestCase {
+    func testAWidthReadBackDuringMotionTracksTheSliderInBothDirections() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let width = State(wrappedValue: 220.0)
+            let measured = State(wrappedValue: 0.0)
+            let host = WinUIRuntime.running(clock: clock) {
+                VStack {
+                    GeometryReader { geometry in
+                        Text("\(Int(geometry.size.width))")
+                    }
+                    .width(width.projectedValue)
+                    .height(120)
+                    .samples(\.layoutFrame.width) { measured.wrappedValue = $0 }
+                    Slider(width.projectedValue).minimum(140).maximum(340)
+                    Text(measured.projectedValue.convert { "Measured \(Int($0))" })
+                    Button("Animate") { width.wrappedValue = width.wrappedValue < 240 ? 340 : 140 }
+                }
+                .motionLaw(.eased(.milliseconds(500), curve: .linear), for: width.projectedValue)
+            }
+            let slider = try XCTUnwrap(host.views(WinUISliderView.self).first)
+            let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            for (start, end) in [(220.0, 340.0), (340.0, 140.0), (140.0, 340.0)] {
+                button.invoke()
+                let began = clock.now
+                for step in 1...5 {
+                    clock.now = began + Double(step) * 100
+                    host.runtime.displayFrame(now: clock.now)
+                    clock.now += 35
+                    XCTAssertEqual(host.layOut(), 0)
+                    let expected = start + (end - start) * Double(step) / 5
+                    XCTAssertEqual(slider.value, expected, accuracy: 1)
+                    XCTAssertEqual(measured.wrappedValue, expected, accuracy: 1)
+                }
+            }
+        }
+    }
+
     /// A rectangle whose fill and width change under a motion stands halfway at half its time, and lands - the
     /// Gallery's Motion sample: what travels is the host layer's list.
     func testAColorAndAWidthTravelHalfwayAndLand() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let wide = State(wrappedValue: false)
-            let host = WinUIRenderer.running(clock: clock) {
+            let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Rectangle()
                         .fill(wide.wrappedValue ? Color(red: 255, green: 0, blue: 0) : Color(red: 0, green: 0, blue: 255))
                         .width(wide.wrappedValue ? 300 : 100)
                         .height(60)
-                        .horizontalAlignment(.start)
-                        .motion(.eased(.milliseconds(1000), curve: .linear))
+                        .alignment(horizontal: .start)
+                        .motionLaw(.eased(.milliseconds(1000), curve: .linear))
                         .id("box")
                 }
             }
-            let box = try XCTUnwrap(host.view(id: .manual("box")))
+            let box = try XCTUnwrap(host.view(id: .named("box")))
             XCTAssertEqual(box.laidOutFrame.width, 100, accuracy: 0.5)
 
             wide.wrappedValue = true
@@ -69,18 +105,18 @@ final class WinUIMotionTests: XCTestCase {
 
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onUIThread {
-            let clock = TestClock()
-            let host = WinUIRenderer.bare(clock: clock)
-            var initial = HostPatch(id: .manual("label"), type: .text)
+            let clock = DriverClock()
+            let host = WinUIRuntime.bare(clock: clock)
+            var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
 
-            var changed = HostPatch(id: .manual("label"), type: .text)
+            var changed = HostPatch(id: .named("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
-            let label = try XCTUnwrap(host.view(id: .manual("label")))
+            let label = try XCTUnwrap(host.view(id: .named("label")))
             XCTAssertEqual(label.drawnOpacity, 0.25, accuracy: 1e-6)
 
             clock.now = 100
@@ -90,23 +126,23 @@ final class WinUIMotionTests: XCTestCase {
             clock.now = 200
             host.frame()
             XCTAssertEqual(label.drawnOpacity, 0.75, accuracy: 1e-6)
-            XCTAssertFalse(host.runtime.describedMotion.isActive)
+            XCTAssertFalse(host.runtime.describedMotions.isActive)
         }
     }
 
     func testLessMotionPutsThePropertyAtItsValueAtOnce() throws {
         try onUIThread {
-            let host = WinUIRenderer.bare(clock: TestClock(), reducesMotion: true)
-            var initial = HostPatch(id: .manual("label"), type: .text)
+            let host = WinUIRuntime.bare(clock: DriverClock(), reducesMotion: true)
+            var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
 
-            var changed = HostPatch(id: .manual("label"), type: .text)
+            var changed = HostPatch(id: .named("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
-            XCTAssertEqual(try XCTUnwrap(host.view(id: .manual("label"))).drawnOpacity, 0.75, accuracy: 1e-6)
+            XCTAssertEqual(try XCTUnwrap(host.view(id: .named("label"))).drawnOpacity, 0.75, accuracy: 1e-6)
             XCTAssertFalse(host.runtime.animator.isMoving)
         }
     }
@@ -117,12 +153,12 @@ final class WinUIMotionTests: XCTestCase {
         try onUIThread {
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Slider(level.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await level.projectedValue.journey.move(to: 1, .eased(.milliseconds(100), curve: .linear)).arrived()
-                        arrived.wrappedValue = true
+                    Button("Go", policy: .ignoreWhileRunning) {
+                        let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(100), curve: .linear)).result()
+                        arrived.wrappedValue = result == .reached
                     }
                 }
             }
@@ -134,6 +170,7 @@ final class WinUIMotionTests: XCTestCase {
             host.step()
             XCTAssertTrue(stateui_winui_holds_frames(), "frames while it moves")
             host.settle(until: { arrived.wrappedValue })
+            XCTAssertTrue(arrived.wrappedValue, "the movement reached its destination")
             for _ in 0..<10 { host.step() }
             XCTAssertFalse(host.frameClock.held)
             XCTAssertFalse(stateui_winui_holds_frames(), "and none once it stands again")
@@ -144,15 +181,15 @@ final class WinUIMotionTests: XCTestCase {
     /// test clock's time with no frame of its own.
     func testAStepRunsTheFrameAHeldClockWaitsFor() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
-            let host = WinUIRenderer.running(clock: clock) {
+            let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Slider(level.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await level.projectedValue.journey.move(to: 1, .eased(.milliseconds(200), curve: .linear)).arrived()
-                        arrived.wrappedValue = true
+                    Button("Go", policy: .ignoreWhileRunning) {
+                        let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
+                        arrived.wrappedValue = result == .reached
                     }
                 }
             }
@@ -167,19 +204,19 @@ final class WinUIMotionTests: XCTestCase {
     }
 
     /// One state, one channel: both sliders stand at the same value on every frame, and the waiter hears the arrival.
-    func testAJourneyMovesEveryBoundControlOnTheSameFrames() throws {
+    func testAChannelMovesEveryBoundControlOnTheSameFrames() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
-            let host = WinUIRenderer.running(clock: clock) {
+            let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Text(arrived.wrappedValue ? "arrived" : "away")
                     Slider(level.projectedValue)
                     Slider(level.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await level.projectedValue.journey.move(to: 1, .eased(.milliseconds(200), curve: .linear)).arrived()
-                        arrived.wrappedValue = true
+                    Button("Go", policy: .ignoreWhileRunning) {
+                        let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
+                        arrived.wrappedValue = result == .reached
                     }
                 }
             }
@@ -203,7 +240,7 @@ final class WinUIMotionTests: XCTestCase {
     /// The transform stands on the element where its layout put it, turning and scaling about its pivot.
     func testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("turned")
                         .width(100)
@@ -228,15 +265,15 @@ final class WinUIMotionTests: XCTestCase {
         }
     }
 
-    func testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames() throws {
+    func testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let offset = State(wrappedValue: 0.0)
-            let host = WinUIRenderer.running(clock: clock) {
+            let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await offset.projectedValue.journey.move(to: 100, .eased(.milliseconds(200), curve: .linear)).arrived()
+                    Button("Go", policy: .ignoreWhileRunning) {
+                        try await XCTUnwrap(offset.projectedValue.motionChannel).move(to: 100, .eased(.milliseconds(200), curve: .linear)).result()
                     }
                 }
             }
@@ -257,7 +294,7 @@ final class WinUIMotionTests: XCTestCase {
     /// what moves it must be what WinUI still lets move it.
     func testALayoutCutToItsOutlineIsStillMoved() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { CutPage() }
+            let host = WinUIRuntime.running { CutPage() }
             let page = try XCTUnwrap(host.views(WinUIStackView.self).first)
             host.settle { page.pixels(at: [(20, 20)]) == [0xFFFF_0000] }
 

@@ -29,6 +29,11 @@ reads back.
 
 ## A press dragged
 
+The pan on an adjustable split divider takes precedence over the pan of each
+enclosing scroll view. UIKit resolves the relationship when a touch starts
+on that handle. A finger elsewhere can scroll the same page, including when
+several splits share it.
+
 UIKit recognizes a pan past its own distance; the host puts its press back
 where it went down, on the window - which the view it moves does not move -
 and in the view's own points, its drag's `from`, and hands the host layer the
@@ -61,19 +66,20 @@ the press never begins, the row neither lit nor tapped. A touch begun
 on a control inside - a button, a field - or on a view hearing its own taps is
 that one's, as UIKit keeps a control's touch from the gestures around it; one
 on the parts of a view that is a control is its own. UIKit's tap recognizer
-stays for a run of taps alone, which it counts by the touch's `tapCount`.
+stays for a run of taps alone, which it counts by the touch's `tapCount`; a
+view taking a tap a run it leaves to its press, every tap one, as a touch's tap
+starts its own run.
 
-## A press held
+## A long press
 
-A hold is UIKit's long-press recognizer, waiting the view's time or UIKit's
-own. It is the one recognizer of a view that is not heard with others: with
-the view's tap and pan it is not recognized together, so a press held is no
-tap and drags nothing, and a press dragged first is no hold.
+A long press is UIKit's long-press recognizer, waiting the view's time or
+UIKit's own. It is the one recognizer of a view that is not heard with
+others: with the view's tap and pan it is not recognized together, so a long
+press is no tap and drags nothing, and a press dragged first is none.
 
 ## The hand over a layout
 
-A layout an engine moves hears the hand by one pan (`UIKitListening`,
-`translationUpdated`): a finger, and with `allowedScrollTypesMask` `.continuous` a
+A layout a hand moves hears the hand by one pan (`UIKitListening`): a finger, and with `allowedScrollTypesMask` `.continuous` a
 trackpad's two fingers, each step what moved under the hand since the last
 and, at the lift, the speed UIKit reads. A wheel turned notch by notch is a
 second pan, `.discrete` and touching nothing (`handNotched`): each of its
@@ -82,6 +88,21 @@ begin only along the layout's axis - the first move, or the speed where a
 trackpad tells no move yet - by the host layer's rule, recognize alone, and
 a scroller holding the layout waits for them to fail, so a page scrolls by a
 hand across the layout's axis.
+
+The press is told as the finger goes down (`UIKitHandPanRecognizer`), before the pan
+has begun or failed. A pan that fails - the first move across the axis, the
+page's scroller taking the hand - is told no end of its touches: UIKit only
+resets it. So the reset ends a press still standing, as taken away, and a
+press ends once however its pan does: lifted, it is told its lift and nothing
+at the reset that follows; moved as a drag, the pan's own end tells it
+(`UIKitHandTests`).
+
+The pan's moves and the speed of its lift are read in the view the host
+layer names for the hand (`handSpace`,
+[where the hand is measured](../../host/interaction.md#where-the-hand-is-measured)):
+`translation(in:)` and `velocity(in:)` of a view that moves under the hand
+- its transform, or its place - are the hand's less what the view has come
+after it.
 
 ## A drag between views
 
@@ -96,6 +117,12 @@ and hands them over. The host layer's rule makes over once and no leave
 after a drop. A view taking files takes a session of items that are no plain
 words; each item's file, which UIKit lends only while it hands it over, is
 copied to a folder of the application's own under the name the user knows.
+Every item is asked for its file before `performDrop` returns: UIKit answers
+only who asks within it, and a file asked for in a task begun there came too
+late.
+The view lifted for its drag is the view itself, as the system lifts it,
+cut to its box's outline on nothing (`UIDragPreviewParameters`'
+`visiblePath`, a clear background): a rounded source lifts with its own outline.
 
 ## The pull to refresh
 

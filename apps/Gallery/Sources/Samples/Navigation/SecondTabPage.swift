@@ -18,23 +18,20 @@ struct SecondTabPage: View {
                 SectionTitle("The other tab")
 
                 Text("Second")
-                    .fontSize(26)
-                    .fontWeight(.bold)
+                    .font(.size(26).weight(.bold))
 
-                Button("Show the first tab")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.tab = .stack }
+                Button("Show the first tab") { nav.tab = .stack }
+                    .alignment(horizontal: .center)
 
                 TabsControls(nav: nav, thisTab: .second)
 
-                Button("Back to the Navigation samples")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.openGroup("navigation") }
+                Button("Back to the Navigation samples") { nav.openGroup("navigation") }
+                    .alignment(horizontal: .center)
             }
             .spacing(14)
             .padding(24)
         }
         .galleryPage("Second")
-        .pageIcon(ImageSource(light: "tab_pages.png", dark: "tab_pages_dark.png"))
+        .pageIcon("tab_pages.png")
     }
 }

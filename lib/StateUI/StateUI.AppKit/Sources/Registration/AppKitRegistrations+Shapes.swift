@@ -8,14 +8,15 @@ import AppKit
 
 extension AppKitRegistrations {
     /// The shapes and the box they are drawn beside. Seven elements share one
-    /// native view and one tier - `ShapeContract` carries the stroke, the fill
-    /// and the transform, and each element adds only the geometry it is: a
+    /// native view - `ShapeContract` carries the stroke and the transform,
+    /// `FilledShapeContract` the fill of every shape but a line, and each
+    /// element adds only the geometry it is: a
     /// radius, four coordinates, a path's data, a run of points. The box is its
     /// own thing: two colors and a radius.
     static func shapes(_ registry: Registry<NSView>) {
         registry.add(RectangleContract.self, create: { _ in AppKitShapeView(kind: .rectangle) }) { shape in
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
-                Self.draw(view, values, .rectangle(BoxArithmetic.clockwise(values[RectangleContract.cornerRadius])))
+                Self.draw(view, values, .rectangle(values.clockwiseCorners))
             }
         }
 
@@ -40,8 +41,8 @@ extension AppKitRegistrations {
         }
 
         registry.add(PathContract.self, create: { _ in AppKitShapeView(kind: .path) }) { shape in
-            shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
-                Self.draw(view, values, .path(values[PathContract.data] ?? ""))
+            shape.applies(ShapeMembers.corneredMembers, PathContract.geometry) { view, values in
+                Self.draw(view, values, .path(values[PathContract.geometry]?.arcsAsCubics ?? []))
             }
         }
 
@@ -49,7 +50,7 @@ extension AppKitRegistrations {
             shape.applies(
                 ShapeMembers.corneredMembers, PointsShapeContract.points, PointsShapeContract.fillRule) { view, values in
                 Self.draw(view, values, .points(
-                    values[PointsShapeContract.points]?.propValue.numbers ?? [],
+                    values[PointsShapeContract.points]?.memberValue.numbers ?? [],
                     fillRule: values[PointsShapeContract.fillRule]?.rawValue ?? 0))
             }
         }
@@ -58,7 +59,7 @@ extension AppKitRegistrations {
             shape.applies(
                 ShapeMembers.corneredMembers, PointsShapeContract.points, PointsShapeContract.fillRule) { view, values in
                 Self.draw(view, values, .points(
-                    values[PointsShapeContract.points]?.propValue.numbers ?? [],
+                    values[PointsShapeContract.points]?.memberValue.numbers ?? [],
                     fillRule: values[PointsShapeContract.fillRule]?.rawValue ?? 0))
             }
         }
@@ -67,16 +68,16 @@ extension AppKitRegistrations {
 
 
 
-    /// The stroke, the fill and the transform every shape draws with, around
-    /// the one geometry it is.
+    /// The stroke and the transform every shape draws with, and the fill of
+    /// every shape but a line, around the one geometry it is.
     private static func draw<Realized: ElementContract>(
         _ view: AppKitShapeView,
         _ values: ElementValues<Realized>,
         _ geometry: AppKitShapeGeometry
     ) {
         view.apply(
-            fill: values[FilledShapeContract.fill]?.propValue,
-            stroke: values[ShapeContract.stroke]?.propValue,
+            fill: values[FilledShapeContract.fill]?.memberValue,
+            stroke: values[ShapeContract.stroke]?.memberValue,
             lineWidth: values[ShapeContract.lineWidth],
             dash: values[ShapeContract.dash] ?? [],
             dashOffset: values[ShapeContract.dashPhase] ?? 0,

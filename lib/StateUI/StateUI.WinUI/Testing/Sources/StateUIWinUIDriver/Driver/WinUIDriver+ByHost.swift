@@ -12,6 +12,9 @@ extension WinUIDriver {
             return "the direction the host lays it out in: in WinUI it stands left to right, where a layout told right "
                 + "to left would mirror its places again and a drawing would be turned"
         }
+        if Ability(ability).element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
+            return "the relay's drag reports told by the driver, no drag WinUI began"
+        }
         switch Ability(ability).act {
         case "close" where Ability(ability).element == "Popover":
             return "the flyout hidden as a click beside it hides it, no click sent"
@@ -20,13 +23,16 @@ extension WinUIDriver {
         case "dropFiles": return "the relay's drop report told the driver's files, no drag WinUI began"
         case "sweep": return "the relay's report of the hand handed to the host with its speed, no pointer sent"
         case "pinch", "rotate": return "the relay's report of the manipulation handed to the host, no touch sent"
-        case "pressDown", "drag", "lift": return "the relay's report of the press handed to the host, no pointer sent"
+        case "pressDown", "drag", "lift", "cancelPress":
+            return "the relay's report of the press handed to the host, no pointer sent"
         case "hover", "leave": return "the relay's report of the pointer handed to the host, no pointer sent"
+        case "tap" where Ability(ability).element == "an item of ItemsView":
+            return "the list's selection as a click makes it and the cell's tap handed to the host, no pointer sent"
         case "tap": return "the relay's report of the tap handed to the host, no pointer sent"
-        case "hold": return "the relay's report of the hold handed to the host, no pointer sent"
+        case "longPress": return "the relay's report of the long press handed to the host, no pointer sent"
         case "pan": return "the relay's report of the press dragged handed to the host, no pointer sent"
         case "goBack": return "the title bar's way back chosen as the relay reports it, no button pressed"
-        case "toggle" where Ability(ability).element == "SplitView":
+        case "toggle" where Ability(ability).element == "SidebarView":
             return "the title bar's sidebar toggle chosen as the relay reports it, no button pressed"
         case "close" where Ability(ability).element == "Page":
             return "the sheet's close chosen as the relay reports it, no button pressed"
@@ -35,6 +41,12 @@ extension WinUIDriver {
         case "minimize", "restore", "switchAway", "switchBack", "bringToFront":
             return "the relay's report of the window's state handed to the host, no window activated"
         default: break
+        }
+        if ability == "read the bar a search stands on" {
+            return "the search the host's bar holds and the actions it drew, WinUI saying only that its box is loaded"
+        }
+        if ability == "read collapses of ToolbarSearchField" {
+            return "how the host's bar folded its search"
         }
         if ability == "read role of Button" {
             return "the accent WinUI holds for the main action, and the host's own record of the roles it draws no look for"
@@ -63,7 +75,8 @@ extension WinUIDriver {
     /// The elements whose views stand left to right in WinUI whatever their direction (`WinUIView.directionHolder`):
     /// the layouts and a stack's parts, the drawings, and a web view, whose page says its own.
     static let standsLeftToRight: Set<String> = [
-        "Spinner", "Canvas", "Capsule", "Separator", "Ellipse", "Fill", "Grid", "HStack", "Image", "MotionLayout",
-        "Line", "Path", "Polygon", "Polyline", "Rectangle", "ScrollView", "Space", "VStack", "WebView", "ZStack",
+        "Spinner", "Canvas", "Capsule", "Separator", "Ellipse", "Surface", "Grid", "Stack", "Image", "Layout",
+        "Line", "Path", "Polygon", "Polyline", "Rectangle", "SafeAreaInset", "ScrollView", "Spacer", "SplitView",
+        "WebView", "ZStack",
     ]
 }

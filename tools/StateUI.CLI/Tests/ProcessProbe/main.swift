@@ -41,6 +41,8 @@ case "environment":
     say(json(Dictionary(uniqueKeysWithValues: rest.map { ($0, environment[$0]) })))
 case "directory":
     say(FileManager.default.currentDirectoryPath)
+case "input":
+    say(json(String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)))
 case "flood":
     let filler = String(repeating: "x", count: 100)
     for index in 0..<Int(rest[0])! {
@@ -64,6 +66,11 @@ case "streams":
     fstat(1, &status)
     try! "\(status.st_dev):\(status.st_ino)".write(toFile: rest[0], atomically: true, encoding: .utf8)
 #endif
+case "orphan":
+    // rest: the file the descendant's process identifier is written to, and the seconds after which this program
+    // leaves by itself, the descendant still running.
+    startDescendant(writingTo: rest[0], holdingOutput: false, staying: false)
+    Thread.sleep(forTimeInterval: Double(rest[1])!)
 case "descendant":
     // rest: the file the descendant's process identifier is written to, "holds" when the descendant keeps
     // this program's standard output, "stays" when this program waits for it rather than leaving at once.

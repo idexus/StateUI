@@ -182,7 +182,7 @@ class GalleryMap extends HTMLElement {
     }
   }
 
-  /** The user chose a marker: it is said, and its details offered under its words. */
+  /** The user selected a marker: it is said, and its details offered under its words. */
   select(number) {
     const marker = this.shown.get(number);
     this.raise("markerselect", number);

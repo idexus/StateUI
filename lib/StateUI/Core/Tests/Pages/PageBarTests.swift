@@ -17,15 +17,13 @@ private struct BarredPage: View {
         Text("one")
             .toolbar {
                 ToolbarGroup {
-                    ToolbarButton("Save")
+                    Button {} label: { Label("Save", icon: "nav_media.png") }
                         .id("save")
                         .text("Save")
-                        .icon("nav_media.png")
-                        .showsText(true)
+                        .shows(.textAndIcon)
                         .isEnabled(true)
-                        .onClicked {}
 
-                    ToolbarButton("Delete")
+                    Button("Delete")
                         .id("delete")
                         .role(.destructive)
                 }
@@ -34,33 +32,31 @@ private struct BarredPage: View {
                 .isEnabled(false)
                 .spacing(2)
 
-                ToolbarButton("Undo")
+                Button("Undo")
                     .id("undo")
                     .placement(.sidebar, at: .start, order: 1)
                     .hidesWithSidebar(true)
 
                 ToolbarToggle("Ruler", isOn: true)
                     .id("ruler")
-                    .icon("ruler.png", on: "ruler_on.png")
-                    .showsText(true)
+                    .icon("ruler_on.png")
+                    .shows(.textAndIcon)
                     .placement(at: .start)
                     .onToggled { _ in }
             }
             .menuBar(order: 1) {
                 Menu("File") {
-                    MenuItem("New")
+                    Button {} label: { Label("New", icon: "nav_media.png") }
                         .id("new")
                         .text("New")
-                        .icon("nav_media.png")
                         .role(.normal)
                         .isEnabled(true)
-                        .onClicked {}
                     MenuToggle("Ruler", isOn: false)
                         .id("ruler")
                         .onToggled { _ in }
-                    MenuSeparator().id("sep")
+                    Separator().id("sep")
                     Menu("Recent") {
-                        MenuItem("a.txt").id("a")
+                        Button("a.txt").id("a")
                     }
                     .id("recent")
                     .isEnabled(true)
@@ -91,36 +87,36 @@ final class PageBarTests: XCTestCase {
         XCTAssertEqual(label.children.map { $0.type }, ["ToolbarGroup", "ToolbarGroup", "ToolbarGroup", "MenuBar"])
 
         let toolbar = label.children[0]
-        XCTAssertEqual(toolbar.props["position"], .enumeration(2), "ToolbarPosition.overflow")
-        XCTAssertEqual(toolbar.props["hidesWithSidebar"], .bool(true))
-        XCTAssertNil(toolbar.props["part"], "unsaid: its declarer's")
-        XCTAssertEqual(toolbar.children.map { $0.id }, [.manual("save"), .manual("delete")])
-        XCTAssertEqual(toolbar.children[0].props["text"], .string("Save"))
-        XCTAssertEqual(toolbar.props["isEnabled"], .bool(false), "the group's, its items out of reach with it")
+        XCTAssertEqual(toolbar.properties["position"], .enumeration(2), "ToolbarPosition.overflow")
+        XCTAssertEqual(toolbar.properties["hidesWithSidebar"], .bool(true))
+        XCTAssertNil(toolbar.properties["pane"], "unsaid: its declarer's")
+        XCTAssertEqual(toolbar.children.map { $0.id }, [.named("save"), .named("delete")])
+        XCTAssertEqual(toolbar.children[0].properties["text"], .string("Save"))
+        XCTAssertEqual(toolbar.properties["isEnabled"], .bool(false), "the group's, its items out of reach with it")
         XCTAssertNotNil(toolbar.children[0].events?["clicked"])
 
         let undo = label.children[1]
-        XCTAssertEqual(undo.props["part"], .enumeration(0), "ToolbarPart.sidebar")
-        XCTAssertEqual(undo.props["position"], .enumeration(1), "ToolbarPosition.start")
-        XCTAssertEqual(undo.props["ToolbarGroup.order"], .number(1))
-        XCTAssertEqual(undo.props["hidesWithSidebar"], .bool(true))
-        XCTAssertEqual(undo.children.map { $0.id }, [.manual("undo")])
-        XCTAssertNil(undo.children[0].props["position"], "the item says nothing of where it stands")
+        XCTAssertEqual(undo.properties["pane"], .enumeration(0), "SidebarViewPane.sidebar")
+        XCTAssertEqual(undo.properties["position"], .enumeration(1), "ToolbarPosition.start")
+        XCTAssertEqual(undo.properties["ToolbarGroup.order"], .number(1))
+        XCTAssertEqual(undo.properties["hidesWithSidebar"], .bool(true))
+        XCTAssertEqual(undo.children.map { $0.id }, [.named("undo")])
+        XCTAssertNil(undo.children[0].properties["position"], "the item says nothing of where it stands")
 
         let ruler = try XCTUnwrap(label.children[2].children.first)
         XCTAssertEqual(ruler.type, "ToolbarToggle")
-        XCTAssertEqual(ruler.props["isOn"], .bool(true))
-        XCTAssertEqual(ruler.props["onIcon"], .string("ruler_on.png"))
+        XCTAssertEqual(ruler.properties["isOn"], .bool(true))
+        XCTAssertEqual(ruler.properties["icon"], .string("ruler_on.png"))
         XCTAssertNotNil(ruler.events?["toggled"])
 
         let menus = try XCTUnwrap(label.children.first { $0.type == "MenuBar" })
-        XCTAssertEqual(menus.props["MenuBar.order"], .number(1))
+        XCTAssertEqual(menus.properties["MenuBar.order"], .number(1))
         let file = menus.children[0]
 
         XCTAssertEqual(file.type, "Menu")
         XCTAssertEqual(file.children.map { $0.type },
                        ["MenuItem", "MenuToggle", "MenuSeparator", "Menu"])
-        XCTAssertEqual(file.children[3].children[0].props["text"], .string("a.txt"))
+        XCTAssertEqual(file.children[3].children[0].properties["text"], .string("a.txt"))
     }
 
     /// The same guarantee `testEveryModifierIsExercised` gives a control, for
@@ -130,7 +126,7 @@ final class PageBarTests: XCTestCase {
         let sent = Self.keys(in: Self.arrived())
 
         for source in [
-            "ToolbarButton.swift", "ToolbarGroup.swift", "ToolbarToggle.swift", "Menu.swift", "MenuItem.swift",
+            "ToolbarButton.swift", "ToolbarGroup.swift", "ToolbarToggle.swift", "MenuItem.swift",
             "MenuToggle.swift", "View+MenuBar.swift",
         ] {
             let declared = try SourceTree.propertyKeys(in: source)
@@ -151,39 +147,36 @@ final class PageBarTests: XCTestCase {
 
     /// Every property name a patch carries, however deep it sits.
     private static func keys(in patch: HostPatch) -> Set<String> {
-        patch.children.reduce(into: Set(patch.props.keys.map { $0.memberName })) { names, child in
+        patch.children.reduce(into: Set(patch.properties.keys.map { $0.memberName })) { names, child in
             names.formUnion(keys(in: child))
         }
     }
 
-    /// A group declared on an arrangement stands after its pages, and a title
-    /// view holds the one view it was given.
-    func testAnArrangementsGroupFollowsItsPagesAndATitleViewHoldsOneView() {
+    func testAnArrangementsGroupFollowsItsPages() {
         struct Plain: View {
             var body: some View { Text("one") }
         }
 
         let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Plain() } destination: { _ in Plain() }
-            .toolbar { ToolbarButton("Share").id("share") }
-            .titleView { Text("title") }
+            .toolbar { Button("Share").id("share") }
         let built = stack.node
 
-        XCTAssertEqual(built.children.map { $0.type }.suffix(2), ["ToolbarGroup", "TitleView"], "after the root page")
-        XCTAssertEqual(built.children.count, 3)
-        XCTAssertEqual(built.children[2].children.map { $0.type }, ["Text"])
+        XCTAssertEqual(built.children.count, 2)
+        XCTAssertEqual(built.children.last?.type, .toolbarGroup)
+        XCTAssertEqual(built.children.last?.children.map(\.type), [.toolbarButton])
     }
 
     /// A toolbar at a page's foot says so on each of its groups, a label's among them; one at the top says nothing.
     func testAToolbarAtThePagesFootSaysItOnEachGroup() {
         let page = Text("one")
             .toolbar(.bottom) {
-                ToolbarButton("Share")
-                ToolbarLabel("3 items").id("count")
+                Button("Share")
+                Text("3 items").id("count")
             }
-            .toolbar { ToolbarButton("Edit") }
+            .toolbar { Button("Edit") }
 
         XCTAssertEqual(page.node.children.map(\.type), ["ToolbarGroup", "ToolbarGroup", "ToolbarGroup"])
-        XCTAssertEqual(page.node.children.map { $0.props["barEdge"] }, [.enumeration(1), .enumeration(1), nil])
+        XCTAssertEqual(page.node.children.map { $0.properties["barEdge"] }, [.enumeration(1), .enumeration(1), nil])
         XCTAssertEqual(page.node.children[1].children.map(\.type), ["ToolbarLabel"])
     }
 
@@ -191,30 +184,82 @@ final class PageBarTests: XCTestCase {
     /// left out, and said once.
     func testAnItemsPlacementInAGroupIsLeftOut() {
         let group = ToolbarGroup {
-            ToolbarButton("Bold").placement(at: .start)
-            ToolbarButton("Italic")
+            Button("Bold").placement(at: .start)
+            Button("Italic")
         }
         .placement(at: .end, order: 2)
 
-        XCTAssertEqual(group.node.props.keys.map(\.name).sorted(), ["ToolbarGroup.order", "ToolbarGroup.position"])
-        XCTAssertEqual(group.node.children.map { $0.props.keys.map(\.name).sorted() }, [["TextElement.text"], ["TextElement.text"]])
+        XCTAssertEqual(group.node.properties.keys.map(\.name).sorted(), ["ToolbarGroup.order", "ToolbarGroup.position"])
+        XCTAssertEqual(group.node.children.map { $0.properties.keys.map(\.name).sorted() }, [["TextElement.text"], ["TextElement.text"]])
         XCTAssertTrue(hasComplained("A toolbar item in a ToolbarGroup stands where its group does"))
     }
 
-    /// A split view's groups hang on the split view after its columns, each
+    /// A placed toggle in a group stands where its group does, as a placed button: the same item as the toggle
+    /// written there, its own placement left out, and said once.
+    func testAPlacedTogglesPlacementInAGroupIsLeftOut() {
+        let placed = ToolbarGroup {
+            Toggle(isOn: true) { Label("Ruler", icon: "ruler.png") }.placement(at: .start).hidesWithSidebar(true)
+            Toggle("Grid", isOn: false)
+        }
+        let plain = ToolbarGroup {
+            Toggle(isOn: true) { Label("Ruler", icon: "ruler.png") }
+            Toggle("Grid", isOn: false)
+        }
+
+        XCTAssertEqual(placed.node.children.map(\.type), ["ToolbarToggle", "ToolbarToggle"])
+        XCTAssertEqual(placed.node.children.map(\.properties), plain.node.children.map(\.properties))
+        XCTAssertEqual(placed.node.properties.keys.map(\.name), [], "the group says no place of the toggle's")
+        XCTAssertTrue(hasComplained("A toolbar item in a ToolbarGroup stands where its group does"))
+    }
+
+    /// A group its author declared says where it stands - its pane, its position, its order, whether it hides with
+    /// the sidebar - on itself and nothing on its items, at a page's foot as at its top; only a lone item's own group
+    /// says it stands alone.
+    func testADeclaredGroupSaysItsWholePlacementOnItself() {
+        for edge in [ToolbarEdge.top, .bottom] {
+            let page = Text("one").toolbar(edge) {
+                ToolbarGroup {
+                    Button("Bold")
+                    Button("Italic")
+                }
+                .placement(.sidebar, at: .start, order: 2)
+                .hidesWithSidebar(true)
+                ToolbarGroup { Button("Underline") }
+                Button("Share")
+            }
+            let groups = page.node.children
+            let said: MemberValue? = edge == .top ? nil : .enumeration(1)
+
+            XCTAssertEqual(groups.map(\.type), ["ToolbarGroup", "ToolbarGroup", "ToolbarGroup"], "\(edge)")
+            XCTAssertEqual(groups.map { $0.children.count }, [2, 1, 1], "\(edge)")
+            XCTAssertEqual(groups.map { $0.properties["barEdge"] }, [said, said, said], "\(edge)")
+            XCTAssertEqual(groups.map { $0.properties["standsAlone"] }, [nil, nil, .bool(true)], "\(edge)")
+            XCTAssertEqual(groups[0].properties["pane"], .enumeration(0), "SidebarViewPane.sidebar, \(edge)")
+            XCTAssertEqual(groups[0].properties["position"], .enumeration(1), "ToolbarPosition.start, \(edge)")
+            XCTAssertEqual(groups[0].properties["ToolbarGroup.order"], .number(2), "\(edge)")
+            XCTAssertEqual(groups[0].properties["hidesWithSidebar"], .bool(true), "\(edge)")
+            XCTAssertEqual(groups[1].properties.keys.map(\.name).sorted(), edge == .top ? [] : ["ToolbarGroup.barEdge"],
+                           "a declared group of one says nothing more, \(edge)")
+            for item in groups.flatMap(\.children) {
+                XCTAssertEqual(item.properties.keys.map(\.name).sorted(), ["TextElement.text"], "\(edge)")
+            }
+        }
+    }
+
+    /// A sidebar view's groups hang on the sidebar view after its columns, each
     /// saying the part of its bar it names.
-    func testASplitViewsGroupsFollowItsColumns() {
-        let split = SplitView { Text("Folders") } detail: { Text("Notes") }
+    func testASidebarViewsGroupsFollowItsColumns() {
+        let split = SidebarView { Text("Folders") } detail: { Text("Notes") }
             .showsSidebar(State(wrappedValue: true).projectedValue)
             .toolbar {
-                ToolbarButton("Add").placement(.sidebar)
-                ToolbarButton("Share")
+                Button("Add").placement(.sidebar)
+                Button("Share")
             }
         let groups = split.node.children.suffix(2)
 
         XCTAssertEqual(split.node.children.count, 4)
         XCTAssertEqual(groups.map(\.type), ["ToolbarGroup", "ToolbarGroup"])
-        XCTAssertEqual(groups.map { $0.props["part"] }, [.enumeration(0), nil], "the detail's unsaid")
+        XCTAssertEqual(groups.map { $0.properties["pane"] }, [.enumeration(0), nil], "the detail's unsaid")
     }
 
     /// A group keeps its element as the view it hangs on gains and loses
@@ -226,7 +271,7 @@ final class PageBarTests: XCTestCase {
                 Text("one")
                 if more { Text("two") }
             }
-            if grouped { stack = stack.toolbar { ToolbarButton("Save").id("save") } }
+            if grouped { stack = stack.toolbar { Button("Save").id("save") } }
             return stack.node
         }
         let differ = Differ()
@@ -237,7 +282,7 @@ final class PageBarTests: XCTestCase {
 
         let grown = differ.reconcile(first.node, with: view(true, true))
         XCTAssertEqual(grown.node.children.last?.id, before, "the same group after a child came before it")
-        XCTAssertEqual(grown.node.children.last?.children.first?.id, .manual("save"))
+        XCTAssertEqual(grown.node.children.last?.children.first?.id, .named("save"))
 
         let gone = differ.reconcile(grown.node, with: view(true, false))
         XCTAssertFalse(gone.node.children.contains { $0.type == "ToolbarGroup" })

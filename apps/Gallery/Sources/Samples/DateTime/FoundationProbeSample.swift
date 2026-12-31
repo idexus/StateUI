@@ -11,8 +11,8 @@ import Android
 // listing: end
 
 // What Foundation answers on this platform, measured live rather than
-// remembered. The LIBRARY never imports Foundation - a date in it stays
-// three integers - but an APPLICATION may: on Apple the system's Foundation,
+// remembered. The library takes `Date` alone of it and asks the host for every
+// zone, but an APPLICATION may use the rest: on Apple the system's Foundation,
 // on Android the Swift-rewritten one, whose Internationalization half carries
 // its own, namespaced ICU, and on Windows FoundationEssentials alone, with no
 // zones. On Android the trap is the current zone, and the first two lines of
@@ -39,11 +39,11 @@ struct FoundationProbeSample: SampleContent, ExampleContent {
             ForEach(rows, id: \.0) { row in
                 VStack {
                     Text(row.0)
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
 
                     Text(row.1)
-                        .fontSize(15)
+                        .font(.size(15))
                 }
                 .spacing(1)
             }
@@ -120,12 +120,11 @@ struct FoundationProbeSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Each row is one question put to Foundation on this platform, beside "
-                + "two put to the host. The "
-                + "library crosses the boundary with three-integer dates; Foundation here "
+                + "two put to the host. Foundation here "
                 + "is the application's own import. On Apple it is the system's; on "
                 + "Android it is swift-foundation, whose zones come from an ICU it "
                 + "carries itself.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Android cannot detect the current zone - its tz database is packed "
@@ -133,7 +132,7 @@ struct FoundationProbeSample: SampleContent, ExampleContent {
                 + "GMT. The host knows the zone, so the handler reads it from the locale and sets TZ "
                 + "before Foundation first looks. Every row that reads the current zone "
                 + "depends on that one line.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Windows fails one step earlier: only FoundationEssentials is linked "
@@ -141,7 +140,7 @@ struct FoundationProbeSample: SampleContent, ExampleContent {
                 + "arithmetic, ISO8601 and JSON are right; TimeZone.current is GMT, a "
                 + "named zone is nil and Locale.current is a fallback. The host row is "
                 + "the answer on that platform, the way the host's time already is.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

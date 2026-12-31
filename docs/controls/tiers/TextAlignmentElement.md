@@ -1,4 +1,4 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # TextAlignmentElement
 
@@ -8,8 +8,38 @@ Where text sits across the space its own element was given.
 @State var amount = ""
 
 TextField($amount)
-    .horizontalTextAlignment(.end)
+    .textAlignment(horizontal: .end)
 ```
+
+## Inside its own room
+
+`.textAlignment(horizontal:)` places the words within the element: `.start`, `.center` or `.end`, which follow the
+writing direction. `.alignment(horizontal:)` places the whole element within its layout:
+
+```swift
+@State var amount = "120"
+
+VStack {
+    Text("Two short lines\nin the middle").textAlignment(horizontal: .center)
+    TextField($amount).textAlignment(horizontal: .end)
+    Text("At the end of the column").alignment(horizontal: .end)
+}
+.width(240)
+.spacing(8)
+```
+
+It shows where the element is wider than its words, as in a column. In a row a text is only as wide as its words, so
+nothing moves: give it a `.width`, or use a [Grid](../Grid.md) with a `.fill` column.
+
+A [Text](../Text.md) places its lines down its height too, `.textAlignment(vertical: .center)`, or both at once.
+Either may come from a state, `.textAlignment(horizontal: $side)`.
+
+## Where platforms differ
+
+- GNOME's and a browser's picker keep their words where the platform puts them.
+- In Windows' search field the typed words move and the placeholder stays at the start.
+
+## Its members
 
 Wears: [VisualElement](VisualElement.md)
 
@@ -19,6 +49,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextAlignmentElementContr
 
 How each of them realizes these members is on its own page.
 
-| Member | Kind | Value | Layer |
+| Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
-| `horizontalTextAlignment` | property | `TextAlignment` | native |
+| `horizontalTextAlignment` | `.textAlignment(horizontal:)` `.textAlignment(horizontal:vertical:)` | `TextAlignment`: `.center`, `.end`, `.start` | Where the text sits across its element. |
+
+*Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

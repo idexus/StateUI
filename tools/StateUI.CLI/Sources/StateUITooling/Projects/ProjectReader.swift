@@ -80,21 +80,27 @@ public struct ProjectReader: Sendable {
         return (application, checkout)
     }
 
+    /// What SwiftPM is asked, to describe `package`: in a scratch folder of the reader's own, as SwiftPM waits for
+    /// whoever builds or tests in the one it is given.
+    static func describing(_ package: URL) -> [String] {
+        ["package", "--scratch-path", package.appendingPathComponent(".build/describe").path, "describe", "--type", "json"]
+    }
+
     /// Design: docs/design/tooling/projects.md#swiftpm-reads-a-package-without-a-host
     private func describePackage(_ package: URL) async throws -> PackageDescription {
         let output = Gathered()
         let request = ProcessRequest(
-            tools.swift, arguments: ["package", "describe", "--type", "json"],
+            tools.swift, arguments: Self.describing(package),
             environment: ProcessEnvironment.inherited,
             workingDirectory: package.path, timeout: .seconds(300))
-        let outcome: ProcessOutcome
+        let result: ProcessResult
         do {
-            outcome = try await runner.run(request, output: output.add)
+            result = try await runner.run(request, output: output.add)
         } catch ProcessFailure.notFound(let reason) {
             throw ToolingError(.missingToolchain, "Swift cannot be found: \(reason) Put it on the search path, or name it in SWIFT_BIN.")
         }
         try Task.checkCancellation()
-        guard outcome.succeeded else {
+        guard result.succeeded else {
             let said = output.lines(of: .standardError).suffix(5).joined(separator: "\n")
             throw ToolingError(.toolFailed, "SwiftPM cannot read \(package.path):\n\(said)")
         }
@@ -141,14 +147,15 @@ public struct ProjectReader: Sendable {
         return application
     }
 
-    /// The application `folder` stands in: itself, or the nearest folder above it that is one.
-    static func application(holding folder: URL) -> URL? {
+    /// The nearest enclosing application, stopping at `boundary` when the caller has a workspace of its own.
+    static func application(holding folder: URL, below boundary: URL? = nil) -> URL? {
         var current = folder
-        while true {
+        while current.path != boundary?.path {
             if isApplication(current) { return current }
             guard let parent = Folders.parent(of: current) else { return nil }
             current = parent
         }
+        return nil
     }
 
     /// Whether `folder` is an application: whether it holds its `stateui.json`.

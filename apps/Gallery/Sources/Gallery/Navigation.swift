@@ -2,7 +2,7 @@
 //
 // This file is the gallery's whole navigation model, and there is nothing in the
 // library like it - deliberately. A `NavigationStack` takes an ARRAY the author
-// holds; a `SplitView` takes a `Bool`; a `TabView` takes a value of the
+// holds; a `SidebarView` takes a `Bool`; a `TabView` takes a value of the
 // author's own type. What is in those, what the moves are called and what a move
 // means are this application's business, so they are written here.
 //
@@ -25,7 +25,7 @@ enum GallerySection: Hashable {
     /// promises a page on the stack and a back button then honors that move.
     case home
 
-    /// The page the menu lists only when it is told to - see `SplitViewSample`.
+    /// The page the menu lists only when it is told to - see `SidebarViewSample`.
     case hidden
 
     /// The tabs demonstration, which is the one section arranged as a
@@ -54,11 +54,9 @@ enum Route: Hashable {
     /// One step of the drill-down - see `LevelPage`.
     case level(Int)
 
-    /// A thing chosen from the search box - see `SearchSample`.
-    case item(String)
-
     /// One page of the toolbar's layers, by its depth - see `ToolbarLayersSample`.
     case layer(Int)
+
 }
 
 /// One tab of the tabs demonstration.
@@ -122,17 +120,21 @@ final class Navigation {
 
     /// Whether the menu lies over the page - on a phone, in a narrow window -
     /// and so closes once the user has chosen; beside the page it stays
-    /// open, the way a sidebar does. The split view writes it as the
+    /// open, the way a sidebar does. The sidebar view writes it as the
     /// platform places the menu for the room.
     @State var menuOverlays = false
 
-    /// Whether the split view's bar offers the button showing and hiding the
-    /// menu - see `SplitViewSample`, which is where the switch that writes
+    /// Whether the sidebar view's bar offers the button showing and hiding the
+    /// menu - see `SidebarViewSample`, which is where the switch that writes
     /// it lives.
     @State var showsMenuButton = true
 
+    /// Whether every sample's page stands its title at the bar's start - see
+    /// `ToolbarSample`, which is where the switch that writes it lives.
+    @State var titleAtStart = false
+
     /// Whether the menu lists the row that is hidden by default - see
-    /// `SplitViewSample`, which is where the switch that writes it lives.
+    /// `SidebarViewSample`, which is where the switch that writes it lives.
     @State var listsHiddenRow = false
 
     // listing: Navigation.sheets
@@ -145,6 +147,10 @@ final class Navigation {
     /// Whether the window's notice stands over every page - the Window
     /// overlay sample's switch, the window's own declaration.
     @State var windowNotice = false
+
+    /// Whether the window asks its user before it closes - the Closing
+    /// sample's switch, which the window's page answers by.
+    @State var asksBeforeClosing = false
 
     /// The tabs the demonstration is showing, in order - the LIST a
     /// `TabView` is built over, held as state so that the user can change

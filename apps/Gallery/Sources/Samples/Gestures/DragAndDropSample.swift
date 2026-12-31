@@ -6,6 +6,7 @@ struct DragAndDropSample: SampleContent, ExampleContent {
     @State private var items = ["Alpha", "Beta", "Gamma"]
     @State private var basket: [String] = []
     @State private var over = false
+    @State private var draggable = true
     @State private var finished = "nothing dragged yet"
 
     /// Whether a drag held over the basket swaps it for a new one, and which
@@ -30,13 +31,13 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             // so a drop builds this closure.
             DebugInfoLabel()
 
-            SectionTitle("Drag from here")
+            Toggle("Allow dragging", isOn: $draggable).kind(.switch)
 
             HStack {
                 ForEach(items) { item in
                     ZStack {
                         Text(item)
-                            .fontSize(14)
+                            .font(.size(14))
                             .padding(horizontal: 12, vertical: 8)
                     }
                     .style(.card)
@@ -46,6 +47,8 @@ struct DragAndDropSample: SampleContent, ExampleContent {
                     // What travels is decided before the drag starts: a
                     // native drag session needs its payload at once.
                     .dragText(item)
+                    .isDraggable($draggable)
+                    .onDragStarting { finished = "Dragging \(item)" }
                     // The view that was DRAGGED hears when its own drag ends,
                     // wherever it ended.
                     .onDragEnded { finished = "\(item): drop finished" }
@@ -55,30 +58,30 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             .spacing(8)
 
             Text(finished)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             SectionTitle("Drop here")
 
             ZStack {
                 VStack {
                     Text("Basket \(basketNumber)")
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
 
                     Text(over
                         ? "let go to drop it"
                         : (basket.isEmpty ? "nothing yet" : "\(basket.count) dropped"))
-                        .fontSize(15)
-                        .horizontalTextAlignment(.center)
+                        .font(.size(15))
+                        .textAlignment(horizontal: .center)
 
                     ForEach(Array(basket.enumerated()), id: \.offset) { pair in
                         Text(pair.element)
-                            .fontSize(13)
+                            .font(.size(13))
                             .textColor(Palette.subtle)
-                            .horizontalTextAlignment(.center)
+                            .textAlignment(horizontal: .center)
                     }
                 }
                 .spacing(4)
@@ -102,13 +105,12 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             // A new basket in the old one's place: the drag goes on over it.
             .id(basketNumber)
 
-            Switch("Swap the basket while a drag is over it", isOn: $swaps)
+            Toggle("Swap the basket while a drag is over it", isOn: $swaps).kind(.switch)
                 .accessibilityIdentifier("drag.swaps")
 
-            Button("Empty it")
-                .horizontalAlignment(.center)
+            Button("Empty it") { basket = [] }
+                .alignment(horizontal: .center)
                 .isEnabled(!basket.isEmpty)
-                .onClicked { basket = [] }
         }
         .spacing(12)
         // A second over the basket swaps it; a drag leaving sooner cancels it.
@@ -126,31 +128,31 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             Text("What travels is a STRING, decided before the drag starts: a native "
                 + "drag session needs its payload at once, so `dragText(_:)` says it "
                 + "up front.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("On a touch screen, hold a word a moment before you drag it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`onDropped` is what makes a view accept a drop. `onDragEntered` puts the "
                 + "basket's light up while a drag is over it, and `onDragExited` takes it "
                 + "down when the drag goes away without being let go. A drop is not a "
                 + "leave, so `onDropped` takes the light down as well.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`onDragEnded` is the other end: it belongs to the view that was "
                 + "dragged, beside its `dragText(_:)`, and runs when that drag ends "
                 + "wherever it ended - over the basket, or over nothing at all.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Turn on Swap and hold a word over the basket for a second: a new "
                 + "basket takes its place while the drag goes on. The old one leaves "
                 + "the drag with it, and the new one hears the drag come over it as the "
                 + "pointer next moves; let go there and the word lands in it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

@@ -8,8 +8,8 @@ leaves.
 
 ```text
   application.styles = StyleSheet {             a value in the application session
-      Style<Text>().fontSize(14)               implicit: every Text
-      Style<Text>(.headline).fontSize(32)     keyed: asked for with .style(.headline)
+      Style<Text>().font(.size(14))            implicit: every Text
+      Style<Text>(.headline).font(.size(32))  keyed: asked for with .style(.headline)
   }
 
   Text("Welcome").style(.headline)
@@ -45,8 +45,8 @@ The style takes its node type from its target, which names it
 control itself, and a view made only of something - a list of items, a layout
 of the items its arithmetic places - is styled as any other.
 `Styling<Target, Scope>` has a phantom scope - the whole style,
-`StyleScope.Whole`, or one of its states, `StyleScope.VisualState` - whose one
-job is to keep `visualState` and `basedOn`, which only the style itself says,
+`StyleScope.Whole`, or one of its states, `StyleScope.InControlState` - whose one
+job is to keep `controlState` and `basedOn`, which only the style itself says,
 out of its states: a state cannot hold a state. `Style<Target>` is a typealias
 with the scope filled in, since Swift has no default generic arguments. One
 generic type rather than a style and a nested state type: every property
@@ -72,7 +72,7 @@ style and its states alike.
 
 A value a control holds of one of its members - a button's role, a picker's
 presentation - chooses a style as its type does (`StyleVariant`):
-`Style<Button>(role:)` and `Style<Picker>(presentation:)` are filed by that
+`Style<Button>(role:)` and `Style<Picker>(kind:)` are filed by that
 value, not as the implicit style, and the sheet lays each over the implicit
 style of its type once it is built - after `basedOn` is flattened, whichever
 was written first - so a variant states what it changes and a control finds
@@ -81,41 +81,110 @@ value its member means unsaid - a picker saying none is a menu, a button
 saying no role an ordinary one, `.normal`. The value is the control's own,
 said where it is written and never by a style: a variant reads only what the
 control said, so a style giving it would choose a look no variant follows
-(`Style<Picker>().presentation(_:)` does not compile). A key asked for
+(`Style<Picker>().kind(_:)` does not compile). A key asked for
 wins over the variant, as it wins over the implicit style, and `.platform`
 wears neither. The sheet's sameness reads the variant, or two sheets styling
 two roles alike would be one.
 
-## Visual states
+## A picture said as none
 
-A visual state is a named state a control can be in - Normal, Disabled,
-PointerOver, On - with the property values in force while it is there. A
-control declares its states as data: each a name and its values. Nothing of a state crosses to a host; the differ resolves the
-states into the values the control shows, as it resolves a style.
+A style says where the picture of every button, toggle or link stands, how large
+and how far from the words; a button's and a link's style may say the picture too
+(`Styling+Pictures.swift`). A toggle's picture may tell its two states apart, so it
+is the toggle's own, its label's. A control says its own by its
+`Label` alone, so an instance has no modifier for them. Words alone say nothing of a picture, and the
+style's stands. A label's `icon: nil` says there is none, and stands over the
+style's as any value of the control does: the control's node holds the icon as
+`.nothing`, which the style finds taken, and once the style and the control's
+states are laid the member goes (`Differ.prepare`), so the host is told of a
+control with no picture and never of an absence. A state's setters lie over the
+control's own values, `icon: nil` among them.
+
+## A link's look
+
+A `Link` is a button's node in a link's form, and a style is found by the
+form a button stands in, not by its node's type (`Node.styleTarget`): a
+button in a link's form wears `Style<Link>()`, its keyed styles and its
+states, and a button's implicit style, its role's and its picker-like
+variants never reach it - an application's `Style<Button>()` with a
+background would otherwise paint every link as a button. A style a control
+asks for by its key is found among the styles of the form it stands in alone
+(`Node.styleTarget`): a link's key among links', a button's among buttons'.
+The trap is a name two keys share - `StyleKey<Link>("quiet")` and
+`StyleKey<Button>("quiet")` are two keys, and neither finds the other's
+style. A form written apart from the view, through the contract's typed
+member, asks among its form's styles, whatever its key's type.
+On a bar a link's action asks for its own keyed styles by the name a link's
+are filed under (`BarStanding.author`), and wears the bar's look else, as
+every action does. `Link` is that name alone: no node has its type.
+
+## Control states
+
+A control state is a named state a control can be in - Normal, Disabled,
+Hovered, On - with the property values in force while it is there. A
+control declares its states as data: each a name and its values. A state
+itself never crosses to a host; the differ resolves the states into the values
+the control shows, as it resolves a style. What crosses is what the host does
+with them: those values, the ties a state's setter covers
+([a state over a binding](#a-state-over-a-binding)), and the handlers of the
+facts a declared state follows, `ViewContract.heldChanged` among them.
 
 The two halves of a control meet a state as they meet everything else: a
-state's look is the property half - `.visualState`, which a style carries -
-and hearing a state is the event half - `.onVisualStateChanged`, which a
+state's look is the property half - `.controlState`, which a style carries -
+and hearing a state is the event half - `.onControlStateChanged`, which a
 style cannot. A look set from a handler would reach no style and cost a
 build of the body that holds it.
 
-`VisualState<Target>` carries its control type as a phantom, which makes the
+`ControlState<Target>` carries its control type as a phantom, which makes the
 list after the dot the states that control actually enters:
-`Style<Switch>().visualState(.on)` compiles and
-`Style<Button>().visualState(.on)` does not, because nothing moves a Button
+`Style<Toggle>().controlState(.on)` compiles and
+`Style<Button>().controlState(.on)` does not, because nothing moves a Button
 into On, and a state nothing enters is a style that silently does nothing.
 For the same reason there is no state by a name of the author's own.
 
+## A state over a binding
+
+A state's setter may name a property a binding carries: `.scale($s)` with
+`.controlState(.pressed) { $0.scale(0.94) }`. While the state holds the
+control shows the setter - 0.94 - and the binding's channel goes on beneath
+it: every other receiver follows the channel, an engine sampling `$s` reads
+it, a movement under way is neither cut nor detached, and `stop()` takes the
+channel's value into the model. The core names the covered properties with
+the ties (`HostDrivenUpdate`: `.replace` with the ties, `.cover` where they
+stand) - the setters laid over properties a binding carries on its channel,
+Normal's where no other state with values holds: what is laid and what is covered come
+from one list (`ControlStateRules.laid`), so a setter never shows without
+covering its tie. The update is boxed: a patch is copied on every level of a tree
+being mounted, and a field of its own would cost each level its bytes
+(`MountStackTests`). The host layer shows each covered property as
+described (`MountedElement.plainValue`), the one road every host reads a value
+by, so neither a description nor a channel's frame overwrites it; where a host
+paints a value at rest, the binding's destination (`destination`) gives way to
+the setter too. Only a tie the host animates covers (`.property`); a value the
+host sets as it stands - a choice, a flag - is the state's own and shows the
+binding. Entering the state the control shows the setter at once, whatever
+its motion law; as the state leaves, the control joins the channel's sample
+where it stands, as a receiver attaching mid-movement does - nothing blends
+either way. A value merely stated beside a binding covers nothing
+([a stated value beside a driven one](bindings.md#a-stated-value-beside-a-driven-one)).
+
 ## Which state a control is in
 
-A control's states come in one order: Disabled, Pressed, PointerOver,
+A control's states come in one order: Disabled, Dragging, Pressed, Hovered,
 Focused, On, Off. The control is in the first of
 its declared states that holds, and in Normal, written or not, where none
-does; that is the state `.onVisualStateChanged` hears. What each follows:
+does; that is the state `.onControlStateChanged` hears. What each follows:
 
 - Disabled: `isEnabled` false - the control's own, or any element's holding
   it, since a disabled branch disables everything in it.
-- Pressed: a button held down; PointerOver: a pointer over the control;
+- Dragging: a view the hand holds by its own drag, `.interaction(.drag(…))` -
+  from the drag taking it, after its long press where it begins so, until it
+  is lifted, taken away or thrown, or the drag leaves it; the host layer says
+  so by `ViewContract.heldChanged` where something hears it - a declared state,
+  or the author's own `.onEvent` - and to a view that comes to hear it
+  mid-drag, as it does: not to one that heard it already
+  ([a fact that already holds](#what-the-user-does)).
+- Pressed: a button held down; Hovered: a pointer hovering over the control;
   Focused: the keyboard in it ([what the user does](#what-the-user-does)).
 - On, Off: `isOn`.
 
@@ -124,15 +193,24 @@ carried, the value stated on the control only where no state is bound - a
 style states no switch's position, what a control is for being its own ([a stated value beside a driven one](bindings.md#a-stated-value-beside-a-driven-one)).
 The walk carries down what each element says of its enablement (`Enablement`),
 and the clean walk carries it again from the elements it passes, so a control
-deep in a branch hears the branch.
+deep in a branch hears the branch. What the hand does is the control's own: a
+control of another kind made in its place under the same identity - another
+type, views of other kinds, a button opening its menu otherwise - starts at
+rest, whatever the hand was doing on the one before. A control remade for a
+value it is made by, or a property with no host default gone, is known to be
+remade only once its states are resolved, and keeps the hand. A fact no
+declared state follows any more is forgotten (`ControlActivity.forget`): nothing
+tells it now, so a state declared again holds from its next telling.
 
 What the control shows lays the values of every state that holds over its
 own, the first in that order winning a value two set: a disabled switch that
 is on shows Disabled's values and On's where Disabled sets none. Normal's
-values show only where no other state holds. Leaving a state is its values
+values show only where no other state with values holds - a state that sets
+nothing, or only a listener names, is heard and never shown
+(`ControlStateRules.laid`). Leaving a state is its values
 stopping: the control's own come back, and a value only the state set is
 cleared to the platform's. The values are ordinary
-properties, so they cross under the control's motion: `.motion(.none)`
+properties, so they cross under the control's motion: `.motionLaw(.none)`
 changes them at once.
 
 A bound value is read as the element is described, which makes the element
@@ -153,36 +231,51 @@ reports: a button's `pressed` and `released`, a view's `pointerEntered` and
 `pointerExited`, the `isFocusedChanged` every visual element reports. The
 differ hears them with handlers of its own beside the author's, and only
 those a declared state follows. What they say is kept in the element's
-`VisualInput` across its builds and read as a state, so a press describes that
+`ControlActivity` across its builds and read as a state, so a press describes that
 element again from what its parent last wrote - the road a theme change takes
 - and nothing else.
+
+A state declared while its fact already holds follows it from the fact's
+next telling: Pressed declared with the button down, Hovered with the
+pointer over the control - nothing keeps a press or a hover to tell it
+again - and Dragging on a view that already hears `heldChanged`, an author's
+`.onEvent` of it or a Dragging taken off and declared again in one drag: the
+host layer tells the held view anew only as it comes to hear the event
+([host/interaction.md](../host/interaction.md#a-views-own-press-and-drag)).
+The next press, hover or drag shows it.
 
 ## Arranging states
 
 `written(_:adding:)` is the one place a list of states is arranged, so a
 style and a control put theirs in the same shape: a state written over one of
 the same name stands where that one stood, with the second writing's values,
-and a new one joins after the rest.
+and a new one joins after the rest. What a parent writes on a composed view
+lands on what the view builds the same way, over the states its body wrote,
+so a chain reads alike whether or not a view stands in its middle.
+
+A listener's names declare states without writing one: the states a control
+follows are those it declares and those its listeners name. A listener never
+takes another writing's setters, whichever side of a view it stands on.
 
 ## States on a control over its style
 
 A state written on a control is written over the state of the same name in its
 style, one setter at a time, rather than replacing it - merging being what
-every other value here already does. A control that declares `.pointerOver`
+every other value here already does. A control that declares `.hovered`
 only to hear it keeps whatever its style paints there, and a state that sets
 nothing changes nothing, which is why declaring one is safe. A state the
 style does not have joins after the style's.
 
 ## Hearing a state
 
-`onVisualStateChanged` runs after the render in which the control entered a
+`onControlStateChanged` runs after the render in which the control entered a
 state, which is where a state can animate rather than only be set: a style's
 values change with the render, and a handler can take as long as it likes. It
 runs for a state entered, never for the one the control arrives in - first
 described, or made again as another kind of control under the same identity -
-as `.onChanged` does not. The states it names are declared without values,
-merged into the style's without changing how the control looks, and only
-they are heard; naming none hears every state the control declares, and
+as `.onChanged` does not. The states it names are declared without values -
+followed, never written into the list - so they change nothing of how the
+control looks, and only they are heard; naming none hears every state the control declares, and
 Normal.
 
 ## The sheet
@@ -218,22 +311,56 @@ itself - a view's `VisualElement` half, a bar item's `BarItemElement` and the
 tiers it shares with controls - and a state only what its target enters: a
 bar item is pointed at, a button on a bar is pressed, a setting is on or off.
 
+## A bar's look
+
+A bar's elements are styled by the kind of view an author places there,
+never by the kinds a bar makes of them: an action - a `Button`, a `Menu`, a
+`Link`, a `Picker` on a bar - wears the look of the bar's actions,
+`Style<Button>(.toolbarButton)`, a setting - a `Toggle` there - the look of
+the bar's settings, `Style<Toggle>(.toolbarToggle)`, and a group the look of
+the bar's groups, `Style<ToolbarGroup>(.toolbarGroup)`. Words on a bar keep
+the role of the authored view. A `Text` and a `Label` both render as
+`ToolbarLabelContract`. Their `BarStanding` selects `.toolbarText` or
+`.toolbarLabel` before style resolution. A composed label in page content
+retains its own layout. A label style needs a key for its bar role. In page
+content the label drops that key before the modifiers reach its stack, so
+a stack style with the same name cannot apply by accident. A role refined for one edge,
+`.toolbarButton(.bottom)`, stands over the role
+member by member, laid over it once as the sheet is made, as a variant stands
+over the implicit style. A keyless `Style<ToolbarGroup>()` dresses no group,
+which the sheet says once: a group stands on a bar alone, and its look is its
+role's. No type refuses it - an unavailable initializer constrained to the
+group loses to the available generic one, which Swift prefers.
+
+Every maker of a bar's element says the kind its author wrote
+(`Node.barStanding`) - a button and a menu `Button`, a link `Link`, a picker
+`Picker`, a toggle `Toggle` - and `.toolbar` says its bar's edge on every group and item; an
+extension's own item of a role's kind, made by no maker, is that role's. The
+sheet resolves a bar's element apart from every other node
+(`StyleSheet.barStyle`): the platform's own look where it asks for it; else
+the style its own key names for its author's kind, said before its place or
+after - the projection carries the key (`ProjectionRules.carriesStyle`); else
+its role's look at its edge; else its role's. A page's style for a kind -
+`Style<Button>()`, a role's variant - never reaches a bar, and a bar resolves the style for its role. Of a style, a bar's element wears
+the members and states its contract has, the rest left out silently
+(`BarRole.dressing`); written values left out are said, as a view's are. A
+page's button asking for `.toolbarButton` by its key wears it as any key of
+`Button` (`BarItemStyleTests`).
+
 ## A bar's own buttons
 
-The way back, a split view's sidebar toggle, More and a sheet's close are
+The way back, a sidebar view's sidebar toggle, More and a sheet's close are
 buttons a host adds to its bar, no element of the tree. Where a host draws its
-bar itself each stands as a lone item does: in the box the style every
-`ToolbarGroup` wears gives it - its background and outline - under the style
-every `ToolbarButton` wears, states included. The host asks
-`BarOwnButtons.look` as the user moves over one or presses it, and the answer
-is the two styles laid out as the differ lays out an element's - the same
-order of states, the button's over the group's, the theme picked.
+bar itself each stands as a lone item does: in the box the look of its bar's
+groups gives it - its background and outline - under the look of its bar's
+actions, at its bar's edge, states included. The host asks
+`BarOwnButtons.look` with that edge as the user moves over one or presses it,
+and the answer is the two looks laid out as the differ lays out an element's -
+the same order of states, the button's over the group's, the theme picked.
 
-An ItemsView is none. It exists only with its items, and it is generic: a
-style would have to name one kind of list while it styled every list, and
-its own layout is a method of the list rather than a property a style can
-carry. A list's look is its own modifiers', shared across an application as
-any Swift is - an extension or a composed view - and every host records its
-`style` member unrealized, with that reason. Were lists ever styled, the one
-spelling that keeps every control alike is a style naming a contract
-(`Style<ItemsViewContract>`) rather than a view.
+An ItemsView is styled as any control is, though it is generic: every list has
+one node type whatever its identities are, so `Style<ItemsView<String>>` is
+the style of every list - an `ItemsView([1, 2])` wears it too
+(`StyleTests`). Its own layout is a method of the list rather than a property
+a style can carry, so a style sets what every view has - its background, its
+opacity - and the layout stays the list's own.

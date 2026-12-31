@@ -46,14 +46,14 @@ public struct Insets: Equatable, Sendable, HostRepresentable {
     }
 
     /// As a host is handed it: an array, in the four-value initializer's order.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         .numbers([start, top, end, bottom])
     }
 
     /// Insets back from their four numbers - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let numbers = propValue.numbers, numbers.count == 4 else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let numbers = memberValue.numbers, numbers.count == 4 else { return nil }
 
         self.init(start: numbers[0], top: numbers[1], end: numbers[2], bottom: numbers[3])
     }

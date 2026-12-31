@@ -10,17 +10,21 @@ import UniformTypeIdentifiers
 /// One view's drags, as UIKit's own interactions: a drag interaction - turned on, as an iPhone leaves it off - carrying
 /// the view's words as a string, and a drop interaction taking a drag of words, or of files from the system, copied
 /// where the application keeps them. Each tells the host layer what it heard (`HeardInput`), which tells the element
-/// by its rules.
+/// by its rules. A private value is dragged the same way, carrying nothing another view takes, its way
+/// told as a press dragged.
 /// Design: docs/design/platforms/uikit/input.md#a-drag-between-views
 @MainActor
 final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInteractionDelegate {
     private weak var view: UIView?
-    private let heard: (HeardInput) -> Void
+    let heard: (HeardInput) -> Void
     private var drag: UIDragInteraction?
     private var drop: UIDropInteraction?
 
     /// What a drag of the view carries and whether it takes drops, as it stands.
-    private(set) var offered = DragAndDrop.none
+    private(set) var offered = DragAndDropOffer.none
+
+    /// Whether the view provides a value for its local drop surface.
+    private(set) var carriesPart = false
 
     init(view: UIView, heard: @escaping (HeardInput) -> Void) {
         self.view = view
@@ -28,15 +32,17 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     }
 
     /// Puts on the view the interactions `offered` asks for, and takes away those it no longer does.
-    func offer(_ offered: DragAndDrop) {
+    func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false) {
         guard let view else { return }
         self.offered = offered
-        if offered.words != nil, drag == nil {
+        self.carriesPart = carriesPart
+        let drags = offered.words != nil || carriesPart
+        if drags, drag == nil {
             let interaction = UIDragInteraction(delegate: self)
             interaction.isEnabled = true
             view.addInteraction(interaction)
             drag = interaction
-        } else if offered.words == nil, let interaction = drag {
+        } else if !drags, let interaction = drag {
             view.removeInteraction(interaction)
             drag = nil
         }
@@ -55,6 +61,17 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
         offer(.none)
     }
 
+    /// The kind a part's drag carries: nothing another view takes, the drag's own in this process.
+    static let partKind = "org.stateui.local-value"
+
+    /// The view of the surface the part belongs to, as the host layer says (`localDropTarget`); nil for none.
+    var owner: () -> UIView? = { nil }
+
+    /// The view of the surface owning the part `source` drags; nil where it drags none.
+    static func owner(of source: UIView) -> UIView? {
+        source.interactions.lazy.compactMap { ($0 as? UIDragInteraction)?.delegate as? UIKitDragAndDrop }.first?.owner()
+    }
+
     /// What the view hears of a drag, told as UIKit's interactions tell it.
     func hearForTesting(_ input: HeardInput) {
         heard(input)
@@ -63,22 +80,82 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     // MARK: - The drag of the view
 
     func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: any UIDragSession) -> [UIDragItem] {
+        if carriesPart {
+            let item = UIDragItem(itemProvider: NSItemProvider())
+            item.localObject = Self.partKind
+            session.localContext = view
+            return [item]
+        }
         guard let words = offered.words else { return [] }
         return [UIDragItem(itemProvider: NSItemProvider(object: words as NSString))]
     }
 
+    /// The view lifted as it stands, cut to its box's outline on nothing - a capsule stays one - rather than on the
+    /// system's rectangle.
+    func dragInteraction(
+        _ interaction: UIDragInteraction, previewForLifting item: UIDragItem, session: any UIDragSession
+    ) -> UITargetedDragPreview? {
+        liftedPreview()
+    }
+
+    /// What `dragInteraction(_:previewForLifting:session:)` lifts: nil where the view is gone.
+    func liftedPreview() -> UITargetedDragPreview? {
+        guard let view, view.window != nil else { return nil }
+        let parameters = UIDragPreviewParameters()
+        if let layout = view as? UIKitLayoutView {
+            parameters.visiblePath = UIBezierPath(cgPath: layout.box.outlinePath(in: view.bounds))
+            parameters.backgroundColor = .clear
+        }
+        return UITargetedDragPreview(view: view, parameters: parameters)
+    }
+
     func dragInteraction(_ interaction: UIDragInteraction, sessionWillBegin session: any UIDragSession) {
-        heard(.dragStarted)
+        guard carriesPart else { return heard(.dragStarted) }
+        guard let window = view?.window else { return }
+        partBegan(at: session.location(in: window))
+    }
+
+    func dragInteraction(_ interaction: UIDragInteraction, sessionDidMove session: any UIDragSession) {
+        guard carriesPart, let window = view?.window else { return }
+        partMoved(to: session.location(in: window))
     }
 
     func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession, didEndWith operation: UIDropOperation) {
-        heard(.dragEnded)
+        guard carriesPart else { return heard(.dragEnded) }
+        partEnded(taken: operation == .move)
+    }
+
+    /// A part's drag began at `start`, in the window.
+    func partBegan(at start: CGPoint) {
+        dragged(.began, at: start)
+    }
+
+    /// A part's drag stands at `point`, in the window.
+    func partMoved(to point: CGPoint) {
+        dragged(.changed, at: point)
+    }
+
+    /// A part let go where it stood last: where its local surface took it, the drag ends there; anywhere else, or taken away,
+    /// it is cancelled.
+    func partEnded(taken: Bool) {
+        dragged(taken ? .ended : .cancelled, at: nil)
+    }
+
+    /// A part's drag at `phase`, the pointer at `point` of the window; nil for where it stood last.
+    private func dragged(_ phase: GesturePhase, at point: CGPoint?) {
+        heard(.valueDragged(phase, at: point.map { Point(x: Double($0.x), y: Double($0.y)) }))
     }
 
     // MARK: - A drag over the view
 
+    /// Whether the drag carries a value of the application's own: no words and no file.
+    private func carriesPart(_ session: any UIDropSession) -> Bool {
+        session.items.contains { ($0.localObject as? String) == Self.partKind }
+    }
+
     func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool {
-        (offered.takesWords && session.canLoadObjects(ofClass: NSString.self))
+        guard !carriesPart(session) else { return false }
+        return (offered.takesWords && session.canLoadObjects(ofClass: NSString.self))
             || (offered.takesFiles && carriesFiles(session))
     }
 
@@ -98,44 +175,43 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {
+        guard !carriesPart(session) else { return }
         if offered.takesFiles, carriesFiles(session) {
-            let providers = session.items.map(\.itemProvider)
+            let asked = session.items.map { Self.asking($0.itemProvider) }
             Task { @MainActor [weak self] in
                 var files: [ChosenFile] = []
-                for provider in providers {
-                    if let file = await Self.kept(provider) { files.append(file) }
-                }
+                for answer in asked { for await file in answer { files.append(file) } }
                 self?.heard(.filesDropped(files))
             }
             return
         }
         _ = session.loadObjects(ofClass: NSString.self) { [weak self] loaded in
             let words = loaded.first.map { String(describing: $0) } ?? ""
-            MainActor.assumeIsolated { self?.heard(.dropped(words)) }
+            MainActor.assumeIsolated { self?.heard(.textDropped(words)) }
         }
     }
 
-    /// The file `provider` holds, copied to a folder of the application's own - UIKit's copy lasts only while it
-    /// hands it over - under the name the user knows it by; nil where it holds none.
-    private static func kept(_ provider: NSItemProvider) async -> ChosenFile? {
+    /// `provider` asked at once for the file it holds - UIKit answers nobody asking after `performDrop` - which comes
+    /// copied to a folder of the application's own under the name the user knows; nothing comes where it holds none.
+    /// Design: docs/design/platforms/uikit/input.md#a-drag-between-views
+    private static func asking(_ provider: NSItemProvider) -> AsyncStream<ChosenFile> {
+        let (files, told) = AsyncStream.makeStream(of: ChosenFile.self)
         let type = provider.registeredTypeIdentifiers.first ?? UTType.data.identifier
         let suggested = provider.suggestedName
-        return await withCheckedContinuation { done in
-            _ = provider.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
-                guard let url else { return done.resume(returning: nil) }
-                var name = suggested ?? url.lastPathComponent
-                if (name as NSString).pathExtension.isEmpty, !url.pathExtension.isEmpty { name += "." + url.pathExtension }
-                let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-                let file = folder.appendingPathComponent(name)
-                do {
-                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-                    try FileManager.default.copyItem(at: url, to: file)
-                    done.resume(returning: ChosenFile(address: file.path, name: name))
-                } catch {
-                    done.resume(returning: nil)
-                }
-            }
+        _ = provider.loadFileRepresentation(forTypeIdentifier: type) { url, _ in
+            defer { told.finish() }
+            guard let url else { return }
+            var name = suggested ?? url.lastPathComponent
+            if (name as NSString).pathExtension.isEmpty, !url.pathExtension.isEmpty { name += "." + url.pathExtension }
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            let file = folder.appendingPathComponent(name)
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                try FileManager.default.copyItem(at: url, to: file)
+                told.yield(ChosenFile(address: file.path, name: name))
+            } catch {}
         }
+        return files
     }
 }
 #endif

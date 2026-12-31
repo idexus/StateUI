@@ -6,7 +6,7 @@
 
 /// The edges of a layout that run under what stands over its page - the bars,
 /// a notch, the home indicator, the on-screen keyboard. What `.ignoresSafeArea`
-/// takes.
+/// takes, and `.scrollEdge(_:at:)` names the edges of its word by.
 ///
 ///     Grid { … }.ignoresSafeArea([.start, .top])
 ///

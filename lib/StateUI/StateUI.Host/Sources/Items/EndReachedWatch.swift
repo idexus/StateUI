@@ -10,6 +10,9 @@
     /// A watch that has said nothing yet.
     public init() {}
 
+    /// Whether the end was told, and the user has not left it since.
+    public var isTold: Bool { !armed }
+
     /// Items came or went: the end is told again as it is reached.
     public mutating func itemsCameOrWent() {
         armed = true

@@ -4,13 +4,12 @@
 import Foundation
 import StateUIToolingProtocol
 
-/// What the handbook holds that the repository's own tests write: the control dictionary and the platform contract,
-/// rendered from the marks (`ControlDictionaryTests`), and the samples' listings with their review
-/// (`SampleListingsTests`, `SampleReviewTests`) - held to what stands, or written by their owners.
+/// The handbook and Gallery checks selected by the checkout.
 /// Design: docs/design/tooling/repository.md#the-handbooks-own-outputs
 struct Handbook {
     let checkout: URL
     let tools: ToolResolver
+    var permit = BuildPermit()
 
     /// The dictionary and the platform contract held to the marks, or rendered from them where `update`.
     func documents(update: Bool, reporter: BuildReporter) async throws -> SuiteResult.Phase {
@@ -18,7 +17,8 @@ struct Handbook {
         let environment = update ? base.setting("STATEUI_UPDATE_DOCS", to: "1") : base.removing("STATEUI_UPDATE_DOCS")
         reporter.progress(update ? "rendering the control dictionary and the platform contract" : "holding the documents to the marks")
         let passed = try await TestRun.swift(
-            tools.swift, ["test", "--package-path", checkout.path, "--filter", "ControlDictionaryTests"], environment, reporter)
+            tools.swift, TestManifest(checkout).check("docs.check"), environment, reporter,
+            scratch: .leased(permit))
         return SuiteResult.Phase(name: update ? "documents rendered" : "documents held", passed: passed)
     }
 
@@ -28,9 +28,10 @@ struct Handbook {
         let base = ProcessEnvironment.inherited
         let environment = update ? base.setting("STATEUI_UPDATE_SAMPLES", to: "1") : base.removing("STATEUI_UPDATE_SAMPLES")
         reporter.progress(update ? "writing the samples' listings and their review" : "holding the samples' listings to their code")
-        let tests = update ? "SampleListingsTests|SampleReviewTests" : "SampleListingsTests|SampleReviewTests|SampleCodeTests"
+        let tests = try TestManifest(checkout).check(update ? "samples.update" : "samples.check")
         let passed = try await TestRun.swift(
-            tools.swift, ["test", "--package-path", checkout.appendingPathComponent("apps/Gallery").path, "--filter", tests], environment, reporter)
+            tools.swift, tests, environment, reporter,
+            scratch: .leased(permit))
         return SuiteResult.Phase(name: update ? "samples written" : "samples held", passed: passed)
     }
 }

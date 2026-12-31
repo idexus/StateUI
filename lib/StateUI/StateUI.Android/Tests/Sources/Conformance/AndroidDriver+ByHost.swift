@@ -9,6 +9,9 @@
 extension AndroidDriver {
     func byHost(_ ability: String) -> String? {
         if ability.hasPrefix("read fill of ") { return "the color the host draws the figure with: Android reads back no drawing" }
+        if Ability(ability).element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
+            return "the drag listener's reports told by the driver, no drag started"
+        }
         switch Ability(ability).act {
         case "sweep":
             return "the listener's report of the hand handed to the host, no touch sent"
@@ -22,7 +25,7 @@ extension AndroidDriver {
             if Ability(ability).element == "Window" { return "the host told the activity's phase, no activity moved" }
         case "pressKeys":
             return "the key event no view took handed to the host as the application's activity hands it"
-        case "toggle" where Ability(ability).element == "SplitView":
+        case "toggle" where Ability(ability).element == "SidebarView":
             return "the host's own entry the scrim's tap and the bar's button call"
         case "dragAndDrop":
             return "the views' drag listeners' reports told by the driver, no drag started"
@@ -41,10 +44,11 @@ extension AndroidDriver {
             return "the host's own range; the SeekBar holds only steps"
         case "read value of Stepper": return "the host's own number; Android's stepper is two buttons, which hold none"
         case "read role of Button": return "the host's own record; Android has no role on a button"
-        case "read options of Picker", "read title of Picker": return "the rows the relay keeps, not the spinner's"
-        case "read showsSidebar of SplitView": return "the split's own flag; the drawer slides on it"
-        case "read sidebarOverlays of SplitView": return "the split's own place for the room; the drawer stands by it"
-        case "read sidebarBackground of SplitView":
+        case "read icon of Toggle(button)":
+            return "the picture the host handed the button's drawable, which names none"
+        case "read showsSidebar of SidebarView": return "the split's own flag; the drawer slides on it"
+        case "read sidebarOverlays of SidebarView": return "the split's own place for the room; the drawer stands by it"
+        case "read sidebarBackground of SidebarView":
             return "the color the split keeps for its sidebar beside the detail, which a phone's room never shows"
         case "read a question": return "what the relay keeps of the dialog it showed"
         case "read what the screen reader said": return "the host's own list of what it handed Android to announce"

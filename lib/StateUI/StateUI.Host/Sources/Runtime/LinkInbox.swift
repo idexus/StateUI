@@ -45,6 +45,6 @@
 
     /// Every element under `element`, itself first, that hears links - the outermost first.
     private static func hearing(in element: MountedElement) -> [MountedElement] {
-        (element.handler(.linkOpened) != nil ? [element] : []) + element.children.flatMap { hearing(in: $0) }
+        (element.handler(.linkOpened) != nil ? [element] : []) + element.held.flatMap { hearing(in: $0) }
     }
 }

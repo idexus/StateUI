@@ -7,7 +7,7 @@ value and reports the user's change back ([patches](../../host/patches.md)).
 
 ## Words
 
-A label's words are a `GtkLabel`'s, and how they look is one list of Pango
+A text's words are a `GtkLabel`'s, and how they look is one list of Pango
 attributes written whole whenever any of it changes: the font's size in
 logical pixels, its weight, slant and family, the color, the space between
 the letters, a line's height as a multiple of the font's own, and the lines
@@ -22,11 +22,33 @@ from its leading edge, in its middle or at its trailing edge, which GTK turns
 over for a language written from the right, and at its top unless the tree
 stands them in its middle or at its bottom - GTK's own is the middle.
 
-A label's padding is room inside its own box, around its words
+A text is a box holding its label: StateUI's own panel, which measures as
+the label does - its least and natural sizes and their baselines - and lays
+the label out across its content. While the box travels, the label stands in
+the frame the host layer gives its words, at the size they rest at, and the
+box hides what overflows it: the words keep the lines of where they are going,
+cut by the box, the box's ground and border travelling whole
+([words on the way](../../host/motion.md#words-on-the-way)). Meanwhile the
+panel asks no least size - the box may stand narrower or shorter than the
+words - and so no baseline past it, which GTK warns of at every measure; and
+its height is the words' at the frame's width, whatever width it is measured
+for: measured below the label's own least, GTK warns again. Assistive
+technology meets the label, the element's words and role on it.
+
+A text's padding is room inside its own box, around its words
 ([a widget's own box](drawing.md#a-widgets-own-box)), and its background a
 class filling that box in its color - a brush's first color. A button's caption is
-the `GtkLabel` the button shows it in, and takes the same look, font and
-color, and the button its padding.
+a text's box of its own as the button's child, centered, and takes the same
+look, font and color, and the button its padding; its words' frame is given in
+the button's box, so a caption that grows or comes to wrap keeps the lines of
+where the button is going while the button travels, cut inside it. The words
+reach past the caption's own room as far as the frame reaches past the
+button's box, so a split's or a menu's words keep the room of their part
+beside the arrow and stand in its middle. A caption beside a picture takes no
+frame: while the button travels it follows the box, asking no least, and the
+button cuts it (`followsTravelingBox`). A plain
+button wears GTK's `text-button` look by hand: GTK gives it only to a label it
+makes itself.
 
 ## The user's text size
 
@@ -47,7 +69,8 @@ host's style sheet drawing them - the fill as its background, the outline as
 its border, the shape as its corners' radius - a capsule's wider than the
 button, which GTK cuts down to half its shorter side, an oval's half of each
 side - and
-what the tree says nothing of stays the theme's. The sheet stands above the
+what the tree says nothing of stays the theme's; an outline nought wide is
+`border: none`, whatever border a theme draws. The sheet stands above the
 theme, so its fill would stand under the pointer and pressed too: the class
 draws the fill a little fainter under the pointer and fainter again pressed,
 as the theme's own buttons answer.
@@ -64,6 +87,27 @@ words - and the line between them, which the theme leaves to the gap
 between two filled buttons, drawn in the color of its words. The padding
 goes to the buttons, which hold the words.
 
+## A button's content
+
+A button holding content is made for it: one single-child layout
+(`GTKSingleChildView`) is the button's own child - GTK's button, its menu
+button and libadwaita's split button each hold one - in place of the label
+and picture the host composes there. GTK measures the button by that child
+and allocates it inside the button's padding, so the button is as large as
+its content and its own room ask. The content's root takes no pointer by the
+tree's value, and GTK picks nothing under a widget that takes none, so the
+click is the button's. What the layout measured is forgotten as something in
+the content changes, by the walk that forgets the layouts above a change.
+The host layer names the button by its words. A menu button shows its arrow
+beside the child it is given (`always-show-arrow`), and a split button its
+own arrow part. The theme writes a button's words heavier, and a widget's
+children take its font: the content's layout wears a class giving its words
+the weight a page's have (`GTKStyleSheet.buttonContent`). What the tree says
+of the button's own words is written on its label, which a button showing
+content has none of. A role's class is the button's look - libadwaita's
+suggested or destructive action, fill and words - and its words' color
+reaches the content, readable on that fill.
+
 ## A button's picture
 
 A button with a picture shows it as an Image draws one
@@ -74,7 +118,10 @@ or below - the icon spacing apart, else libadwaita's 6. The box stands in
 the button's middle however wide the button is, so a button filling its row
 keeps the picture beside its words in the middle: a box left to fill the
 button lays both from its leading edge. With no words, the
-picture alone fills the room inside the padding as its aspect says. The
+picture alone fills the room inside the padding as its aspect says.
+Changing the image and words keeps the box. Before replacing the box,
+the button removes its children explicitly. GTK can retain a box under
+the pointer, and a widget can have only one parent. The
 button wears GTK's own classes for each, `image-text-button` and
 `image-button`. Its words break as a label's do where the tree says how, and
 stand on one line where it says nothing, as GTK's own buttons stand.
@@ -84,7 +131,10 @@ GTK names a button by the label it makes for words alone through a
 named by a label no longer there, the button says nothing. A child of the
 host's - the picture, or the box - drops the relation, and the button is
 named by its words in sight, or by the words the host layer gives it
-([words out of sight](../../host/pages.md#words-beside-a-picture)).
+([words out of sight](../../host/pages.md#words-beside-a-picture)). A
+toggle's button drops it alike; GTK reads a push button's name from the words
+in its box but no toggle button's, so beside a picture a toggle's words are
+written as its label (`namesByItsLabel`).
 
 A press is heard as it goes down and as it ends, wherever the pointer ends
 up: a drag gesture of the button's own, which claims nothing, so the button
@@ -92,11 +142,15 @@ still clicks.
 
 ## A link
 
-A link is GTK's `GtkLinkButton` holding an empty address, its words in the
-theme's link color or, by Pango attributes, the tree's. Its `activate-link`
-is the host's and answers that it took the link, so GTK opens nothing and
-marks nothing visited; the host layer opens the address
-(`host/runtime.md#a-link-chosen`).
+A link is the button in a link's form (`GTKButtonView.kind`): GTK's
+`GtkLinkButton` holding an empty address, its words in the theme's link
+color or, by Pango attributes, the tree's. Its `activate-link` is the host's
+and answers that it took the link, so GTK opens nothing and marks nothing
+visited; its `clicked` is heard as a button's, and the host layer opens the
+address (`host/runtime.md#a-link-chosen`). It is a `GtkButton`, so the
+button view's child, picture and box are its own. A button that stays
+pressed, or opens a menu by its click or its arrow, is GTK's own control for
+that whatever form it says.
 
 ## A color picker
 
@@ -109,7 +163,7 @@ inside the program's write, which reports nothing.
 
 ## Runs of words
 
-A label's spans are its words, run by run: the label's text is their words
+A text's spans are its words, run by run: the label's text is their words
 joined, and each run's look - its color, size, weight, slant, lines and
 background - covers its own bytes of it, the label's look where the run says
 nothing. The runs stand in place of the label's own words; a label whose
@@ -118,12 +172,17 @@ label apply again, so the runs are laid down whole each time.
 
 ## On or off
 
-A Switch is GTK's `GtkSwitch` and a CheckBox its `GtkCheckButton`, one view
-kind in the host: it writes whether the control is on and whether it can be
+A toggle is GTK's `GtkSwitch` as a switch - its own form, unsaid - its
+`GtkCheckButton` as a check box and its `GtkToggleButton` as a button that
+stays pressed, one view kind in the host: it writes whether the control is on and whether it can be
 turned, and hears the turn the user makes through the property GTK notifies,
 `active`, on the control that turns. A check box's words are its button's
 label, beside its box, in the look the tree gives them; with none, it is the
-box alone.
+box alone. A toggle button's words are its label, in their look; with a
+picture, the picture and a label in a box of their own (`image-text-button`)
+or the picture alone (`image-button`, its words its tooltip) - the picture of
+the state it stands in, made again as `active` turns. Its tint colors it while
+it is checked.
 
 ## A switch's words
 
@@ -240,6 +299,20 @@ to the first that fit, as a field's text cuts them, from a key, a paste and a
 program's write alike - so the words are never changed from inside the
 buffer's own `changed`, where GTK still holds its iterators.
 
+## A field's selection
+
+GTK tells a selection by two properties of an editable - the caret's place
+and the selection's other end - each with a notice of its own
+(`notify::cursor-position`, `notify::selection-bound`); an entry and a search
+entry are heard through both, and the two notices of one move are one report,
+since the second finds the selection as told. An editor's text stands in a
+buffer. Listen to `notify::cursor-position` and `notify::has-selection`
+and to `mark-set` for the selection bound. The latter covers a change
+to the other end while the caret stays put. SelectionReports folds
+duplicate notifications. Both are read as scalars and converted to
+characters by the host layer; what the tree hears is its rule
+([a selection told](../../host/runtime.md#a-selection-told)).
+
 ## A search field
 
 A SearchField is a `GtkSearchEntry` - its search icon and a button clearing
@@ -255,22 +328,39 @@ a bitmap its pixels, both as gdk-pixbuf reads them from the file.
 The panel draws the picture in the place its layout gives it, as the aspect
 says - whole in its room, covering it, stretched across it, or at its own
 size in the middle - cut at the room's edge. A bitmap is read once. An SVG is
-read at the size it shows at, at the display's scale, and again only for more
-pixels, so a size in motion does not read it every frame - a stretched one at
+read at the size it shows at, at the display's scale, and again only as it
+crosses a step of its pixels, so a size in motion does not read it every frame - a stretched one at
 its room's own size, its proportions let go as it is read, so it is sharp both
 ways ([a picture](../../host/layout.md#a-picture)) - never enlarged.
 
 ## A picker
 
 A Picker is a `GtkDropDown` over a `GtkStringList` of its choices' words, the
-chosen one shown on its button. The chosen one is written only where the tree
-changed it or the choices changed, so the user's choice is never argued with,
-and the user's choice is reported onto the state it is carried in. GTK gives a
+selected one shown on its button. The selected one is written only where the
+tree changed it or the choices changed, so the user's selection is never argued
+with, and the user's selection is reported onto the state it is carried in. GTK gives a
 drop-down no placeholder and tells no one its list opened or closed, so the
 placeholder and the list's opening and closing are not planned. The words of
-the chosen one - on the drop-down's `button` node - take the tree's font and
+the selected one - on the drop-down's `button` node - take the tree's font and
 color; the list keeps the theme's. A GNOME drop-down wears no accent: a
-check in its words' color marks the choice, so a picker takes no tint.
+check in its words' color marks the selected one, so a picker takes no tint.
+
+## A choice's picture
+
+A choice with a picture shows an icon beside its words (`GTKChoiceFace`), sized
+as GNOME sizes one: on a toggle button, a check button drawn as a radio button,
+and a tab. The two are one box, across or down as the side the option's label says
+asks; in a drop-down's button it stands where GTK's own words start, and not in the
+middle of the button. A drop-down draws strings alone by GTK's own rows, so where an option
+has a picture the host's factories make the button's face and the list's
+rows - each row its picture, its words and the check GTK's own row has, shown
+for the selected one - and GTK's rows stand wherever none has one.
+
+A picker of the kind `.tabBar` is the bar a tabbed view has
+([tabs](pages.md#tabs)). libadwaita draws a toggle group in a shade of what it stands
+on, which rows scrolling under it read through: standing by itself it wears the
+theme's ground of what floats, a popover's, and its shadow
+(`GTKStyleSheet.floatingBar`).
 
 ## A day and a time
 
@@ -285,7 +375,10 @@ as GNOME's calendars do. Its day is written on the button in the user's own
 way - `%x` - and `"D"` writes the long form, the weekday and the month by
 name; another pattern writes the short form. GTK's calendar offers every
 day: the range lives in the host, and a day the user picks past it is moved
-to that end, as a day the program writes is.
+to that end, as a day the program writes is. An arrow of the month or the year
+takes the calendar's own day with it and tells no day selected, and a click on
+that day there tells nothing either: the host hears the arrows too, so the day
+the calendar shows selected is the picker's.
 
 GTK has no time picker. A TimePicker's face is the clock GNOME's own
 applications set a time with: the hour and the minute, each an upright
@@ -319,20 +412,40 @@ What an element says for assistive technology is the host layer's
 ([what assistive technology meets](../../host/tree.md#what-assistive-technology-meets));
 the host puts it on the widget as GTK's accessible label and description,
 reset where the element says nothing so a widget's own words stand. A heading
-takes GTK's heading role with its level. GTK fixes a widget's role once
-assistive technology has met it, so a widget becomes a heading only while it
-stands in no window - as the element's first properties find it - and a GTK
-widget in a role other than its own is not named by the words it shows, so a
-heading's label is its words, written again as they change. A kind is a
+takes GTK's heading role with its level, and a GTK widget in a role other
+than its own is not named by the words it shows, so a heading's label is its
+words, written again as they change. libadwaita names
+a split button's main part by the split itself, whose own words name nothing -
+its name, worked out of what it holds, would be its arrow's "More Options" - so
+a split's label is its words too, whether its element said anything of it or
+not; its arrow keeps the toolkit's own words. A kind is a
 role too, and the class a widget is made of fixes it, so the host says none;
 GTK says a value only of a range, a role of its own.
 
 GTK 4 tells assistive technology no identifier before 4.22, and from 4.22
 only a GtkBuilder file's id, which no public call sets on a widget made in
-code; so `accessibilityIdentifier` is not planned on GTK. A hidden state leaves out the element itself and passes its
-children up to its parent, which is what a hidden element asks; an element
-left out with its children takes the same state on its own widget alone, and
-the widgets under it keep theirs.
+code; so `accessibilityIdentifier` is not planned on GTK.
+
+An element left out takes the role none, GTK's own for a widget it does not
+present (`gtk_accessible_should_present`), as GNOME marks a picture that only
+decorates. GTK presents nothing under such a widget either, so an element
+hidden alone leaves out what it holds too. GTK's hidden state is whether a
+widget is mapped - GTK writes it at every map and unmap - so the host never
+writes it.
+
+GTK takes a widget's role only while assistive technology has not met it -
+its accessible context is realized once met, and only leaving the window
+unrealizes it. A role said once the widget is shown - a presence, a heading -
+is written while the widget is out of its window: the StateUI panel holding it
+takes it out and puts it back after the same sibling, the same widget with its
+children - its keyboard focus given back, as GTK would move it to an ancestor
+after the next painted frame, a field's words and caret and a scroller's
+offset kept as they stood (a web view's page is not measured). A view kept as it leaves is never taken out
+mid-exit, and a widget a parent of GTK's own holds - one that keeps its child
+by its own call - keeps the role it stood in. A class saying no role of its own
+stands in GENERIC, as GTK shows it, never in the WIDGET GTK refuses. A picture's panel is an
+image to assistive technology, as GTK's own picture is, and a switch's words,
+which name the switch, are not met beside it.
 
 A word said to a screen reader goes through the window's accessible, and only
 where its context is GTK's AT-SPI one: without the accessibility bus GTK
@@ -373,16 +486,16 @@ consumes that record. A start without a request, or an accepted step back or
 forward, gives reload back to native history. `load-changed` commit applies
 the shared source rule. Redirects continue the same load.
 
-## A text style
+## A text role
 
-Words in a text style stand at the size and weight libadwaita gives its style
+Words in a text role stand at the size and weight libadwaita gives its style
 class for it: `.display` `title-1`, `.title` `title-2`, `.subtitle`
 `title-4`, `.headline` `heading`, `.body` `body` and `.caption` `caption`.
 The numbers are the theme's own: a label of each class, never shown, is read
 for them each time (`GTKTypeRamp`), so they follow the desktop's font, and a
 style's weight stands at the theme's own number - 800 for the largest titles -
 where the tree gives none. The
-size and weight the tree gives stand over the style's (`TextLook.standing`),
+size and weight the tree gives stand over the role's (`TextLook.standing`),
 and both reach a label and a run as Pango attributes and a field as its words'
 class. Digits of one width are the font feature `tnum`: a Pango font-features
 attribute on a label and a run, `font-feature-settings` in a picker's class,
@@ -390,13 +503,22 @@ and in words a user types - a field's, an editor's - the words' own attribute
 (`gtk_text_set_attributes`, a tag laid over an editor's words again as they
 change), as GTK keeps what its style gives typed words to itself.
 
+## A font's family
+
+A family reaches Pango by its name (`GTKEnvironment.familyName`): a name the
+tree gives, `monospace` - the name fontconfig answers with the desktop's font
+of letters one width - and, for the platform's own font said, the family of
+the font the desktop draws its words in (`gtk-font-name`), `sans-serif` where
+the desktop names none. A label and a run take it as a Pango attribute, a
+field and a picker as `font-family` in their words' class.
+
 ## A picker's segments and radio buttons
 
 A picker offered as segments is a row of GTK's toggle buttons in a box of the
 `linked` class, which libadwaita draws as one strip; one offered as radio
 buttons is a column of its check buttons, which a group draws as radio
 buttons (`GTKChoiceGroupView`). Each set is one group, so GTK keeps one
-active; a button turned on tells the choice, and the program's writes are
+active; a button turned on tells the selection, and the program's writes are
 dropped as every program write is. The words' class stands on the box, and
 GTK's CSS hands the font and color on to the buttons.
 

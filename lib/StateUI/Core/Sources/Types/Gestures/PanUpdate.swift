@@ -8,17 +8,21 @@
 ///
 ///     Rectangle()
 ///         .fill(.cornflowerBlue)
-///         .translationX(offsetX)
+///         .translationX($offsetX)
 ///         .onPanUpdated { pan in
 ///             if pan.phase == .changed { offsetX = pan.total.x }
 ///         }
 ///
 /// One of these arrives per movement, each carrying `phase`, how far the
-/// press has come since the pan began, how fast it goes - what a journey goes
-/// on at once the finger lifts - and where it is now:
+/// press has come since the pan began, how fast it goes and where it is now.
+/// The speed at the end is how fast the finger lifted - what a throw goes on
+/// from, on the channel of the state the view shows:
 ///
 ///     .onPanUpdated { pan in
-///         if pan.phase == .ended { $offsetX.journey.velocity = pan.velocity.x }
+///         guard pan.phase == .ended else { return }
+///         // A third of the speed's way on, setting out at the hand's speed.
+///         let rest = offsetX + pan.velocity.x * 0.9 / 3
+///         try $offsetX.motionChannel?.move(to: rest, .eased(.milliseconds(900)))
 ///     }
 public struct PanUpdate: Equatable, Sendable {
     /// How far along the pan is.
@@ -35,7 +39,7 @@ public struct PanUpdate: Equatable, Sendable {
     /// How fast the press moves, across and down, in device units a second - at an end, as fast as it lifted;
     /// nought as the pan begins.
     ///
-    /// Design: docs/design/types/gestures.md#a-gestures-speed
+    /// Design: docs/design/types/gestures.md#a-gestures-velocity
     public var velocity: Point
 
     /// Where the press is now, in the view's own points from its top left - where a drawing puts its next stroke.

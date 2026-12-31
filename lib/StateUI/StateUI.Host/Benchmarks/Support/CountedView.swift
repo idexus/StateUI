@@ -9,10 +9,13 @@
 /// room - where the tree reads it.
 /// Design: docs/design/host/benchmarks.md#a-native-half-with-no-toolkit
 @MainActor
-final class CountedView: NativeElement, FrameReporter {
+final class CountedView: NativeElement, ViewFrameReporter {
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
+    }
     let element: MountedElement
     private unowned let bench: Bench
-    private(set) var cells: ItemsCells?
+    private(set) var holders: ItemHolders?
 
     let presentsView = true
 
@@ -22,51 +25,58 @@ final class CountedView: NativeElement, FrameReporter {
         bench.calls.made += 1
     }
 
-    func standingValue(_ property: Prop) -> HostValue? { nil }
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
 
-    func animates(_ property: Prop) -> Bool { false }
+    func animates(_ property: PropertyKey) -> Bool { false }
 
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         bench.calls.applied += 1
         if element.type == .itemsView {
-            if cells == nil { cells = ItemsCells(element, in: bench.runtime) }
-            if !wasDescribed || changed.contains(.items) { cells?.takeEntries() }
-            cells?.childrenChanged()
+            if holders == nil { holders = ItemHolders(element, in: bench.runtime) }
+            if !wasDescribed || changed.contains(.items) { holders?.takeEntries() }
+            holders?.childrenChanged()
         }
-        if element.readsOwnFrame { bench.runtime.frames.follow(self, of: element, reads: true) }
-        if !changed.isDisjoint(with: element.ownPlacementRun) { place() }
+        viewFrameReadersChanged()
+        if !changed.isDisjoint(with: element.ownPlacementProperties) { place() }
     }
 
-    func presentFrame(_ changed: Set<Prop>) {
-        bench.calls.presented += 1
-        if !changed.isDisjoint(with: element.ownPlacementRun) { place() }
+    func viewFrameReadersChanged() {
+        if element.readsOwnFrame { bench.runtime.frames.follow(self, of: element, reads: true) }
     }
+
+    func presentFrame(_ changed: Set<PropertyKey>) {
+        bench.calls.presented += 1
+        if !changed.isDisjoint(with: element.ownPlacementProperties) { place() }
+    }
+
+    func orderChildren() {}
 
     func arrangeChildren() {
         bench.calls.arranged += 1
-        cells?.childrenChanged()
+        holders?.childrenChanged()
     }
+
+    func layOutAgain() {}
 
     func invalidateMeasurements() {}
 
-    func configureLayoutMotion() {}
 
     func directionChanged() {}
 
-    func leave() {
+    func deactivate() {
         bench.calls.left += 1
     }
 
     func reportFrame() {
         element.reportFrame(
-            MountedElement.frameNumbers(place: bench.room, corner: Point(0, 0), content: Point(0, 0)),
+            MountedElement.frameNumbers(place: bench.room, corner: Point(x: 0, y: 0), content: Point(x: 0, y: 0)),
             in: bench.runtime)
     }
 
     /// The run's places, put as a host's layout puts them: in drawing order, each child at its place.
     private func place() {
-        guard let run = element.placement else { return }
-        for index in ZStackArithmetic.drawingOrder(of: run.placements.count, placedBy: run.placements) {
+        guard let run = element.placements else { return }
+        for index in DrawingOrderArithmetic.of(run.places.count, placedBy: run.places, inFront: { _ in false }) {
             bench.placedAt = run.place(of: index, in: bench.room)
             bench.calls.placed += 1
         }

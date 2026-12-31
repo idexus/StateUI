@@ -35,7 +35,7 @@ private struct Pressed: View {
 
     var body: some View {
         builds.count += 1
-        return Button(text).onClicked { tapped() }
+        return Button(text) { tapped() }
     }
 }
 
@@ -52,7 +52,7 @@ private struct Shown: View {
 
 /// The same, handed one property of a state.
 private struct ShownPart: View {
-    let text: StatePart<String>
+    let text: Binding<String>
     let builds: Builds
 
     var body: some View {
@@ -85,6 +85,44 @@ private struct Listening: View {
     var body: some View {
         builds.count += 1
         return Text("listening").onTapped { heard.said.append("body") }
+    }
+}
+
+/// A composed view a style can be written for, so its parent may write control states on it.
+private struct Badge: View, StyleTarget {
+    static var nodeType: NodeType { .text }
+
+    let builds: Builds
+
+    var body: some View {
+        builds.count += 1
+        return Text("badge")
+    }
+}
+
+/// The same, its own body declaring the state a pointer over it holds.
+private struct HoveredBadge: View, StyleTarget {
+    static var nodeType: NodeType { .text }
+
+    let builds: Builds
+
+    var body: some View {
+        builds.count += 1
+        return Text("badge").controlState(.hovered) { $0.opacity(0.5) }
+    }
+}
+
+/// A composed view that may show one root or another, so what outlives its branch stands on an anchor.
+private struct Branching: View {
+    let builds: Builds
+
+    var body: some View {
+        builds.count += 1
+        return shown
+    }
+
+    @ViewBuilder private var shown: some View {
+        if builds.count > 0 { Text("either") } else { Text("or") }
     }
 }
 
@@ -302,8 +340,187 @@ final class CarriedViewTests: XCTestCase {
         renders.render(tree(5))
         let patch = renders.render(tree(6))
         XCTAssertEqual(
-            patch.children.first?.props["opacity"], .number(0.6),
+            patch.children.first?.properties["opacity"], .number(0.6),
             "what is written ON the view is the parent's to change, carried or not")
+    }
+
+    func testALawWrittenOnACarriedViewIsTheNewestOne() {
+        let renders = Renders()
+        let builds = Builds()
+        let phase = State(wrappedValue: 0.0)
+        let (slow, quick) = (MotionLaw.eased(.milliseconds(900)), MotionLaw.eased(.milliseconds(120)))
+
+        func tree(_ law: MotionLaw) -> Node {
+            VStack { Caption(text: "fixed", builds: builds).motionLaw(law, for: phase.projectedValue) }.node
+        }
+
+        renders.render(tree(slow))
+        renders.render(tree(slow))
+        XCTAssertEqual(builds.count, 1, "the same law written again: the caption is carried")
+
+        renders.render(tree(quick))
+        let key = ObjectIdentifier(phase.projectedValue.storage)
+        XCTAssertEqual(Renderer.shared.motionDeclarations.declared(for: key, part: nil), .one(quick))
+    }
+
+    func testALawForAnotherStateAtAGoneOnesIdentityIsAnotherWriting() {
+        let law = MotionLaw.eased(.milliseconds(900))
+        let standing = State(wrappedValue: 1.0)
+        var gone: State<Double>? = State(wrappedValue: 0.0)
+        let reused = MotionDeclarations.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
+        let old = gone!.projectedValue.law(law)
+        var kept = Node(contract: TextContract.self)
+        kept.motionDeclarations = [MotionDeclarations.Declaration(key: reused, mover: old.mover, owner: old.owner)]
+        gone = nil
+
+        var fresh = Node(contract: TextContract.self)
+        fresh.motionDeclarations = [standing.projectedValue.law(law)]
+
+        XCTAssertFalse(fresh.sameWriting(as: kept), "a carry would keep the gone state's law")
+        _ = gone
+    }
+
+    func testAnInteractionWrittenOnACarriedViewIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+
+        func tree(_ orientations: Orientations) -> Node {
+            VStack { Caption(text: "fixed", builds: builds).interaction(.drag(orientations)) }.node
+        }
+
+        renders.render(tree(.vertical))
+        let patch = renders.render(tree(.horizontal))
+        guard case .replace(let program)? = patch.children.first?.interaction else {
+            return XCTFail("the interaction the parent wrote last never reached the host")
+        }
+        XCTAssertEqual(program.drag, HostDrag(orientations: .horizontal, begins: .immediately))
+    }
+
+    func testAValueAskedAsACarriedViewIsDescribedIsTheNewestOne() {
+        let renders = Renders()
+        let builds = Builds()
+
+        func tree(_ n: Int) -> Node {
+            VStack {
+                Caption(text: "fixed", builds: builds).opacity(1)
+                    .setValue(VisualElementContract.opacity, whenDescribed: { Double(n) / 10 })
+            }.node
+        }
+
+        renders.render(tree(5))
+        let patch = renders.render(tree(6))
+        XCTAssertEqual(patch.children.first?.properties["opacity"], .number(0.6))
+    }
+
+    func testAControlStateWrittenOnACarriedViewIsTheNewestOne() {
+        let renders = Renders()
+        let builds = Builds()
+
+        func tree(_ n: Int) -> Node {
+            VStack { Badge(builds: builds).controlState(.normal) { $0.opacity(Double(n) / 10) } }.node
+        }
+
+        renders.render(tree(3))
+        renders.render(tree(3))
+        XCTAssertEqual(builds.count, 1, "the same state written again: the badge is carried")
+
+        let patch = renders.render(tree(6))
+        XCTAssertEqual(patch.children.first?.properties["opacity"], .number(0.6))
+    }
+
+    func testAListenerWrittenOnACarriedViewIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+        var heard: [Int] = []
+
+        func tree(_ n: Int) -> Node {
+            VStack { Badge(builds: builds).onControlStateChanged([.pressed]) { _ in heard.append(n) } }.node
+        }
+
+        let first = renders.render(tree(1))
+        let pressed = try XCTUnwrap(first.children.first?.events?["pressed"])
+        renders.render(tree(2))
+
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(pressed))
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(heard, [2], "the listener the parent wrote last is the one that hears")
+    }
+
+    func testAHandlerWrittenBesideAStatesFactIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+        var heard: [Int] = []
+
+        func tree(_ n: Int) -> Node {
+            VStack {
+                Badge(builds: builds).controlState(.hovered) { $0.opacity(0.5) }.onPointerEntered { heard.append(n) }
+            }.node
+        }
+
+        let first = renders.render(tree(1))
+        let entered = try XCTUnwrap(first.children.first?.events?[.pointerEntered])
+        renders.render(tree(2))
+
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(entered))
+        let hovered = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(heard, [2], "the parent's newest handler, once")
+        XCTAssertEqual(hovered.children.first?.properties["opacity"], .number(0.5), "and the view hovered")
+    }
+
+    func testAHandlerWrittenOnAViewWhoseBodyDeclaresTheStateIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+        var heard: [Int] = []
+
+        func tree(_ n: Int) -> Node {
+            VStack { HoveredBadge(builds: builds).onPointerEntered { heard.append(n) } }.node
+        }
+
+        let first = renders.render(tree(1))
+        let entered = try XCTUnwrap(first.children.first?.events?[.pointerEntered])
+        renders.render(tree(2))
+
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(entered))
+        let hovered = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(heard, [2], "the parent's newest handler, once")
+        XCTAssertEqual(hovered.children.first?.properties["opacity"], .number(0.5), "and the view hovered")
+    }
+
+    func testAHandlerWrittenOnACarriedViewStandingOnAnAnchorIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+        var heard: [Int] = []
+
+        func tree(_ n: Int) -> Node {
+            VStack { Branching(builds: builds).onDestroying {}.onTapped { heard.append(n) } }.node
+        }
+
+        let first = renders.render(tree(1))
+        XCTAssertEqual(first.children.first?.type, .anchor)
+        let tapped = try XCTUnwrap(first.children.first?.children.first?.events?["tapped"])
+        renders.render(tree(2))
+        XCTAssertEqual(builds.count, 1, "carried")
+
+        XCTAssertTrue(renders.fire(tapped))
+        XCTAssertEqual(heard, [2], "the handler the parent wrote last")
+    }
+
+    func testAPhaseWrittenOnACarriedPageViewIsTheNewestOne() throws {
+        let renders = Renders()
+        let builds = Builds()
+        var heard: [Int] = []
+
+        func tree(_ n: Int) -> Node { Node.page(Caption(text: "fixed", builds: builds).onAppearing { heard.append(n) }) }
+
+        let first = renders.render(tree(1))
+        let appearing = try XCTUnwrap(first.events?[.appearing])
+        renders.render(tree(2))
+
+        XCTAssertTrue(renders.fire(appearing))
+        XCTAssertEqual(heard, [2], "the phase the parent wrote last")
     }
 
     // MARK: - Identity and the message
@@ -323,7 +540,7 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertEqual(builds.count, 2, "swapping two rows builds neither")
         XCTAssertTrue(patch.arranged)
         XCTAssertEqual(
-            patch.children.map(\.id), [.manual("b"), .manual("a")],
+            patch.children.map(\.id), [.named("b"), .named("a")],
             "the list itself says they swapped")
     }
 
@@ -338,14 +555,14 @@ final class CarriedViewTests: XCTestCase {
         renders.render(tree())
         let resync = renders.renderFromScratch(tree())
         XCTAssertEqual(builds.count, 2, "a complete message builds everything")
-        XCTAssertEqual(resync.child("a")?.props["text"], .string("a"))
+        XCTAssertEqual(resync.child("a")?.properties["text"], .string("a"))
     }
 
-    private func texts(in patch: HostPatch) -> [PropValue] {
-        var found: [PropValue] = []
+    private func texts(in patch: HostPatch) -> [MemberValue] {
+        var found: [MemberValue] = []
 
         func walk(_ patch: HostPatch) {
-            if let text = patch.props[.text] { found.append(text) }
+            if let text = patch.properties[.text] { found.append(text) }
             patch.children.forEach(walk)
         }
 

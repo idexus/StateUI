@@ -31,6 +31,15 @@ extern "C" StateUIObjectRef stateui_winui_scroller_make(int64_t view) {
             auto scroller = sender.as<controls::ScrollViewer>();
             callbacks.scrolled(view, scroller.HorizontalOffset(), scroller.VerticalOffset());
         }));
+        // Rows come or gone move how far it reaches, where the view does not move at all.
+        auto reaches = guarded("handling a turned reach",
+            [view](winrt::Microsoft::UI::Xaml::DependencyObject const &sender,
+                   winrt::Microsoft::UI::Xaml::DependencyProperty const &) {
+            auto scroller = sender.as<controls::ScrollViewer>();
+            callbacks.scrolled(view, scroller.HorizontalOffset(), scroller.VerticalOffset());
+        });
+        scroller.RegisterPropertyChangedCallback(controls::ScrollViewer::ScrollableHeightProperty(), reaches);
+        scroller.RegisterPropertyChangedCallback(controls::ScrollViewer::ScrollableWidthProperty(), reaches);
         scroller.DirectManipulationStarted(guarded("handling DirectManipulationStarted",
             [view](IInspectable const &, IInspectable const &) {
             callbacks.held(view, true);
@@ -46,14 +55,24 @@ extern "C" StateUIObjectRef stateui_winui_scroller_make(int64_t view) {
     }
 }
 
+extern "C" void stateui_winui_scroller_let_through(StateUIObjectRef handle, bool through) {
+    try {
+        auto scroller = borrow<controls::ScrollViewer>(handle);
+        if (through) scroller.Background(nullptr);
+        else scroller.ClearValue(controls::Control::BackgroundProperty());
+    } catch (...) {
+        report("letting a press through a scroller");
+    }
+}
+
 extern "C" void stateui_winui_scroller_set(
-    StateUIObjectRef handle, StateUIObjectRef content, int32_t axes, int32_t verticalBar, int32_t horizontalBar
+    StateUIObjectRef handle, StateUIObjectRef content, int32_t orientations, int32_t verticalBar, int32_t horizontalBar
 ) {
     try {
         auto scroller = borrow<controls::ScrollViewer>(handle);
-        // Swift's ScrollAxes bits: 1 across, 2 down.
-        auto across = (axes & 1) != 0;
-        auto down = (axes & 2) != 0;
+        // Swift's Orientations bits: 1 across, 2 down.
+        auto across = (orientations & 1) != 0;
+        auto down = (orientations & 2) != 0;
         scroller.VerticalScrollMode(down ? controls::ScrollMode::Enabled : controls::ScrollMode::Disabled);
         scroller.HorizontalScrollMode(across ? controls::ScrollMode::Enabled : controls::ScrollMode::Disabled);
         scroller.VerticalScrollBarVisibility(visibility(down, verticalBar));

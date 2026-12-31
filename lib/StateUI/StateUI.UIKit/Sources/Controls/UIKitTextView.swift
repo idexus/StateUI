@@ -8,15 +8,24 @@ import UIKit
 
 /// A Text: a `UILabel` showing its words - or its spans' runs, each its own look over the label's - with their
 /// look as attributes, standing across and down its room within its padding as the tree says.
-/// Design: docs/design/platforms/uikit/controls.md#a-labels-words
+/// Design: docs/design/platforms/uikit/controls.md#a-texts-words
 @MainActor
-final class UIKitTextView: UILabel, UIKitLabel, UIKitSteppable {
+final class UIKitTextView: UILabel, UIKitTextWordsView, UIKitSteppable, UIKitAccessibilityAuthoring {
     /// What a reader's step performs, while the element says it is adjustable.
     var stepAction: ((AccessibilityAdjustment) -> Void)?
 
     override func accessibilityIncrement() { stepAction?(.increment) }
 
     override func accessibilityDecrement() { stepAction?(.decrement) }
+
+    /// What the tree says of it for VoiceOver; unsaid, whether it is met is UIKit's rule for a label as it stands
+    /// now - met while it shows words, which may come after it is made.
+    var authored = UIKitAuthoredAccessibility()
+
+    override var isAccessibilityElement: Bool {
+        get { authored.isElement ?? super.isAccessibilityElement }
+        set { super.isAccessibilityElement = newValue }
+    }
 
     var shown = UIKitLabelWords()
 
@@ -36,7 +45,7 @@ final class UIKitTextView: UILabel, UIKitLabel, UIKitSteppable {
 
     /// The size the words were last drawn for: UIKit does not always draw a label again when its width alone
     /// changes, and its old drawing stands stretched to the new box until something else has it drawn.
-    /// Design: docs/design/platforms/uikit/controls.md#a-labels-words
+    /// Design: docs/design/platforms/uikit/controls.md#a-texts-words
     private var drawnSize: CGSize?
 
     init() {
@@ -86,7 +95,7 @@ final class UIKitTextView: UILabel, UIKitLabel, UIKitSteppable {
         let width = size.width < .greatestFiniteMagnitude ? Double(size.width) : nil
         let measured = measurements.size(offering: width) {
             let words = self.fitted(size)
-            return LayoutSize(width: words.width, height: words.height)
+            return Size(width: words.width, height: words.height)
         }
         return CGSize(width: measured.width, height: measured.height)
     }
@@ -104,7 +113,7 @@ final class UIKitTextView: UILabel, UIKitLabel, UIKitSteppable {
 
     /// What fills the label's box behind its words: a color as the view's own background, a brush painted before
     /// the words - they are the layer's own contents, which any layer added over it would cover.
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         let brush = HostBrush(value)
         if case .solid(let color) = brush {
             backgroundColor = UIColor(stateUI: color)
@@ -129,13 +138,19 @@ final class UIKitTextView: UILabel, UIKitLabel, UIKitSteppable {
         super.draw(rect)
     }
 
+    /// The frame its words stand in while its box travels, in its own coordinates - laid out at that frame's size,
+    /// drawn there, cut to the box; nil standing. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: CGRect? {
+        didSet { if wordsFrame != oldValue { setNeedsDisplay() } }
+    }
+
     override func drawText(in rect: CGRect) {
-        let room = rect.inset(by: padding)
+        let room = (wordsFrame ?? rect).inset(by: padding)
         let fitted = textRect(forBounds: room, limitedToNumberOfLines: numberOfLines)
         let top: CGFloat = switch shown.vertical {
-        case .start: room.minY
+        case .top: room.minY
         case .center: room.minY + (room.height - fitted.height) / 2
-        case .end: room.maxY - fitted.height
+        case .bottom: room.maxY - fitted.height
         }
         super.drawText(in: CGRect(x: room.minX, y: top, width: room.width, height: min(fitted.height, room.height)))
     }

@@ -1,16 +1,17 @@
-# revision 15.1
+# revision 21.2
 NavigationStack.barBackground: ☑️ The bars' band is painted under the toolbar's own material: a blur or glass shows its color.
 NavigationStack.barForegroundColor: ☑️ Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color.
-NavigationStack.barScrollEdge: ☑️ No edge: AppKit's toolbar keeps macOS's own edge over what scrolls under it.
-NavigationStack.toolbarSpacing: – The Mac's toolbar draws its items in the Mac's own look.
-NavigationStack.toolbarStyle: – The toolbar's items keep the Mac's own look.
-SplitView.barBackground: ☑️ The bars' band is painted under the toolbar's own material: a blur or glass shows its color.
-SplitView.barForegroundColor: ☑️ Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color.
-SplitView.barScrollEdge: ☑️ No edge: AppKit's toolbar keeps macOS's own edge over what scrolls under it.
-SplitView.toolbarSpacing: – The Mac's toolbar draws its items in the Mac's own look.
-SplitView.toolbarStyle: – The toolbar's items keep the Mac's own look.
+NavigationStack.barGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+NavigationStack.barItemLook: – The toolbar's items keep the Mac's own look.
+SidebarView.barBackground: ☑️ The bars' band is painted under the toolbar's own material: a blur or glass shows its color.
+SidebarView.barForegroundColor: ☑️ Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color.
+SidebarView.barGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+SidebarView.barItemLook: – The toolbar's items keep the Mac's own look.
 TabView.barBackground: ☑️ The bars' band is painted under the toolbar's own material: a blur or glass shows its color.
 TabView.barForegroundColor: ☑️ Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color.
-TabView.barScrollEdge: ☑️ No edge: AppKit's toolbar keeps macOS's own edge over what scrolls under it.
-TabView.toolbarSpacing: – The Mac's toolbar draws its items in the Mac's own look.
-TabView.toolbarStyle: – The toolbar's items keep the Mac's own look.
+TabView.barGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+TabView.barItemLook: – The toolbar's items keep the Mac's own look.
+Toolbar.barBackground: ☑️ Its strip's ground is painted: a blur or glass shows its color.
+Toolbar.barForegroundColor: – A toolbar holds no title, and its strip's controls keep the system's color.
+Toolbar.barGroupSpacing: – The Mac's toolbar draws its items in the Mac's own look.
+Toolbar.barItemLook: ✅

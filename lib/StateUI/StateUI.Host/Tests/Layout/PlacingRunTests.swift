@@ -15,17 +15,35 @@ final class PlacingRunTests: XCTestCase {
     }
 
     /// Children are drawn back to front by their z-index, the earlier first among equals, those the run places
-    /// none of after them.
+    /// none of after them - and last, in that order, those a shared entry draws in front.
     func testChildrenAreDrawnByTheirZIndexThenInTheirOrder() {
-        let order = ZStackArithmetic.drawingOrder(of: 5, placedBy: [placed(z: 2), placed(z: 0), placed(z: 2)])
-        XCTAssertEqual(order, [1, 0, 2, 3, 4])
-        XCTAssertEqual(ZStackArithmetic.drawingOrder(of: 2, placedBy: []), [0, 1])
+        let placements = [placed(z: 2), placed(z: 0), placed(z: 2)]
+        XCTAssertEqual(DrawingOrderArithmetic.of(5, placedBy: placements, inFront: { _ in false }), [1, 0, 2, 3, 4])
+        XCTAssertEqual(DrawingOrderArithmetic.of(2, placedBy: [], inFront: { _ in false }), [0, 1])
+        XCTAssertEqual(DrawingOrderArithmetic.of(5, placedBy: placements, inFront: { [1, 3].contains($0) }),
+            [0, 2, 4, 1, 3])
+    }
+
+    /// A view kept as it leaves is drawn after the view it stood after, whatever order the arranged ones are drawn
+    /// in - first where it stood first - and one a shared transition carries is drawn last, kept or arranged.
+    func testAViewKeptAsItLeavesIsDrawnAfterTheViewItStoodAfter() {
+        // Standing: a, kept b, c, kept d - the run drawing c under a.
+        let kept = [false, true, false, true]
+        let placements = [placed(z: 2), placed(z: 0)]
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: kept, placedBy: placements, inFront: { _ in false }),
+            [2, 3, 0, 1])
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: kept, placedBy: [], inFront: { _ in false }), [0, 1, 2, 3])
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: [true, false], placedBy: [], inFront: { _ in false }),
+            [0, 1])
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: kept, placedBy: [], inFront: { $0 == 1 }), [0, 2, 3, 1],
+            "the kept b carried")
+        XCTAssertEqual(DrawingOrderArithmetic.of(presented: kept, placedBy: [], inFront: { $0 == 0 }), [1, 2, 3, 0])
     }
 
     /// A placed child has no size below nothing, and its opacity stands between 0 and 1.
     func testAPlaceHasNoSizeBelowNothing() {
-        let run = HostPlacementRun(placements: [placed(z: 0, width: -3)], direction: .leftToRight)
-        XCTAssertEqual(run.place(of: 0, in: Rect(x: 0, y: 0, width: 100, height: 50)), Rect(x: 1, y: 2, width: 0, height: 0))
+        let placements = HostPlacements(places: [placed(z: 0, width: -3)], direction: .leftToRight)
+        XCTAssertEqual(placements.place(of: 0, in: Rect(x: 0, y: 0, width: 100, height: 50)), Rect(x: 1, y: 2, width: 0, height: 0))
         XCTAssertEqual([placed(z: 0, opacity: 1.5), placed(z: 0, opacity: -1)].map(\.drawnOpacity), [1, 0])
     }
 
@@ -36,8 +54,8 @@ final class PlacingRunTests: XCTestCase {
             bounds: Rect(x: 10, y: 5, width: 50, height: 20), translationX: 7, translationY: 3, rotation: 30,
             scaleX: 2, scaleY: 0.5, opacity: 1, zIndex: 0, shade: 0)
         let room = Rect(x: 0, y: 0, width: 200, height: 100)
-        let written = HostPlacementRun(placements: [placement], direction: .leftToRight)
-        let mirrored = HostPlacementRun(placements: [placement], direction: .rightToLeft)
+        let written = HostPlacements(places: [placement], direction: .leftToRight)
+        let mirrored = HostPlacements(places: [placement], direction: .rightToLeft)
 
         XCTAssertEqual(written.place(of: 0, in: room), Rect(x: 10, y: 5, width: 50, height: 20))
         XCTAssertEqual(mirrored.place(of: 0, in: room), Rect(x: 140, y: 5, width: 50, height: 20))
@@ -50,8 +68,9 @@ final class PlacingRunTests: XCTestCase {
 
     /// A placement is drawn about its rectangle's center, turned as the run says.
     func testAPlacementIsDrawnAboutItsRectanglesCenter() throws {
-        let run = PlacedRun([Placement(Rect(0, 0, 100, 60), transform: .rotate(30))])
-        let drawing = try XCTUnwrap(HostBoundary.placements(from: run.carried)).drawing(of: 0)
+        let placements = Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30))])
+        let drawing = HostPlacements(places: HostBoundary.placements(of: placements), direction: .leftToRight)
+            .drawing(of: 0)
 
         XCTAssertEqual(drawing.rotation, 30, accuracy: 1e-9)
         XCTAssertEqual(drawing.pivotX, 0.5)

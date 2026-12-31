@@ -1,16 +1,8 @@
-# revision 4.1
-Grid.clipsContent: ✅
-Grid.ignoresSafeArea: ✅
-Grid.letsInputThrough: ◐ cannot read letsInputThrough of Grid - UIKit's driver has no path for it yet
-HStack.clipsContent: ✅
-HStack.ignoresSafeArea: ✅
-HStack.letsInputThrough: ◐ cannot read letsInputThrough of HStack - UIKit's driver has no path for it yet
-MotionLayout.clipsContent: ✅
-MotionLayout.ignoresSafeArea: ✅
-MotionLayout.letsInputThrough: ◐ cannot read letsInputThrough of MotionLayout - UIKit's driver has no path for it yet
-VStack.clipsContent: ✅
-VStack.ignoresSafeArea: ✅
-VStack.letsInputThrough: ◐ cannot read letsInputThrough of VStack - UIKit's driver has no path for it yet
-ZStack.clipsContent: ✅
-ZStack.ignoresSafeArea: ✅
-ZStack.letsInputThrough: ◐ cannot read letsInputThrough of ZStack - UIKit's driver has no path for it yet
+# revision 35.2
+Layout: ✅
+Layout.itemDismissed: ✅
+Layout.itemDragUpdated: ✅
+Layout.layout: ✅
+Layout.mirrorsRightToLeft: ✅
+Layout.parameters: ✅
+Layout.settled: ✅

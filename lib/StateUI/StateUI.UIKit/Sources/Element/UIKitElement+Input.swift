@@ -10,7 +10,7 @@ import UIKit
 /// Design: docs/design/host/runtime.md#a-users-change
 extension UIKitElement {
     /// An event the view raised, with what it carries, to the handler the tree listens with.
-    func send(_ event: Event, _ values: [HostValue]) {
+    func send(_ event: EventKey, _ values: [MemberValue]) {
         guard let host else { return }
         element.send(event, values, in: host.runtime)
     }
@@ -21,8 +21,14 @@ extension UIKitElement {
         element.chosen(in: host.runtime)
     }
 
+    /// A row of a picker's group chosen (`MountedElement.chosen(_:in:)`).
+    func choose(_ option: MenuOption) {
+        guard let host else { return }
+        element.chosen(option, in: host.runtime)
+    }
+
     /// A value the user changed in the view, by the host layer's rule (`reportUserChange`).
-    func report(_ property: Prop, _ event: Event, _ value: HostValue) {
+    func report(_ property: PropertyKey, _ event: EventKey?, _ value: MemberValue) {
         guard let host else { return }
         element.reportUserChange(property, event, value, in: host.runtime)
     }
@@ -42,7 +48,8 @@ extension UIKitElement {
 
     /// Whether `view`, or a view in it, holds the focus.
     static func holdsFocus(_ view: UIView) -> Bool {
-        view.isFirstResponder || view.subviews.contains(where: holdsFocus)
+        if let search = view as? UIKitBarSearchView { return search.searchTextField.isFirstResponder }
+        return view.isFirstResponder || view.subviews.contains(where: holdsFocus)
     }
 
     /// Hears the scroller's movement on the display's frames: where it went, and that it came to rest.

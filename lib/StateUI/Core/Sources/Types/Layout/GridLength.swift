@@ -33,7 +33,7 @@ public enum GridLength: Equatable, Sendable, HostRepresentable {
 
     /// The kind, then its number; `.automatic` carries 1, so every length has both
     /// parts.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch self {
         case .automatic:
             return .values([.enumeration(Kind.automatic.rawValue), .number(1)])
@@ -45,9 +45,9 @@ public enum GridLength: Equatable, Sendable, HostRepresentable {
     }
 
     /// The length a kind and its number name - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, parts.count == 2,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, parts.count == 2,
               case .enumeration(let number) = parts[0], let kind = Kind(rawValue: number),
               case .number(let amount) = parts[1]
         else { return nil }
@@ -56,6 +56,39 @@ public enum GridLength: Equatable, Sendable, HostRepresentable {
         case .automatic: self = .automatic
         case .proportional: self = .proportional(amount)
         case .fixed: self = .fixed(amount)
+        }
+    }
+}
+
+extension GridLength {
+    var archived: (kind: String, value: Double) {
+        switch self {
+        case .automatic: ("automatic", 0)
+        case .proportional(let share): ("proportional", share)
+        case .fixed(let points): ("fixed", points)
+        }
+    }
+
+    /// The archived length, independent of the layout that uses it.
+    init?(archived kind: String, _ value: Double) {
+        guard value.isFinite, value >= 0 else { return nil }
+        switch kind {
+        case "automatic": self = .automatic
+        case "proportional": self = .proportional(value)
+        case "fixed": self = .fixed(value)
+        default: return nil
+        }
+    }
+}
+
+extension GridLength {
+    /// Whether a divider can record this length for a child declared as `declared`.
+    func adjusts(_ declared: GridLength) -> Bool {
+        switch (declared, self) {
+        case (.automatic, .fixed(let amount)): amount.isFinite && amount >= 0
+        case (.proportional(let weight), .proportional(let amount)): weight.isFinite && weight > 0 && amount.isFinite && amount >= 0
+        case (.automatic, .proportional(let weight)): weight.isFinite && weight >= 0
+        default: false
         }
     }
 }

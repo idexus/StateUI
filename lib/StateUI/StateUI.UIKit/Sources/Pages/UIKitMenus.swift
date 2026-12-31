@@ -7,37 +7,59 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 /// UIKit's menus, built from the host layer's walk (`MenuEntry`): an action for each item, which tells its element when
-/// chosen and stands on the element, a submenu for each menu, and the entries between two separators a group of
-/// their own, as UIKit parts a menu.
+/// chosen and stands on the element, a submenu for each menu, the entries between two separators a group of their
+/// own, as UIKit parts a menu - titled by the heading starting it - and a picker's group an inline menu of single
+/// selection, an action for each row.
 /// Design: docs/design/platforms/uikit/pages.md#menus
 @MainActor
 enum UIKitMenus {
     /// A menu titled `title` holding `entries`; out of reach, every entry in it is, as UIKit holds no menu out of reach
     /// itself.
     static func menu(
-        _ entries: [MenuEntry], title: String = "", identifier: UIMenu.Identifier? = nil, inReach: Bool = true
+        _ entries: [MenuEntry], title: String = "", image: UIImage? = nil, identifier: UIMenu.Identifier? = nil,
+        inReach: Bool = true
     ) -> UIMenu {
         var groups: [[UIMenuElement]] = [[]]
+        // Each group's heading - the words a section's inline menu takes as its title - where one heads it.
+        var headings: [MenuEntry?] = [nil]
         for entry in entries {
             switch entry.kind {
-            case .separator: groups.append([])
+            case .separator:
+                groups.append([])
+                headings.append(nil)
+            case .heading: headings[headings.count - 1] = entry
             case .item: groups[groups.count - 1].append(action(entry, inReach: inReach))
             case .submenu:
-                groups[groups.count - 1].append(
-                    menu(entry.entries, title: entry.title, identifier: nil, inReach: inReach && entry.isEnabled))
+                let submenu = menu(entry.entries, title: entry.title, image: entry.icon.flatMap(UIKitRuntime.image),
+                    identifier: nil, inReach: inReach && entry.isEnabled)
+                entry.element?.uiKit.menuSubmenu = submenu
+                groups[groups.count - 1].append(submenu)
+            case .choices:
+                let rows = entry.entries.compactMap { row -> UIAction? in
+                    guard case .option(let option) = row.kind else { return nil }
+                    return self.row(row, option, inReach: inReach)
+                }
+                entry.element?.uiKit.menuOptionActions = rows
+                groups[groups.count - 1].append(UIMenu(options: [.displayInline, .singleSelection], children: rows))
+            case .option(let option): groups[groups.count - 1].append(row(entry, option, inReach: inReach))
             }
         }
-        let parted = groups.filter { !$0.isEmpty }
-        let children: [UIMenuElement] = parted.count <= 1
-            ? parted.first ?? []
-            : parted.map { UIMenu(title: "", options: .displayInline, children: $0) }
-        let built = identifier.map { UIMenu(title: title, identifier: $0, children: children) }
-            ?? UIMenu(title: title, children: children)
-        if !inReach { outOfReach.add(built) }
+        let parted = zip(groups, headings).filter { !$0.0.isEmpty }
+        let children: [UIMenuElement] = parted.count <= 1 && parted.first?.1 == nil
+            ? parted.first?.0 ?? []
+            : parted.map { group, heading in
+                let section = UIMenu(title: heading?.title ?? "", options: .displayInline, children: group)
+                heading?.element?.uiKit.menuSection = section
+                return section
+            }
+        let built = identifier.map { UIMenu(title: title, image: image, identifier: $0, children: children) }
+            ?? UIMenu(title: title, image: image, children: children)
+        if inReach { outOfReach.remove(built) } else { outOfReach.add(built) }
         return built
     }
 
-    /// The menus held out of reach - each by its entries, as UIKit holds no menu out of reach itself.
+    /// The menus held out of reach - each by its entries, as UIKit holds no menu out of reach itself - by which menu
+    /// it is, so the copy a button keeps is known too; a menu built again in reach takes its equal off.
     private static let outOfReach = NSHashTable<UIMenu>.weakObjects()
 
     /// An entry's action - a key command where it states a shortcut, which UIKit shows beside its words and sends up
@@ -48,8 +70,8 @@ enum UIKitMenus {
         if !entry.isEnabled || !inReach { attributes.insert(.disabled) }
         if entry.isDestructive { attributes.insert(.destructive) }
         if let shortcut = entry.keyboardShortcut, let mount = entry.element?.mount {
-            let command = UIKitKeys.entry(
-                shortcut, title: entry.title, image: entry.icon.flatMap(UIKitRenderer.image),
+            let command = UIKitShortcuts.entry(
+                shortcut, title: entry.title, image: entry.icon.flatMap(UIKitRuntime.image),
                 action: #selector(UIKitRootViewController.chooseMenuEntry(_:)), entry: mount)
             command.attributes = attributes
             command.state = entry.isOn == true ? .on : .off
@@ -60,13 +82,25 @@ enum UIKitMenus {
         }
         element?.menuCommand = nil
         let action = UIAction(
-            title: entry.title, image: entry.icon.flatMap(UIKitRenderer.image),
+            title: entry.title, image: entry.icon.flatMap(UIKitRuntime.image),
             identifier: element?.actionIdentifier
         ) { [weak element] _ in element?.choose() }
         action.attributes = attributes
         action.state = entry.isOn == true ? .on : .off
         action.accessibilityIdentifier = entry.identifier
         element?.menuAction = action
+        return action
+    }
+
+    /// A row of a picker's group: an action standing on for the selected option, which tells the picker its row was
+    /// chosen.
+    private static func row(_ entry: MenuEntry, _ option: MenuOption, inReach: Bool) -> UIAction {
+        let element = entry.element?.uiKit
+        let action = UIAction(title: entry.title, image: entry.icon.flatMap(UIKitRuntime.image)) { [weak element] _ in
+            element?.choose(option)
+        }
+        if !entry.isEnabled || !inReach { action.attributes.insert(.disabled) }
+        action.state = entry.isOn == true ? .on : .off
         return action
     }
 
@@ -80,7 +114,7 @@ enum UIKitMenus {
                 parts.append((action.attributes.contains(.disabled) ? "!" : "") + action.title
                     + (identified ? "@" + action.identifier.rawValue : ""))
             } else if let command = element as? UIKeyCommand {
-                let shortcut = UIKitKeys.shortcut(of: command).map { " \($0)" } ?? ""
+                let shortcut = UIKitShortcuts.shortcut(of: command).map { " \($0)" } ?? ""
                 let entry = (command.propertyList as? NSNumber).map { "@\($0)" } ?? ""
                 parts.append((command.attributes.contains(.disabled) ? "!" : "") + command.title
                     + (identified ? shortcut + entry : ""))

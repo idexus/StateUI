@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// An inspector itself: what it can do, its scene's renders and the one
-/// chosen, or what the library complained of.
+/// selected, or what the library complained of.
 struct InspectorView: View {
     /// The scene it looks at, by its number.
     let scene: String
@@ -10,7 +10,7 @@ struct InspectorView: View {
     /// Where it shows.
     let place: DebugInspector.Place
 
-    /// Whether there is room for the renders and the chosen one side by side.
+    /// Whether there is room for the renders and the selected one side by side.
     let wide: Bool
 
     var body: some View {
@@ -25,9 +25,9 @@ struct InspectorView: View {
 
         let element = ElementID.scene(scene)
         let index = OpenScenes.shared.index(of: scene)
-        let all = Array(Inspection.passes.reversed())
+        let all = Array(InspectorModel.shared.shownPasses.reversed())
         let passes = InspectorView.history(of: element, in: all)
-        let chosen = model.selected.flatMap { number in passes.first { $0.number == number } }
+        let selected = model.selected.flatMap { number in passes.first { $0.number == number } }
 
         // Each part in a cell of its own, which is what a part answered as a
         // plain view is placed by.
@@ -36,7 +36,7 @@ struct InspectorView: View {
                 .gridRow(0)
 
             Text(summary(passes, all: all.count, at: index))
-                .fontSize(11)
+                .font(.size(11))
                 .textColor(Look.subtle)
                 .lineBreak(.tailTruncation)
                 .gridRow(1)
@@ -49,14 +49,14 @@ struct InspectorView: View {
                     Grid { list(passes, scene: element, at: index) }
                         .gridColumn(0)
 
-                    Grid { detail(chosen, scene: element, at: index) }
+                    Grid { detail(selected, scene: element, at: index) }
                         .gridColumn(1)
                 }
                 .columns(.proportional(1), .proportional(1.5))
                 .columnSpacing(10)
                 .gridRow(2)
-            } else if let chosen {
-                Grid { detail(chosen, scene: element, at: index) }
+            } else if let selected {
+                Grid { detail(selected, scene: element, at: index) }
                     .gridRow(2)
             } else {
                 Grid { list(passes, scene: element, at: index) }
@@ -97,47 +97,46 @@ struct InspectorView: View {
     /// inspector.
     @ViewBuilder
     private func head(_ model: InspectorModel) -> some View {
-        let record = OpenScenes.shared.record(id: scene)
-        let windowed = record.map(Inspector.windowed) ?? false
+        let openScene = OpenScenes.shared.openScene(id: scene)
+        let windowed = openScene.map(Inspector.windowed) ?? false
         let close: () -> Void = {
-            if let record {
-                Inspector.hide(in: record)
+            if let openScene {
+                Inspector.hide(in: openScene)
             }
         }
 
         let actions = ScrollView {
             HStack {
                 Text("Inspector")
-                    .fontSize(15)
-                    .fontWeight(.bold)
+                    .font(.size(15).weight(.bold))
                     .textColor(Look.ink)
                     .margin(start: 0, top: 0, end: 10, bottom: 4)
 
                 Look.action(model.paused ? "Record" : "Pause") { model.pause() }
                 Look.action("Clear") { model.clear() }
-                Look.action(model.showingComplaints ? "Renders" : "Complaints · \(Said.shared.everySaid.count)") {
+                Look.action(model.showingComplaints ? "Renders" : "Complaints · \(SaidOnce.shared.everySaid.count)") {
                     model.showingComplaints.toggle()
                 }
 
                 if place == .window {
                     Look.action("Dock in the window") {
-                        if let record {
-                            Inspector.show(in: record, Inspector.offersSide ? .side : .bottom)
+                        if let openScene {
+                            Inspector.show(in: openScene, Inspector.offersSide ? .side : .bottom)
                         }
                     }
                 } else {
                     if Inspector.offersSide {
                         Look.action(place == .side ? "Dock at the bottom" : "Dock at the side") {
-                            if let record {
-                                Inspector.show(in: record, place == .side ? .bottom : .side)
+                            if let openScene {
+                                Inspector.show(in: openScene, place == .side ? .bottom : .side)
                             }
                         }
                     }
 
                     if windowed {
                         Look.action("Open in a window") {
-                            if let record {
-                                Inspector.show(in: record, .window)
+                            if let openScene {
+                                Inspector.show(in: openScene, .window)
                             }
                         }
                     }
@@ -149,8 +148,8 @@ struct InspectorView: View {
             }
             .spacing(6)
         }
-        .axes(.horizontal)
-        .horizontalScrollIndicator(.never)
+        .orientations(.horizontal)
+        .scrollIndicator(horizontal: .never)
 
         // ALONG THE BOTTOM THE LAST TWO ARE PICTURES AT THE END OF THE ROW -
         // the same two the folded line ends with, this one folding it where
@@ -163,7 +162,7 @@ struct InspectorView: View {
                     Look.icon(Look.folding, "Collapse") { model.fold(scene) }
                     Look.icon(Look.closing, "Close", close)
                 }
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
                 .gridColumn(1)
             }
             .columns(.fill, .automatic)
@@ -180,7 +179,7 @@ struct InspectorView: View {
         let renders = passes.count == 1 ? "1 render" : "\(passes.count) renders"
         let others = all > passes.count ? " (\(all) in all)" : ""
         let swift = Look.micros(last.describe)
-        let host = last.host.map { Look.micros($0.apply) } ?? "…"
+        let host = last.applied.map { Look.micros($0.apply) } ?? "…"
 
         return "\(paused)\(renders) here\(others) · the last: Swift \(swift) + host \(host)"
     }
@@ -191,12 +190,12 @@ struct InspectorView: View {
 
         return ScrollView {
             VStack {
-                ForEach(passes, id: \.number) { pass in
+                ForEach(passes, identify: { LibraryIdentity($0.number) }) { pass in
                     Row(
                         pass: pass,
                         scene: scene,
                         index: index,
-                        chosen: model.selected == pass.number)
+                        selected: model.selected == pass.number)
                     .onTapped { model.selected = pass.number }
                 }
             }
@@ -205,7 +204,7 @@ struct InspectorView: View {
 
     /// What the library complained of, newest first: a value it could not use, a write it refused.
     private func complaints() -> some View {
-        let said = Said.shared.everySaid
+        let said = SaidOnce.shared.everySaid
 
         return ScrollView {
             VStack {
@@ -213,9 +212,9 @@ struct InspectorView: View {
                     Look.line("Nothing said: everything the application handed the library was something it could use.")
                 }
 
-                ForEach(Array(said.enumerated().reversed()), id: \.offset) { item in
+                ForEach(Array(said.enumerated().reversed()), identify: { LibraryIdentity($0.offset) }) { item in
                     Text(item.element)
-                        .fontSize(12)
+                        .font(.size(12))
                         .textColor(Look.ink)
                         .padding(horizontal: 8, vertical: 4)
                 }
@@ -224,10 +223,10 @@ struct InspectorView: View {
         }
     }
 
-    /// The render chosen: its numbers, then its tree in this scene.
+    /// The render selected: its numbers, then its tree in this scene.
     @ViewBuilder
-    private func detail(_ chosen: InspectedPass?, scene: ElementID, at index: Int?) -> some View {
-        if let pass = chosen {
+    private func detail(_ selected: InspectedPass?, scene: ElementID, at index: Int?) -> some View {
+        if let pass = selected {
             let entries = pass.entries.filter { $0.scene == scene }
             let whole = entries.first { $0.depth == 0 }
 
@@ -239,10 +238,9 @@ struct InspectorView: View {
                         }
 
                         Text("Render #\(pass.number) · \(Look.road(pass.road))")
-                            .fontSize(13)
-                            .fontWeight(.bold)
+                            .font(.size(13).weight(.bold))
                             .textColor(Look.ink)
-                            .verticalAlignment(.center)
+                            .alignment(vertical: .center)
                     }
                     .spacing(8)
 
@@ -253,10 +251,10 @@ struct InspectorView: View {
                     Look.line(
                         "Swift  describe \(Look.micros(pass.describe))"
                             + (pass.own > 0 ? " · the inspector's own \(Look.micros(pass.own)), left out" : ""))
-                    Look.line(host(pass.host))
+                    Look.line(host(pass.applied))
                     Look.line(
                         "this scene  Swift \(whole.map { Look.micros($0.micros) } ?? "nothing built")"
-                            + (Look.scene(pass.host, at: index).map { " · host \(Look.micros($0))" } ?? ""))
+                            + (Look.scene(pass.applied, at: index).map { " · host \(Look.micros($0))" } ?? ""))
 
                     if pass.truncated {
                         Look.line("only the first \(Inspection.most) views are listed")
@@ -267,7 +265,7 @@ struct InspectorView: View {
 
                 ScrollView {
                     VStack {
-                        ForEach(Array(entries.enumerated()), id: \.offset) { item in
+                        ForEach(Array(entries.enumerated()), identify: { LibraryIdentity($0.offset) }) { item in
                             Branch(entry: item.element)
                         }
                     }
@@ -277,22 +275,22 @@ struct InspectorView: View {
             .rows(.automatic, .fill)
             .rowSpacing(8)
         } else {
-            Text("Choose a render to see what it built.")
-                .fontSize(12)
+            Text("Select a render to see what it built.")
+                .font(.size(12))
                 .textColor(Look.subtle)
-                .verticalAlignment(.start)
+                .alignment(vertical: .top)
         }
     }
 
     /// The host's half, in one line.
-    private func host(_ host: InspectedHost?) -> String {
-        guard let host else { return "Host  not reported yet" }
+    private func host(_ applied: InspectedApply?) -> String {
+        guard let applied else { return "Host  not reported yet" }
 
-        return "Host  apply \(Look.micros(host.apply)) · \(host.nodes) nodes · \(host.made) made · \(host.kept) kept"
+        return "Host  apply \(Look.micros(applied.apply)) · \(applied.nodes) nodes · \(applied.made) made · \(applied.kept) kept"
     }
 }
 
-/// One composed view of the chosen render's tree.
+/// One composed view of the selected render's tree.
 private struct Branch: View {
     let entry: InspectedEntry
 
@@ -310,10 +308,10 @@ private struct Branch: View {
         }()
 
         return Text("\(mark) \(entry.view) — \(said)")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(color)
             .lineBreak(.tailTruncation)
             .padding(horizontal: Double(entry.depth) * 12 + 6, vertical: 2)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
     }
 }

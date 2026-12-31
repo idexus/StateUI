@@ -9,7 +9,7 @@ import AppKit
 /// The view for a control this host does not present yet: the control's
 /// name in red, where the control belongs, so the gap is visible.
 @MainActor
-final class AppKitUnsupportedView: AppKitHitTestView {
+final class AppKitUnsupportedView: AppKitPanelView {
     private let label: NSTextField
 
     init(_ type: NodeType) {

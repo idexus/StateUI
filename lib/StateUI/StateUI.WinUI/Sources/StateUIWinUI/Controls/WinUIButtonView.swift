@@ -41,72 +41,80 @@ final class WinUIButtonView: WinUIView {
     private var words = ""
     private var look = Shown()
 
-    /// The caption shown before the tree's last one, and the caption written last.
-    private var formerWords: String?
-    private var written: String?
-
     /// How the button opens its menu, which WinUI makes a control of its own of.
-    let opening: ButtonMenuOpening
+    let opening: MenuOpening
+
+    /// The form it is made in: WinUI's `Button`, or its `HyperlinkButton` holding no address.
+    /// Design: docs/design/platforms/winui/controls.md#a-link
+    let kind: ButtonKind
 
     /// A button - or, holding a menu, WinUI's DropDownButton opening it where it shows its arrow, a Button opening its
     /// flyout where it shows none, its SplitButton, its click its own and its menu behind the arrow, or a Button
     /// holding it as its context menu: press and hold, or the mouse's other button.
     /// Design: docs/design/platforms/winui/controls.md#a-buttons-menu
-    init(menu opening: ButtonMenuOpening = .none, showsArrow: Bool = false) {
+    init(
+        kind form: ButtonKind = .button, menu opening: MenuOpening = .none, showsArrow: Bool = false,
+        holdsContent: Bool = false
+    ) {
         self.opening = opening
+        // WinUI's `HyperlinkButton` is a button whose click is its own: one opening a menu by it is none.
+        let form = ButtonForm.form(form, opening: opening)
+        self.kind = form
+        contentLayout = holdsContent ? WinUISingleChildView() : nil
         let kind: StateUIButtonKind = switch opening {
         case .arrow: .split
         case .click where showsArrow: .dropDown
-        case .none, .click, .hold: .button
+        case .none, .click, .longPress: form == .link ? .link : .button
         }
         super.init { number in stateui_winui_button_make(number, kind) }
+        if let contentLayout { stateui_winui_button_set_view(handle, contentLayout.handle) }
     }
 
-    /// The menu a button holding one opens, or holds as its context menu; its items' actions are the view's.
+    /// The layout its content stands in - the button's own `Content` - in place of its words and picture; nil for
+    /// a button made for its words.
+    /// Design: docs/design/platforms/winui/controls.md#a-buttons-content
+    let contentLayout: WinUISingleChildView?
+
+    /// The menu a button holding one opens, or holds as its context menu.
     func setMenu(_ menu: WinUIMenu) {
         switch opening {
         case .none: return
-        case .hold: setContextMenu(menu)
+        case .longPress: setContextMenu(menu)
         case .click, .arrow:
-            menuActions = menu.actions
-            menu.relayed { stateui_winui_button_set_menu(handle, number, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9) }
+            menu.relayed { stateui_winui_button_set_menu(handle, number, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10) }
         }
     }
 
-    /// The caption; a new one while one is held back shows at once.
+    /// The caption.
     func setText(_ text: String) {
-        let former = words
         words = text
-        if text != former, heldWords != nil { return heldWords = nil }
-        if text != former { formerWords = former }
         show()
     }
 
-    /// The caption held back's former one while the box grows, else the tree's.
-    /// Design: docs/design/host/motion.md#words-on-the-way
-    override func holdWords(_ holding: Bool) {
-        if !holding { formerWords = nil }
-        if inSight != written { show() }
-    }
+    override var takesWordsFrame: Bool { true }
 
-    /// The caption in sight: the former one while new words are held back.
+    override var foldsPadding: Bool { true }
+
+    /// The caption in sight, where it shows.
     private var inSight: String {
-        guard showsWords else { return "" }
-        return heldWords == nil ? words : formerWords ?? words
+        showsWords ? words : ""
     }
 
     /// Whether the caption stands beside the picture: out of sight, it names the button to Narrator through the host
-    /// layer's words (`AccessibilityWords`).
+    /// layer's words (`AccessibilityDescription`).
     private var showsWords = true
 
     /// The picture beside the caption - the files it may stand in (`PictureArithmetic.files`), none for none -
-    /// where it stands, how far from the words (nil for WinUI's own gap), how it fills the button alone, and whether
-    /// the caption stands beside it.
-    func setIcon(_ icon: [String], position: IconPosition, spacing: Double?, aspect: ContentMode, showsText: Bool) {
-        showsWords = showsText
+    /// where it stands, how far from the words (nil for WinUI's own gap), the square it stands in where a size is
+    /// written, how it fills the button alone, and whether the caption stands beside it.
+    func setIcon(
+        _ icon: [String], side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode, showsWords: Bool
+    ) {
+        self.showsWords = showsWords
         look.icon = icon
-        look.position = position
+        look.side = side
         look.spacing = spacing
+        look.size = PictureArithmetic.iconRoom(size)?.width
         look.aspect = aspect
         show()
     }
@@ -120,8 +128,9 @@ final class WinUIButtonView: WinUIView {
     /// Writes what the button shows: all of it where its shape changed, else the words in their place; a caption
     /// breaking otherwise is measured again.
     private func show() {
+        // A button holding content stands it in place of its words, which the host layer names it by.
+        guard contentLayout == nil else { return }
         let inSight = self.inSight
-        written = inSight
         var next = look
         next.hasWords = !inSight.isEmpty
         guard next != shown else {
@@ -132,37 +141,57 @@ final class WinUIButtonView: WinUIView {
         shown = next
         bounded = nil
         stateui_winui_button_set_content(
-            handle, inSight, WinUIStrings.lines(next.icon), next.position.rawValue, next.spacing ?? -1,
-            next.aspect.rawValue, next.lineBreak?.wraps ?? false, next.lineBreak?.truncates ?? false)
+            handle, inSight, WinUIStrings.lines(next.icon), next.side.rawValue, next.spacing ?? -1,
+            next.aspect.rawValue, next.size ?? -1, next.lineBreak?.wraps ?? false, next.lineBreak?.truncates ?? false)
+        // The words shown anew are WinUI's anew: they take what the button says of assistive technology meeting them,
+        // and stand in their frame.
+        if let accessibility { setAccessibility(accessibility) }
+        if wordsFrame != nil { frameWords() }
         if breaksAnew { measureAgain() }
     }
 
     /// A picture alone stands at its own size, whatever the room offered: the box filling the button with it would
-    /// grow to any room it is measured in. A caption that never wraps keeps its natural size, as a label's does.
+    /// grow to any room it is measured in. A caption wrapped or cut short is measured in the room offered, where
+    /// WinUI breaks it or ends it with an ellipsis; one on a single line keeps its natural size, as a label's does.
     /// Design: docs/design/platforms/winui/controls.md#a-button
     /// Design: docs/design/platforms/winui/layout.md#measured-every-pass
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
+        // WinUI measures a button holding content by its content: the layout answers its measure with the room its
+        // child takes at the width offered.
+        if contentLayout != nil { return super.measure(width: width, height: height) }
         if let shown, !shown.hasWords, !shown.icon.isEmpty { return super.measure(width: nil, height: nil) }
-        if shown?.lineBreak?.wraps == true { return super.measure(width: width, height: height) }
+        if let breaking = shown?.lineBreak, breaking.wraps || breaking.truncates {
+            return super.measure(width: width, height: height)
+        }
         return super.measure(width: nil, height: height)
     }
 
     /// A picture beside the words stands no taller than the button's place leaves it.
     /// Design: docs/design/platforms/winui/controls.md#a-button
     override func layout(_ place: Rect) {
-        if let shown, shown.hasWords, !shown.icon.isEmpty, bounded != place.height {
-            bounded = place.height
-            stateui_winui_button_set_room(handle, place.height)
-        }
         super.layout(place)
+        if boundsItsPicture, bounded != place.height { oweDrawing() }
+    }
+
+    override func drawAtItsPlace() {
+        super.drawAtItsPlace()
+        guard boundsItsPicture, let placed, bounded != placed.height else { return }
+        bounded = placed.height
+        stateui_winui_button_set_room(handle, placed.height)
+    }
+
+    /// Whether it shows a picture beside its words.
+    private var boundsItsPicture: Bool {
+        shown.map { $0.hasWords && !$0.icon.isEmpty } ?? false
     }
 
     /// The shape of what a button shows: whether it has words, and its picture and how it stands.
     private struct Shown: Equatable {
         var hasWords = false
         var icon: [String] = []
-        var position = IconPosition.start
+        var side = IconSide.start
         var spacing: Double?
+        var size: Double?
         var aspect = ContentMode.fit
         var lineBreak: LineBreak?
     }
@@ -172,27 +201,9 @@ final class WinUIButtonView: WinUIView {
         WinUIView.words(of: handle)
     }
 
-    /// What fills the button, its outline and its shape; nil for the platform's own. Its corners round as far as
-    /// its size holds them (`BoxArithmetic.cornerRadius`), a capsule's by half its shorter side; an oval, which a
-    /// button's corners cannot draw, is a brush holding the fill and the outline at its size.
-    func setLook(background: HostValue?, stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
-        let outlined = shape.map(BoxArithmetic.outline)
-        let (fill, outline) = (WinUIBrush(background), WinUIBrush(stroke))
-        let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
-        let rounds = outlined.map { $0 != .rectangle } ?? false
-        paint(.look, followsSize: fill.followsSize || outline.followsSize || rounds) { [weak self] size in
-            guard let handle = self?.handle else { return }
-            let radius = outlined.map {
-                BoxArithmetic.cornerRadius(of: $0, width: size.width, height: size.height)
-            } ?? -1
-            fill.withRelayBrush(over: size) { fill in
-                outline.withRelayBrush(over: size) { outline in
-                    stateui_winui_button_set_look(
-                        handle, fill, outline, width, radius, outlined == .ellipse, size.width, size.height,
-                        PressedFill.underPointer, PressedFill.pressed)
-                }
-            }
-        }
+    /// What fills the button, its outline and its shape (`WinUIButtonBox`); nil for the platform's own.
+    func setLook(background: MemberValue?, stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
+        WinUIButtonBox.paint(self, background: background, stroke: stroke, lineWidth: lineWidth, shape: shape)
     }
 
     override func clicked() {

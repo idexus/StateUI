@@ -9,12 +9,14 @@ extension WebRegistrations {
     static func colors(_ registry: Registry<WebDOMView>) {
         registry.add(ColorPickerContract.self, create: { reports in
             let picker = WebColorPickerView()
-            picker.onChosen = { color in
+            picker.onSelectionChanged = { color in
                 reports.report(ColorPickerContract.color, color, as: ColorPickerContract.colorChanged)
             }
             return picker
         }, members: { picker in
-            picker.property(ColorPickerContract.color) { view, color in view.setColor(color ?? ColorChoice.unset) }
+            picker.property(ColorPickerContract.color) { view, color in
+                view.setColor(color ?? ColorChoiceArithmetic.unset)
+            }
             picker.property(EnabledElementContract.isEnabled) { view, enabled in view.setEnabled(enabled ?? true) }
             picker.declares(ColorPickerContract.colorChanged)
         })

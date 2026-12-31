@@ -30,7 +30,7 @@ private struct Calling: View {
 
     var body: some View {
         VStack {
-            Button("Ask").onClicked(policy: .ignoreWhileRunning) {
+            Button("Ask", policy: .ignoreWhileRunning) {
                 do {
                     let doubled = try await application.call(InteropTestContract.doubled, 21)
                     answer = "\(doubled)"
@@ -38,7 +38,7 @@ private struct Calling: View {
                     answer = "thrown: \(error)"
                 }
             }
-            Button("Ask nobody").onClicked(policy: .ignoreWhileRunning) {
+            Button("Ask nobody", policy: .ignoreWhileRunning) {
                 do {
                     try await application.call(InteropTestContract.unregistered)
                     answer = "that should have thrown"
@@ -67,7 +67,7 @@ private enum LampContract: ElementContract {
     /// The lamp was pulled, with how many times it has been.
     static let pulled = ElementEvent<Self, Int>("pulled")
 
-    /// Flashes the lamp this aim is on.
+    /// Flashes the lamp this handle is pinned on.
     static let flash = ElementAct<Self, Void, Void>("flash")
 
     static let members: [any ContractMember] = [lit, pulled, flash]
@@ -107,8 +107,8 @@ private struct Lamp: ElementView {
     }
 }
 
-extension Aim where Target == Lamp {
-    /// Flashes the lamp this aim is on.
+extension Control where Target == Lamp {
+    /// Flashes the lamp this handle is pinned on.
     fileprivate func flash() async throws {
         try await call(LampContract.flash)
     }
@@ -117,12 +117,12 @@ extension Aim where Target == Lamp {
 /// A lamp, lit, that says when it is pulled or flashed.
 private struct Pulling: View {
     @State private var said = "-"
-    @Aim(Lamp.self) private var lamp
+    @State private var lamp = Control<Lamp>()
 
     var body: some View {
         VStack {
-            Lamp().lit(true).onPulled { pulls in said = "pulled \(pulls)" }.aim(lamp)
-            Button("Flash").onClicked(policy: .ignoreWhileRunning) {
+            Lamp().lit(true).onPulled { pulls in said = "pulled \(pulls)" }.control(lamp)
+            Button("Flash", policy: .ignoreWhileRunning) {
                 do {
                     try await lamp.flash()
                     said = "flashed"
@@ -144,7 +144,7 @@ final class AndroidInteropTests: XCTestCase {
             ("testAnEventTheApplicationRaisesReachesItsSubscriptions", testAnEventTheApplicationRaisesReachesItsSubscriptions),
             ("testTheApplicationsOwnElementIsMadeAndTakesItsProperty", testTheApplicationsOwnElementIsMadeAndTakesItsProperty),
             ("testAnEventTheApplicationsControlRaisesReachesItsHandler", testAnEventTheApplicationsControlRaisesReachesItsHandler),
-            ("testAnAimedActIsHandedTheApplicationsOwnControl", testAnAimedActIsHandedTheApplicationsOwnControl),
+            ("testAnActOnAControlIsHandedTheApplicationsOwnControl", testAnActOnAControlIsHandedTheApplicationsOwnControl),
         ]
     }
 
@@ -167,7 +167,7 @@ final class AndroidInteropTests: XCTestCase {
     func testTheApplicationsOwnElementIsMadeAndTakesItsProperty() throws {
         try onMainActor {
             Self.registerLamp()
-            let host = AndroidRenderer.running { Pulling() }
+            let host = AndroidRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(AndroidHostedView<LampControl>.self).first)
             host.layOut()
 
@@ -181,7 +181,7 @@ final class AndroidInteropTests: XCTestCase {
     func testAnEventTheApplicationsControlRaisesReachesItsHandler() throws {
         try onMainActor {
             Self.registerLamp()
-            let host = AndroidRenderer.running { Pulling() }
+            let host = AndroidRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(AndroidHostedView<LampControl>.self).first)
 
             lamp.control.pull()
@@ -191,18 +191,18 @@ final class AndroidInteropTests: XCTestCase {
         }
     }
 
-    /// An act AIMED at the application's own element is handed that element's control.
-    func testAnAimedActIsHandedTheApplicationsOwnControl() throws {
+    /// An act ON the application's own element is handed that element's control.
+    func testAnActOnAControlIsHandedTheApplicationsOwnControl() throws {
         try onMainActor {
             Self.registerLamp()
-            let host = AndroidRenderer.running { Pulling() }
+            let host = AndroidRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(AndroidHostedView<LampControl>.self).first)
 
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
             host.settle { host.views(AndroidTextView.self).last?.text != "-" }
 
             XCTAssertEqual(host.views(AndroidTextView.self).last?.text, "flashed")
-            XCTAssertEqual(lamp.control.flashes, 1, "the performer was handed the aimed control itself")
+            XCTAssertEqual(lamp.control.flashes, 1, "the performer was handed the control itself")
         }
     }
 
@@ -212,7 +212,7 @@ final class AndroidInteropTests: XCTestCase {
             defer { AndroidInterop.acts.forget(InteropTestContract.doubled.token) }
             StateUIActs.add(InteropTestContract.doubled) { number in number * 2 }
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = AndroidRenderer.running { Calling() }
+            let host = AndroidRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
             host.settle { host.views(AndroidTextView.self).first?.text != "-" }
@@ -225,7 +225,7 @@ final class AndroidInteropTests: XCTestCase {
     func testAnActNobodyRegisteredIsRefusedByName() throws {
         try onMainActor {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = AndroidRenderer.running { Calling() }
+            let host = AndroidRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(AndroidButtonView.self).last).click()
             host.settle { host.views(AndroidTextView.self).first?.text != "-" }
@@ -240,7 +240,7 @@ final class AndroidInteropTests: XCTestCase {
     func testAnEventTheApplicationRaisesReachesItsSubscriptions() {
         onMainActor {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = AndroidRenderer.running { Calling() }
+            let host = AndroidRuntime.running { Calling() }
 
             StateUIEvents.raise(InteropTestContract.spoke, "hello")
             host.settle { host.views(AndroidTextView.self).first?.text != "-" }

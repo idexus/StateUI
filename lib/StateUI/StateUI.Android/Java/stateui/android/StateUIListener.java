@@ -23,7 +23,8 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
         SeekBar.OnSeekBarChangeListener, TextWatcher, TextView.OnEditorActionListener,
         View.OnScrollChangeListener, View.OnTouchListener, View.OnHoverListener, View.OnCreateContextMenuListener,
         View.OnFocusChangeListener, View.OnGenericMotionListener,
-        ViewTreeObserver.OnGlobalLayoutListener, ViewTreeObserver.OnScrollChangedListener {
+        ViewTreeObserver.OnGlobalLayoutListener, ViewTreeObserver.OnScrollChangedListener,
+        ViewTreeObserver.OnGlobalFocusChangeListener {
     private final long view;
 
     /** Whether a finger holds the view, as its touches last said. */
@@ -32,8 +33,14 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
     /** Where across the view the finger that may click it went down, in pixels; -1 for none. */
     private float downX = -1;
 
+    /** Where on the screen the finger holding the view went down, in pixels. */
+    private float heldX, heldY;
+
     /** The gestures the view's element listens for; none before it first listens for one. */
     private StateUIGestures gestures;
+
+    /** The view whose touches the listener sees before its parts get them; none where it sees what they leave. */
+    private View seenBefore;
 
     StateUIListener(long view) {
         this.view = view;
@@ -51,11 +58,15 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
         return x;
     }
 
+    /** Where on the screen the finger holding the view went down, in pixels; no number while none holds it. */
+    float heldX() { return holding ? heldX : Float.NaN; }
+    float heldY() { return holding ? heldY : Float.NaN; }
+
     /** A long press the view took is no tap of the gestures' counting. */
     @Override
-    public boolean onLongClick(View held) {
+    public boolean onLongClick(View pressed) {
         boolean taken = StateUIHost.longClicked(view);
-        if (taken && gestures != null) gestures.held();
+        if (taken && gestures != null) gestures.longPressed();
         return taken;
     }
 
@@ -122,6 +133,11 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
         touched.setOnGenericMotionListener(hand ? this : null);
     }
 
+    /** Says the listener sees `whole`'s touches before its parts get them; null where it sees those they leave. */
+    void seesBefore(View whole) {
+        seenBefore = whole;
+    }
+
     /** Whether a gesture under way takes the rest of the touch from the view's own handling. */
     boolean takesTouch() {
         return gestures != null && gestures.taking();
@@ -138,9 +154,15 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
      */
     @Override
     public boolean onTouch(View touched, MotionEvent event) {
+        // A touch seen before the parts comes again from a part carrying the listener: that one is the part's own.
+        if (seenBefore != null && touched != seenBefore) return false;
         int action = event.getActionMasked();
         boolean ends = action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL;
-        if (action == MotionEvent.ACTION_DOWN) downX = event.getX();
+        if (action == MotionEvent.ACTION_DOWN) {
+            downX = event.getX();
+            heldX = event.getRawX();
+            heldY = event.getRawY();
+        }
         if (action == MotionEvent.ACTION_CANCEL) downX = -1;
         if (holding == ends) {
             holding = !ends;
@@ -161,12 +183,17 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
 
     @Override
     public void onCreateContextMenu(ContextMenu menu, View asked, ContextMenu.ContextMenuInfo information) {
-        StateUIHost.menuOpening(view, menu);
+        StateUIHost.opensMenu(view, menu);
     }
 
     @Override
     public void onFocusChange(View focused, boolean hasFocus) {
         StateUIHost.focusChanged(view, hasFocus);
+    }
+
+    @Override
+    public void onGlobalFocusChanged(View before, View after) {
+        StateUIHost.focusMoved();
     }
 
     @Override

@@ -10,7 +10,7 @@
 ///
 ///     @Environment(\.application) private var application
 ///
-///     Button("Inspector").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.inspector) }
+///     Button("Inspector", policy: .ignoreWhileRunning) { try await application.openWindow(.inspector) }
 ///
 /// It opens once - `openWindow` answers `WindowError.alreadyOpen` while it is open - and the platform restores it
 /// with its scene. A host without independent windows refuses `openWindow` with `WindowError.unsupported`. Windows
@@ -29,7 +29,7 @@ public struct Window: Scene {
     ///   - content: the view the window shows.
     public init<Content: View>(_ kind: WindowKind<Void>, @ViewBuilder content: @escaping () -> Content) {
         declared = DeclaredWindows(
-            type: kind.key, valueType: nil,
+            kind: kind.key, valueType: nil,
             page: { _, _ in Node.page(content()) }, single: true)
     }
 

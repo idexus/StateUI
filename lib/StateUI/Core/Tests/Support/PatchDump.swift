@@ -17,7 +17,7 @@
 
 enum PatchDump {
     /// A patch and everything under it.
-    static func text(_ patch: HostPatch) -> String {
+    @MainActor static func text(_ patch: HostPatch) -> String {
         var out = ""
         write(patch, depth: 0, into: &out)
         return out
@@ -42,12 +42,22 @@ enum PatchDump {
         return out
     }
 
-    private static func write(_ patch: HostPatch, depth: Int, into out: inout String) {
+    private static func attachment(_ entry: HostStateAttachment) -> String {
+        let kind = entry.laneKind.map { String(describing: $0) } ?? "text"
+        let lane = entry.lane.map(String.init) ?? "all"
+        return "\(entry.state) \(entry.direction) \(entry.door) \(kind)[\(lane)]"
+    }
+
+    @MainActor private static func write(_ patch: HostPatch, depth: Int, into out: inout String) {
         let indent = String(repeating: "  ", count: depth)
 
         var head = indent + patch.type.name + " " + spelled(patch.id)
         if patch.replace { head += " replace" }
-        if let placement = patch.motion { head += moving(placement) }
+        if patch.fresh { head += " fresh" }
+        if patch.scopedIdentity { head += " scoped" }
+        if let wraps = patch.wrapsContent { head += " wraps=\(wraps)" }
+        if case .changed(let children) = patch.children { head += " changed(\(children.count))" }
+        if let placement = patch.layoutMotion { head += moving(placement) }
         if case .arranged(let children) = patch.children { head += " arranged(\(children.count))" }
         out += head + "\n"
 
@@ -57,16 +67,56 @@ enum PatchDump {
             out += indent + "  \(key.name): \(line(for: patch.properties[key]!, under: key.name, in: patch.type))\n"
         }
 
-        for key in patch.transitions.keys.sorted() {
-            out += indent + "  \(key.name) \(traveling(patch.transitions[key]!.motion))\n"
+        for key in patch.describedMotions.keys.sorted() {
+            out += indent + "  \(key.name) \(traveling(patch.describedMotions[key]!.law))\n"
         }
 
-        if case .replace(let driven)? = patch.driven {
+        func field(_ value: String) { out += indent + "  " + value + "\n" }
+        if case .replace(let inputs)? = patch.consumed {
+            field("consumed " + inputs.map(attachment).joined(separator: ","))
+        }
+        switch patch.canvas {
+        case .replace(let canvas): field("canvas " + canvas.inputs.map(attachment).joined(separator: ","))
+        case .clear: field("canvas cleared")
+        case nil: break
+        }
+        switch patch.layout {
+        case .replace(let layout):
+            field("layout \(layout.slot) revision \(layout.revision) measure=\(layout.measure != nil)")
+            for axis in layout.axes {
+                field("axis \(axis.lane) \(axis.segments) \(String(describing: axis.turn))")
+            }
+        case .clear: field("layout cleared")
+        case nil: break
+        }
+        switch patch.interaction {
+        case .replace(let interaction):
+            field("interaction press=\(interaction.press != nil) drag=\(interaction.drag != nil)")
+            for value in interaction.values {
+                field("state \(value.state)[\(value.lane)] \(value.gesture) \(value.low)...\(value.high) "
+                    + "reversed=\(value.reversed) periodic=\(value.periodic)")
+            }
+        case .clear: field("interaction cleared")
+        case nil: break
+        }
+        if case .replace(let request)? = patch.frames {
+            if let request {
+                field("frames keyed=\(request.key != nil) collects=\(request.collects != nil) "
+                    + "items=\(request.items != nil) preserve=\(request.preserveItem) deliver=\(request.deliver != nil)")
+            } else {
+                field("frames cleared")
+            }
+        }
+        if case .cover(let covered)? = patch.driven {
+            field("cover " + covered.map(\.name).joined(separator: ","))
+        }
+        if case .replace(let driven, let covered)? = patch.driven {
+            if !covered.isEmpty { field("covered " + covered.map(\.name).joined(separator: ",")) }
             let all = driven.keys
-                .sorted { ($0.name, driven[$0]!.kind.rawValue) < ($1.name, driven[$1]!.kind.rawValue) }
+                .sorted { ($0.name, driven[$0]!.door.rawValue) < ($1.name, driven[$1]!.door.rawValue) }
                 .map { key in
                     let entry = driven[key]!
-                    return "\(key.name)<-\(entry.state) \(entry.mode) \(entry.kind)"
+                    return "\(key.name)<-\(attachment(entry))"
                 }
 
             out += indent + "  driven " + (all.isEmpty ? "none" : all.joined(separator: " ")) + "\n"
@@ -76,9 +126,9 @@ enum PatchDump {
             out += indent + "  clears \(patch.clearedProperties.map(\.name).joined(separator: " "))\n"
         }
 
-        if case .replace(let events)? = patch.events, !events.isEmpty {
+        if case .replace(let events)? = patch.events {
             let all = events.keys.sorted().map { "\($0.name)=\(events[$0]!)" }
-            out += indent + "  on \(all.joined(separator: " "))\n"
+            field(all.isEmpty ? "events cleared" : "on " + all.joined(separator: " "))
         }
 
         switch patch.children {
@@ -93,8 +143,8 @@ enum PatchDump {
 
     private static func spelled(_ id: ElementID) -> String {
         switch id {
-        case .auto(let value): String(value)
-        case .manual(let value): "\"\(value)\""
+        case .numbered(let value): String(value)
+        case .named(let value): "\"\(value)\""
         }
     }
 
@@ -114,7 +164,7 @@ enum PatchDump {
             said += " holding \(held.joined(separator: "+")) still"
         }
 
-        switch placement.motion.kind {
+        switch placement.law.kind {
         case .inherited: return said + " moves as the application does"
         case .spring(let milliseconds, _): return said + " moves on a spring over \(milliseconds)ms"
         case .eased(let milliseconds, let curve): return said + " moves over \(milliseconds)ms \(curve)"
@@ -124,8 +174,8 @@ enum PatchDump {
     }
 
     /// How one property travels to the value the line above it states.
-    private static func traveling(_ motion: Motion) -> String {
-        switch motion.kind {
+    private static func traveling(_ law: MotionLaw) -> String {
+        switch law.kind {
         case .spring(let milliseconds, let damping): "springs over \(milliseconds)ms, damping \(damping)"
         case .eased(let milliseconds, let curve): "travels over \(milliseconds)ms \(curve)(\(curve.rawValue))"
         case .glide(let milliseconds): "glides within \(milliseconds)ms"
@@ -137,7 +187,7 @@ enum PatchDump {
     /// and a `name` of the same text are told apart. `key` is the property it
     /// was written under, the only thing that can say which vocabulary a
     /// member number belongs to.
-    static func line(for value: HostValue, under key: String? = nil, in element: NodeType? = nil) -> String {
+    static func line(for value: MemberValue, under key: String? = nil, in element: NodeType? = nil) -> String {
         switch value {
         case .bool(let flag):
             return flag ? "true" : "false"
@@ -183,89 +233,96 @@ enum PatchDump {
     /// key it was written under: `(4, "lineBreak")` is `tailTruncation` - and
     /// the element, for a name two elements give two vocabularies (a map's
     /// `type` and a marker's). The
-    /// keys are `Prop`'s own members, so a renamed property is a compile error
+    /// keys are `PropertyKey`'s own members, so a renamed property is a compile error
     /// here. Nil for a key not listed or a number the vocabulary lacks, both of
     /// which print the bare number.
     static func spelling(of member: Int32, under key: String, in element: NodeType? = nil) -> String? {
         switch key {
         // The view tiers and the text mixins.
-        case Prop.horizontalAlignment.name, Prop.verticalAlignment.name:
-            return spelled(member, as: Alignment.self)
-        case Prop.horizontalTextAlignment.name, Prop.verticalTextAlignment.name:
+        case PropertyKey.horizontalAlignment.name:
+            return spelled(member, as: HorizontalAlignment.self)
+        case PropertyKey.verticalAlignment.name:
+            return spelled(member, as: VerticalAlignment.self)
+        case PropertyKey.horizontalTextAlignment.name:
             return spelled(member, as: TextAlignment.self)
-        case Prop.lineBreak.name:
+        case PropertyKey.verticalTextAlignment.name:
+            return spelled(member, as: VerticalTextAlignment.self)
+        case PropertyKey.lineBreak.name:
             return spelled(member, as: LineBreak.self)
-        case Prop.textCase.name:
+        case PropertyKey.textCase.name:
             return spelled(member, as: TextCase.self)
-        case Prop.textStyle.name:
-            return spelled(member, as: TextStyle.self)
-        case Prop.fontWeight.name:
+        case PropertyKey.textRole.name:
+            return spelled(member, as: TextRole.self)
+        case PropertyKey.fontWeight.name:
             return spelled(member, as: FontWeight.self)
-        case Prop.contentMode.name:
+        case PropertyKey.contentMode.name:
             return spelled(member, as: ContentMode.self)
-        case Prop.iconPosition.name:
-            return spelled(member, as: IconPosition.self)
-        case MapContract.kind.token.name:
-            return spelled(member, as: MapKind.self)
-        case MarkerContract.kind.token.name:
-            return spelled(member, as: MarkerKind.self)
-        case Prop.layoutDirection.name:
+        case PropertyKey.iconSide.name:
+            return spelled(member, as: IconSide.self)
+        case MapContract.imagery.token.name:
+            return spelled(member, as: MapImagery.self)
+        case MapMarkerContract.role.token.name:
+            return spelled(member, as: MapMarkerRole.self)
+        case PropertyKey.layoutDirection.name:
             return spelled(member, as: LayoutDirection.self)
-        case Prop.accessibilityHeading.name:
+        case PropertyKey.accessibilityHeading.name:
             return spelled(member, as: AccessibilityHeadingLevel.self)
 
         // The inputs.
-        case Prop.inputPurpose.name:
+        case PropertyKey.inputPurpose.name:
             return spelled(member, as: InputPurpose.self)
-        case Prop.submitLabel.name:
+        case PropertyKey.submitLabel.name:
             return spelled(member, as: SubmitLabel.self)
 
         // Scrolling, and the pages.
-        case Prop.axes.name:
+        case PropertyKey.orientations.name:
             return spelled(member, asBitsOf: [
-                ("none", 0), ("horizontal", ScrollAxes.horizontal.rawValue), ("vertical", ScrollAxes.vertical.rawValue),
+                ("none", 0), ("horizontal", Orientations.horizontal.rawValue),
+                ("vertical", Orientations.vertical.rawValue),
             ])
-        case Prop.horizontalScrollIndicator.name, Prop.verticalScrollIndicator.name:
+        case PropertyKey.horizontalScrollIndicator.name, PropertyKey.verticalScrollIndicator.name:
             return spelled(member, as: ScrollIndicatorVisibility.self)
-        case Prop.scrollEdge.name:
-            return spelled(member, as: ScrollEdge.self)
-        case Prop.position.name:
+        case ScrollEdgeContract.look.token.name:
+            return spelled(member, as: ScrollEdgeLook.self)
+        case PropertyKey.position.name:
             return spelled(member, as: ToolbarPosition.self)
-        case Prop.part.name:
-            return spelled(member, as: ToolbarPart.self)
-        case Prop.barEdge.name:
+        case ToolbarSearchFieldContract.collapses.token.name:
+            return spelled(member, as: SearchCollapse.self)
+        case PropertyKey.pane.name:
+            return spelled(member, as: SidebarViewPane.self)
+        case PropertyKey.barEdge.name:
             return spelled(member, as: ToolbarEdge.self)
 
         // The shapes and the map.
-        case Prop.lineCap.name:
+        case PropertyKey.lineCap.name:
             return spelled(member, as: LineCap.self)
-        case Prop.lineJoin.name:
+        case PropertyKey.lineJoin.name:
             return spelled(member, as: LineJoin.self)
-        case Prop.fillRule.name:
+        case PropertyKey.fillRule.name:
             return spelled(member, as: FillRule.self)
 
         // The bit sets: an OptionSet's members are static properties nothing
         // can enumerate, so their names are written out here.
-        case Prop.fontAttributes.name:
+        case PropertyKey.fontAttributes.name:
             return spelled(member, asBitsOf: [
                 ("[]", 0),
                 ("italic", FontAttributes.italic.rawValue),
             ])
-        case Prop.textDecorations.name:
+        case PropertyKey.textDecorations.name:
             return spelled(member, asBitsOf: [
                 ("[]", 0),
                 ("underline", TextDecorations.underline.rawValue),
                 ("strikethrough", TextDecorations.strikethrough.rawValue),
             ])
-        case Prop.swipeDirections.name:
+        case PropertyKey.swipeDirections.name:
             return spelled(member, asBitsOf: [
-                ("right", SwipeDirection.right.rawValue),
-                ("left", SwipeDirection.left.rawValue),
-                ("up", SwipeDirection.up.rawValue),
-                ("down", SwipeDirection.down.rawValue),
-                ("all", SwipeDirections.all.rawValue),
+                ("right", ScreenDirection.right.rawValue),
+                ("left", ScreenDirection.left.rawValue),
+                ("up", ScreenDirection.up.rawValue),
+                ("down", ScreenDirection.down.rawValue),
+                ("all", ScreenDirections.all.rawValue),
             ])
-        case Prop.ignoresSafeArea.name:
+        case PropertyKey.ignoresSafeArea.name:
             return spelled(member, asBitsOf: [
                 ("[]", 0),
                 ("start", SafeAreaEdges.start.rawValue),

@@ -7,19 +7,21 @@ struct KeyboardSample: SampleContent, ExampleContent {
     @State private var name = ""
     @State private var note = ""
     @State private var said = ""
+    @State private var editing = false
 
-    @Aim(TextField.self) private var first
+    @State private var first = Control<TextField>()
     // listing: end
 
     static let id = "keyboard"
     static let title = "Keyboard"
-    static let summary = "Aim at one field, or release whichever input is focused."
+    static let summary = "Focus one field through its handle, or release whichever input is focused."
 
     var notes: (any View)? {
-        Text("`focus()` and `unfocus()` are acts aimed at one field with `@Aim`. "
+        Text("`focus()` and `unfocus()` are acts called through one field's handle. "
             + "`window.hideOnScreenKeyboard()` releases whichever input holds the focus, and answers "
-            + "whether anything did.")
-            .fontSize(12)
+            + "whether anything did. The outline follows focus across both fields. The window reports when "
+            + "the on-screen keyboard is visible.")
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 
@@ -29,37 +31,43 @@ struct KeyboardSample: SampleContent, ExampleContent {
             // `said` is read here, so the answer below builds this closure.
             DebugInfoLabel()
 
-            TextField($name)
-                .accessibilityIdentifier("keyboard.name")
-                .accessibilityLabel("Name")
-                .placeholder("Name")
-                .aim(first)
+            VStack {
+                TextField($name)
+                    .accessibilityIdentifier("keyboard.name")
+                    .accessibilityLabel("Name")
+                    .placeholder("Name")
+                    .control(first)
 
-            TextField($note)
-                .accessibilityIdentifier("keyboard.note")
-                .accessibilityLabel("Note")
-                .placeholder("Note")
-
-            HStack {
-                Button("Focus first")
-                    .horizontalAlignment(.fill)
-                    .onClicked(policy: .ignoreWhileRunning) { try await first.focus() }
-
-                Button("Unfocus first")
-                    .horizontalAlignment(.fill)
-                    .onClicked(policy: .ignoreWhileRunning) { try await first.unfocus() }
+                TextField($note)
+                    .accessibilityIdentifier("keyboard.note")
+                    .accessibilityLabel("Note")
+                    .placeholder("Note")
             }
             .spacing(8)
+            .padding(4)
+            .stroke(editing ? Palette.accent : Palette.outline)
+            .lineWidth(1)
+            .onFocusWithinChanged { editing = $0 }
 
-            Button("Close keyboard")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    said = try await window.hideOnScreenKeyboard()
-                        ? "Focus released"
-                        : "Nothing was focused"
-                }
+            HStack {
+                Button("Focus first", policy: .ignoreWhileRunning) { try await first.focus() }
+                    .alignment(horizontal: .fill)
 
-            Text(said.isEmpty ? "Nothing said yet." : said)
-                .fontSize(12)
+                Button("Unfocus first", policy: .ignoreWhileRunning) { try await first.unfocus() }
+                    .alignment(horizontal: .fill)
+            }
+            .spacing(8)
+            .wraps(true)
+
+            Button("Close keyboard", policy: .ignoreWhileRunning) {
+                said = try await window.hideOnScreenKeyboard()
+                    ? "Focus released"
+                    : "Nothing was focused"
+            }
+
+            let keyboard = window.isOnScreenKeyboardVisible ? "Keyboard visible" : "Keyboard hidden"
+            Text(said.isEmpty ? keyboard : "\(keyboard) · \(said)")
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

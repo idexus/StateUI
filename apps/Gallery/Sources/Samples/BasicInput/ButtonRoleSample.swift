@@ -5,7 +5,7 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
     // listing: ButtonRoleSample
     @State private var name = ""
     @State private var last = "nothing yet"
-    @State private var platformLook = false
+    @State private var platformStyle = false
     @State private var saveIsMain = true
     // listing: end
 
@@ -15,12 +15,12 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
 
     // listing: ButtonRoleSample
     var body: some View {
-        // The gallery's style for each role, or the platform's own look.
-        let look: StyleKey<Button>? = platformLook ? .platform : nil
+        // The gallery's style for each role, or the platform's own.
+        let style: StyleKey<Button>? = platformStyle ? .platform : nil
 
         return VStack {
             Text("Press Return or Escape; in the field, Return ends the name instead.")
-                .fontSize(14)
+                .font(.size(14))
 
             TextField($name)
                 .placeholder("Name")
@@ -28,31 +28,29 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
 
             HStack {
                 // Marked as an action that destroys something.
-                Button("Delete")
-                    .style(look)
+                Button("Delete") { last = "Delete" }
+                    .style(style)
                     .role(.destructive)
-                    .onClicked { last = "Delete" }
 
                 // Escape presses the way out.
-                Button("Cancel")
-                    .style(look)
+                Button("Cancel") { last = "Cancel" }
+                    .style(style)
                     .role(.cancel)
-                    .onClicked { last = "Cancel" }
 
                 // Return presses the main action; an ordinary button has no key.
-                Button("Save")
-                    .style(look)
+                Button("Save") { last = "Save" }
+                    .style(style)
                     .role(saveIsMain ? .primary : .normal)
-                    .onClicked { last = "Save" }
             }
             .spacing(12)
+            .wraps(true)
 
-            Switch("Save is the main action", isOn: $saveIsMain)
+            Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
 
-            Switch("Platform look", isOn: $platformLook)
+            Toggle("Platform style", isOn: $platformStyle).kind(.switch)
 
             Text("Last: \(last)")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(16)
@@ -61,9 +59,9 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("A shortcut the button states takes the place of its role's key. The gallery styles each role over "
-            + "its every button's style; Platform look shows the platform's own, and where it has no look for a "
+            + "its every button's style; Platform style shows the platform's own, and where it has none for a "
             + "role, the button keeps its plain one.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

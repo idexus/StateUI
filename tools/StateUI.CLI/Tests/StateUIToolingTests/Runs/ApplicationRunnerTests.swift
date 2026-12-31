@@ -45,11 +45,13 @@ final class ApplicationRunnerTests: XCTestCase {
         XCTAssertEqual(held.programUri, FileURI.string(URL(fileURLWithPath: "/home/me/Notes/NotesGTK")))
         XCTAssertEqual(held.workingUri, FileURI.string(URL(fileURLWithPath: "/home/me/Notes")))
         let (program, commands) = (URL(fileURLWithPath: "/home/me/Notes/NotesGTK"), URL(fileURLWithPath: "/tmp/gdb.cmd"))
-        let under = DesktopLaunch.request(program, gdbCommands: commands)
+        let none = HandedEnvironment(of: [:])
+        let under = DesktopLaunch.request(program, gdbCommands: commands, handing: none, own: [:])
         XCTAssertEqual(under.executable, .name("gdb"))
         XCTAssertEqual(under.arguments, ["-batch", "-x", "/tmp/gdb.cmd", "--args", "/home/me/Notes/NotesGTK"])
         XCTAssertEqual(under.environment.set["SWIFT_BACKTRACE"], "enable=no")
-        XCTAssertEqual(DesktopLaunch.request(program, gdbCommands: nil).executable, .path("/home/me/Notes/NotesGTK"))
+        XCTAssertEqual(
+            DesktopLaunch.request(program, gdbCommands: nil, handing: none, own: [:]).executable, .path("/home/me/Notes/NotesGTK"))
         XCTAssertTrue(GTKHead.gdbCommands(for: .arm64).contains("break g_return_if_fail_warning"))
     }
 
@@ -106,18 +108,29 @@ final class ApplicationRunnerTests: XCTestCase {
     }
 
     #if os(macOS)
-    /// A device's application is the process whose program is `<Product>.app/<Product>`, not one merely named alike.
-    func testADevicesApplicationIsFoundByItsProgram() {
-        let json = Data("""
-            {"result": {"runningProcesses": [
-              {"executable": "file:///usr/libexec/springboard", "processIdentifier": 50},
-              {"executable": "file:///private/var/containers/Bundle/Application/X/HelloWorldUIKitTests.app/HelloWorldUIKitTests", "processIdentifier": 70},
-              {"executable": "file:///private/var/containers/Bundle/Application/Y/HelloWorldUIKit.app/HelloWorldUIKit", "processIdentifier": 1276}
+    /// A device's application is the process of its program in the bundle it was installed as - not another
+    /// application's program of the same name, which an application installed under an older identifier runs.
+    func testADevicesApplicationIsFoundInTheBundleItWasInstalledAs() {
+        let apps = Data("""
+            {"result": {"apps": [
+              {"bundleIdentifier": "com.stateui.gallery", "url": "file:///private/var/containers/Bundle/Application/OLD/GalleryUIKit.app/"},
+              {"bundleIdentifier": "dev.stateui.gallery", "url": "file:///private/var/containers/Bundle/Application/NEW/GalleryUIKit.app/"}
             ]}}
             """.utf8)
-        XCTAssertEqual(DeviceLaunch.process(of: "HelloWorldUIKit", in: json), 1276)
-        XCTAssertNil(DeviceLaunch.process(of: "Notes", in: json))
-        XCTAssertNil(DeviceLaunch.process(of: "Notes", in: Data("{}".utf8)))
+        let processes = Data("""
+            {"result": {"runningProcesses": [
+              {"executable": "file:///usr/libexec/springboard", "processIdentifier": 50},
+              {"executable": "file:///private/var/containers/Bundle/Application/OLD/GalleryUIKit.app/GalleryUIKit", "processIdentifier": 22309},
+              {"executable": "file:///private/var/containers/Bundle/Application/T/GalleryUIKitTests.app/GalleryUIKitTests", "processIdentifier": 70},
+              {"executable": "file:///private/var/containers/Bundle/Application/NEW/GalleryUIKit.app/GalleryUIKit", "processIdentifier": 24209}
+            ]}}
+            """.utf8)
+        let installed = DeviceLaunch.installed("dev.stateui.gallery", in: apps)
+        XCTAssertEqual(installed, "file:///private/var/containers/Bundle/Application/NEW/GalleryUIKit.app/")
+        XCTAssertEqual(installed.flatMap { DeviceLaunch.process(of: "GalleryUIKit", installedAt: $0, in: processes) }, 24209)
+        XCTAssertNil(DeviceLaunch.installed("dev.stateui.notes", in: apps))
+        XCTAssertNil(DeviceLaunch.process(of: "Notes", installedAt: "file:///Notes.app/", in: processes))
+        XCTAssertNil(DeviceLaunch.process(of: "GalleryUIKit", installedAt: "file:///X/GalleryUIKit.app/", in: Data("{}".utf8)))
     }
 
     /// A process of this Mac is alive while it runs - a stopped one too - and not once it ended.

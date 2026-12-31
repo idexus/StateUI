@@ -9,21 +9,21 @@ private struct MailList: ExampleContent {
     var body: some View {
         Grid {
             Text("\(archived) archived")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
                 .gridRow(0)
 
-            ItemsView(mail, id: \.self) { message in
+            ItemsView(mail) { message in
                 Text(message)
-                    .fontSize(14)
+                    .font(.size(14))
                     .padding(horizontal: 14, vertical: 12)
                     // The item's actions, written once: a swipe where the platform swipes a list's items.
                     .contextMenu {
-                        MenuItem("Archive").onClicked {
+                        Button("Archive") {
                             mail.removeAll { $0 == message }
                             archived += 1
                         }
-                        MenuItem("Delete").role(.destructive).onClicked { mail.removeAll { $0 == message } }
+                        Button("Delete") { mail.removeAll { $0 == message } }.role(.destructive)
                     }
             }
             .gridRow(1)
@@ -35,7 +35,7 @@ private struct MailList: ExampleContent {
 
     var notes: (any View)? {
         Text("Swipe an item left, or open its context menu.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

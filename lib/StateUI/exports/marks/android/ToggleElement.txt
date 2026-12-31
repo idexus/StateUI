@@ -1,9 +1,7 @@
-# revision 1.1
-CheckBox.isOn: ✅
-CheckBox.toggled: ✅
+# revision 10.2
 MenuToggle.isOn: ✅
 MenuToggle.toggled: ✅
-Switch.isOn: ✅
-Switch.toggled: ✅
-ToolbarToggle.isOn: ☑️ An Android bar shows a setting's state by its on picture alone; behind the overflow, by its check.
+Toggle.isOn: ✅
+Toggle.toggled: ✅
+ToolbarToggle.isOn: ☑️ An Android bar shows a setting's state by its label's picture alone; behind the overflow, by its check.
 ToolbarToggle.toggled: ✅

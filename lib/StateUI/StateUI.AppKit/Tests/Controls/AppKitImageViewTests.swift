@@ -7,6 +7,7 @@ import AppKit
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIAppKit
 @_spi(Host) import StateUIApple
+@_spi(Host) import StateUIConformance
 import XCTest
 
 /// A drawing that takes as long as a test says: it says when it has begun, and ends when it is told to.
@@ -30,6 +31,40 @@ private final class SlowDrawing: NSImageRep, @unchecked Sendable {
 
 @MainActor
 final class AppKitImageViewTests: XCTestCase {
+    /// The missing file has a drawable area for the pixel verdict even though it has no intrinsic size.
+    func testAnIntentionallyMissingFileStillProvesTheImageCase() throws {
+        let app = NSApplication.shared
+        let saved = app.appearance
+        defer { app.appearance = saved }
+        for name in [NSAppearance.Name.aqua, .darkAqua] {
+            app.appearance = try XCTUnwrap(NSAppearance(named: name))
+            XCTAssertEqual(app.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]), name)
+            try checkMissingImage(file: name == .darkAqua ? "nowhere_dark.png" : "nowhere.png")
+        }
+    }
+
+    private func checkMissingImage(file: String) throws {
+        let subject = "aPictureTheApplicationDoesNotHaveShowsNothing"
+        let index = try XCTUnwrap(ImageFamily.cases.firstIndex { $0.name == subject })
+        let driver = AppKitDriver()
+        defer { driver.close() }
+        var messages: [String] = []
+        Conformance.run(ImageFamily.self, part: .init(index + 1, of: ImageFamily.cases.count), on: driver,
+                        report: { XCTFail($0.message) }, log: { messages.append($0) })
+        let image = try XCTUnwrap(driver.runtime?.runtime.tree.root?.first(id: .named("image")))
+        let view = try XCTUnwrap((image.native as? AppKitElement)?.view)
+        XCTAssertEqual(HostPicture(image.value(ImageContract.source.token)), .file(file))
+        XCTAssertFalse(view.bounds.isEmpty, "no drawing can complete at zero size")
+        XCTAssertTrue(messages.first?.hasSuffix(": passed") == true, "missing file lost its verdict")
+    }
+
+    /// Every icon names an SF Symbol the platform draws.
+    func testEveryIconIsAnSFSymbol() {
+        for icon in PlatformIcon.allCases {
+            XCTAssertNotNil(NSImage(systemSymbolName: icon.sfSymbol, accessibilityDescription: nil), icon.sfSymbol)
+        }
+    }
+
     @MainActor
     func testFillCoversAndCentersWithoutDistortingTheImage() {
         let view = AppKitImageView()
@@ -72,8 +107,8 @@ final class AppKitImageViewTests: XCTestCase {
 
     /// A DRAWN PICTURE STANDS AS PIXELS OF THE SIZE IT IS SHOWN AT: AppKit draws an image view again whenever a
     /// transform above it moves, and an SVG drawn anew each time cost a turning light table 300 ms of every 500. As
-    /// pixels a draw costs nothing; made away from the main thread, they are made again only for more pixels, by the
-    /// host layer's rule.
+    /// pixels a draw costs nothing; made away from the main thread, they are made again only as they cross a step of
+    /// their pixels, by the host layer's rules - covering the size shown, a step over it at most.
     func testADrawnPictureStandsAsPixelsOfTheSizeItIsShownAt() throws {
         let svg = #"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50"><rect width="100" height="50" fill="red"/></svg>"#
         let drawing = try XCTUnwrap(NSImage(data: Data(svg.utf8)))
@@ -85,7 +120,8 @@ final class AppKitImageViewTests: XCTestCase {
 
         let shown = try pixels(of: view)
         let bitmap = try XCTUnwrap(shown.representations.first as? NSBitmapImageRep)
-        XCTAssertEqual(shown.size, view.renderedImageFrame.size, "pixels of the size it covers")
+        XCTAssertGreaterThanOrEqual(shown.size.width, view.renderedImageFrame.width, "pixels covering what it shows")
+        XCTAssertLessThanOrEqual(shown.size.width, view.renderedImageFrame.width * 1.19 + 1, "a step over it at most")
         XCTAssertGreaterThanOrEqual(bitmap.pixelsWide, 120, "a pixel a point at the least")
         XCTAssertTrue(view.image === drawing, "the picture as given")
         XCTAssertEqual(view.intrinsicContentSize, drawing.size)
@@ -159,36 +195,36 @@ final class AppKitImageViewTests: XCTestCase {
         XCTAssertEqual(view.intrinsicContentSize, .zero)
     }
 
-    /// A picture is made once for the renderer, whatever it is: an icon or bytes handed again is the image already
+    /// A picture is made once for the runtime, whatever it is: an icon or bytes handed again is the image already
     /// shown, so a bar, a tab row or a card handed the same picture finds nothing changed.
     @MainActor
     func testEveryPictureIsMadeOnce() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         let dot = try XCTUnwrap(NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: 1, pixelsHigh: 1, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
             isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
         let bytes = try XCTUnwrap(dot.representation(using: .png, properties: [:]))
 
         for picture in [HostPicture.icon(.add), .bytes(Array(bytes))] {
-            let first = try XCTUnwrap(renderer.image(picture))
-            XCTAssertTrue(renderer.image(picture) === first, "\(picture) made again")
+            let first = try XCTUnwrap(host.image(picture))
+            XCTAssertTrue(host.image(picture) === first, "\(picture) made again")
         }
-        XCTAssertFalse(renderer.image(.icon(.add)) === renderer.image(.icon(.remove)), "each icon its own")
+        XCTAssertFalse(host.image(.icon(.add)) === host.image(.icon(.remove)), "each icon its own")
     }
 
-    /// A picture something still shows is the same picture asked for again, even after the renderer's cache let go
+    /// A picture something still shows is the same picture asked for again, even after the runtime's cache let go
     /// of what it kept, as it does when the system says memory runs short: a view handed it again finds nothing
     /// changed.
     @MainActor
     func testAPictureStillShownOutlastsTheCache() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        let shown = try XCTUnwrap(renderer.image(.icon(.add)))
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        let shown = try XCTUnwrap(host.image(.icon(.add)))
 
-        renderer.pictures.letGoOfKept()
+        host.pictures.letGoOfKept()
 
-        XCTAssertTrue(renderer.image(.icon(.add)) === shown, "made again while shown")
+        XCTAssertTrue(host.image(.icon(.add)) === shown, "made again while shown")
     }
 
     /// Of the pictures nothing shows, the latest asked for are kept while their pixels stay within the budget; the
@@ -238,23 +274,23 @@ final class AppKitImageViewTests: XCTestCase {
         XCTAssertEqual(made, ["small", "large", "large"], "the large one kept nothing, the small one stayed")
     }
 
-    /// The renderer's cache hears the system say memory runs short; a cache made alone keeps by its budget alone.
+    /// The runtime's cache hears the system say memory runs short; a cache made alone keeps by its budget alone.
     @MainActor
-    func testTheRenderersPicturesHearMemoryRunShort() {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+    func testTheHostsPicturesHearMemoryRunShort() {
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
-        XCTAssertTrue(renderer.pictures.hearsMemoryPressure)
+        XCTAssertTrue(host.pictures.hearsMemoryPressure)
         XCTAssertFalse(PictureCache<NSImage>(pixels: { $0.pixels }).hearsMemoryPressure)
     }
 
     @MainActor
     /// A name the application has no file for resolves to nothing, as on every host: no picture stands in.
     func testANameWithNoFileResolvesToNothing() {
-        let renderer = testRenderer(resourceDirectory: FileManager.default.temporaryDirectory, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: FileManager.default.temporaryDirectory, presentsWindows: false)
+        defer { host.finish() }
 
-        XCTAssertNil(renderer.image(named: "no-such-picture-\(UUID().uuidString)"))
+        XCTAssertNil(host.image(named: "no-such-picture-\(UUID().uuidString)"))
     }
 
     func testHostPatchMapsSourceAspectAndAnimation() throws {
@@ -280,19 +316,19 @@ final class AppKitImageViewTests: XCTestCase {
         let representation = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
         try representation.write(to: directory.appendingPathComponent("picture.png"))
 
-        let renderer = testRenderer(resourceDirectory: directory, presentsWindows: false)
-        defer { renderer.finish() }
-        var picture = HostPatch(id: .manual("picture"), type: .image)
+        let host = testRuntime(resourceDirectory: directory, presentsWindows: false)
+        defer { host.finish() }
+        var picture = HostPatch(id: .named("picture"), type: .image)
         picture.properties = [
             ImageContract.source.token: .string("picture.png"),
             .contentMode: .enumeration(ContentMode.fill.rawValue),
             ImageContract.isAnimating.token: .bool(true),
         ]
 
-        renderer.applyForTesting(tree(picture))
+        host.applyForTesting(tree(picture))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .manual("picture")) as? AppKitImageView)
+            host.viewForTesting(id: .named("picture")) as? AppKitImageView)
         XCTAssertNotNil(native.image)
         XCTAssertEqual(native.aspect, .fill)
         XCTAssertTrue(native.animationPlaying)
@@ -303,19 +339,19 @@ final class AppKitImageViewTests: XCTestCase {
     @MainActor
     func testASecondWindowShowingSVGsCostsLittle() async throws {
         PicturesApplication.register()
-        let renderer = testRenderer(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
-        defer { renderer.finish() }
-        renderer.startForTesting()
-        Self.draw(renderer)
+        let host = testRuntime(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
+        defer { host.finish() }
+        host.startForTesting()
+        Self.draw(host)
         let before = Self.footprint()
 
         try await StandardEnvironment.application.openWindow(WindowKind("pictures.again"))
-        renderer.runtime.pump.turn()
-        Self.draw(renderer)
+        host.runtime.pump.turn()
+        Self.draw(host)
         let grown = Self.footprint() - before
 
-        let pictures = renderer.windowsForTesting.compactMap(\.window?.contentView).flatMap {
-            AppKitRenderer.views(AppKitImageView.self, in: $0)
+        let pictures = host.windowsForTesting.compactMap(\.window?.contentView).flatMap {
+            AppKitRuntime.views(AppKitImageView.self, in: $0)
         }
         XCTAssertEqual(pictures.count, 34)
         XCTAssertTrue(pictures.allSatisfy { $0.image?.size == NSSize(width: 40, height: 20) }, "the SVG, not a stand-in")
@@ -326,9 +362,9 @@ final class AppKitImageViewTests: XCTestCase {
     /// each image view holds its own pixels of the size it shows.
     @MainActor
     func testADrawingKeepsNoPixelsOfTheSizesItWasDrawnAt() throws {
-        let renderer = testRenderer(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
-        defer { renderer.finish() }
-        let drawing = try XCTUnwrap(renderer.image(named: "test_wide.svg"))
+        let host = testRuntime(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
+        defer { host.finish() }
+        let drawing = try XCTUnwrap(host.image(named: "test_wide.svg"))
         let before = Self.footprint()
 
         autoreleasepool {
@@ -344,8 +380,8 @@ final class AppKitImageViewTests: XCTestCase {
 
     /// Every window laid out and drawn, as the display draws it.
     @MainActor
-    private static func draw(_ renderer: AppKitRenderer) {
-        for window in renderer.windowsForTesting.compactMap(\.window) {
+    private static func draw(_ host: AppKitRuntime) {
+        for window in host.windowsForTesting.compactMap(\.window) {
             window.contentView?.layoutSubtreeIfNeeded()
             window.display()
         }
@@ -365,20 +401,46 @@ final class AppKitImageViewTests: XCTestCase {
 
     /// An icon standing alone is drawn in the words' color, as the label beside it is.
     func testAnIconIsDrawnInTheWordsColor() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             HStack {
-                Image(.icon(.share)).width(24).height(24)
+                Image(.share).width(24).height(24)
                 Text("Share")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
-        defer { renderer.finish() }
-        renderer.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
-        let icon = try inkColor(of: XCTUnwrap(renderer.nativeViews(AppKitImageView.self).first))
-        let words = try inkColor(of: XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first))
+        defer { host.finish() }
+        host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
+        let icon = try inkColor(of: XCTUnwrap(host.nativeViews(AppKitImageView.self).first))
+        let words = try inkColor(of: XCTUnwrap(host.nativeViews(AppKitTextView.self).first))
 
         XCTAssertTrue(sameInk(icon, words), "the icon's \(String(describing: icon)), the words' \(String(describing: words))")
+    }
+
+    /// A picture hidden from a screen reader is met by none - not the view, nor the image it holds, which an icon's
+    /// own description would name; one left to the platform is met once, by the author's words or else the icon's.
+    func testAPictureHiddenFromAScreenReaderIsMetByNone() throws {
+        let host = AppKitRuntime.running {
+            VStack {
+                Image(.home).accessibilityPresence(.hidden)
+                Image(.share).accessibilityLabel("Share")
+                Image(.home)
+            }
+        }
+        defer { host.finish() }
+        let images = host.nativeViews(AppKitImageView.self)
+        // A control is met as itself or through its cell, as AppKit presents it.
+        func met(_ view: NSView) -> [String] {
+            let cell = (view as? NSControl)?.cell
+            let own: [String] = [view.isAccessibilityElement() ? view.accessibilityLabel() ?? "" : nil,
+                                 cell?.isAccessibilityElement() == true ? cell?.accessibilityLabel() ?? "" : nil]
+                .compactMap { $0 }
+            return own + view.subviews.flatMap(met)
+        }
+
+        XCTAssertEqual(met(images[0]), [], "hidden, the image it holds too")
+        XCTAssertEqual(met(images[1]), ["Share"], "met once, by the author's words")
+        XCTAssertEqual(met(images[2]).count, 1, "met once, by the icon's own words")
+        XCTAssertFalse(met(images[2]).first?.isEmpty ?? true, "named: \(met(images[2]))")
     }
 }
 
@@ -397,7 +459,7 @@ private struct PicturesScene: Scene {
 private struct PicturesPage: View {
     var body: some View {
         VStack {
-            ForEach(Array(0..<17)) { _ in
+            ForEach(0..<17) { _ in
                 Image("test_wide.svg").width(177).height(248)
             }
         }

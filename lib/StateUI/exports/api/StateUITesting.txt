@@ -1,36 +1,181 @@
+swift.class TestApplication: @MainActor final class TestApplication
+swift.class TestClock: @MainActor final class TestClock
 swift.class TestWindow: @MainActor final class TestWindow
+swift.conformance TestApplication: Swift.Sendable
+swift.conformance TestApplicationWindow: Swift.Sendable
+swift.conformance TestClock: Swift.Sendable
+swift.conformance TestConfiguration: Swift.Sendable
+swift.conformance TestDropPoint: Swift.Sendable
+swift.conformance TestDropResult: Swift.Equatable
+swift.conformance TestDropResult: Swift.Hashable
+swift.conformance TestDropResult: Swift.Sendable
 swift.conformance TestElement: Swift.CustomStringConvertible
 swift.conformance TestElement: Swift.Sendable
+swift.conformance TestFailure.Code: Swift.Equatable
+swift.conformance TestFailure.Code: Swift.Hashable
+swift.conformance TestFailure.Code: Swift.Sendable
 swift.conformance TestFailure: Swift.CustomStringConvertible
 swift.conformance TestFailure: Swift.Error
 swift.conformance TestFailure: Swift.Sendable
+swift.conformance TestLayout: Swift.Sendable
+swift.conformance TestMeasure: Swift.Sendable
+swift.conformance TestPresentation: Swift.Equatable
+swift.conformance TestPresentation: Swift.Sendable
+swift.conformance TestResponses: Swift.Sendable
+swift.conformance TestScenario: Swift.Sendable
+swift.conformance TestStep.Result: Swift.Sendable
+swift.conformance TestStep.Source: Swift.Equatable
+swift.conformance TestStep.Source: Swift.Hashable
+swift.conformance TestStep.Source: Swift.RawRepresentable
+swift.conformance TestStep.Source: Swift.Sendable
+swift.conformance TestStep: Swift.Sendable
+swift.conformance TestViewID: Swift.Equatable
+swift.conformance TestViewID: Swift.Hashable
+swift.conformance TestViewID: Swift.Sendable
 swift.conformance TestWindow: Swift.Sendable
-swift.conformance UserAct: Swift.CustomStringConvertible
-swift.conformance UserAct: Swift.Equatable
-swift.conformance UserAct: Swift.Sendable
-swift.enum UserAct: enum UserAct
-swift.enum.case UserAct.activate: case activate
-swift.enum.case UserAct.adjust(_:): case adjust(AccessibilityAdjustment)
-swift.enum.case UserAct.choose(_:): case choose(String)
-swift.enum.case UserAct.focus: case focus
-swift.enum.case UserAct.performAccessibilityAction(_:): case performAccessibilityAction(String)
-swift.enum.case UserAct.pickColor(_:): case pickColor(Color)
-swift.enum.case UserAct.pickDate(_:): case pickDate(CalendarDate)
-swift.enum.case UserAct.pickTime(_:): case pickTime(ClockTime)
-swift.enum.case UserAct.slide(to:): case slide(to: Double)
-swift.enum.case UserAct.step(up:): case step(up: Bool)
-swift.enum.case UserAct.submit: case submit
-swift.enum.case UserAct.tap(count:): case tap(count: Int)
-swift.enum.case UserAct.toggle: case toggle
-swift.enum.case UserAct.type(_:): case type(String)
-swift.init TestWindow.init(motion:_:): @MainActor convenience init(motion: Motion = .standard, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
-swift.method TestElement.perform(_:): @MainActor func perform(_ act: UserAct) async throws
+swift.conformance UserAction: Swift.CustomStringConvertible
+swift.conformance UserAction: Swift.Equatable
+swift.conformance UserAction: Swift.Sendable
+swift.enum TestDropPoint: enum TestDropPoint
+swift.enum TestDropResult: enum TestDropResult
+swift.enum TestStep.Source: enum Source
+swift.enum.case TestDropPoint.bottom: case bottom
+swift.enum.case TestDropPoint.center: case center
+swift.enum.case TestDropPoint.end: case end
+swift.enum.case TestDropPoint.point(_:): case point(Point)
+swift.enum.case TestDropPoint.start: case start
+swift.enum.case TestDropPoint.top: case top
+swift.enum.case TestDropResult.cancelled: case cancelled
+swift.enum.case TestDropResult.delivered: case delivered
+swift.enum.case TestDropResult.refused: case refused
+swift.enum.case TestStep.Source.driver: case driver
+swift.enum.case TestStep.Source.model: case model
+swift.init TestApplication.init(_:): @MainActor init<App>(_ application: @escaping @MainActor @Sendable () -> App) async throws where App : Application
+swift.init TestClock.init(): @MainActor init()
+swift.init TestConfiguration.init(layout:responses:): @MainActor init(layout: TestLayout? = nil, responses: TestResponses? = nil)
+swift.init TestLayout.init(size:): @MainActor init(size: Size)
+swift.init TestMeasure.init(size:firstBaseline:): init(size: Size, firstBaseline: Double? = nil)
+swift.init TestResponses.init(): @MainActor init()
+swift.init TestScenario.init(id:intent:page:steps:): @MainActor init(id: String, intent: String, page: @escaping @MainActor @Sendable () -> Page, steps: [TestStep])
+swift.init TestStep.Source.init(rawValue:): init?(rawValue: String)
+swift.init TestWindow.init(configuration:motionLaw:clock:_:): @MainActor convenience init(configuration: TestConfiguration, motionLaw law: MotionLaw = .standard, clock: TestClock? = nil, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
+swift.init TestWindow.init(motionLaw:clock:_:): @MainActor convenience init(motionLaw law: MotionLaw = .standard, clock: TestClock? = nil, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
+swift.method TestApplication.close(): @MainActor func close() async throws
+swift.method TestApplication.expectComplaint(_:): @discardableResult @MainActor func expectComplaint(_ code: Complaint.Code) throws -> Complaint
+swift.method TestApplication.firstWindow(): @MainActor func firstWindow() throws -> TestApplicationWindow
+swift.method TestApplication.openWindow(): @MainActor func openWindow() async throws -> TestApplicationWindow
+swift.method TestApplicationWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
+swift.method TestApplicationWindow.requestClose(): @MainActor func requestClose() async throws -> Bool
+swift.method TestClock.advance(by:step:): @MainActor func advance(by duration: Duration, step: Duration = .milliseconds(10)) async throws
+swift.method TestElement.count(_:activeOnly:): @MainActor func count(_ identifier: String, activeOnly: Bool = false) throws -> Int
+swift.method TestElement.drag(to:at:): @MainActor func drag(to target: TestElement, at point: TestDropPoint = .center) async throws -> TestDropResult
+swift.method TestElement.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
+swift.method TestElement.expect(_:_:): @MainActor func expect<Owner, Value>(_ member: ElementProperty<Owner, Value>, _ expected: Value?) throws where Owner : WornContract, Value : HostRepresentable, Value : Equatable
+swift.method TestElement.frame(): @MainActor func frame() throws -> Rect
+swift.method TestElement.hasFocus(): @MainActor func hasFocus() throws -> Bool
+swift.method TestElement.perform(_:): @MainActor func perform(_ action: UserAction) async throws
+swift.method TestElement.presentation(): @MainActor func presentation() throws -> TestPresentation
+swift.method TestElement.send(_:): @MainActor func send(_ action: UserAction) throws
 swift.method TestElement.value(_:): @MainActor func value<Owner, Value>(_ member: ElementProperty<Owner, Value>) throws -> Value? where Owner : WornContract, Value : HostRepresentable
+swift.method TestLayout.measure(_:_:): @MainActor mutating func measure(_ identifier: String, _ body: @escaping (LayoutProposal) -> TestMeasure)
+swift.method TestResponses.chooseAction(_:): @MainActor mutating func chooseAction(_ reply: @escaping @MainActor @Sendable (TestResponses.Question) async throws -> Int?)
+swift.method TestResponses.confirm(_:): @MainActor mutating func confirm(_ reply: @escaping @MainActor @Sendable (TestResponses.Question) async throws -> Bool)
+swift.method TestResponses.file(named:contents:): @MainActor mutating func file(named name: String, contents bytes: [UInt8]) -> ChosenFile
+swift.method TestResponses.openFiles(_:): @MainActor mutating func openFiles(_ reply: @escaping @MainActor @Sendable (TestResponses.FileRequest) async throws -> [ChosenFile])
+swift.method TestResponses.saveFile(_:): @MainActor mutating func saveFile(_ reply: @escaping @MainActor @Sendable (TestResponses.FileRequest) async throws -> ChosenFile?)
+swift.method TestResponses.send(_:): @MainActor mutating func send(_ reply: @escaping @MainActor @Sendable (HTTPRequest) async throws -> HTTPResponse)
+swift.method TestResponses.share(_:): @MainActor mutating func share(_ reply: @escaping @MainActor @Sendable (TestResponses.ShareRequest) async throws -> ShareResult)
+swift.method TestScenario.run(configuration:): @discardableResult @MainActor func run(configuration: TestConfiguration = .init()) async throws -> [TestStep.Result]
+swift.method TestWindow.checkForUnhandledErrors(): @MainActor func checkForUnhandledErrors() throws
 swift.method TestWindow.close(): @MainActor func close() async throws
+swift.method TestWindow.count(_:activeOnly:): @MainActor func count(_ identifier: String, activeOnly: Bool = false) throws -> Int
 swift.method TestWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
-swift.method TestWindow.element(_:): @MainActor func element<Target>(_ aim: Aim<Target>) throws -> TestElement
+swift.method TestWindow.element(_:): @MainActor func element<Target>(_ handle: Control<Target>) throws -> TestElement where Target : View
+swift.method TestWindow.expectComplaint(_:): @discardableResult @MainActor func expectComplaint(_ code: Complaint.Code) throws -> Complaint
+swift.method TestWindow.flush(): @MainActor func flush() async throws
+swift.method TestWindow.perform(_:): @MainActor func perform(_ press: KeyPress) async throws
+swift.method TestWindow.presentation(_:): @MainActor func presentation(_ id: TestViewID) -> TestPresentation?
+swift.method TestWindow.requestClose(): @MainActor func requestClose() async throws -> Bool
+swift.method TestWindow.resize(to:): @MainActor func resize(to size: Size) async throws
+swift.method TestWindow.send(_:): @MainActor func send(_ press: KeyPress) throws
+swift.property TestClock.now: @MainActor var now: Duration { get }
+swift.property TestConfiguration.layout: @MainActor var layout: TestLayout?
+swift.property TestConfiguration.responses: @MainActor var responses: TestResponses?
 swift.property TestElement.description: @MainActor var description: String { get }
+swift.property TestFailure.code: let code: TestFailure.Code?
 swift.property TestFailure.description: let description: String
-swift.property UserAct.description: var description: String { get }
+swift.property TestLayout.size: @MainActor var size: Size { get }
+swift.property TestMeasure.firstBaseline: let firstBaseline: Double?
+swift.property TestMeasure.size: let size: Size
+swift.property TestPresentation.accessibilityPresence: let accessibilityPresence: AccessibilityPresence?
+swift.property TestPresentation.generation: let generation: UInt64
+swift.property TestPresentation.id: let id: TestViewID
+swift.property TestPresentation.opacity: let opacity: Double
+swift.property TestPresentation.rotation: let rotation: Double
+swift.property TestPresentation.scaleX: let scaleX: Double
+swift.property TestPresentation.scaleY: let scaleY: Double
+swift.property TestPresentation.takesInput: let takesInput: Bool
+swift.property TestPresentation.translation: let translation: Point
+swift.property TestResponses.FileRequest.contents: let contents: [UInt8]
+swift.property TestResponses.FileRequest.name: let name: String
+swift.property TestResponses.FileRequest.types: let types: [FileType]
+swift.property TestResponses.Question.choices: let choices: [String]
+swift.property TestResponses.Question.message: let message: String?
+swift.property TestResponses.Question.title: let title: String?
+swift.property TestResponses.ShareRequest.address: let address: String?
+swift.property TestResponses.ShareRequest.text: let text: String?
+swift.property TestScenario.id: @MainActor let id: String
+swift.property TestScenario.intent: @MainActor let intent: String
+swift.property TestStep.Result.number: let number: Int
+swift.property TestStep.Result.source: let source: TestStep.Source
+swift.property TestStep.Result.target: let target: String
+swift.property TestWindow.complaints: @MainActor var complaints: [Complaint] { get }
+swift.property TestWindow.steps: @MainActor var steps: Int { get }
+swift.property UserAction.description: var description: String { get }
+swift.struct TestApplicationWindow: @MainActor struct TestApplicationWindow
+swift.struct TestConfiguration: @MainActor struct TestConfiguration
 swift.struct TestElement: @MainActor struct TestElement
+swift.struct TestFailure.Code: struct Code
 swift.struct TestFailure: struct TestFailure
+swift.struct TestLayout: @MainActor struct TestLayout
+swift.struct TestMeasure: struct TestMeasure
+swift.struct TestPresentation: struct TestPresentation
+swift.struct TestResponses.FileRequest: struct FileRequest
+swift.struct TestResponses.Question: struct Question
+swift.struct TestResponses.ShareRequest: struct ShareRequest
+swift.struct TestResponses: @MainActor struct TestResponses
+swift.struct TestScenario: @MainActor struct TestScenario<Page> where Page : View
+swift.struct TestStep.Result: struct Result
+swift.struct TestStep: @MainActor struct TestStep
+swift.struct TestViewID: struct TestViewID
+swift.struct UserAction: struct UserAction
+swift.type.method TestResponses.file(named:): @MainActor static func file(named name: String) -> ChosenFile
+swift.type.method TestStep.expect(_:_:_:): @MainActor static func expect<Owner, Value>(_ identifier: String, _ member: ElementProperty<Owner, Value>, _ expected: Value?) -> TestStep where Owner : WornContract, Value : HostRepresentable, Value : Equatable
+swift.type.method TestStep.perform(_:on:): @MainActor static func perform(_ action: UserAction, on identifier: String) -> TestStep
+swift.type.method UserAction.adjust(_:): static func adjust(_ step: AccessibilityAdjustment) -> UserAction
+swift.type.method UserAction.choose(_:): static func choose(_ words: String) -> UserAction
+swift.type.method UserAction.drag(to:): static func drag(to point: Point) -> UserAction
+swift.type.method UserAction.performAccessibilityAction(_:): static func performAccessibilityAction(_ name: String) -> UserAction
+swift.type.method UserAction.pickColor(_:): static func pickColor(_ color: Color) -> UserAction
+swift.type.method UserAction.pickDate(_:): static func pickDate(_ day: LocalDate) -> UserAction
+swift.type.method UserAction.pickTime(_:): static func pickTime(_ time: LocalTime) -> UserAction
+swift.type.method UserAction.pressDown(at:): static func pressDown(at point: Point) -> UserAction
+swift.type.method UserAction.selectText(_:): static func selectText(_ selection: TextSelection) -> UserAction
+swift.type.method UserAction.slide(to:): static func slide(to value: Double) -> UserAction
+swift.type.method UserAction.step(up:): static func step(up: Bool) -> UserAction
+swift.type.method UserAction.tap(count:): static func tap(count: Int) -> UserAction
+swift.type.method UserAction.type(_:): static func type(_ words: String) -> UserAction
+swift.type.property TestFailure.Code.ambiguous: static let ambiguous: TestFailure.Code
+swift.type.property TestFailure.Code.handlerFailed: static let handlerFailed: TestFailure.Code
+swift.type.property TestFailure.Code.inactive: static let inactive: TestFailure.Code
+swift.type.property TestFailure.Code.mismatch: static let mismatch: TestFailure.Code
+swift.type.property TestFailure.Code.notFound: static let notFound: TestFailure.Code
+swift.type.property TestFailure.Code.unexpectedComplaint: static let unexpectedComplaint: TestFailure.Code
+swift.type.property TestFailure.Code.unsupportedAction: static let unsupportedAction: TestFailure.Code
+swift.type.property TestFailure.Code.windowClosed: static let windowClosed: TestFailure.Code
+swift.type.property UserAction.activate: static let activate: UserAction
+swift.type.property UserAction.cancelPress: static let cancelPress: UserAction
+swift.type.property UserAction.focus: static let focus: UserAction
+swift.type.property UserAction.lift: static let lift: UserAction
+swift.type.property UserAction.submit: static let submit: UserAction
+swift.type.property UserAction.toggle: static let toggle: UserAction

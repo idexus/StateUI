@@ -10,7 +10,7 @@ final class WalkHandlerTests: XCTestCase {
         let gate = Gate(.runConcurrently)
         let renders = Renders()
         func tree(_ value: Int) -> Node {
-            Text("same").onChanged(value, gate: gate) {
+            Text("same").onChanged(value, policy: .through(gate)) {
                 try await Task.sleep(for: .seconds(60))
             }.node
         }
@@ -23,14 +23,14 @@ final class WalkHandlerTests: XCTestCase {
         await gate.endEveryRun()
     }
 
-    func testRemovingAVisualStateListenerCancelsItsRunningHandler() async throws {
+    func testRemovingAControlStateListenerCancelsItsRunningHandler() async throws {
         let gate = Gate(.runConcurrently)
         let renders = Renders()
         func tree(_ enabled: Bool, listening: Bool) -> Node {
             let control = Button("same").isEnabled(enabled)
-                .visualState(.disabled) { $0.opacity(0.5) }
+                .controlState(.disabled) { $0.opacity(0.5) }
             if listening {
-                return control.onVisualStateChanged(gate: gate) { _ in
+                return control.onControlStateChanged(policy: .through(gate)) { _ in
                     try await Task.sleep(for: .seconds(60))
                 }.node
             }
@@ -41,14 +41,14 @@ final class WalkHandlerTests: XCTestCase {
         XCTAssertTrue(gate.isBusy)
         renders.render(tree(false, listening: false))
         await gate.waitWhileBusy()
-        XCTAssertFalse(gate.isBusy, "a removed visual-state listener still owns a running handler")
+        XCTAssertFalse(gate.isBusy, "a removed control-state listener still owns a running handler")
         await gate.endEveryRun()
     }
 
     func testRemovingANativeEventCancelsItsRunningHandler() async throws {
         let gate = Gate(.runConcurrently)
         let renders = Renders()
-        let patch = renders.render(Button("same").onClicked(gate: gate) {
+        let patch = renders.render(Button("same", policy: .through(gate)) {
             try await Task.sleep(for: .seconds(60))
         }.node)
         let clicked = try XCTUnwrap(patch.events?["clicked"])
@@ -63,10 +63,10 @@ final class WalkHandlerTests: XCTestCase {
     func testARetiredOwnerCannotStartQueuedWork() {
         let owner = RunOwner()
         var ran = false
-        let fired = Fired(run: { ran = true }, owner: owner)
+        let found = FoundHandler(run: { ran = true }, owner: owner)
         owner.orphan()
 
-        Renderer.shared.run(fired)
+        Renderer.shared.run(found)
 
         XCTAssertFalse(ran, "queued work must not revive a removed handler")
     }
@@ -75,7 +75,7 @@ final class WalkHandlerTests: XCTestCase {
         let gate = Gate(.runConcurrently)
         let renders = Renders()
         func number(_ value: Int) -> Node {
-            Text("same").onChanged(value, gate: gate) {
+            Text("same").onChanged(value, policy: .through(gate)) {
                 try await Task.sleep(for: .seconds(60))
             }.node
         }
@@ -83,7 +83,7 @@ final class WalkHandlerTests: XCTestCase {
         renders.render(number(1))
         XCTAssertTrue(gate.isBusy)
 
-        renders.render(Text("same").onChanged("new", gate: gate) {
+        renders.render(Text("same").onChanged("new", policy: .through(gate)) {
             try await Task.sleep(for: .seconds(60))
         }.node)
         await gate.waitWhileBusy()

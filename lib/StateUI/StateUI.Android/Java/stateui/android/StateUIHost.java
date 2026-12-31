@@ -4,6 +4,7 @@
 package stateui.android;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
 import android.view.Menu;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -43,11 +44,13 @@ final class StateUIHost {
     /** A screen reader performed one of a view's actions, by its words: whether the view took it. */
     static native boolean accessibilityActed(long view, String action);
 
+    /** A screen reader asked for a split button's menu by its arrow's action: whether the button opened it. */
+    static native boolean arrowAsked(long view);
+
     /** A screen reader stepped a view up or down: whether the view took the step. */
     static native boolean accessibilityStepped(long view, boolean up);
 
-    /** A tab was chosen, by its place among the tabs. */
-    static native void tabSelected(long view, int tab);
+    static native boolean dividerAdjusted(long view, double value);
 
     /** One of a view's menu items was chosen - a bar's action, a context menu's item - by its place among them. */
     static native void menuChose(long view, int item);
@@ -59,7 +62,7 @@ final class StateUIHost {
     static native boolean keyTaken(boolean down, int code, int character, int meta);
 
     /** The user asks for a view's context menu - a long press, a secondary click - for Swift to write into `menu`. */
-    static native void menuOpening(long view, Menu menu);
+    static native void opensMenu(long view, Menu menu);
 
     /** A switch was turned on or off. */
     static native void toggled(long view, boolean on);
@@ -81,6 +84,12 @@ final class StateUIHost {
 
     /** A field's words changed; {@code text} is all of them, {@code composing} while an input method composes some. */
     static native void textChanged(long view, String text, boolean composing);
+
+    /**
+     * A field's selection moved to the UTF-16 units from {@code start} to {@code end}; {@code composing} while an
+     * input method composes some of its words.
+     */
+    static native void selectionChanged(long view, int start, int end, boolean composing);
 
     /** The user submitted a field. */
     static native void submitted(long view);
@@ -124,8 +133,14 @@ final class StateUIHost {
     /** A request was answered - its status, its headers as names and values in turn, its body - or failed, why. */
     static native void requestAnswered(long ticket, int status, String[] headers, byte[] body, String failure);
 
+    /** The picture read under `ticket` beside the UI thread: its bitmap, or null where none was read. */
+    static native void pictureRead(long ticket, Bitmap bitmap);
+
     /** A drag between views told the view: `StateUIDrags`'s kind, and the words a drop carried. */
     static native void dragHeard(long view, int kind, String words);
+
+    /** A private value dragged: its phase (StateUIDrags), where it stands in pixels of the window. */
+    static native void partDragged(long view, int phase, float x, float y);
 
     /** Documents another application dragged here were let go over the view, by their addresses and names. */
     static native void filesDragged(long view, String[] addresses, String[] names);
@@ -134,9 +149,11 @@ final class StateUIHost {
     static native void launched(long ticket, boolean taken);
 
     /**
-     * What the user did to a view, as `StateUIGestures` numbers its kind: a tap and its place in its run; a pinch's
-     * phase, its scale since the last and where it is centered; the pointer entering, moving, pressing, releasing or
-     * leaving, and where - all in points.
+     * What the user did to a view, as `StateUIGestures` numbers its kind: a tap, `phase` the milliseconds since the
+     * view's gestures were made and the point of the screen it hit - the Swift host counts its run; a pinch's phase,
+     * its scale since the last and where it is centered; a button's press, its phase, where it is in the view and
+     * whether a finger pressed (`z`); the pointer entering or leaving, and moving or releasing where it is in the view
+     * - every place in points.
      */
     static native void gestured(long view, int kind, int phase, float x, float y, float z);
 
@@ -148,11 +165,11 @@ final class StateUIHost {
 
     /**
      * A finger on a layout a hand moves - down, moved, let go or taken away - where it stands on the screen and in
-     * the view, in points, the last lifting at the hand's speed; whether the layout has the hand, by the host layer's
-     * rule, which then takes the rest of the touch.
+     * the view, in points, the last lifting at the hand's velocity; whether the layout has the hand, by the host
+     * layer's rule, which then takes the rest of the touch.
      */
     static native boolean finger(
-        long view, int phase, int finger, float x, float y, float inViewX, float inViewY, float speedX, float speedY);
+        long view, int phase, int finger, float x, float y, float inViewX, float inViewY, float velocityX, float velocityY);
 
     /**
      * Two fingers over a layout that turns with them - begun, moved, lifted or taken away - where each stands in the
@@ -160,11 +177,17 @@ final class StateUIHost {
      */
     static native void fingers(long view, int phase, float firstX, float firstY, float secondX, float secondY);
 
-    /** A wheel's notch over a layout, as what it moved under the hand, in points; whether the layout took it. */
+    /**
+     * A wheel's notches over a layout, across and down - as many as Android's scroll axes count, a part of one for a
+     * fine wheel; whether the layout took them.
+     */
     static native boolean notched(long view, float x, float y);
 
     /** A view took the keyboard's focus, or lost it. */
     static native void focusChanged(long view, boolean focused);
+
+    /** The focus moved somewhere in the window. */
+    static native void focusMoved();
 
     /** The zone, the clock, the battery, the network or an accessibility setting changed: the host reads them again. */
     static native void environmentChanged();
@@ -199,11 +222,17 @@ final class StateUIHost {
     /** An ItemsView's recycler let a cell go into its pool. */
     static native void itemLetGo(long view, long cell);
 
+    /** The user took control of the collection's scroll position. */
+    static native void itemsUserScrolled(long view);
+
+    /** An ItemsView rests laid out after the program's scroll; whether it holds the item scrolled to still. */
+    static native boolean itemsAtRest(long view);
+
     /** The entries in an ItemsView's view, once a scroll or a layout is over. */
     static native void itemsShowing(long view, String[] identities);
 
-    /** How far an item of an ItemsView moves, in pixels, to stand where an anchor says in the room given. */
-    static native int itemsDistance(long view, int anchor, int start, int end, int boxStart, int boxEnd);
+    /** How far an item of an ItemsView moves, in pixels, to stand where an alignment says in the room given. */
+    static native int itemsDistance(long view, int alignment, int start, int end, int boxStart, int boxEnd);
 
     /** The window's views were laid out or scrolled: what stands where may have moved. */
     static native void laidOut();

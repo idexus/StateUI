@@ -48,7 +48,7 @@ struct InspectedPass {
     var own: Double = 0
 
     /// The host's half, once it has reported.
-    var host: InspectedHost?
+    var applied: InspectedApply?
 }
 
 /// One composed view a render reached.
@@ -86,7 +86,7 @@ struct InspectedEntry {
 }
 
 /// What the host reported about applying one message.
-struct InspectedHost {
+struct InspectedApply {
     /// Microseconds applying it to the controls.
     var apply: Double
 
@@ -336,11 +336,11 @@ enum Inspection {
     }
 
     /// The host's half of one message.
-    static func applied(generation: Int32, _ host: InspectedHost) {
-        var host = host
+    static func applied(generation: Int32, _ applied: InspectedApply) {
+        var applied = applied
 
         if waiting?.generation == generation {
-            host.scenes = waiting!.scenes
+            applied.scenes = waiting!.scenes
         }
 
         waiting = nil
@@ -349,7 +349,7 @@ enum Inspection {
             return
         }
 
-        passes[index].host = host
+        passes[index].applied = applied
 
         if logging {
             log += text(of: passes[index])
@@ -391,7 +391,7 @@ enum Inspection {
 
         head += " · Swift \(whole(pass.describe))"
 
-        if let host = pass.host {
+        if let host = pass.applied {
             head += " · host \(whole(host.apply)), \(host.nodes) nodes, \(host.made) made, \(host.kept) kept"
         }
 

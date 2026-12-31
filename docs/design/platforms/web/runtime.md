@@ -10,11 +10,11 @@ frames, the DOM elements, the browser's layout, and the window.
 
 ## The Web runtime
 
-`WebRenderer` holds the host layer's runtime (`HostRuntime`), which holds the
+`WebRuntime` holds the host layer's runtime (`HostRuntime`), which holds the
 elements every runtime holds alike: the core link, the intake, the mounted
 tree whose native halves are `WebElement`s, the pump, the animator and what
 follows it, and the display cycle on the page's frame clock. It is the
-runtime's `HostPresenter` - after a render that touched the chrome it shows
+runtime's `RuntimeToolkit` - after a render that touched the chrome it shows
 the window, and after every render and a frame's walk it says the page may
 have moved. An act the host does not perform yet
 fails at once, so a handler awaiting it goes on.
@@ -76,6 +76,22 @@ replaces the one asked for before: at once where work is left, or when a
 sleep comes due. One thread runs everything, and the browser's event loop is
 its loop ([WebAssembly](../../core/concurrency.md#webassembly)).
 
+The wake test delays the first long timer across frames. Once the timer
+is armed, the test lets the page run until the callback fires, with a
+deadline. A synthetic host step would enter Swift again and replace the
+pending timer. Each request before and after the callback must use the
+browser's maximum delay while the sleeper still has that much time left.
+
+The browser raises some events from inside a call: a frame's document loads
+as its element is put in the page, in the middle of the turn that lays the
+page out - and that turn runs in the body of the call that asked for it, a
+press's handler, before the call ends. So the relay counts the calls that
+stand open (`WebRelay.entry`): one made inside another is a part of the
+outer one, and what runs after a call - the turn, the layouts placed, the
+views saying where they stand - runs once, as the outermost ends. The trap
+is ending the inner call as any other: a view put in the page, and not yet
+given its size, would say a frame its layout never gave it.
+
 Words read back - a field's value - are read in two steps: the relay encodes
 them and answers their length, and Swift hands it a buffer of that length to
 copy them into.
@@ -96,8 +112,8 @@ application's custom element hears its own `closed` or `focus`. What the
 relay reads for the host out of one event or more - Return that commits no
 input method's words, the keyboard coming into an element or leaving it, a
 popover taken down, a key for a shortcut - crosses as a number of a Swift
-enum (`WebHearing`), as every closed vocabulary the two share does: a
-canvas's operations, a pointer's kind, a frame's step, a color scheme. The
+enum (`WebListenerKind`), as every closed vocabulary the two share does: a
+canvas's operations, a pointer's kind, a frame's step, a theme. The
 relay holds each as an object whose names and numbers mirror its enum's
 cases, marked `// Swift: <Enum>`, and switches over those names, never over a
 bare number; `RelayVocabularyTests` holds both. What only Swift knows, it
@@ -209,19 +225,27 @@ with no fragment is a start with no link. A fragment's move is never the way
 back: the browser moves its history for it too, and the host takes a move of
 its history for its way back only where the fragment stayed.
 
+## A link into the page
+
+A `Link` whose address is a fragment - `#sample/tap`, the application's own
+link on the Web - stands as the page's own address: its `href` written as it
+is, and followed by the browser in place as it is clicked, so the fragment
+moves and the page hears it as [a link opened](#a-link-opened). Every other
+address the host layer opens as a launch does, in place of the browser's
+following, and only where it names a scheme the page may open.
+
 ## The clipboard
 
 The clipboard is the browser's: words are written as the page's text, and
 read through the browser's own permission, the act answered once the browser
 answers - its words, nothing where it holds none, or why it refused. A page
-served over plain http has no clipboard, and its read fails with that reason.
+without clipboard access fails the act. Both reading and writing await the browser’s response.
 
 ## Sharing
 
 What the user shares is the browser's share sheet, where it has one: the words
-as the shared text and the address as its URL. Sent on, it answers shared; a
-user's cancel answers not shared; a browser with none fails the act with that
-reason.
+as the shared text and the address as its URL. A resolved promise gives `.completed`. The browser's
+`AbortError` gives `.cancelled`. Other errors and a missing sheet fail the act.
 
 ## Files
 
@@ -257,7 +281,7 @@ to answer from its own files, by name, and records what it would open.
 ## Motion
 
 A property travels on the page where its view presents it: the host layer's
-surface (`TransitionSurface`) names what, element type by element type, and
+surface (`TravelingProperties`) names what, element type by element type, and
 each frame's value is written as the element's style like any other. A
 window's place and size arrive at once - the browser keeps its window. Where
 the user asks for less motion (`prefers-reduced-motion`), everything arrives
@@ -270,7 +294,7 @@ shown in the page's whole room, a grid of one cell that the page's arrangement
 fills, and the page the user sees names the browser's tab.
 
 The window's phases are the page's, told to the host layer's lifecycle
-(`ApplicationLifecycle`) as the browser tells them: the window is put away
+(`SessionPhases`) as the browser tells them: the window is put away
 while the page's tab hides - it stops, and resumes as the tab shows - and it
 is in front while the page holds the keyboard; the browser leaving the page
 ends it - but a page the browser keeps to come back to, its back-forward
@@ -300,16 +324,50 @@ and a window's phases are the notices the driver gives - a member proven
 through them is the host's own, ✓, whatever element the act is done on. A
 keyboard a case stands the page under is told the host as a phone's browser
 tells it - the visible part of the page that much shorter than the page's
-viewport, at its own scale (`WebRenderer.viewportMoved`) - and a case that
+viewport, at its own scale (`WebRuntime.viewportMoved`) - and a case that
 told of one leaves none to the next.
+
+The run's browser samples no allocation
+(`--disable-features=GwpAsanMalloc,GwpAsanPartitionAlloc`). Chrome turns its
+memory sampler on in a process it picks at random, and records the stack of
+each allocation it samples; on Linux that record scans past the last frame it
+finds, as far as the thread's own stack goes. The suite's `main` runs on a
+WebAssembly stack of its own, which ends long before: the scan reads the
+guard page behind it, the renderer ends with a segmentation fault and the
+controller is told the page crashed, at whichever class the sampler met.
+With no sampler a run is the same every time. An application's program runs
+on the thread's own stack - `start` without `suspends` - where the scan ends
+as it should.
 
 The driver measures an element where the mouse will find it. The mouse
 reaches the page a moment after the measure - the controller's answer, then
 the browser's own input - so what still moves is measured once it has come:
 every picture loaded and standing at its size, and every animation of the
 page's that ends, on the element or on one holding it, changing where or how
-large it stands - a sheet rising, a page arriving (`stateui.still`). A press
-aimed at a button on a sheet still rising lands where the button stood.
+large it stands - a sheet rising, a page arriving, a question rising as it
+opens (`stateui.still`). A press aimed at a button on a sheet still rising
+lands where the button stood, and an answer pressed on a question still
+rising answers nothing: the question stays open, and the next answer is
+taken for it.
+
+Before activating a control or reading a toolbar's overflow, the driver
+waits for the layout's children to reach their places. A moving sibling
+can cover the button between press and release even when the button
+itself stands still. StateUI moves these views on its own frames, so
+the browser's animation list cannot tell when they stop. A test that
+advances its clock by hand chooses the moment of input itself.
+
+A click is aimed as the user aims it: the driver clicks an element once its
+middle is the element's own, waiting while something still moving stands over
+it. A click whose aim never lands - the element stands outside the window, or
+something else stands at its middle - is not made: the driver throws
+`MissedAim`, naming the element, its middle, the window's size and what stands
+there, and the case fails by it rather than going on with a click that reached
+nothing. An element that takes no pointer itself
+([what takes no input](input.md#what-takes-no-input)) is clicked through
+where it stands in the window, the click going to what lies under it. A
+window's menus are read as its bar offers them, behind its More - none where
+the bar shows no More, which no user can click.
 
 XCTest's own loop runs on Swift's cooperative executor and awaits MainActor
 between its tests. Once a host runs, MainActor's executor is the UI thread's,
@@ -325,10 +383,10 @@ hand takes no frame of the browser's.
 ## The module's size
 
 A page downloads the application's module before anything shows, so its size
-is the Web's first cost. A release head links with `--strip-debug`
-([The build](../../tooling/web-heads.md#the-build)): no DWARF, while the name
-section stays, so a trap still names its functions. A server sends the module compressed; the size that
-counts is the module gzipped.
+is the Web's first cost. A release head [compiles for size with `-Osize`,
+links without DWARF and compacts relocations](../../tooling/web-heads.md#the-build). It keeps the
+name section so a trap still names its functions. A server sends the
+module compressed. The size that counts is the module gzipped.
 
 `stateui repo web-size check` builds each application's release head
 and holds its module, gzipped at level 9, within the application's budget -
@@ -337,9 +395,15 @@ past its budget fails the run: what grew it is found, or the budget is raised
 in the same change, with the reason. One a twentieth or more under its budget
 says so, and the budget comes down with it, so a gain stays won.
 
+`Date` in the pickers of a moment is some 36 KB of it, compressed, in every
+application: `FoundationEssentials` is linked for the type alone, and nothing
+of the library calls its calendar, its formats or its coders, which would be
+megabytes. What an application's own `import Foundation` brings is its own
+([what it weighs on the Web](../../../concepts/dates-and-time.md#what-it-weighs-on-the-web)).
+
 A generic function is compiled once for each type it is called with. One
 the library calls with every member's or every contract's type - a hundred
 of them - keeps its body non-generic behind a generic call that only names
-the type (`Node(contract:)`, `Wearing.takes`, `ContractNames.claim`, a
+the type (`Node(contract:)`, `WornMembers.takes`, `ContractNames.claim`, a
 state's write asking `HandlerRun`): the body stands in the module once, not a
 hundred times.

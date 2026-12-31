@@ -34,7 +34,7 @@ extension HostApplicationInfo {
     /// the application: its name shown, identifier, version and build; nil where `bytes` are no such file.
     /// Design: docs/design/tooling/projects.md#a-head-carries-what-the-application-is
     public init?(applicationFile bytes: [UInt8]) {
-        var parser = ValueText.Parser(bytes: bytes)
+        var parser = JSONText.Parser(bytes: bytes)
         guard case .object(let fields)? = parser.document() else { return nil }
         let words = { (key: String) -> String? in
             guard case .string(let value)? = fields.first(where: { $0.key == key })?.value else { return nil }

@@ -13,14 +13,19 @@ final class HostActsTests: XCTestCase {
     /// answered in minutes, and a zone nobody knows fails with its name.
     func testTheTimeIsAskedAndAnsweredAlike() {
         XCTAssertEqual(
-            HostActs.currentTime(LocalTime(year: 2026, month: 7, day: 1, hour: 9, minute: 5, second: 30, millisecond: 250)),
+            HostActs.currentTime(LocalDateTime(
+                date: LocalDate(year: 2026, month: 7, day: 1),
+                time: LocalTime(hour: 9, minute: 5, second: 30, millisecond: 250))),
             [.numbers([2026, 7, 1, 9, 5, 30, 250])])
         let asked = HostActs.utcOffsetQuestion(HostActCall(
-            act: .utcOffset, arguments: [.string("Europe/Warsaw"), CalendarDate(year: 2026, month: 7, day: 1).propValue],
+            act: .utcOffset, arguments: [.string("Europe/Warsaw"), LocalDate(year: 2026, month: 7, day: 1).memberValue],
             completion: 1))
-        XCTAssertEqual(asked.zone, "Europe/Warsaw")
-        XCTAssertEqual(asked.day, CalendarDate(year: 2026, month: 7, day: 1))
-        XCTAssertNil(HostActs.utcOffsetQuestion(HostActCall(act: .utcOffset, arguments: [], completion: 1)).zone)
+        XCTAssertEqual(asked?.zone, "Europe/Warsaw")
+        XCTAssertEqual(asked?.day, LocalDate(year: 2026, month: 7, day: 1))
+        let bare = HostActs.utcOffsetQuestion(HostActCall(act: .utcOffset, arguments: [], completion: 1))
+        XCTAssertNotNil(bare)
+        XCTAssertNil(bare?.zone)
+        XCTAssertNil(bare?.day)
         XCTAssertEqual(HostActs.utcOffset(minutes: 120), [.number(120)])
         XCTAssertEqual(HostActs.unknownZone("Mars/Base").reason, "no time zone 'Mars/Base' is known")
     }
@@ -36,7 +41,7 @@ final class HostActsTests: XCTestCase {
     /// An application's own act is handed the values its contract declares and answers its own; a call carrying
     /// others fails with what the contract declares.
     func testAnApplicationsActTakesTheValuesItsContractDeclares() async throws {
-        let acts = InteropActs<String>()
+        let acts = RegisteredActs<String>()
         acts.add(InteropTestActs.greet) { name in "Hello, \(name)" }
         guard case .application(let perform)? = acts.performers[InteropTestActs.greet.token] else {
             return XCTFail("the act is not the application's")
@@ -52,13 +57,13 @@ final class HostActsTests: XCTestCase {
         }
     }
 
-    /// An aimed act is handed the control the host finds for the element named; an element the host shows
+    /// An act on a control is handed the control the host finds for the element named; an element the host shows
     /// otherwise, or one not on screen, fails with why, and an act nobody registered is not performed.
-    func testAnAimedActIsHandedItsElementsControl() async throws {
-        let acts = InteropActs<String>()
+    func testAnActOnAControlIsHandedItsElementsControl() async throws {
+        let acts = RegisteredActs<String>()
         acts.add(InteropWheelContract.shake, control: { view in view == "wheel" ? 7 : nil }) { control in "shook \(control)" }
-        guard case .aimed(let perform)? = acts.performers[InteropWheelContract.shake.token] else {
-            return XCTFail("the act is not aimed")
+        guard case .element(let perform)? = acts.performers[InteropWheelContract.shake.token] else {
+            return XCTFail("the act is not on an element")
         }
         let shaken = try await perform("wheel", [])
         XCTAssertEqual(shaken, [.string("shook 7")])
@@ -70,7 +75,7 @@ final class HostActsTests: XCTestCase {
         }
 
         let runtime = HostRuntime.still()
-        runtime.tree.apply(HostPatch(id: .manual("root"), type: .vStack), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("root"), type: .stack), complete: true)
         var said: [String] = []
         let gone = HostActCall(act: InteropWheelContract.shake.token, arguments: [.string("gone")], completion: nil)
         XCTAssertTrue(acts.perform(gone, in: runtime.tree, core: runtime.core, view: { _ in "wheel" }, log: { said.append($0) }))
@@ -80,12 +85,12 @@ final class HostActsTests: XCTestCase {
         XCTAssertFalse(acts.perform(unknown, in: runtime.tree, core: runtime.core, view: { _ in nil }, log: { _ in }))
     }
 
-    /// An aimed act queued before its control left the tree holds nothing of the control meanwhile and, beginning,
+    /// An act on a control queued before its control left the tree holds nothing of the control meanwhile and, beginning,
     /// fails with that rather than reach it; one whose control stands as it begins is handed the control.
-    func testAQueuedAimedActBeginsOnlyWhereItsControlStillStands() async throws {
+    func testAQueuedActOnAControlBeginsOnlyWhereItsControlStillStands() async throws {
         let runtime = HostRuntime.still()
-        runtime.tree.apply(HostPatch(id: .manual("wheel"), type: .vStack), complete: true)
-        let acts = InteropActs<Wheel>()
+        runtime.tree.apply(HostPatch(id: .named("wheel"), type: .stack), complete: true)
+        let acts = RegisteredActs<Wheel>()
         var spun = 0
         acts.add(InteropWheelContract.shake, control: { $0 }) { _ in spun += 1; return "spun" }
         var wheel: Wheel? = Wheel()
@@ -94,7 +99,7 @@ final class HostActsTests: XCTestCase {
         let call = HostActCall(act: InteropWheelContract.shake.token, arguments: [.string("wheel")], completion: nil)
 
         XCTAssertTrue(acts.perform(call, in: runtime.tree, core: runtime.core, view: { _ in wheel }, log: { said.append($0) }))
-        runtime.tree.apply(HostPatch(id: .manual("empty"), type: .vStack), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("empty"), type: .stack), complete: true)
         wheel = nil
         XCTAssertNil(dropped, "the queue holds no control the tree dropped")
         for _ in 0..<100 { await Task.yield() }
@@ -102,7 +107,7 @@ final class HostActsTests: XCTestCase {
         XCTAssertEqual(said.count, 1)
         XCTAssertTrue(said.first?.contains("left before") == true, "\(said)")
 
-        runtime.tree.apply(HostPatch(id: .manual("wheel"), type: .vStack), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("wheel"), type: .stack), complete: true)
         wheel = Wheel()
         XCTAssertTrue(acts.perform(call, in: runtime.tree, core: runtime.core, view: { _ in wheel }, log: { said.append($0) }))
         for _ in 0..<100 { await Task.yield() }
@@ -113,7 +118,7 @@ final class HostActsTests: XCTestCase {
     /// An act forgotten is not performed, and every other registration stands - a backend's acts, which a host's
     /// tests register once for the whole run, among them.
     func testAnActForgottenLeavesTheOthersStanding() {
-        let acts = InteropActs<String>()
+        let acts = RegisteredActs<String>()
         acts.add(InteropTestActs.greet) { name in "Hello, (name)" }
         acts.add(InteropWheelContract.shake, control: { _ in 7 }) { control in "\(control)" }
 
@@ -126,7 +131,7 @@ final class HostActsTests: XCTestCase {
     /// A second performer of one act is said: the first is replaced, which an application registering its act
     /// twice did not mean.
     func testASecondPerformerOfOneActIsSaid() {
-        let acts = InteropActs<String>()
+        let acts = RegisteredActs<String>()
         acts.add(InteropTestActs.greet) { name in "Hello, \(name)" }
         XCTAssertFalse(hasComplained("`\(InteropTestActs.greet.token)` was registered twice"))
 
@@ -144,7 +149,7 @@ final class HostActsTests: XCTestCase {
     }
 }
 
-/// A control an aimed act is handed, counted as it goes.
+/// A control an act on it is handed, counted as it goes.
 @MainActor private final class Wheel {}
 
 /// What a log wrote.
@@ -161,7 +166,7 @@ private enum InteropTestActs: ApplicationTier {
     static let members: [any ContractMember] = [greet]
 }
 
-/// A control of an application's own, with the act aimed at it.
+/// A control of an application's own, with the act on it.
 private enum InteropWheelContract: ElementContract {
     static let nodeType: NodeType = "Interop.Wheel"
 

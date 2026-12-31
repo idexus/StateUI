@@ -5,7 +5,9 @@ package stateui.android;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Typeface;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -19,20 +21,25 @@ import android.widget.TextView;
 
 /**
  * A Picker: Android's dropdown spinner. Its first row is the title, which the closed field shows while
- * nothing is chosen and the open list leaves out, so a choice is the row after its index.
+ * nothing is selected and the open list leaves out, so a selection is the row after its index.
  */
 final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterView.OnItemSelectedListener {
     private final long view;
     private final Rows rows = new Rows();
 
     private String[] options = new String[0];
+
+    /** What the closed field shows of each option's words, and each one's picture, null for none. */
+    private String[] shown = new String[0];
+    private Bitmap[] pictures = new Bitmap[0];
+    private int[] sides = new int[0];
     private String title = "";
 
     /**
-     * The row the program's choice stands on. Android reports a selection as it measures or lays the spinner
+     * The row the program's selection stands on. Android reports a selection as it measures or lays the spinner
      * out - the row it starts on first, then the program's - so a report of this row is an echo.
      */
-    private int chosenRow;
+    private int selectedRow;
 
     private boolean open;
 
@@ -46,23 +53,27 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
     StateUIPicker(Context context, long view) {
         super(context, Spinner.MODE_DROPDOWN);
         this.view = view;
+        setGravity(gravity);
         setAdapter(rows);
         setOnItemSelectedListener(this);
     }
 
-    /**
-     * The options - null where they stay - the title shown while nothing is chosen, and, where `writesChoice`,
-     * the chosen index, -1 for none.
-     */
     @Override
-    public void setChoices(String[] options, String title, int chosen, boolean writesChoice) {
-        if (options != null) this.options = options;
+    public void setOptions(
+            String[] options, String[] shown, Bitmap[] pictures, int[] sides, String title, int selectedIndex,
+            boolean writesSelection) {
+        if (options != null) {
+            this.options = options;
+            this.shown = shown;
+            this.pictures = pictures;
+            this.sides = sides;
+        }
         this.title = title;
         rows.notifyDataSetChanged();
-        if (!writesChoice) return;
+        if (!writesSelection) return;
 
-        chosenRow = chosen + 1;
-        if (getSelectedItemPosition() != chosenRow) setSelection(chosenRow);
+        selectedRow = selectedIndex + 1;
+        if (getSelectedItemPosition() != selectedRow) setSelection(selectedRow);
     }
 
     /**
@@ -78,6 +89,7 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
         typeface = face;
         fontFeatures = features;
         gravity = alignment | Gravity.CENTER_VERTICAL;
+        setGravity(gravity);
         rows.notifyDataSetChanged();
     }
 
@@ -108,8 +120,8 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View row, int position, long id) {
-        if (position == chosenRow || position == 0) return;
-        chosenRow = position;
+        if (position == selectedRow || position == 0) return;
+        selectedRow = position;
         StateUIHost.chose(view, position - 1);
     }
 
@@ -142,8 +154,12 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
 
         @Override
         public View getView(int position, View reuse, ViewGroup parent) {
-            TextView field = words(reuse, parent, android.R.layout.simple_spinner_item, position);
+            TextView field = words(
+                    reuse, parent, android.R.layout.simple_spinner_item, position, position == 0 ? title : shown[position - 1],
+                    position == 0 ? 0 : sides[position - 1]);
             if (position == 0) field.setTextColor(field.getHintTextColors());
+            // As wide as what it shows, which the spinner stands across the field: a picture stays with its words.
+            field.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
             return field;
         }
 
@@ -153,7 +169,9 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
          */
         @Override
         public View getDropDownView(int position, View reuse, ViewGroup parent) {
-            TextView row = words(reuse, parent, android.R.layout.simple_spinner_dropdown_item, position);
+            // A list is read: its rows say their words whatever the field shows.
+            TextView row = words(
+                    reuse, parent, android.R.layout.simple_spinner_dropdown_item, position, (String) getItem(position), 0);
             boolean title = position == 0;
             row.setLayoutParams(new AbsListView.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, title ? ViewGroup.LayoutParams.WRAP_CONTENT : madeHeight));
@@ -162,7 +180,7 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
             return row;
         }
 
-        private TextView words(View reuse, ViewGroup parent, int layout, int position) {
+        private TextView words(View reuse, ViewGroup parent, int layout, int position, String shown, int side) {
             TextView row;
             if (reuse instanceof TextView) {
                 row = (TextView) reuse;
@@ -178,12 +196,15 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
                     madeHeight = row.getLayoutParams().height;
                 }
             }
-            row.setText((String) getItem(position));
+            StateUIViews.show(
+                    row, (String) getItem(position), shown, position == 0 ? null : pictures[position - 1], side);
             row.setTextSize(textUnit, textSize > 0 ? textSize : madeSizes.get(layout));
             row.setTextColor(textColor != 0 ? ColorStateList.valueOf(textColor) : madeColors);
             row.setTypeface(typeface);
             row.setFontFeatureSettings(fontFeatures);
             row.setGravity(gravity);
+            // Android's rows run their words past as a marquee, which squeezes ones that just fit and cuts them measured again.
+            row.setEllipsize(TextUtils.TruncateAt.END);
             return row;
         }
     }

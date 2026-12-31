@@ -9,7 +9,7 @@ import UIKit
 /// A Button: UIKit's own, its configuration what the tree says - its caption and their look, an icon beside it, the
 /// box behind them and the room inside it; a tap is its click, and the press is heard as it goes down and is let go.
 @MainActor
-final class UIKitButtonView: UIButton {
+final class UIKitButtonView: UIKitLabelButton {
     /// What the button does when the user taps it, and as a press goes down and is let go.
     var onClicked: (() -> Void)?
     var onPressed: (() -> Void)?
@@ -17,8 +17,10 @@ final class UIKitButtonView: UIButton {
 
     private var look = TextLook()
 
-    /// The room between the button's edge and what it shows, as the tree gives it.
-    private var padding = UIButton.Configuration.plain().contentInsets
+    /// The form it is made in: UIKit's button, or a link - UIKit has no control of its own for one, so the plain
+    /// button with no room of its own, its words underlined in the system's link color, a link to VoiceOver.
+    /// Design: docs/design/platforms/uikit/controls.md#a-link
+    let kind: ButtonKind
 
     /// The arrow of a button holding a menu: a split button's at its trailing edge set off by a line, opening the
     /// menu; a mark after the words of a button whose tap opens it. Nil for a plain button.
@@ -43,11 +45,20 @@ final class UIKitButtonView: UIButton {
     private static let markWidth: CGFloat = 12
     private static let markGap: CGFloat = 6
 
-    init() {
-        super.init(frame: .zero)
-        configuration = .plain()
+    /// A button in the form `kind` says; `holdsContent` makes it for the views it stands in place of its words.
+    init(kind: ButtonKind = .button, holdsContent: Bool = false) {
+        self.kind = kind
+        var plain = UIButton.Configuration.plain()
+        // A button's words stand centered on every line; a link's keep the reading's start.
+        plain.titleAlignment = kind == .link ? .automatic : .center
+        if kind == .link {
+            plain.contentInsets = .zero
+            plain.baseForegroundColor = .link
+        }
+        super.init(plain, holdsContent: holdsContent)
+        if kind == .link { accessibilityTraits = .link }
         followTextSize()
-        addAction(UIAction { [weak self] _ in self?.onClicked?() }, for: .primaryActionTriggered)
+        addAction(UIAction { [weak self] _ in self?.tapped() }, for: .primaryActionTriggered)
         addAction(UIAction { [weak self] _ in self?.onPressed?() }, for: .touchDown)
         addAction(UIAction { [weak self] _ in self?.onReleased?() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
     }
@@ -58,38 +69,21 @@ final class UIKitButtonView: UIButton {
     }
 
     /// The button's words, and whether they stand beside its picture: out of sight, they name it to VoiceOver
-    /// through the host layer's words (`AccessibilityWords`).
+    /// through the host layer's words (`AccessibilityDescription`).
     private var words = ""
     private var showsWords = true
 
-    /// The words shown before the tree's last ones.
-    private var formerWords: String?
-
-    /// The size of new words the button holds back while its box grows to hold them, its former ones shown; nil
-    /// shows the tree's and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
-        didSet {
-            if heldWords == nil { formerWords = nil }
-            showWords()
-        }
-    }
-
-    /// The button's words; new ones while some are held back show at once.
+    /// The button's words.
     func setText(_ text: String) {
-        let former = words
         words = text
-        if text != former, heldWords != nil {
-            heldWords = nil
-        } else {
-            if text != former { formerWords = former }
-            showWords()
-        }
+        showWords()
         showLook()
     }
 
     private func showWords() {
-        let shown = heldWords == nil ? words : formerWords ?? words
-        let title = shown.isEmpty || !showsWords ? nil : shown
+        let shown = words
+        // A button holding content stands it in place of its words, which the host layer names it by.
+        let title = shown.isEmpty || !showsWords || contentLayout != nil ? nil : shown
         if configuration?.title != title { configuration?.title = title }
     }
 
@@ -103,55 +97,39 @@ final class UIKitButtonView: UIButton {
     }
 
     /// The icon, where it stands beside the words, the room between them, and whether the words stand beside it.
-    func setIcon(_ icon: UIImage?, position: IconPosition, spacing: Double?, showsText: Bool) {
+    func setIcon(_ icon: UIImage?, side: IconSide, spacing: Double?, showsWords: Bool) {
         configuration?.image = icon
-        showsWords = showsText
+        self.showsWords = showsWords
         showWords()
-        configuration?.imagePlacement = switch position {
-        case .start: .leading
+        configuration?.imagePlacement = Self.placement(of: side)
+        configuration?.imagePadding = spacing ?? 8
+    }
+
+    /// Where a button's picture stands of its words, on `side` of them.
+    static func placement(of side: IconSide) -> NSDirectionalRectEdge {
+        switch side {
+        case .automatic, .start: .leading
         case .top: .top
         case .end: .trailing
         case .bottom: .bottom
         }
-        configuration?.imagePadding = spacing ?? 8
     }
 
-    /// The outline the button's box follows, its corners rounded as the button is laid out; nil where the tree
-    /// says none, the platform's own corners standing.
-    private var boxShape: ContainerShape?
+    /// The button's own box, on its configuration.
+    private var box = UIKitButtonBox()
 
     /// Whether the button wears UIKit's filled configuration - the main action's - rather than its plain one.
     private var filled = false
 
-    /// What fills the button's box, its outline and its shape (`BoxArithmetic`): the configuration's background,
-    /// but for an oval, which its corners cannot draw - a face of the button's own then. A capsule's corners are half
-    /// its shorter side, as everywhere: UIKit's own capsule makes a button showing a picture alone a circle, whatever
-    /// its padding. What the tree leaves unsaid is the platform's own button's - filled in the tint where `accent`,
-    /// plain else: an empty fill there is the tint's.
-    func setBox(background: HostValue?, stroke: HostValue?, width: Double?, shape: HostValue?, accent: Bool = false) {
+    /// What fills the button's box, its outline and its shape (`UIKitButtonBox`): UIKit's own capsule makes a button
+    /// showing a picture alone a circle, whatever its padding, so a capsule is the box's. What the tree leaves unsaid
+    /// is the platform's own button's - filled in the tint where `accent`, plain else: an empty fill there is the tint's.
+    func setBox(background: MemberValue?, stroke: MemberValue?, width: Double?, shape: MemberValue?, accent: Bool = false) {
         wear(filled: accent)
-        let fill = background.flatMap(UIColor.init(stateUI:))
-        let outline = BoxArithmetic.outlineWidth(stroke: stroke, width: width)
-        let line = outline > 0 ? UIKitBrush(stroke).lineColor : nil
-        let outlined = BoxArithmetic.outline(shape)
-        let oval = outlined == .ellipse
-        let own = accent ? UIButton.Configuration.filled() : .plain()
-        var box = own.background
-        if oval {
-            box.customView = UIKitOvalFace(fill: fill, stroke: line, width: outline)
-            box.backgroundColor = .clear
-        } else {
-            if let fill { box.backgroundColor = fill }
-            if let line {
-                box.strokeWidth = outline
-                box.strokeColor = line
-            }
-        }
-        boxShape = shape == nil ? nil : outlined
         guard var next = configuration else { return }
-        next.background = box
-        next.cornerStyle = boxShape == nil ? own.cornerStyle : .fixed
-        if let radius = cornerRadius() { next.background.cornerRadius = radius }
+        box.dress(
+            &next, own: accent ? .filled() : .plain(), fill: background, stroke: stroke, width: width, shape: shape,
+            in: bounds)
         if next != configuration { configuration = next }
     }
 
@@ -159,52 +137,33 @@ final class UIKitButtonView: UIButton {
     private func wear(filled: Bool) {
         guard filled != self.filled, let standing = configuration else { return }
         self.filled = filled
-        var next = filled ? UIButton.Configuration.filled() : .plain()
-        next.title = standing.title
-        next.image = standing.image
-        next.imagePlacement = standing.imagePlacement
-        next.imagePadding = standing.imagePadding
-        next.titleLineBreakMode = standing.titleLineBreakMode
-        next.titleTextAttributesTransformer = standing.titleTextAttributesTransformer
-        next.imageColorTransformer = standing.imageColorTransformer
-        next.contentInsets = standing.contentInsets
-        next.baseForegroundColor = standing.baseForegroundColor
-        configuration = next
+        configuration = UIKitButtonBox.rebased(standing, on: filled ? .filled() : .plain())
     }
 
     /// Stands the words in the system's red, as UIKit marks an action that destroys something, or in the
     /// configuration's own color.
     func setCriticalWords(_ critical: Bool) {
-        let words: UIColor? = critical ? .systemRed : nil
+        let words: UIColor? = critical ? .systemRed : kind == .link ? .link : nil
         if configuration?.baseForegroundColor != words { configuration?.baseForegroundColor = words }
     }
 
     /// Rounds the box's corners as its outline says in the button's bounds.
     private func roundCorners() {
-        guard let radius = cornerRadius(), configuration?.background.cornerRadius != radius else { return }
+        guard let radius = box.cornerRadius(in: bounds), configuration?.background.cornerRadius != radius else { return }
         configuration?.background.cornerRadius = radius
-    }
-
-    /// The box's corners as its outline says in the button's bounds; nil where the tree gives it no outline.
-    private func cornerRadius() -> CGFloat? {
-        boxShape.map { CGFloat(BoxArithmetic.cornerRadius(of: $0, width: bounds.width, height: bounds.height)) }
-    }
-
-    /// The room between the button's edge and what it shows.
-    func setPadding(_ insets: Insets?) {
-        padding = insets.map {
-            NSDirectionalEdgeInsets(top: $0.top, leading: $0.start, bottom: $0.bottom, trailing: $0.end)
-        } ?? UIButton.Configuration.plain().contentInsets
-        showPadding()
     }
 
     /// Offers `menu` as `opening` says: opened by a tap, an arrow pointing down after the words where `showsArrow`;
     /// by a split button's arrow, the tap the button's own; or held, as UIKit opens a button's menu, no arrow.
     /// Design: docs/design/platforms/uikit/controls.md#a-buttons-menu
-    func offer(_ menu: UIMenu?, opening: ButtonMenuOpening, showsArrow: Bool) {
+    func offer(_ menu: UIMenu?, opening: MenuOpening, showsArrow: Bool, dragged: Bool = false) {
         let opensOnTap = opening == .click
-        self.menu = opening == .click || opening == .hold ? menu : nil
-        showsMenuAsPrimaryAction = opensOnTap && menu != nil
+        if opensOnTap {
+            tapMenu.offer(menu, on: self, dragged: dragged)
+        } else {
+            tapMenu.offer(nil, on: self, dragged: false)
+            self.menu = opening == .longPress ? menu : nil
+        }
         if let menu, opening == .arrow || opensOnTap && showsArrow {
             var arrow = self.arrow ?? makeArrow()
             arrow.splits = !opensOnTap
@@ -225,12 +184,50 @@ final class UIKitButtonView: UIButton {
 
     /// The menu the button offers - opened by its tap or held, or by a split button's arrow; nil for none.
     var offeredMenu: UIMenu? {
-        menu ?? arrow?.button.menu
+        menu ?? tapMenu.waiting ?? arrow?.button.menu
+    }
+
+    /// The menu its tap opens, as the tap ends where the button is dragged.
+    private(set) var tapMenu = UIKitTapMenu()
+
+    private func tapped() {
+        if !tapMenu.tapped(self) { onClicked?() }
+    }
+
+    override func contextMenuInteraction(
+        _ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration,
+        animator: (any UIContextMenuInteractionAnimating)?
+    ) {
+        super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        tapMenu.closed(self, animator: animator)
     }
 
     /// Whether the button shows the arrow pointing down after its words, its tap opening the menu.
     var showsMenuMark: Bool {
         arrow.map { !$0.splits } ?? false
+    }
+
+    /// Whether an arrow of its own opens the button's menu, its words doing what the button does.
+    var isSplit: Bool { arrow?.splits == true }
+
+    /// A split button's words, as VoiceOver meets them beside its arrow.
+    private lazy var splitWords = UIKitSplitWords(of: self)
+
+    override var isAccessibilityElement: Bool {
+        get { !isSplit && super.isAccessibilityElement }
+        set { super.isAccessibilityElement = newValue }
+    }
+
+    override var accessibilityElements: [Any]? {
+        get { arrow.flatMap { $0.splits ? [splitWords, $0.button] : nil } ?? super.accessibilityElements }
+        set { super.accessibilityElements = newValue }
+    }
+
+    /// The room its words stand in, clear of a split button's arrow.
+    var wordsRoom: CGRect {
+        guard isSplit else { return bounds }
+        let leading = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        return bounds.inset(by: UIEdgeInsets(top: 0, left: leading ? Self.arrowWidth : 0, bottom: 0, right: leading ? 0 : Self.arrowWidth))
     }
 
     /// A split button's arrow: a chevron opening the menu with a tap, and the line setting it off.
@@ -240,7 +237,7 @@ final class UIKitButtonView: UIButton {
         face.contentInsets = .zero
         let button = UIButton(configuration: face)
         button.showsMenuAsPrimaryAction = true
-        button.accessibilityLabel = CoreLink().chromeWords.more
+        button.accessibilityLabel = ButtonMenu.arrowWords(for: .arrow)
         let line = UIView()
         line.isUserInteractionEnabled = false
         addSubview(line)
@@ -253,6 +250,7 @@ final class UIKitButtonView: UIButton {
     override func layoutSubviews() {
         super.layoutSubviews()
         roundCorners()
+        placeContent()
         guard let arrow else { return }
         let leading = effectiveUserInterfaceLayoutDirection == .rightToLeft
         guard arrow.splits else {
@@ -270,11 +268,9 @@ final class UIKitButtonView: UIButton {
             width: thickness, height: max(bounds.height - 2 * inset, 0))
     }
 
-    /// The room inside the button, a split button's arrow kept clear of its words.
-    private func showPadding() {
-        var room = padding
-        if let arrow { room.trailing += arrow.splits ? Self.arrowWidth : Self.markWidth + Self.markGap }
-        configuration?.contentInsets = room
+    override var arrowRoom: CGFloat {
+        guard let arrow else { return 0 }
+        return arrow.splits ? Self.arrowWidth : Self.markWidth + Self.markGap
     }
 
     /// How the words break.
@@ -290,7 +286,15 @@ final class UIKitButtonView: UIButton {
     }
 
     private func showLook() {
-        configuration?.titleTextAttributesTransformer = look.titleTransformer(color: tintColor)
+        let written = look.titleTransformer(color: tintColor)
+        // A link's words stand underlined, whatever look the tree gives them.
+        configuration?.titleTextAttributesTransformer = kind == .link
+            ? UIConfigurationTextAttributesTransformer { incoming in
+                var outgoing = written(incoming)
+                outgoing.uiKit.underlineStyle = .single
+                return outgoing
+            }
+            : written
         // An icon is drawn in the words' color where the tree writes one, with words or alone; so is the arrow.
         let words = look.color.flatMap(UIColor.init(stateUI:))
         configuration?.imageColorTransformer = words.map { color in UIConfigurationColorTransformer { _ in color } }

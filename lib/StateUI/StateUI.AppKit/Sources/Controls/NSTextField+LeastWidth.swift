@@ -12,14 +12,15 @@ extension NSTextField {
     func leastWidth(own: CGFloat) -> CGFloat {
         let font = font ?? .systemFont(ofSize: NSFont.systemFontSize)
         let placeholder = placeholderAttributedString?.string ?? placeholderString
-        let measured = FieldWidth.leastWords(placeholder: placeholder).map {
+        let measured = FieldWidthArithmetic.leastWords(placeholder: placeholder).map {
             Double(($0 as NSString).size(withAttributes: [.font: font]).width.rounded(.up))
         }
         let probe = NSRect(x: 0, y: 0, width: 1000, height: 100)
         let words = (cell as? NSSearchFieldCell)?.searchTextRect(forBounds: probe) ?? cell?.drawingRect(forBounds: probe)
         // The text container's line fragment pads the words on both sides.
         let chrome = Double(probe.width - (words?.width ?? probe.width)) + 4
-        return CGFloat(FieldWidth.width(own: own == NSView.noIntrinsicMetric ? nil : Double(own), measured: measured,
+        return CGFloat(FieldWidthArithmetic.width(own: own == NSView.noIntrinsicMetric ? nil : Double(own),
+            measured: measured,
                                         chrome: chrome))
     }
 }

@@ -7,60 +7,94 @@
 /// on every host.
 /// Design: docs/design/host/runtime.md#what-the-user-does-with-a-finger
 extension MountedElement {
-    /// What the element's handlers and channels ask to hear: taps, a press held, the pointer, a press dragged, a
-    /// pinch, the hand over a layout and the two fingers that spread or turn it. A pan asks for a press dragged by
+    /// What the element's handlers, channels and interaction program ask to hear: taps, a long press, the pointer,
+    /// a press dragged, a pinch, the hand over what it moves and the two fingers that spread or turn it. A pan asks for a press dragged by
     /// one pointer; one asking for more is not recognized.
     public var hearing: Hearing {
         var hearing: Hearing = []
+        if type == SplitDividerContract.nodeType { hearing.formUnion([.drags, .pointer]) }
+        if splitPresentation != nil { hearing.insert(.pointer) }
         if handler(.tapped) != nil { hearing.insert(.taps) }
-        if handler(.held) != nil { hearing.insert(.holds) }
+        if handler(.longPressed) != nil { hearing.insert(.longPresses) }
         if Self.pointerEvents.contains(where: { handler($0) != nil }) { hearing.insert(.pointer) }
         let drags = handler(.panUpdated) != nil || handler(.swiped) != nil
-            || channel(.panXChannel) != nil || channel(.panYChannel) != nil
         if drags, (number(.panTouchCount) ?? 1) == 1 { hearing.insert(.drags) }
-        if handler(.pinchUpdated) != nil || hearsFingers && value(.magnifies)?.bool == true { hearing.insert(.pinches) }
-        if handler(.rotationUpdated) != nil || hearsFingers && value(.rotates)?.bool == true { hearing.insert(.rotations) }
-        if handler(.translationUpdated) != nil || handler(.itemDragUpdated) != nil { hearing.insert(.hand) }
+        // What the hand moves by the element's program is heard as the program says: two fingers spreading or
+        // turning, a hand one way or every way.
+        let moved = interaction?.values.map(\.gesture) ?? []
+        let rotates = moved.contains { if case .rotation = $0 { true } else { false } }
+        if handler(.pinchUpdated) != nil || moved.contains(.magnification) { hearing.insert(.pinches) }
+        if handler(.rotationUpdated) != nil || rotates { hearing.insert(.rotations) }
+        if !handWays.isEmpty || interaction?.drag != nil { hearing.insert(.hand) }
+        // A view's own press is watched, never taken: heard by the press of its taps where it hears them, so no
+        // host tells a press twice.
+        if interaction?.press != nil, !hearing.contains(.taps) { hearing.insert(.presses) }
         return hearing
     }
 
+    /// Whether the view's host counts its taps in runs: a view hearing a count of taps past one, and one taking a
+    /// tap a run where the host counts a pointer's clicks so (`Registry.everyElementTakesOneTapPerRun`) - a touch's
+    /// tap starts its own run.
+    /// Design: docs/design/host/runtime.md#a-run-of-taps
+    public var countsTapRuns: Bool {
+        (whole(.tapCount) ?? 1) > 1
+            || (bool(.takesOneTapPerRun) == true && CoreLink().realizes(ViewContract.takesOneTapPerRun))
+    }
+
     /// How long a press stands still before the element is held, in milliseconds; nil for the platform's own time.
-    public var holdDuration: Double? {
-        number(.holdDuration)
+    public var longPressDuration: Double? {
+        number(.longPressDuration)
     }
 
     /// The user's input the view heard, as the element's events: a tap each time a run reaches the count asked for - at
-    /// once for a press assistive technology made; a press held; the pointer where it is; a press dragged moving the
-    /// states it carries, a swipe as it ends far enough; a pinch's step; the hand over a layout; a drag between views
-    /// by `DropTarget`. Whether the element took it: a hand over a layout across its axis it leaves to whatever holds
+    /// once for a press assistive technology made; a long press; the pointer where it is; a press dragged, a swipe
+    /// as it ends far enough; a pinch's step; the hand over a layout; a drag between views
+    /// by `DragOver`. Whether the element took it: a hand over a layout across its axis it leaves to whatever holds
     /// it.
     @discardableResult
     public func hear(_ input: HeardInput, in runtime: HostRuntime) -> Bool {
-        guard isEffectivelyEnabled else {
-            // A disabled branch hears no beginning: what began in it ends there, as cancelled, and takes nothing.
+        // A view that left the tree hears nothing, and one thrown away and out of its room nothing until its
+        // handlers have had their say.
+        guard lifecycle == .active, !awaitsDismissal else { return false }
+        // A run taken away says nothing more: its own end closes the taking, and so does the next beginning.
+        // Design: docs/design/host/interaction.md#a-hand-taken-away
+        if let step = input.step, takenAway.contains(step.gesture) {
+            if step.phase != .changed { takenAway.remove(step.gesture) }
+            if step.phase != .began { return false }
+        }
+        guard isTarget, isInReach else {
+            // A view that is no target, or stands hidden, hears no beginning: what began on it ends there, as cancelled, at the
+            // first step it hears - and takes nothing.
             // Design: docs/design/host/runtime.md#a-disabled-branch
-            if let ending = ending(of: input) { take(ending, in: runtime) }
+            if let ending = ending(of: input) {
+                take(ending, in: runtime)
+                if let step = input.step, step.phase == .changed { takenAway.insert(step.gesture) }
+            }
             return false
         }
         return take(input, in: runtime)
     }
 
-    /// `input` as a disabled view still hears it: the end, as cancelled, of what began on it - a press, a drag, a
-    /// pinch, a turn, the hand - a pointer over it leaving, a drag between views ending or leaving; nil for the rest.
+    /// `input` as a view that is no target still hears it: the end, as cancelled, of what began on it - a press,
+    /// a drag, a pinch, a turn, the hand, at any step after its beginning - a pointer over it leaving, a drag
+    /// between views ending or leaving; nil for the rest.
     private func ending(of input: HeardInput) -> HeardInput? {
         switch input {
-        case .press(_, let at, let size, let byFinger):
+        case .press(let phase, let at, let size, let byFinger) where phase != .began:
             return .press(.cancelled, at: at, size: size, byFinger: byFinger)
-        case .drag(let phase, let x, let y, let from) where Self.ends(phase) && panUnderWay:
+        case .drag(let phase, let x, let y, let from)
+                where phase != .began && (panUnderWay || parent?.splitPresentation?.drag?.handle == mount):
             return .drag(.cancelled, x: x, y: y, from: from)
-        case .pinch(let phase, _, let at) where Self.ends(phase) && (pinchFromStart != nil || hearsFingers):
+        case .valueDragged(let phase, let at) where phase != .began && tree?.localDrag?.source === self:
+            return .valueDragged(.cancelled, at: at)
+        case .pinch(let phase, _, let at) where phase != .began && (pinchFromStart != nil || hearsFingers):
             return .pinch(.cancelled, scale: 1, at: at)
-        case .rotation(let phase, _) where Self.ends(phase) && (rotationFromStart != nil || hearsFingers):
+        case .rotation(let phase, _) where phase != .began && (rotationFromStart != nil || hearsFingers):
             return .rotation(.cancelled, degrees: 0)
-        case .mirrored(let phase, let at, let middle) where Self.ends(phase):
+        case .mirrored(let phase, let at, let middle) where phase != .began:
             return .mirrored(.cancelled, at: at, middle: middle)
-        case .hand(let phase, let moved, _, let at, let point) where Self.ends(phase):
-            return .hand(.cancelled, moved: moved, speed: nil, at: at, point: point)
+        case .hand(let phase, let moved, _, let at, let point) where phase != .began:
+            return .hand(.cancelled, moved: moved, velocity: nil, at: at, point: point)
         case .pointer(.pointerExited, _, _) where pointerIsOver, .dragEnded, .dragLeft:
             return input
         default:
@@ -74,35 +108,61 @@ extension MountedElement {
     /// What the view heard, as its events; whether it took it.
     @discardableResult
     private func take(_ input: HeardInput, in runtime: HostRuntime) -> Bool {
+        if type == SplitDividerContract.nodeType,
+           parent?.splitPresentation?.hear(input, on: self, in: runtime) == true { return true }
         switch input {
         case .press(let phase, let point, let size, let byFinger):
-            let over = ButtonPress.isOver(point, in: size, byFinger: byFinger)
-            pressed(phase, over: over, waits: byFinger && standsInAScroller, in: runtime)
+            if phase == .began { tapTaken = false }
+            // A press is a button's where the view hears taps, and the view's own where it answers one.
+            if hearing.contains(.taps) {
+                let over = ButtonPress.isOver(point, in: size, byFinger: byFinger)
+                pressed(phase, over: over, waits: byFinger && standsInAScroller, in: runtime)
+            }
+            pressedLocally(phase, at: point, size: size, in: runtime)
         case .tap(let run):
+            // The press its own drag took makes no tap, however its toolkit tells it; a tap no pointer made is no
+            // press's.
+            guard run == 0 || !tapTaken else {
+                tapTaken = false
+                return true
+            }
             let count = max(1, whole(.tapCount) ?? 1)
-            if run == 0 || run % count == 0 { send(.tapped, [], in: runtime) }
-        case .hold:
-            // A held press is the hold's: no tap.
+            let taps = bool(.takesOneTapPerRun) == true ? run <= 1 : run == 0 || run % count == 0
+            if taps { send(.tapped, [], in: runtime) }
+        case .longPress:
+            // A long press is no tap, and one waiting as its view went, or set out to go, is none.
             pressed(.cancelled, over: false, in: runtime)
-            send(.held, [], in: runtime)
+            guard acceptsContact else { return false }
+            send(.longPressed, [], in: runtime)
         case .pointer(let event, let point, let byFinger):
+            var holder: MountedElement? = self
+            while let each = holder, each.splitPresentation == nil { holder = each.parent }
+            holder?.splitPresentation?.pointer(event, over: self, finger: byFinger)
             // Design: docs/design/host/runtime.md#a-finger-hovers-over-nothing
             if byFinger, [.pointerEntered, .pointerMoved, .pointerExited].contains(event) { return false }
-            let said: [HostValue] = event == .pointerEntered || event == .pointerExited ? [] : [.numbers([point.x, point.y])]
+            // A move to where the pointer stands is no move: a toolkit tells one after a layout under a still pointer.
+            if event == .pointerMoved, point == pointerMovedTo { return true }
+            // A press and a letting go say where the pointer is too, but for a finger's, which leaves a mouse where it was.
+            let places: [EventKey] = byFinger ? [] : [.pointerMoved, .pointerPressed, .pointerReleased]
+            if places.contains(event) { pointerMovedTo = point }
+            if event == .pointerEntered || event == .pointerExited { pointerMovedTo = nil }
+            let said: [MemberValue] = event == .pointerEntered || event == .pointerExited ? [] : [.numbers([point.x, point.y])]
             if event == .pointerEntered || event == .pointerExited { pointerIsOver = event == .pointerEntered }
             send(event, said, in: runtime)
         case .drag(let phase, let x, let y, let from):
             dragged(phase, x: x, y: y, from: from, in: runtime)
+        case .valueDragged(let phase, let at):
+            return valueDragged(phase, at: at, in: runtime)
         case .pinch(let phase, let scale, let at):
             guard hearsFingers else {
                 pinched(phase, scale: scale, at: at, in: runtime)
                 return true
             }
-            return fingers(pinchReading.pinch(phase, scale: scale, at: runtime.clock.now()), in: runtime)
+            return fingers(fingersReading.pinch(phase, scale: scale, at: runtime.clock.now()), in: runtime)
         case .wheelPinch(let scale, let at):
             // A wheel tells no lift: the frames let its pinch go once it stands still.
             for each in wheelPinch.turned(scale, at: at, now: runtime.clock.now()) { hear(each, in: runtime) }
-            runtime.handPace.opened(self)
+            runtime.framedHands.opened(self)
         case .rotation(let phase, let degrees):
             guard hearsFingers else {
                 guard handler(.rotationUpdated) != nil else { return false }
@@ -111,23 +171,30 @@ extension MountedElement {
                 return true
             }
 
-            return fingers(pinchReading.rotation(phase, degrees: degrees, at: runtime.clock.now()), in: runtime)
+            return fingers(fingersReading.rotation(phase, degrees: degrees, at: runtime.clock.now()), in: runtime)
         case .mirrored(let phase, let at, let middle):
             guard hearsMirroredFingers else { return false }
 
             mirrored(phase, at: at, middle: middle, in: runtime)
-        case .hand(let phase, let moved, let speed, let time, let point):
+        case .hand(let phase, let moved, let velocity, let time, let point):
             // When the platform says the hand moved, where it says: input that waited for a busy thread comes in a
             // burst its arrival would read as a throw.
             let now = runtime.clock.now()
+            // A press on a view on its way out catches it where it stands: its flight ends, and nothing is told.
+            if phase == .began, let stood = interruptFlight() { caught = stood }
             let heard = handReading.hand(
-                phase, moved: moved, speed: speed, at: time ?? now, way: handWay, point: point, items: itemDrag,
-                now: now)
+                phase, moved: moved, velocity: velocity, at: time ?? now, way: claimingWay, point: point,
+                drag: handDrag, now: now)
+            // Caught and let go with no move, the view goes back to its place.
+            if phase == .ended || phase == .cancelled, caught != nil, heard.reports.isEmpty {
+                caught = nil
+                comeBack(in: runtime)
+            }
             gather(heard.reports, in: runtime)
-            if handReading.wantsFrames { runtime.handPace.opened(self) }
+            if handReading.wantsFrames { runtime.framedHands.opened(self) }
             if phase == .began { handTookPresses = false }
             // The hand has the touch once it moves the run or holds a view: a press standing still is a tap.
-            if handReading.claimed == true || handReading.holdsItem, !handTookPresses {
+            if handReading.claimed == true || handReading.holdsView, !handTookPresses {
                 handTookPresses = true
                 takePresses(in: runtime)
             }
@@ -135,35 +202,43 @@ extension MountedElement {
         case .wheel(let moved):
             let heard = handReading.wheel(moved, at: runtime.clock.now(), way: handWay)
             gather(heard.reports, in: runtime)
-            if handReading.isWheeling { runtime.handPace.opened(self) }
+            if handReading.isWheeling { runtime.framedHands.opened(self) }
             return heard.taken
         case .notch(let notches):
             let heard = handReading.notches(notches, way: handWay)
-            if let steps = heard.steps { send(.wheelStepped, [.numbers(alongRun(steps))], in: runtime) }
+            if let steps = heard.steps {
+                let along = alongRun(steps)
+                runtime.holds.notches(Point(x: along[0], y: along[1]), on: self)
+                runtime.displayCycle.drain(now: runtime.clock.now())
+            }
             return heard.taken
         case .dragStarted:
+            ownDragBegan(carriesValue: false)
             send(.dragStarting, [], in: runtime)
         case .dragEnded:
+            // An end told late, its drag ended here already, is no other's.
+            guard ownDrag?.carriesValue == false else { return false }
+            ownDragEnded()
             send(.dragEnded, [], in: runtime)
         case .dragOver:
-            if dropTarget.over() { send(.dragEntered, [], in: runtime) }
+            if dragOver.over() { send(.dragEntered, [], in: runtime) }
         case .dragLeft:
-            if dropTarget.left() { send(.dragExited, [], in: runtime) }
-        case .dropped(let words):
-            dropTarget.dropped()
-            send(.dropped, [.string(words)], in: runtime)
+            if dragOver.left() { send(.dragExited, [], in: runtime) }
+        case .textDropped(let words):
+            dragOver.dropped()
+            send(.textDropped, [.string(words)], in: runtime)
         case .filesDropped(let files):
-            dropTarget.dropped()
-            let taken = dragAndDrop.taken(files)
-            if !taken.isEmpty { send(.filesDropped, [taken.propValue], in: runtime) }
+            dragOver.dropped()
+            let taken = dragAndDropOffer.taken(files)
+            if !taken.isEmpty { send(.filesDropped, [taken.memberValue], in: runtime) }
         case .accessibilityAction(let name):
-            guard accessibilityWords.actions.contains(name) else { return false }
+            guard accessibilityDescription.actions.contains(name) else { return false }
 
             send(.accessibilityActionPerformed, [.string(name)], in: runtime)
         case .accessibilityAdjustment(let step):
             guard handler(.accessibilityAdjusted) != nil else { return false }
 
-            send(.accessibilityAdjusted, [step.propValue], in: runtime)
+            send(.accessibilityAdjusted, [step.memberValue], in: runtime)
         }
         return true
     }
@@ -172,34 +247,47 @@ extension MountedElement {
     /// beginning heard, as a trackpad may tell, beginning one first.
     /// Design: docs/design/types/gestures.md#a-pinch-from-its-start
     private func pinched(_ phase: GesturePhase, scale: Double, at: Point, in runtime: HostRuntime) {
+        // An end of no pinch under way says nothing: one is taken away once.
+        if Self.ends(phase), pinchFromStart == nil { return }
         if phase != .began, pinchFromStart == nil { pinched(.began, scale: 1, at: at, in: runtime) }
         let now = runtime.clock.now()
-        if phase == .began { pinchSpeed = SpeedReading() }
+        if phase == .began { pinchVelocity = GestureVelocity() }
         let before = phase == .began ? 1 : pinchFromStart ?? 1
         let spread = before * scale
-        pinchSpeed.moved(Point(spread - before, 0), at: now)
-        let speed = phase == .cancelled ? 0 : pinchSpeed.speed(at: now).x
+        pinchVelocity.moved(Point(x: spread - before, y: 0), at: now)
+        let velocity = phase == .cancelled ? 0 : pinchVelocity.velocity(at: now).x
         pinchFromStart = phase == .ended || phase == .cancelled ? nil : spread
-        send(.pinchUpdated, [.enumeration(phase.rawValue), .number(spread), .numbers([at.x, at.y]), .number(speed)],
+        send(.pinchUpdated, [.enumeration(phase.rawValue), .number(spread), .numbers([at.x, at.y]), .number(velocity)],
              in: runtime)
     }
 
     /// Two fingers' turn at `phase`, told as the angle since they began and how fast it changes - a step with no
     /// beginning heard beginning one first, as a pinch's does.
-    /// Design: docs/design/types/gestures.md#a-gestures-speed
+    /// Design: docs/design/types/gestures.md#a-gestures-velocity
     private func rotated(_ phase: GesturePhase, degrees: Double, in runtime: HostRuntime) {
+        if Self.ends(phase), rotationFromStart == nil { return }
         if phase != .began, rotationFromStart == nil { rotated(.began, degrees: 0, in: runtime) }
         let now = runtime.clock.now()
-        if phase == .began { rotationSpeed = SpeedReading() }
+        if phase == .began { rotationVelocity = GestureVelocity() }
         let angle = (phase == .began ? 0 : rotationFromStart ?? 0) + degrees
-        rotationSpeed.moved(Point(degrees, 0), at: now)
-        let speed = phase == .cancelled ? 0 : rotationSpeed.speed(at: now).x
+        rotationVelocity.moved(Point(x: degrees, y: 0), at: now)
+        let velocity = phase == .cancelled ? 0 : rotationVelocity.velocity(at: now).x
         rotationFromStart = phase == .ended || phase == .cancelled ? nil : angle
-        send(.rotationUpdated, [.enumeration(phase.rawValue), .number(angle), .number(speed)], in: runtime)
+        send(.rotationUpdated, [.enumeration(phase.rawValue), .number(angle), .number(velocity)], in: runtime)
     }
 
     /// Whether two fingers spreading or turning move the layout this element is.
-    private var hearsFingers: Bool { handler(.pinchRotationUpdated) != nil }
+    private var hearsFingers: Bool {
+        interaction?.values.contains { if case .translation = $0.gesture { false } else { true } } == true
+    }
+
+    /// The ways a hand moves the numbers of the element's interaction program.
+    private var handWays: Set<Orientation> {
+        Set(interaction?.values.compactMap { value -> Orientation? in
+            if case .translation(let way, _, _) = value.gesture { return way }
+            return nil
+        } ?? [])
+    }
 
     /// Whether a press dragged with ⌥/Alt over the element is two fingers: where it hears a pinch or a rotation.
     public var hearsMirroredFingers: Bool { !hearing.isDisjoint(with: [.pinches, .rotations]) }
@@ -209,7 +297,7 @@ extension MountedElement {
     /// one stream; the hand stays, their middle standing still.
     /// Design: docs/design/host/runtime.md#two-fingers-from-one-pointer
     private func mirrored(_ phase: GesturePhase, at: Point, middle: Point, in runtime: HostRuntime) {
-        let share = Point(0.5, 0.5)
+        let share = Point(x: 0.5, y: 0.5)
         switch phase {
         case .began:
             mirroredFingers.lifted()
@@ -230,43 +318,87 @@ extension MountedElement {
     /// What two fingers said, kept for the next frame, beside the hand they carry by their middle - and a view held
     /// by itself keeps the hand, the fingers saying nothing.
     /// Design: docs/design/host/runtime.md#two-fingers-over-a-layout
-    private func fingers(_ reports: [PinchReading.Report], in runtime: HostRuntime) -> Bool {
-        guard !handReading.holdsItem else {
-            pinchReading = PinchReading()
+    private func fingers(_ reports: [FingersReading.Report], in runtime: HostRuntime) -> Bool {
+        guard !handReading.holdsView, !children.contains(where: \.holdsPlacedView) else {
+            fingersReading = FingersReading()
             return false
         }
         guard !reports.isEmpty else { return true }
 
         for report in reports {
             if report.phase == .changed, let last = pinchOutbox.last, last.phase == .changed {
-                pinchOutbox[pinchOutbox.count - 1] = PinchReading.Report(
+                pinchOutbox[pinchOutbox.count - 1] = FingersReading.Report(
                     .changed, scale: last.scale * report.scale, degrees: last.degrees + report.degrees)
             } else {
                 pinchOutbox.append(report)
             }
         }
-        runtime.handPace.opened(self)
+        runtime.framedHands.opened(self)
         return true
     }
 
-    /// Which way the hand moves the layout this element is, where a hand does: along its axis, or every way.
+    /// Which way the hand moves the numbers of the element's program, where a hand does: one way, or - a pan -
+    /// every way.
     public var handWay: HandWay? {
-        if value(.pans)?.bool == true { return .everyWay }
-        return value(.translationOrientation)?.enumeration.flatMap(Orientation.init(rawValue:)).map(HandWay.init)
+        let ways = handWays
+        return ways.count > 1 ? .everyWay : ways.first.map(HandWay.init)
     }
 
-    /// Whether the hand over the layout this element is holds one of its views by itself.
-    public var holdsItem: Bool { handReading.holdsItem }
+    /// Which way a hand over the element takes the touch from the page as it moves: its numbers' ways and its own
+    /// drag's, where that drag begins by the first move - a long press's none, the page panning until it lifts.
+    /// Design: docs/design/host/interaction.md#the-ways-a-hand-takes-from-the-page
+    public var handTakesWay: HandWay? {
+        var ways = handWays
+        if let drag = handDrag, drag.begins != .longPress {
+            if drag.orientations.contains(.horizontal) { ways.insert(.horizontal) }
+            if drag.orientations.contains(.vertical) { ways.insert(.vertical) }
+        }
+        return ways.count > 1 ? .everyWay : ways.first.map(HandWay.init)
+    }
 
-    /// How the hand takes one view of the layout this element is by itself, where it does.
-    public var itemDrag: ItemDragStart? {
-        value(.itemDrag)?.enumeration.flatMap(ItemDragStart.init(rawValue:))
+    /// Whether the hand holds the view itself.
+    public var holdsView: Bool { handReading.holdsView }
+
+    /// Whether the hand's first move, `moved`, begins over the element by the host layer's rule: along the way the
+    /// element claims, any way where it holds a view or as its own drag begins - for a platform that gives a touch to
+    /// one gesture as it begins.
+    /// Design: docs/design/host/interaction.md#one-gesture-taking-anothers-touch
+    public func takesHand(first moved: Point) -> Bool {
+        HandReading.takes(moved, way: claimingWay, drag: handDrag, holding: holdsView)
+    }
+
+    /// The way the hand moves the element's numbers: none while a view its layout places, which the hand already
+    /// holds by itself, keeps it.
+    /// Design: docs/design/host/interaction.md#one-gesture-taking-anothers-touch
+    private var claimingWay: HandWay? {
+        handReading.claimed == nil && placesAHeldView ? nil : handWay
+    }
+
+    /// Whether a view the element's layout program places is held by the hand by itself.
+    var placesAHeldView: Bool {
+        layoutProgram != nil && children.contains { $0.holdsPlacedView }
+    }
+
+    /// The view is no target any more, or stands hidden, while a hand waits on it: the press and the hand end there, cancelled,
+    /// though the finger said nothing since. Design: docs/design/host/runtime.md#a-disabled-branch
+    private func endUnderTheHand(at now: Double, in runtime: HostRuntime) {
+        if buttonPress.isPressed {
+            pressed(.cancelled, over: false, in: runtime)
+            takenAway.insert(.press)
+        }
+        framedPress.takenAway(time: now)
+        if handReading.wantsFrames, !handReading.isWheeling {
+            takenAway.insert(.hand)
+            take(.hand(.cancelled, moved: .zero, velocity: nil), in: runtime)
+        }
     }
 
     /// A frame at `now` found the element's wheel open or its hand's reports waiting: the wheel let go where it has
     /// stood still long enough, then what the hand said since the last frame said at once.
     func paced(now: Double, in runtime: HostRuntime) {
+        if !isTarget || !isInReach { endUnderTheHand(at: now, in: runtime) }
         tell(buttonPress.paced(now: now), in: runtime)
+        pacedLocally(in: runtime)
         for each in wheelPinch.paced(now: now) { hear(each, in: runtime) }
         gather(handReading.paced(at: now), in: runtime)
         let reports = handOutbox
@@ -276,12 +408,11 @@ extension MountedElement {
         // Laid out right to left, the run's turn is drawn the other way round, and so is the fingers'.
         let fingers = pinchOutbox
         pinchOutbox = []
-        let turn = runDirection == .rightToLeft ? -1.0 : 1
+        let turn = placementDirection == .rightToLeft ? -1.0 : 1
         for report in fingers {
-            send(.pinchRotationUpdated, [
-                .enumeration(report.phase.rawValue), .number(report.scale), .number(report.degrees * turn),
-                .numbers([report.speed.x, report.speed.y * turn]),
-            ], in: runtime)
+            runtime.holds.fingers(
+                report.phase, scale: report.scale, degrees: report.degrees * turn,
+                velocity: Point(x: report.velocity.x, y: report.velocity.y * turn), on: self)
         }
     }
 
@@ -292,60 +423,51 @@ extension MountedElement {
         guard !reports.isEmpty else { return }
 
         for report in reports {
-            if report.phase == .changed, let last = handOutbox.last, last.phase == .changed, last.item == report.item {
+            if report.phase == .changed, let last = handOutbox.last, last.phase == .changed, last.holdsView == report.holdsView {
                 handOutbox[handOutbox.count - 1] = HandReading.Report(
-                    .changed, moved: Point(last.moved.x + report.moved.x, last.moved.y + report.moved.y),
-                    speed: report.speed, item: report.item, at: report.at, still: max(last.still, report.still))
+                    .changed, moved: Point(x: last.moved.x + report.moved.x, y: last.moved.y + report.moved.y),
+                    velocity: report.velocity, holdsView: report.holdsView, at: report.at, still: max(last.still,
+                        report.still))
             } else {
                 handOutbox.append(report)
             }
         }
-        runtime.handPace.opened(self)
+        runtime.framedHands.opened(self)
     }
 
-    /// The hand's reports, as the element's `translationUpdated` - or `itemDragUpdated`, the hand holding one view.
+    /// The hand's reports, said to the sessions that hold what it moves - or, the hand holding the view itself,
+    /// to the view's own drag.
     private func said(_ reports: [HandReading.Report], in runtime: HostRuntime) {
         for report in reports {
-            if report.item {
-                send(.itemDragUpdated, [
-                    .enumeration(report.phase.rawValue),
-                    .numbers(inRun(report.at)),
-                    .numbers(alongRun(report.speed)),
-                    .number(report.still),
-                ], in: runtime)
+            if report.holdsView {
+                draggedLocally(report, in: runtime)
                 continue
             }
-            send(.translationUpdated, [
-                .enumeration(report.phase.rawValue),
-                .numbers(alongRun(report.moved)),
-                .numbers(alongRun(report.speed)),
-            ], in: runtime)
+            let (moved, velocity) = (alongRun(report.moved), alongRun(report.velocity))
+            runtime.holds.hand(
+                report.phase, moved: Point(x: moved[0], y: moved[1]), velocity: Point(x: velocity[0],
+                    y: velocity[1]), on: self)
         }
     }
 
     /// A move along and down - the hand's, a speed, a wheel's notches - as the run's arithmetic reads it: right to
     /// left, the other way along.
     /// Design: docs/design/host/layout.md#right-to-left
-    private func alongRun(_ move: Point) -> [Double] {
-        [runDirection == .rightToLeft ? -move.x : move.x, move.y]
+    func alongRun(_ move: Point) -> [Double] {
+        [placementDirection == .rightToLeft ? -move.x : move.x, move.y]
     }
 
     /// A point over the layout as the run's arithmetic reads it: right to left, turned about the middle of the room
     /// it last said it has.
-    private func inRun(_ point: Point) -> [Double] {
-        guard runDirection == .rightToLeft else { return [point.x, point.y] }
-        let width = reportedFrame.count >= 4 ? reportedFrame[2] : 0
+    func inRun(_ point: Point) -> [Double] {
+        guard placementDirection == .rightToLeft else { return [point.x, point.y] }
+        let width = laidOutRoom?.width ?? 0
         return [width - point.x, point.y]
     }
 
-    private static let pointerEvents: [Event] = [
+    private static let pointerEvents: [EventKey] = [
         .pointerEntered, .pointerExited, .pointerMoved, .pointerPressed, .pointerReleased,
     ]
-
-    /// The state a press dragged carries along an axis, where one does.
-    private func channel(_ property: Prop) -> Int32? {
-        number(property).flatMap { $0 == 0 ? nil : Int32($0) }
-    }
 
     /// A press dragged moves the states it carries by how far it has come, from where they stood as it began, and
     /// says so, in one of the user's transactions; ended, it is a swipe where it went far enough.
@@ -353,8 +475,22 @@ extension MountedElement {
     /// the view - a single one; a run of taps keeps the platform's own count.
     /// Design: docs/design/host/runtime.md#a-press-as-a-button-takes-it
     private func pressed(_ phase: GesturePhase, over: Bool, waits: Bool = false, in runtime: HostRuntime) {
-        tell(buttonPress.step(phase, over: over, waits: waits, at: runtime.clock.now()), in: runtime)
-        if buttonPress.isWaiting { runtime.handPace.opened(self) }
+        let underWay = buttonPress.isPressed
+        let said = buttonPress.step(phase, over: over, waits: waits, at: runtime.clock.now())
+        // A press ending with no tap of its own - let go away, held, taken by a hand - takes the tap of the run its
+        // host counts.
+        if underWay, !buttonPress.isPressed, !said.contains(.tapped), countsTapRuns { tapTaken = true }
+        tell(said, in: runtime)
+        if buttonPress.isWaiting { runtime.framedHands.opened(self) }
+    }
+
+    /// The view's own drag began: it takes the press under way, whose release is no tap - neither the press's nor
+    /// one the view's toolkit tells after it. The press's own effect on the view goes on with the drag.
+    /// Design: docs/design/host/interaction.md#a-views-own-press-and-drag
+    func dragTakesThePress(in runtime: HostRuntime) {
+        guard hearing.contains(.taps) else { return }
+        if buttonPress.isPressed { pressed(.cancelled, over: false, in: runtime) }
+        tapTaken = true
     }
 
     /// What a press said of the view, as its events.
@@ -363,7 +499,7 @@ extension MountedElement {
             switch said {
             case .lit: send(.pressed, [], in: runtime)
             case .out: send(.released, [], in: runtime)
-            case .tapped: if (whole(.tapCount) ?? 1) <= 1 { send(.tapped, [], in: runtime) }
+            case .tapped: if !countsTapRuns { send(.tapped, [], in: runtime) }
             }
         }
     }
@@ -380,47 +516,51 @@ extension MountedElement {
     }
 
     /// A hand taking the touch takes every press under way in the layout - its own and those of the views it holds:
-    /// a swipe across them taps none.
-    /// Design: docs/design/host/runtime.md#a-press-as-a-button-takes-it
+    /// a swipe across them taps none, and a view's own press lets its effect go. The press on the element the
+    /// hand is over keeps its effect: the hand and the press there are one touch on one view.
+    /// Design: docs/design/host/interaction.md#one-gesture-taking-anothers-touch
     private func takePresses(in runtime: HostRuntime) {
         if buttonPress.isPressed { pressed(.cancelled, over: false, in: runtime) }
-        for child in children { child.takePresses(in: runtime) }
+        for child in children { child.yieldPresses(in: runtime) }
+    }
+
+    /// The presses under way on the element and in it are taken away: a button's goes out, a view's own lets go.
+    private func yieldPresses(in runtime: HostRuntime) {
+        if buttonPress.isPressed { pressed(.cancelled, over: false, in: runtime) }
+        if framedPress.isDown {
+            framedPress.takenAway(time: runtime.clock.now())
+            runtime.framedHands.opened(self)
+        }
+        for child in children { child.yieldPresses(in: runtime) }
     }
 
     private func dragged(_ phase: GesturePhase, x: Double, y: Double, from: Point, in runtime: HostRuntime) {
-        let across = channel(.panXChannel)
-        let down = channel(.panYChannel)
-        if phase == .began {
-            // A drag takes the press: no tap.
-            pressed(.cancelled, over: false, in: runtime)
-            dragStart = Point(
-                x: across.flatMap(runtime.standingGestureValue(state:)) ?? 0,
-                y: down.flatMap(runtime.standingGestureValue(state:)) ?? 0)
-        }
+        // A step of no drag under way says nothing: one ends once, and none goes on after its end.
+        guard phase == .began || panUnderWay else { return }
+        // A drag takes the press: no tap.
+        if phase == .began { pressed(.cancelled, over: false, in: runtime) }
         // Every report tells how far the pan came since it began and how fast it goes - its end as fast as it lifted.
-        // Design: docs/design/types/gestures.md#a-gestures-speed
+        // Design: docs/design/types/gestures.md#a-gestures-velocity
         let now = runtime.clock.now()
-        if phase == .began { (panFromStart, panSpeed) = (Point(x: 0, y: 0), SpeedReading()) }
+        if phase == .began { (panFromStart, panVelocity) = (Point(x: 0, y: 0), GestureVelocity()) }
         panUnderWay = !Self.ends(phase)
         if phase == .changed {
-            panSpeed.moved(Point(x - panFromStart.x, y - panFromStart.y), at: now)
+            panVelocity.moved(Point(x: x - panFromStart.x, y: y - panFromStart.y), at: now)
             panFromStart = Point(x: x, y: y)
         }
-        let speed = phase == .began || phase == .cancelled ? Point(x: 0, y: 0) : panSpeed.speed(at: now)
+        let velocity = phase == .began || phase == .cancelled ? Point(x: 0, y: 0) : panVelocity.velocity(at: now)
         runtime.performUserTransaction {
-            if phase == .changed {
-                if let across { runtime.takeGestureValue(dragStart.x + x, state: across) }
-                if let down { runtime.takeGestureValue(dragStart.y + y, state: down) }
-            }
             send(.panUpdated, [
-                .enumeration(phase.rawValue), .numbers([panFromStart.x, panFromStart.y]), .numbers([speed.x, speed.y]),
+                .enumeration(phase.rawValue), .numbers([panFromStart.x, panFromStart.y]), .numbers([velocity.x,
+                    velocity.y]),
                 .numbers([from.x + panFromStart.x, from.y + panFromStart.y]),
             ], in: runtime)
         }
 
         guard phase == .ended, handler(.swiped) != nil else { return }
-        let listening = SwipeDirections(rawValue: value(.swipeDirections)?.enumeration ?? SwipeDirections.all.rawValue)
-        if let direction = SwipeDirection.swiped(x: x, y: y, listening: listening, threshold: number(.swipeThreshold) ?? 40) {
+        let listening = ScreenDirections(
+            rawValue: value(.swipeDirections)?.enumeration ?? ScreenDirections.all.rawValue)
+        if let direction = ScreenDirection.swiped(x: x, y: y, listening: listening, threshold: number(.swipeThreshold) ?? 40) {
             send(.swiped, [.enumeration(direction.rawValue)], in: runtime)
         }
     }

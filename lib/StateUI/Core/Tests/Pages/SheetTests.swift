@@ -49,13 +49,13 @@ private struct PresentingAStack: View {
     }
 }
 
-/// A sheet written on a group holding a branch.
-private struct GroupPresenting: View {
+/// A sheet written on a view scope holding a branch.
+private struct ScopePresenting: View {
     let shows: Binding<Bool>
     let wide: Binding<Bool>
 
     var body: some View {
-        Group {
+        ViewScope {
             if wide.wrappedValue {
                 Text("Wide")
             } else {
@@ -98,14 +98,14 @@ final class SheetTests: XCTestCase {
         let sheet = try XCTUnwrap(hidden.children.first { $0.type == .sheet })
 
         XCTAssertNil(sheet.driven[.isPresented], "described, not carried")
-        XCTAssertEqual(sheet.props[.isPresented], .bool(false))
+        XCTAssertEqual(sheet.properties[.isPresented], .bool(false))
         XCTAssertTrue(sheet.children.isEmpty, "nothing built while it does not show")
 
         editing.wrappedValue = true
         let patch = Renders().render(Presenting(editing: editing.projectedValue).node)
         let shown = try XCTUnwrap(patch.subtree.first { $0.type == .sheet })
         XCTAssertEqual(shown.children.map(\.type), [.page])
-        XCTAssertEqual(shown.children.first?.props["PageElement.title"], .string("Editor"))
+        XCTAssertEqual(shown.children.first?.properties["PageElement.title"], .string("Editor"))
     }
 
     /// The user's dismissal writes false into the state - described, which the host does not carry.
@@ -115,9 +115,22 @@ final class SheetTests: XCTestCase {
         let patch = renders.render(Presenting(editing: editing.projectedValue).node)
         let sheet = try XCTUnwrap(patch.subtree.first { $0.type == .sheet })
 
-        XCTAssertEqual(sheet.props[.isPresented], .bool(true))
+        XCTAssertEqual(sheet.properties[.isPresented], .bool(true))
         XCTAssertTrue(renders.fire(try XCTUnwrap(sheet.events?[.isPresentedChanged]), with: [.bool(false)]))
         XCTAssertFalse(editing.wrappedValue, "the dismissal written into the state")
+    }
+
+    func testAReopenedSheetCorrectsThePresentationReportedByTheHost() throws {
+        let editing = State(wrappedValue: true)
+        let renders = Renders()
+        let root = renders.render(Presenting(editing: editing.projectedValue).node)
+        let sheet = try XCTUnwrap(root.subtree.first { $0.type == .sheet })
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(try XCTUnwrap(sheet.events?[.isPresentedChanged]), with: [.bool(false)]))
+        editing.wrappedValue = true
+        let changed = renders.revisit(changed: Renderer.shared.pendingChanges)
+        let correction = try XCTUnwrap(changed.subtree.first { $0.type == .sheet })
+        XCTAssertEqual(correction.properties[.isPresented], .bool(true))
     }
 
     /// A value presents the page its content makes of it, keyed by it; the user's dismissal writes nil.
@@ -127,8 +140,8 @@ final class SheetTests: XCTestCase {
         let patch = renders.render(PresentingANote(note: note.projectedValue).node)
         let sheet = try XCTUnwrap(patch.subtree.first { $0.type == .sheet })
 
-        XCTAssertEqual(sheet.props[.isPresented], .bool(true))
-        XCTAssertEqual(sheet.children.first?.props["PageElement.title"], .string("Inbox"))
+        XCTAssertEqual(sheet.properties[.isPresented], .bool(true))
+        XCTAssertEqual(sheet.children.first?.properties["PageElement.title"], .string("Inbox"))
         XCTAssertTrue(renders.fire(try XCTUnwrap(sheet.events?[.isPresentedChanged]), with: [.bool(false)]))
         XCTAssertNil(note.wrappedValue, "the dismissal written into the state")
     }
@@ -142,7 +155,7 @@ final class SheetTests: XCTestCase {
 
         XCTAssertNotEqual(first.children.first?.identity, second.children.first?.identity)
         let patch = Renders().render(PresentingANote(note: note.projectedValue).node)
-        XCTAssertEqual(patch.subtree.first { $0.type == .sheet }?.children.first?.props["PageElement.title"], .string("Sent"))
+        XCTAssertEqual(patch.subtree.first { $0.type == .sheet }?.children.first?.properties["PageElement.title"], .string("Sent"))
     }
 
     /// The view presenting a sheet leaves the tree: its sheet closes, and its state is written false.
@@ -163,7 +176,7 @@ final class SheetTests: XCTestCase {
     func testASheetOnAComposedViewStaysAsItBuildsAgain() throws {
         let (shows, wide) = (State(wrappedValue: false), State(wrappedValue: false))
         let renders = Renders()
-        let view = { GroupPresenting(shows: shows.projectedValue, wide: wide.projectedValue).node }
+        let view = { ScopePresenting(shows: shows.projectedValue, wide: wide.projectedValue).node }
         _ = renders.settled(view())
 
         shows.wrappedValue = true
@@ -173,12 +186,47 @@ final class SheetTests: XCTestCase {
         XCTAssertEqual(shown.subtree.first { $0.type == .sheet }?.children.count, 1)
     }
 
+    /// A SHEET OR A POPOVER SHOWN STAYS AS A BAR'S ACTION WRITTEN BEFORE IT COMES AND GOES: the same element, still
+    /// shown, its state written by nothing - with an inset between them or none.
+    func testAPresentationStaysAsABarsActionComesAndGoesBeforeIt() throws {
+        let path = State(wrappedValue: [Int]())
+        let (sharing, sheet, popover) = (State(wrappedValue: false), State(wrappedValue: true), State(wrappedValue: true))
+        func stack() -> NavigationStack {
+            NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
+                .toolbar { if sharing.wrappedValue { Button("Share") {} } }
+        }
+        let trees: [(String, () -> Node)] = [
+            ("a sheet", { stack().sheet(isPresented: sheet.projectedValue) { Text("Sheet") }.node }),
+            ("a popover", { stack().popover(isPresented: popover.projectedValue) { Text("Popover") }.node }),
+            ("a sheet past an inset", {
+                stack().safeAreaInset(edge: .top) { Text("Banner") }
+                    .sheet(isPresented: sheet.projectedValue) { Text("Sheet") }.node
+            }),
+        ]
+        for (what, tree) in trees {
+            (sharing.wrappedValue, sheet.wrappedValue, popover.wrappedValue) = (false, true, true)
+            let renders = Renders()
+            func shown() -> [ElementID] {
+                renders.elements.filter { $0.type == .sheet || $0.type == .popover }.map(\.id)
+            }
+            _ = renders.settled(tree())
+            let first = shown()
+            XCTAssertEqual(first.count, 1, "\(what): shown")
+            for next in [true, false] {
+                sharing.wrappedValue = next
+                _ = renders.settled(tree(), changed: Renderer.shared.pendingChanges)
+                XCTAssertEqual(shown(), first, "\(what): the same as the action \(next ? "came" : "went")")
+                XCTAssertTrue(sheet.wrappedValue && popover.wrappedValue, "\(what): nothing closed it")
+            }
+        }
+    }
+
     /// The same on a window's page, its branch flipping: shown, it shows on.
     func testASheetOnAWindowsPageShowsOnAsItsBranchFlips() throws {
         let (shows, wide) = (State(wrappedValue: false), State(wrappedValue: false))
         let session = WindowSession()
         let renders = Renders()
-        let window = { Node.window(GroupPresenting(shows: shows.projectedValue, wide: wide.projectedValue), session: session) }
+        let window = { Node.window(ScopePresenting(shows: shows.projectedValue, wide: wide.projectedValue), session: session) }
         _ = renders.settled(window())
 
         shows.wrappedValue = true

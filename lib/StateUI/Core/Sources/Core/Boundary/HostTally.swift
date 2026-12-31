@@ -28,4 +28,7 @@
     /// How many identities the renders named with a text: a walked part, a statement, a conversion, a layout slot, an
     /// author's identity described, an ItemsView's entry.
     public let texts: Int
+
+    /// How many kept elements the renders entered to look for what a write changed.
+    public let visited: Int
 }

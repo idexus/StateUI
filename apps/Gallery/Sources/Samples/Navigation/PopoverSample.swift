@@ -9,31 +9,30 @@ private struct MailFilters: ExampleContent {
 
     var body: some View {
         VStack {
-            Button("Filters")
-                .horizontalAlignment(.start)
-                .onClicked { filtering = true }
+            Button("Filters") { filtering = true }
+                .alignment(horizontal: .start)
                 .popover(isPresented: $filtering) {
                     VStack {
-                        Switch("Unread only", isOn: $unreadOnly)
-                        Switch("Flagged only", isOn: $flaggedOnly)
-                        Button("Done").onClicked { filtering = false }
+                        Toggle("Unread only", isOn: $unreadOnly).kind(.switch)
+                        Toggle("Flagged only", isOn: $flaggedOnly).kind(.switch)
+                        Button("Done") { filtering = false }
                     }
                     .spacing(12)
                     .padding(16)
                 }
 
             Text(filtering ? "The popover shows" : "The popover is closed")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.accent)
         }
         .spacing(10)
-        .horizontalAlignment(.start)
+        .alignment(horizontal: .start)
     }
     // listing: end
 
     var notes: (any View)? {
         Text("Open the filters, then close them with Done or by tapping beside them.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -45,10 +44,11 @@ private struct Explanations: ExampleContent {
 
     var body: some View {
         HStack {
-            Button("Sync").onClicked { explained = "Sync keeps your mail the same on every device." }
-            Button("Backup").onClicked { explained = "Backup saves a copy of your mail every night." }
+            Button("Sync") { explained = "Sync keeps your mail the same on every device." }
+            Button("Backup") { explained = "Backup saves a copy of your mail every night." }
         }
         .spacing(10)
+        .alignment(horizontal: .start)
         .popover(item: $explained) { words in
             Text(words).width(220).padding(16)
         }
@@ -57,7 +57,7 @@ private struct Explanations: ExampleContent {
 
     var notes: (any View)? {
         Text("Tap a topic, then the other while its explanation shows.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

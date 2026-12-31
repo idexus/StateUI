@@ -12,30 +12,35 @@ extension WindowSession {
     ///
     ///     @Environment(\.window) private var window
     ///
-    ///     Button("Inspect").onClicked { window.debugInspector = .side }
+    ///     Button("Inspect") { window.debugInspector = .side }
     ///
     /// Design: docs/design/views/inspector.md#where-it-docks
     public var debugInspector: DebugInspector.Place? {
-        get { record.flatMap { InspectorModel.shared.places[$0.id] } }
+        get { scene.flatMap { InspectorModel.shared.places[$0.id] } }
         set {
-            guard let record else { return }
+            guard let scene else { return }
 
-            if let place = newValue { Inspector.show(in: record, place, window: key) } else { Inspector.hide(in: record) }
+            if let place = newValue { Inspector.show(in: scene, place, window: key) } else { Inspector.hide(in: scene) }
         }
     }
 
-    /// What the ⓘ does: shows the inspector of this window's scene docked in this window, folded along the
-    /// bottom - moving it here from another window of the scene - and hides it where it shows here already.
-    func toggleDebugInspector() {
-        guard let record else { return }
+    /// Shows the inspector of this window's scene docked in this window, folded along the bottom - moving it here
+    /// from another window of the scene - and hides it where it shows here already: what an application's own ⓘ
+    /// button does, on a page or on its bar.
+    ///
+    ///     @Environment(\.window) private var window
+    ///
+    ///     Button("ⓘ") { window.toggleDebugInspector() }
+    public func toggleDebugInspector() {
+        guard let scene else { return }
 
-        if let docking = record.dockedInspector, docking.window != key {
-            let folded = InspectorModel.shared.collapsed.contains(record.id)
-            Inspector.show(in: record, docking.place, folded: folded, window: key)
-        } else if Inspector.showing(in: record) {
-            Inspector.hide(in: record)
+        if let docking = scene.dockedInspector, docking.window != key {
+            let folded = InspectorModel.shared.collapsed.contains(scene.id)
+            Inspector.show(in: scene, docking.place, folded: folded, window: key)
+        } else if Inspector.showing(in: scene) {
+            Inspector.hide(in: scene)
         } else {
-            Inspector.show(in: record, .bottom, folded: true, window: key)
+            Inspector.show(in: scene, .bottom, folded: true, window: key)
         }
     }
 }

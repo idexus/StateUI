@@ -3,13 +3,13 @@
 
 @_spi(Host) import StateUI
 
-/// One entry of a menu as every host walks it - an item, a separator, or a submenu holding entries of its own - with
-/// its caption, its picture, whether it can be chosen, whether it destroys something and its identifier; the host
+/// One entry of a menu as every host walks it - an item, a separator, a submenu holding entries of its own, or a
+/// picker's group of options and one row of it - with its caption, its picture, whether it can be chosen, whether it destroys something and its identifier; the host
 /// turns the walk into its toolkit's menu.
 /// Design: docs/design/host/pages.md#menus
 @_spi(Host) @MainActor public struct MenuEntry {
     /// What an entry is.
-    public enum Kind: Sendable {
+    public enum Kind: Equatable, Sendable {
         /// An item the user chooses.
         case item
 
@@ -18,12 +18,22 @@
 
         /// A submenu, holding entries of its own.
         case submenu
+
+        /// A picker's options standing in the menu as one group, its rows its entries; the user chooses one.
+        case choices
+
+        /// One row of a picker's group, which selects the option it shows.
+        case option(MenuOption)
+
+        /// Words heading the section they start; nobody chooses them.
+        case heading
     }
 
     /// What the entry is.
     public let kind: Kind
 
-    /// The element: an item's, which hears it chosen, or a submenu's; nil for a separator.
+    /// The element: an item's, which hears it chosen, a submenu's, or a picker's - its group's and each row's; nil for a
+    /// separator.
     public let element: MountedElement?
 
     /// The caption; empty for a separator.
@@ -79,6 +89,12 @@
             entries: entries.map(\.said), edit: edit)
     }
 
+    /// The elements this entry and those inside it answer, gathered into `held`.
+    func collect(into held: inout Set<ObjectIdentifier>) {
+        if let element { held.insert(ObjectIdentifier(element)) }
+        for entry in entries { entry.collect(into: &held) }
+    }
+
     /// The platform's menu this one joins, where its `.id` is a `StandardMenu`.
     public var standard: StandardMenu? {
         guard case .standard(let standard) = element?.menuKey else { return nil }
@@ -87,32 +103,69 @@
 
     /// The entries `container` holds - a menu, a context menu, a submenu - in order; what is none of them is none.
     public static func entries(of container: MountedElement) -> [MenuEntry] {
-        container.children.compactMap { entry in
+        sectioned(container.children.compactMap { entry in
             switch entry.type {
             case .menuItem, .menuToggle: MenuEntry(entry, kind: .item, entries: [])
             case .menuSeparator: .separator
             case .menu: MenuEntry(entry, kind: .submenu, entries: entries(of: entry))
+            // A picker of no options stands as nothing: no group, no line around it.
+            case .menuPicker: rows(of: entry).isEmpty ? nil : MenuEntry(entry, kind: .choices, entries: rows(of: entry))
+            case .menuHeading: MenuEntry(entry, kind: .heading, entries: [])
             default: nil
             }
-        }
+        })
     }
 
-    /// The picture `element` shows: a bar's setting its `on:` picture while it stands on, else its own.
-    /// Design: docs/design/host/pages.md#a-checked-entry
-    static func picture(of element: MountedElement?) -> HostValue? {
-        guard let element else { return nil }
-        if element.type == .toolbarToggle, element.value(.isOn)?.bool == true, let on = element.value(.onIcon) { return on }
-        return element.value(.icon)
+    /// Says once a process that `toolkit`'s menus head no section: a heading's words are left out there, its section
+    /// still parted by a line.
+    public static func headingsLeftOut(on toolkit: String) {
+        Complaints.say("\(toolkit)'s menus head no section: a menu's heading stands as the line parting its section, "
+            + "its words left out")
+    }
+
+    /// `entries` as their sections stand: a heading after entries starts a section of its own, parted from them by a
+    /// line - one, where a line is written there already; a heading over nothing - its list's end, a line, another
+    /// heading after it - stands as nothing. The walk's last word: a menu bar's after the menus of a path compose.
+    /// Design: docs/design/host/pages.md#a-menus-heading
+    public static func sectioned(_ entries: [MenuEntry]) -> [MenuEntry] {
+        var made: [MenuEntry] = []
+        for (index, entry) in entries.enumerated() {
+            if entry.kind == .separator, made.isEmpty || made.last?.kind == .separator { continue }
+            if entry.kind == .heading {
+                guard let next = entries.dropFirst(index + 1).first, next.kind != .separator, next.kind != .heading
+                else { continue }
+                if let last = made.last, last.kind != .separator { made.append(.separator) }
+            }
+            made.append(entry)
+        }
+        if made.last?.kind == .separator { made.removeLast() }
+        return made
+    }
+
+    /// The rows of `picker`'s group: an option each, the selected one checked.
+    private static func rows(of picker: MountedElement) -> [MenuEntry] {
+        let numbers = picker.optionNumbers
+        let selected = picker.value(.selectedIndex)?.int ?? -1
+        let isEnabled = picker.isEffectivelyEnabled
+        let icons = picker.value(.icons).flatMap([ImageSource?].init(memberValue:)) ?? []
+        return (picker.value(.options)?.strings ?? []).enumerated().map { index, caption in
+            MenuEntry(row: MenuOption(index: index, number: numbers.indices.contains(index) ? numbers[index] : 0), of: picker, caption: caption,
+                      icon: PickerOptions.picture(at: index, of: icons),
+                      isOn: index == selected, isEnabled: isEnabled)
+        }
     }
 
     /// A line between two sections.
     public static var separator: MenuEntry { MenuEntry(nil, kind: .separator, entries: []) }
 
-    /// `element` as a menu's entry - a menu its submenu, anything else an item: a bar's action behind its overflow.
+    /// `element` as a menu's entry - a menu its submenu, a picker its group, anything else an item: a bar's action
+    /// behind its overflow.
     public static func entry(of element: MountedElement) -> MenuEntry {
-        element.type == .menu
-            ? MenuEntry(element, kind: .submenu, entries: entries(of: element))
-            : MenuEntry(element, kind: .item, entries: [])
+        switch element.type {
+        case .menu: MenuEntry(element, kind: .submenu, entries: entries(of: element))
+        case .menuPicker: MenuEntry(element, kind: .choices, entries: rows(of: element))
+        default: MenuEntry(element, kind: .item, entries: [])
+        }
     }
 
     /// The menu `head` holding `entries`, composed from it and the menus joining it.
@@ -135,13 +188,30 @@
         edit = command
     }
 
+    /// The row of `picker`'s group showing the option `row` stands at, in `caption` with its `icon`.
+    private init(
+        row: MenuOption, of picker: MountedElement, caption: String, icon: HostPicture?, isOn: Bool, isEnabled: Bool
+    ) {
+        kind = .option(row)
+        element = picker
+        title = caption
+        self.icon = icon
+        self.isEnabled = isEnabled
+        isDestructive = false
+        identifier = nil
+        self.isOn = isOn
+        keyboardShortcut = nil
+        entries = []
+        edit = nil
+    }
+
     private init(_ element: MountedElement?, kind: Kind, entries: [MenuEntry]) {
         self.kind = kind
         self.element = element
         title = element?.value(.text)?.string ?? ""
-        icon = HostPicture(Self.picture(of: element))
+        icon = HostPicture(element?.value(.icon))
         isEnabled = element.map { $0.type != .toolbarLabel && $0.isEffectivelyEnabled } ?? true
-        isDestructive = element?.value(ActionElementContract.role.token).flatMap(ActionRole.init(propValue:)) == .destructive
+        isDestructive = element?.value(ActionElementContract.role.token).flatMap(ActionRole.init(memberValue:)) == .destructive
         identifier = element?.value(.accessibilityIdentifier)?.string
         isOn = kind == .item ? element?.value(.isOn)?.bool : nil
         keyboardShortcut = kind == .item ? element?.keyboardShortcut : nil

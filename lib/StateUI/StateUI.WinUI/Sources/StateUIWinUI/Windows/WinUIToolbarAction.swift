@@ -15,6 +15,9 @@ struct WinUIToolbarAction {
     var isDestructive = false
     /// Whether its words stand beside its picture (`MountedElement.showsActionWords`).
     var showsWords = true
+    /// Whether its picture stands on the bar (`MountedElement.showsActionPicture`); behind "more", an entry of its
+    /// menu, it shows its picture as every entry there.
+    var showsPicture = true
     /// The keys pressing it while its window is in front; nil for none.
     var shortcut: KeyboardShortcut?
     /// The mount of the toolbar item it stands for; none for the way back.
@@ -29,10 +32,18 @@ struct WinUIToolbarAction {
     /// Whether it is words nobody chooses (`ToolbarLabel`).
     var isLabel = false
 
+    /// The magnifier a bar's search folds into, which `open` opens.
+    static func search(isEnabled: Bool, open: @escaping () -> Void) -> WinUIToolbarAction {
+        WinUIToolbarAction(
+            title: CoreLink().chromeWords.search, isEnabled: isEnabled, icon: WinUIPictures.lines(.icon(.search)),
+            showsWords: false, perform: open)
+    }
+
     /// Whether two actions draw the same button. What an action performs is taken again on every composition.
     func draws(like other: WinUIToolbarAction) -> Bool {
         title == other.title && isEnabled == other.isEnabled && identifier == other.identifier && icon == other.icon
-            && isDestructive == other.isDestructive && showsWords == other.showsWords && shortcut == other.shortcut
+            && isDestructive == other.isDestructive && showsWords == other.showsWords
+            && showsPicture == other.showsPicture && shortcut == other.shortcut
             && isOn == other.isOn && menu?.said == other.menu?.said && standsAlone == other.standsAlone
             && isLabel == other.isLabel
     }
@@ -42,21 +53,21 @@ struct WinUIToolbarAction {
 /// offers behind the bar's "more" (`ButtonMenu`).
 @MainActor
 struct WinUIToolbarMenu {
-    let opening: ButtonMenuOpening
+    let opening: MenuOpening
     var showsArrow = true
     let entries: [MenuEntry]
-    let inOverflow: [MenuEntry]
+    let inOverflow: [MenuEntry]?
 
     /// Everything the menu shows: a bar draws its buttons again where it says something else.
     struct Said: Equatable {
-        let opening: ButtonMenuOpening
+        let opening: MenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
-        let inOverflow: [MenuEntry.Said]
+        let inOverflow: [MenuEntry.Said]?
     }
 
     var said: Said {
-        Said(opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow.map(\.said))
+        Said(opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow?.map(\.said))
     }
 
     /// The control a button holding this menu stands as on the bar, as the relay numbers it: WinUI's bar button for

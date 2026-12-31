@@ -1,0 +1,7 @@
+# revision 6.1
+MapMarker: ✅
+MapMarker.detailsClicked: ✓ open on MapMarker: the map's delegate told of the callout's button, no touch
+MapMarker.location: ✅
+MapMarker.role: ✅
+MapMarker.selected: ✓ open on MapMarker: the map's delegate told of the callout's button, no touch
+MapMarker.subtitle: ✅

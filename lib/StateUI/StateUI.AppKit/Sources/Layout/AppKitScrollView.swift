@@ -12,7 +12,11 @@ import QuartzCore
 /// platform's - an application that wants it somewhere else writes the offset
 /// when it hears it stop.
 @MainActor
-final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, AppKitDirectedLayout {
+final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthConstrainedMeasuring,
+    AppKitDirectedLayout, InsetScroller {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     var onOffsetChanged: ((NSPoint, NSPoint) -> Void)?
     var onScrollStopped: (() -> Void)?
 
@@ -20,7 +24,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     /// to say, and it says it only on a frame - see `frame(now:)`.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = ScrollAxes.vertical
+    private(set) var orientations = Orientations.vertical
     private(set) var padding = Insets(0)
     private var verticalBarVisibility: Int32 = 0
     private var horizontalBarVisibility: Int32 = 0
@@ -37,14 +41,14 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
             needsLayout = true
         }
     }
-    private let stackWrapper = AppKitStackView(axis: .vertical)
+    private let stackWrapper = AppKitStackView(orientation: .vertical)
     private var usesStackWrapper = false
     /// Where the scroller stands as the host knows it, and the offset the tree writes (`ScrollerOffset`).
     private var scrollerOffset = ScrollerOffset()
     private var gestureScroller: WheelScroller?
 
     /// The user's movement of this scroller, and its rest.
-    private let movement = ScrollMovement()
+    private let userScroll = UserScroll()
 
     var offset: NSPoint { reachable(standing(contentView.bounds.origin)) }
 
@@ -52,10 +56,12 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     /// content scroll out from under them; its offsets are counted from its first content clear of them.
     private var clearance = Clearance.none
 
+    var scrollClearances = ScrollClearances()
+
     /// Keeps `clearance` clear, the scroller standing where the tree has it - or at its end still where it stood at
     /// its end, a move of its own told as the user's is (`ScrollArithmetic.keptAtEnd`).
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    func keepClear(_ clearance: Clearance) {
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
         let (standing, before) = (offset, reach(keeping: self.clearance))
         self.clearance = clearance
@@ -67,6 +73,10 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
             reflectScrolledClipView(contentView)
         }
     }
+
+    /// The room its content scrolls in: one that shrank keeps a scroller at its end there.
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    private var room = ScrollerRoom()
 
     /// The farthest the scroller stands keeping `clearance` clear: its content and the clearance past its viewport.
     private func reach(keeping clearance: Clearance) -> Point {
@@ -100,7 +110,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
         scrollerStyle = .overlay
         contentView.postsBoundsChangedNotifications = true
         documentView = documentSurface
-        movement.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
+        userScroll.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
 
         // BORN IN ITS CONTRACT'S DEFAULT STATE. A registration applies on
         // CHANGE, so a scroller nothing describes would otherwise keep
@@ -108,7 +118,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
         // contract says a scroller scrolls vertically. Applied through the
         // same path, so the two can never drift apart.
         apply(
-            axes: ScrollAxes.vertical.rawValue,
+            orientations: Orientations.vertical.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 0,
             horizontalBarVisibility: 0,
@@ -140,39 +150,39 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
         fatalError("AppKitScrollView is created in code")
     }
 
-    func setItems(_ items: [AppKitLayoutItem]) {
+    func setItems(_ items: [AppKitLayoutChild]) {
         if items.count > 1 { usesStackWrapper = true }
 
         if usesStackWrapper {
             stackWrapper.setItems(items)
-            documentSurface.item = AppKitLayoutItem(view: stackWrapper)
+            documentSurface.item = AppKitLayoutChild(view: stackWrapper)
         } else {
             documentSurface.item = items.first
         }
     }
 
     func apply(
-        axes: Int32,
+        orientations: Int32,
         padding: Insets,
         verticalBarVisibility: Int32,
         horizontalBarVisibility: Int32,
         offset: NSPoint?
     ) {
-        self.axes = ScrollAxes(rawValue: axes)
+        self.orientations = Orientations(rawValue: orientations)
         self.padding = padding
         self.verticalBarVisibility = verticalBarVisibility
         self.horizontalBarVisibility = horizontalBarVisibility
         documentSurface.padding = padding
-        documentSurface.axes = self.axes
+        documentSurface.orientations = self.orientations
 
-        let allowsHorizontal = self.axes.contains(.horizontal)
-        let allowsVertical = self.axes.contains(.vertical)
+        let allowsHorizontal = self.orientations.contains(.horizontal)
+        let allowsVertical = self.orientations.contains(.vertical)
         hasHorizontalScroller = allowsHorizontal && horizontalBarVisibility != 2
         hasVerticalScroller = allowsVertical && verticalBarVisibility != 2
         autohidesScrollers = verticalBarVisibility != 1 && horizontalBarVisibility != 1
 
         // Design: docs/design/host/layout.md#an-offset-the-tree-writes
-        if let target = scrollerOffset.written(offset.map { Point($0) }, axes: self.axes) {
+        if let target = scrollerOffset.written(offset.map { Point($0) }, orientations: self.orientations) {
             move(to: NSPoint(x: target.x, y: target.y))
         }
     }
@@ -185,13 +195,17 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     /// The scrolling axis may then be clipped, while the other axis keeps the
     /// measured size needed by rows such as a tab strip or a code block.
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        documentSurface.fittingContentSize(width: availableWidth)
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        documentSurface.fittingContentSize(width: availableWidth, height: height)
     }
 
     /// The scroller's own box: its outline in a color and the shape it cuts what it shows to, on its layer - an
     /// oval's outline a shape over what it shows.
     /// Design: docs/design/platforms/appkit/views.md#a-layouts-own-box
-    func setBox(stroke: HostValue?, lineWidth: Double?, shape: HostValue?) {
+    func setBox(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         boxShape = BoxArithmetic.outline(shape)
         let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
         boxOutline = AppKitBrush(stroke).lineColor.flatMap { width > 0 ? ($0.cgColor, CGFloat(width)) : nil }
@@ -203,7 +217,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
         didSet { paintBox() }
     }
 
-    private var boxShape = ContainerShape.rectangle
+    private var boxShape = BoxShape.rectangle
     private var boxOutline: (color: CGColor, width: CGFloat)?
     private var ovalOutline: CAShapeLayer?
 
@@ -259,24 +273,34 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     override func layout() {
         super.layout()
         cutToShape()
-        documentSurface.arrange(in: contentSize)
+        documentSurface.arrange(in: NSSize(ScrollArithmetic.viewport(
+            Size(width: contentSize.width, height: contentSize.height), keeping: clearance)))
         super.layout()
 
+        let turn = room.turned(
+            to: Size(width: contentSize.width, height: contentSize.height),
+            standing: (Point(standing(contentView.bounds.origin)), reach(keeping: clearance)))
         if let target = scrollerOffset.laidOutNow() {
             move(to: NSPoint(x: target.x, y: target.y))
-        } else if !movement.isMoving, reachable(normalized(standing(contentView.bounds.origin)))
+        } else if let end = turn?.end, !userScroll.isMoving {
+            contentView.scroll(to: native(NSPoint(x: end.x, y: end.y)))
+            reflectScrolledClipView(contentView)
+        } else if !userScroll.isMoving, reachable(normalized(standing(contentView.bounds.origin)))
             != standing(contentView.bounds.origin) {
             // Only a scroller the content left off its reach: a move stops a throw and cuts the stretch past an edge.
             scrollClip(to: reachable(normalized(standing(contentView.bounds.origin))))
         }
-        standingChanged?()
+        scrollEdgesChanged()
     }
 
     override func scrollWheel(with event: NSEvent) {
-        if wheelScroller(for: event) == .enclosing,
-            let enclosingScroller = enclosingScrollView {
-            enclosingScroller.scrollWheel(with: event)
-            return
+        if wheelScroller(for: event) == .enclosing {
+            // What the scroller leaves goes on to a hand above it, then to the scroller that holds it.
+            if AppKitHandScroll.offered(event, over: superview) { return }
+            if let enclosingScroller = enclosingScrollView {
+                enclosingScroller.scrollWheel(with: event)
+                return
+            }
         }
 
         super.scrollWheel(with: event)
@@ -307,12 +331,12 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     }
 
     private func scroller(followingDirectionOf event: NSEvent) -> WheelScroller? {
-        if axes.isEmpty { return .enclosing }
+        if orientations.isEmpty { return .enclosing }
         let horizontal = abs(event.scrollingDeltaX)
         let vertical = abs(event.scrollingDeltaY)
         guard max(horizontal, vertical) > 0.000_001 else { return nil }
 
-        let handsOver = switch axes {
+        let handsOver = switch orientations {
         case .horizontal:
             !event.modifierFlags.contains(.shift) && vertical > horizontal
         case .vertical:
@@ -325,17 +349,13 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
 
     @objc private func willStartLiveScroll(_ notification: Notification) {
         scrollerOffset.userTookHold()
-        movement.holdBegan()
+        userScroll.holdBegan()
     }
 
     /// A live scroll ends when the movement it began has run out.
     @objc private func didEndLiveScroll(_ notification: Notification) {
-        movement.holdEnded(rests: true)
+        userScroll.holdEnded(rests: true)
     }
-
-    /// What runs as where the scroller stands, or how far it reaches, changes - whoever moved it, or its content laid
-    /// out: a bottom bar over the scroller follows what stands under it.
-    var standingChanged: (() -> Void)?
 
     /// Where the scroller stands and the farthest it stands, counted from its first content kept clear.
     var standing: (offset: Point, reach: Point) {
@@ -345,9 +365,9 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     /// The clip view moved: the user's move, told where it stands first - the report runs the render that writes
     /// the state back, and that write is told apart from an application's by where the scroller already stands.
     @objc private func clipBoundsChanged(_ notification: Notification) {
-        standingChanged?()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: Point(offset)) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
     /// How many times something other than the user moved the scroller.
@@ -372,13 +392,13 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
 
     /// Whether the scroller needs the display's frames: it is moving, or it
     /// has something to say.
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     /// One frame of the display's clock. What the scroller has to say is said
     /// here and nowhere else, in order: where it went, and that it came to
     /// rest.
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to):
                 onOffsetChanged?(NSPoint(x: from.x, y: from.y), NSPoint(x: to.x, y: to.y))
@@ -389,7 +409,8 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     }
 
     private func normalized(_ point: NSPoint) -> NSPoint {
-        return NSPoint(x: axes.contains(.horizontal) ? point.x : 0, y: axes.contains(.vertical) ? point.y : 0)
+        return NSPoint(
+            x: orientations.contains(.horizontal) ? point.x : 0, y: orientations.contains(.vertical) ? point.y : 0)
     }
 
     private func reachable(_ point: NSPoint) -> NSPoint {
@@ -412,7 +433,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     }
 
     func beginMovementForTesting() {
-        movement.begin()
+        userScroll.begin()
     }
 
     func moveAsUserForTesting(to point: NSPoint) {
@@ -421,16 +442,16 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     }
 
     func restForTesting() {
-        movement.rest()
+        userScroll.rest()
     }
 }
 
 @MainActor
 private final class AppKitScrollDocumentView: NSView, AppKitMeasurementCaching {
     let measurements = MeasurementCache()
-    var item: AppKitLayoutItem? {
+    var item: AppKitLayoutChild? {
         didSet {
-            guard !AppKitLayoutItem.sameArrangement(oldValue, item) else { return }
+            guard !AppKitLayoutChild.sameArrangement(oldValue, item) else { return }
             replaceSubviews(with: item.map { [$0.view] } ?? [])
             invalidateMeasurements()
         }
@@ -438,23 +459,27 @@ private final class AppKitScrollDocumentView: NSView, AppKitMeasurementCaching {
     var padding = Insets(0) {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
-    var axes = ScrollAxes.vertical {
-        didSet { if axes != oldValue { invalidateMeasurements() } }
+    var orientations = Orientations.vertical {
+        didSet { if orientations != oldValue { invalidateMeasurements() } }
     }
     var direction = LayoutDirection.leftToRight
 
     override var isFlipped: Bool { true }
 
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        measurements.size(offering: availableWidth) {
-            measuredContentSize(width: availableWidth)
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        measurements.size(offering: availableWidth, height: height) {
+            measuredContentSize(width: availableWidth, height: height)
         }
     }
 
-    private func measuredContentSize(width availableWidth: CGFloat?) -> NSSize {
+    private func measuredContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
         NSSize(ScrollArithmetic.contentSize(
-            of: item, padding: padding, axes: axes,
-            width: availableWidth.map(Double.init)))
+            of: item, padding: padding, orientations: orientations,
+            width: availableWidth.map(Double.init), height: height.map(Double.init)))
     }
 
     func arrange(in viewport: NSSize) {
@@ -464,7 +489,7 @@ private final class AppKitScrollDocumentView: NSView, AppKitMeasurementCaching {
         }
 
         let arranged = ScrollArithmetic.arrange(
-            item, padding: padding, axes: axes, in: LayoutSize(viewport), direction: direction)
+            item, padding: padding, orientations: orientations, in: Size(viewport), direction: direction)
         frame = NSRect(origin: .zero, size: NSSize(arranged.document))
         item.view.frame = NSRect(placed: arranged.place)
         item.view.needsLayout = true

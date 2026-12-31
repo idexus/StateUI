@@ -19,7 +19,11 @@ final class AppKitPageView: AppKitSingleChildView {
     /// A color, or nothing, is its layer's, with no backing store; only a gradient draws.
     override var wantsUpdateLayer: Bool { !gradient.paints }
 
-    override func updateLayer() {}
+    override func updateLayer() {
+        // A gradient drawn before leaves its picture in the layer; none is drawn now.
+        // Design: docs/design/platforms/appkit/views.md#a-box-that-stops-drawing
+        layer?.contents = nil
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)

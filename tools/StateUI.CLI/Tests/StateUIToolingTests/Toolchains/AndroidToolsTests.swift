@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import Foundation
-import StateUITooling
+@testable import StateUITooling
 import XCTest
 
 final class AndroidToolsTests: XCTestCase {
@@ -40,6 +40,30 @@ final class AndroidToolsTests: XCTestCase {
             to: ndk.appendingPathComponent("source.properties"), atomically: true, encoding: .utf8)
         XCTAssertEqual(AndroidTools.ndkMajor(of: ndk), 30)
         XCTAssertNil(AndroidTools.ndkMajor(of: try folder()))
+    }
+
+    func testTheAPKUsesTheTargetResourcesReportedBySwiftPM() throws {
+        let base = try folder().appendingPathComponent("SDK with spaces")
+        for arch in ["x86_64", "aarch64"] {
+            let config = """
+            sdkRootPath: \(base.path)
+            swiftStaticResourcesPath: \(base.path)/static
+            swiftResourcesPath: \(base.path)/\(arch)
+            """
+            let sdk = try AndroidSDK(name: "swift-android", triple: "\(arch)-unknown-linux-android28",
+                                     ndk: base, configuration: config)
+            XCTAssertEqual(sdk.root, base.path)
+            XCTAssertEqual(sdk.resources, "\(base.path)/\(arch)")
+            XCTAssertEqual(sdk.runtime.path, base.appendingPathComponent(arch).appendingPathComponent("android").path)
+        }
+    }
+
+    func testMissingTargetResourcesDoNotSelectAStaticOrRelativeDirectory() throws {
+        let base = try folder()
+        for missing in ["", "swiftResourcesPath: not set", "swiftResourcesPath: other", "swiftStaticResourcesPath: \(base.path)"] {
+            XCTAssertThrowsError(try AndroidSDK(name: "swift-android", triple: "x86_64-unknown-linux-android28",
+                                                ndk: base, configuration: "sdkRootPath: \(base.path)\n\(missing)"))
+        }
     }
 
     /// The pinned Gradle is the wrapper cache's where it stands there; nothing is downloaded to say so.

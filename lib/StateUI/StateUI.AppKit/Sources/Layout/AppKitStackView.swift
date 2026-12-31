@@ -10,7 +10,9 @@ import AppKit
 @MainActor
 final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring, AppKitBaselineMeasuring,
     AppKitMeasurementCaching {
-    let axis: StackArithmetic.Axis
+    var orientation: Orientation {
+        didSet { if orientation != oldValue { invalidateMeasurements() } }
+    }
     let measurements = MeasurementCache()
     var spacing: CGFloat = 0 {
         didSet { if spacing != oldValue { invalidateMeasurements() } }
@@ -18,15 +20,15 @@ final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
     var padding = Insets(0) {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
-    /// Whether a row stands on one line or wraps, and the room between its lines.
+    /// Whether the stack stands on one line or wraps, and the room between its lines.
     var lines = StackArithmetic.Lines.one {
         didSet { if lines != oldValue { invalidateMeasurements() } }
     }
-    private(set) var items: [AppKitLayoutItem] = []
+    private(set) var items: [AppKitLayoutChild] = []
     private(set) var arrangementCountForTesting = 0
 
-    init(axis: StackArithmetic.Axis) {
-        self.axis = axis
+    init(orientation: Orientation) {
+        self.orientation = orientation
         super.init(frame: .zero)
     }
 
@@ -37,13 +39,25 @@ final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
 
     override var isFlipped: Bool { true }
 
-    func setItems(_ items: [AppKitLayoutItem]) {
-        arrangementCountForTesting += 1
-        guard !AppKitLayoutItem.sameArrangement(self.items, items) else { return }
+    func setItems(_ items: [AppKitLayoutChild]) {
+        setItems(items, presenting: items.map(\.view))
+    }
 
-        replaceSubviews(with: items.map(\.view))
-        self.items = items
-        invalidateMeasurements()
+    /// Takes `items` to measure and place, and `views` - theirs, and those of children kept as they leave - as its
+    /// subviews in that order: a view no item names stands where it stood.
+    /// Design: docs/design/platforms/appkit/views.md#a-view-kept-as-it-leaves
+    func setItems(_ items: [AppKitLayoutChild], presenting views: [NSView]) {
+        arrangementCountForTesting += 1
+        presented = views
+        let same = AppKitLayoutChild.sameArrangement(self.items, items)
+        if !same { self.items = items }
+        orderChildren()
+        if !same { invalidateMeasurements() }
+    }
+
+    /// A stack draws its children in the tree's order, a child a shared entry carries last.
+    override func orderChildren() {
+        standInDrawingOrder(of: items, placedBy: [])
     }
 
     override var intrinsicContentSize: NSSize {
@@ -51,22 +65,26 @@ final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
     }
 
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        measurements.size(offering: availableWidth) {
-            measuredContentSize(width: availableWidth)
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        measurements.size(offering: availableWidth, height: height) {
+            measuredContentSize(width: availableWidth, height: height)
         }
     }
 
     /// Measures each visible child once for the width this stack offers it.
-    private func measuredContentSize(width availableWidth: CGFloat?) -> NSSize {
+    private func measuredContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
         NSSize(StackArithmetic.size(
-            of: items, axis: axis, spacing: Double(spacing), lines: lines, padding: padding,
-            width: availableWidth.map(Double.init)))
+            of: items, orientation: orientation, spacing: Double(spacing), lines: lines, padding: padding,
+            width: availableWidth.map(Double.init), height: height.map(Double.init)))
     }
 
     func firstBaseline(width: CGFloat?) -> CGFloat? {
         let size = fittingContentSize(width: width)
         return StackArithmetic.firstBaseline(
-            of: items, axis: axis, spacing: Double(spacing), lines: lines, padding: padding,
+            of: items, orientation: orientation, spacing: Double(spacing), lines: lines, padding: padding,
             in: Rect(x: 0, y: 0, width: Double(size.width), height: Double(size.height))).map { CGFloat($0) }
     }
 
@@ -75,7 +93,8 @@ final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
 
         beginArrangement()
         let places = StackArithmetic.places(
-            of: items, axis: axis, spacing: Double(spacing), lines: lines, padding: padding, in: arrangementBounds.placed,
+            of: items, orientation: orientation, spacing: Double(spacing), lines: lines, padding: padding,
+            in: arrangementBounds.placed,
             direction: direction)
         for (item, place) in zip(items, places) {
             if let place { self.place(item, at: NSRect(placed: place)) }

@@ -33,17 +33,16 @@ struct LifetimeSample: SampleContent, ExampleContent {
             SwitchRow("Show the card", $shown)
 
             HStack {
-                Button("A new card")
-                    .fontSize(13)
+                Button("A new card") { identity += 1 }
+                    .font(.size(13))
                     .padding(horizontal: 16, vertical: 6)
-                    .onClicked { identity += 1 }
 
-                Button("Build this again · \(builds)")
-                    .fontSize(13)
+                Button("Build this again · \(builds)") { builds += 1 }
+                    .font(.size(13))
                     .padding(horizontal: 16, vertical: 6)
-                    .onClicked { builds += 1 }
             }
             .spacing(10)
+            .wraps(true)
 
             if shown {
                 // A new identity is a new card: the one on screen is
@@ -55,14 +54,13 @@ struct LifetimeSample: SampleContent, ExampleContent {
             VStack {
                 if log.isEmpty {
                     Text("nothing yet")
-                        .fontSize(14)
+                        .font(.size(14))
                         .textColor(Palette.subtle)
                 }
 
                 ForEach(Array(log.suffix(6))) { line in
                     Text(line)
-                        .fontSize(14)
-                        .fontFamily("Menlo")
+                        .font(.monospaced.size(14))
                 }
             }
             .spacing(4)
@@ -79,7 +77,7 @@ struct LifetimeSample: SampleContent, ExampleContent {
                 + "once more, which carries the card, built with the same inputs, and "
                 + "creates nothing: an element is created once, however many times the "
                 + "view around it is built.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Tap the card before it goes: what it says as it is destroyed is its "
@@ -87,7 +85,7 @@ struct LifetimeSample: SampleContent, ExampleContent {
                 + "holds. Both are on every view and control, and both run in the render "
                 + "that made the change, once it has walked the tree and before its message "
                 + "leaves - so what they write goes with it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -103,16 +101,15 @@ private struct LifetimeCard: View {
 
     var body: some View {
         // A card, not one more button: taller, and an outline alone.
-        Button("Card \(number) · tapped \(taps)")
-            .fontSize(15)
+        Button("Card \(number) · tapped \(taps)") { taps += 1 }
+            .font(.size(15))
             .textColor(Palette.accent)
             .background(.transparent)
             .stroke(Palette.accent)
             .lineWidth(1.5)
             .shape(.roundedRectangle(14))
             .padding(horizontal: 32, vertical: 36)
-            .horizontalAlignment(.center)
-            .onClicked { taps += 1 }
+            .alignment(horizontal: .center)
             // Once, as the render that brings the card in has walked the
             // tree - its state and its environment are there to use.
             .onCreated {

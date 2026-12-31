@@ -3,7 +3,7 @@
 How the Android Views host shows StateUI's menus: a stack's bar's actions,
 the menus a page's path declares and a view's context menu, all Android's own
 menus, written from the host layer's walk of the same entries (`MenuEntry`). What a menu promises is
-[navigation](../../../interface/navigation-and-presentation.md#menu-bars-and-context-menus)'s.
+[navigation](../../../interface/toolbars-and-menus.md#menu-bars-and-context-menus)'s.
 
 ## A menu's entries
 
@@ -17,9 +17,16 @@ An item that cannot be undone has its words, and its picture, in the theme's
 error color. One that cannot be chosen runs nothing and keeps the platform's
 disabled color, which a color of its own would hide, and its picture is
 dimmed as the theme dims what is disabled: Android dims no menu's picture
-itself. An item
-chosen comes back by its place among the items, which its Android id is too,
-plus one: a submenu has none.
+itself. An item's Android id is its place among the items plus one; a submenu
+has none unless it stands for a bar's item. A menu written as it opens - a view's
+context menu, a button's - tells a choice by its place; a bar, whose items are
+written anew under an open menu, by the number it keeps for what the item
+offers ([the bar](pages.md#the-bar)), below zero, so a toolbar in content takes
+no choice of its context menu for its own. A picker's group is a group of its own, made
+checkable as one (`setGroupCheckable(group, true, true)`), a radio button each
+row, and the row chosen comes back with its option (`AndroidMenus.Choice`). An
+exclusive item checks itself whatever `setChecked` says, so only the selected
+row is told it is checked.
 
 ## The bar's actions
 
@@ -35,8 +42,8 @@ Android keeps no menu bar: the menus the visible page's path composes
 (`chromeMenus`) stand in its stack's bar, behind the overflow after its
 actions, each a submenu of the toolbar's menu with its entries inside, after
 a line where actions stand in the overflow too. A `StandardMenu` is an
-ordinary menu there. A page on no stack has no bar, and its menus stand
-nowhere.
+ordinary menu there. A page that stands alone shows them on its own bar while
+actions or a search bring one, and nowhere without: menus alone bring none.
 
 ## A context menu
 

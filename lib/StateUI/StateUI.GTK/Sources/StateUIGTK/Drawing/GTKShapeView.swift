@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// One of the six shapes: a panel drawing its geometry with GSK's own paths for the room its layout gives it, filled
+/// One of the shapes: a panel drawing its geometry with GSK's own paths for the room its layout gives it, filled
 /// and outlined by their brushes.
 /// Design: docs/design/platforms/gtk/drawing.md#the-shapes
 @MainActor
@@ -106,12 +106,12 @@ final class GTKShapeView: GTKPanelView {
                     radius.isFinite ? max(0, radius) : 0, width: Double(room.size.width), height: Double(room.size.height))
                 return graphene_size_t(width: Float(kept), height: Float(kept))
             }
-            var outline = GTKOutline.rounded(room, corners: corners)
+            var outline = GTKCorners.rounded(room, corners: corners)
             gsk_path_builder_add_rounded_rect(builder, &outline)
             return (gsk_path_builder_free_to_path(builder), false)
         case .ellipse:
             let corner = graphene_size_t(width: room.size.width / 2, height: room.size.height / 2)
-            var outline = GTKOutline.rounded(room, corners: [corner, corner, corner, corner])
+            var outline = GTKCorners.rounded(room, corners: [corner, corner, corner, corner])
             gsk_path_builder_add_rounded_rect(builder, &outline)
             return (gsk_path_builder_free_to_path(builder), false)
         case .authored(let commands, let evenOdd, let aspect, let transform):
@@ -125,7 +125,7 @@ final class GTKShapeView: GTKPanelView {
                 of: Rect(
                     x: Double(bounds.origin.x), y: Double(bounds.origin.y),
                     width: Double(bounds.size.width), height: Double(bounds.size.height)),
-                in: LayoutSize(width: width, height: height), aspect: aspect, transform: transform)
+                in: Size(width: width, height: height), aspect: aspect, transform: transform)
             return (Self.build(commands, moved: placement), evenOdd)
         }
     }

@@ -11,13 +11,13 @@ import StateUIWebViewGTK
 // Name the gallery to the host, then say what this host answers for it before it runs: the controls it realizes,
 // the acts it performs, and the pushes it reports - each in Host/ beside this file.
 GalleryApp.register()
-// Each control's own register(), at the end of its file: its widget, and any act aimed at it.
+// Each control's own register(), at the end of its file: its widget, and any act on it.
 GalleryControls.register()
 GalleryActs.register()
 GalleryEventSources.start()
 // listing: end
 // The backends the Gallery shows a library element through: the web view, over WebKitGTK.
-WebViewGTK.register()
+GTKWebViewBackend.register()
 // Then GTK holds this thread until the last window closes.
 GTKHost.run()
 // listing: end

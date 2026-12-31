@@ -24,10 +24,9 @@ struct TaskSleepSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("\(remaining)")
-                .fontSize(64)
-                .fontWeight(.bold)
+                .font(.size(64).weight(.bold))
                 .textColor(remaining == 0 ? Palette.subtle : Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             ProgressBar(total == 0 ? 0 : Double(remaining) / Double(total))
                 .tint(Palette.accent)
@@ -35,53 +34,50 @@ struct TaskSleepSample: SampleContent, ExampleContent {
             HStack {
                 // A press while the loop runs cancels it - Stop, or Start
                 // straight after Reset - so no two loops count together.
-                Button(running ? "Stop" : "Start")
-                    .onClicked(policy: .cancelPrevious) {
-                        if running {
-                            running = false
-                            return
-                        }
-
-                        if remaining == 0 { remaining = total }
-
-                        running = true
-
-                        // Plain Swift concurrency, on every platform: when the
-                        // sleep comes due, the handler resumes on `MainActor` -
-                        // the thread the host draws on - with no `Timer`
-                        // anywhere.
-                        while running && remaining > 0 {
-                            try await Task.sleep(for: .seconds(1))
-
-                            guard running else { return }
-
-                            remaining -= 1
-                        }
-
+                Button(running ? "Stop" : "Start", policy: .cancelPrevious) {
+                    if running {
                         running = false
+                        return
                     }
 
-                Button("Reset")
-                    .onClicked {
-                        running = false
-                        remaining = total
+                    if remaining == 0 { remaining = total }
+
+                    running = true
+
+                    // Plain Swift concurrency, on every platform: when the
+                    // sleep comes due, the action resumes on `MainActor` -
+                    // the thread the host draws on - with no `Timer`
+                    // anywhere.
+                    while running && remaining > 0 {
+                        try await Task.sleep(for: .seconds(1))
+
+                        guard running else { return }
+
+                        remaining -= 1
                     }
+
+                    running = false
+                }
+
+                Button("Reset") {
+                    running = false
+                    remaining = total
+                }
             }
             .spacing(10)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             HStack {
                 ForEach([10, 30, 60]) { length in
-                    Button("\(length)s")
-                        .onClicked {
-                            running = false
-                            total = length
-                            remaining = length
-                        }
+                    Button("\(length)s") {
+                        running = false
+                        total = length
+                        remaining = length
+                    }
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(12)
         .onDestroying { running = false }
@@ -94,15 +90,15 @@ struct TaskSleepSample: SampleContent, ExampleContent {
                 + "Android or Windows - so a timer here is a loop that sleeps. The "
                 + "handler resumes on the thread the host draws on, which is what makes "
                 + "writing state from it ordinary.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Start and Stop are one button whose handler passes through `.cancelPrevious`: a "
+            Text("Start and Stop are one button whose action passes through `.cancelPrevious`: a "
                 + "press while the loop sleeps cancels it, so Stop and Start within a second "
                 + "never leave a sleeping loop to wake and count beside the new one, twice "
                 + "as fast. Leaving the page cancels it the same way, and .onDestroying "
                 + "clears the flag.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A sleep of one second costs slightly MORE than one second, and a loop "
@@ -111,7 +107,7 @@ struct TaskSleepSample: SampleContent, ExampleContent {
                 + "avoids it. The Ticker sample beside this one is the same countdown "
                 + "with that fixed; the Analog clock takes the other route, asking the "
                 + "host the time each lap.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

@@ -104,7 +104,7 @@ final class HostEventsTests: XCTestCase {
         let renders = Renders()
         let (first, second) = (Gate(.ignoreWhileRunning), Gate(.ignoreWhileRunning))
         func tree(_ gate: Gate) -> Node {
-            Text("Battery").onHostEvent(TestEvents.batteryChanged, gate: gate) { level, _ in
+            Text("Battery").onHostEvent(TestEvents.batteryChanged, policy: .through(gate)) { level, _ in
                 heard.lines.append("\(level)")
                 try await Task.sleep(for: .seconds(60))
             }.node

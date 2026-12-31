@@ -10,13 +10,6 @@ extension TextFieldProperties {
     public func isPassword(_ value: Bool) -> Modified {
         setValue(TextFieldContract.isPassword, value)
     }
-
-    /// Whether the field shows the native button that empties it - while
-    /// there is text and the field has the focus, on platforms whose ordinary
-    /// text field provides one. It does unless told otherwise.
-    public func showsClearButton(_ value: Bool) -> Modified {
-        setValue(TextFieldContract.showsClearButton, value)
-    }
 }
 
 /// A native single-line text field.
@@ -37,7 +30,7 @@ extension TextFieldProperties {
 /// The handler receives the whole text as it stands after the edit. It runs
 /// beside a binding rather than instead of one, so a field may have both.
 public struct TextField: TextInput, TextualElement, FontElement, TextAlignmentElement, BorderElement,
-    TextFieldProperties, SubmitElement {
+    TextFieldProperties, TextFieldElement, SubmitElement {
     /// The node this control describes.
     public var node: Node
 
@@ -60,21 +53,14 @@ public struct TextField: TextInput, TextualElement, FontElement, TextAlignmentEl
 
     /// Its text from a state carried both ways.
     func text(_ state: Binding<String>) -> Modified {
-        words(TextElementContract.text.token, by: state, mode: .inOut)
+        words(TextElementContract.text.token, by: state, direction: .inOut)
     }
 }
 
 extension TextField {
-    /// `showsClearButton` from a state, `$x`: the host sets each new value as
-    /// it stands, and no view is rebuilt for it.
-    public func showsClearButton(_ state: Binding<Bool>) -> Modified {
-        twin(TextFieldContract.showsClearButton, by: state)
-    }
-
     /// `isPassword` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func isPassword(_ state: Binding<Bool>) -> Modified {
         twin(TextFieldContract.isPassword, by: state)
     }
-
 }

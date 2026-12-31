@@ -200,13 +200,33 @@ final class InspectionTests: XCTestCase {
     /// Every label's and button's text under a patch, and the word a drawn
     /// button says for itself, in walk order.
     private func words(in patch: HostPatch) -> [String] {
-        let text = patch.type == .text || patch.type == .button ? patch.props[.text]?.string : nil
-        let own = [text, patch.props[.accessibilityLabel]?.string].compactMap { $0 }
+        let text = patch.type == .text || patch.type == .button ? patch.properties[.text]?.string : nil
+        let own = [text, patch.properties[.accessibilityLabel]?.string].compactMap { $0 }
 
         return own + patch.children.flatMap { words(in: $0) }
     }
 
     // MARK: - As text
+
+    /// An inspector's pause holds what it shows, never the host's log: taking the passes as text records for good,
+    /// through a pause as through a close - a pass recorded while paused is logged, and the inspectors show it only
+    /// once they take up recording again.
+    func testAPauseKeepsRecordingWhileTheHostLogs() throws {
+        Inspection.logging = true
+        InspectorModel.shared.windows = 1
+        _ = pass { Renders().render(Holds(counts: Counts()).node) }
+        let before = InspectorModel.shared.shownPasses.map(\.number)
+        InspectorModel.shared.pause()
+        defer { if InspectorModel.shared.paused { InspectorModel.shared.pause() } }
+
+        XCTAssertTrue(Inspection.recording, "a pause stopped the host's log")
+        let during = try XCTUnwrap(pass { Renders().render(Holds(counts: Counts()).node) })
+        XCTAssertEqual(Inspection.passes.last?.number, during.number, "the pass is recorded, for the log")
+        XCTAssertEqual(InspectorModel.shared.shownPasses.map(\.number), before, "the inspectors hold what they showed")
+
+        InspectorModel.shared.pause()
+        XCTAssertEqual(InspectorModel.shared.shownPasses.last?.number, during.number, "taken up again, they show it")
+    }
 
     /// A pass is written out as text once the host has said what applying it
     /// cost - what the host prints for `STATEUI_INSPECT=1` - and taken once.
@@ -219,7 +239,7 @@ final class InspectionTests: XCTestCase {
 
         Inspection.applied(
             generation: 7,
-            InspectedHost(apply: 352, nodes: 5, made: 2, kept: 3))
+            InspectedApply(apply: 352, nodes: 5, made: 2, kept: 3))
 
         let lines = Inspection.takeLog().split(separator: "\n").map(String.init)
         let head = try XCTUnwrap(lines.first)
@@ -383,11 +403,11 @@ final class InspectionTests: XCTestCase {
         Inspection.applied(generation: 6, scene: 1, micros: 30)
         Inspection.applied(
             generation: 6,
-            InspectedHost(apply: 40, nodes: 3, made: 1, kept: 2))
+            InspectedApply(apply: 40, nodes: 3, made: 1, kept: 2))
 
-        XCTAssertEqual(Inspection.passes.first?.host?.apply, 40)
-        XCTAssertEqual(Inspection.passes.first?.host?.scenes, [0, 30])
-        XCTAssertNil(Inspection.passes.last?.host)
+        XCTAssertEqual(Inspection.passes.first?.applied?.apply, 40)
+        XCTAssertEqual(Inspection.passes.first?.applied?.scenes, [0, 30])
+        XCTAssertNil(Inspection.passes.last?.applied)
     }
 
     // MARK: - Where it shows
@@ -425,7 +445,7 @@ final class InspectionTests: XCTestCase {
     }
 
     /// The first window closing hands the docked inspector to the window that is first then.
-    func testADockedInspectorMovesToTheWindowFirstNow() throws {
+    func testADockedInspectorMovesToTheWindowFirstNow() async throws {
         let renders = Renders()
         renders.render(tree())
         try OpenScenes.shared.open(nil)
@@ -434,7 +454,7 @@ final class InspectionTests: XCTestCase {
         let docked = renders.render(tree(), changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(docked.at(.scene("1"), .window(2))?.children.map(\.type), [.page])
 
-        try record.closeWindow(key: OwnKey.window(kind: nil, serial: 1))
+        try await record.closeWindow(key: StructuralKey.window(kind: nil, serial: 1))
         let moved = renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(moved.at(.scene("1"))?.arrangement, [.window(2)])
@@ -468,7 +488,7 @@ final class InspectionTests: XCTestCase {
         Inspector.show(in: OpenScenes.shared.list[0], .window)
 
         XCTAssertEqual(InspectorModel.shared.places["1"], .bottom)
-        XCTAssertEqual(OpenScenes.shared.list[0].windows.map(\.key), [OwnKey.window(kind: nil, serial: 1)])
+        XCTAssertEqual(OpenScenes.shared.list[0].windows.map(\.key), [StructuralKey.window(kind: nil, serial: 1)])
     }
 
     /// The ⓘ opens the inspector of the scene whose window it is handed, and
@@ -618,7 +638,7 @@ final class InspectionTests: XCTestCase {
 
         Renderer.name(statesOf: application)
 
-        XCTAssertEqual(application.$menuOpen.storage.origin, "menuOpen")
+        XCTAssertEqual(application.$menuOpen.storage.authorName, "menuOpen")
     }
 
     func testADifferenceIsNamedByItsProperty() {

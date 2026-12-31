@@ -18,7 +18,7 @@ final class WinUIPageHeading {
     /// A heading saying `title`.
     init(_ title: String) {
         var look = TextLook()
-        look.style = .title
+        look.role = .title
         view.setTextFont(look)
         view.setText(title)
     }

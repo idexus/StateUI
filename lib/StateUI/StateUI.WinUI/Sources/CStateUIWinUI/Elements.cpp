@@ -154,6 +154,47 @@ extern "C" void stateui_winui_frame(StateUIObjectRef handle, double *frame) {
     }
 }
 
+extern "C" void stateui_winui_words_frame(StateUIObjectRef handle, double *frame) {
+    try {
+        frame[0] = frame[1] = frame[2] = frame[3] = 0;
+        auto object = as<IInspectable>(handle);
+        auto words = wordsOf(object);
+        if (!words) words = captionOf(object);
+        if (!words) return;
+        auto corner = words.TransformToVisual(object.as<xaml::UIElement>()).TransformPoint({0, 0});
+        frame[0] = corner.X;
+        frame[1] = corner.Y;
+        frame[2] = words.ActualWidth();
+        frame[3] = words.ActualHeight();
+    } catch (...) {
+        report("reading where words stand");
+    }
+}
+
+extern "C" void stateui_winui_layout_slot(StateUIObjectRef handle, double *slot) {
+    slot[0] = slot[1] = slot[2] = slot[3] = 0;
+    try {
+        auto rect = controls::Primitives::LayoutInformation::GetLayoutSlot(as<xaml::FrameworkElement>(handle));
+        slot[0] = rect.X;
+        slot[1] = rect.Y;
+        slot[2] = rect.Width;
+        slot[3] = rect.Height;
+    } catch (...) {
+        report("reading the place a parent gave");
+    }
+}
+
+extern "C" void stateui_winui_asked_size(StateUIObjectRef handle, double *size) {
+    size[0] = size[1] = 0;
+    try {
+        auto desired = as<xaml::UIElement>(handle).DesiredSize();
+        size[0] = desired.Width;
+        size[1] = desired.Height;
+    } catch (...) {
+        report("reading the size asked");
+    }
+}
+
 extern "C" void stateui_winui_origin(StateUIObjectRef handle, double *origin) {
     origin[0] = origin[1] = 0;
     try {
@@ -164,6 +205,22 @@ extern "C" void stateui_winui_origin(StateUIObjectRef handle, double *origin) {
         origin[1] = corner.Y;
     } catch (...) {
         report("finding where an element stands in its window");
+    }
+}
+
+extern "C" void stateui_winui_drawn_bounds(StateUIObjectRef handle, double *bounds) {
+    bounds[0] = bounds[1] = bounds[2] = bounds[3] = 0;
+    try {
+        auto element = as<xaml::UIElement>(handle);
+        if (!element.XamlRoot()) return;
+        auto size = element.ActualSize();
+        auto drawn = element.TransformToVisual(nullptr).TransformBounds(Rect{0, 0, size.x, size.y});
+        bounds[0] = drawn.X;
+        bounds[1] = drawn.Y;
+        bounds[2] = drawn.Width;
+        bounds[3] = drawn.Height;
+    } catch (...) {
+        report("finding where an element is drawn in its window");
     }
 }
 
@@ -238,11 +295,12 @@ extern "C" void stateui_winui_set_language(StateUIObjectRef handle, char const *
     }
 }
 
-extern "C" void stateui_winui_update_layout(StateUIObjectRef handle) {
+extern "C" int32_t stateui_winui_update_layout(StateUIObjectRef handle) {
     try {
         as<xaml::UIElement>(handle).UpdateLayout();
+        return 0;
     } catch (...) {
-        report("laying out");
+        return report("laying out");
     }
 }
 

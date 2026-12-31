@@ -62,7 +62,7 @@ final class ButtonPressTests: XCTestCase {
     }
 
     func testAFingerStandsOverAViewALittleBeyondItsEdge() {
-        let size = LayoutSize(width: 100, height: 40)
+        let size = Size(width: 100, height: 40)
         XCTAssertTrue(ButtonPress.isOver(Point(x: 50, y: 48), in: size, byFinger: true), "a finger's breadth")
         XCTAssertFalse(ButtonPress.isOver(Point(x: 50, y: 60), in: size, byFinger: true))
         XCTAssertFalse(ButtonPress.isOver(Point(x: 50, y: 41), in: size, byFinger: false), "a mouse's edge is the view's")

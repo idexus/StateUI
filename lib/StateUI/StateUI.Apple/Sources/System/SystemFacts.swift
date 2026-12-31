@@ -13,35 +13,42 @@ import Network
 public enum SystemFacts {
     /// The user's locale as it stands: the language and region, the time zone, the clock, the week, the measures,
     /// the direction words read in, and the user's languages in order.
-    public static var locale: HostLocaleInfo {
+    public static var locale: HostUserLocale {
         let locale = Locale.current
         let hourCycle = locale.hourCycle
         let language = locale.identifier(.bcp47)
         let zone = TimeZone.current.identifier
-        return HostLocaleInfo(
-            language: language.isEmpty ? nil : LocaleTag(language),
+        return HostUserLocale(
+            language: language.isEmpty ? nil : LanguageTag(language),
             timeZone: zone.isEmpty ? nil : TimeZoneName(zone),
             uses24HourClock: hourCycle == .zeroToTwentyThree || hourCycle == .oneToTwentyFour,
             firstDayOfWeek: Weekday(rawValue: Int32(Calendar.current.firstWeekday - 1)) ?? .sunday,
             isMetric: locale.measurementSystem != .us,
             writingDirection: locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight,
-            languages: Locale.preferredLanguages.map { LocaleTag($0) })
+            languages: Locale.preferredLanguages.map { LanguageTag($0) })
     }
 
     /// The wall clock at `instant` in `zone`, on the civil calendar - the Gregorian, whatever calendar the user reads
     /// days in - as `currentTime` answers it.
     /// Design: docs/design/platforms/apple/system.md#the-clock
-    public static func localTime(at instant: Date = Date(), in zone: TimeZone = .current) -> LocalTime {
+    public static func localDateTime(at instant: Date = Date(), in zone: TimeZone = .current) -> LocalDateTime {
         let now = civil(in: zone).dateComponents(
             [.year, .month, .day, .hour, .minute, .second, .nanosecond], from: instant)
-        return LocalTime(
-            year: now.year ?? 0, month: now.month ?? 0, day: now.day ?? 0, hour: now.hour ?? 0,
-            minute: now.minute ?? 0, second: now.second ?? 0, millisecond: (now.nanosecond ?? 0) / 1_000_000)
+        return LocalDateTime(
+            date: LocalDate(year: now.year ?? 0, month: now.month ?? 0, day: now.day ?? 0),
+            time: LocalTime(
+                hour: now.hour ?? 0, minute: now.minute ?? 0, second: now.second ?? 0,
+                millisecond: (now.nanosecond ?? 0) / 1_000_000))
+    }
+
+    /// The device's clock: how many seconds its zone stands from UTC at a second since 1970.
+    @MainActor public static let clock = HostLocalClock { second in
+        TimeZone.current.secondsFromGMT(for: Date(timeIntervalSince1970: Double(second)))
     }
 
     /// How many minutes the zone named `name` - the user's for nil - stands from UTC at noon on `day`, now for nil;
     /// nil for a name no zone has.
-    public static func utcOffset(of name: String?, on day: CalendarDate?) -> Int? {
+    public static func utcOffset(of name: String?, on day: LocalDate?) -> Int? {
         guard let zone = name.map(TimeZone.init(identifier:)) ?? TimeZone.current else { return nil }
         let date = day.flatMap {
             civil(in: zone).date(from: DateComponents(year: $0.year, month: $0.month, day: $0.day, hour: 12))
@@ -64,12 +71,12 @@ public enum SystemFacts {
         case .requiresConnection: .none
         @unknown default: .unknown
         }
-        let kinds: [(NWInterface.InterfaceType, ConnectionProfile)] = [
+        let kinds: [(NWInterface.InterfaceType, NetworkTransport)] = [
             (.cellular, .cellular), (.wiredEthernet, .ethernet), (.wifi, .wifi),
         ]
         return HostConnectivityInfo(
             networkAccess: access,
-            connectionProfiles: kinds.filter { kind in path.availableInterfaces.contains { $0.type == kind.0 } }
+            transports: kinds.filter { kind in path.availableInterfaces.contains { $0.type == kind.0 } }
                 .map(\.1))
     }
 

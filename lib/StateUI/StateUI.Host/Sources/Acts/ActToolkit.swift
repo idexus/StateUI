@@ -11,11 +11,11 @@
     var host: String { get }
 
     /// The local day and time of day.
-    func localTime() -> LocalTime
+    func localDateTime() -> LocalDateTime
 
     /// How far `zone` - the local one where nil - is from UTC at `day`'s noon - now where nil - in minutes; nil for a
     /// zone the platform does not know.
-    func utcOffset(of zone: String?, on day: CalendarDate?) -> Int?
+    func utcOffset(of zone: String?, on day: LocalDate?) -> Int?
 
     /// Shows `question` to the user over `window` - the window they are in where nil - and calls `answered` with
     /// what they gave when they answer, or why the toolkit could not ask: the window element it asks in, which
@@ -29,21 +29,21 @@
     func announce(_ words: String)
 
     /// Offers `shared` to the platform's share sheet over `window` - the window the user is in where nil - and
-    /// calls `answered` with whether the user shared it, or why it could not be offered: the window element it shows
+    /// calls `answered` with the outcome of the sheet, or why it could not be offered: the window element it shows
     /// over, which takes it away when it goes; nil where there is no window to show it over.
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement?
 
     /// Puts `words` on the system's clipboard, in place of whatever it held.
-    func writeClipboard(_ words: String)
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void)
 
     /// Reads the words on the system's clipboard and calls `answered` with them - nil where it holds none - or with
     /// why it could not read them.
     func readClipboard(answered: @escaping (Result<String?, ActFailure>) -> Void)
 
     /// Shows the whole application in `theme`: light, dark, or the system's again where nil.
-    func useColorScheme(_ theme: ColorScheme?)
+    func useTheme(_ theme: Theme?)
 
     /// Draws the application's controls in `accent` - the platform's again where nil - where the user chooses no
     /// accent on the platform: whether it took it.
@@ -66,7 +66,7 @@
     /// Performs an act this host's own controls answer, as a web view goes back; whether it did.
     func performOwn(_ call: HostActCall) -> Bool
 
-    /// Performs an act the application registered (`InteropActs`); whether it did.
+    /// Performs an act the application registered (`RegisteredActs`); whether it did.
     func performRegistered(_ call: HostActCall) -> Bool
 
     /// Writes `message` to the host's log.
@@ -76,7 +76,7 @@
 /// Where a host's answers to acts go: the core, which hands each to the caller waiting on it.
 @_spi(Host) @MainActor public protocol ActAnswering {
     /// Answers `call` with `values`, where a caller waits on it.
-    func reply(_ call: HostActCall, _ values: [HostValue])
+    func reply(_ call: HostActCall, _ values: [MemberValue])
 
     /// Fails `call` with `reason`: a caller waiting on it throws the reason; one nobody waits on is told to `log`.
     func fail(_ call: HostActCall, _ reason: String, log: (String) -> Void)

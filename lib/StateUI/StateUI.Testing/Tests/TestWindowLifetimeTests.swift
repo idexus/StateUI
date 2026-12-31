@@ -3,16 +3,48 @@
 
 import XCTest
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 @_spi(Host) @testable import StateUITesting
 
 @MainActor
 final class TestWindowLifetimeTests: XCTestCase {
+    /// Replacing an application keeps the new window's law from its first render.
+    func testAWindowKeepsItsLawAcrossRegistration() async throws {
+        Renderer.shared.setApplication(OneWindowApplication())
+        let window = try await TestWindow(motionLaw: .none) { Text("page") }
+        XCTAssertEqual(HostBoundary.application.motionLaw, .none)
+        try await window.close()
+    }
+
+    /// A list's model keeps the measures of the rows it holds alone: rows replaced one after another leave nothing of
+    /// theirs behind.
+    func testAListKeepsNoMeasureOfRowsGone() async throws {
+        let ids = State(wrappedValue: [0])
+        let layout = TestLayout(size: Size(width: 180, height: 80))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ItemsView(ids.wrappedValue) { _ in Text("Unmeasured") }.accessibilityIdentifier("feed")
+        }
+        let element = try window.element("feed").mounted()
+        let list = try XCTUnwrap((element.native as? ToolkitlessView)?.collection)
+        for id in 1...32 {
+            ids.wrappedValue = [id]
+            try await window.flush()
+        }
+        let current = Set(list.items.identities)
+        XCTAssertEqual(current.count, 1)
+        XCTAssertTrue(list.estimated.isSubset(of: current), "rows at the estimate")
+        for table in Mirror(reflecting: list).children.compactMap({ $0.value as? [String: Double] }) {
+            XCTAssertTrue(Set(table.keys).isSubset(of: current), "row measures")
+        }
+        try await window.close()
+    }
+
     func testDroppingTheLastWindowEndsItsPageService() async throws {
         let gate = Gate(.runConcurrently)
         var destroyed = 0
-        var window: TestWindow? = try await TestWindow(motion: .none) {
+        var window: TestWindow? = try await TestWindow(motionLaw: .none) {
             Text("page")
-                .onAppearing(gate: gate) { try await Task.sleep(for: .seconds(60)) }
+                .onAppearing(policy: .through(gate)) { try await Task.sleep(for: .seconds(60)) }
                 .onDestroying { destroyed += 1 }
         }
         weak let released = window
@@ -22,20 +54,20 @@ final class TestWindowLifetimeTests: XCTestCase {
         for _ in 0..<100 { if !gate.isBusy { break }; try await Task.sleep(for: .milliseconds(5)) }
         XCTAssertFalse(gate.isBusy, "the last window's page service is still running")
         XCTAssertEqual(destroyed, 1, "the page was never removed from the renderer")
-        let cleanup = try await TestWindow(motion: .none) { Text("cleanup") }
+        let cleanup = try await TestWindow(motionLaw: .none) { Text("cleanup") }
         withExtendedLifetime(cleanup) {}
     }
 
     func testOpeningANewWindowEndsTheOldPageService() async throws {
         let gate = Gate(.runConcurrently)
         var destroyed = 0
-        let old = try await TestWindow(motion: .none) {
+        let old = try await TestWindow(motionLaw: .none) {
             Text("page")
-                .onAppearing(gate: gate) { try await Task.sleep(for: .seconds(60)) }
+                .onAppearing(policy: .through(gate)) { try await Task.sleep(for: .seconds(60)) }
                 .onDestroying { destroyed += 1 }
         }
         XCTAssertTrue(gate.isBusy)
-        let next = try await TestWindow(motion: .none) { Text("next") }
+        let next = try await TestWindow(motionLaw: .none) { Text("next") }
         for _ in 0..<100 { if !gate.isBusy { break }; try await Task.sleep(for: .milliseconds(5)) }
         XCTAssertFalse(gate.isBusy)
         XCTAssertEqual(destroyed, 1)
@@ -45,9 +77,9 @@ final class TestWindowLifetimeTests: XCTestCase {
     func testClosingWaitsForThePagesFarewellAndCancelsItsService() async throws {
         let gate = Gate(.runConcurrently)
         let farewell = Farewell()
-        let window = try await TestWindow(motion: .none) {
+        let window = try await TestWindow(motionLaw: .none) {
             Text("page").accessibilityIdentifier("page")
-                .onAppearing(gate: gate) { try await Task.sleep(for: .seconds(60)) }
+                .onAppearing(policy: .through(gate)) { try await Task.sleep(for: .seconds(60)) }
                 .onDestroying { await farewell.wait() }
         }
         let element = try window.element("page")
@@ -71,7 +103,7 @@ final class TestWindowLifetimeTests: XCTestCase {
 
     func testClosingTwiceAndReleasingTheOldWindowLeavesItsSuccessorStanding() async throws {
         var destroyed = 0
-        var old: TestWindow? = try await TestWindow(motion: .none) {
+        var old: TestWindow? = try await TestWindow(motionLaw: .none) {
             Text("old").onDestroying { destroyed += 1 }
         }
         weak let released = old
@@ -79,7 +111,7 @@ final class TestWindowLifetimeTests: XCTestCase {
         try await old?.close()
         XCTAssertEqual(destroyed, 1)
 
-        let next = try await TestWindow(motion: .none) { CounterPage() }
+        let next = try await TestWindow(motionLaw: .none) { CounterPage() }
         old = nil
         XCTAssertNil(released)
         try await next.element("counter.add").perform(.activate)
@@ -91,7 +123,7 @@ final class TestWindowLifetimeTests: XCTestCase {
     func testClosingReleasesThePageWhileTheTestWindowIsStillHeld() async throws {
         var page: HeldPage? = HeldPage()
         weak let released = page
-        let window = try await TestWindow(motion: .none) { [page = page!] in page }
+        let window = try await TestWindow(motionLaw: .none) { [page = page!] in page }
         page = nil
         XCTAssertNotNil(released, "the standing page is held by the renderer")
 
@@ -105,7 +137,7 @@ final class TestWindowLifetimeTests: XCTestCase {
         let gate = Gate(.runConcurrently)
         let unrelated = Task(gate: gate) { try await Task.sleep(for: .seconds(60)) }
         defer { unrelated.cancel() }
-        let window = try await TestWindow(motion: .none) { Text("page") }
+        let window = try await TestWindow(motionLaw: .none) { Text("page") }
         XCTAssertTrue(gate.isBusy)
 
         try await window.close()
@@ -115,7 +147,7 @@ final class TestWindowLifetimeTests: XCTestCase {
 
     func testUnfinishedCleanupFailsExplicitlyAndCanBeAwaitedAgain() async throws {
         let farewell = Farewell()
-        let window = try await TestWindow(motion: .none) { Text("page").onDestroying { await farewell.wait() } }
+        let window = try await TestWindow(motionLaw: .none) { Text("page").onDestroying { await farewell.wait() } }
 
         do {
             try await window.close(until: .now)
@@ -133,7 +165,7 @@ final class TestWindowLifetimeTests: XCTestCase {
 
     func testCancellingTheWaitLeavesTheWindowClosed() async throws {
         let farewell = Farewell()
-        let window = try await TestWindow(motion: .none) {
+        let window = try await TestWindow(motionLaw: .none) {
             Text("page").accessibilityIdentifier("page").onDestroying { await farewell.wait() }
         }
         let closing = Task { @MainActor in try await window.close() }
@@ -153,15 +185,15 @@ final class TestWindowLifetimeTests: XCTestCase {
     }
 
     func testAWindowOpenedByFarewellIsNotClosedWithItsPredecessor() async throws {
-        let driver = CoreDriver()
+        let driver = ToolkitlessDriver()
         let service = Gate(.runConcurrently)
         let work = Farewell()
         defer { work.release?.resume() }
         var successor: TestWindow?
-        let old = TestWindow(driver: driver, motion: .none) {
+        let old = TestWindow(driver: driver, motionLaw: .none) {
             Text("old").onDestroying {
-                successor = TestWindow(driver: driver, motion: .none) {
-                    CounterPage().onAppearing(gate: service) { await work.wait() }
+                successor = TestWindow(driver: driver, motionLaw: .none) {
+                    CounterPage().onAppearing(policy: .through(service)) { await work.wait() }
                 }
             }
         }
@@ -181,7 +213,7 @@ final class TestWindowLifetimeTests: XCTestCase {
         let disappearing = Farewell()
         let destroying = Farewell()
         var order: [String] = []
-        let window = try await TestWindow(motion: .none) {
+        let window = try await TestWindow(motionLaw: .none) {
             Text("page")
                 .onDisappearing(policy: .runConcurrently) {
                     order.append("disappearing")
@@ -215,7 +247,7 @@ final class TestWindowLifetimeTests: XCTestCase {
     func testClosingAwaitsGatedWorkStartedByItsFarewell() async throws {
         let gate = Gate(.runConcurrently)
         let farewell = Farewell()
-        let window = try await TestWindow(motion: .none) {
+        let window = try await TestWindow(motionLaw: .none) {
             Text("page").onDestroying {
                 Task(gate: gate) { await farewell.wait() }
             }
@@ -238,7 +270,7 @@ final class TestWindowLifetimeTests: XCTestCase {
 
     func testAnActAskedByFarewellFailsWithoutWaitingForAClosedHost() async throws {
         var reason: String?
-        let window = try await TestWindow(motion: .none) {
+        let window = try await TestWindow(motionLaw: .none) {
             Text("page").onDestroying {
                 do {
                     _ = try await HostBoundary.application.clipboard.read()
@@ -259,7 +291,7 @@ final class TestWindowLifetimeTests: XCTestCase {
         let work = Farewell()
         let gate = Gate(.runConcurrently)
         var unstructured: Task<Void, Never>?
-        let window = try await TestWindow(motion: .none) {
+        let window = try await TestWindow(motionLaw: .none) {
             Text("page").onDestroying {
                 unstructured = Task { @MainActor in
                     await later.wait()
@@ -287,6 +319,40 @@ final class TestWindowLifetimeTests: XCTestCase {
         for _ in 0..<1000 { if !gate.isBusy { break }; await Task.yield() }
         XCTAssertFalse(gate.isBusy)
         try await window.close()
+    }
+
+    /// A VALUE DRAGGED LEAVES NO LONG PRESS WAITING for a card that also answers one.
+    func testAValueDragLeavesNoLongPressWaiting() async throws {
+        for cancel in [false, true] {
+            let clock = TestClock()
+            let area = LocalDrag<Int>()
+            var phases: [GesturePhase] = []
+            let window = try await TestWindow(
+                configuration: .init(
+                    layout: TestLayout(size: Size(width: 200, height: 100))),
+                motionLaw: .none, clock: clock
+            ) {
+                ZStack {
+                    Rectangle().fill(.red).width(100).height(60)
+                        .interaction(.drag(.all, begins: .longPress))
+                        .dragValue(1, in: area)
+                        .accessibilityIdentifier("card")
+                }
+                .onLocalDropUpdated(in: area) { phases.append($0.phase) }
+            }
+
+            let card = try window.element("card")
+            try card.send(.pressDown(at: Point(x: 10, y: 10)))
+            try card.send(.drag(to: Point(x: 40, y: 10)))
+            try card.send(cancel ? .cancelPress : .lift)
+            try await window.flush()
+            XCTAssertEqual(phases.last, cancel ? .cancelled : .ended)
+
+            try await clock.advance(by: .milliseconds(600))
+            XCTAssertFalse(try card.mounted().holdsView,
+                           "a finished value drag became a long press")
+            try await window.close()
+        }
     }
 }
 

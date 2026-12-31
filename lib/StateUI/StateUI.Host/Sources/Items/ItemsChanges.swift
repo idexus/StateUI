@@ -17,6 +17,11 @@
     /// Whether nothing changes.
     public var isEmpty: Bool { removed.isEmpty && inserted.isEmpty }
 
+    /// Whether what stood up to `position` in the old list stands there in the new, nothing before it come, gone or moved.
+    public func leaves(_ position: Int) -> Bool {
+        (removed.last ?? .max) > position && (inserted.first ?? .max) > position
+    }
+
     /// The removals as runs of neighbors, last first: each run is removed in one.
     public var removedRuns: [Range<Int>] {
         Self.runs(of: removed.reversed()).reversed()

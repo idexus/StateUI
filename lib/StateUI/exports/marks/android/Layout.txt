@@ -1,16 +1,8 @@
-# revision 4.1
-Grid.clipsContent: ✅
-Grid.ignoresSafeArea: ✅
-Grid.letsInputThrough: ✅
-HStack.clipsContent: ✅
-HStack.ignoresSafeArea: ✅
-HStack.letsInputThrough: ✅
-MotionLayout.clipsContent: ✅
-MotionLayout.ignoresSafeArea: ✅
-MotionLayout.letsInputThrough: ✅
-VStack.clipsContent: ✅
-VStack.ignoresSafeArea: ✅
-VStack.letsInputThrough: ✅
-ZStack.clipsContent: ✅
-ZStack.ignoresSafeArea: ✅
-ZStack.letsInputThrough: ✅
+# revision 35.1
+Layout: ✅
+Layout.itemDismissed: ✅
+Layout.itemDragUpdated: ✅
+Layout.layout: ✅
+Layout.mirrorsRightToLeft: ✅
+Layout.parameters: ✅
+Layout.settled: ✅

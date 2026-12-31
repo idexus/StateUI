@@ -17,12 +17,12 @@ final class HostContractTests: XCTestCase {
             vocabulary: "NodeType")
         assertCoverage(
             classified: Self.names(of: .property),
-            declared: declaredNames(of: "Prop", in: source),
-            vocabulary: "Prop")
+            declared: declaredNames(of: "PropertyKey", in: source),
+            vocabulary: "PropertyKey")
         assertCoverage(
             classified: Self.names(of: .event),
-            declared: declaredNames(of: "Event", in: source),
-            vocabulary: "Event")
+            declared: declaredNames(of: "EventKey", in: source),
+            vocabulary: "EventKey")
     }
 
     func testWhatStateUIDecidesBelongsToStateUI() {
@@ -33,10 +33,10 @@ final class HostContractTests: XCTestCase {
         ] {
             XCTAssertEqual(Self.layer(of: type), .stateUI)
         }
-        XCTAssertEqual(Self.layer(of: .checkBox), .adaptive, "a toolkit's own box where it has one")
+        XCTAssertEqual(Self.layer(of: .toggle), .adaptive, "a toolkit's own control for each form where it has one")
 
         for property in [
-            Prop.columns, .gridColumn, .gridColumnSpan, .gridRow,
+            PropertyKey.columns, .gridColumn, .gridColumnSpan, .gridRow,
             .gridRowSpan, .rows,
         ] {
             XCTAssertEqual(Self.layer(of: property), .stateUI)
@@ -53,10 +53,10 @@ final class HostContractTests: XCTestCase {
 
     func testProviderSurfaceDoesNotBecomeABaseHostRequirement() {
         XCTAssertEqual(Self.layer(of: NodeType.map), .provider)
-        XCTAssertEqual(Self.layer(of: NodeType.marker), .provider)
-        XCTAssertEqual(Self.layer(of: MarkerContract.kind.token), .provider)
-        XCTAssertEqual(Self.layer(of: Prop.region), .provider)
-        XCTAssertEqual(Self.layer(of: Event.locationTapped), .provider)
+        XCTAssertEqual(Self.layer(of: NodeType.mapMarker), .provider)
+        XCTAssertEqual(Self.layer(of: MapMarkerContract.role.token), .provider)
+        XCTAssertEqual(Self.layer(of: PropertyKey.region), .provider)
+        XCTAssertEqual(Self.layer(of: EventKey.locationClicked), .provider)
     }
 
     func testPlatformContractNamesEveryBuiltInTokenAndTargetHost() throws {
@@ -64,7 +64,6 @@ final class HostContractTests: XCTestCase {
             contentsOf: SourceTree.repository.appendingPathComponent("docs/platform-contract.md"),
             encoding: .utf8)
         let statusRows = document
-            .components(separatedBy: "## Complete host vocabulary")[0]
             .split(separator: "\n")
             .filter { $0.hasPrefix("| ") }
             .joined(separator: "\n")
@@ -106,17 +105,17 @@ final class HostContractTests: XCTestCase {
     }
 
     /// The layer the property of that key declares.
-    private static func layer(of property: Prop) -> ElementLayer? {
+    private static func layer(of property: PropertyKey) -> ElementLayer? {
         facts(of: property.key, kind: .property)?.layer
     }
 
     /// The layer the event of that key declares.
-    private static func layer(of event: Event) -> ElementLayer? {
+    private static func layer(of event: EventKey) -> ElementLayer? {
         facts(of: event.key, kind: .event)?.layer
     }
 
     /// What the member of a key and a kind says of itself.
-    private static func facts(of key: KeyName, kind: MemberFacts.Kind) -> MemberFacts? {
+    private static func facts(of key: InternedName, kind: MemberFacts.Kind) -> MemberFacts? {
         for contract in LibraryContracts.all {
             for case let member as any DeclaredMember in contract.members
             where member.memberKey == key && member.facts.kind == kind {

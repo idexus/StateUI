@@ -15,17 +15,29 @@ final class WinUISheetView: WinUIView {
     private var close: (() -> Void)?
 
     /// The page's actions on the head.
-    private var actions = WinUIBarActions(bar: .sheet)
+    private var actions = WinUIToolbarActions(bar: .sheet)
 
     init() {
         super.init { number in stateui_winui_sheet_make(number) }
     }
 
-    /// The room a card stands in, a dialog's (`SheetSize`): at least 320 x 184, 548 x 640 for a page asking none;
-    /// at most the window less the card's 48 a side, which WinUI's layout holds it to.
+    /// The search of the bar, on a line of its own under the head's title and actions.
+    private lazy var search: WinUIHeadSearch = {
+        let search = WinUIHeadSearch(on: self) { [weak self] box in
+            if let self { stateui_winui_sheet_set_search(handle, box) }
+        }
+        search.showsAgain = { [weak self] in self?.showActions() }
+        return search
+    }()
+
+    /// Shows the head's actions and its search as the search stands now.
+    private var showActions: () -> Void = {}
+
+    /// The room a card stands in, a dialog's (`SheetSizeArithmetic`): at least 320 x 184, 548 x 640 for a page asking
+    /// none; at most the window less the card's 48 a side, which WinUI's layout holds it to.
     static let room = SheetRoom(
-        least: LayoutSize(width: 320, height: 184), standard: LayoutSize(width: 548, height: 640),
-        most: LayoutSize(width: 548, height: .infinity))
+        least: Size(width: 320, height: 184), standard: Size(width: 548, height: 640),
+        most: Size(width: 548, height: .infinity))
 
     /// Shows `page` under `title`, the way back where `back` is one, the page's actions at the head's edges and
     /// behind "more" (`leading`, `trailing`, `overflow`), and the close button where `close` is, each saying `words`,
@@ -34,21 +46,29 @@ final class WinUISheetView: WinUIView {
     func show(
         title: String, page: WinUIView?, back: (() -> Void)?, leading: [[WinUIToolbarAction]] = [],
         trailing: [[WinUIToolbarAction]] = [], overflow: [[WinUIToolbarAction]] = [], close: (() -> Void)?,
-        material: HostMaterial = HostMaterial(nil), foreground: HostValue? = nil, words: ChromeWords, fits: Bool
+        search: (box: WinUISearchFieldView, collapses: Bool)? = nil,
+        material: HostMaterial = HostMaterial(nil), foreground: MemberValue? = nil, words: ChromeWords, fits: Bool
     ) {
         self.back = back
         self.close = close
         let room = [Self.room.least.width, Self.room.least.height, Self.room.standard.width, Self.room.standard.height]
         stateui_winui_sheet_set(
             handle, title, page?.handle, back != nil, close != nil, words.back, words.close, fits, room)
-        menuActions = actions.show(leading: leading, trailing: trailing, overflow: overflow, on: handle)
+        self.search.take(search?.box, collapses: search?.collapses == true)
+        showActions = { [weak self] in
+            guard let self else { return }
+            let folded = self.search.isFolded ? [[self.search.magnifier]] : []
+            actions.show(leading: leading, trailing: trailing + folded, overflow: overflow, on: handle)
+            self.search.stand()
+        }
+        showActions()
         // Words on a band the tree paints: the color written, else light on a dark band and dark on a light one.
         let band = WinUIGround(material)
         let background = material.painted
-        let written = BandWords.color(on: background, written: foreground)?.argb
-        let theme: ColorScheme? = background.flatMap(BandWords.light(on:)).map { $0 ? .dark : .light }
+        let written = BandTextColor.color(on: background, written: foreground)?.argb
+        let theme: Theme? = background.flatMap(BandTextColor.light(on:)).map { $0 ? .dark : .light }
         let gradient = HostBrush(background).isGradient ? WinUIBrush(background) : .none
-        gradient.withRelayBrush(over: LayoutSize(width: 0, height: 0)) { painted in
+        gradient.withRelayBrush(over: Size(width: 0, height: 0)) { painted in
             stateui_winui_sheet_set_bar(
                 handle, band.kind, band.argb, band.opacity, band.tintOpacity, painted, written != nil, written ?? 0,
                 theme?.rawValue ?? 0)
@@ -87,6 +107,7 @@ final class WinUISheetView: WinUIView {
     /// Lets go of the page it shows and what it lays over it: the page may stand on a sheet of its own before this one
     /// goes, and an element stands in one parent.
     func letGoOfItsPage() {
+        search.letGoOfSearch()
         stateui_winui_sheet_let_go(handle)
         showOverlays([])
     }

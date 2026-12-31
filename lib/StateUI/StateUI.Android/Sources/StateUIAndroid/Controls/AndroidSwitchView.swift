@@ -5,10 +5,10 @@
 @_spi(Host) import StateUIHost
 import CStateUIAndroid
 
-/// A Switch: an `android.widget.Switch`, its words at its start and its thumb at its end.
+/// A toggle as a switch: an `android.widget.Switch`, its words at its start and its thumb at its end.
 @MainActor
 final class AndroidSwitchView: AndroidToggleView {
-    init() {
-        super.init { _ in Java.new(JavaAPI.switchView, JavaAPI.newSwitch, .object(AndroidRenderer.context)) }
+    init(holdsContent: Bool = false) {
+        super.init(form: .switch, holdsContent: holdsContent) { _ in Java.new(JavaAPI.switchView, JavaAPI.newSwitch, .object(AndroidRuntime.context)) }
     }
 }

@@ -41,9 +41,20 @@ padding's work. With `clipsContent` - on a scroll view, with any shape - the
 view clips to the drawable's outline, so a picture in a rounded card has
 rounded corners; without it nothing is cut, the shape drawn all the same.
 
+## A faded layout
+
+A layout fades as a whole: what it holds is drawn at its opacity together,
+as one picture, wherever it stands - a view a transition carries past the
+layout's edge, or one a move stands outside it, fades with it. Android
+draws a faded view through a layer as large as its bounds, which would cut
+whatever a layout draws past them, as every layout may; so a layout draws
+its own opacity (`StateUIViewGroup.onSetAlpha`), through a layer as large as
+what it may draw. The trap: tiles switched from a grid back to a row
+mid-way stood cut flat at the leaving layout's bottom for three frames.
+
 ## A placed child
 
-A motion layout's placement run stands each child of a ZStack at a
+A custom layout's placement run stands each child of a ZStack at a
 rectangle of its own and draws it moved, turned, scaled and faded about its
 center, over whatever the child's own properties say. Android keeps one
 translation, rotation and scale per view, so the host layer composes the two
@@ -62,6 +73,21 @@ Android lays the layout out. A run that follows another stands its children
 at once, without laying out anything around the layout: its places need no
 room. The shade a placed layout lays over a card is the holder's
 second child, drawn at the run's shade.
+
+## Drawn over a layout
+
+The ground and the line an inset draws while content passes under it, and the
+lines along a page's bars, stand over a layout and take no room in it. They
+turn as the list under them scrolls, and as it is laid out - while the page's
+own pass still goes on. Android loses a layout asked for there: a view whose
+parent was laid out already marks it and every view up to the page as asking,
+and the page, laying out, clears its own mark alone. The views between keep
+theirs, so the next ask stops at them and no pass ever comes. So nothing drawn
+over a layout asks for one: an inset's layer holds its ground and line from its
+first place on (`AndroidZStackView`), and each is drawn or left undrawn where
+it stands (`AndroidView.setDrawn`, `INVISIBLE` and never `GONE`). Taking a
+first background asks for a layout too, so the ground takes its own as it is
+made, before a layer holds it.
 
 ## Pictures
 
@@ -98,12 +124,32 @@ shown centered, at its own size, is read whole. Views showing the same
 picture at the same thinning share one bitmap, and the last to leave lets it
 go; only a bar's and a tab's icons are kept for as long as the host runs.
 
+A view's first reading is made at once, so it shows its picture with its
+first frame. Every later one, for more pixels, is made beside the UI thread
+while the view shows what it holds, scaled up: one reading of a picture at
+a thinning, however many views wait for it, told to each still waiting as
+it lands. A view that leaves, or comes to show another picture, takes
+nothing, and a reading no view takes is let go at once. The trap: a PNG is
+inflated whole however thinly it is read - some fifty milliseconds for a
+card 1200 pixels across on a phone - so a ring of eight cards growing past
+a thinning under two fingers, read on the UI thread, stopped the pinch for
+half a second.
+
+A picture with frames - a GIF or a WebP of more than one - is decoded as
+Android's animated drawing (`ImageDecoder`, `AnimatedImageDrawable`) and
+shown in place of its bitmap, scaled by the view's scale type. It runs its
+frames as the Image is told, or where it is told nothing, and stands on the
+frame it reached while it is told it does not; a view that leaves stops it. The conformance case reads whether
+the drawing runs (`isRunning`), on a GIF of the tests' own.
+
 ## Icons
 
-An icon is its Material Symbols drawable - the icons of Android's own
-applications, which Android itself does not ship - put by the host among every
-application's resources (`Resources/drawable/stateui_icon_*.xml`, copied into
-the APK's as it is built; THIRD-PARTY-NOTICES), drawn into a square of
+The host packages each icon as a vector drawable. The set uses Material
+Symbols and StateUI's [open lock](../../host/layout.md#an-icon).
+The host puts the drawables among every application's resources
+(`Resources/drawable/stateui_icon_*.xml`, copied into
+the APK's as it is built; THIRD-PARTY-NOTICES) by the icon's name in Android's
+form of a resource's, lowercase words joined by `_` (`stateui_icon_split_right`), drawn into a square of
 Android's icon size, 24 points, and kept as a mask of how opaque each pixel is
 (`ALPHA_8`) - drawn without the drawable's own tint, which a theme often
 makes partly opaque, so the mask holds the shape whole. What shows it colors it: an image in the theme's primary words
@@ -111,6 +157,16 @@ color (`textColorPrimary`), as a label beside it; a bar, a tab and a menu
 in the theme's color for controls' icons (`colorControlNormal`); a button in
 its words' color, again whenever they change. The bitmap kept holds no color, so a
 change of theme leaves none behind.
+
+Material Symbols keep their drawing to the middle 20 of their 24 points, a
+margin of 2 round it that a few reach into (a warning's triangle, a lock).
+A square the tree writes for a button's icon (`iconSize`) holds that middle:
+the glyph is drawn larger by 24/20 about the square's middle
+(`PictureArithmetic.iconCanvas`, `AndroidPictures.iconLiveArea`), its margin past
+the square on every side, by an inset drawable whose inset is negative - so
+nothing is cut, and a glyph stands as large in its square as an SF Symbol in
+the same square on Apple's platforms. The button measures by the square and
+its padding, not by the icon's own 24 points.
 
 A picture's bytes are read as a file is, at one pixel a point, their size
 from their header; nothing keeps them once no view shows them.
@@ -124,7 +180,7 @@ polyline is its own geometry, placed in the view by the host layer's rule
 ([a shape's own geometry](../../host/layout.md#a-shapes-own-geometry)) from
 the bounds Android measures it at, then moved by the transform. Swift works
 the six numbers out each time the room changes, and the view draws by them.
-A path's arcs come as the shared parser's cubic curves. The geometry crosses
+A path's arcs come as cubic curves from `PathGeometry`. The geometry crosses
 as one array of commands in pixels, and the brush, the outline, a
 rectangle's corners - fitted as a box's are - and the six numbers one call
 each. The fill is the brush

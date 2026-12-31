@@ -43,7 +43,7 @@ private struct Converting: View {
     @State private var level = 0.5
 
     var body: some View {
-        Slider($level.journey.convert { $0.value * 2 })
+        Slider($level.convert { $0 * 2 })
     }
 }
 
@@ -55,6 +55,18 @@ private struct OneNamedApplication: Application {
 /// Who a view is: the value an identity was written from, compared as that value, and its name in the patch.
 @MainActor
 final class IdentityTests: XCTestCase {
+    func testReservingAnIdentityKeepsTheParentsPlacementRules() {
+        let path = State(wrappedValue: [Int]())
+        let view = ZStack {
+            NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
+                .id("navigation")
+        }
+        .identityScope(keeping: ["navigation"])
+        let patch = Renders().render(view.nodes[0])
+        XCTAssertFalse(patch.subtree.contains { $0.type == .navigationStack })
+        XCTAssertTrue(hasComplained("was left out of ZStack"))
+    }
+
     /// A RENDER THAT MAKES NO ELEMENT SPELLS NO IDENTITY: walk paths, builder paths, conversion sites, layout slots,
     /// routes and authors' identities are worked as numbers and values; a text is made only as an element is born.
     func testARenderThatMakesNoElementSpellsNoIdentity() {
@@ -65,8 +77,8 @@ final class IdentityTests: XCTestCase {
             NavigationStack(path.projectedValue) {
                 VStack {
                     if shown { Text("then") } else { Text("else") }
-                    ForEach([Ticket(1), Ticket(2)], id: \.self) { ticket in Text("\(ticket.number)") }
-                    MotionLayout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [] }
+                    ForEach([Ticket(1), Ticket(2)]) { ticket in Text("\(ticket.number)") }
+                    Layout(["a", "b"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [] }
                     Converting()
                     Text("marked").id(Restless(number: 1))
                 }
@@ -86,7 +98,7 @@ final class IdentityTests: XCTestCase {
     func testAnIdentityWhoseDescriptionChangesKeepsItsElement() {
         let renders = Renders()
         func list() -> Node {
-            VStack { ForEach([Restless(number: 1), Restless(number: 2)], id: \.self) { Text("\($0.number)") } }.node
+            VStack { ForEach([Restless(number: 1), Restless(number: 2)]) { Text("\($0.number)") } }.node
         }
 
         let asked = Restless.asked
@@ -104,7 +116,7 @@ final class IdentityTests: XCTestCase {
         let renders = Renders()
 
         renders.render(VStack {
-            ForEach([7, 7], id: \.self) { number in Text("\(number)") }
+            ForEach([7, 7]) { number in Text("\(number)") }
         }.node)
 
         XCTAssertTrue(hasComplained("share the identity \"7\""))
@@ -115,7 +127,7 @@ final class IdentityTests: XCTestCase {
     func testTwoIdentitiesDescribedAlikeAreTwoElements() {
         let renders = Renders()
         func list(_ tickets: [Ticket]) -> Node {
-            VStack { ForEach(tickets, id: \.self) { ticket in Text("\(ticket.number)") } }.node
+            VStack { ForEach(tickets) { ticket in Text("\(ticket.number)") } }.node
         }
         let (one, two) = (Ticket(1), Ticket(2))
 
@@ -128,29 +140,29 @@ final class IdentityTests: XCTestCase {
     }
 
     /// One name under two parents is two elements - an id is distinct among siblings, no further - each keyed by
-    /// the name, and each aim names its own by where it stands: the keys from the root down, apart at the parents;
+    /// the name, and each handle names its own by where it stands: the keys from the root down, apart at the parents;
     /// both keep their places through a render, and nothing is said.
-    func testAnAimNamesItsViewByWhereItStands() throws {
+    func testAHandleNamesItsViewByWhereItStands() throws {
         let renders = Renders()
-        let left = Aim(TextField.self), right = Aim(TextField.self)
+        let left = Control<TextField>(), right = Control<TextField>()
         func page() -> Node {
             HStack {
-                VStack { TextField("left").id("editor").aim(left) }
-                VStack { TextField("right").id("editor").aim(right) }
+                VStack { TextField("left").id("editor").control(left) }
+                VStack { TextField("right").id("editor").control(right) }
             }.node
         }
 
         let fields = renders.render(page()).subtree.filter { $0.type == .textField }.map(\.id)
-        XCTAssertEqual(fields, [.manual("editor"), .manual("editor")], "each keyed by its name")
-        let (one, other) = (try XCTUnwrap(left.place), try XCTUnwrap(right.place))
-        XCTAssertEqual(one.last, .manual("editor"))
-        XCTAssertEqual(other.last, .manual("editor"))
+        XCTAssertEqual(fields, [.named("editor"), .named("editor")], "each keyed by its name")
+        let (one, other) = (try XCTUnwrap(left.places.first), try XCTUnwrap(right.places.first))
+        XCTAssertEqual(one.last, .named("editor"))
+        XCTAssertEqual(other.last, .named("editor"))
         XCTAssertEqual(one.count, 3, "the stack, the column, the field")
         XCTAssertNotEqual(one, other, "apart at the columns")
         XCTAssertEqual(one.dropLast(2), other.dropLast(2), "under one stack")
         XCTAssertNil(renders.render(page()).arrangement, "the same elements again, in the same order")
-        XCTAssertEqual(left.place, one, "kept")
-        XCTAssertEqual(right.place, other, "kept")
+        XCTAssertEqual(left.places, [one], "kept")
+        XCTAssertEqual(right.places, [other], "kept")
         XCTAssertFalse(hasComplained("editor"), "nothing to say: the ids are distinct among their siblings")
     }
 
@@ -164,7 +176,7 @@ final class IdentityTests: XCTestCase {
         let tree = Renders().render(OpenScenes.shared.tree(of: try XCTUnwrap(Renderer.shared.madeApplication())))
 
         XCTAssertEqual(tree.children.first?.id, .scene("1"), "the scene, behind its own separator")
-        XCTAssertTrue(tree.subtree.contains { $0.type == .text && $0.id == .manual("1") }, "the view named 1 too")
+        XCTAssertTrue(tree.subtree.contains { $0.type == .text && $0.id == .named("1") }, "the view named 1 too")
     }
 
     /// A marker written with an id stays itself when another is put before it: matched by its id, not by its place
@@ -172,7 +184,8 @@ final class IdentityTests: XCTestCase {
     func testAMarkerKeepsItsElementByItsId() {
         let renders = Renders()
         func map(_ names: [String]) -> Node {
-            Map().markers { names.map { Marker(at: Location(latitude: 52, longitude: 21)).title($0).id($0) } }.node
+            Map().markers { names.map { MapMarker($0, at: MapLocation(latitude: 52,
+                longitude: 21)).id($0) } }.node
         }
 
         let first = renders.render(map(["A", "B"])).children.map(\.id)
@@ -188,8 +201,8 @@ final class IdentityTests: XCTestCase {
         let renders = Renders()
 
         let entries = renders.render(Text("Row").contextMenu {
-            MenuItem("One").id(MenuChoice(1))
-            MenuItem("Two").id(MenuChoice(2))
+            Button("One").id(MenuChoice(1))
+            Button("Two").id(MenuChoice(2))
         }.node).subtree.filter { $0.type == .menuItem }.map(\.id)
 
         XCTAssertEqual(Set(entries).count, 2, "two entries")
@@ -201,9 +214,153 @@ final class IdentityTests: XCTestCase {
         let renders = Renders()
 
         renders.render(VStack {
-            ForEach(["identityA", "identityB"], id: \.self) { name in Text(name) }
+            ForEach(["identityA", "identityB"]) { name in Text(name) }
         }.node)
 
         XCTAssertFalse(hasComplained("\"identityA\""))
     }
+
+    /// Unequal IDs with the same hash keep their own live handlers through insertion and reordering.
+    func testAHashCollisionDoesNotExchangeHandlers() throws {
+        let renders = Renders()
+        var heard: [Int] = []
+        func tree(_ numbers: [Int]) -> Node {
+            VStack {
+                ForEach(numbers.map { Collision(number: $0) }) { key in
+                    Button("\(key.number)") { heard.append(key.number) }
+                }
+            }.node
+        }
+        let first = renders.render(tree([7, 9]))
+        let seven = try XCTUnwrap(first.children.first)
+        let nine = try XCTUnwrap(first.children.last)
+        XCTAssertNotEqual(seven.id, nine.id)
+        let moved = renders.render(tree([9, 11, 7]))
+        XCTAssertEqual(moved.arrangement?.first, nine.id)
+        XCTAssertEqual(moved.arrangement?.last, seven.id)
+        XCTAssertTrue(renders.fire(try XCTUnwrap(nine.events?[.clicked])))
+        XCTAssertTrue(renders.fire(try XCTUnwrap(seven.events?[.clicked])))
+        XCTAssertEqual(heard, [9, 7])
+    }
+
+    /// Hand-written slots keep their positions among one another when the builder inserts both named and unnamed siblings.
+    func testPositionalChildrenIgnoreBuilderAndNamedSiblings() throws {
+        let renders = Renders()
+        func tree(expanded: Bool) -> Node {
+            var node = VStack {
+                if expanded {
+                    Text("conditional")
+                    Text("extra").id("named")
+                }
+                Text("stable")
+            }.node
+            node.children.append(Text("first slot").node)
+            node.children.append(Text("second slot").node)
+            return node
+        }
+        let first = renders.render(tree(expanded: false))
+        let ids = try XCTUnwrap(first.arrangement)
+        guard ids.count == 3 else { return XCTFail("Expected the builder child and two positional slots") }
+        let expanded = try XCTUnwrap(renders.render(tree(expanded: true)).arrangement)
+        XCTAssertEqual(Array(expanded.dropFirst()), [.named("named"), ids[0], ids[1], ids[2]])
+        XCTAssertEqual(renders.render(tree(expanded: false)).arrangement, ids)
+    }
+
+    /// Hand-written slots keep their positions among one another when named siblings are put in or taken out by hand
+    /// before them - a stack's pages before what the stack declares: position counts the anonymous alone.
+    func testPositionalChildrenIgnoreNamedSiblingsPutInByHand() throws {
+        let renders = Renders()
+        func tree(pages: [String]) -> Node {
+            var node = VStack { Text("root") }.node
+            node.children.append(contentsOf: pages.map { Text($0).id($0).node })
+            node.children.append(Text("first slot").node)
+            node.children.append(Text("second slot").node)
+            return node
+        }
+        let first = try XCTUnwrap(renders.render(tree(pages: ["one"])).arrangement)
+        guard first.count == 4 else { return XCTFail("Expected the root, a named page and two positional slots") }
+        let slots = Array(first.suffix(2))
+
+        let pushed = try XCTUnwrap(renders.render(tree(pages: ["one", "two"])).arrangement)
+        XCTAssertEqual(Array(pushed.suffix(2)), slots, "a named sibling put in before them")
+        let popped = try XCTUnwrap(renders.render(tree(pages: [])).arrangement)
+        XCTAssertEqual(Array(popped.suffix(2)), slots, "named siblings taken out before them")
+    }
+
+    /// A change of transition identity updates the presentation of a named control while its handler stays live.
+    func testChangingTheTransitionIdentityKeepsTheControlHandler() throws {
+        let renders = Renders()
+        var heard: [String] = []
+        func tree(_ name: String) -> Node {
+            VStack { Button("Open") { heard.append(name) }.id("button").transitionID(name) }.node
+        }
+        let first = try XCTUnwrap(renders.render(tree("thumbnail")).child("button"))
+        let handler = try XCTUnwrap(first.events?[.clicked])
+        let oldTransition = try XCTUnwrap(first.properties[.transitionID])
+        let next = try XCTUnwrap(renders.render(tree("card")).child("button"))
+        XCTAssertNotEqual(try XCTUnwrap(next.properties[.transitionID]), oldTransition)
+        XCTAssertFalse(next.replace)
+        XCTAssertTrue(renders.fire(handler))
+        XCTAssertEqual(heard, ["card"])
+    }
+
+    /// Reusing a sibling's name and handle after removal never routes a late event from its previous life to the new
+    /// control.
+    func testANamedControlCanRegainItsHandleWithoutRegainingItsHandler() throws {
+        let renders = Renders()
+        let handle = Control<Button>()
+        var heard: [Int] = []
+        func tree(_ generation: Int?) -> Node {
+            VStack {
+                if let generation {
+                    Button("Go") { heard.append(generation) }.id("action").control(handle)
+                }
+            }.node
+        }
+        let first = try XCTUnwrap(renders.render(tree(1)).child("action")?.events?[.clicked])
+        let place = try XCTUnwrap(handle.places.first)
+        XCTAssertEqual(renders.render(tree(nil)).arrangement, [])
+        XCTAssertTrue(handle.places.isEmpty, "its view gone, the handle is on none")
+        XCTAssertFalse(renders.fire(first))
+        let next = try XCTUnwrap(renders.render(tree(2)).child("action")?.events?[.clicked])
+        XCTAssertEqual(handle.places, [place])
+        XCTAssertFalse(renders.fire(first))
+        XCTAssertTrue(renders.fire(next))
+        XCTAssertEqual(heard, [2])
+    }
+
+    /// A TAB SET ASIDE KEEPS NOTHING OF ANOTHER ONE CLOSED.
+    func testAParkedTabReleasesAnotherTabsClosedIdentity() {
+        let renders = Renders()
+        let first = Ticket(1)
+        var second: Ticket? = Ticket(2)
+        let third = Ticket(3)
+        weak let released = second
+
+        func tree(_ shown: Ticket, keeping keys: [Ticket]) -> Node {
+            VStack {
+                Text("Document \(shown.number)").id(shown)
+            }
+            .identityScope(keeping: keys).node
+        }
+
+        renders.render(tree(first, keeping: [first, second!, third]))
+        renders.render(tree(second!, keeping: [first, second!, third]))
+        renders.render(tree(third, keeping: [first, second!, third]))
+        second = nil
+
+        renders.render(tree(third, keeping: [first, third]))
+        renders.render(tree(third, keeping: [first, third]))
+
+        XCTAssertNil(released,
+                     "the parked first tab still owns the closed second tab")
+        XCTAssertEqual(renders.words().sorted(),
+                       ["Document 1", "Document 3"])
+        withExtendedLifetime(renders) {}
+    }
+}
+
+private struct Collision: Hashable {
+    let number: Int
+    func hash(into hasher: inout Hasher) { hasher.combine(0) }
 }

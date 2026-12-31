@@ -53,7 +53,7 @@ final class ApplicationBuilderTests: XCTestCase {
         let script = """
             #!/bin/sh
             case "$1 $2" in
-              "package describe") echo '\(describe)' ;;
+              "package --scratch-path") echo '\(describe)' ;;
               "--version ") echo 'Swift version 6.4.2 (swift-6.4.2-RELEASE)' ;;
               "sdk list") echo 'swift-6.4.2-RELEASE_wasm' ;;
               "build --show-bin-path") echo '\(bin.path)' ;;
@@ -98,7 +98,7 @@ final class ApplicationBuilderTests: XCTestCase {
         }
         XCTAssertEqual(try journal.record(of: "op-2").state, .failed)
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: program.path)[.modificationDate] as? Date, written)
-        XCTAssertNil(bench.permit.holder)
+        XCTAssertEqual(bench.permit.holders, [], "its scratch folder let go")
     }
 
     /// A Web head built for debugging keeps its DWARF, which the browser's debugger reads; a release module is linked
@@ -112,6 +112,54 @@ final class ApplicationBuilderTests: XCTestCase {
             let told = try String(contentsOf: bench.arguments, encoding: .utf8)
             XCTAssertEqual(told.contains("-Xlinker --strip-debug"), stripped, "\(configuration): \(told)")
         }
+    }
+
+    /// Release modules optimize for download size. Both configurations keep names for trap diagnostics.
+    func testWebBuildsKeepFunctionNamesAndOptimizeSizeOnlyForRelease() async throws {
+        let compiler = ToolResolver(environment: try bench().environment).swift
+        for configuration in [BuildConfiguration.debug, .release] {
+            let flags = try await BuildTarget.web(compiler: compiler, configuration: configuration).arguments
+            let pairs = zip(flags, flags.dropFirst())
+            let size = pairs.contains { $0 == "-Xswiftc" && $1 == "-Osize" }
+            let compact = pairs.contains { $0 == "-Xlinker" && $1 == "--compress-relocations" }
+            XCTAssertEqual(size, configuration == .release, "\(configuration): \(flags)")
+            XCTAssertEqual(compact, configuration == .release, "\(configuration): \(flags)")
+            XCTAssertFalse(flags.contains("--strip-all"))
+        }
+    }
+
+    /// The traits a request names are enabled on the head, once each and in one order, and a build with them is
+    /// published apart from the build without: the head built both ways stands both ways at once.
+    func testARequestsTraitsAreEnabledOnTheHeadAndPublishedApart() async throws {
+        let bench = try bench()
+        let builder = ApplicationBuilder(environment: bench.environment, permit: bench.permit)
+
+        let plain = try await builder.build(BuildRequest(host: .web), in: bench.application, operation: "op-plain")
+        let toldPlain = try String(contentsOf: bench.arguments, encoding: .utf8)
+        XCTAssertFalse(toldPlain.contains("--traits"), toldPlain)
+
+        let mapped = try await builder.build(
+            BuildRequest(host: .web, traits: ["WebMap", "Offline", "WebMap"]), in: bench.application, operation: "op-traits")
+        let told = try String(contentsOf: bench.arguments, encoding: .utf8)
+        XCTAssertTrue(told.contains("--traits Offline,WebMap"), told)
+        XCTAssertNotEqual(plain.programUri, mapped.programUri, "the two builds share one published artifact")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: try FileURI.url(plain.programUri).path), "the plain build stands")
+    }
+
+    /// A trait is named as SwiftPM names one - a letter or `_`, then letters, digits and `_` - or the build is
+    /// refused before anything runs: the name reaches the published artifact's folder and SwiftPM's list of traits.
+    func testATraitNamedOtherwiseIsRefusedBeforeAnythingRuns() async throws {
+        let bench = try bench()
+        let builder = ApplicationBuilder(environment: bench.environment, permit: bench.permit)
+        for name in ["../Map", "Web,Map", "1Map", "", "Web Map"] {
+            do {
+                _ = try await builder.build(BuildRequest(host: .web, traits: [name]), in: bench.application, operation: "op")
+                XCTFail("the trait \"\(name)\" was built")
+            } catch let error as ToolingError {
+                XCTAssertTrue(error.message.contains("\"\(name)\""), error.message)
+            }
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: bench.arguments.path), "SwiftPM was asked to build")
     }
 
     /// A host the tool does not build yet, an application without its head, and an application not named among
@@ -148,6 +196,7 @@ final class ApplicationBuilderTests: XCTestCase {
         let said = try String(contentsOf: bench.arguments, encoding: .utf8)
         XCTAssertTrue(said.contains("--triple arm64-apple-ios26.4-simulator"), said)
         XCTAssertTrue(said.contains("--sdk ") && said.contains("iPhoneSimulator"), said)
+        XCTAssertTrue(said.contains("-Xlinker -rpath -Xlinker @executable_path/Frameworks"), said)
         let plist = try XCTUnwrap(try PropertyListSerialization.propertyList(
             from: Data(contentsOf: try FileURI.url(XCTUnwrap(built.bundleUri)).appendingPathComponent("Info.plist")), format: nil)
             as? [String: Any])

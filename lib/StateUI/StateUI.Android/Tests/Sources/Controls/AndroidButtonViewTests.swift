@@ -11,14 +11,22 @@ import XCTest
 final class AndroidButtonViewTests: XCTestCase {
     static var allTests: [(String, (AndroidButtonViewTests) -> () throws -> Void)] {
         [
+            ("testALinksWordsStandBesideItsPictureInATallerRow", testALinksWordsStandBesideItsPictureInATallerRow),
+            ("testAPictureComeBackStandsAtTheGapSaidNow", testAPictureComeBackStandsAtTheGapSaidNow),
             ("testAButtonIsAsBigAsItsWordsAndItsRoom", testAButtonIsAsBigAsItsWordsAndItsRoom),
             ("testAButtonNoLongerARoleWearsThePlainWords", testAButtonNoLongerARoleWearsThePlainWords),
             ("testAWideButtonWhosePaddingGoesStandsAsItsTwin", testAWideButtonWhosePaddingGoesStandsAsItsTwin),
             ("testALongPressOpensASplitButtonsMenuThoughItCanBeDragged", testALongPressOpensASplitButtonsMenuThoughItCanBeDragged),
+            ("testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne", testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne),
+            ("testAScreenReaderReachesASplitsMenuByItsArrow", testAScreenReaderReachesASplitsMenuByItsArrow),
+            ("testAButtonShowingItsWordsAloneDrawsNoPicture", testAButtonShowingItsWordsAloneDrawsNoPicture),
             ("testAnIconAloneFitsTheRoomInsideThePadding", testAnIconAloneFitsTheRoomInsideThePadding),
             ("testAnIconBesideWordsStandsWhereItsPositionSays", testAnIconBesideWordsStandsWhereItsPositionSays),
             ("testAWideButtonsIconStandsBesideItsWords", testAWideButtonsIconStandsBesideItsWords),
             ("testALookIsOneShapeUnderThePlatformsRipple", testALookIsOneShapeUnderThePlatformsRipple),
+            ("testAToggleButtonGivenABackgroundStandsInItAloneWhileOn", testAToggleButtonGivenABackgroundStandsInItAloneWhileOn),
+            ("testAToggleButtonsPictureStandsInItsWordsColor", testAToggleButtonsPictureStandsInItsWordsColor),
+            ("testAToggleButtonWithNoWordsShowsNone", testAToggleButtonWithNoWordsShowsNone),
             ("testALookThePageShowsThroughCastsNoShadow", testALookThePageShowsThroughCastsNoShadow),
             ("testADisabledLookDimsAsTheThemesControlsDo", testADisabledLookDimsAsTheThemesControlsDo),
             ("testAFingerDownAndUpArePressedAndReleased", testAFingerDownAndUpArePressedAndReleased),
@@ -29,16 +37,67 @@ final class AndroidButtonViewTests: XCTestCase {
             ("testASplitButtonsArrowIsNotItsClick", testASplitButtonsArrowIsNotItsClick),
             ("testWhatAButtonShowsStandsInTheMiddleBesideItsArrow", testWhatAButtonShowsStandsInTheMiddleBesideItsArrow),
             ("testADestructiveButtonsWordsStandInTheThemesErrorColor", testADestructiveButtonsWordsStandInTheThemesErrorColor),
+            ("testASizedIconsLiveAreaFillsItsSquare", testASizedIconsLiveAreaFillsItsSquare),
+            ("testAnIconSizeWrittenAndTakenAwayShowsItsPicture", testAnIconSizeWrittenAndTakenAwayShowsItsPicture),
         ]
+    }
+
+    /// A link taller than its words - a row's other control making it so - stands them in its middle, where Android draws the
+    /// picture beside them: a text view stands words at its top.
+    func testALinksWordsStandBesideItsPictureInATallerRow() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                VStack { Link(address: "https://www.swift.org") { Label("Swift", icon: .link) }.height(80) }
+                    .alignment(horizontal: .start)
+            }
+            host.layOut()
+            let link = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+            // Gravity's vertical bits: center 16, top 48.
+            XCTAssertEqual(Java.callInt(link.reference, JavaAPI.getGravity) & 0x70, 0x10)
+        }
+    }
+
+    /// A gap said for one picture goes with it: the next, saying none, stands at the platform's own.
+    func testAPictureComeBackStandsAtTheGapSaidNow() throws {
+        try onMainActor {
+            let phase = State(wrappedValue: 0)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                VStack {
+                    Button(action: {}) {
+                        let label = Label("Go", icon: phase.wrappedValue == 2 ? nil : .info)
+                        return phase.wrappedValue == 1 ? label.iconSpacing(31) : label
+                    }
+                    Toggle(isOn: true) {
+                        let label = Label("Go", icon: phase.wrappedValue == 2 ? nil : .info)
+                        return phase.wrappedValue == 1 ? label.iconSpacing(31) : label
+                    }
+                    .kind(.button)
+                }
+            }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+            let toggle = try XCTUnwrap(host.views(AndroidToggleButtonView.self).first)
+            let gaps = { [button.reference, toggle.reference].map { Java.callInt($0, JavaAPI.getCompoundDrawablePadding) } }
+            let own = gaps()
+            var said: [[Int32]] = []
+            for next in [1, 2, 3] {
+                phase.wrappedValue = next
+                host.runtime.pump.turn()
+                host.layOut()
+                said.append(gaps())
+            }
+            XCTAssertNotEqual(said[0], own, "a gap said is taken")
+            XCTAssertEqual(said[2], own, "a gap gone with its picture came back with the next")
+        }
     }
 
     /// A button is its words and its padding: the least size is the author's, never the platform theme's.
     func testAButtonIsAsBigAsItsWordsAndItsRoom() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("Go").horizontalAlignment(.center)
-                    Button("Go").minimumWidth(120).horizontalAlignment(.center)
+                    Button("Go").alignment(horizontal: .center)
+                    Button("Go").minimumWidth(120).alignment(horizontal: .center)
                 }
             }
             host.layOut()
@@ -56,8 +115,8 @@ final class AndroidButtonViewTests: XCTestCase {
     /// padding, it fits the 48 pixels inside the padding, and stands in the middle.
     func testAnIconAloneFitsTheRoomInsideThePadding() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                Button().icon("test_wide.png").width(40).height(40).padding(8).horizontalAlignment(.start)
+            let host = AndroidRuntime.running {
+                Button().setValue(IconElementContract.icon, "test_wide.png").width(40).height(40).padding(8).alignment(horizontal: .start)
             }
             host.layOut()
             let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
@@ -70,10 +129,10 @@ final class AndroidButtonViewTests: XCTestCase {
 
     func testAnIconBesideWordsStandsWhereItsPositionSays() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
-                    Button("Go").icon("test_wide.png")
-                    Button("Go").icon("test_wide.png").iconPosition(.top)
+                    Button(label: { Label("Go", icon: "test_wide.png") })
+                    Button(label: { Label("Go", icon: "test_wide.png").iconSide(.top) })
                 }
             }
             host.layOut()
@@ -90,10 +149,10 @@ final class AndroidButtonViewTests: XCTestCase {
     /// measures as its twin of its own width does.
     func testAWideButtonsIconStandsBesideItsWords() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
-                    Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start)
-                    Button("Log out").icon("test_wide.png").horizontalAlignment(.start)
+                    Button(label: { Label("Log out", icon: "test_wide.png") }).width(300).alignment(horizontal: .start)
+                    Button(label: { Label("Log out", icon: "test_wide.png") }).alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -102,8 +161,8 @@ final class AndroidButtonViewTests: XCTestCase {
 
             XCTAssertLessThan(gap, 24, "the icon \(gap) pixels from its words")
             XCTAssertEqual(
-                buttons[0].measure(width: ViewConstants.unspecified, height: ViewConstants.unspecified).width,
-                buttons[1].measure(width: ViewConstants.unspecified, height: ViewConstants.unspecified).width,
+                buttons[0].measure(width: AndroidViewConstants.unspecified, height: AndroidViewConstants.unspecified).width,
+                buttons[1].measure(width: AndroidViewConstants.unspecified, height: AndroidViewConstants.unspecified).width,
                 "the wide button measures as its twin")
         }
     }
@@ -112,7 +171,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// one too; nothing said keeps the theme's.
     func testALookIsOneShapeUnderThePlatformsRipple() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Plain")
                     Button("Drawn").background(.firebrick).shape(.roundedRectangle(8))
@@ -128,11 +187,78 @@ final class AndroidButtonViewTests: XCTestCase {
         }
     }
 
+    /// A toggle's button given a background stands in it alone, on as off - the box a button given it stands in, no
+    /// line of the theme's lit over it - its picture in the square its size says; one given none shows its state in
+    /// the theme's own look.
+    func testAToggleButtonGivenABackgroundStandsInItAloneWhileOn() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                VStack {
+                    Button(label: { Label("Lock", icon: .lock).iconSize(24) }).background(.firebrick).shows(.iconOnly)
+                    Toggle(isOn: true) { Label("Lock", icon: .lock).iconSize(24) }.kind(.button).background(.firebrick).shows(.iconOnly)
+                    Toggle(isOn: false) { Label("Lock", icon: .lock).iconSize(24) }.kind(.button).background(.firebrick).shows(.iconOnly)
+                    Toggle(isOn: true) { Label("Lock", icon: .lock) }.kind(.button).shows(.iconOnly)
+                    Toggle(isOn: false) { Label("Lock", icon: .lock) }.kind(.button).shows(.iconOnly)
+                }
+                .alignment(horizontal: .start)
+            }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+            let toggles = host.views(AndroidToggleButtonView.self)
+            XCTAssertEqual(toggles.count, 4)
+
+            XCTAssertEqual(toggles[0].pixels(at: [(2, 2)]), button.pixels(at: [(2, 2)]), "the box a button given it stands in")
+            XCTAssertEqual(Self.face(of: toggles[0]), Self.face(of: toggles[1]), "on as off: no line lit over it")
+            XCTAssertNotEqual(Self.face(of: toggles[2]), Self.face(of: toggles[3]), "the theme's face shows its state")
+        }
+    }
+
+    /// A toggle's button given no words shows none, off or on: Android's own never stand in it.
+    func testAToggleButtonWithNoWordsShowsNone() throws {
+        try onMainActor {
+            let on = State(wrappedValue: false)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                VStack { Toggle(on.projectedValue).kind(.button) }
+            }
+            let toggle = try XCTUnwrap(host.views(AndroidToggleButtonView.self).first)
+            XCTAssertEqual(toggle.text, "", "off")
+            on.wrappedValue = true
+            host.runtime.pump.turn()
+            XCTAssertTrue(toggle.isOn)
+            XCTAssertEqual(toggle.text, "", "on")
+        }
+    }
+
+    /// A toggle's button draws its picture in its words' color, as a button does.
+    func testAToggleButtonsPictureStandsInItsWordsColor() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                Toggle(isOn: false) { Label("Settings", icon: .settings) }.kind(.button).shows(.iconOnly)
+                    .textColor(Color(hex: 0xFF0000)).background(.transparent)
+                    .alignment(horizontal: .start, vertical: .top)
+            }
+            host.layOut()
+            let toggle = try XCTUnwrap(host.views(AndroidToggleButtonView.self).first)
+            let ink = UInt32(bitPattern: Java.callStaticInt(
+                TestJava.testPictures, TestJava.aloneInk, .object(toggle.reference)))
+            XCTAssertGreaterThan(ink >> 24, 0, "the picture is drawn")
+            XCTAssertEqual(ink & 0xFF_FFFF, 0xFF_0000, String(ink, radix: 16))
+        }
+    }
+
+    /// Every pixel `view` draws, row by row: the theme lights a line a few pixels thick, which points spread over
+    /// the view miss on one screen and meet on another.
+    @MainActor
+    private static func face(of view: AndroidView) -> [UInt32] {
+        let (_, _, width, height) = view.frame
+        return view.pixels(at: (0..<height).flatMap { down in (0..<width).map { across in (x: across, y: down) } })
+    }
+
     /// A look the page shows through casts no shadow: the theme lifts a button, and the shadow of a shape seen
     /// through its fill reads as a gray fill. Only an opaque fill keeps the theme's shadow.
     func testALookThePageShowsThroughCastsNoShadow() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Quiet").background(.transparent).stroke(.navy).lineWidth(1.5)
                         .shape(.roundedRectangle(10))
@@ -149,10 +275,10 @@ final class AndroidButtonViewTests: XCTestCase {
     /// A button drawn by its own look dims while it is disabled, as the theme's controls do.
     func testADisabledLookDimsAsTheThemesControlsDo() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
-                    Button("On").background(.firebrick).horizontalAlignment(.start)
-                    Button("Off").background(.firebrick).isEnabled(false).horizontalAlignment(.start)
+                    Button("On").background(.firebrick).alignment(horizontal: .start)
+                    Button("Off").background(.firebrick).isEnabled(false).alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -170,7 +296,7 @@ final class AndroidButtonViewTests: XCTestCase {
     func testAFingerDownAndUpArePressedAndReleased() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Button("Hold")
                     .onPressed { heard.values.append("pressed") }
                     .onReleased { heard.values.append("released") }
@@ -187,10 +313,10 @@ final class AndroidButtonViewTests: XCTestCase {
 
     func testAFamilyChangesTheTypeface() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Plain")
-                    Button("Fixed").fontFamily("monospace")
+                    Button("Fixed").font(.family("monospace"))
                 }
             }
             let buttons = host.views(AndroidButtonView.self)
@@ -206,12 +332,12 @@ final class AndroidButtonViewTests: XCTestCase {
     /// none; a split button's arrow stands at its edge, set off by a line.
     func testAMenusArrowStandsAfterTheWords() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
-                    Button("Share").menu { MenuItem("Mail") }
-                    Button("Share").menu { MenuItem("Mail") }.showsMenuArrow(false)
-                    Button("Save").onClicked {}.menu { MenuItem("Save as") }
-                    Button("Save").onClicked {}.menu(.held) { MenuItem("Save as") }
+                    Menu("Share") { Button("Mail") }
+                    Menu("Share") { Button("Mail") }.showsMenuArrow(false)
+                    Button("Save") {}.menu { Button("Save as") }
+                    Button("Save") {}.contextMenu { Button("Save as") }
                 }
             }
             host.layOut()
@@ -229,18 +355,101 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let drags = State(wrappedValue: true)
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
-                Button("Save").onClicked {}.menu { MenuItem("Save as") }
+            let host = AndroidRuntime.running {
+                Button("Save") {}.menu { Button("Save as") }
                     .dragText("Save").isDraggable(drags.wrappedValue).onDragStarting { heard.values.append("drag") }
             }
             host.layOut()
             let save = try XCTUnwrap(host.views(AndroidButtonView.self).first)
 
-            XCTAssertTrue(Java.callBool(save.reference, Self.performLongClick), "held, it opens its menu")
+            XCTAssertTrue(Java.callBool(save.reference, Self.performLongClick), "long-pressed, it opens its menu")
             drags.wrappedValue = false
             host.runtime.pump.turn()
             XCTAssertTrue(Java.callBool(save.reference, Self.performLongClick), "and so where it cannot be dragged")
             XCTAssertEqual(heard.values, [], "no drag")
+        }
+    }
+
+    /// A long press on a split button holding a context menu is the context menu's: the button lets it go on to
+    /// Android's own; with its context menu emptied, the long press opens the split's menu again.
+    func testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne() throws {
+        try onMainActor {
+            let offered = State(wrappedValue: true)
+            let host = AndroidRuntime.running {
+                Button("Save") {}.menu { Button("Save as") }
+                    .contextMenu { if offered.wrappedValue { Button("Copy") } }
+            }
+            host.layOut()
+            let save = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+
+            XCTAssertFalse(save.longClicked(), "the long press goes on to the context menu")
+            offered.wrappedValue = false
+            host.runtime.pump.turn()
+            XCTAssertTrue(save.longClicked(), "no context menu, the split's menu")
+        }
+    }
+
+    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: TalkBack takes no part of a press, so a split button offers
+    /// its arrow as an action of its own, named by the platform's word for more, opening the split's menu - beside a
+    /// context menu, which a long press opens, too; the application hears nothing of it, and an action of its own of
+    /// the same word is heard as before. A button with no split offers none, and a disabled split opens nothing.
+    /// Design: docs/design/platforms/android/controls.md#a-buttons-menu
+    func testAScreenReaderReachesASplitsMenuByItsArrow() {
+        onMainActor {
+            let heard = Received<String>()
+            let host = AndroidRuntime.running {
+                VStack {
+                    Button("Save") {}.menu { Button("Save as") }.contextMenu { Button("Copy") }
+                    Button("Share") {}.menu { Button("Mail") }
+                        .accessibilityAction(CoreLink().chromeWords.more) { heard.values.append("the author's") }
+                    Button("Plain") {}
+                    Button("Off") {}.menu { Button("Off as") }.isEnabled(false)
+                }
+            }
+            host.layOut()
+            var shown: [String] = []
+            let showing = AndroidButtonView.showsMenu
+            AndroidButtonView.showsMenu = { shown.append($0.text) }
+            defer { AndroidButtonView.showsMenu = showing }
+            let buttons = host.views(AndroidButtonView.self)
+            let more = CoreLink().chromeWords.more
+
+            XCTAssertEqual(TestAccessibility.actionWords(of: buttons[0]).filter { $0 == more }.count, 1, "its arrow")
+            XCTAssertTrue(TestAccessibility.perform(more, on: buttons[0]))
+            XCTAssertEqual(shown, ["Save"], "the split's menu, beside its context menu")
+
+            XCTAssertEqual(TestAccessibility.actionWords(of: buttons[1]).filter { $0 == more }.count, 2, "the author's and its arrow")
+            XCTAssertTrue(TestAccessibility.perform(more, at: 0, on: buttons[1]))
+            host.runtime.pump.turn()
+            XCTAssertEqual(heard.values, ["the author's"], "the author's action heard")
+            XCTAssertEqual(shown, ["Save"])
+            XCTAssertTrue(TestAccessibility.perform(more, at: 1, on: buttons[1]))
+            host.runtime.pump.turn()
+            XCTAssertEqual(shown, ["Save", "Share"], "its arrow opens the split's menu")
+            XCTAssertEqual(heard.values, ["the author's"], "of which the application hears nothing")
+
+            XCTAssertFalse(TestAccessibility.actionWords(of: buttons[2]).contains(more), "no split, no arrow")
+            XCTAssertFalse(TestAccessibility.perform(more, on: buttons[3]), "a disabled split takes no ask")
+            XCTAssertEqual(shown, ["Save", "Share"], "and opens nothing")
+        }
+    }
+
+    /// A button showing its words alone draws no picture: Android's button holds none beside its words, where one
+    /// showing both holds its picture there.
+    func testAButtonShowingItsWordsAloneDrawsNoPicture() {
+        onMainActor {
+            let host = AndroidRuntime.running {
+                VStack {
+                    Button {} label: { Label("Add", icon: .add) }.shows(.textAndIcon)
+                    Button {} label: { Label("Add", icon: .add) }.shows(.textOnly)
+                }
+            }
+            host.layOut()
+            let buttons = host.views(AndroidButtonView.self)
+
+            XCTAssertTrue(Self.besideWords(of: buttons[0]).contains(true), "its picture beside its words")
+            XCTAssertEqual(Self.besideWords(of: buttons[1]), [false, false, false, false], "its words alone")
+            XCTAssertEqual(buttons[1].text, "Add")
         }
     }
 
@@ -250,8 +459,8 @@ final class AndroidButtonViewTests: XCTestCase {
     func testASplitButtonsArrowIsNotItsClick() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
-                Button("Save").onClicked { heard.values.append("save") }.menu { MenuItem("Save as") }
+            let host = AndroidRuntime.running {
+                Button("Save") { heard.values.append("save") }.menu { Button("Save as") }
             }
             host.layOut()
             let save = try XCTUnwrap(host.views(AndroidButtonView.self).first)
@@ -274,12 +483,12 @@ final class AndroidButtonViewTests: XCTestCase {
     /// group, as far from either edge; a picture alone in the middle of the room before the arrow.
     func testWhatAButtonShowsStandsInTheMiddleBesideItsArrow() throws {
         try onMainActor {
-            let host = AndroidRenderer.running(reducesMotion: true) {
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 HStack {
-                    Button("Share").menu { MenuItem("Mail") }.padding(horizontal: 16, vertical: 8)
-                    Button().icon(.icon(.more)).menu { MenuItem("Mail") }.padding(horizontal: 16, vertical: 8)
+                    Menu("Share") { Button("Mail") }.padding(horizontal: 16, vertical: 8)
+                    Menu { Button("Mail") } label: { Label("More", icon: .more) }.shows(.iconOnly).padding(horizontal: 16, vertical: 8)
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             host.layOut()
             let buttons = host.views(AndroidButtonView.self)
@@ -407,8 +616,8 @@ final class AndroidButtonViewTests: XCTestCase {
     /// An icon beside a button's words is drawn in their color.
     func testAnIconIsDrawnInItsWordsColor() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                Button("Add").icon(.icon(.add)).textColor(Color(hex: 0xFF0000))
+            let host = AndroidRuntime.running {
+                Button(label: { Label("Add", icon: .add) }).textColor(Color(hex: 0xFF0000))
             }
             host.layOut()
 
@@ -425,9 +634,9 @@ final class AndroidButtonViewTests: XCTestCase {
     /// padding - and is drawn in the color its words would take.
     func testAnIconAloneIsDrawnInTheWordsColor() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                Button().icon(.icon(.settings)).textColor(Color(hex: 0xFF0000))
-                    .horizontalAlignment(.start).verticalAlignment(.start)
+            let host = AndroidRuntime.running {
+                Button().setValue(IconElementContract.icon, .settings).textColor(Color(hex: 0xFF0000))
+                    .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
 
@@ -448,7 +657,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// color the tree states wins.
     func testADestructiveButtonsWordsStandInTheThemesErrorColor() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Delete").role(.destructive)
                     Button("Erase").role(.destructive).textColor(Color(hex: 0x0000FF))
@@ -460,7 +669,7 @@ final class AndroidButtonViewTests: XCTestCase {
             let buttons = host.views(AndroidButtonView.self)
             XCTAssertEqual(buttons.count, 3)
             let error = try XCTUnwrap(Java.frame {
-                Java.callStaticObject(JavaAPI.views, JavaAPI.errorWords, .object(AndroidRenderer.context))
+                Java.callStaticObject(JavaAPI.views, JavaAPI.errorWords, .object(AndroidRuntime.context))
                     .map { Java.callInt($0, TestJava.getDefaultColor) }
             })
             let words = buttons.map { button in
@@ -480,7 +689,7 @@ final class AndroidButtonViewTests: XCTestCase {
         for role in [ButtonRole.primary, .destructive] {
             try onMainActor {
                 let given = State(wrappedValue: true)
-                let host = AndroidRenderer.running {
+                let host = AndroidRuntime.running {
                     VStack {
                         if given.wrappedValue { Button("Save").role(role).id("save") } else { Button("Save").id("save") }
                         Button("Plain").id("plain")
@@ -488,7 +697,7 @@ final class AndroidButtonViewTests: XCTestCase {
                 }
                 host.layOut()
                 @MainActor func words(_ id: String) throws -> Int32? {
-                    let button = try XCTUnwrap(host.view(id: .manual(id)) as? AndroidButtonView)
+                    let button = try XCTUnwrap(host.view(id: .named(id)) as? AndroidButtonView)
                     return Java.frame {
                         Java.callObject(button.reference, JavaAPI.getTextColors).map { Java.callInt($0, TestJava.getDefaultColor) }
                     }
@@ -502,20 +711,21 @@ final class AndroidButtonViewTests: XCTestCase {
         }
     }
 
-    /// A wide button whose padding the tree gives and takes back stands as its twin that never had one: the padding
-    /// it goes back to is the platform's, not the room it added beside its icon.
+    /// A wide button whose padding the tree gives and takes back stands as its twin that never had one, once its box
+    /// lands: the padding it goes back to is the platform's, not the room it added beside its icon.
     func testAWideButtonWhosePaddingGoesStandsAsItsTwin() throws {
         try onMainActor {
+            let clock = DriverClock()
             let padded = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     if padded.wrappedValue {
-                        Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start).padding(4)
+                        Button(label: { Label("Log out", icon: "test_wide.png") }).width(300).alignment(horizontal: .start).padding(4)
                             .id("changing")
                     } else {
-                        Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start).id("changing")
+                        Button(label: { Label("Log out", icon: "test_wide.png") }).width(300).alignment(horizontal: .start).id("changing")
                     }
-                    Button("Log out").icon("test_wide.png").width(300).horizontalAlignment(.start).id("twin")
+                    Button(label: { Label("Log out", icon: "test_wide.png") }).width(300).alignment(horizontal: .start).id("twin")
                 }
             }
             host.layOut()
@@ -524,12 +734,90 @@ final class AndroidButtonViewTests: XCTestCase {
                 host.runtime.pump.turn()
                 host.layOut()
             }
+            clock.now = 10_000
+            host.frame()
             @MainActor func padding(_ id: String) throws -> [Int32] {
-                let button = try XCTUnwrap(host.view(id: .manual(id)))
+                let button = try XCTUnwrap(host.view(id: .named(id)))
                 return [JavaAPI.getPaddingLeft, JavaAPI.getPaddingTop, JavaAPI.getPaddingRight, JavaAPI.getPaddingBottom]
                     .map { Java.callInt(button.reference, $0) }
             }
             XCTAssertEqual(try padding("changing"), try padding("twin"))
         }
+    }
+
+    /// A platform icon in the square `.iconSize` writes stands by its live area - the 20 of Material's 24 its glyphs
+    /// keep to fills the square, its margin past it: the info circle, which spans the live area, fills it; a plus
+    /// keeps its 14 of the 20. The button is the square and its padding. Unsized, the same icon is its whole canvas.
+    func testASizedIconsLiveAreaFillsItsSquare() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                VStack {
+                    Button(label: { Label("Info", icon: .info).iconSize(15) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                    Button(label: { Label("Add", icon: .add).iconSize(15) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                    Button(label: { Label("Info", icon: .info) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            host.layOut()
+            let buttons = host.views(AndroidButtonView.self)
+            XCTAssertEqual(buttons.count, 3)
+            let shares = try buttons.map { try XCTUnwrap(Self.inkShare(of: $0)) }
+            let square = try XCTUnwrap(Self.layerSize(of: buttons[0]))
+            let across = Java.callInt(buttons[0].reference, JavaAPI.getPaddingLeft)
+                + Java.callInt(buttons[0].reference, JavaAPI.getPaddingRight)
+            XCTAssertEqual(buttons[0].measure(width: 0, height: 0).width, square.0 + across,
+                           "the button is its square and its padding")
+            XCTAssertGreaterThan(shares[0], 0.95, "the info circle spans the live area: \(shares)")
+            XCTAssertEqual(shares[1], 14.0 / 20.0, accuracy: 0.06, "a plus keeps its share of the live area: \(shares)")
+            XCTAssertEqual(shares[2], 20.0 / 24.0, accuracy: 0.05, "unsized, its whole canvas: \(shares)")
+        }
+    }
+
+    /// A size written on a button that stays, then taken away, shows the picture each says: the live area in the
+    /// square, then the whole canvas again.
+    func testAnIconSizeWrittenAndTakenAwayShowsItsPicture() throws {
+        try onMainActor {
+            let sized = State(wrappedValue: false)
+            let host = AndroidRuntime.running {
+                VStack {
+                    if sized.wrappedValue {
+                        Button(label: { Label("Info", icon: .info).iconSize(15) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000)).id("changing")
+                    } else {
+                        Button(label: { Label("Info", icon: .info) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                            .id("changing")
+                    }
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            var shares: [Double] = []
+            for given in [false, true, false] {
+                sized.wrappedValue = given
+                host.runtime.pump.turn()
+                host.layOut()
+                let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+                shares.append(try XCTUnwrap(Self.inkShare(of: button)))
+            }
+            XCTAssertEqual(shares[0], 20.0 / 24.0, accuracy: 0.05, "\(shares)")
+            XCTAssertGreaterThan(shares[1], 0.95, "\(shares)")
+            XCTAssertEqual(shares[2], 20.0 / 24.0, accuracy: 0.05, "\(shares)")
+        }
+    }
+
+    /// How much of its picture's side, the larger way, the button's red ink spans - its icon drawn in its words'
+    /// red over the layer the picture is laid out in.
+    @MainActor
+    private static func inkShare(of button: AndroidButtonView) -> Double? {
+        guard let layer = layerSize(of: button), max(layer.0, layer.1) > 0 else { return nil }
+        let (_, _, width, height) = button.frame
+        var points: [(x: Int32, y: Int32)] = []
+        for y in 0..<height { for x in 0..<width { points.append((x, y)) } }
+        var (left, top, right, bottom) = (Int32.max, Int32.max, Int32.min, Int32.min)
+        for (point, pixel) in zip(points, button.pixels(at: points))
+        where pixel >> 24 > 0x80 && (pixel >> 16) & 0xFF > 0xC0 && (pixel >> 8) & 0xFF < 0x60 {
+            (left, top) = (min(left, point.x), min(top, point.y))
+            (right, bottom) = (max(right, point.x), max(bottom, point.y))
+        }
+        guard right >= left else { return nil }
+        return Double(max(right - left + 1, bottom - top + 1)) / Double(max(layer.0, layer.1))
     }
 }

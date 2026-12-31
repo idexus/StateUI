@@ -10,34 +10,42 @@ import StateUIConformance
 import XCTest
 
 /// The smallest complete application around one piece of content: one
-/// scene, one window, one content page. Tests hand it to the renderer so the
+/// scene, one window, one content page. Tests hand it to the runtime so the
 /// content mounts where an application mounts it.
 func tree(_ content: HostPatch) -> HostPatch {
-    var page = HostPatch(id: .manual("page"), type: .page)
+    var page = HostPatch(id: .named("page"), type: .page)
     page.children = .arranged([content])
-    var window = HostPatch(id: .manual("window"), type: .window)
+    var window = HostPatch(id: .named("window"), type: .window)
     window.children = .arranged([page])
-    var scene = HostPatch(id: .manual("scene"), type: .scene)
+    var scene = HostPatch(id: .named("scene"), type: .scene)
     scene.children = .arranged([window])
-    var application = HostPatch(id: .manual("application"), type: .application)
+    var application = HostPatch(id: .named("application"), type: .application)
     application.children = .arranged([scene])
     return application
 }
 
+extension HostPatch {
+    /// A toggle's patch, made in `kind`'s form.
+    init(id: ElementID, type: NodeType, kind: ToggleKind) {
+        self.init(id: id, type: type)
+        properties[ToggleContract.kind.token] = kind.memberValue
+    }
+}
+
 /// A later patch of the same application in which only `content` changed.
 func changedTree(_ content: HostPatch) -> HostPatch {
-    var page = HostPatch(id: .manual("page"), type: .page)
+    var page = HostPatch(id: .named("page"), type: .page)
     page.children = .changed([content])
-    var window = HostPatch(id: .manual("window"), type: .window)
+    var window = HostPatch(id: .named("window"), type: .window)
     window.children = .changed([page])
-    var scene = HostPatch(id: .manual("scene"), type: .scene)
+    var scene = HostPatch(id: .named("scene"), type: .scene)
     scene.children = .changed([window])
-    var application = HostPatch(id: .manual("application"), type: .application)
+    var application = HostPatch(id: .named("application"), type: .application)
     application.children = .changed([scene])
     return application
 }
 
-extension AppKitRenderer {
+extension AppKitRuntime {
     /// A host running the application whose only window shows what `page`
     /// builds, registered and started as an application is: what the page
     /// says in Swift reaches the native views through the host, and what a
@@ -47,11 +55,14 @@ extension AppKitRenderer {
     /// the main actor as its event is dispatched, as an application's does,
     /// and has run by the time the native control's report returns.
     @MainActor
-    static func running(@ViewBuilder _ page: @escaping @MainActor () -> any View) -> AppKitRenderer {
+    static func running(
+        reducesMotion: Bool = false, clock: (() -> Double)? = nil, @ViewBuilder _ page: @escaping @MainActor () -> any View
+    ) -> AppKitRuntime {
         Renderer.shared.setApplication(OneWindowApplication(page: page))
-        let renderer = testRenderer(resourceDirectory: TestPictures.directory, presentsWindows: false)
-        renderer.startForTesting()
-        return renderer
+        let host = testRuntime(
+            resourceDirectory: TestPictures.directory, presentsWindows: false, clock: clock, reducesMotion: { reducesMotion })
+        host.startForTesting()
+        return host
     }
 
     /// Every native view of `type` in the first window, in the order a

@@ -40,22 +40,22 @@ public final class Battery {
 
     /// Whether the platform's battery saver is on - a good reason to animate
     /// less.
-    public internal(set) var energySaverStatus: EnergySaverStatus {
-        get { _energySaverStatus }
-        set { _energySaverStatus = newValue }
+    public internal(set) var energySaver: EnergySaver {
+        get { _energySaver }
+        set { _energySaver = newValue }
     }
 
-    @State private var _energySaverStatus: EnergySaverStatus = .unknown
+    @State private var _energySaver: EnergySaver = .unknown
 
     /// A battery as a test or a preview fakes it, for one branch with `.environment(...)`; what is not said starts
     /// as a headless host's does.
     public init(
         chargeLevel: Double? = nil, state: BatteryState = .unknown, powerSource: BatteryPowerSource = .unknown,
-        energySaverStatus: EnergySaverStatus = .unknown
+        energySaver: EnergySaver = .unknown
     ) {
         self.chargeLevel = chargeLevel
         self.state = state
         self.powerSource = powerSource
-        self.energySaverStatus = energySaverStatus
+        self.energySaver = energySaver
     }
 }

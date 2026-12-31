@@ -7,8 +7,8 @@
 ///
 ///     @Environment(\.application) private var application
 ///
-///     Button("New window").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow() }
-///     Button("Inspector").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.inspector) }
+///     Button("New window", policy: .ignoreWhileRunning) { try await application.openWindow() }
+///     Button("Inspector", policy: .ignoreWhileRunning) { try await application.openWindow(.inspector) }
 ///
 /// A session is one opening of something declared: the application from its
 /// start to the end of its process, a scene from its first window opening to
@@ -31,7 +31,7 @@ public final class ApplicationSession {
     @State private var _phase: SessionPhase = .active
 
     /// What the application is, as the host describes it: its name, identifier, version and build, and the theme
-    /// in force - the one `application.colorScheme` holds, else the one the system asks for - updated live.
+    /// in force - the one `application.theme` holds, else the one the system asks for - updated live.
     public let info = ApplicationInfo()
 
     /// The sessions of the scenes standing right now, in the order they
@@ -44,15 +44,15 @@ public final class ApplicationSession {
     /// The theme the application shows in: nil - the default - follows the
     /// user's setting, `.light` and `.dark` hold it whatever the system asks.
     ///
-    ///     application.colorScheme = .dark
-    ///     Picker([nil, .light, .dark], selection: application.$colorScheme) { $0.map { "\($0)" } ?? "As the system" }
+    ///     application.theme = .dark
+    ///     Picker([nil, .light, .dark], selection: application.$theme) { $0.map { "\($0)" } ?? "As the system" }
     ///
     /// The host shows every window in it, natively, and reports the theme in
-    /// force as `info.colorScheme`, which color pairs resolve against.
-    @State public var colorScheme: ColorScheme? = nil
+    /// force as `info.theme`, which color pairs resolve against.
+    @State public var theme: Theme? = nil
 
     /// The theme last handed to the host.
-    private var sentColorScheme: ColorScheme?
+    private var sentTheme: Theme?
 
     /// The application's own accent, which its controls and `Color.accent`
     /// take where the user chooses none for the system - the Web, iOS and
@@ -71,19 +71,19 @@ public final class ApplicationSession {
     /// Hands the host the accent the application holds, its half in force where it is a pair: again as the theme
     /// turns.
     func sendAccentColor() {
-        tellAct(ApplicationContract.useAccentColor, sentAccentColor.flatMap { Color(propValue: $0.propValue.resolvingTheme()) })
+        tellAct(ApplicationContract.useAccentColor, sentAccentColor.flatMap { Color(memberValue: $0.memberValue.resolvingTheme()) })
     }
 
     /// The theme in force turned: an accent of two halves is handed on again.
     func themeTurned() {
-        if sentAccentColor?.propValue.isThemed == true { sendAccentColor() }
+        if sentAccentColor?.memberValue.isThemed == true { sendAccentColor() }
     }
 
     /// The styles every control in the application can be given.
     ///
     ///     init() {
     ///         application.styles = StyleSheet {
-    ///             Style<Text>().fontSize(14)
+    ///             Style<Text>().font(.size(14))
     ///         }
     ///     }
     ///
@@ -93,24 +93,24 @@ public final class ApplicationSession {
 
     /// How every value in the application animates when it changes.
     ///
-    ///     application.motion = .spring(response: .milliseconds(260))
+    ///     application.motionLaw = .spring(response: .milliseconds(260))
     ///
     /// A color animates to its new color, a view that grew to its new size.
     /// `.none` turns animation off everywhere, for an application that draws
-    /// its own. A view overrides it with `.motion(_:)`, a state with
-    /// `@State(motion:)`, and one write with `$state.journey.snap(to:)` or
-    /// `$state.journey.move(to:_:)`.
-    @State public var motion: Motion = .standard
+    /// its own. A view overrides it with `.motionLaw(_:)`, a state with
+    /// `.motionLaw(_:for:)`, and one movement with
+    /// `$state.motionChannel?.move(to:_:)`.
+    @State public var motionLaw: MotionLaw = .standard
 
     /// A fresh instance, for providing a fake to one branch with
     /// `.environment(...)`. It opens scenes as the application's own does.
     public init() {
         // Whoever writes them - the application, a control the binding is handed to - the host is told.
         // Design: docs/design/core/state.md#bindings
-        _colorScheme.storage.keep = { [weak self] scheme in
-            guard let self, scheme != self.sentColorScheme else { return }
-            self.sentColorScheme = scheme
-            tellAct(ApplicationContract.useColorScheme, scheme)
+        _theme.storage.keep = { [weak self] theme in
+            guard let self, theme != self.sentTheme else { return }
+            self.sentTheme = theme
+            tellAct(ApplicationContract.useTheme, theme)
         }
         _accentColor.storage.keep = { [weak self] accent in
             guard let self, accent != self.sentAccentColor else { return }
@@ -133,7 +133,7 @@ public final class ApplicationSession {
     /// where it does not stand: the one window of a `Window(type)`, or one more
     /// of a `WindowGroup(type)`.
     ///
-    ///     Button("Inspector").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.inspector) }
+    ///     Button("Inspector", policy: .ignoreWhileRunning) { try await application.openWindow(.inspector) }
     ///
     /// - Throws: `WindowError.alreadyOpen` where its one window is open,
     ///   `WindowError.undeclared` where no scene declares it, and
@@ -146,7 +146,7 @@ public final class ApplicationSession {
     /// Opens the window of `kind` for `value` in the scene declaring it, which
     /// opens with it where it does not stand.
     ///
-    ///     Button("Open").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.document, value: id) }
+    ///     Button("Open", policy: .ignoreWhileRunning) { try await application.openWindow(.document, value: id) }
     ///
     /// - Throws: `WindowError.alreadyOpen` where a window for that value is
     ///   open, and the rest of `WindowError` where it cannot open.
@@ -154,20 +154,22 @@ public final class ApplicationSession {
         _ kind: WindowKind<Value>,
         value: Value
     ) async throws {
-        try OpenScenes.shared.open(kind.key, value: AnyHashable(value), text: try ValueText.write(value), of: Value.self)
+        try OpenScenes.shared.open(kind.key, value: AnyHashable(value), text: try JSONText.write(value), of: Value.self)
     }
 
     /// Closes the window of `kind` - every window of a `WindowGroup(kind)` -
-    /// its scene ending with its last window.
+    /// its scene ending with its last window, once the pages of each that are
+    /// asked agree (`onWindowCloseRequested`): all of them, or none.
     ///
-    /// - Throws: `WindowError.notOpen` where none is open, and
-    ///   `WindowError.undeclared` where no scene declares it.
+    /// - Throws: `WindowError.notOpen` where none is open,
+    ///   `WindowError.undeclared` where no scene declares it, and
+    ///   `WindowError.closeRefused` where a page keeps its window open.
     public func closeWindow(_ kind: WindowKind<Void>) async throws {
-        try OpenScenes.shared.close(kind.key)
+        try await OpenScenes.shared.close(kind.key)
     }
 
     /// Closes the window of `kind` for `value`, its scene ending with its last
-    /// window.
+    /// window, once its pages that are asked agree.
     ///
     /// - Throws: `WindowError.notOpen` where no window for that value is open,
     ///   and the rest of `WindowError` where it cannot close.
@@ -175,21 +177,21 @@ public final class ApplicationSession {
         _ kind: WindowKind<Value>,
         value: Value
     ) async throws {
-        try OpenScenes.shared.close(kind.key, value: AnyHashable(value), of: Value.self)
+        try await OpenScenes.shared.close(kind.key, value: AnyHashable(value), of: Value.self)
     }
 
     /// Forgets what an application wrote - what a registration starts from, so
     /// a second one inherits none of the first one's styles or keys.
     func forget() {
         styles = nil
-        motion = .standard
+        motionLaw = .standard
     }
 
     /// Takes back what an application asked of the platform - its theme and its accent - so the next one starts
     /// where the platform stands: a host told otherwise is told so.
     /// Design: docs/design/core/render.md#a-new-application
     func takeBackRequests() {
-        colorScheme = nil
+        theme = nil
         accentColor = nil
     }
 }

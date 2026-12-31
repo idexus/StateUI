@@ -1,4 +1,4 @@
-# revision 16.1
+# revision 23.1
 Application: ✅
 Application.alert: ✅
 Application.announce: ✓ read what the screen reader said: the relay's own list of what it handed UI Automation to announce
@@ -16,10 +16,11 @@ Application.persistValue: ✅
 Application.prompt: ✅
 Application.readClipboard: ✅
 Application.readFile: ✅
+Application.replaceFile: ✅
 Application.saveFile: ✅
 Application.sendRequest: ✅
 Application.share: ✓ read a share sheet: what the host holds of a share sheet a test never shows
 Application.useAccentColor: – The user's accent stands on Windows: StateUI does not override it with the application's.
-Application.useColorScheme: ✅
+Application.useTheme: ✅
 Application.utcOffset: ✅
 Application.writeClipboard: ✅

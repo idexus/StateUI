@@ -27,20 +27,31 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Use Xcode 27.0
+        id: setup
         run: sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
       - name: Report the toolchain
         run: swift --version
       # The bundles' tests draw their pictures with resvg of the tool's release.
       - uses: ./.github/actions/resvg
       - name: Test the stateui tool
-        run: swift test --package-path tools/StateUI.CLI
+        # Keep the running CLI separate from the executable built by its tests.
+        run: swift run --quiet --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap stateui repo test --suite tool
+      - name: Test a generated component outside the checkout
+        run: |
+          set -eu
+          cli="$(swift build --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap --show-bin-path)/stateui"
+          "$cli" new TrailKit --kind component --directory "$RUNNER_TEMP" --checkout "$GITHUB_WORKSPACE"
+          cd "$RUNNER_TEMP/TrailKit"
+          "$cli" test run --suite TrailKit
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
       - name: Test the extension's client of the tool
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: editors/VSCode
         run: npm ci && npm run test:tooling
       - name: Package the tool's distribution, then read it back
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo distribution package --output artifacts/stateui
       - uses: actions/upload-artifact@v5
         with:
@@ -61,16 +72,27 @@ jobs:
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Report the toolchain
+        id: setup
         run: swift --version
       - name: Test the stateui tool
-        run: swift test --package-path tools/StateUI.CLI
+        # Keep the running CLI separate from the executable built by its tests.
+        run: swift run --quiet --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap stateui repo test --suite tool
+      - name: Test a generated component outside the checkout
+        run: |
+          set -eu
+          cli="$(swift build --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap --show-bin-path)/stateui"
+          "$cli" new TrailKit --kind component --directory "$RUNNER_TEMP" --checkout "$GITHUB_WORKSPACE"
+          cd "$RUNNER_TEMP/TrailKit"
+          "$cli" test run --suite TrailKit
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
       - name: Test the extension's client of the tool
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: editors/VSCode
         run: npm ci && npm run test:tooling
       - name: Package the tool's distribution, then read it back
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo distribution package --output artifacts/stateui
       - uses: actions/upload-artifact@v5
         with:
@@ -96,6 +118,7 @@ jobs:
           swift-version: swift-6.4.2-release
           swift-build: 6.4.2-RELEASE
       - name: Find and report the toolchain
+        id: setup
         run: |
           $roots = @(
             "$env:USERPROFILE\AppData\Local\Programs\Swift",
@@ -112,7 +135,16 @@ jobs:
           Add-Content -Path $env:GITHUB_PATH -Value $swift.Directory.FullName
           & $swift.FullName --version
       - name: Test the stateui tool
-        run: swift test --package-path tools/StateUI.CLI
+        # Keep the running CLI separate from the executable built by its tests.
+        run: swift run --quiet --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap stateui repo test --suite tool
+      - name: Test a generated component outside the checkout
+        run: |
+          $cli = Join-Path (swift build --package-path tools/StateUI.CLI --scratch-path .build/cli-bootstrap --show-bin-path).Trim() 'stateui.exe'
+          & $cli new TrailKit --kind component --directory $env:RUNNER_TEMP --checkout $env:GITHUB_WORKSPACE
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location "$env:RUNNER_TEMP/TrailKit"
+          & $cli test run --suite TrailKit
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
@@ -120,6 +152,7 @@ jobs:
       # Path past 8191 characters - and the developer environment's, its folders
       # named again by the setup steps, is longer: each folder stands once.
       - name: Test the extension's client of the tool
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: editors/VSCode
         run: |
           "Path: $($env:Path.Length) characters"
@@ -127,6 +160,7 @@ jobs:
           "Path, each folder once: $($env:Path.Length) characters"
           npm ci; if ($LASTEXITCODE -eq 0) { npm run test:tooling }
       - name: Package the tool's distribution, then read it back
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo distribution package --output artifacts/stateui
       - uses: actions/upload-artifact@v5
         with:

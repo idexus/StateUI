@@ -41,7 +41,7 @@ private struct DressedDestination: View {
 
     var body: some View {
         AnyView(node: label("level \(depth)"))
-            .titleView { AnyView(node: label("on the bar")) }
+            .toolbar { Text("on the bar") }
             .pageTitle("Level \(depth)")
             // Non-default values prove that the host must apply the branch; an assertion agreeing with a default
             // could pass without it.
@@ -76,7 +76,7 @@ final class NavigationStackTests: XCTestCase {
 
         XCTAssertEqual(patch.type, "NavigationStack")
         XCTAssertEqual(patch.children.count, 3, "the root and the two routes")
-        XCTAssertEqual(patch.children.map { $0.props["PageElement.title"] },
+        XCTAssertEqual(patch.children.map { $0.properties["PageElement.title"] },
                        [.string("Home"), .string("first"), .string("level 2")])
     }
 
@@ -171,9 +171,9 @@ final class NavigationStackTests: XCTestCase {
             .node
             .built
 
-        XCTAssertEqual(node.props["barBackground"], Color(hex: 0x512BD4).propValue)
-        XCTAssertEqual(node.props["barForegroundColor"], Color(hex: 0xFFFFFF).propValue)
-        XCTAssertNil(node.children.first?.built.props["barBackground"],
+        XCTAssertEqual(node.properties["barBackground"], Color(hex: 0x512BD4).memberValue)
+        XCTAssertEqual(node.properties["barForegroundColor"], Color(hex: 0xFFFFFF).memberValue)
+        XCTAssertNil(node.children.first?.built.properties["barBackground"],
                      "and not on the page under it")
     }
 
@@ -187,12 +187,11 @@ final class NavigationStackTests: XCTestCase {
             stack(path.projectedValue)
                 .barBackground(.black)
                 .barForegroundColor(.white)
-                .toolbarStyle(.plain)
-                .toolbarSpacing(12)
-                .barScrollEdge(.hard)
+                .barItemLook(.plain)
+                .barGroupSpacing(12)
                 .node
                 .built
-                .props
+                .properties
                 .keys
                 .map { $0.memberName })
 
@@ -235,24 +234,24 @@ final class NavigationStackTests: XCTestCase {
         let stack = Renders().settled(tree)
         let dressed = try XCTUnwrap(stack.children.last?.id)
 
-        XCTAssertEqual(stack.props, [
-            "barBackground": Color(hex: 0x512BD4).propValue, "barForegroundColor": Color.white.propValue,
+        XCTAssertEqual(stack.properties, [
+            "barBackground": Color(hex: 0x512BD4).memberValue, "barForegroundColor": Color.white.memberValue,
         ])
         XCTAssertEqual(stack.eventNames, ["popped"])
-        XCTAssertEqual(stack.children.first?.id, .manual("root"))
+        XCTAssertEqual(stack.children.first?.id, .named("root"))
         XCTAssertEqual(Set(stack.children.map(\.id)).count, 3)
         XCTAssertNotNil(stack.arrangement)
-        XCTAssertEqual(stack.children.map { $0.props["PageElement.title"] }, [.string("Home"), .string("one"), .string("Level 2")])
+        XCTAssertEqual(stack.children.map { $0.properties["PageElement.title"] }, [.string("Home"), .string("one"), .string("Level 2")])
         XCTAssertTrue(stack.children.allSatisfy { $0.eventNames.isEmpty }, "a page hears what its view hears: nothing here")
 
         let page = try XCTUnwrap(stack.at(dressed))
-        XCTAssertEqual(page.props["backButtonTitle"], .string("Up"))
-        XCTAssertEqual(page.props["showsBackButton"], .bool(false))
-        XCTAssertEqual(page.props["showsNavigationBar"], .bool(false))
+        XCTAssertEqual(page.properties["backButtonTitle"], .string("Up"))
+        XCTAssertEqual(page.properties["showsBackButton"], .bool(false))
+        XCTAssertEqual(page.properties["showsNavigationBar"], .bool(false))
         XCTAssertEqual(page.children.map(\.type), [.text])
         let content = try XCTUnwrap(page.children.first)
-        XCTAssertEqual(content.children.map(\.type), [.titleView])
-        XCTAssertEqual(content.children.last?.children.first?.props["text"], .string("on the bar"))
+        XCTAssertEqual(content.children.map(\.type), [.toolbarGroup])
+        XCTAssertEqual(content.children.last?.children.first?.properties["text"], .string("on the bar"))
     }
 
     // MARK: - What comes back

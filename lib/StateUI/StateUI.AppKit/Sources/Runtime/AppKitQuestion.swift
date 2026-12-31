@@ -65,6 +65,8 @@ final class AppKitQuestion {
         let index = response.rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
         guard buttons.indices.contains(index), let answer else { return }
         self.answer = nil
+        // AppKit takes the sheet off its window once this returns: a question shown in answer would hang on it and go too.
+        alert.window.orderOut(nil)
         answer(HostQuestion.Given(pressed: buttons[index].role, typing: question.kind == .prompt ? field.stringValue : nil))
     }
 
@@ -90,7 +92,7 @@ final class AppKitQuestion {
 }
 
 /// A prompt's field holding no more than its bound as the user types - in characters as the user sees them, by the
-/// host layer's rule (`InputWords.held`) - as the words it answers with are.
+/// host layer's rule (`InputWordsArithmetic.held`) - as the words it answers with are.
 /// Design: docs/design/platforms/appkit/runtime.md#questions-for-the-user
 @MainActor
 private final class AppKitPromptBound: NSObject, NSTextFieldDelegate {
@@ -104,7 +106,7 @@ private final class AppKitPromptBound: NSObject, NSTextFieldDelegate {
     func controlTextDidChange(_ notification: Notification) {
         guard let field = notification.object as? NSTextField else { return }
         let editor = field.currentEditor() as? NSTextView
-        guard let held = InputWords.held(
+        guard let held = InputWordsArithmetic.held(
             field.stringValue, in: nil, toBound: bound, composing: editor?.hasMarkedText() == true)
         else { return }
         field.stringValue = held

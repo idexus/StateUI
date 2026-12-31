@@ -26,22 +26,34 @@ enum GTKPanel {
         guint(MemoryLayout<GtkWidgetClass>.size),
         { theClass, _ in
             let widgetClass = theClass!.assumingMemoryBound(to: GtkWidgetClass.self)
-            widgetClass.pointee.get_request_mode = { _ in GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH }
+            widgetClass.pointee.get_request_mode = { widget in
+                let number = GTKPanel.number(of: widget)
+                return MainActor.assumeIsolated {
+                    if let stack = GTKPanel.view(number) as? GTKStackView,
+                       stack.orientation == .vertical, case .wrapped = stack.lines {
+                        return GTK_SIZE_REQUEST_WIDTH_FOR_HEIGHT
+                    }
+                    return GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH
+                }
+            }
             widgetClass.pointee.measure = { widget, orientation, forSize, least, natural, leastBaseline, naturalBaseline in
                 let number = GTKPanel.number(of: widget)
-                let size = MainActor.assumeIsolated {
-                    GTKPanel.view(number)?.measure(across: orientation == GTK_ORIENTATION_HORIZONTAL, forSize: forSize) ?? 0
+                let measured = MainActor.assumeIsolated { () -> GTKMeasured in
+                    let across = orientation == GTK_ORIENTATION_HORIZONTAL
+                    guard let view = GTKPanel.view(number) else { return GTKMeasured() }
+                    return view.measured(across: across, forSize: forSize)
+                        ?? GTKMeasured(natural: GTKPixels.size(view.measure(across: across, forSize: forSize), rounding: .up))
                 }
-                least?.pointee = 0
-                natural?.pointee = GTKPixels.size(size, rounding: .up)
-                leastBaseline?.pointee = -1
-                naturalBaseline?.pointee = -1
+                least?.pointee = measured.least
+                natural?.pointee = measured.natural
+                leastBaseline?.pointee = measured.leastBaseline
+                naturalBaseline?.pointee = measured.naturalBaseline
             }
             widgetClass.pointee.size_allocate = { widget, width, height, _ in
                 let number = GTKPanel.number(of: widget)
                 MainActor.assumeIsolated {
                     GTKPanel.view(number)?.allocate(width: Double(width), height: Double(height))
-                    GTKRenderer.shared?.runtime.frames.laidOut()
+                    GTKRuntime.shared?.runtime.frames.laidOut()
                 }
                 // A popover on a panel - a context menu - stands where the panel now stands.
                 var child = gtk_widget_get_first_child(widget)
@@ -88,7 +100,7 @@ enum GTKPanel {
         guint(MemoryLayout<GtkWidget>.size), nil, GTypeFlags(rawValue: 0))
 
     /// A new panel carrying `number`.
-    static func make(number: Int64) -> GTKWidget {
+    static func make(number: Int64, type: GType = GTKPanel.type) -> GTKWidget {
         let panel = g_object_new_with_properties(type, 0, nil, nil)!
         g_object_set_data(panel, numberKey, UnsafeMutableRawPointer(bitPattern: Int(number)))
         setPressable(panel.of(GtkWidget.self), false)

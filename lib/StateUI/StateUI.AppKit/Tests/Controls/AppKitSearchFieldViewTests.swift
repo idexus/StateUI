@@ -20,13 +20,30 @@ final class AppKitSearchFieldViewTests: XCTestCase {
         search.apply(
             text: "", writeText: true, placeholder: "WWW", placeholderColor: .red, foregroundColor: .textColor,
             backgroundColor: .white, font: .systemFont(ofSize: 22), horizontalAlignment: .center, enabled: true,
-            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil), cursorPosition: nil,
-            selectionLength: nil, writeSelection: false)
+            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil), selection: nil, writeSelection: false)
         search.layoutSubtreeIfNeeded()
 
         let ink = try XCTUnwrap(try inkBounds(of: search, where: isRed), "the placeholder is drawn")
         XCTAssertGreaterThan(ink.minX, 90, "centered, not at the leading edge")
         XCTAssertGreaterThan(ink.height, 14, "at the search's 22 points")
+    }
+
+    /// THE FIELD'S OWN ✕ EMPTIES ITS WORDS, NOT A SEARCH: AppKit's cancel button clears the field and sends the field's
+    /// action - heard as the words emptied, and no search submitted.
+    @MainActor
+    func testTheFieldsCancelButtonEmptiesItsWordsAndSubmitsNothing() throws {
+        let search = AppKitSearchFieldView()
+        var heard: [String] = []
+        search.onTextChanged = { heard.append("words \($0)") }
+        search.onSubmitted = { heard.append("submitted") }
+        search.typeForTesting("rain")
+        heard = []
+
+        let cancel = try XCTUnwrap((search.cell as? NSSearchFieldCell)?.cancelButtonCell)
+        NSApp.sendAction(try XCTUnwrap(cancel.action), to: cancel.target, from: search)
+
+        XCTAssertEqual(search.stringValue, "", "AppKit emptied the field")
+        XCTAssertEqual(heard, ["words "], "heard as the words emptied, no search submitted")
     }
 
     @MainActor
@@ -46,8 +63,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             readOnly: true,
             maximumLength: 12,
             traits: InputTraits(spellChecked: false, predicted: false, purpose: nil),
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false)
 
         XCTAssertEqual(search.stringValue, "Ada")
@@ -81,8 +97,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             readOnly: false,
             maximumLength: 4,
             traits: InputTraits(spellChecked: true, predicted: true, purpose: nil),
-            cursorPosition: nil,
-            selectionLength: nil,
+            selection: nil,
             writeSelection: false)
         XCTAssertTrue(texts.isEmpty)
         XCTAssertEqual(submits, 0)
@@ -99,15 +114,15 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// field's rounded box - with no bezel to draw its own ground over the color, and no square under it.
     @MainActor
     func testAFieldsBackgroundFillsItsShape() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
                 SearchField("Ada").background(.red)
                 TextField("Ada").background(.red)
             }
         }
-        defer { renderer.finish() }
-        let search = try XCTUnwrap(renderer.nativeViews(AppKitSearchFieldView.self).first)
-        let field = try XCTUnwrap(renderer.nativeViews(AppKitTextFieldView.self).first)
+        defer { host.finish() }
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let field = try XCTUnwrap(host.nativeViews(AppKitTextFieldView.self).first)
 
         search.layoutSubtreeIfNeeded()
         field.layoutSubtreeIfNeeded()
@@ -124,9 +139,9 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// A search field's font family reaches its native field.
     @MainActor
     func testASearchFieldsFontFamilyComesThroughTheHost() throws {
-        let renderer = AppKitRenderer.running { SearchField("Ada").fontFamily("Menlo") }
-        defer { renderer.finish() }
-        let search = try XCTUnwrap(renderer.nativeViews(AppKitSearchFieldView.self).first)
+        let host = AppKitRuntime.running { SearchField("Ada").font(.family("Menlo")) }
+        defer { host.finish() }
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
 
         XCTAssertEqual(search.font?.familyName, "Menlo")
     }
@@ -137,7 +152,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// three on.
     @MainActor
     func testASearchFieldsEditingSettingsComeThroughTheHost() throws {
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
                 SearchField("Plain")
                 SearchField("Kept").isReadOnly(true)
@@ -145,8 +160,8 @@ final class AppKitSearchFieldViewTests: XCTestCase {
                 SearchField("Unchecked").isSpellCheckEnabled(false).isTextPredictionEnabled(false)
             }
         }
-        defer { renderer.finish() }
-        let fields = renderer.nativeViews(AppKitSearchFieldView.self)
+        defer { host.finish() }
+        let fields = host.nativeViews(AppKitSearchFieldView.self)
         XCTAssertEqual(fields.count, 4)
         guard fields.count == 4 else { return }
 
@@ -163,11 +178,11 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     @MainActor
     func testReturnInASearchFieldReachesItsSubmitHandler() throws {
         let submitted = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             SearchField("Ada").onSubmitted { submitted.values.append("submitted") }
         }
-        defer { renderer.finish() }
-        let search = try XCTUnwrap(renderer.nativeViews(AppKitSearchFieldView.self).first)
+        defer { host.finish() }
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
 
         try pressReturn(in: search)
 
@@ -179,16 +194,103 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     @MainActor
     func testTypingInASearchFieldReachesItsTextHandler() throws {
         let texts = Received<String>()
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             SearchField("").onTextChanged { texts.values.append($0) }
         }
-        defer { renderer.finish() }
-        let search = try XCTUnwrap(renderer.nativeViews(AppKitSearchFieldView.self).first)
+        defer { host.finish() }
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
 
         search.typeForTesting("a")
         search.typeForTesting("ad")
 
         XCTAssertEqual(texts.values, ["a", "ad"])
+    }
+
+    /// A SEARCH FIELD SAYING NOTHING OF ITS BUTTON KEEPS THE PLATFORM'S: AppKit's cancel button; told not to, none; the
+    /// word taken back, the platform's again.
+    @MainActor
+    func testASearchFieldSayingNothingOfItsButtonKeepsThePlatforms() throws {
+        let says = State<Bool?>(wrappedValue: nil)
+        let host = AppKitRuntime.running {
+            VStack {
+                if let shows = says.wrappedValue {
+                    SearchField("tea").showsClearButton(shows).id("search")
+                } else {
+                    SearchField("tea").id("search")
+                }
+            }
+        }
+        defer { host.finish() }
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let cell = try XCTUnwrap(search.cell as? NSSearchFieldCell)
+        XCTAssertNotNil(cell.cancelButtonCell, "the platform's own")
+
+        says.wrappedValue = false
+        settle(host) { cell.cancelButtonCell == nil }
+        XCTAssertNil(cell.cancelButtonCell, "told not to")
+
+        says.wrappedValue = nil
+        settle(host) { cell.cancelButtonCell != nil }
+        XCTAssertNotNil(cell.cancelButtonCell, "the word taken back")
+    }
+
+    /// THE BUTTON THAT EMPTIES A SEARCH IS DRAWN AS IT IS TOLD: AppKit's own at the search's end while it holds
+    /// words; taken away, nothing is drawn there; given back, drawn again.
+    @MainActor
+    func testTheButtonThatEmptiesASearchIsDrawnAsItIsTold() throws {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 240, height: 50), styleMask: [.titled],
+            backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let search = AppKitSearchFieldView()
+        search.frame = NSRect(x: 10, y: 10, width: 220, height: 30)
+        window.contentView?.addSubview(search)
+        search.apply(
+            text: "tea", writeText: true, placeholder: nil, placeholderColor: nil, foregroundColor: .red,
+            backgroundColor: nil, font: .systemFont(ofSize: 13), horizontalAlignment: nil, enabled: true,
+            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil),
+            selection: nil, writeSelection: false)
+        let cell = try XCTUnwrap(search.cell as? NSSearchFieldCell)
+        let place = cell.cancelButtonRect(forBounds: search.bounds).insetBy(dx: 2, dy: 2)
+        XCTAssertGreaterThan(place.width, 4, "where AppKit draws the button")
+        // What is drawn where the button stands, pixel by pixel: whatever the theme, the button's leaving changes it.
+        let drawn = { () throws -> [NSColor?] in
+            let bitmap = try XCTUnwrap(search.bitmapImageRepForCachingDisplay(in: search.bounds))
+            search.cacheDisplay(in: search.bounds, to: bitmap)
+            let scale = CGFloat(bitmap.pixelsWide) / search.bounds.width
+            var pixels: [NSColor?] = []
+            for x in Int(place.minX * scale)..<Int(place.maxX * scale) {
+                for y in Int((search.bounds.height - place.maxY) * scale)..<Int((search.bounds.height - place.minY) * scale) {
+                    pixels.append(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+                }
+            }
+            return pixels
+        }
+        func differing(_ one: [NSColor?], _ other: [NSColor?]) -> Int {
+            zip(one, other).filter { pair in
+                guard let a = pair.0, let b = pair.1 else { return (pair.0 == nil) != (pair.1 == nil) }
+                return abs(a.redComponent - b.redComponent) + abs(a.greenComponent - b.greenComponent)
+                    + abs(a.blueComponent - b.blueComponent) + abs(a.alphaComponent - b.alphaComponent) > 0.3
+            }.count
+        }
+        let shown = try drawn()
+
+        search.setShowsClearButton(false)
+        let gone = try drawn()
+        XCTAssertGreaterThan(differing(shown, gone), 20, "the button no longer drawn where it stood")
+
+        search.setShowsClearButton(true)
+        XCTAssertLessThan(differing(shown, try drawn()), 5, "drawn again as before")
+    }
+
+    /// Pumps until `done` holds: a state written renders on the next pump.
+    @MainActor
+    private func settle(_ host: AppKitRuntime, until done: () -> Bool) {
+        for _ in 0..<150 {
+            guard !done() else { break }
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+            host.runtime.pump.turn()
+        }
     }
 }
 

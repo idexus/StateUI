@@ -9,7 +9,8 @@ public enum TimePickerContract: ElementContract {
     /// Every base host presents it with its native control.
     public static let layer: ElementLayer = .native
 
-    /// A time picker is a view whose text has a color, a spacing and a font.
+    /// A time picker is a view whose text has a color and a font, which takes focus and opens its choices over
+    /// the page.
     public static let tiers: [any Tier.Type] = [
         ViewContract.self, TextColorElementContract.self, FontElementContract.self, FocusElementContract.self,
         PopupElementContract.self,
@@ -19,10 +20,10 @@ public enum TimePickerContract: ElementContract {
     public static let format = ElementProperty<Self, TimeFormat>("format", layer: .native)
 
     /// The time the field shows, on a 24-hour clock.
-    public static let time = ElementProperty<Self, ClockTime>("time", layer: .native)
+    public static let time = ElementProperty<Self, LocalTime>("time", layer: .native)
 
     /// A time was chosen.
-    public static let timeChanged = ElementEvent<Self, ClockTime>("timeChanged", layer: .native)
+    public static let timeChanged = ElementEvent<Self, LocalTime>("timeChanged", layer: .native)
 
     /// The element's own members.
     public static let members: [any ContractMember] = [format, time, timeChanged]

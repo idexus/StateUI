@@ -16,11 +16,11 @@
 @MainActor
 public struct ControlReports<Realized: ElementContract> {
     /// Hands an event and its encoded values on - to the element's handler.
-    private let send: @MainActor (Event, [HostValue]) -> Void
+    private let send: @MainActor (EventKey, [MemberValue]) -> Void
 
     /// Hands a value the user changed on - to the state the element's value is carried
     /// in, and to the element's handler for the event.
-    private let carry: @MainActor (Prop, Event, HostValue) -> Void
+    private let carry: @MainActor (PropertyKey, EventKey?, MemberValue) -> Void
 
     /// What the element is made from - its first patch, with the children and the handlers it begins with - where
     /// a toolkit makes another control of what the element holds, as a button holding a menu; nil where unknown.
@@ -35,8 +35,8 @@ public struct ControlReports<Realized: ElementContract> {
     ///   - carry: given the property's key, the event's key, and the value.
     ///   - made: the patch the element is made from.
     @_spi(Host) public init(
-        sending send: @escaping @MainActor (Event, [HostValue]) -> Void,
-        reporting carry: @escaping @MainActor (Prop, Event, HostValue) -> Void,
+        sending send: @escaping @MainActor (EventKey, [MemberValue]) -> Void,
+        reporting carry: @escaping @MainActor (PropertyKey, EventKey?, MemberValue) -> Void,
         made: HostPatch? = nil
     ) {
         self.send = send
@@ -56,11 +56,7 @@ public struct ControlReports<Realized: ElementContract> {
         _ event: ElementEvent<Owner, (repeat each Value)>,
         _ value: repeat each Value
     ) {
-        guard Realized.wears(Owner.self) else {
-            return complain("\(Realized.name) raised `\(Owner.name).\(event.name)`, and "
-                + "\(Realized.name) wears no \(Owner.name): nothing was raised.")
-        }
-
+        guard WornMembers.takes(Realized.self, event) else { return }
         send(event.token, MemberValues.encode(repeat each value))
     }
 
@@ -82,22 +78,24 @@ public struct ControlReports<Realized: ElementContract> {
     ///   - property: the value's member, written with its contract.
     ///   - value: what the user made it.
     ///   - event: the member the element raises for that change.
-    public func report<Owner: WornContract, Raised: Contract, Value: HostRepresentable>(
+    public func report<Owner: WornContract, Raised: WornContract, Value: HostRepresentable>(
         _ property: ElementProperty<Owner, Value>,
         _ value: Value,
         as event: ElementEvent<Raised, Value>
     ) {
-        guard Realized.wears(Owner.self) else {
-            return complain("\(Realized.name) reported `\(Owner.name).\(property.name)`, and "
-                + "\(Realized.name) wears no \(Owner.name): nothing was reported.")
-        }
+        guard WornMembers.takes(Realized.self, property), WornMembers.takes(Realized.self, event) else { return }
+        carry(property.token, event.token, value.memberValue)
+    }
 
-        guard Realized.wears(Raised.self) else {
-            return complain("\(Realized.name) reported `\(property.name)` as "
-                + "`\(Raised.name).\(event.name)`, and \(Realized.name) wears no \(Raised.name): "
-                + "nothing was reported.")
-        }
-
-        carry(property.token, event.token, value.propValue)
+    /// A value the user changed on an element that raises no event for it - the page's search on its bar: it lands on
+    /// the state the element's value is carried in, and nothing else hears it. A member of a contract the element
+    /// does not wear is refused, and said once.
+    ///
+    /// - Parameters:
+    ///   - property: the value's member, written with its contract.
+    ///   - value: what the user made it.
+    public func report<Owner: WornContract, Value: HostRepresentable>(_ property: ElementProperty<Owner, Value>, _ value: Value) {
+        guard WornMembers.takes(Realized.self, property) else { return }
+        carry(property.token, nil, value.memberValue)
     }
 }

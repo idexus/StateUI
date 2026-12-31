@@ -1,4 +1,6 @@
-# revision 2.1
-Button.showsText: ✅
-ToolbarButton.showsText: ✅
-ToolbarToggle.showsText: ✅
+# revision 12.1
+Button.shows: ✅
+Picker.shows: ✅
+Toggle.shows: ✅
+ToolbarButton.shows: ✅
+ToolbarToggle.shows: ✅

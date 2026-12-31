@@ -1,6 +1,6 @@
 import StateUI
 
-/// Words opening an address in the application the system gives it: a page, a mail, and a page a state holds.
+/// Words opening an address in the application the system gives it: a page, a mail, and a page a state holds and names.
 struct LinkSample: SampleContent, ExampleContent {
     // listing: LinkSample
     @State private var page = "https://www.swift.org"
@@ -14,6 +14,8 @@ struct LinkSample: SampleContent, ExampleContent {
     static let title = "Link"
     static let summary = "Words that open a page in the browser, or a new mail."
 
+    static var code: String { Listings.joined("AppStyles.linkKeys", "AppStyles.links", "LinkSample") }
+
     // listing: LinkSample
     var body: some View {
         VStack {
@@ -25,17 +27,30 @@ struct LinkSample: SampleContent, ExampleContent {
                 .isEnabled(enabled)
                 .onClicked { opened += 1 }
 
-            // The address is carried from the state: choosing another page
-            // changes where the link leads, with no render of this view.
-            Link("The page chosen below", address: $page)
+            // Its words and its address are carried from the state: choosing
+            // another page changes what the link says and where it leads,
+            // with no render of this view.
+            Link($page, address: $page)
                 .isEnabled(enabled)
                 .onClicked { opened += 1 }
 
             Picker(Self.pages, selection: $page) { $0 }
                 .placeholder("Page")
 
+            // A link in a box, a picture beside its words: its look is a keyed style, and it opens its address still.
+            Link(address: "https://github.com/swiftlang/swift") { Label("Swift on GitHub", icon: .link) }
+                .style(.boxed)
+                .isEnabled(enabled)
+                .onClicked { opened += 1 }
+
+            // An action as its words alone: a keyed style takes its box away, and it stays a button.
+            Button("Start the count again") { opened = 0 }
+                .style(.wordsAlone)
+                .alignment(horizontal: .start)
+                .isEnabled(enabled)
+
             Text("Opened \(opened) time\(opened == 1 ? "" : "s")")
-                .fontSize(14)
+                .font(.size(14))
 
             SwitchRow("Enabled", $enabled)
         }

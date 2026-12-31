@@ -57,12 +57,15 @@ changes.
 ## Icons
 
 An icon is the theme's symbolic icon, by its freedesktop or Adwaita name
-(`Icon.themeName`). Where the theme holds none - Adwaita draws no heart, no
-`emblem-favorite` - the host brings
+(`PlatformIcon.themeName`). Where the theme holds none - Adwaita draws no heart, no
+`emblem-favorite`, and no split's panes, no `panel-right` or `panel-bottom`, which Ubuntu's Yaru draws - the host
+brings
 its own, as GNOME's applications bring theirs: a symbolic SVG of StateUI's
 own drawing, written once to a folder of the user's runtime directory that
-the theme then searches (`GTKOwnIcons`), so an image and a bar find it by
-name alike (`Icon.name(in:)`). An image stands it at the theme's normal icon size, 16
+the theme then searches (`GTKIcons`), so an image and a bar find it by
+name alike (`PlatformIcon.name(in:)`). The [open lock](../../host/layout.md#an-icon)
+uses its own symbolic name on every theme.
+An image stands it at the theme's normal icon size, 16
 logical pixels, where nothing gives it room, and fills the room it is placed
 in by its aspect: the theme gives the icon at that size times the display's
 scale, and the image draws it in the color of the words around it, so a
@@ -79,8 +82,8 @@ in its snapshot, for the room its layout gives it, again whenever that room
 changes. A rectangle and an ellipse fill the room, drawn half their outline in
 from its edges so the outline stays inside; a rectangle's corners are each
 its own radius, an ellipse a rounded rectangle whose corners meet. A line, a
-path, a polygon and a polyline draw a geometry of their own - a path's data
-read by the core's parser, its arcs as curves - placed in the room by the host
+path, a polygon and a polyline draw their own geometry, with arcs expanded
+by `PathGeometry.arcsAsCubics` and placed in the room by the host
 layer's rule ([a shape's own geometry](../../host/layout.md#a-shapes-own-geometry))
 from the bounds GSK measures. The fill and the outline are the shape's
 brushes painted through the path - a gradient runs across the shape's room,
@@ -108,8 +111,9 @@ by the host layer's rule (`ShapeArithmetic.placement`).
 ## A placed child
 
 A ZStack whose places a state drives stands each child where the run says, and
-draws it as the run says - moved, turned, tipped in depth and scaled, and as
-opaque as the run makes it - over the child's own transform and opacity. The
+draws it as the run says - moved, turned in its plane and scaled, and as
+opaque as the run makes it - over the child's own transform and opacity, a
+tilt in depth among them. The
 run's order is the drawing order: the panel holds its children back to front
 in that order, which is the order GTK draws them in and the reverse of the
 order a click tries them in, so the one drawn in front takes the click. A

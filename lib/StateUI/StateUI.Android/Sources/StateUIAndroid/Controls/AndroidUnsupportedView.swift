@@ -9,7 +9,7 @@ import CStateUIAndroid
 @MainActor
 final class AndroidUnsupportedView: AndroidTextualView {
     init(_ type: NodeType) {
-        super.init { _ in Java.new(JavaAPI.textView, JavaAPI.newTextView, .object(AndroidRenderer.context)) }
+        super.init { _ in Java.new(JavaAPI.textView, JavaAPI.newTextView, .object(AndroidRuntime.context)) }
         setText("Android: unsupported \(type.name)")
         Java.call(reference, JavaAPI.setTextColor, .int(Int32(bitPattern: 0xFFD3_2F2F)))
     }

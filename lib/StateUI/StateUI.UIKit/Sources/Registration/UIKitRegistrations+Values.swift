@@ -21,12 +21,12 @@ extension UIKitRegistrations {
                 view.apply(
                     value: values.written(
                         RangeElementContract.value, within: [RangeElementContract.minimum, RangeElementContract.maximum],
-                        standing: Double(view.value)),
+                        standing: view.standing),
                     minimum: values.ends.minimum,
                     maximum: values.ends.maximum)
             }
             slider.property(TintElementContract.tint) { view, tint in
-                view.minimumTrackTintColor = tint.flatMap { UIColor(stateUI: $0.propValue) }
+                view.minimumTrackTintColor = tint.flatMap { UIColor(stateUI: $0.memberValue) }
             }
             slider.property(EnabledElementContract.isEnabled) { view, enabled in view.isEnabled = enabled ?? true }
             slider.declares(RangeElementContract.valueChanged)

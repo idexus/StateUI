@@ -8,14 +8,20 @@ application's pictures, the host's drawables and the launcher icon.
 
 The compiler is the swift.org toolchain of the Swift SDK for Android's
 release (Xcode's cannot read the SDK; `stateui doctor --host android` says
-what is missing), with the NDK the SDK's setup linked - else
-`ANDROID_NDK_ROOT`, `ANDROID_NDK_HOME`, the Android SDK's newest - 30 or
+what is missing), with the NDK `ANDROID_NDK_ROOT` or `ANDROID_NDK_HOME` names -
+else the one the SDK's setup linked, else the Android SDK's newest - 30 or
 newer. `swift build --swift-sdk <sdk> --triple <aarch64|x86_64>-unknown-linux-android28`
 builds one ABI: the one asked for, else the device's the build is for, else
 `arm64-v8a`. Each ABI is a build context of its own, its scratch folder told
 apart by the Swift SDK and the NDK (builds.md).
 
 ## The native libraries
+
+The build asks the selected compiler for the Swift SDK configuration
+of its target triple. The APK takes its runtime libraries from the
+`android` directory under `swiftResourcesPath`. The API check reads that
+same resource path and SDK root. This works independently of the directory
+where SwiftPM installed the bundle.
 
 The APK ships `lib<Name>Android.so` and everything it needs by `DT_NEEDED`
 (`llvm-readelf --needed-libs`), followed until nothing new is needed: from
@@ -31,8 +37,8 @@ only when its source changed, and one the closure no longer holds goes
 
 Android draws no SVG: the application's `Resources/Images` are drawn three
 times over into the APK's assets, and `Resources/AppIcon` becomes the
-adaptive `@mipmap/appicon` (pictures.md) - on a Mac, where the drawing is
-AppKit's for now. The host's drawables join the resources. Gradle, run on JDK
+adaptive `@mipmap/appicon` (pictures.md), drawn by the pinned `resvg` on every
+machine. The host's drawables join the resources. Gradle, run on JDK
 21 with the pinned Gradle - the wrapper's cache, else downloaded into it -
 assembles the head's `Platforms/Android` project with the host's Java and
 these folders, given as properties, `ANDROID_HOME` naming the SDK. The

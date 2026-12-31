@@ -52,6 +52,27 @@ final class TestDiscoveryTests: XCTestCase {
         XCTAssertTrue(found.allSatisfy { $0.kind == .package && $0.host == nil && !$0.onDevice })
     }
 
+    func testComponentsAreDiscoveredAsPortablePackages() throws {
+        try write(".testTarget(", to: "lib/Extensions/TrailKit/Package.swift")
+        try write(".target(", to: "lib/Extensions/Plain/Package.swift")
+        for host in [nil, HostFamily.appkit, .android] {
+            let components = suites(host).filter { $0.id.hasPrefix("lib/Extensions/") }
+            XCTAssertEqual(components.map(\.id), ["lib/Extensions/TrailKit"])
+            XCTAssertEqual(components.first?.kind, .package)
+            XCTAssertNil(components.first?.host)
+        }
+    }
+
+    func testAnApplicationHeadWithNativeTestsRunsAlongsideItsAppKitApplication() throws {
+        try write(".testTarget(", to: "apps/Notes/Platforms/AppKit/Package.swift")
+        let found = suites(.appkit)
+        XCTAssertTrue(found.contains { $0.id == "apps/Notes" && $0.host == .appkit })
+        let native = try XCTUnwrap(found.first { $0.id == "apps/Notes/Platforms/AppKit" })
+        XCTAssertEqual(native.kind, .package)
+        XCTAssertEqual(try FileURI.url(native.packageUri).lastPathComponent, "AppKit")
+        XCTAssertFalse(suites(nil).contains { $0.id == native.id })
+    }
+
     /// A host whose tests stand in a `Testing` package runs that package as its suite.
     func testATestingPackageIsItsHostsSuite() {
         let found = suites(.gtk)
@@ -125,20 +146,83 @@ final class TestDiscoveryTests: XCTestCase {
         }
     }
 
+    /// A host suite this Mac runs without a device - the Web's, AppKit's - refuses a device named for it, naming the
+    /// plan that takes the suite to another machine, rather than running here with the device gone unsaid.
+    func testAHostSuiteTakingNoDeviceRefusesOne() async throws {
+        for marked in ["lib/StateUI.Head/Package.swift", "apps/HelloWorld/Package.swift"] { try write("", to: marked) }
+        try write(#"{ "schemaVersion": 1, "library": { "path": "." }, "projects": [] }"#, to: "stateui-workspace.json")
+        let service = ToolingService()
+        for suite in ["host:web", "host:appkit"] {
+            do {
+                _ = try await service.testSuite(suite, filter: nil, device: "Ubuntu", in: root, reporter: BuildReporter())
+                XCTFail("\(suite) ran on the Mac")
+            } catch let error as ToolingError {
+                XCTAssertEqual(error.code, .invalidConfiguration)
+                XCTAssertTrue(error.message.contains("takes no device"), error.message)
+                XCTAssertTrue(error.message.contains("--plan native --suite \(suite) --device Ubuntu"), error.message)
+            }
+        }
+    }
+
     /// On a Mac a GTK or WinUI conformance run goes to another machine, and one named by no guest or machine paired is
-    /// refused before anything runs.
+    /// refused before anything runs - alone and beside a host this machine runs, in the same words.
     func testAGuestsConformanceRunIsRefusedWithoutItsMachine() async throws {
         for marked in ["lib/StateUI.Head/Package.swift", "apps/HelloWorld/Package.swift"] { try write("", to: marked) }
         try write(#"{ "schemaVersion": 1, "library": { "path": "." }, "projects": [] }"#, to: "stateui-workspace.json")
         for host in [HostFamily.gtk, .winui] {
-            do {
-                _ = try await ToolingService().runConformance(host, selection: .all, record: true, device: nil, in: root, reporter: BuildReporter())
-                XCTFail("\(host)'s families ran on the Mac")
-            } catch let error as ToolingError {
-                XCTAssertEqual(error.code, .invalidConfiguration)
-                XCTAssertTrue(error.message.contains("families run on another machine"), error.message)
+            for hosts in [[host], [.appkit, host]] {
+                do {
+                    _ = try await ToolingService().runConformance(hosts, selection: .all, record: true, devices: [], in: root, reporter: BuildReporter())
+                    XCTFail("\(host)'s families ran on the Mac")
+                } catch let error as ToolingError {
+                    XCTAssertEqual(error.code, .invalidConfiguration)
+                    XCTAssertTrue(error.message.contains("families run on another machine: name a guest or a machine paired"), error.message)
+                }
             }
         }
     }
     #endif
+
+    /// TWO SUITES FOUND AS ONE ID ARE REFUSED: a package found by its folder whose name another suite's id holds -
+    /// a terminal would take the first, an editor the last.
+    func testTwoSuitesFoundAsOneIDAreRefused() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("discover-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let json = #"{"schemaVersion":1,"repository":true,"suites":[{"id":"unit","runner":"swiftpm","package":"Desk"},{"id":"Desk","runner":"project","package":"Driver","product":"Probe"}]}"#
+        try Data(json.utf8).write(to: root.appendingPathComponent(TestManifest.name))
+        XCTAssertThrowsError(try TestManifest(root).discover(nil, elsewhere: false)) { error in
+            XCTAssertEqual((error as? ToolingError)?.code, .invalidConfiguration)
+        }
+    }
+
+    /// A PROJECT'S RUNNER TAKES NO DEVICE: one named for a project run here is refused before the runner is reached.
+    func testAProjectsRunnerRefusesAnUnusedDevice() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("discover-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"project","package":"Missing","product":"Probe"}]}"#
+        try Data(json.utf8).write(to: root.appendingPathComponent(TestManifest.name))
+        do {
+            _ = try await ToolingService().runTests(TestRunRequest(suite: "desk", host: nil, device: "Unused"), in: root, reporter: BuildReporter())
+            XCTFail("a project run took an unused device")
+        } catch let error as ToolingError {
+            XCTAssertEqual(error.code, .invalidConfiguration)
+            XCTAssertTrue(error.message.contains("Unused"), "refused by its device, before the runner: \(error.message)")
+        }
+    }
+
+    /// ONLY A HOST'S SUITE RUNS ON A DEVICE: a manifest declaring one on a package or a project is refused.
+    func testOnlyAHostsSuiteIsDeclaredOnADevice() throws {
+        for runner in ["swiftpm", "project"] {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent("discover-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"\#(runner)","package":".","product":"Probe","onDevice":true}]}"#
+            try Data(json.utf8).write(to: root.appendingPathComponent(TestManifest.name))
+            XCTAssertThrowsError(try TestManifest(root), runner) { error in
+                XCTAssertEqual((error as? ToolingError)?.code, .invalidConfiguration)
+            }
+        }
+    }
 }

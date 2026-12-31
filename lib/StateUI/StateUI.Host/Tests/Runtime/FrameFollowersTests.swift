@@ -7,7 +7,7 @@ import XCTest
 
 /// Something the display's frames serve, saying when they did.
 @MainActor
-private final class Said: FramedScroller, FrameReporter {
+private final class Said: FramedScroller, ViewFrameReporter {
     let name: String
     let log: Received
     var wantsFrames = true
@@ -36,7 +36,7 @@ private final class Received {
 /// An element's view standing where it is, saying so through the element - and to the log where that reached a
 /// reader.
 @MainActor
-private final class Standing: FrameReporter {
+private final class Standing: ViewFrameReporter {
     let element: MountedElement
     unowned let runtime: HostRuntime
     let log: Received
@@ -115,16 +115,14 @@ final class FrameFollowersTests: XCTestCase {
         XCTAssertEqual(log.values, ["kept stands"])
     }
 
-    /// An element followed again as another state came to read its frame says where it stands on the next frame,
+    /// An element followed again as another read of its frame came says where it stands on the next frame,
     /// so the reader come since hears it; followed again for the same reader, it says nothing more.
     func testAnElementFollowedAgainForAReaderComeSinceSaysWhereItStands() {
         let runtime = HostRuntime.still()
         let log = Received()
         let element = Self.elements(of: runtime, ["reader"])[0]
         let reader = Standing(element, in: runtime, log)
-        var reads = HostPatch(id: element.id, type: element.type)
-        reads.driven = .replace([.frame: HostStateBinding(state: 1, mode: .out, kind: .placement, laneKind: .number)])
-        element.apply(reads)
+        element.readFrame(as: ViewFrameReads(layout: true))
         runtime.frames.follow(reader, of: element, reads: true)
         runtime.frames.commit(now: 16)
         XCTAssertEqual(log.values, ["said"])
@@ -133,20 +131,19 @@ final class FrameFollowersTests: XCTestCase {
         runtime.frames.commit(now: 32)
         XCTAssertEqual(log.values, ["said"], "followed again for the same reader, nothing to say")
 
-        reads.driven = .replace([.frame: HostStateBinding(state: 2, mode: .out, kind: .placement, laneKind: .number)])
-        element.apply(reads)
+        element.readFrame(as: ViewFrameReads(layout: true, presentation: true))
         runtime.frames.follow(reader, of: element, reads: true)
         runtime.frames.commit(now: 48)
-        XCTAssertEqual(log.values, ["said", "said"], "another state reads it since")
+        XCTAssertEqual(log.values, ["said", "said"], "another read of it came since")
     }
 
     /// The elements `names` stand in `runtime`'s tree, in that order - the tree before replaced.
     private static func elements(of runtime: HostRuntime, _ names: [String]) -> [MountedElement] {
         // What the core waits to render is rendered first, so no turn of the test's own replaces the tree.
         runtime.pump.turn()
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.children = .arranged(names.map { HostPatch(id: .manual($0), type: .text) })
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.children = .arranged(names.map { HostPatch(id: .named($0), type: .text) })
         runtime.tree.apply(stack, complete: true)
-        return names.compactMap { runtime.tree.root?.first(id: .manual($0)) }
+        return names.compactMap { runtime.tree.root?.first(id: .named($0)) }
     }
 }

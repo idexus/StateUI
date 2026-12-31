@@ -53,7 +53,7 @@ protocol SampleContent {
 
     /// Whether an example is given the WINDOW's height rather than its own -
     /// true for an example that scrolls itself, such as a `ScrollView`,
-    /// `GalleryView`, or WebView.
+    /// `CarouselView`, or WebView.
     ///
     /// Such an example needs a bounded height, and stating one in points is the
     /// wrong way to bound it: a list of `.height(240)` shows the same
@@ -64,6 +64,10 @@ protocol SampleContent {
     /// Only ever true beside `scrolls == false`: an example inside the page's
     /// own scroller has no bounded height to fill.
     static var fills: Bool { get }
+
+    /// Where the sample's page stands its title on the bar: where the platform stands it, unless the sample is
+    /// about the bar and asks for its start.
+    static var titlePosition: TitlePosition { get }
 
     /// The examples, in the order the page shows them: "Example" where there
     /// is one, "Example 1", "Example 2" and on where there are several.
@@ -77,8 +81,11 @@ extension SampleContent {
     /// is - only the ones that scroll themselves ask for the window's height.
     static var fills: Bool { false }
 
+    /// The title where the platform stands it, which is what almost every sample's page has.
+    static var titlePosition: TitlePosition { .automatic }
+
     /// Listed on every kind of device, which is what almost every sample is.
-    static var formFactors: Set<FormFactor> { [.phone, .tablet, .desktop, .tv, .watch] }
+    static var formFactors: Set<FormFactor> { [.phone, .tablet, .desktop, .television, .watch] }
 
     /// Showing nothing a host may leave unreported, which is what almost every sample is.
     @MainActor static func shows(_ device: Device) -> Bool { true }
@@ -101,9 +108,9 @@ extension SampleContent where Self: ExampleContent {
 /// The example says as little as it can: its controls, what they report, and
 /// at most one line saying what to try. Everything else is `notes`.
 protocol ExampleContent: View {
-    /// The Swift that produced the example: its own code with the decoration
-    /// taken out - the region of the running code marked
-    /// `// listing: <the example's name>`, unless the example says otherwise.
+    /// The Swift that produced the example: its own code whole - the region of
+    /// the running code marked `// listing: <the example's name>`, every line
+    /// as it is written, unless the example says otherwise.
     static var code: String { get }
 
     /// The words about the example - what it shows and why - or `nil` where
@@ -260,6 +267,9 @@ struct Sample {
     /// Whether an example is given the window's height rather than its own.
     let fills: Bool
 
+    /// Where the sample's page stands its title on the bar.
+    let titlePosition: TitlePosition
+
     /// The examples, usually one. Stored as values: an example is a
     /// View, so what is kept here is a placeholder whose content builds
     /// when the page does - and whose `@State` lives as long as the gallery
@@ -292,6 +302,7 @@ struct Sample {
         formFactors = Content.formFactors
         shows = { Content.shows($0) }
         fills = Content.fills
+        titlePosition = Content.titlePosition
         examples = content.examples
     }
 }

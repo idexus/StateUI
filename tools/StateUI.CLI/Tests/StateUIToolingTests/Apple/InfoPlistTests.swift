@@ -7,7 +7,7 @@ import StateUIToolingProtocol
 import XCTest
 
 final class InfoPlistTests: XCTestCase {
-    private static let gallery = ApplicationFile(identifier: "com.stateui.gallery", version: "1.2.3", build: 45, name: "StateUI Gallery")
+    private static let gallery = ApplicationFile(identifier: "dev.stateui.gallery", version: "1.2.3", build: 45, name: "StateUI Gallery")
 
     /// A bundle's keys are the host's own with the application's laid over, each key whole; its identifier, version
     /// and build are its `stateui.json`'s.
@@ -24,7 +24,7 @@ final class InfoPlistTests: XCTestCase {
         let data = try InfoPlist.compose(keys, over: own)
         let plist = try XCTUnwrap(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
 
-        XCTAssertEqual(plist["CFBundleIdentifier"] as? String, "com.stateui.gallery")
+        XCTAssertEqual(plist["CFBundleIdentifier"] as? String, "dev.stateui.gallery")
         XCTAssertEqual(plist["CFBundleShortVersionString"] as? String, "1.2.3")
         XCTAssertEqual(plist["CFBundleVersion"] as? String, "45")
         XCTAssertEqual(plist["CFBundleDisplayName"] as? String, "StateUI Gallery")
@@ -41,14 +41,14 @@ final class InfoPlistTests: XCTestCase {
     /// An iOS bundle's keys say the platform it was built for - a simulator's or a device's - and the many scenes,
     /// both families and every orientation an iPad's windows take, the same keys a head of the baseline had.
     func testAnIOSBundlesKeysSayItsPlatformAndScenes() throws {
-        let identity = ApplicationFile(identifier: "com.stateui.helloworld", version: "0.8.5", build: 1)
+        let identity = ApplicationFile(identifier: "dev.stateui.helloworld", version: "0.8.5", build: 1)
         let simulator = InfoPlist.iOS(
             name: "HelloWorld", product: "HelloWorldUIKit", identity: identity, minimumSystem: "26.4", platform: .iOSSimulator)
         let device = InfoPlist.iOS(
             name: "HelloWorld", product: "HelloWorldUIKit", identity: identity, minimumSystem: "26.4", platform: .iOS)
         XCTAssertEqual(simulator["CFBundleSupportedPlatforms"] as? [String], ["iPhoneSimulator"])
         XCTAssertEqual(device["CFBundleSupportedPlatforms"] as? [String], ["iPhoneOS"])
-        XCTAssertEqual(simulator["CFBundleIdentifier"] as? String, "com.stateui.helloworld")
+        XCTAssertEqual(simulator["CFBundleIdentifier"] as? String, "dev.stateui.helloworld")
         XCTAssertEqual(simulator["CFBundleDisplayName"] as? String, "HelloWorld", "no name is the folder's")
         XCTAssertEqual([simulator["CFBundleShortVersionString"], simulator["CFBundleVersion"]] as? [String], ["0.8.5", "1"])
         XCTAssertEqual(simulator["MinimumOSVersion"] as? String, "26.4")

@@ -7,6 +7,9 @@ import System
 import SystemPackage
 #endif
 import Subprocess
+#if os(Windows)
+import WinSDK
+#endif
 
 /// Runs programs for the tool, and stops each with everything it started.
 /// Design: docs/design/tooling/processes.md#a-program-and-everything-it-started
@@ -18,13 +21,13 @@ public struct ProcessRunner: Sendable {
     /// tasks at once, standard output and standard error in no order between them.
     ///
     /// A program that runs past its time limit, or whose task is cancelled, is stopped - captured, with every
-    /// program it started - and the run returns once they are gone, its outcome saying why.
+    /// program it started - and the run returns once they are gone, its result saying why.
     ///
     /// - Throws: ``ProcessFailure`` when the program cannot start.
     public func run(
         _ request: ProcessRequest,
         output: @escaping @Sendable (ProcessOutput) -> Void = { _ in }
-    ) async throws -> ProcessOutcome {
+    ) async throws -> ProcessResult {
         #if os(Windows)
         // Design: docs/design/tooling/processes.md#an-argument-array-never-a-shell-line
         if request.arguments.contains(where: \.isEmpty) { throw ProcessFailure.emptyArgument }
@@ -34,8 +37,8 @@ public struct ProcessRunner: Sendable {
             if let timeout = request.timeout {
                 group.addTask { try await Task.sleep(for: timeout); return .expired }
             }
-            var termination: ProcessOutcome.Termination?
-            var stop: ProcessOutcome.Stop?
+            var termination: ProcessResult.Termination?
+            var stop: ProcessResult.Stop?
             while let result = await group.nextResult() {
                 switch result {
                 case .success(.ended(let ended)):
@@ -49,19 +52,19 @@ public struct ProcessRunner: Sendable {
                 }
             }
             guard let termination else { throw CancellationError() }
-            return ProcessOutcome(termination: termination, stop: stop ?? (Task.isCancelled ? .cancellation : nil))
+            return ProcessResult(termination: termination, stop: stop ?? (Task.isCancelled ? .cancellation : nil))
         }
     }
 
     private enum Race: Sendable {
-        case ended(ProcessOutcome.Termination)
+        case ended(ProcessResult.Termination)
         case expired
     }
 
     private func execute(
         _ request: ProcessRequest,
         output: @escaping @Sendable (ProcessOutput) -> Void
-    ) async throws -> ProcessOutcome.Termination {
+    ) async throws -> ProcessResult.Termination {
         let configuration = Configuration(
             executable: request.executable.subprocess,
             arguments: Arguments(request.arguments),
@@ -76,16 +79,9 @@ public struct ProcessRunner: Sendable {
                 let status: TerminationStatus
                 do {
                     status = try await withTaskCancellationHandler {
-                        try await Subprocess.run(
-                            configuration, input: .none, output: .sequence, error: .sequence
-                        ) { execution in
-                            session.started(Int(execution.processIdentifier.value))
-                            async let standardOutput: Void = Self.drain(
-                                execution.standardOutput, as: .standardOutput, to: output)
-                            async let standardError: Void = Self.drain(
-                                execution.standardError, as: .standardError, to: output)
-                            _ = await (standardOutput, standardError)
-                        }.terminationStatus
+                        // No input is an empty one, written and ended at once: a program given none of its own reads
+                        // its end, where Windows hands it a standard input it may not read.
+                        try await Self.captured(configuration, input: .string(request.input ?? ""), session: session, output: output)
                     } onCancel: {
                         session.stop()
                     }
@@ -107,6 +103,28 @@ public struct ProcessRunner: Sendable {
         } catch let error as SubprocessError {
             throw ProcessFailure(error)
         }
+    }
+
+    /// Runs a captured program reading `input`, its two streams drained into `output` as they come.
+    private static func captured(
+        _ configuration: Configuration, input: some InputProtocol, session: ProcessSession,
+        output: @escaping @Sendable (ProcessOutput) -> Void
+    ) async throws -> TerminationStatus {
+        try await Subprocess.run(configuration, input: input, output: .sequence, error: .sequence) { execution in
+            session.started(Int(execution.processIdentifier.value))
+            async let standardOutput: Void = Self.drain(execution.standardOutput, as: .standardOutput, to: output)
+            async let standardError: Void = Self.drain(execution.standardError, as: .standardError, to: output)
+            _ = await (standardOutput, standardError)
+            #if os(Windows)
+            // A program asked to stop may leave at once, and the library's stop ends with it: the job ends what it
+            // started, once the program is gone or its grace period has passed.
+            // Design: docs/design/tooling/processes.md#a-program-and-everything-it-started
+            if session.stopRequested {
+                _ = WaitForSingleObject(execution.processIdentifier.processDescriptor, session.graceMilliseconds)
+                try? execution.terminate(withExitCode: 1, toProcessGroup: true)
+            }
+            #endif
+        }.terminationStatus
     }
 
     /// Design: docs/design/tooling/processes.md#a-program-and-everything-it-started
@@ -140,7 +158,7 @@ public struct ProcessRunner: Sendable {
         if let last = lines.finish() { output(ProcessOutput(stream: stream, text: last)) }
     }
 
-    private static func termination(_ status: TerminationStatus) -> ProcessOutcome.Termination {
+    private static func termination(_ status: TerminationStatus) -> ProcessResult.Termination {
         switch status {
         case .exited(let code): .exited(Int(code))
         #if !os(Windows)

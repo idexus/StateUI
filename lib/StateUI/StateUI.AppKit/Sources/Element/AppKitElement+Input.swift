@@ -14,8 +14,26 @@ extension AppKitElement {
         element.chosen(in: host.runtime)
     }
 
+    /// A row of a picker's group chosen (`MountedElement.chosen(_:in:)`).
+    @objc func optionChosen(_ sender: NSMenuItem) {
+        guard let host, let option = sender.representedObject as? MenuOption else { return }
+        element.chosen(option, in: host.runtime)
+    }
+
+    /// The item showing `option`'s row: its value's own, while the value is among the options.
+    func optionItem(_ option: MenuOption) -> NSMenuItem {
+        if option.index == 0 {
+            let standing = Set(element.optionNumbers)
+            platformOptionItems = platformOptionItems.filter { standing.contains($0.key) }
+        }
+        if let item = platformOptionItems[option.number] { return item }
+        let item = NSMenuItem()
+        platformOptionItems[option.number] = item
+        return item
+    }
+
     /// A value the user changed in the view.
-    func report(_ property: Prop, _ event: Event, _ value: HostValue) {
+    func report(_ property: PropertyKey, _ event: EventKey?, _ value: MemberValue) {
         guard let host else { return }
         element.reportUserChange(property, event, value, in: host.runtime)
     }
@@ -41,7 +59,7 @@ extension AppKitElement {
     }
 
     /// An event the view raised, with what it carries.
-    func send(_ event: Event, _ values: [HostValue]) {
+    func send(_ event: EventKey, _ values: [MemberValue]) {
         guard let host else { return }
         element.send(event, values, in: host.runtime)
     }
@@ -49,7 +67,7 @@ extension AppKitElement {
     /// Follows where the view stands while the tree reads it (`MountedElement.readsOwnFrame`): the host layer asks
     /// the view on the display's frames after anything moved, and the view's ancestors are watched for moving.
     /// Design: docs/design/platforms/appkit/input.md#where-a-view-stands
-    func configureFrameObservation() {
+    func viewFrameReadersChanged() {
         guard view != nil, let host else { return }
         let reads = element.readsOwnFrame
         host.runtime.frames.follow(self, of: element, reads: reads)
@@ -112,43 +130,51 @@ extension AppKitElement {
     }
 
     /// Installs the recognizers for what the element asks to hear (`MountedElement.hearing`) and for a drag of it
-    /// between views (`MountedElement.dragAndDrop`), and takes away those it no longer does.
+    /// between views (`MountedElement.dragAndDropOffer`), and takes away those it no longer does.
     /// Design: docs/design/platforms/appkit/input.md#what-the-user-does
     func configureGestures() {
         guard let view else { return }
         let hearing = element.hearing
-        let heard: AppKitHearing = { [weak self] input in self?.hear(input) }
+        let heard: (HeardInput) -> Void = { [weak self] input in self?.hear(input) }
 
-        tapRecognizer = installed(tapRecognizer, hearing.contains(.taps), on: view) { AppKitTapRecognizer(hearing: heard) }
-        tapRecognizer?.countsRuns = (element.number(.tapCount) ?? 1) > 1
-        pressRecognizer = installed(pressRecognizer, hearing.contains(.taps), on: view) {
-            AppKitPressRecognizer(hearing: heard)
+        tapRecognizer = installed(tapRecognizer, hearing.contains(.taps), on: view) { AppKitTapRecognizer(onHeard: heard) }
+        tapRecognizer?.countsRuns = element.countsTapRuns
+        // A press is told for a tap's sake, or for the view's own press, which no tap comes of.
+        pressRecognizer = installed(pressRecognizer, !hearing.isDisjoint(with: [.taps, .presses]), on: view) {
+            AppKitPressRecognizer(onHeard: heard)
         }
-        (view as? AppKitHitTestView)?.pressAction = hearing.contains(.taps)
+        (view as? AppKitPanelView)?.pressAction = hearing.contains(.taps)
             ? { [weak self] in self?.hear(.tap(run: 0)) }
             : nil
-        holdRecognizer = installed(holdRecognizer, hearing.contains(.holds), on: view) {
-            AppKitHoldRecognizer(hearing: heard)
+        longPressRecognizer = installed(longPressRecognizer, hearing.contains(.longPresses), on: view) {
+            AppKitLongPressRecognizer(onHeard: heard)
         }
-        holdRecognizer?.wait(element.holdDuration)
-        panRecognizer = installed(panRecognizer, hearing.contains(.drags), on: view) { AppKitPanRecognizer(hearing: heard) }
+        longPressRecognizer?.wait(element.longPressDuration)
+        // A private value is dragged as AppKit's own drag and drop, its picture following the hand.
+        let carried = element.carriesLocalValue
+        panRecognizer = installed(panRecognizer, hearing.contains(.drags) && !carried, on: view) {
+            AppKitPanRecognizer(onHeard: heard)
+        }
         pinchRecognizer = installed(pinchRecognizer, hearing.contains(.pinches), on: view) {
-            AppKitPinchRecognizer(hearing: heard)
+            AppKitPinchRecognizer(onHeard: heard)
         }
         rotationRecognizer = installed(rotationRecognizer, hearing.contains(.rotations), on: view) {
-            AppKitRotationRecognizer(hearing: heard)
+            AppKitRotationRecognizer(onHeard: heard)
         }
         mirroredRecognizer = installed(mirroredRecognizer, element.hearsMirroredFingers, on: view) {
-            AppKitMirroredRecognizer(hearing: heard)
+            AppKitMirroredRecognizer(onHeard: heard)
         }
         configureHand(hearing.contains(.hand), on: view, heard: heard)
 
-        let offered = element.dragAndDrop
-        dragSource = installed(dragSource, offered.words != nil, on: view) { AppKitDragSource(hearing: heard) }
+        let offered = element.dragAndDropOffer
+        dragSource = installed(dragSource, offered.words != nil || carried, on: view) { AppKitDragSource(onHeard: heard) }
         dragSource?.words = offered.words ?? ""
+        dragSource?.carriesPart = carried
+        // The surface owning the part is the host layer's to say: the one its source offers it to, no surface around.
+        dragSource?.owner = { [weak self] in (self?.element.localDropTarget?.native as? AppKitElement)?.view }
 
         if hearing.contains(.pointer) {
-            let recognizer = pointerRecognizer ?? AppKitPointerRecognizer(hearing: heard)
+            let recognizer = pointerRecognizer ?? AppKitPointerRecognizer(onHeard: heard)
             pointerRecognizer = recognizer
             recognizer.install(on: view)
         } else if let recognizer = pointerRecognizer {
@@ -157,19 +183,25 @@ extension AppKitElement {
         }
     }
 
-    /// The hand over a layout an engine moves - a pointer dragged, a trackpad, a wheel - where `wanted`.
-    private func configureHand(_ wanted: Bool, on view: NSView, heard: @escaping AppKitHearing) {
+    /// The hand over a view whose interaction moves a value - a pointer dragged, a trackpad, a wheel - where
+    /// `wanted`.
+    private func configureHand(_ wanted: Bool, on view: NSView, heard: @escaping (HeardInput) -> Void) {
         guard wanted else {
             if let reader = handReader { view.removeGestureRecognizer(reader.dragging) }
-            (view as? AppKitZStackView)?.hand = nil
+            AppKitHandScroll.hear(nil, on: view)
             handReader = nil
             return
         }
         guard handReader == nil else { return }
 
-        let reader = AppKitHandReader { [weak self] input in self?.hear(input) ?? false }
+        let reader = AppKitHandReader(
+            taking: { [weak self] input in self?.hear(input) ?? false },
+            takesFirst: { [weak self] first in
+                self?.element.takesHand(first: first) ?? true
+            })
+        reader.dragging.handSpace = { [weak self] in (self?.element.handSpace?.native as? AppKitElement)?.view }
         view.addGestureRecognizer(reader.dragging)
-        (view as? AppKitZStackView)?.hand = { [weak reader] event in reader?.scrolled(event) ?? false }
+        AppKitHandScroll.hear(reader, on: view)
         handReader = reader
     }
 
@@ -204,13 +236,22 @@ extension AppKitElement {
 
         let parentFrame = topLeftFrame(view.frame, in: view.superview)
         let windowFrame = topLeftFrame(view.convert(view.bounds, to: content), in: content)
-        let safeArea = topLeftFrame(content.safeAreaRect, in: content)
-        return MountedElement.frameNumbers(
+        // The space was said in the window's content or a pane; a view in neither stands in its window's own.
+        let safeArea = element.safeAreaCorner { _ in
+            var room = view.superview
+            while let each = room, !(each is AppKitBarredRoom) { room = each.superview }
+            return room.map { corner(of: $0.convert($0.bounds, to: content), in: content) }
+        } ?? corner(of: content.safeAreaRect, in: content)
+        return element.frameInSplit(MountedElement.frameNumbers(
             place: parentFrame.placed,
             corner: Point(x: Double(windowFrame.minX), y: Double(windowFrame.minY)),
-            content: Point(x: Double(safeArea.minX), y: Double(safeArea.minY)))
+            content: safeArea))
     }
 
+    private func corner(of rect: NSRect, in content: NSView) -> Point {
+        let frame = topLeftFrame(rect, in: content)
+        return Point(x: Double(frame.minX), y: Double(frame.minY))
+    }
 
     func topLeftFrame(_ frame: NSRect, in parent: NSView?) -> NSRect {
         guard let parent, !parent.isFlipped else { return frame }
@@ -222,13 +263,13 @@ extension AppKitElement {
     }
 }
 
-extension AppKitElement: FrameReporter {
+extension AppKitElement: ViewFrameReporter {
     /// Says where the element stands, where that changed (`MountedElement.reportFrame`).
     func reportFrame() {
         guard let host, let numbers = frameNumbers() else { return }
         element.reportFrame(numbers, in: host.runtime)
         // A Mac sidebar stands beside the detail alone.
-        if view is AppKitSplitView { element.reportSidebarOverlays(false, in: host.runtime) }
+        if view is AppKitSidebarView { element.reportSidebarOverlays(false, in: host.runtime) }
     }
 }
 

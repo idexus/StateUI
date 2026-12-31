@@ -38,17 +38,16 @@ struct InteropControlSample: SampleContent, ExampleContent {
             // The light reads the state itself; a lamp tapped lands on it.
             TrafficLight()
                 .signal($signal)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             Text("signal: \(signal)")
-                .fontSize(17)
-                .horizontalTextAlignment(.center)
+                .font(.size(17))
+                .textAlignment(horizontal: .center)
 
-            Button("Advance")
-                .onClicked {
-                    let all = TrafficSignal.allCases
-                    signal = all[(all.firstIndex(of: signal)! + 1) % all.count]
-                }
+            Button("Advance") {
+                let all = TrafficSignal.allCases
+                signal = all[(all.firstIndex(of: signal)! + 1) % all.count]
+            }
         }
         .spacing(8)
     }
@@ -60,19 +59,19 @@ struct InteropControlSample: SampleContent, ExampleContent {
                 + "it by identity between renders, puts each described value on it, and "
                 + "then applies what every view shares - margins, alignment, opacity, "
                 + "gestures.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The control never switches itself. A tap raises `lampTapped` through "
                 + "the reports its `create` is handed, `.signal($signal)` writes it into this "
                 + "sample's `@State`, and the light - which reads the state itself - lights the lamp.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`TrafficSignal` is a closed vocabulary, so it crosses as its member's "
                 + "number - and the registration is handed it back as `TrafficSignal`, "
                 + "typed, rather than as that number.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

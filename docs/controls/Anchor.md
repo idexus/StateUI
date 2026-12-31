@@ -1,18 +1,18 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # Anchor
 
-Where a view whose root may change - an `if/else`, a composed view or a `Group` over one - stands while it shows one branch or another: an element of no view of its own, holding what is written on the view to outlive its branches - a watch, its lifetime, a sheet, a popover - and the view it builds, which stands in its place.
+Where a view whose root may change - an `if/else`, a composed view or a `ViewScope` over one - stands while it shows one branch or another: an element of no view of its own, holding what is written on the view to outlive its branches - a watch, its lifetime, a sheet, a popover - and the view it builds, which stands in its place.
 
 ```swift
 @State var signedIn = false
 @State var showsHelp = false
 
-Group {
+ViewScope {
     if signedIn {
         Text("Welcome")
     } else {
-        Button("Sign in").onClicked { signedIn = true }
+        Button("Sign in") { signedIn = true }
     }
 }
 .sheet(isPresented: $showsHelp) {

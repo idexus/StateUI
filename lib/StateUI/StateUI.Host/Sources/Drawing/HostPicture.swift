@@ -10,32 +10,49 @@
     /// The application's file of that name.
     case file(String)
     /// An icon the platform draws.
-    case icon(Icon)
+    case icon(PlatformIcon)
     /// A picture encoded whole, at one pixel a point.
     case bytes([UInt8])
 
     /// The picture `value` names; nil where it names none.
-    public init?(_ value: HostValue?) {
+    public init?(_ value: MemberValue?) {
         switch value {
         case .string(let file) where !file.isEmpty: self = .file(file)
-        case .enumeration(let number): guard let icon = Icon(rawValue: number) else { return nil }; self = .icon(icon)
+        case .enumeration(let number):
+            guard let icon = PlatformIcon(rawValue: number) else { return nil }
+            self = .icon(icon)
         case .bytes(let bytes) where !bytes.isEmpty: self = .bytes(bytes)
         default: return nil
         }
     }
 
-    /// The picture `source` names in the theme in force - its dark file where `dark` and it has one; nil for none.
+    /// The picture `source` names in the theme in force - where `dark`, the dark file its name stands for, which a
+    /// host finds or falls back from (`PictureArithmetic.files(for:)`); nil for none.
     public init?(_ source: ImageSource?, dark: Bool) {
         guard let source, !source.isEmpty else { return nil }
         guard source.file.isEmpty else {
-            self = .file(dark ? source.dark ?? source.file : source.file)
+            self = .file(dark ? ImageSource.darkTwin(of: source.file) ?? source.file : source.file)
             return
         }
-        self.init(source.propValue)
+        self.init(source.memberValue)
+    }
+
+    /// Whether a picture with frames runs them: as its view's `isAnimating` says, and where it says nothing - never
+    /// written, or written and taken away - it runs.
+    /// Design: docs/design/host/layout.md#a-pictures-frames
+    public static func runsFrames(_ isAnimating: Bool?) -> Bool {
+        isAnimating ?? true
+    }
+
+    /// The picture a host's files hold for this one (`PictureArithmetic.standing`): a file's under the name its
+    /// files answer, any other picture itself.
+    public func standing(drawn: Bool = false, exists: (String) -> Bool) -> HostPicture {
+        guard case .file(let name) = self else { return self }
+        return .file(PictureArithmetic.standing(for: name, drawn: drawn, exists: exists))
     }
 
     /// The value naming the picture, as the tree gives it.
-    public var value: HostValue {
+    public var value: MemberValue {
         switch self {
         case .file(let file): .string(file)
         case .icon(let icon): .enumeration(icon.rawValue)

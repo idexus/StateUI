@@ -12,7 +12,7 @@ import CStateUIGTK
 /// Design: docs/design/platforms/gtk/controls.md#a-day-and-a-time
 extension GTKDriver {
     /// Performs `act` on a day or a time picker; false for an act it is not.
-    func perform(_ act: UserAct, on picker: GTKPopoverPickerView) -> Bool {
+    func perform(_ act: DriverAction, on picker: GTKPopoverPickerView) -> Bool {
         switch (act, picker) {
         case (.open, _): gtk_menu_button_popup(picker.widget.opaque)
         case (.close, _): gtk_popover_popdown(picker.popover.of(GtkPopover.self))
@@ -20,8 +20,11 @@ extension GTKDriver {
             guard let native = g_date_time_new_local(Int32(day.year), Int32(day.month), Int32(day.day), 12, 0, 0) else {
                 return false
             }
+            let dayStands = dates.date.day == day.day
             gtk_calendar_set_date(dates.calendar.opaque, native)
             g_date_time_unref(native)
+            // The same day of another month is reached by an arrow, whose signal the calendar's setter leaves out.
+            if dayStands { GTKTestHost.emit(dates.calendar.opaque, "next-month") }
         // The user moves the hour and the minute each; the clock is set at once, and its minute's wheel tells it.
         case (.pickTime(let time), let times as GTKTimePickerView):
             ProgramWrite.perform { times.setTime(time) }
@@ -32,15 +35,15 @@ extension GTKDriver {
     }
 
     /// What a day or a time picker holds of `property`; nil for what it is not asked.
-    func held(_ property: Prop, on picker: GTKPopoverPickerView) -> HostValue?? {
+    func held(_ property: PropertyKey, on picker: GTKPopoverPickerView) -> MemberValue?? {
         switch (property, picker) {
-        case (.isOpen, _): picker.isOpen.propValue
-        case (.date, let dates as GTKDatePickerView): dates.date.propValue
-        case (DatePickerContract.minimum.token, let dates as GTKDatePickerView): .some(dates.range.earliest?.propValue)
-        case (DatePickerContract.maximum.token, let dates as GTKDatePickerView): .some(dates.range.latest?.propValue)
+        case (.isOpen, _): picker.isOpen.memberValue
+        case (.date, let dates as GTKDatePickerView): dates.date.memberValue
+        case (DatePickerContract.minimum.token, let dates as GTKDatePickerView): .some(dates.held.earliest?.memberValue)
+        case (DatePickerContract.maximum.token, let dates as GTKDatePickerView): .some(dates.held.latest?.memberValue)
         case (DatePickerContract.format.token, let dates as GTKDatePickerView):
-            (Self.words(of: dates) == Self.shortForm(of: dates) ? DateFormat.short : .long).propValue
-        case (.time, let times as GTKTimePickerView): times.time.propValue
+            (Self.words(of: dates) == Self.shortForm(of: dates) ? DateFormat.short : .long).memberValue
+        case (.time, let times as GTKTimePickerView): times.time.memberValue
         default: nil
         }
     }

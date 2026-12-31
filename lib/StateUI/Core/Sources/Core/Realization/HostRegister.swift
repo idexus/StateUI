@@ -19,7 +19,7 @@
     /// platform has none of its own.
     public let byApplication: Set<NodeType>
 
-    /// The elements every host presents with no view of their own - a span is a run of its label's words - which no
+    /// The elements every host presents with no view of their own - a span is a run of its text's words - which no
     /// tier's record reaches: only a member an element's own records name is realized there.
     public static let viewless: Set<NodeType> = [TextSpanContract.nodeType]
 
@@ -40,14 +40,19 @@
         self.unrealized = unrealized
         self.notPlanned = notPlanned
         self.byApplication = byApplication
+        recordsOf = Dictionary(grouping: records) { Pair(owner: $0.owner, member: $0.member) }
     }
+
+    /// The records of each owner's member, in their order: what a question about a member reads.
+    private let recordsOf: [Pair: [HostRecord]]
 
     /// This register with what the host's runtime realizes behind it. What is written comes first: a runtime says
     /// presence alone, where a written record may say what is missing, so a member the written half speaks for -
     /// on its owner, or on a tier the owner wears - is dropped from the runtime's records.
     public func and(_ runtime: [HostRecord]) -> HostRegister {
-        let written = Set(records.map { "\($0.owner).\($0.member)" })
-        let writtenOn = Dictionary(grouping: records, by: \.member).mapValues { $0.map(\.owner) }
+        let whole = records.filter { $0.form == nil }
+        let written = Set(whole.map { "\($0.owner).\($0.member)" })
+        let writtenOn = Dictionary(grouping: whole, by: \.member).mapValues { $0.map(\.owner) }
         let realized = runtime.filter { record in
             !written.contains("\(record.owner).\(record.member)")
                 && !(writtenOn[record.member]?.contains { Self.wears(record.owner, $0) } ?? false)
@@ -61,9 +66,34 @@
         and(Self.records(of: declaration))
     }
 
-    /// What the host's records say of `member` on `element`: the element's own record, else the record of a tier it
-    /// wears - the nearest first, the tier the member comes from last; nil where the host does not realize it.
-    public func judgment(of member: String, on element: String, from tier: String?) -> HostRecord.Judgment? {
+    /// What the host's records say of `member` on `element` made in `form`: that form's own record where one says it
+    /// never has the member, or not yet;
+    /// else the element's own record, else the record of a tier it wears - the nearest first, the tier the member
+    /// comes from last - in part where another form never has it; nil where the host does not realize it.
+    /// Design: docs/design/contracts/dictionary.md#a-form-never-having-a-member
+    public func judgment(
+        of member: String, on element: String, from tier: String?, form: String? = nil
+    ) -> HostRecord.Judgment? {
+        let own = recordsOf[Pair(owner: element, member: member)] ?? []
+        if let form, let formed = own.first(where: { $0.form == form }) {
+            return formed.judgment
+        }
+        let lacking = own.filter { $0.form != nil }
+        let whole = recorded(member, on: element, from: tier)
+        // Two forms missing it alike say so once.
+        let reasons = lacking.compactMap(\.reason).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        guard !reasons.isEmpty else { return whole }
+        switch whole {
+        case .complete?: return .partial(missing: reasons.joined(separator: " "))
+        case .partial(let missing)?: return .partial(missing: ([missing] + reasons).joined(separator: " "))
+        default: return whole
+        }
+    }
+
+    /// What the records written for every form say of `member` on `element`: the element's own record, else the
+    /// record of a tier it wears - the nearest first, the tier the member comes from last; nil where the host does
+    /// not realize it.
+    private func recorded(_ member: String, on element: String, from tier: String?) -> HostRecord.Judgment? {
         switch judgment(ofElement: element) {
         case nil: return nil
         case .notPlanned(let reason)?: return .notPlanned(reason: reason)
@@ -71,12 +101,27 @@
         default: break
         }
 
+        return record(member, on: element, from: tier)?.judgment
+    }
+
+    private func record(_ member: String, on element: String, from tier: String?) -> HostRecord? {
         let worn = (Self.wornBy[element] ?? []).map { $0.name }
         let owners = [element] + (Self.viewless.contains { $0.name == element } ? [] : worn + [tier].compactMap { $0 })
         for owner in owners {
-            if let record = records.first(where: { $0.owner == owner && $0.member == member }) { return record.judgment }
+            if let record = recordsOf[Pair(owner: owner, member: member)]?.first(where: { $0.form == nil }) {
+                return record
+            }
         }
         return nil
+    }
+
+    func honors(_ value: Int32, of member: String, on element: String, from tier: String) -> Bool {
+        switch judgment(of: member, on: element, from: tier) {
+        case .complete?: return true
+        case .partial?:
+            return record(member, on: element, from: tier)?.supportedValues?.contains(value) ?? false
+        default: return false
+        }
     }
 
     /// The contract that declares `member` among what the library's element `element` wears, itself first - what a
@@ -93,9 +138,10 @@
         return unrealized.contains { $0.name == element } ? nil : .complete
     }
 
-    /// Whether the host realizes `member` on `element` - in full or in part - so a test of it runs there.
-    public func realizes(_ member: String, on element: String, from tier: String?) -> Bool {
-        switch judgment(of: member, on: element, from: tier) {
+    /// Whether the host realizes `member` on `element` - made in `form`, where one is named - in full or in part, so a
+    /// test of it runs there.
+    public func realizes(_ member: String, on element: String, from tier: String?, form: String? = nil) -> Bool {
+        switch judgment(of: member, on: element, from: tier, form: form) {
         case .complete?, .partial?: true
         case .notPlanned?, .unrealized?, .byApplication?, nil: false
         }
@@ -109,7 +155,7 @@
         var problems: [String] = []
         var seen: Set<String> = []
         for record in records {
-            let named = "\(record.owner).\(record.member)"
+            let named = record.named
             if !seen.insert(named).inserted { problems.append("\(named) is recorded twice") }
             if !Self.declares(record.member, owner: record.owner) {
                 problems.append("\(named) names what no contract of \(record.owner) declares")
@@ -181,7 +227,7 @@
     /// The records of what a runtime realizes of the elements backends register - `contracts` - each on the element
     /// itself: every member their registrations take or raise, and every act of their contracts among `performed`.
     public static func records(
-        ofBackends contracts: [any ElementContract.Type], in realization: HostRealization, performed: Set<Act>
+        ofBackends contracts: [any ElementContract.Type], in realization: HostRealization, performed: Set<ActKey>
     ) -> [HostRecord] {
         let elements = Set(contracts.map { $0.nodeType })
         let realized = realization.members.filter { elements.contains($0.element) }

@@ -40,7 +40,7 @@ final class KeyGuardTests: XCTestCase {
     // MARK: - What is read
 
     private static let makesAKey =
-        #"\b(KeyName|Prop|Event|Act|NodeType|VisualState|SceneKey|WindowKind|PersistentKey|StyleKey)(\((?!\))|\.init\b)"#
+        #"\b(InternedName|PropertyKey|EventKey|ActKey|NodeType|ControlState|SceneKey|WindowKind|PersistentKey|StyleKey)(\((?!\))|\.init\b)"#
     /// A `static` declaration, or one at a file's top - unindented.
     private static let declaresOnce = #"\bstatic (let|var)\b|^(public |@_spi\(Host\) public )?let "#
     private static let looksUpAName = #"\.name\s*(==|!=)|\w\??\[[^\[\]]*\.name\]"#
@@ -98,10 +98,11 @@ final class KeyGuardTests: XCTestCase {
     private static let startUp = "made once, as a host's realization or register is read at start-up"
 
     private static let makingKeys: [String: String] = [
-        "Act.swift": keyType, "Event.swift": keyType, "NodeType.swift": keyType, "Prop.swift": keyType,
+        "ActKey.swift": keyType, "EventKey.swift": keyType, "NodeType.swift": keyType, "PropertyKey.swift": keyType,
         "SceneKey.swift": keyType, "WindowKind.swift": keyType, "StyleKey.swift": keyType,
-        "Persistence.swift": keyType,
-        "ElementAct.swift": member, "ElementEvent.swift": member, "ElementProperty.swift": member,
+        "PersistentKey.swift": keyType,
+        "ElementAct.swift": member, "ElementEvent.swift": member, "ElementProgram.swift": member,
+        "ElementProperty.swift": member,
         "HostRealization.swift": startUp, "HostRealizations.swift": startUp, "HostDeclaration.swift": startUp,
         "StateWalk.swift": "a view type's key, made once a type, as the walk first meets it",
         "LibraryContracts.swift": "the members' facts: a table made once",
@@ -114,7 +115,7 @@ final class KeyGuardTests: XCTestCase {
     private static let readingWords: [String: String] = [
         "HostDeclaration.swift": export, "HostRegister.swift": export,
         "KeptValuesText.swift": store,
-        "SceneRecord.swift": store, "OpenScenes.swift": "a window's kind the platform kept, found among those the "
+        "OpenScene.swift": store, "OpenScenes.swift": "a window's kind the platform kept, found among those the "
             + "scenes declare",
     ]
 
@@ -127,27 +128,32 @@ final class KeyGuardTests: XCTestCase {
     private static let keyedByWords: [String: String] = [
         // Identities.
         "ItemsSource.swift": identity,
-        "ItemsCells.swift": identity, "AppKitItemsView.swift": identity, "WebItemsView.swift": identity,
-        "SceneRecord.swift": identity + ", and " + file,
+        "ItemHolders.swift": identity, "AppKitItemsView.swift": identity, "UIKitItemsView.swift": identity,
+        "WebItemsView.swift": identity,
+        "OpenScene.swift": identity + ", and " + file,
         // Files.
         "HostBoundary.swift": file, "OpenScenes.swift": file,
-        "ValueText+Reading.swift": file, "KeptScenes.swift": file, "KeptValuesText.swift": file,
-        "SceneValues.swift": file, "WindowRecord.swift": file,
+        "JSONText+Reading.swift": file, "KeptScenes.swift": file, "KeptValuesText.swift": file,
+        "SceneValues.swift": file, "KeptWindow.swift": file,
         "AppKitWindowController+Lifecycle.swift": file, "HostRuntime.swift": file + ", and " + register,
         // The register and its exports.
+        "HostActPerformer.swift": file + ": the addresses of the documents being written",
         "HostDeclaration.swift": register, "HostRegister.swift": register, "HostVerdict.swift": register,
         "CoreLink.swift": register + ", and " + diagnostic,
         "HostDriver.swift": "a driver's abilities, as its verdicts word them, and " + toolkit + ": its views' kinds",
         // Diagnostics.
-        "HostBoundary+Inspection.swift": diagnostic, "Complaint.swift": diagnostic, "Inspection.swift": diagnostic,
+        "HostBoundary+Inspection.swift": diagnostic, "SaidOnce.swift": diagnostic, "Inspection.swift": diagnostic,
         "InspectorModel.swift": diagnostic, "HostRealizations.swift": diagnostic + ": the names nearest a miss",
         "StyleSheet.swift": "the names a style is based on, while the sheet is written",
         // The toolkits'.
-        "LocaleTag.swift": "the locale data's scripts", "AppKitEnvironment.swift": toolkit + ": IOKit's dictionary",
+        "LanguageTag.swift": "the locale data's scripts", "AppKitEnvironment.swift": toolkit + ": IOKit's dictionary",
         "AndroidPictures.swift": toolkit + ": the assets' files", "GTKStyleSheet.swift": toolkit + ": CSS rules",
-        "GTKMenu.swift": toolkit + ": GAction names", "GTKQuestion.swift": toolkit + ": a dialog's responses",
-        "WebDOMView.swift": toolkit + ": the DOM's styles and attributes", "WebFrameView.swift": toolkit,
+        "GTKMenu.swift": toolkit + ": GAction names",
+        "GTKView+Accessibility.swift": toolkit + ": the type names of the parents a kept role was said under",
+        "GTKQuestion.swift": toolkit + ": a dialog's responses",
+        "WebDOMView.swift": toolkit + ": the DOM's styles and attributes", "WebIFrameView.swift": toolkit,
         "WebImageView.swift": toolkit + ": the DOM's attributes",
+        "WebRelay.swift": "the names of the files the page says the application's Images hold",
         "AppKitWindowToolbar.swift": "the words a back button says, in the language the system speaks",
         "WebFileToolkit.swift": toolkit + ": the schemes of an address the browser opens",
         // HTTP's.

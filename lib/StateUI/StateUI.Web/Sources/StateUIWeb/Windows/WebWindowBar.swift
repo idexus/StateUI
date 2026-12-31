@@ -28,8 +28,11 @@ final class WebWindowBar: WebDOMView {
     private let sideLeading = WebDOMView(tag: "div")
     private let sideTrailing = WebDOMView(tag: "div")
 
-    /// The view standing in place of the title; nil while the title stands there.
-    private weak var titleView: WebDOMView?
+    /// The page's search at the bar's end.
+    private lazy var search = WebBarSearch(on: self, own: own) { [weak self] in self?.fit() }
+
+    /// Where the title stands on the bar, as the page naming the window says.
+    private var titlePosition = TitlePosition.automatic
 
     /// The button of each action shown, by the item it stands for.
     private(set) var buttons: [ObjectIdentifier: WebBarButton] = [:]
@@ -77,17 +80,13 @@ final class WebWindowBar: WebDOMView {
     /// The items standing over the sidebar, by identity: one moving to the other part slides there.
     private var sideItems: Set<ObjectIdentifier> = []
 
-    /// What the user is doing to each of the bar's own buttons - a press, the pointer over it - by the button.
-    private var ownStates: [ObjectIdentifier: (pressed: Bool, over: Bool)] = [:]
+    /// The bar's own buttons in the look the application gives the top bar's actions.
+    private let own = WebOwnButtons(at: .top)
 
     /// The page under the bar and, over a sidebar, the sidebar's page; the scroller of each listened to, and the
     /// listener the bar hears it by, let go of as another scroller stands there; and whether each part shows its edge.
     private weak var pageUnder: MountedElement?
     private weak var sideUnder: MountedElement?
-    private weak var pageRows: WebDOMView?
-    private weak var sideRows: WebDOMView?
-    private var scrolled: (page: Int32?, side: Int32?) = (nil, nil)
-    private var edges = (page: false, side: false)
 
     init() {
         super.init(tag: "header")
@@ -109,14 +108,15 @@ final class WebWindowBar: WebDOMView {
         for button in [more, sideMore] { button.attribute("aria-haspopup", "menu") }
         more.listen("click") { [weak self] in
             guard let self else { return }
-            WebMenu(behind).show(under: more)
+            WebMenu(behind).show(under: more, of: pageUnder)
         }
         sideMore.listen("click") { [weak self] in
             guard let self else { return }
-            WebMenu(sideBehind).show(under: sideMore)
+            WebMenu(sideBehind).show(under: sideMore, of: sideUnder)
         }
         closer.setShown(false)
-        for button in [toggle, back, closer, more, sideMore] { followUser(button) }
+        closer.attribute("data-closes", "")
+        for button in [toggle, back, closer, more, sideMore] { own.follow(button) }
         toggle.listen("click") { [weak self] in self?.onToggle() }
         back.listen("click") { [weak self] in self?.onBack() }
         closer.listen("click") { [weak self] in self?.onClose?() }
@@ -132,16 +132,16 @@ final class WebWindowBar: WebDOMView {
         mark.attribute("alt", "")
         WebRelay.insert(name.node, into: heading.node, at: 0)
         WebRelay.insert(words.node, into: title.node, at: 0)
-        // The window's width, and the part before the title as a split view's sidebar comes and goes, change what
+        // The window's width, and the part before the title as a sidebar view's sidebar comes and goes, change what
         // fits.
         followSize { [weak self] in self?.fit() }
         start.followSize { [weak self] in self?.fit() }
         side.followSize { [weak self] in self?.fit() }
     }
 
-    /// The look of the bar's buttons `style` asks for, as the bar's `data-toolbar-style` says it; nil for glass.
-    static func look(of style: ToolbarStyle) -> String? {
-        switch style {
+    /// `look` as a bar's `data-bar-item-look` says it; nil for glass.
+    static func word(for look: BarItemLook) -> String? {
+        switch look {
         case .glass: nil
         case .automatic, .plain: "plain"
         case .rounded: "rounded"
@@ -149,14 +149,19 @@ final class WebWindowBar: WebDOMView {
     }
 
     /// Shows `chrome`: its parts where it has them, its actions in their groups, its colors; `sidebar` says whether
-    /// the split view the toggle serves shows its sidebar, nil where there is none.
-    func show(_ chrome: WindowChrome, title shown: String, sidebar: Bool?, split: WebSplitView? = nil) {
+    /// the sidebar view the toggle serves shows its sidebar, nil where there is none.
+    func show(_ chrome: WindowChrome, title shown: String, sidebar: Bool?, split: WebSidebarView? = nil) {
         attribute("data-sidebar", sidebar.map { $0 ? "shown" : "hidden" })
         // Its parts move as the sidebar does, and stand at once where it does.
         attribute("data-moves", split?.moves == true ? "" : nil)
-        // The part over a sidebar beside the page stands on the sidebar's own ground, as one column with it.
-        for name in ["--stateui-sidebar-ground", "--stateui-sidebar-filter"] { style(name, split?.styled(name)) }
+        // The part over a sidebar beside the page stands on the sidebar's own ground, as one column with it - and over
+        // an open drawer on the drawer's, its top.
+        for name in [
+            "--stateui-sidebar-ground", "--stateui-sidebar-filter", "--stateui-sidebar-overlay-ground",
+            "--stateui-sidebar-overlay-filter", "--stateui-sidebar-overlay-layer",
+        ] { style(name, split?.styled(name)) }
         toggle.setShown(chrome.showsSidebarToggle)
+        attribute("data-toggle", chrome.showsSidebarToggle ? nil : "none")
         back.setShown(chrome.back != nil)
         back.attribute("title", chrome.back?.title)
 
@@ -168,8 +173,10 @@ final class WebWindowBar: WebDOMView {
         WebRelay.setText(name.node, area?.title ?? "")
         // A page showing no title leaves its place empty; the tab keeps its name.
         attribute("data-title", chrome.showsTitle ? nil : "none")
-        let view = (chrome.center?.native as? WebElement)?.view
-        showTitle(chrome.showsTitle ? shown : "", or: view, repeating: area?.title)
+        // A title at the bar's start stands after what leads, its words at their start.
+        titlePosition = chrome.titlePosition
+        attribute("data-title-position", titlePosition == .start ? "start" : nil)
+        showTitle(chrome.showsTitle ? shown : "", repeating: area?.title)
 
         // The bar's material: a color, a gradient over the bar's size, or a blur - a backdrop filter under its
         // color - glass drawn as its blur.
@@ -181,95 +188,80 @@ final class WebWindowBar: WebDOMView {
         let clear = HostBrush(chrome.background).isClear
         style("--stateui-bar-filter", clear ? "none" : styles["backdrop-filter"] ?? nil)
         attribute("data-clear", clear ? "" : nil)
-        // How what scrolls under the bar shows at its edge: a line along its foot where it is hard, nothing for none.
-        attribute("data-edge", chrome.barScrollEdge == .none ? "none" : chrome.barScrollEdge == .hard ? "hard" : nil)
         // Words the tree gives no color stand light on a dark band and dark on a light one.
-        style("--stateui-bar-foreground", WebCSS.color(BandWords.color(on: chrome.background, written: chrome.foreground)))
+        style("--stateui-bar-foreground",
+            WebCSS.color(BandTextColor.color(on: chrome.background, written: chrome.foreground)))
         // The buttons on glass unless said otherwise: the Web's own look for them, `.automatic`, is plain.
-        attribute("data-toolbar-style", Self.look(of: chrome.toolbarStyle))
-        style("--stateui-bar-spacing", WebCSS.pixels(chrome.toolbarSpacing))
-        for button in [toggle, back, closer, more, sideMore] { showOwnLook(button) }
+        attribute("data-bar-item-look", Self.word(for: chrome.barItemLook))
+        style("--stateui-bar-spacing", WebCSS.pixels(chrome.barGroupSpacing))
+        for button in [toggle, back, closer, more, sideMore, search.button] { own.show(button) }
 
         // An item keeps its button wherever it stands, moving from one part to the other - from where it stood.
         let stood = buttons.mapValues { WebRelay.box(of: $0.node) }
         var kept: [ObjectIdentifier: WebBarButton] = [:]
         var pool = sideGroups + groups
         let sidebar = chrome.sidebarActions
-        sideGroups = place(sidebar.start, on: sideLeading, from: &pool, keeping: &kept)
-            + place(sidebar.end, on: sideTrailing, from: &pool, keeping: &kept)
-        let ending = chrome.actions.end
-        groups = place(chrome.actions.start, on: leading, from: &pool, keeping: &kept)
-            + place(ending, on: trailing, from: &pool, keeping: &kept)
-        for (key, button) in buttons where kept[key] == nil { button.release() }
-        for gone in pool { gone.release() }
+        let runs = { (parts: [BarPart]) in BarPart.groups(of: parts, leavingRoomOn: "The page's bar") }
+        let (sideBeginning, sideEnding) = (runs(sidebar.start), runs(sidebar.end))
+        let (beginning, ending) = (runs(chrome.actions.start), runs(chrome.actions.end))
+        (sideRuns, self.runs) = (sideBeginning + sideEnding, beginning + ending)
+        WebBarGroup.release(&pool, &buttons, standingForNoneOf: sideRuns + self.runs)
+        sideGroups = place(sideBeginning, on: sideLeading, from: &pool, keeping: &kept)
+            + place(sideEnding, on: sideTrailing, from: &pool, keeping: &kept)
+        groups = place(beginning, on: leading, from: &pool, keeping: &kept) + place(ending, on: trailing, from: &pool, keeping: &kept)
         buttons = kept
-        let overSidebar = Set((sidebar.start + sidebar.end).joined().map(ObjectIdentifier.init))
+        let overSidebar = Set(sideRuns.joined().map(ObjectIdentifier.init))
         for (key, button) in kept where sideItems.contains(key) != overSidebar.contains(key) {
             let box = WebRelay.box(of: button.node)
             guard let was = stood[key], was.width > 0, box.width > 0 else { continue }
             WebRelay.slide(button.node, from: was.x - box.x, was.y - box.y)
         }
         sideItems = overSidebar
-        sideRuns = sidebar.start + sidebar.end
         sidePlaced = sidebar.overflowSections
         // With actions of its own, the part over the sidebar stands its name beside them rather than over them.
         attribute("data-side-acts", sideRuns.isEmpty && sidePlaced.isEmpty ? nil : "")
-        WebRelay.insert(sideMore.node, into: sideTrailing.node, at: sidebar.end.count)
+        WebRelay.insert(sideMore.node, into: sideTrailing.node, at: sideEnding.count)
         // The bar ends with the actions behind it, then - a sheet's - the button closing it.
-        runs = chrome.actions.start + ending
         placed = chrome.actions.overflowSections
         // A page keeps no Edit menu of its own: one the page joins holds the field's undoing, clipboard and selection.
         menus = chrome.menus
             .editing(CoreLink().editWords, redo: KeyboardShortcut("z", modifiers: [.primary, .shift])).menus
-        WebRelay.insert(more.node, into: trailing.node, at: ending.count)
-        WebRelay.insert(closer.node, into: trailing.node, at: ending.count + 1)
+        search.show((chrome.search?.native as? WebElement)?.view, collapses: chrome.search?.alwaysCollapses == true)
+        WebRelay.insert(search.part.node, into: trailing.node, at: ending.count)
+        WebRelay.insert(more.node, into: trailing.node, at: ending.count + 1)
+        WebRelay.insert(closer.node, into: trailing.node, at: ending.count + 2)
         fit()
     }
 
-    /// Follows what of `page` stands under the bar, and of `sidebar` under its part over a sidebar, and shows each
-    /// part's edge while anything does (`TopBarEdge.covers`): `data-under` over the page, `data-side-under` over the
-    /// sidebar.
+    /// Shows the edges `page`'s rows make under the bar, and `sidebar`'s under its part over a sidebar, as they stand and
+    /// from now on (`barEdges`): `data-under` over the page, `data-side-under` over the sidebar, `data-edge`
+    /// and `data-side-edge` for a hard one's line.
     /// Design: docs/design/host/layout.md#a-bar-at-the-top
     func follow(page: MountedElement?, sidebar: MountedElement?) {
         (pageUnder, sideUnder) = (page, sidebar)
+        for (item, button) in buttons { button.page = sideItems.contains(item) ? sidebar : page }
+        for each in [page, sidebar] { each?.web.onBarEdges = { [weak self] in self?.showEdges() } }
         showEdges()
     }
 
-    /// Each part's edge, read again from its page as its rows move.
     private func showEdges() {
-        let page = covers(pageUnder, listened: &pageRows, by: &scrolled.page)
-        let side = covers(sideUnder, listened: &sideRows, by: &scrolled.side)
-        if page != edges.page { attribute("data-under", page ? "" : nil) }
-        if side != edges.side { attribute("data-side-under", side ? "" : nil) }
-        edges = (page, side)
+        let (page, side) = (pageUnder?.windowBarEdge(at: .top), sideUnder?.windowBarEdge(at: .top))
+        style("--stateui-page", WebCSS.color(page?.hue))
+        self.side.style("--stateui-page", WebCSS.color(side?.hue))
+        attribute("data-under", page == nil ? nil : "")
+        attribute("data-side-under", side == nil ? nil : "")
+        attribute("data-edge", page?.linedHard == true ? "hard" : nil)
+        attribute("data-side-edge", side?.linedHard == true ? "hard" : nil)
     }
 
-    /// Whether anything of `page` stands under its part of the bar, its scroller listened to by one `listener`.
-    private func covers(_ page: MountedElement?, listened: inout WebDOMView?, by listener: inout Int32?) -> Bool {
-        let rows = page?.pageScroller?.web.view
-        if rows !== listened {
-            if let listener { WebRelay.forget(listener) }
-            listener = rows.map { rows in
-                let heard = WebRelay.listener { [weak self] in self?.showEdges() }
-                WebRelay.listen(rows.node, "scroll", heard)
-                return heard
-            }
-            listened = rows
-        }
-        guard let page else { return false }
-        let runs = SafeAreaArithmetic.under(page.contentIgnoresSafeArea, direction: page.layoutDirection).top
-        return TopBarEdge.covers(contentRunsUnder: runs, scrollerOffset: rows.map(WebElement.standing))
-    }
-
-    /// Stands `runs` on `edge`, each a group of buttons - a group of `pool` taken before one is made, an item's
-    /// button the one standing for it - each item's button joining `kept`; the groups standing.
+    /// Stands `runs` on `edge`, each a group of buttons - the one of `pool` standing for it, an item's button the
+    /// one standing for the item - each item's button joining `kept`; the groups standing.
     private func place(
         _ runs: [[MountedElement]], on edge: WebDOMView, from pool: inout [WebBarGroup],
         keeping kept: inout [ObjectIdentifier: WebBarButton]
     ) -> [WebBarGroup] {
         runs.enumerated().map { place, items in
-            let group = pool.isEmpty ? WebBarGroup() : pool.removeFirst()
-            group.show(items.first?.parent)
+            let group = WebBarGroup.standing(for: items, from: &pool)
             WebRelay.insert(group.node, into: edge.node, at: place)
             for (index, item) in items.enumerated() {
                 // A button opens its item's menu one way for good: an item opening it another way is another.
@@ -293,7 +285,7 @@ final class WebWindowBar: WebDOMView {
         }
         standSide(sideStanding.groups)
         title.attribute("data-squeezed", nil)
-        let standing = BarFit.standing(groups: groups.count) { trial in
+        let standing = search.fit(groups: groups.count, title: titlePosition) { trial in
             stand(trial)
             return !WebRelay.crowded(node)
         }
@@ -322,43 +314,10 @@ final class WebWindowBar: WebDOMView {
     /// The least room a title stands in: a few letters and an ellipsis, which say what the page is.
     private static let leastTitle = 72.0
 
-    /// The title's words, or `view` in their place where the page declares one.
-    private func showTitle(_ shown: String, or view: WebDOMView?, repeating name: String?) {
-        if let titleView, titleView !== view, !titleView.isReleased { WebRelay.detach(titleView.node) }
-        titleView = view
-        if let view { WebRelay.insert(view.node, into: title.node, at: 0) }
-        WebRelay.setText(words.node, view == nil ? shown : "")
-        words.setShown(view == nil)
-        title.setShown(view != nil || !shown.isEmpty)
-        title.attribute("data-repeats", view == nil && shown == name ? "" : nil)
-        title.attribute("data-holds-view", view == nil ? nil : "")
-    }
-
-    /// Follows what the user does to one of the bar's own buttons - the pointer over it, a press - and shows it
-    /// in the look the application's style for every toolbar button gives that state (`BarOwnButtons`). A finger
-    /// hovers over nothing.
-    /// Design: docs/design/platforms/web/pages.md#a-bars-items-in-the-applications-look
-    private func followUser(_ button: WebDOMView) {
-        let key = ObjectIdentifier(button)
-        let moves: [(String, (inout (pressed: Bool, over: Bool)) -> Void)] = [
-            ("pointerenter", { $0.over = true }), ("pointerleave", { $0 = (false, false) }),
-            ("pointerdown", { $0.pressed = true }), ("pointerup", { $0.pressed = false }),
-            ("pointercancel", { $0.pressed = false }),
-        ]
-        for (said, move) in moves {
-            button.listen(said) { [weak self, weak button] in
-                guard let self, let button, said != "pointerenter" || WebRelay.eventPointer.kind != .touch else { return }
-                move(&ownStates[key, default: (false, false)])
-                showOwnLook(button)
-            }
-        }
-    }
-
-    /// One of the bar's own buttons in the look its user's state gives it.
-    private func showOwnLook(_ button: WebDOMView) {
-        let state = ownStates[ObjectIdentifier(button)] ?? (false, false)
-        let look = BarOwnButtons.look(pressed: state.pressed, pointerOver: state.over)
-        button.showBarLook { look[$0] }
+    private func showTitle(_ shown: String, repeating name: String?) {
+        WebRelay.setText(words.node, shown)
+        title.setShown(!shown.isEmpty)
+        title.attribute("data-repeats", shown == name ? "" : nil)
     }
 
     private func glyph(_ button: WebDOMView, _ glyph: String, label: String) {
@@ -373,13 +332,13 @@ final class WebWindowBar: WebDOMView {
     }
 
     override func release() {
-        for listener in [scrolled.page, scrolled.side] { if let listener { WebRelay.forget(listener) } }
         for button in buttons.values { button.release() }
         for group in groups + sideGroups { group.release() }
         for shape in glyphs { shape.release() }
+        search.release()
         let parts = [
-            toggle, back, closer, more, sideMore, name, heading, mark, brand, words, title, leading, trailing,
-            sideLeading, sideTrailing, side, start, lead,
+            toggle, back, closer, more, sideMore, name, heading, mark, brand, words, title,
+            leading, trailing, sideLeading, sideTrailing, side, start, lead,
         ]
         for part in parts {
             part.release()

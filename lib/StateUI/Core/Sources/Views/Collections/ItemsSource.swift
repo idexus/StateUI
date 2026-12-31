@@ -24,7 +24,7 @@ final class ItemsSource<ID: Hashable>: ItemsViews {
         case item(Int, Int)
     }
 
-    private let sections: [Section<ID>]
+    private let sections: [ItemsSection<ID>]
     private var header: (any View)?
     private var footer: (any View)?
     private var finished = false
@@ -35,10 +35,11 @@ final class ItemsSource<ID: Hashable>: ItemsViews {
     private var places: [String: Place] = [:]
     private var order: [String: Int] = [:]
     private var ordered: [String] = []
-    private var identities: [ID: String] = [:]
+    private var occurrences: [ID: [String]] = [:]
+    private(set) var ambiguous: Set<String> = []
 
     /// The source of `sections`; a list with no sections is one section standing for none.
-    init(sections: [Section<ID>]) {
+    init(sections: [ItemsSection<ID>]) {
         self.sections = sections
     }
 
@@ -59,26 +60,27 @@ final class ItemsSource<ID: Hashable>: ItemsViews {
 
         let names = sectionNames(book: book)
         let reserved = Set(book.items.values.flatMap { $0 })
-        var stood: [ID: [String]] = [:]
 
         var built: [ItemsEntries.Section] = []
         for (number, section) in sections.enumerated() {
             var items: [String] = []
             for place in 0..<section.count {
                 let id = section.identify(place)
-                let occurrence = stood[id]?.count ?? 0
+                let occurrence = occurrences[id]?.count ?? 0
                 if occurrence > 0 {
-                    complain("an ItemsView holds the same item twice, \"\(Self.words(String(describing: id)))\"; give each its own identity")
+                    complain("an ItemsView holds the same item twice, \"\(Self.words(String(describing: id)))\"; give each its own identity",
+                        code: .repeatedIdentity)
                 }
                 let identity: String
                 if let earlier = book.items[id], earlier.indices.contains(occurrence) {
                     identity = earlier[occurrence]
                 } else {
-                    let proposed = stood[id]?.first ?? (id as? String).map { Self.words($0) } ?? book.item()
+                    let proposed = occurrences[id]?.first ?? (id as? String).map { Self.words($0) } ?? book.item()
                     identity = free(proposed, avoiding: reserved)
                 }
-                stood[id, default: []].append(identity)
-                identities[id] = identities[id] ?? identity
+                if occurrence == 1, let first = occurrences[id]?.first { ambiguous.insert(first) }
+                if occurrence > 0 { ambiguous.insert(identity) }
+                occurrences[id, default: []].append(identity)
                 places[identity] = .item(number, place)
                 items.append(identity)
             }
@@ -98,7 +100,7 @@ final class ItemsSource<ID: Hashable>: ItemsViews {
         for (position, identity) in ordered.enumerated() {
             order[identity] = position
         }
-        book.items = stood
+        book.items = occurrences
     }
 
     /// Each section's token, kept by id and occurrence. An unkeyed section uses its position; every new name is
@@ -113,7 +115,8 @@ final class ItemsSource<ID: Hashable>: ItemsViews {
         for (number, key) in keys.enumerated() {
             let occurrence = stood[key]?.count ?? 0
             if occurrence > 0 {
-                complain("two sections of an ItemsView share the id \"\(Self.words(String(describing: key.base)))\"; give each its own")
+                complain("two sections of an ItemsView share the id \"\(Self.words(String(describing: key.base)))\"; give each its own",
+                    code: .repeatedIdentity)
             }
             let name: String
             if let earlier = book.sections[key], earlier.indices.contains(occurrence) {
@@ -178,12 +181,20 @@ final class ItemsSource<ID: Hashable>: ItemsViews {
     /// The item an identity names; nil for a header, a footer or none.
     func id(for identity: String) -> ID? {
         guard case .item(let section, let place) = places[identity] else { return nil }
+        guard !ambiguous.contains(identity) else { return nil }
         return sections[section].identify(place)
     }
 
-    /// The identity of each of `ids` the list holds, in the order they show: one a value, where it stands first.
+    func tokens(for id: ID) -> [String] {
+        occurrences[id] ?? []
+    }
+
+    /// Only unique targets can be selected. Keep the order in which the list shows them.
     func identities(of ids: some Sequence<ID>) -> [String] {
-        ids.compactMap { identities[$0] }.sorted { (order[$0] ?? 0) < (order[$1] ?? 0) }
+        ids.compactMap { id -> String? in
+            guard let matches = occurrences[id], matches.count == 1 else { return nil }
+            return matches[0]
+        }.sorted { (order[$0] ?? 0) < (order[$1] ?? 0) }
     }
 
     /// The positions `identities` stand at in this build.

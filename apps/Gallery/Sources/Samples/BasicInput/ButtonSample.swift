@@ -9,8 +9,7 @@ struct ButtonSample: SampleContent, ExampleContent {
 
     static let id = "button"
     static let title = "Button"
-    static let summary = "A tappable button wired to a click, with an outlined "
-        + "one, a disabled one and one whose words wrap."
+    static let summary = "A button and its click: with a picture, outlined, disabled and with words that wrap."
 
     // listing: ButtonSample
     var body: some View {
@@ -18,36 +17,41 @@ struct ButtonSample: SampleContent, ExampleContent {
             // The count is read here, so a click builds this closure again.
             DebugInfoLabel()
 
-            Button("Increment")
-                .horizontalAlignment(.center)
-                .onClicked { counter += 1 }
+            Button("Increment") { counter += 1 }
+                .alignment(horizontal: .center)
 
             Text("Clicked \(counter) time(s)")
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
-            Button("Outlined")
+            // Words with a picture: the button's label.
+            Button {
+                counter += 1
+            } label: {
+                Label("Add one", icon: .add)
+            }
+            .alignment(horizontal: .center)
+
+            Button("Outlined") { counter += 1 }
                 .background(.transparent)
                 .textColor(Palette.accent)
                 .stroke(Palette.accent)
                 .lineWidth(1)
-                .shape(.capsule)   // listing: keep
+                .shape(.capsule)
                 .padding(horizontal: 20, vertical: 10)
-                .horizontalAlignment(.center)
-                .onClicked { counter += 1 }
+                .alignment(horizontal: .center)
 
-            Button("Disabled")
+            Button("Disabled") { counter += 1 }
                 .isEnabled(false)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
-            Switch("Wrap the long words", isOn: $wraps)
-                .horizontalAlignment(.center)
+            Toggle("Wrap the long words", isOn: $wraps).kind(.switch)
+                .alignment(horizontal: .center)
 
             // Wrapped, the words stand on as many lines as the width leaves them; else they are cut short.
-            Button("Words enough to stand on more than one line")
+            Button("Words enough to stand on more than one line") { counter += 1 }
                 .lineBreak(wraps ? .wordWrap : .tailTruncation)
                 .width(180)
-                .horizontalAlignment(.center)
-                .onClicked { counter += 1 }
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }

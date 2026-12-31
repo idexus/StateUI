@@ -24,7 +24,7 @@ final class InspectorModel {
     /// that show it read.
     @State var revision = 0
 
-    /// The render chosen, by its number.
+    /// The render selected, by its number.
     @State var selected: Int? = nil
 
     /// Whether the inspectors show what the library complained of, rather than the renders.
@@ -37,20 +37,30 @@ final class InspectorModel {
     /// Whether a rebuild is already asked for.
     private var asking = false
 
+    /// The renders the inspectors held as they paused; nil while they record.
+    private var held: [InspectedPass]?
+
+    /// The renders the inspectors show: those they held as they paused - a host logging records on - else every one
+    /// recorded.
+    var shownPasses: [InspectedPass] { held ?? Inspection.passes }
+
     private init() {}
 
     /// Whether any inspector shows, docked or in a window.
     var showing: Bool { !places.isEmpty || windows > 0 }
 
-    /// Holds recording, or takes it up again.
+    /// Holds recording, or takes it up again - never the host's log, which records for good once it takes the
+    /// passes as text.
     func pause() {
         paused.toggle()
-        Inspection.recording = !paused && showing
+        held = paused ? Inspection.passes : nil
+        Inspection.recording = Inspection.logging || (!paused && showing)
     }
 
     /// Forgets every render.
     func clear() {
         selected = nil
+        if held != nil { held = [] }
         Inspection.clear()
     }
 
@@ -87,7 +97,7 @@ final class InspectorModel {
         ]
         Inspection.landed = { [unowned self] in self.landed() }
         // A complaint comes on any thread; the inspectors hear of it on theirs.
-        Said.shared.onSaid { libraryTask { InspectorModel.shared.landed() } }
+        SaidOnce.shared.onSaid { libraryTask { InspectorModel.shared.landed() } }
 
         if !Inspection.recording && !paused {
             Inspection.start()
@@ -99,7 +109,7 @@ final class InspectorModel {
         guard !showing else { return }
 
         selected = nil
-        Said.shared.onSaid(nil)
+        SaidOnce.shared.onSaid(nil)
         Inspection.stop()
     }
 

@@ -25,7 +25,7 @@ final class StateUIShapeView extends View {
     static final int RECTANGLE = 0, ELLIPSE = 1, DRAWN = 2;
 
     /** A drawn command's kinds, as the Swift host numbers them, each followed by its points. */
-    // Swift: HostCurveCommand.Kind
+    // Swift: HostArclessCommand.Kind
     static final int MOVE = 0, LINE = 1, CUBIC = 2, QUADRATIC = 3, CLOSE = 4;
 
     private final StateUIBrush brush = new StateUIBrush();

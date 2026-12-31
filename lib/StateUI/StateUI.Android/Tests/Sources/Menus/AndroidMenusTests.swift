@@ -12,8 +12,9 @@ final class AndroidMenusTests: XCTestCase {
         [
             ("testAContextMenuIsWrittenAsTheUserAsksAndItsItemsRun", testAContextMenuIsWrittenAsTheUserAsksAndItsItemsRun),
             ("testAViewWhoseMenuGoesOffersNone", testAViewWhoseMenuGoesOffersNone),
-            ("testAViewWhoseHoldAndMenuGoTakesNoLongPress", testAViewWhoseHoldAndMenuGoTakesNoLongPress),
+            ("testAViewWhoseLongPressAndMenuGoTakesNone", testAViewWhoseLongPressAndMenuGoTakesNone),
             ("testEveryRowOfAShownMenuShowsItsWords", testEveryRowOfAShownMenuShowsItsWords),
+            ("testAHeadingStandsAsTheLinePartingItsSection", testAHeadingStandsAsTheLinePartingItsSection),
         ]
     }
 
@@ -23,22 +24,22 @@ final class AndroidMenusTests: XCTestCase {
     func testAContextMenuIsWrittenAsTheUserAsksAndItsItemsRun() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Text("Row").contextMenu {
-                    MenuItem("Duplicate").onClicked { heard.values.append("duplicate") }
+                    Button("Duplicate") { heard.values.append("duplicate") }
                     Menu("Move") {
-                        MenuItem("To the top").isEnabled(false).onClicked { heard.values.append("top") }
+                        Button("To the top") { heard.values.append("top") }.isEnabled(false)
                     }
-                    MenuSeparator()
-                    MenuItem("Remove").role(.destructive).onClicked { heard.values.append("remove") }
-                    MenuItem("Erase").role(.destructive).isEnabled(false).onClicked { heard.values.append("erase") }
+                    Separator()
+                    Button("Remove") { heard.values.append("remove") }.role(.destructive)
+                    Button("Erase") { heard.values.append("erase") }.role(.destructive).isEnabled(false)
                 }
             }
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
             XCTAssertTrue(Java.callBool(label.reference, JavaAPI.isLongClickable))
 
             let menu = TestMenus.empty()
-            label.menuOpening(menu.reference)
+            label.opensMenu(menu.reference)
             XCTAssertEqual(TestMenus.describe(menu), "Duplicate, Move [To the top (off)] | Remove (red), Erase (off)")
 
             for words in ["Duplicate", "To the top", "Remove", "Erase"] { TestMenus.choose(menu, words) }
@@ -47,12 +48,30 @@ final class AndroidMenusTests: XCTestCase {
         }
     }
 
+    /// A menu's heading stands on Android as the line parting its section - Android's menus head none - its words
+    /// left out.
+    func testAHeadingStandsAsTheLinePartingItsSection() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                Text("Row").contextMenu {
+                    Button("Copy") {}
+                    Text("Size")
+                    Button("Fit") {}
+                }
+            }
+            let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
+            let menu = TestMenus.empty()
+            label.opensMenu(menu.reference)
+            XCTAssertEqual(TestMenus.describe(menu), "Copy | Fit")
+        }
+    }
+
     /// The same view once its menu goes: no longer long-pressed for one, and written none.
     func testAViewWhoseMenuGoesOffersNone() throws {
         try onMainActor {
             let offers = State(wrappedValue: true)
-            let host = AndroidRenderer.running {
-                if offers.wrappedValue { return Text("Row").contextMenu { MenuItem("Duplicate") } }
+            let host = AndroidRuntime.running {
+                if offers.wrappedValue { return Text("Row").contextMenu { Button("Duplicate") } }
                 return Text("Row")
             }
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
@@ -62,21 +81,21 @@ final class AndroidMenusTests: XCTestCase {
             XCTAssertTrue(host.views(AndroidTextView.self).first === label, "the same view")
             XCTAssertFalse(Java.callBool(label.reference, JavaAPI.isLongClickable))
             let menu = TestMenus.empty()
-            label.menuOpening(menu.reference)
+            label.opensMenu(menu.reference)
             XCTAssertEqual(TestMenus.describe(menu), "")
         }
     }
 
     /// A view held, then given a menu, then neither - whichever went first - takes no long press: it is a text again.
-    func testAViewWhoseHoldAndMenuGoTakesNoLongPress() throws {
+    func testAViewWhoseLongPressAndMenuGoTakesNone() throws {
         try onMainActor {
             let holds = State(wrappedValue: true)
             let offers = State(wrappedValue: false)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 switch (holds.wrappedValue, offers.wrappedValue) {
-                case (true, false): return Text("Row").onHeld {}
-                case (true, true): return Text("Row").onHeld {}.contextMenu { MenuItem("Duplicate") }
-                case (false, true): return Text("Row").contextMenu { MenuItem("Duplicate") }
+                case (true, false): return Text("Row").onLongPressed {}
+                case (true, true): return Text("Row").onLongPressed {}.contextMenu { Button("Duplicate") }
+                case (false, true): return Text("Row").contextMenu { Button("Duplicate") }
                 case (false, false): return Text("Row")
                 }
             }
@@ -104,15 +123,15 @@ final class AndroidMenusTests: XCTestCase {
     /// A menu shown with lines between its groups shows every row's words, the first row of a group included.
     func testEveryRowOfAShownMenuShowsItsWords() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { Text("Row") }
+            let host = AndroidRuntime.running { Text("Row") }
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
             let popup = TestMenus.over(TestContext.window)
             Java.frame {
                 let menu = Java.callObject(popup.reference, JavaAPI.popupMenuItems)!
-                AndroidMenu.fill(menu, view: label, [
-                    .item(AndroidMenu.Item(text: "Duplicate")), .separator,
-                    .menu("File", isEnabled: true, [.item(AndroidMenu.Item(text: "Open"))]), .separator,
-                    .item(AndroidMenu.Item(text: "Remove")),
+                AndroidMenus.fill(menu, view: label, [
+                    .item(AndroidMenus.Item(text: "Duplicate")), .separator,
+                    .menu("File", isEnabled: true, [.item(AndroidMenus.Item(text: "Open"))]), .separator,
+                    .item(AndroidMenus.Item(text: "Remove")),
                 ])
             }
             Java.call(popup.reference, JavaAPI.showPopupMenu)

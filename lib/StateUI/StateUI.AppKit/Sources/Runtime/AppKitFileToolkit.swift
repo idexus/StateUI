@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIApple
 @_spi(Host) import StateUIHost
 
 /// AppKit's part of the files the user opens and saves and of what macOS launches (`HostActs.files`): AppKit's own
@@ -11,7 +12,7 @@ import AppKit
 /// Design: docs/design/platforms/appkit/runtime.md#files
 @MainActor
 final class AppKitFileToolkit: FileToolkit {
-    private unowned let renderer: AppKitRenderer
+    private unowned let runtime: AppKitRuntime
 
     /// The dialog showing now, where one is.
     private(set) var showing: AppKitFileDialog?
@@ -22,24 +23,28 @@ final class AppKitFileToolkit: FileToolkit {
     /// What the host held of a test's launches, in order: an address as written, a file by its path.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: AppKitRenderer) {
-        self.renderer = renderer
+    init(runtime: AppKitRuntime) {
+        self.runtime = runtime
     }
 
     func show(
         _ dialog: HostFileDialog, over window: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window) else {
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window) else {
             return nil
         }
         let asked = AppKitFileDialog(dialog, in: window)
         showing = asked
-        asked.ask(presenting: renderer.presentsWindows) { [weak self] chosen in
+        asked.ask(presenting: runtime.presentsWindows) { [weak self] chosen in
             self?.showing = nil
             answered(chosen)
         }
         return element
+    }
+
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        Task { @MainActor in answered(await DocumentWrite.replace(file, with: contents)) }
     }
 
     func read(_ file: ChosenFile, atMost maximum: Int?, answered: @escaping (Result<[UInt8], ActFailure>) -> Void) {

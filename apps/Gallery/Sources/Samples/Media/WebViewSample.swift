@@ -21,7 +21,7 @@ struct WebViewSample: SampleContent {
 }
 
 /// The browser: a URL source, the platform's history reported into bindings,
-/// and the four acts aimed at the view with `@Aim`.
+/// and the four acts called through the view's handle.
 private struct WebBrowserPart: ExampleContent {
     // listing: WebBrowserPart
     @State private var hasBack = false
@@ -29,7 +29,7 @@ private struct WebBrowserPart: ExampleContent {
     @State private var status = "nothing has loaded yet"
     @State private var answer = ""
 
-    @Aim(WebView.self) private var browser
+    @State private var browser = Control<WebView>()
 
     var body: some View {
         Grid {
@@ -39,19 +39,17 @@ private struct WebBrowserPart: ExampleContent {
                 DebugInfoLabel()
 
                 HStack {
-                    Button("Back")
+                    Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
                         .isEnabled(hasBack)
-                        .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
 
-                    Button("Forward")
+                    Button("Forward", policy: .ignoreWhileRunning) { try await browser.goForward() }
                         .isEnabled(hasForward)
-                        .onClicked(policy: .ignoreWhileRunning) { try await browser.goForward() }
 
-                    Button("Reload")
-                        .onClicked(policy: .ignoreWhileRunning) { try await browser.reload() }
+                    Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
                 }
                 .spacing(8)
-                .horizontalAlignment(.center)
+                .wraps(true)
+                .alignment(horizontal: .center)
             }
             .spacing(4)
             .gridRow(0)
@@ -59,7 +57,7 @@ private struct WebBrowserPart: ExampleContent {
             // The browser takes the `.fill` row - as tall as the window leaves -
             // and everything around it keeps its own height.
             WebView("https://example.com")
-                .aim(browser)
+                .control(browser)
                 // What the view calls itself to the server. Left unwritten it
                 // is the platform's own browser string.
                 .userAgent("StateUI Gallery")
@@ -79,20 +77,16 @@ private struct WebBrowserPart: ExampleContent {
                 .gridRow(1)
 
             Text(status)
-                .fontSize(12)
-                .fontFamily("Menlo")
+                .font(.monospaced.size(12))
                 .textColor(Palette.accent)
                 .gridRow(2)
 
-            Button("Title?")
-                .horizontalAlignment(.center)
-                .onClicked(policy: .ignoreWhileRunning) {
-                    answer = try await browser.evaluateJavaScript("document.title")
-                }
+            Button("Title?", policy: .ignoreWhileRunning) { answer = try await browser.evaluateJavaScript("document.title") }
+                .alignment(horizontal: .center)
                 .gridRow(3)
 
             Text(answer)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
                 .gridRow(4)
         }
@@ -105,16 +99,16 @@ private struct WebBrowserPart: ExampleContent {
         VStack {
             Text("Follow the page's own link, and Back lights up: `canGoBack` and "
                 + "`canGoForward` are reported into bindings after every navigation. "
-                + "Back, Forward, Reload and the title question are acts aimed at the "
-                + "view with `@Aim`.")
-                .fontSize(12)
+                + "Back, Forward, Reload and the title question are acts called through "
+                + "the view's handle.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.onProcessTerminated` reports what no button here can provoke: the "
                 + "platform runs web content in a process of its own and ends it when "
                 + "memory runs short, which leaves the view blank. `reload()` brings the "
                 + "page back.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -135,7 +129,7 @@ private struct WrittenInPlacePart: ExampleContent {
         Text("`WebView(html:)` shows HTML written in place, without the network. Web "
             + "content scrolls itself, which is why this page holds still and the view "
             + "fills the height the window gives it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

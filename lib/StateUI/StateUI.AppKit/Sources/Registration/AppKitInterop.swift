@@ -11,20 +11,20 @@ import AppKit
 ///
 /// An application says these once, before `AppKitHost.run(resourceDirectory:applicationIcon:)`,
 /// from its own host file. Nothing new reaches the core: an act arrives as the
-/// call the application already made through `application.call` or an `Aim`, and an
+/// call the application already made through `application.call` or a handle, and an
 /// event leaves as the raise every `HostEvents.on` already hears.
 ///
 /// The performers live here rather than on the performer itself because an
-/// application registers them before any renderer exists, and the renderer is
-/// what turns an aimed act's identity back into a view.
+/// application registers them before any runtime exists, and the runtime is
+/// what turns the identity an act on a control carries back into a view.
 @MainActor
 enum AppKitInterop {
-    /// The application's acts, performed where no act of the library's answers the call (`InteropActs`).
-    static let acts = InteropActs<NSView>()
+    /// The application's acts, performed where no act of the library's answers the call (`RegisteredActs`).
+    static let acts = RegisteredActs<NSView>()
 }
 
 /// The acts an application performs on this host - what its own calls,
-/// `application.call` and an `Aim`, reach.
+/// `application.call` and a control's handle, reach.
 ///
 /// Said once, from the application's AppKit head, before
 /// `AppKitHost.run(resourceDirectory:applicationIcon:)`.
@@ -38,7 +38,7 @@ public enum StateUIActs {
     /// anything else fails with the reason rather than running on a guess.
     ///
     ///     StateUIActs.add(GalleryContract.log) { line in
-    ///         Logger(subsystem: "com.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
+    ///         Logger(subsystem: "dev.stateui.gallery", category: "Gallery").notice("\(line, privacy: .public)")
     ///     }
     ///
     /// A second registration of an act replaces the first.
@@ -58,12 +58,12 @@ public enum StateUIActs {
         AppKitInterop.acts.add(act, perform)
     }
 
-    /// Performs an act AIMED at one of the application's own elements, when
-    /// the application calls it through an `Aim`.
+    /// Performs an act ON one of the application's own elements, when
+    /// the application calls it through the element's handle.
     ///
-    /// The aim puts the element's identity in argument 0 and this host turns
-    /// it back into the view its registration made - so the performer is
-    /// handed the view itself. An aim at nothing, or at an element no longer
+    /// The handle puts where the element stands in argument 0 and this host
+    /// turns it back into the view its registration made - so the performer
+    /// is handed the view itself. An act naming no element, or one no longer
     /// on screen, fails the call with that reason.
     ///
     ///     StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
@@ -235,10 +235,8 @@ public final class AppKitRegistration<Realized: ElementContract, Made: NSView> {
     /// no view of its own. `properties` and `events` are what the view realizes of each child - members of the child's
     /// contract or of a tier it wears; any other is left out, and said once.
     ///
-    ///     map.children(MarkerContract.self, properties: MarkerContract.location, events: MarkerContract.selected) {
-    ///         view, markers in
-    ///         view.show(markers)
-    ///     }
+    /// map.children(MapMarkerContract.self, properties: MapMarkerContract.location, events: MapMarkerContract.selected)
+    /// { view, markers in view.show(markers) }
     ///
     /// - Parameters:
     ///   - contract: the children's contract.

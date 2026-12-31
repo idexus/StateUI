@@ -1,7 +1,7 @@
-# revision 4.1
-Capsule.fill: ☑️ A figure's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-Ellipse.fill: ☑️ A figure's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-Path.fill: ☑️ A figure's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-Polygon.fill: ☑️ A figure's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-Polyline.fill: ☑️ A figure's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
-Rectangle.fill: ☑️ A figure's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+# revision 4.2
+Capsule.fill: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
+Ellipse.fill: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
+Path.fill: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
+Polygon.fill: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
+Polyline.fill: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.
+Rectangle.fill: ☑️ WinUI uses in-app acrylic at the fallback thickness for glass.

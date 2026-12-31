@@ -11,7 +11,7 @@ import CStateUIGTK
 @MainActor
 enum GTKInterop {
     /// The application's acts, performed where no act of the library's answers the call.
-    static let acts = InteropActs<GTKView>()
+    static let acts = RegisteredActs<GTKView>()
 }
 
 /// A control of the application's own on this host: an object that makes and holds the GTK widget it shows.
@@ -63,7 +63,7 @@ public enum StateUIControls {
     }
 }
 
-/// The acts an application performs on this host - what its own calls, `application.call` and an `Aim`, reach.
+/// The acts an application performs on this host - what its own calls, `application.call` and a control's handle, reach.
 ///
 /// Said once, from the application's GTK head, before `GTKHost.run()`.
 @MainActor
@@ -92,9 +92,9 @@ public enum StateUIActs {
         GTKInterop.acts.add(act, perform)
     }
 
-    /// Performs an act AIMED at one of the application's own elements, when the application calls it through an
-    /// `Aim`: the performer is handed the element's control. An aim at nothing, or at an element no longer on
-    /// screen, fails the call with that reason.
+    /// Performs an act ON one of the application's own elements, when the application calls it through the
+    /// element's handle: the performer is handed the element's control. An act naming no element, or one no
+    /// longer on screen, fails the call with that reason.
     ///
     ///     StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
     ///         bar.flash()
@@ -202,10 +202,8 @@ public final class GTKRegistration<Realized: ElementContract, Made: GTKControl> 
     /// child has no widget of its own. `properties` and `events` are what the control realizes of each child - members
     /// of the child's contract or of a tier it wears; any other is left out, and said once.
     ///
-    ///     map.children(MarkerContract.self, properties: MarkerContract.location, events: MarkerContract.selected) {
-    ///         control, markers in
-    ///         control.show(markers)
-    ///     }
+    /// map.children(MapMarkerContract.self, properties: MapMarkerContract.location, events: MapMarkerContract.selected)
+    /// { control, markers in control.show(markers) }
     ///
     /// - Parameters:
     ///   - contract: the children's contract.

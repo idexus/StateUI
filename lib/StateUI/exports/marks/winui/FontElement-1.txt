@@ -1,0 +1,53 @@
+# revision 9.1
+Button.fontAttributes: ✅
+Button.fontFamily: ✅
+Button.fontSize: ✅
+Button.fontWeight: ✅
+Button.isFontAutoScalingEnabled: ✅
+Button.textRole: ✅
+DatePicker.fontAttributes: ✅
+DatePicker.fontSize: ✅
+DatePicker.isFontAutoScalingEnabled: ✅
+DatePicker.textRole: ✅
+Picker.fontAttributes: ✅
+Picker.fontSize: ✅
+Picker.isFontAutoScalingEnabled: ✅
+Picker.textRole: ✅
+SearchField.fontFamily: ✅
+SearchField.fontWeight: ✅
+SearchField.textRole: ✅
+Text.fontFamily: ✅
+Text.fontWeight: ✅
+Text.textRole: ✅
+TextEditor.fontAttributes: ✅
+TextEditor.fontSize: ✅
+TextEditor.isFontAutoScalingEnabled: ✅
+TextEditor.textRole: ✅
+TextField.fontFamily: ✅
+TextField.fontWeight: ✅
+TextField.textRole: ✅
+TextSpan.fontAttributes: ✅
+TextSpan.fontFamily: ✅
+TextSpan.fontSize: ✅
+TextSpan.isFontAutoScalingEnabled: – WinUI scales a text's runs with the text: a run has no text scaling of its own.
+TextSpan.textRole: ✅
+TimePicker.fontAttributes: ✅
+TimePicker.fontSize: ✅
+TimePicker.isFontAutoScalingEnabled: ✅
+TimePicker.textRole: ✅
+Toggle.fontAttributes: ✅
+Toggle.fontFamily: ✅
+Toggle.fontSize: ✅
+Toggle.fontWeight: ✅
+Toggle.isFontAutoScalingEnabled: ✅
+Toggle.textRole: ✅
+ToolbarButton.fontFamily: – A bar's commands stand in WinUI's own look.
+ToolbarButton.fontWeight: – A bar's commands stand in WinUI's own look.
+ToolbarButton.textRole: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.fontAttributes: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.fontSize: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.isFontAutoScalingEnabled: – A bar's commands stand in WinUI's own look.
+ToolbarLabel.textRole: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.fontFamily: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.fontWeight: – A bar's commands stand in WinUI's own look.
+ToolbarToggle.textRole: – A bar's commands stand in WinUI's own look.

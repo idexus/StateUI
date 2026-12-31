@@ -10,7 +10,7 @@
 ///     …
 ///     VStack { … }.opacity($fade)
 ///     …
-///     $fade.journey.move(to: 0.1, .eased(.milliseconds(400), curve: .cubicOut))
+///     try $fade.motionChannel?.move(to: 0.1, .eased(.milliseconds(400)))
 ///
 /// `In` curves start slowly, `Out` curves end slowly, and `InOut` curves do
 /// both: `.cubicOut` suits something arriving on screen, `.cubicIn` something
@@ -50,5 +50,5 @@ public enum Easing: Int32, Sendable {
     /// Overshoots the target and comes back to it.
     case backOut = 10
 
-    var propValue: PropValue { .enumeration(rawValue) }
+    var memberValue: MemberValue { .enumeration(rawValue) }
 }

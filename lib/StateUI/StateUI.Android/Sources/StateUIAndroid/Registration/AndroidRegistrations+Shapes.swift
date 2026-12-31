@@ -10,7 +10,7 @@ extension AndroidRegistrations {
     static func shapes(_ registry: Registry<AndroidView>) {
         registry.add(RectangleContract.self, create: { _ in AndroidShapeView() }) { shape in
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
-                draw(view, values, .rectangle(values[RectangleContract.cornerRadius]))
+                draw(view, values, .rectangle(values.clockwiseCorners))
             }
         }
         registry.add(EllipseContract.self, create: { _ in AndroidShapeView() }) { shape in
@@ -18,7 +18,7 @@ extension AndroidRegistrations {
         }
         registry.add(CapsuleContract.self, create: { _ in AndroidShapeView() }) { shape in
             shape.applies(
-                ShapeMembers.filledMembers) { view, values in draw(view, values, .rectangle(BoxArithmetic.capsule)) }
+                ShapeMembers.filledMembers) { view, values in draw(view, values, .rectangle(BoxArithmetic.clockwise(BoxArithmetic.capsule))) }
         }
         registry.add(LineContract.self, create: { _ in AndroidShapeView() }) { shape in
             shape.applies(ShapeMembers.members, LineContract.from, LineContract.to) { view, values in
@@ -26,8 +26,8 @@ extension AndroidRegistrations {
             }
         }
         registry.add(PathContract.self, create: { _ in AndroidShapeView() }) { shape in
-            shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
-                draw(view, values, .path(values[PathContract.data] ?? ""))
+            shape.applies(ShapeMembers.corneredMembers, PathContract.geometry) { view, values in
+                draw(view, values, .path(values[PathContract.geometry]?.arcsAsCubics ?? []))
             }
         }
         registry.add(PolygonContract.self, create: { _ in AndroidShapeView() }) { shape in
@@ -54,11 +54,11 @@ extension AndroidRegistrations {
     private static func draw<Realized: ElementContract>(
         _ view: AndroidShapeView, _ values: ElementValues<Realized>, _ geometry: AndroidShapeView.Geometry
     ) {
-        let transform = values[ShapeContract.geometryTransform]?.propValue.values?.compactMap(\.number)
+        let transform = values[ShapeContract.geometryTransform]?.memberValue.values?.compactMap(\.number)
         view.draw(
             geometry,
-            fill: HostMaterial(values[FilledShapeContract.fill]?.propValue).painted,
-            stroke: values[ShapeContract.stroke]?.propValue,
+            fill: HostMaterial(values[FilledShapeContract.fill]?.memberValue).painted,
+            stroke: values[ShapeContract.stroke]?.memberValue,
             lineWidth: values[ShapeContract.lineWidth] ?? 1,
             dashes: values[ShapeContract.dash] ?? [],
             dashOffset: values[ShapeContract.dashPhase] ?? 0,

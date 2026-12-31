@@ -9,7 +9,7 @@ can - the display link, the views, and the scenes around them.
 
 ## The UIKit runtime
 
-`UIKitRenderer` owns the runtime's elements as every runtime does: the runtime
+`UIKitRuntime` owns the runtime's elements as every runtime does: the runtime
 (`HostRuntime`), its frame clock - a `CADisplayLink` running only while
 something holds it - and the roster of the windows it shows. The core is
 turned as on every Apple host: after each pass of the main run loop where it
@@ -38,7 +38,7 @@ the page the user sees the scene's title. A window the tree lets go of lets
 its scene go with it. The application's `Info.plist`
 says it supports many scenes, so an iPad opens as many as the user asks for.
 
-A scene iOS connects is one of four (`UIKitRenderer.connect`):
+A scene iOS connects is one of four (`UIKitRuntime.connect`):
 
 - the session of a window standing, which iPadOS let go of in the background,
   brings that window back;
@@ -75,6 +75,12 @@ application's other windows behind it. One standing on the screen beside it
 is left where and as big as it is - brought back, iPadOS would stand it in
 the closing window's place, at its size.
 
+An iPhone shows its one scene whatever the application closes, and an
+application leaves it at no word of its own: the window gone, the scene would
+stay black, no link and no return of the user's bringing anything in it. So a
+new window stands in it at once, as at launch, the record of the one closed
+taken out of the session (`UIKitRuntime.standAnew`).
+
 The trap: the scene of a window the tree lets go of is destroyed, and iPadOS
 ends the process once an application's last scene is destroyed. A host whose
 windows do not own their scenes (`ownsScenes` off) - the tests' host, which
@@ -86,7 +92,7 @@ so its windows only leave it.
 A scene's delegate hears the links it is asked to open: those it connects with
 (`UIScene.ConnectionOptions.urlContexts`) and those a running scene is handed
 (`scene(_:openURLContexts:)`), each named by the scene's window where it
-stands. The application's delegate, `StateUIApplicationDelegate`, is open: an
+stands. The application's delegate, `UIKitApplicationDelegate`, is open: an
 application whose SDK asks for a delegate subclasses it, calling `super` where
 it overrides, and hands it to `UIKitHost.run(delegate:)`.
 
@@ -145,7 +151,7 @@ of the driver's own name, as the simulator's general one is the Mac's too.
 
 What the user shares is offered in UIKit's activity sheet over what the window
 shows - from its middle on an iPad, a popover with no arrow: the words and the
-address as its items, the answer whether the user completed an activity. It
+address as its items. The activity reports completion, cancellation or failure. It
 passes over the window as a question does (pages.md#what-passes-over-the-sheets):
 answered, it tells the window's root, so what waits after it comes.
 

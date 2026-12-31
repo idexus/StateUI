@@ -9,16 +9,23 @@ import CStateUIWinUI
 /// around them.
 /// Design: docs/design/platforms/winui/controls.md#words
 extension WinUIView {
+    /// The family `look` says by the name XAML's `FontFamily` takes: a name the tree gives, Consolas for the
+    /// platform's family of letters one width and `XamlAutoFontFamily` for its own font said; nil where it says none.
+    /// Design: docs/design/platforms/winui/controls.md#a-fonts-family
+    static func familyName(_ look: TextLook) -> String? {
+        look.familyName(monospaced: "Consolas", system: "XamlAutoFontFamily")
+    }
+
     /// The font a look gives (`TextMembers.look`): its style's size and weight on WinUI's type ramp under the size
     /// and weight it gives, its slant, its digits and its family - the platform's where it says nothing. Answers the size the
     /// words stand at, nil for the platform's.
-    /// Design: docs/design/platforms/winui/controls.md#a-text-style
+    /// Design: docs/design/platforms/winui/controls.md#a-text-role
     @discardableResult
     func setFont(_ look: TextLook) -> Double? {
-        let (size, weight) = look.standing(styleSize: look.style?.winUISize, styleWeight: look.style?.winUIWeight)
+        let (size, weight) = look.standing(roleSize: look.role?.winUISize, roleWeight: look.role?.winUIWeight)
         stateui_winui_set_font(
             handle, size ?? 0, Int32(weight?.number ?? 0), look.attributes.contains(.italic),
-            look.attributes.contains(.monospacedDigits), look.family ?? "")
+            look.attributes.contains(.monospacedDigits), Self.familyName(look) ?? "")
         return size
     }
 
@@ -49,7 +56,7 @@ extension WinUIView {
     }
 
     /// The words' color; nil puts back the platform's.
-    func setForeground(_ color: HostValue?) {
+    func setForeground(_ color: MemberValue?) {
         let argb = color?.argb
         stateui_winui_set_foreground(handle, argb != nil, argb ?? 0)
     }
@@ -58,9 +65,12 @@ extension WinUIView {
     /// WinUI turns with the whole control right to left.
     /// Design: docs/design/host/layout.md#right-to-left
     func setPadding(_ padding: Insets?) {
+        wordsPadding = padding
         let room = padding ?? Insets(0)
         stateui_winui_set_padding(
             handle, padding != nil, Self.held(room.start), Self.held(room.top), Self.held(room.end), Self.held(room.bottom))
+        // A button's padding stands in its words' margin while their frame stands.
+        paddingChanged()
     }
 
     /// How the words look, as WinUI holds it.
@@ -71,7 +81,7 @@ extension WinUIView {
     }
 }
 
-extension TextStyle {
+extension TextRole {
     /// The style's size on WinUI's type ramp, in DIPs: the TitleLarge, Title, Subtitle, BodyStrong, Body and Caption
     /// text block styles - the largest title WinUI's own pages head with, as the other platforms' largest is; its
     /// Display is twice that.

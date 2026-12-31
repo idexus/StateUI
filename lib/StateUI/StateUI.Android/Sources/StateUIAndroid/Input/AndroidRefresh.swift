@@ -23,7 +23,7 @@ final class AndroidRefresh {
 
     /// A pull to refresh telling the host a pull as the view numbered `number`'s.
     init(number: Int64) {
-        layout = Java.new(JavaAPI.refresh, JavaAPI.newRefresh, .object(AndroidRenderer.context), .long(number))
+        layout = Java.new(JavaAPI.refresh, JavaAPI.newRefresh, .object(AndroidRuntime.context), .long(number))
     }
 
     /// The pull offered, or not, and its spinner showing as the element says.

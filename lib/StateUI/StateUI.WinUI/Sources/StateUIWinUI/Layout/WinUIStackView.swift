@@ -4,11 +4,13 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A VStack or an HStack: the host layer's stack arithmetic over the relay's panel.
+/// A stack: the host layer's stack arithmetic over the relay's panel.
 @MainActor
 final class WinUIStackView: WinUITravelingLayout {
     /// The axis the stack runs along.
-    let axis: StackArithmetic.Axis
+    var orientation: Orientation {
+        didSet { if orientation != oldValue { invalidateMeasurements() } }
+    }
 
     /// The room between two children, in DIPs.
     var spacing = 0.0 {
@@ -20,31 +22,33 @@ final class WinUIStackView: WinUITravelingLayout {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
 
-    /// Whether a row stands on one line or wraps, and the room between its lines.
+    /// Whether the stack stands on one line or wraps, and the room between its lines.
     var lines = StackArithmetic.Lines.one {
         didSet { if lines != oldValue { invalidateMeasurements() } }
     }
 
-    init(axis: StackArithmetic.Axis) {
-        self.axis = axis
+    init(orientation: Orientation) {
+        self.orientation = orientation
         super.init()
     }
 
     override func firstBaseline(width: Double?) -> Double? {
         let size = naturalSize(width: width)
         return StackArithmetic.firstBaseline(
-            of: items, axis: axis, spacing: spacing, lines: lines, padding: padding,
+            of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding,
             in: Rect(x: 0, y: 0, width: size.width, height: size.height))
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
-        StackArithmetic.size(of: items, axis: axis, spacing: spacing, lines: lines, padding: padding, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        StackArithmetic.size(of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding,
+            width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {
-        beginArrangement(width: bounds.width)
+        beginArrangement(width: bounds.width, height: bounds.height)
         let places = StackArithmetic.places(
-            of: items, axis: axis, spacing: spacing, lines: lines, padding: padding, in: bounds, direction: direction)
+            of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding, in: bounds,
+            direction: direction)
         for (item, place) in zip(items, places) {
             if let place { self.place(item, at: place) }
         }

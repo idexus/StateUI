@@ -59,7 +59,7 @@ public struct ColorPicker: ElementView, ColorPickerProperties, FocusElement {
 
     /// The color from a state carried both ways.
     func color(_ state: Binding<Color>) -> Modified {
-        journey(ColorPickerContract.color.token, by: state)
+        animated(ColorPickerContract.color.token, by: state)
     }
 
     // MARK: Events
@@ -74,10 +74,5 @@ public struct ColorPicker: ElementView, ColorPickerProperties, FocusElement {
     /// again while a run is under way.
     public func onColorChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Color>) -> Modified {
         onEvent(ColorPickerContract.colorChanged, policy: policy, handler)
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onColorChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Color>) -> Modified {
-        onEvent(ColorPickerContract.colorChanged, gate: gate, handler)
     }
 }

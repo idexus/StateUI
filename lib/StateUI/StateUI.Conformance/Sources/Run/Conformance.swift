@@ -38,13 +38,16 @@
     /// case to `log`, or, where none is given, saying each as it ends - its place in the run and how long it took
     /// (`HostLog.note`); the verdict on each member its cases prove - ✅, ☑️ or ✓ where a passing case proved it, –
     /// where the host's family never has it, 🧩 where it is the application's, ❌ with the first failure where a case
-    /// failed, and why it stays empty otherwise - the worst its cases gave.
+    /// failed, · with why where the driver cannot yet do or read what a case needs, and why it stays empty
+    /// otherwise - the worst its cases gave.
     @discardableResult
     public static func run(
         _ family: any ConformanceFamily.Type, part: Part = .whole, on driver: any HostDriver,
-        report: @escaping (Failure) -> Void, log: ((String) -> Void)? = nil
+        report: @escaping (ExpectationFailure) -> Void, log: ((String) -> Void)? = nil
     ) -> [HostVerdict] {
-        let held = family.cases.indices.filter(part.holds)
+        // A family writes its cases anew at each asking.
+        let cases = family.cases
+        let held = cases.indices.filter(part.holds)
         let progress = HostLog(host: driver.host)
         // The register is the host's whole registry read: once a run, not once a case.
         let register = driver.register
@@ -52,7 +55,7 @@
         // What the cases that do not apply on this host say: each gives way to any other case's word.
         var inapplicable: [HostVerdict] = []
         for (place, index) in held.enumerated() {
-            let each = family.cases[index]
+            let each = cases[index]
             let title = "Conformance \(driver.host) · \(family.name)/\(each.name)"
             let began = ContinuousClock.now
             let tell = { (line: String) in
@@ -60,19 +63,19 @@
                 progress.note("[\(place + 1)/\(held.count)] \(line) in \(Self.milliseconds(since: began)) ms")
             }
             guard !each.proves.isEmpty else {
-                report(Failure(message: "\(title) proves no member of the contract", file: #filePath, line: #line))
+                report(ExpectationFailure(message: "\(title) proves no member of the contract", file: #filePath, line: #line))
                 continue
             }
-            let outcome = Outcome(proving: each.proves, needing: each.needs, on: register)
-            verdicts += outcome.facts
-            if let reason = outcome.reason {
+            let judgment = CaseJudgment(proving: each.proves, needing: each.needs, on: register)
+            verdicts += judgment.facts
+            if let reason = judgment.reason {
                 tell("\(title): \(reason)")
                 continue
             }
             switch run(each, as: title, on: driver, report: report) {
             case .passed(let byHost):
                 tell("\(title): passed")
-                verdicts += outcome.proofs(byHost: byHost)
+                verdicts += judgment.proofs(byHost: byHost)
             case .cannot(let why):
                 tell("\(title): cannot \(why)")
                 verdicts += each.proves.map { $0.verdict(.cannot(why)) }
@@ -87,6 +90,16 @@
                 verdicts += each.proves.map { $0.verdict(.failed(message)) }
             }
         }
+        // Every case a gap nobody wrote down reads as a family proved: a host that draws the element and never
+        // registered its members would pass so.
+        // Design: docs/design/host/conformance.md#the-runner
+        let judgments = cases.map { CaseJudgment(proving: $0.proves, needing: $0.needs, on: register) }
+        if !judgments.contains(where: \.runs), let silent = judgments.lazy.compactMap(\.unsaid.first).first {
+            report(ExpectationFailure(
+                message: "Conformance \(driver.host) · \(family.name): no case runs, and the register says nothing of "
+                    + "\(silent) - register it, or write why it is not realized",
+                file: #filePath, line: #line))
+        }
         return HostVerdict.merged(verdicts + inapplicable)
     }
 
@@ -100,7 +113,7 @@
     /// proves on this host, and why; does not apply there, the platform holding nothing it needs, and why; proved
     /// its members absent there, and why; or failed, with its first failure.
     private enum Result {
-        case passed([Session.ByHost])
+        case passed([CaseHarness.ByHost])
         case cannot(String)
         case inapplicable(String)
         case absent(String)
@@ -109,23 +122,25 @@
 
     /// Runs one case.
     private static func run(
-        _ each: ConformanceCase, as title: String, on driver: any HostDriver, report: @escaping (Failure) -> Void
+        _ each: ConformanceCase, as title: String, on driver: any HostDriver, report: @escaping (ExpectationFailure) -> Void
     ) -> Result {
-        let session = Session(driver: driver, case: "\(each.name)", report: report)
+        let harness = CaseHarness(driver: driver, case: "\(each.name)", report: report)
         do {
-            try each.body(session)
-            if let unmet = session.unmet, session.failures == 0 { throw unmet }
-        } catch let cannot as DriverCannot where session.failures == 0 {
+            try each.body(harness)
+            if let unmet = harness.unmet, harness.failures == 0 { throw unmet }
+        } catch let cannot as DriverCannot where harness.failures == 0 {
             if let because = cannot.because ?? driver.platformHasNone[cannot.ability] {
                 return .inapplicable("\(cannot) - \(because)")
             }
             if let reason = driver.reason(cannot: cannot.ability) { return .cannot("\(cannot) - \(reason)") }
-            session.fail("the driver cannot \(cannot), and says nothing of why")
-        } catch let absence as Session.Absence where session.failures == 0 {
+            harness.fail("the driver cannot \(cannot), and says nothing of why")
+        } catch let absence as CaseHarness.Absence where harness.failures == 0 && each.mayProveAbsence {
             return .absent(absence.why)
+        } catch is CaseHarness.Absence where harness.failures == 0 {
+            harness.fail("proved its members absent, and never said it may: `mayProveAbsence`")
         } catch {
-            session.fail("threw \(error)")
+            harness.fail("threw \(error)")
         }
-        return session.firstFailure.map { .failed($0) } ?? .passed(session.byHost)
+        return harness.firstFailure.map { .failed($0) } ?? .passed(harness.byHost)
     }
 }

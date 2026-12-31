@@ -3,18 +3,18 @@
 
 @_spi(Host) import StateUI
 
-/// What an animation moves: a state's channel, a described property, or a layout's place.
+/// What an animation moves: a state's channel, a described property, a layout's place, or a sidebar's slide.
 @_spi(Host) public enum AnimationTarget: Hashable, Comparable {
     /// One run of the channel of the state with this number: lanes one write sent on together.
     case state(Int32, run: Int)
 
     /// A property a patch described, on one mounted element.
-    case described(DescribedKey)
+    case described(DescribedMotionKey)
 
     /// The place a layout gave the mounted element with this key.
     case placed(UInt64)
 
-    /// How far the sidebar of the split view mounted with this key has slid in.
+    /// How far the sidebar of the sidebar view mounted with this key has slid in.
     case slide(UInt64)
 
     /// States first, then described properties, then places, then slides; each in key order.
@@ -51,31 +51,51 @@
     public let velocity: [Double]
 
     /// The timing it runs under.
-    public let motion: Motion
+    public let law: MotionLaw
 
     /// When it began, in the frame clock's milliseconds.
     public let began: Double
 
     /// A animation from `from` to `destination`, begun at `began`.
-    public init(from: [Double], destination: [Double], velocity: [Double], motion: Motion, began: Double) {
+    public init(from: [Double], destination: [Double], velocity: [Double], law: MotionLaw, began: Double) {
         self.from = from
         self.destination = destination
         self.velocity = velocity
-        self.motion = motion
+        self.law = law
         self.began = began
+    }
+
+    /// At a transparent endpoint only opacity moves. Keep the visible RGB even across a retarget.
+    /// Design: docs/design/host/motion.md#described-motion
+    init(
+        from: [Double], destination: [Double], velocity: [Double], law: MotionLaw, began: Double,
+        colorsAt offsets: [Int]
+    ) {
+        var start = from, end = destination, speed = velocity
+        for offset in offsets {
+            let alpha = offset + 3
+            let fadesIn = start[alpha] <= 0
+            guard fadesIn != (end[alpha] <= 0) else { continue }
+            for lane in offset..<alpha {
+                if fadesIn { start[lane] = end[lane] }
+                else { end[lane] = start[lane] }
+                speed[lane] = 0
+            }
+        }
+        self.init(from: start, destination: end, velocity: speed, law: law, began: began)
     }
 
     /// Each lane's value and speed at `now`, and whether it has arrived.
     public func position(at now: Double) -> (value: [Double], velocity: [Double], rested: Bool) {
-        let sample = HostMotionLaw.sample(
-            motion, elapsed: max(0, now - began), from: from, destination: destination, velocity: velocity)
+        let sample = MotionLawArithmetic.sample(
+            law, elapsed: max(0, now - began), from: from, destination: destination, velocity: velocity)
         return (sample.value, sample.velocity, sample.rested)
     }
 
     /// Whether it starts where it ends, standing still: nothing to animate.
     public var arrives: Bool {
-        zip(from, destination).allSatisfy { abs($0 - $1) < HostMotionLaw.still }
-            && velocity.allSatisfy { abs($0) < HostMotionLaw.stillSpeed }
+        zip(from, destination).allSatisfy { abs($0 - $1) < MotionLawArithmetic.still }
+            && velocity.allSatisfy { abs($0) < MotionLawArithmetic.stillSpeed }
     }
 }
 
@@ -104,6 +124,9 @@
 
     /// Whether any animation is under way.
     public var isMoving: Bool { !animations.isEmpty }
+
+    /// How many animations are under way.
+    var entries: Int { animations.count }
 
     /// The animation under way for `target`.
     public func animation(for target: AnimationTarget) -> Animation? { animations[target] }

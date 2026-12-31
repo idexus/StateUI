@@ -16,7 +16,7 @@ final class UIKitTextViewTests: XCTestCase {
     /// Wrapped words held to some lines end the last with an ellipsis, wrapping at words as UIKit does then; words
     /// free of a limit wrap as they say, and a line cut stays cut.
     func testWrappedWordsHeldToSomeLinesEndWithAnEllipsis() {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Text("Words held to two lines").maximumLines(2)
                 Text("Words free of a limit")
@@ -34,7 +34,7 @@ final class UIKitTextViewTests: XCTestCase {
     /// right right to left - again as the direction turns; a button takes it as UIKit's leading side, which it turns.
     func testAPaddingsStartStandsWhereTheDirectionStarts() throws {
         let rightToLeft = State(wrappedValue: false)
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Text("Ada").padding(start: 16, top: 0, end: 2, bottom: 0)
                 Button("Go").padding(start: 16, top: 0, end: 2, bottom: 0)
@@ -57,7 +57,7 @@ final class UIKitTextViewTests: XCTestCase {
     func testSelectableWordsStandAsALabelsDo() {
         let label = UIKitTextView()
         let selectable = UIKitSelectableTextView()
-        for view in [label, selectable] as [any UIKitLabel] {
+        for view in [label, selectable] as [any UIKitTextWordsView] {
             view.setText("Some words, long enough to wrap onto a second line in a narrow room")
             view.setPadding(Insets(6))
         }
@@ -66,11 +66,41 @@ final class UIKitTextViewTests: XCTestCase {
         XCTAssertEqual(selectable.sizeThatFits(room).height, height, accuracy: 2, "the label's height")
         XCTAssertTrue(selectable.isSelectable && !selectable.isEditable, "selected, never edited")
 
-        selectable.setAlignment(horizontal: .start, vertical: .end)
+        selectable.setAlignment(horizontal: .start, vertical: .bottom)
         selectable.frame = CGRect(x: 0, y: 0, width: 200, height: height + 100)
         selectable.layoutIfNeeded()
         XCTAssertEqual(selectable.textContainerInset.top, 106, accuracy: 2, "at the room's foot, within the padding")
         XCTAssertEqual(selectable.sizeThatFits(room).height, height, accuracy: 2, "measured as it was")
+    }
+
+    /// The user's text size grows while the page stands: words wrapped in a narrow column stand taller, measured again
+    /// with the layout around them, and as tall as before once it comes back.
+    @MainActor
+    func testWordsStandTallerAsTheUsersTextSizeGrowsWhileThePageStands() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Text("Words that wrap in a narrow column").width(120)
+            }
+        }
+        defer { host.finish() }
+        let label = try XCTUnwrap(host.views(UIKitTextView.self).first)
+        let window = try XCTUnwrap(label.window)
+        let standing = label.frame.height
+        XCTAssertGreaterThan(standing, 0)
+        for grown in [true, false] {
+            if grown {
+                window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+            } else {
+                window.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+            }
+            window.updateTraitsIfNeeded()
+            host.settle { grown ? label.frame.height > standing * 1.5 : label.frame.height == standing }
+            if grown {
+                XCTAssertGreaterThan(label.frame.height, standing * 1.5, "grown")
+            } else {
+                XCTAssertEqual(label.frame.height, standing, "back")
+            }
+        }
     }
 
     /// A label resized draws its words again, whatever its height comes to: words drawn for one width and stretched
@@ -122,12 +152,12 @@ final class UIKitTextViewTests: XCTestCase {
         label.setText("Box")
         label.setPadding(Insets(12))
         label.frame = CGRect(x: 0, y: 0, width: 100, height: 60)
-        label.setBackground(Color(red: 255, green: 0, blue: 0).propValue)
+        label.setBackground(Color(red: 255, green: 0, blue: 0).memberValue)
         XCTAssertTrue(Self.draws(label, [255, 0, 0], at: CGPoint(x: 3, y: 3)), "a color, in the padding")
 
         label.setBackground(Brush.linearGradient([
             GradientStop(Color(red: 0, green: 0, blue: 255), 0), GradientStop(Color(red: 0, green: 0, blue: 255), 1),
-        ]).propValue)
+        ]).memberValue)
         // Core Animation renders a gradient a shade off its stops' color into a bitmap.
         let corner = CGPoint(x: 97, y: 57)
         XCTAssertTrue(Self.draws(label, [0, 0, 255], at: corner, tolerance: 60), "a brush, to its corner")

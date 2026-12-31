@@ -18,7 +18,7 @@ extension Node {
         _ event: ElementEvent<Owner, (repeat each Value)>,
         _ handler: @escaping @MainActor (repeat each Value) throws -> Void
     ) {
-        Wearing.takes(declaration, event)
+        guard WornMembers.takes(writtenContract, event) else { return }
         addHandler(event.token) {
             guard let values = MemberValues.carried(EventBuffer.current, by: event.name, as: repeat (each Value).self)
             else { return }
@@ -39,23 +39,8 @@ extension Node {
         policy: GatePolicy,
         _ handler: @escaping ValueEventHandler<repeat each Value>
     ) {
-        Wearing.takes(declaration, event)
-        addHandler(event.token, gate: .own(policy)) {
-            guard let values = MemberValues.carried(EventBuffer.current, by: event.name, as: repeat (each Value).self)
-            else { return }
-
-            try await handler(repeat each values)
-        }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public mutating func addHandler<Owner: WornContract, each Value: HostRepresentable>(
-        _ event: ElementEvent<Owner, (repeat each Value)>,
-        gate: Gate,
-        _ handler: @escaping ValueEventHandler<repeat each Value>
-    ) {
-        Wearing.takes(declaration, event)
-        addHandler(event.token, gate: .shared(gate)) {
+        guard WornMembers.takes(writtenContract, event) else { return }
+        addHandler(event.token, policy: policy) {
             guard let values = MemberValues.carried(EventBuffer.current, by: event.name, as: repeat (each Value).self)
             else { return }
 

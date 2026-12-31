@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A motion layout's arithmetic asked at an axis's keyframes alone - its ends, its snaps and the keyframes given -
-// the poses between them blended by identity, each asked once while what it was worked out with stands.
+// A custom layout's arithmetic asked at an axis's keyframes alone - its ends and the keyframes given, never the
+// interaction's snaps - the poses between them blended by identity, each asked once while what it was worked out with stands.
 
 import XCTest
 
@@ -34,33 +34,34 @@ final class LayoutKeyframeTests: XCTestCase {
     /// Two views: the first a hundred points across a unit of the phase and down by its square, the second ten
     /// points beside it, drawn over it at 7.
     private static func poses(_ phase: Double, gap: Double = 10) -> [Placement] {
-        [Placement(Rect(phase * 100, phase * phase * 10, 10, 10)),
-         Placement(Rect(phase * 100 + gap, 0, 10, 10), zIndex: 7)]
+        [Placement(Rect(x: phase * 100, y: phase * phase * 10, width: 10, height: 10)),
+         Placement(Rect(x: phase * 100 + gap, y: 0, width: 10, height: 10), zIndex: 7)]
     }
 
     /// The two views over `phase`, its axis declared as the test says.
     private func tree(
         _ phase: State<Double>, _ asked: Asked, gap: State<Double>? = nil,
-        _ declared: @escaping (MotionLayout<[Int], Int, Double>) -> MotionLayout<[Int], Int, Double>
+        _ declared: @escaping (Layout<[Int], Int, Double>) -> Layout<[Int], Int, Double>
     ) -> () -> Node {
         {
-            let layout = MotionLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+            let layout = Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
                 asked.phases.append(at)
                 return Self.poses(at, gap: gap?.wrappedValue ?? 10)
             }
-            .parameterMotion(.eased(.milliseconds(160), curve: .linear))
-            return declared(gap.map { layout.following($0.projectedValue) } ?? layout).node
+            return declared(gap.map { layout.following($0.projectedValue) } ?? layout)
+                .motionLaw(.eased(.milliseconds(160), curve: .linear), for: phase.projectedValue)
+                .node
         }
     }
 
-    /// The phase the host walks, set at `value`, and a frame after it.
+    /// The phase the host animates, set at `value`, and a frame after it.
     private func stand(_ worn: Int32, at value: Double) {
         moved(worn, to: value)
         bench.cycle()
     }
 
     private func worn(_ patch: HostPatch) throws -> Int32 {
-        try XCTUnwrap(patch.first(.motionLayout)?.driven?[.parameters]?.state)
+        try XCTUnwrap(patch.first(.layout)?.driven?[.parameters]?.state)
     }
 
     // MARK: - Asked at the keyframes
@@ -69,7 +70,7 @@ final class LayoutKeyframeTests: XCTestCase {
     /// to its pose at the next: half way down by the curve's ends, not by the arithmetic's square.
     func testTheArithmeticIsAskedAtTheKeyframesAlone() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
-        let built = tree(phase, asked) { $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .every(1)) }
+        let built = tree(phase, asked) { $0.axis(range: 0...2, keyframes: .every(1)).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).release(.projected(.eased(.milliseconds(400))))) }
         let worn = try worn(bench.laid(renders, built).patch)
 
         for value in [0.25, 0.5, 1.5, 1.75] { stand(worn, at: value) }
@@ -85,25 +86,23 @@ final class LayoutKeyframeTests: XCTestCase {
     /// arithmetic is asked and the poses between them are blended, and the host hears no hand for it.
     func testAnAxisOfKeyframesAloneMovesByTheProgram() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
-        let built = tree(phase, asked) { $0.axis(\.self, range: 0...2, keyframes: .every(1)) }
+        let built = tree(phase, asked) { $0.axis(range: 0...2, keyframes: .every(1)) }
         let laid = bench.laid(renders, built).patch
         let worn = try worn(laid)
-        let layout = try XCTUnwrap(laid.first(.motionLayout))
+        let layout = try XCTUnwrap(laid.first(.layout))
 
         for value in [0.25, 0.5, 1.5, 1.75] { stand(worn, at: value) }
         XCTAssertEqual(Set(asked.phases), [0, 1, 2])
         stand(worn, at: 0.5)
         XCTAssertEqual(bench.shown(renders.renderFromScratch(built()))[0].bounds.y, 5, accuracy: 1e-9, "blended")
 
-        XCTAssertNil(layout.props[.translationOrientation], "no hand moves it")
-        XCTAssertNil(layout.props[.pans])
-        XCTAssertNil(layout.events?[.translationUpdated], "no hand is heard")
+        XCTAssertTrue(layout.moved.isEmpty, "no hand moves it")
     }
 
     /// EACH POSE IS ASKED ONCE while what it was worked out with stands: frames to and fro ask nothing again.
     func testEachPoseIsAskedOnce() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
-        let built = tree(phase, asked) { $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .every(1)) }
+        let built = tree(phase, asked) { $0.axis(range: 0...2, keyframes: .every(1)).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).release(.projected(.eased(.milliseconds(400))))) }
         let worn = try worn(bench.laid(renders, built).patch)
 
         for value in [0.2, 0.4, 1.2, 0.6, 1.8, 0.1] { stand(worn, at: value) }
@@ -114,23 +113,26 @@ final class LayoutKeyframeTests: XCTestCase {
     func testAtAKeyframeThePoseIsTheArithmeticsOwn() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
         let built = tree(phase, asked) {
-            $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .every(1)).interpolation(.catmullRom)
+            $0.axis(range: 0...2, keyframes: .every(1)).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).release(.projected(.eased(.milliseconds(400))))).interpolation(.catmullRom)
         }
         let worn = try worn(bench.laid(renders, built).patch)
 
         stand(worn, at: 1)
-        XCTAssertEqual(bench.shown(renders.renderFromScratch(built())), PlacedRun(Self.poses(1)).placements)
+        XCTAssertEqual(bench.shown(renders.renderFromScratch(built())), Placements(Self.poses(1)).places)
     }
 
-    /// THE SNAPS AND THE ENDS ARE KEYFRAMES: a rest is never a blend.
-    func testTheSnapsAndTheEndsAreKeyframes() throws {
+    /// THE ENDS AND THE KEYFRAMES ARE ASKED, NOT THE SNAPS: a snap is the interaction's, declared apart, and a
+    /// rest at one the axis does not name among its keyframes is a blend.
+    func testTheEndsAndTheKeyframesAreAskedNotTheSnaps() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
         let built = tree(phase, asked) {
-            $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .endpoints, snaps: [1.5])
+            $0.axis(range: 0...2, keyframes: [1.5]).interaction(
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true)
+                    .range(0...2).snaps([0.5]).release(.projected(.eased(.milliseconds(400)))))
         }
         let worn = try worn(bench.laid(renders, built).patch)
 
-        stand(worn, at: 1)
+        stand(worn, at: 0.5)
         stand(worn, at: 1.75)
         XCTAssertEqual(Set(asked.phases), [0, 1.5, 2])
     }
@@ -139,7 +141,7 @@ final class LayoutKeyframeTests: XCTestCase {
     func testTheCurveIsTheLayouts() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
         let built = tree(phase, asked) {
-            $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .every(1)).interpolation(.catmullRom)
+            $0.axis(range: 0...2, keyframes: .every(1)).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).release(.projected(.eased(.milliseconds(400))))).interpolation(.catmullRom)
         }
         let worn = try worn(bench.laid(renders, built).patch)
 
@@ -152,13 +154,13 @@ final class LayoutKeyframeTests: XCTestCase {
     /// A NEW ROOM ASKS AGAIN: the poses were worked out in the old one.
     func testANewRoomAsksAgain() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
-        let built = tree(phase, asked) { $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .every(1)) }
+        let built = tree(phase, asked) { $0.axis(range: 0...2, keyframes: .every(1)).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).release(.projected(.eased(.milliseconds(400))))) }
         let patch = bench.laid(renders, built).patch
-        let (worn, fed) = (try worn(patch), try XCTUnwrap(patch.first(.motionLayout)?.driven?[.frame]?.state))
+        let worn = try worn(patch)
 
         stand(worn, at: 0.5)
         let before = asked.phases.count
-        moved(fed, to: [0, 0, 400, 300])
+        bench.room(400, 300)
         bench.cycle()
         XCTAssertEqual(Set(asked.phases.dropFirst(before)), [0, 1])
     }
@@ -167,7 +169,7 @@ final class LayoutKeyframeTests: XCTestCase {
     func testAFollowedStateAsksAgain() throws {
         let (phase, gap, asked, renders) = (State(wrappedValue: 0.0), State(wrappedValue: 10.0), Asked(), Renders())
         let built = tree(phase, asked, gap: gap) {
-            $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .every(1))
+            $0.axis(range: 0...2, keyframes: .every(1)).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).release(.projected(.eased(.milliseconds(400)))))
         }
         let worn = try worn(bench.laid(renders, built).patch)
 
@@ -182,53 +184,14 @@ final class LayoutKeyframeTests: XCTestCase {
     /// A NEW DESCRIPTION ASKS AGAIN: its arithmetic is another.
     func testANewDescriptionAsksAgain() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
-        let built = tree(phase, asked) { $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .every(1)) }
+        let built = tree(phase, asked) { $0.axis(range: 0...2, keyframes: .every(1)).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).release(.projected(.eased(.milliseconds(400))))) }
         let worn = try worn(bench.laid(renders, built).patch)
 
         stand(worn, at: 0.5)
         let before = asked.phases.count
-        _ = renders.render(built())
+        XCTAssertNotNil(bench.takes(renders.render(built())), "another program, the host's from now on")
         bench.cycle()
         XCTAssertEqual(Set(asked.phases.dropFirst(before)), [0, 1])
-    }
-
-    /// WHERE THE MOTION SET OUT ASKS AGAIN ONLY AN ARITHMETIC HANDED IT: the hand passing a snap sets the motion out
-    /// from there anew.
-    func testWhereTheMotionSetOutAsksAgainOnlyAnArithmeticHandedIt() {
-        for readsFrom in [false, true] {
-            Renderer.shared.clearStates()
-            let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
-            func built() -> Node {
-                let layout = readsFrom
-                    ? MotionLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at, _ in
-                        asked.phases.append(at)
-                        return Self.poses(at)
-                    }
-                    : MotionLayout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
-                        asked.phases.append(at)
-                        return Self.poses(at)
-                    }
-                return layout
-                    .axis(\.self, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...2, keyframes: .every(1),
-                          snaps: .every(1))
-                    .node
-            }
-            _ = bench.laid(renders, built)
-
-            // One description, as the hand moving builds none: the bench's own hand builds one a report.
-            guard let heard = renders.renderFromScratch(built()).first(.motionLayout)?.events?[.translationUpdated] else {
-                return XCTFail("the layout hears no hand")
-            }
-            func hand(_ gesture: GesturePhase, moved: Point = .zero) {
-                XCTAssertTrue(renders.fire(heard, with: MemberValues.encode(gesture, moved, Point.zero)))
-                bench.cycle()
-            }
-            hand(.began)
-            for _ in 0..<8 { hand(.changed, moved: Point(-20, 0)) }
-
-            let counted = Dictionary(asked.phases.map { ($0, 1) }, uniquingKeysWith: +)
-            XCTAssertEqual(counted[1] ?? 0, readsFrom ? 2 : 1, "asked at 1 \(readsFrom ? "again" : "once")")
-        }
     }
 
     // MARK: - The ends and the seam
@@ -237,7 +200,7 @@ final class LayoutKeyframeTests: XCTestCase {
     func testPastAnEndTheEndsLineGoesOn() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
         let built = tree(phase, asked) {
-            $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .every(1)).interpolation(.catmullRom)
+            $0.axis(range: 0...2, keyframes: .every(1)).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).release(.projected(.eased(.milliseconds(400))))).interpolation(.catmullRom)
         }
         let worn = try worn(bench.laid(renders, built).patch)
 
@@ -252,7 +215,7 @@ final class LayoutKeyframeTests: XCTestCase {
     /// past its one place still moves the views.
     func testAnAxisOfNoLengthIsAskedWhereItStands() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
-        let built = tree(phase, asked) { $0.axis(\.self, input: .scroll(.horizontal), range: 0...0, keyframes: .every(1)) }
+        let built = tree(phase, asked) { $0.axis(range: 0...0, keyframes: .every(1)).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...0).release(.projected(.eased(.milliseconds(400))))) }
         let worn = try worn(bench.laid(renders, built).patch)
 
         stand(worn, at: -0.25)
@@ -264,7 +227,7 @@ final class LayoutKeyframeTests: XCTestCase {
     func testAnAxisThatComesRoundBlendsAcrossItsSeam() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
         let built = tree(phase, asked) {
-            $0.axis(\.self, input: .scroll(.horizontal), range: 0...3, keyframes: .every(1), periodic: true)
+            $0.axis(range: 0...3, keyframes: .every(1), periodic: true).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...3).periodic(true).release(.projected(.eased(.milliseconds(400)))))
         }
         let worn = try worn(bench.laid(renders, built).patch)
 
@@ -282,12 +245,18 @@ final class LayoutKeyframeTests: XCTestCase {
     func testTwoAxesWithKeyframesAreALattice() throws {
         let (square, asked, renders) = (State(wrappedValue: Square()), Asked(), Renders())
         func built() -> Node {
-            MotionLayout([0], parameters: square.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0], parameters: square.projectedValue) { Text("\($0)") } placements: { _, at in
                 asked.squares.append(at)
-                return [Placement(Rect(100 * (at.x * at.x + at.y * at.y), 0, 10, 10))]
+                return [Placement(Rect(x: 100 * (at.x * at.x + at.y * at.y), y: 0, width: 10, height: 10))]
             }
-            .axis(\.x, input: .scroll(.horizontal), range: 0...1, keyframes: .endpoints)
-            .axis(\.y, input: .scroll(.vertical), range: 0...1, keyframes: .endpoints)
+            .axis(\.x, range: 0...1, keyframes: .endpoints)
+            .axis(\.y, range: 0...1, keyframes: .endpoints)
+            .interaction(
+                .simultaneous([
+                    Interaction.value(square.projectedValue.x, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1),
+                    Interaction.value(square.projectedValue.y, gesture: .translation(.vertical, unit: .frontItem)).reversed(true).range(0...1),
+                ])
+                    .release(.projected(.eased(.milliseconds(400)))))
             .node
         }
         let worn = try worn(bench.laid(renders, built).patch)
@@ -302,12 +271,17 @@ final class LayoutKeyframeTests: XCTestCase {
     func testAnAxisWithoutKeyframesStaysLive() throws {
         let (square, asked, renders) = (State(wrappedValue: Square()), Asked(), Renders())
         func built() -> Node {
-            MotionLayout([0], parameters: square.projectedValue) { Text("\($0)") } placements: { _, at in
+            Layout([0], parameters: square.projectedValue) { Text("\($0)") } placements: { _, at in
                 asked.squares.append(at)
-                return [Placement(Rect(100 * at.x, 100 * at.y, 10, 10))]
+                return [Placement(Rect(x: 100 * at.x, y: 100 * at.y, width: 10, height: 10))]
             }
-            .axis(\.x, input: .scroll(.horizontal), range: 0...1, keyframes: .endpoints)
-            .axis(\.y, input: .scroll(.vertical), range: 0...1)
+            .axis(\.x, range: 0...1, keyframes: .endpoints)
+            .interaction(
+                .simultaneous([
+                    Interaction.value(square.projectedValue.x, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1),
+                    Interaction.value(square.projectedValue.y, gesture: .translation(.vertical, unit: .frontItem)).reversed(true).range(0...1),
+                ])
+                    .release(.projected(.eased(.milliseconds(400)))))
             .node
         }
         let worn = try worn(bench.laid(renders, built).patch)
@@ -317,7 +291,7 @@ final class LayoutKeyframeTests: XCTestCase {
         let last = asked.squares.suffix(2)
         XCTAssertEqual(Set(last.map(\.x)), [0, 1])
         XCTAssertEqual(last.map(\.y), [0.3, 0.3])
-        XCTAssertEqual(bench.shown(renders.renderFromScratch(built()))[0].bounds, Rect(50, 30, 10, 10))
+        XCTAssertEqual(bench.shown(renders.renderFromScratch(built()))[0].bounds, Rect(x: 50, y: 30, width: 10, height: 10))
     }
 
     // MARK: - What is wrong
@@ -326,7 +300,7 @@ final class LayoutKeyframeTests: XCTestCase {
     func testAnInterpolationWithNoKeyframesIsSaid() {
         let (phase, asked) = (State(wrappedValue: 0.0), Asked())
         _ = Renders().render(tree(phase, asked) {
-            $0.axis(\.self, input: .scroll(.horizontal), range: 0...2).interpolation(.catmullRom)
+            $0.interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).release(.projected(.eased(.milliseconds(400))))).interpolation(.catmullRom)
         }())
 
         XCTAssertTrue(hasComplained("an interpolation and no axis with keyframes"))
@@ -336,7 +310,7 @@ final class LayoutKeyframeTests: XCTestCase {
     func testAWrappingAxisWithKeyframesAtItsEndsAloneIsSaid() {
         let (phase, asked) = (State(wrappedValue: 0.0), Asked())
         _ = Renders().render(tree(phase, asked) {
-            $0.axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .endpoints, periodic: true)
+            $0.axis(range: 0...2, keyframes: .endpoints, periodic: true).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).periodic(true).release(.projected(.eased(.milliseconds(400)))))
         }())
 
         XCTAssertTrue(hasComplained("keyframes at its ends alone"))

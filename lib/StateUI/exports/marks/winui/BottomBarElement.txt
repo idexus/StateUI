@@ -1,0 +1,7 @@
+# revision 2.1
+NavigationStack.bottomBarGroupSpacing: – A bar's commands stand in WinUI's own look.
+NavigationStack.bottomBarItemLook: – The bar's buttons keep WinUI's own look.
+SidebarView.bottomBarGroupSpacing: – A bar's commands stand in WinUI's own look.
+SidebarView.bottomBarItemLook: – The bar's buttons keep WinUI's own look.
+TabView.bottomBarGroupSpacing: – A bar's commands stand in WinUI's own look.
+TabView.bottomBarItemLook: – The bar's buttons keep WinUI's own look.

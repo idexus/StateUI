@@ -1,74 +1,185 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// `Button`'s own properties, shared by the control and its `Style<Button>`.
+/// What a `Button` and a `Link` share: a style may give either its picture, which its own `Label` stands over.
 public protocol ButtonProperties: PropertyContainer {}
 
-extension ButtonProperties {
-    /// The picture beside the caption - a file among the application's image
-    /// resources, by name; see `Image`. A button standing for its picture
-    /// alone keeps its words, which name it to assistive technology:
-    ///
-    ///     Button("Surprise me").icon("nav_surprise.png")
-    ///     Button("Delete").icon("trash.png").showsText(false)
-    public func icon(_ value: ImageSource) -> Modified {
-        setValue(IconElementContract.icon, value)
-    }
-
-    /// Which side of the caption the icon stands on. `.start`, the default,
-    /// is the side a line of text starts from, so it follows the layout
-    /// direction.
-    ///
-    ///     Button("Surprise me")
-    ///         .icon("nav_surprise.png")
-    ///         .iconPosition(.start)
-    ///         .iconSpacing(8)
-    public func iconPosition(_ value: IconPosition) -> Modified {
-        setValue(ButtonContract.iconPosition, value)
-    }
-
-    /// The gap between the icon and the caption, in device units.
-    public func iconSpacing(_ value: Double) -> Modified {
-        setValue(ButtonContract.iconSpacing, value)
-    }
-}
-
-/// A button with a caption, and a handler for the press.
+/// A button: its words, and its action - what choosing it does, the one thing a button is for.
 ///
 ///     @State private var counter = 0
 ///     …
-///     Button("Increment")
+///     Button("Increment") { counter += 1 }
 ///         .background(.cornflowerBlue)
 ///         .shape(.roundedRectangle(8))
-///         .onClicked { counter += 1 }
 ///
-/// A handler runs on the main actor. One that awaits passes through a gate,
-/// which says what a click does while it runs -
-/// `.onClicked(policy: .ignoreWhileRunning) { items = try await load() }` - and
-/// the interface goes on updating while it is suspended.
-public struct Button: ElementView, TextualElement, TrackingElement, FontElement, PaddingElement, BorderElement,
-    ContentModeElement, ButtonProperties, ButtonMenuElement, TextAndIconElement, FocusElement, PressElement,
-    ClickElement, ShortcutElement, LineBreakElement {
+/// An action runs on the main actor. One that awaits passes through a gate, which says what a click does while it
+/// runs - `Button("Load", policy: .ignoreWhileRunning) { items = try await load() }` - and the interface goes on
+/// updating while it is suspended. A button with a picture says it by a `Label` in place of its words:
+///
+///     Button(action: save) { Label("Save", icon: .save) }
+///
+/// `.shows(.iconOnly)` shows the picture alone, the words still naming it to assistive technology. A button that only
+/// opens a menu is a `Menu`.
+public struct Button: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
+    ControlContentElement,
+    ContentModeElement, ButtonProperties, IconPlacementElement, ButtonMenuElement, TextAndIconElement, FocusElement, PressElement,
+    ShortcutElement, LineBreakElement {
     /// The node this control describes.
     public var node: Node
 
-    /// A button with no caption. Use `.text(_:)` to supply one.
-    public init() {
-        node = Node(contract: ButtonContract.self)
+    /// A button owns its content itself.
+    public static var contentOwner: NodeType { ButtonContract.nodeType }
+
+    /// A button with the words `text` running `action` when it is chosen - clicked, tapped, or chosen by the
+    /// keyboard.
+    ///
+    ///     Button("Save") { save() }
+    public init(_ text: String, action: @escaping @MainActor () throws -> Void) {
+        self.init(text)
+        node.addHandler(ClickElementContract.clicked.token, action)
     }
 
-    /// A button captioned `text`.
-    public init(_ text: String) {
+    /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
+    ///
+    ///     Button("Load", policy: .ignoreWhileRunning) { items = try await load() }
+    public init(_ text: String, policy: GatePolicy, action: @escaping EventHandler) {
+        self.init(text)
+        node.addHandler(ClickElementContract.clicked.token, policy: policy, action)
+    }
+
+    /// A button whose words are carried from a state - written by the host as they change, at no render - running
+    /// `action` when it is chosen.
+    ///
+    ///     Button($title) { save() }
+    public init(_ text: Binding<String>, action: @escaping @MainActor () throws -> Void) {
+        self.init(text)
+        node.addHandler(ClickElementContract.clicked.token, action)
+    }
+
+    /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
+    public init(_ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler) {
+        self.init(text)
+        node.addHandler(ClickElementContract.clicked.token, policy: policy, action)
+    }
+
+    /// A button running `action` when it is chosen and saying what `label` does: its words, their picture and where it
+    /// stands.
+    ///
+    ///     Button(action: save) {
+    ///         Label("Save", icon: .save).iconSide(.top)
+    ///     }
+    ///
+    /// A menu and a bar show the words and the picture, and stand them their own way.
+    public init(action: @escaping @MainActor () throws -> Void, label: () -> Label) {
+        self = label().describing(Button(), called: "Button")
+        node.addHandler(ClickElementContract.clicked.token, action)
+    }
+
+    /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
+    ///
+    ///     Button(policy: .ignoreWhileRunning) {
+    ///         items = try await load()
+    ///     } label: {
+    ///         Label("Load", icon: .download)
+    ///     }
+    public init(policy: GatePolicy, action: @escaping EventHandler, label: () -> Label) {
+        self = label().describing(Button(), called: "Button")
+        node.addHandler(ClickElementContract.clicked.token, policy: policy, action)
+    }
+
+    /// A button running `action` when it is chosen and showing `content` in place of what `label` says, whose words name it
+    /// still; a menu and a bar show the label and never make the content.
+    ///
+    ///     Button(action: openAccount) {
+    ///         Label("My account", icon: .person)
+    ///     } content: {
+    ///         AccountCard()
+    ///     }
+    public init<Content: Views>(
+        action: @escaping @MainActor () throws -> Void, label: () -> Label, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(action: action, label: label)
+        node.stand(content: content)
+    }
+
+    /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
+    public init<Content: Views>(
+        policy: GatePolicy, action: @escaping EventHandler, label: () -> Label,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(policy: policy, action: action, label: label)
+        node.stand(content: content)
+    }
+
+    /// A button running `action` when it is chosen and showing `content` in place of its words, which name it still.
+    ///
+    ///     Button("My account") {
+    ///         openAccount()
+    ///     } content: {
+    ///         HStack {
+    ///             Text("My account")
+    ///             Spacer()
+    ///             Image(.forward)
+    ///         }
+    ///     }
+    ///
+    /// The content is passive views - words, pictures, shapes and the layouts holding them. The button keeps what it
+    /// is for, its name to assistive technology, its frame and its focus; a menu and a bar show its words and its
+    /// picture, and never make the content.
+    public init<Content: Views>(
+        _ text: String, action: @escaping @MainActor () throws -> Void, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(text, action: action)
+        node.stand(content: content)
+    }
+
+    /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
+    public init<Content: Views>(
+        _ text: String, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(text, policy: policy, action: action)
+        node.stand(content: content)
+    }
+
+    /// A button whose words are carried from a state, running `action` when it is chosen and showing `content` in
+    /// place of its words, which name it still.
+    public init<Content: Views>(
+        _ text: Binding<String>, action: @escaping @MainActor () throws -> Void,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(text, action: action)
+        node.stand(content: content)
+    }
+
+    /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
+    public init<Content: Views>(
+        _ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(text, policy: policy, action: action)
+        node.stand(content: content)
+    }
+
+    /// A button of the words `text` and no action: a specimen a host's tests are handed, and the button a `Menu`
+    /// is made of.
+    @_spi(Host) public init(_ text: String) {
         node = Node(contract: ButtonContract.self)
         node.write(TextElementContract.text, text)
     }
 
-    /// A button whose caption is carried from a state, written by the host as
-    /// it changes, at no render.
-    ///
-    /// - Parameter state: the state the caption is read from.
-    public init(_ state: Binding<String>) {
+    /// A button whose words are carried from a state, and no action: a specimen, and a `Menu`'s button.
+    @_spi(Host) public init(_ state: Binding<String>) {
         self = Button().text(state)
+    }
+
+    /// A button saying what `label` does, and no action: a specimen a host's tests are handed.
+    @_spi(Host) public init(label: () -> Label) {
+        self = label().describing(Button(), called: "Button")
+    }
+
+    /// A button with no words and no action: a specimen of what no author writes.
+    @_spi(Host) public init() {
+        node = Node(contract: ButtonContract.self)
     }
 
     /// What the button stands for in its window: `.normal`, an ordinary action, as a button of no role is; `.primary`,
@@ -77,16 +188,20 @@ public struct Button: ElementView, TextualElement, TrackingElement, FontElement,
     /// keeps Return. Said where the button is written, it takes no state: the window hands its keys to the buttons
     /// it shows.
     ///
-    ///     Button("Cancel").role(.cancel)
-    ///     Button("Save").role(isDefault ? .primary : .normal)
+    ///     Button("Cancel") { dismiss() }.role(.cancel)
+    ///     Button("Save") { save() }.role(isDefault ? .primary : .normal)
     public func role(_ role: ButtonRole) -> Modified {
         setValue(ButtonContract.role, role)
     }
 }
 
-/// Which side of a button's caption its picture is on.
-public enum IconPosition: Int32, Sendable, HostRepresentable {
-    /// Before the words, on the side a line starts from - the default.
+/// Which side of the words a picture stands on.
+public enum IconSide: Int32, Sendable, CaseIterable, HostRepresentable {
+    /// Where the place showing it puts one, the default: before the words on a button and on a label among views, and as
+    /// the platform does in a picker's form - over them on a phone's bar of tabs.
+    case automatic = 4
+
+    /// Before the words, on the side a line starts from.
     case start = 0
 
     /// Above them.
@@ -99,18 +214,5 @@ public enum IconPosition: Int32, Sendable, HostRepresentable {
     case bottom = 3
 }
 
-extension IconPosition: StateChoice {}
+extension IconSide: StateChoice {}
 
-extension Button {
-    /// `iconPosition` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func iconPosition(_ state: Binding<IconPosition>) -> Modified {
-        twin(ButtonContract.iconPosition, by: state)
-    }
-
-    /// `iconSpacing` from a state, `$x`: the host animates the property to each
-    /// new value, and no view is rebuilt for it.
-    public func iconSpacing(_ state: Binding<Double>) -> Modified {
-        twin(ButtonContract.iconSpacing, by: state)
-    }
-}

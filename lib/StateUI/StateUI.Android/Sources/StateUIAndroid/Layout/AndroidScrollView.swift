@@ -9,7 +9,7 @@ import CStateUIAndroid
 /// or the second inside the first for both - around the document it moves.
 /// Design: docs/design/platforms/android/layout.md#scrolling
 @MainActor
-final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
+final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing, InsetScroller {
     /// Says, on a display frame, where the user moved the scroller from and to, in points.
     var onOffsetChanged: ((Point, Point) -> Void)?
 
@@ -19,18 +19,18 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     /// Asks for the display's frames: the scroller moves, or has something to say.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = ScrollAxes.vertical
+    private(set) var orientations = Orientations.vertical
 
     /// Where the scroller stands, in points, as it was last seen.
     var offset: Point { scrollerOffset.standing }
 
     /// The user's movement, and its rest.
-    private let movement = ScrollMovement()
+    private let userScroll = UserScroll()
 
     private let document = AndroidScrollDocument()
 
     /// Holds the content in a stack where the scroller was given more than one child.
-    private let wrapper = AndroidStackView(axis: .vertical)
+    private let wrapper = AndroidStackView(orientation: .vertical)
     private var wraps = false
 
     /// Android's scrollers, the outermost first; the last holds the document.
@@ -65,19 +65,19 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     override init() {
         super.init()
         Java.call(reference, JavaAPI.setClipChildren, .bool(true))
-        movement.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
+        userScroll.onFramesWanted = { [weak self] in self?.onFramesWanted?() }
         build()
     }
 
     /// The content: one child, or several stacked down.
     @discardableResult
-    override func setItems(_ items: [AndroidLayoutItem]) -> Bool {
+    override func setItems(_ items: [AndroidLayoutChild]) -> Bool {
         if items.count > 1 { wraps = true }
 
         var changed = false
         if wraps {
             changed = wrapper.setItems(items)
-            changed = document.setItems([AndroidLayoutItem(view: wrapper)]) || changed
+            changed = document.setItems([AndroidLayoutChild(view: wrapper)]) || changed
         } else {
             changed = document.setItems(items)
         }
@@ -91,17 +91,17 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         wrapper.forgetMeasurements()
     }
 
-    /// The scroller's axes, padding, bars, and an offset the tree moved it to.
+    /// The scroller's orientations, padding, bars, and an offset the tree moved it to.
     func apply(
-        axes: ScrollAxes, padding: Insets, verticalBar: ScrollIndicatorVisibility,
+        orientations: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility, offset: Point?
     ) {
-        if axes != self.axes {
-            self.axes = axes
+        if orientations != self.orientations {
+            self.orientations = orientations
             build()
         }
         document.padding = padding
-        document.axes = axes
+        document.orientations = orientations
 
         for scroller in scrollers {
             Java.call(scroller.reference, JavaAPI.setVerticalScrollBarEnabled, .bool(verticalBar != .never))
@@ -112,13 +112,13 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         }
 
         // Design: docs/design/host/layout.md#an-offset-the-tree-writes
-        if let target = scrollerOffset.written(offset, axes: axes) {
+        if let target = scrollerOffset.written(offset, orientations: orientations) {
             move(to: target)
         }
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
-        document.contentSize(width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        document.contentSize(width: width, height: height)
     }
 
     /// Stands Android's scroller - in its swipe to refresh where it has one - over the whole of the room, then an
@@ -126,20 +126,23 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     override func arrange(width: Int32, height: Int32) {
         guard let outer = refresh?.layout.reference ?? scrollers.first?.reference else { return }
 
-        let (standing, before) = (standingOffset, reach)
+        let before = standing
         Java.call(
             outer, JavaAPI.measure,
-            .int(ViewConstants.spec(ViewConstants.exactly, width)),
-            .int(ViewConstants.spec(ViewConstants.exactly, height)))
+            .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, width)),
+            .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, height)))
         Java.call(outer, JavaAPI.layout, .int(0), .int(0), .int(width), .int(height))
+        let turn = room.laidOut(in: Size(width: Double(width) / density, height: Double(height) / density), from: before)
         if let target = scrollerOffset.laidOutNow() {
             move(to: target)
-        } else if let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: reach) {
-            // At its end still as its room shrinks or grows - a bottom bar growing beside it: a move of its own,
-            // told as the user's is. Design: docs/design/host/layout.md#a-bar-at-the-foot
+        } else if let end = turn?.end {
+            // At its end still as its room shrinks or grows - an inset growing beside it: a move of its own,
+            // told as the user's is. Design: docs/design/host/layout.md#a-scrollers-end
             if let vertical { Java.call(vertical.reference, JavaAPI.scrollTo, .int(0), .int(pixels(end.y))) }
             if let horizontal { Java.call(horizontal.reference, JavaAPI.scrollTo, .int(pixels(end.x)), .int(0)) }
         }
+        // Rows come or gone tell no scroll.
+        scrollEdgesChanged()
     }
 
     /// The farthest Android's scrollers stand, in points: the content and what they keep clear, past their viewport.
@@ -155,27 +158,34 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
                 - points(viewport, JavaAPI.getHeight)))
     }
 
+    var scrollClearances = ScrollClearances()
+
     /// What the scroller keeps clear on each edge, in points - what a page's scroller reaches under - so its first
     /// and last content scroll out from under it: Android's own padding, the content drawn through it, the offset
     /// counted from the first content clear as Android counts it.
     /// Design: docs/design/platforms/android/pages.md#the-safe-area
-    func keepClear(_ clearance: Clearance) {
+    func applyClearance(_ clearance: Clearance) {
         guard clearance != kept else { return }
+        room.keepClear(clearance, from: standing)
         kept = clearance
         writeClearance()
     }
+
+    /// The room its content scrolls in.
+    private var room = ScrollerRoom()
 
     /// Pads each scroller clear of what it keeps clear, its padding drawn through.
     private func writeClearance() {
         let clearance = kept
         for scroller in scrollers {
             Java.call(scroller.reference, JavaAPI.setClipToPadding, .bool(false))
-            let down = scroller === vertical
-            let across = scroller === horizontal
+            // Two scrollers, one in the other, each pad the way they move; one alone pads every side.
+            let down = scrollers.count == 1 || scroller === vertical
+            let across = scrollers.count == 1 || scroller === horizontal
             Java.call(
                 scroller.reference, JavaAPI.setPadding,
-                .int(across || !down ? pixels(clearance.left) : 0), .int(down ? pixels(clearance.top) : 0),
-                .int(across || !down ? pixels(clearance.right) : 0), .int(down ? pixels(clearance.bottom) : 0))
+                .int(across ? pixels(clearance.left) : 0), .int(down ? pixels(clearance.top) : 0),
+                .int(across ? pixels(clearance.right) : 0), .int(down ? pixels(clearance.bottom) : 0))
         }
     }
 
@@ -183,35 +193,32 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
 
     // MARK: - The user's movement
 
-    /// What runs as the scroller moves, whoever moved it: a bottom bar beside the page follows the rows going on.
-    var standingChanged: (() -> Void)?
-
     /// Where the scroller stands and the farthest it stands, in points.
     var standing: (offset: Point, reach: Point) { (standingOffset, reach) }
 
     /// Android moved the scroller: where to, joined to the moves before it until the display's next frame.
     func scrolled() {
-        standingChanged?()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: standingOffset) else { return }
-        movement.userMoved(from: moved.from, to: moved.to)
+        userScroll.userMoved(from: moved.from, to: moved.to)
     }
 
     /// A finger took hold of the scroller, or let go of it and left it to throw on.
     override func held(_ holding: Bool) {
         if holding {
             scrollerOffset.userTookHold()
-            movement.holdBegan()
+            userScroll.holdBegan()
         } else {
-            movement.holdEnded(rests: false)
+            userScroll.holdEnded(rests: false)
         }
     }
 
     /// Whether the scroller needs the display's frames.
-    var wantsFrames: Bool { movement.wantsFrames }
+    var wantsFrames: Bool { userScroll.wantsFrames }
 
     /// One frame of the display: what the scroller has to say, said here and nowhere else.
     func frame(now: Double) {
-        for report in movement.frame(now: now) {
+        for report in userScroll.frame(now: now) {
             switch report {
             case .moved(let from, let to): onOffsetChanged?(from, to)
             case .rested: onScrollStopped?()
@@ -229,10 +236,10 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
 
     // MARK: - Android's scrollers
 
-    /// The scroller moving down, and the one moving across; nil where the axes has none.
-    private var vertical: JavaObject? { axes == .horizontal ? nil : scrollers.first }
+    /// The scroller moving down, and the one moving across; nil where the orientations has none.
+    private var vertical: JavaObject? { orientations == .horizontal ? nil : scrollers.first }
     private var horizontal: JavaObject? {
-        axes.contains(.horizontal) ? scrollers.last : nil
+        orientations.contains(.horizontal) ? scrollers.last : nil
     }
 
     /// Where Android's scrollers stand, in points.
@@ -280,7 +287,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         Java.release(local: held)
     }
 
-    /// Makes the scrollers the axes asks for, each listened to, the document in the innermost.
+    /// Makes the scrollers the orientations asks for, each listened to, the document in the innermost.
     private func build() {
         if let swipe = refresh?.layout.reference, let old = scrollers.first {
             Java.call(swipe, JavaAPI.removeView, .object(old.reference))
@@ -291,15 +298,15 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
             Java.release(local: parent)
         }
 
-        let kinds: [Bool] = switch axes {
+        let kinds: [Bool] = switch orientations {
         case .horizontal: [false]
         case .all: [true, false]
         default: [true]
         }
         scrollers = kinds.map { downward in
             let scroller = downward
-                ? Java.new(JavaAPI.scrollView, JavaAPI.newScrollView, .object(AndroidRenderer.context))
-                : Java.new(JavaAPI.horizontalScrollView, JavaAPI.newHorizontalScrollView, .object(AndroidRenderer.context))
+                ? Java.new(JavaAPI.scrollView, JavaAPI.newScrollView, .object(AndroidRuntime.context))
+                : Java.new(JavaAPI.horizontalScrollView, JavaAPI.newHorizontalScrollView, .object(AndroidRuntime.context))
             Java.call(
                 scroller.reference, downward ? JavaAPI.setFillViewport : JavaAPI.setHorizontalFillViewport, .bool(true))
             listen(on: scroller.reference, JavaAPI.setOnScrollChangeListener, JavaAPI.setOnTouchListener)

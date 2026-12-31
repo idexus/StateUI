@@ -41,7 +41,7 @@ final class GTKPopoverViewTests: XCTestCase {
         defer { for (domain, handler) in heard { g_log_remove_handler(domain, handler) } }
         onUIThread {
             let (flipped, shown) = (State(wrappedValue: false), State(wrappedValue: true))
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { anchored(flipped: flipped.wrappedValue, shown: shown.projectedValue) }
             }
             // No reference kept between the reads: one would hold the first view's widget.

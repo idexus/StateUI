@@ -23,10 +23,11 @@ extension UIKitRegistrations {
             field.property(SubmitElementContract.submitLabel) { view, key in
                 view.setReturnKey(InputTraits.submitLabel(key, searching: false))
             }
-            field.property(TextFieldContract.showsClearButton) { view, shows in
+            field.property(TextFieldElementContract.showsClearButton) { view, shows in
                 view.clearButtonMode = shows == true ? .whileEditing : .never
             }
             field.declares(TextInputContract.textChanged)
+            field.declares(TextInputContract.selectionChanged)
             field.declares(SubmitElementContract.submitted)
         })
         registry.add(TextEditorContract.self, create: { reports in
@@ -38,6 +39,7 @@ extension UIKitRegistrations {
             editor.applies(outlineMembers) { view, values in applyOutline(view, values) }
             editor.property(TextEditorContract.growsWithText) { view, grows in view.growsWithText = grows ?? false }
             editor.declares(TextInputContract.textChanged)
+            editor.declares(TextInputContract.selectionChanged)
         })
         registry.add(SearchFieldContract.self, create: { reports in
             let search = UIKitSearchFieldView()
@@ -50,7 +52,33 @@ extension UIKitRegistrations {
             search.property(SubmitElementContract.submitLabel) { view, key in
                 view.setReturnKey(InputTraits.submitLabel(key, searching: true))
             }
+            // UIKit's search field shows its button while editing unless told not to.
+            search.property(TextFieldElementContract.showsClearButton) { view, shows in
+                view.clearButtonMode = shows == false ? .never : .whileEditing
+            }
             search.declares(TextInputContract.textChanged)
+            search.declares(TextInputContract.selectionChanged)
+            search.declares(SubmitElementContract.submitted)
+        })
+        // The page's search on its bar: its search controller's bar, what is typed landing on its state, heard by no
+        // event.
+        registry.add(ToolbarSearchFieldContract.self, create: { reports in
+            let bar = UIKitBarSearchView()
+            bar.onTextChanged = { typed in reports.report(TextElementContract.text, typed) }
+            bar.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            return bar
+        }, members: { search in
+            search.applies(TextElementContract.text, PlaceholderElementContract.placeholder,
+                           EnabledElementContract.isEnabled) { bar, values in
+                if let words = TextMembers.words(values) { bar.show(words) }
+                if values.changed(PlaceholderElementContract.placeholder) {
+                    bar.placeholder = values[PlaceholderElementContract.placeholder]
+                }
+                bar.takesInput = values[EnabledElementContract.isEnabled] ?? true
+            }
+            search.property(SubmitElementContract.submitLabel) { bar, key in
+                bar.searchTextField.returnKeyType = UIReturnKeyType(InputTraits.submitLabel(key, searching: true))
+            }
             search.declares(SubmitElementContract.submitted)
         })
     }
@@ -63,14 +91,17 @@ extension UIKitRegistrations {
         _ view: any UIKitTextInputView, _ values: ElementValues<Realized>
     ) {
         view.outline.set(
-            stroke: values[BorderElementContract.stroke]?.propValue, lineWidth: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue)
+            stroke: values[BorderElementContract.stroke]?.memberValue, lineWidth: values[BorderElementContract.lineWidth],
+            shape: values[BorderElementContract.shape]?.memberValue)
         view.setNeedsLayout()
     }
 
     private static func hearInput<Realized: ElementContract>(_ view: any UIKitTextInputView, _ reports: ControlReports<Realized>) {
         view.typing.onTextChanged = { typed in
             reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
+        }
+        view.typing.onSelectionChanged = { moved in
+            reports.report(TextInputContract.selection, moved, as: TextInputContract.selectionChanged)
         }
     }
 
@@ -84,7 +115,7 @@ extension UIKitRegistrations {
         + TextMembers.lookMembers
         + PropertyList(
             TextInputContract.placeholderColor, TextAlignmentElementContract.horizontalTextAlignment,
-            TextInputContract.cursorPosition, TextInputContract.selectionLength)
+            TextInputContract.selection)
 
     private static func applyInput<Realized: ElementContract>(
         _ view: any UIKitTextInputView, _ values: ElementValues<Realized>
@@ -93,11 +124,16 @@ extension UIKitRegistrations {
             view.typing.maximumLength = values[TextInputContract.maximumLength].flatMap { $0 > 0 ? $0 : nil }
         }
         if values.changed(TextualElementContract.textCase) { view.typing.textCase = values[TextualElementContract.textCase] }
-        if let words = TextMembers.words(values) { view.setText(words) }
+        if let words = TextMembers.words(values) {
+            view.typing.isWriting = true
+            view.setText(words)
+            view.typing.isWriting = false
+            view.typing.selections.wordsWritten(words)
+        }
         if values.changed(PlaceholderElementContract.placeholder) || values.changed(TextInputContract.placeholderColor) {
             view.setPlaceholder(
                 values[PlaceholderElementContract.placeholder],
-                color: values[TextInputContract.placeholderColor].flatMap { UIColor(stateUI: $0.propValue) })
+                color: values[TextInputContract.placeholderColor].flatMap { UIColor(stateUI: $0.memberValue) })
         }
         if values.changed(EnabledElementContract.isEnabled) || values.changed(TextInputContract.isReadOnly)
             || values.changed(TextInputContract.isSpellCheckEnabled)
@@ -106,15 +142,18 @@ extension UIKitRegistrations {
             view.setBehavior(
                 enabled: values[EnabledElementContract.isEnabled] ?? true,
                 readOnly: values[TextInputContract.isReadOnly] ?? false,
-                keyboard: UIKitKeyboard(InputTraits(values)))
+                inputTraits: UIKitInputTraits(InputTraits(values)))
         }
         if let look = TextMembers.look(values) { view.setLook(look) }
         if values.changed(TextAlignmentElementContract.horizontalTextAlignment) {
             view.setAlignment(values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start)
         }
-        if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength),
-           let caret = values[TextInputContract.cursorPosition] {
-            view.select(start: caret, length: values[TextInputContract.selectionLength] ?? 0)
+        if values.changed(TextInputContract.selection), let asked = values[TextInputContract.selection] {
+            // The program's own: told to nobody.
+            view.typing.isWriting = true
+            view.select(start: asked.start, length: asked.count)
+            view.typing.isWriting = false
+            view.typing.selections.applied(asked, in: view.words)
         }
     }
 }

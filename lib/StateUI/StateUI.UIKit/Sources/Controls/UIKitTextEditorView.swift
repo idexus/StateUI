@@ -10,7 +10,7 @@ import UIKit
 /// whole height. What shows while there are no words is a label of its own over it, as a text view has none.
 @MainActor
 final class UIKitTextEditorView: UITextView, UIKitTextInputView {
-    let typing = UIKitTyping()
+    let typing = UIKitTypingDelegate()
     let outline = UIKitFieldOutline()
 
     private let placeholderLabel = UILabel()
@@ -22,6 +22,9 @@ final class UIKitTextEditorView: UITextView, UIKitTextInputView {
         backgroundColor = .secondarySystemBackground
         layer.cornerRadius = 8
         delegate = typing
+        // Its return starts a new line: a drag of its words takes the keyboard down with the finger.
+        // Design: docs/design/types/keyboard.md#the-keyboard-down
+        keyboardDismissMode = .interactive
         placeholderLabel.font = font
         placeholderLabel.adjustsFontForContentSizeCategory = true
         placeholderLabel.textColor = .placeholderText
@@ -61,10 +64,10 @@ final class UIKitTextEditorView: UITextView, UIKitTextInputView {
     }
 
     /// Editable only while it takes input, as a text view made editable is made selectable too.
-    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitKeyboard) {
+    func setBehavior(enabled: Bool, readOnly: Bool, inputTraits: UIKitInputTraits) {
         isEditable = enabled && !readOnly
         isSelectable = enabled
-        keyboard.apply(to: self)
+        inputTraits.apply(to: self)
     }
 
     func setLook(_ look: TextLook) {
@@ -81,8 +84,16 @@ final class UIKitTextEditorView: UITextView, UIKitTextInputView {
     }
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
-        guard growsWithText else { return CGSize(width: size.width.isFinite ? size.width : 0, height: 0) }
+        guard growsWithText else { return CGSize(width: size.width < .greatestFiniteMagnitude ? size.width : 0, height: lineTall) }
         return super.sizeThatFits(size)
+    }
+
+    /// One line of its words and the room around it: an editor that does not grow stands that tall where nothing
+    /// sizes it, and scrolls the rest.
+    /// Design: docs/design/platforms/uikit/controls.md#an-editor-a-line-tall
+    private var lineTall: CGFloat {
+        let line = (font ?? .preferredFont(forTextStyle: .body)).lineHeight
+        return (line + textContainerInset.top + textContainerInset.bottom).rounded(.up)
     }
 
     override func layoutSubviews() {

@@ -11,7 +11,14 @@ extension MountedElement {
         !isViewless && native.presentsView ? self : arrangedChildren.lazy.compactMap(\.presentingElement).first
     }
 
-    /// The children a layout places: all of them but what is declared on this element - a toolbar, a title view, a
+    /// The element a control stands as its content, in place of its words and picture: the first under its content's
+    /// slot that shows a view of its own; nil for a control showing its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    public var controlContent: MountedElement? {
+        children.first { $0.type == .controlContent }?.children.lazy.compactMap(\.presentingElement).first
+    }
+
+    /// The children a layout places: all of them but what is declared on this element - a toolbar, a
     /// menu - which furnishes the chrome and stands in none of its room; an anchor's stand in its place.
     /// Design: docs/design/host/pages.md#an-anchor-stands-as-what-it-holds
     public var arrangedChildren: [MountedElement] {
@@ -24,6 +31,14 @@ extension MountedElement {
     /// this one.
     public var placed: MountedElement? {
         type == .anchor ? arrangedChildren.first : self
+    }
+
+    /// The id this element has where it stands among its parent's children: that of the anchor holding it, else its own. Two
+    /// views in anchors of their own may share a name.
+    public var placedID: ElementID {
+        var child = self
+        while let holder = child.parent, holder.type == .anchor { child = holder }
+        return child.id
     }
 
     /// The element placing this one among its arranged children: its parent, past an anchor standing between.

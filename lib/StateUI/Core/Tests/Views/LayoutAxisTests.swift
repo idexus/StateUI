@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A motion layout's axis declared whole: its range, where it rests, whether it comes round, and the input that moves
+// A custom layout's axis declared whole: its range, where it rests, whether it comes round, and the input that moves
 // it - one an axis, one input to several.
 
 import XCTest
@@ -36,17 +36,17 @@ final class LayoutAxisTests: XCTestCase {
 
     /// A layout of one view over `table`, traveling under `motion`, its axes as `declared` says.
     private func tree(
-        _ table: State<Table>, _ handed: Handed, motion: Motion = .eased(.milliseconds(160), curve: .linear),
-        _ declared: @escaping (MotionLayout<[Int], Int, Table>) -> MotionLayout<[Int], Int, Table>
+        _ table: State<Table>, _ handed: Handed, law: MotionLaw = .eased(.milliseconds(160), curve: .linear),
+        _ declared: @escaping (Layout<[Int], Int, Table>) -> Layout<[Int], Int, Table>
     ) -> () -> Node {
         {
             declared(
-                MotionLayout([0], parameters: table.projectedValue) { Text("\($0)") } placements: { _, table in
+                Layout([0], parameters: table.projectedValue) { Text("\($0)") } placements: { _, table in
                     handed.tables.append(table)
-                    return [Placement(Rect(0, 0, 40, 40))]
+                    return [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
                 }
-                .parameterMotion(motion)
             )
+            .motionLaw(law, for: table.projectedValue)
             .node
         }
     }
@@ -69,220 +69,6 @@ final class LayoutAxisTests: XCTestCase {
         XCTAssertEqual(AxisValues.every(0.1).values(in: 0...1, periodic: false).count, 11, "none a rounding short of 1")
     }
 
-    // MARK: - An axis with no snaps
-
-    /// AN AXIS WITH NO SNAPS RESTS WHERE THE HAND LEAVES IT, and is named nothing while the hand holds it.
-    func testAnAxisWithNoSnapsRestsWhereTheHandLeavesIt() {
-        let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-        let built = tree(table, handed) { $0.axis(\.x, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...3) }
-        _ = bench.laid(renders, built)
-
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-140, 0))
-        XCTAssertEqual(handed.tables.last?.x ?? 0, 1.4, accuracy: 0.001)
-        XCTAssertEqual(table.wrappedValue.x, 0, "nothing named under the hand")
-
-        bench.hand(renders, built, .ended)
-        frames()
-        XCTAssertEqual(table.wrappedValue.x, 1.4, accuracy: 0.001)
-        XCTAssertEqual(handed.tables.last?.x ?? 0, 1.4, accuracy: 0.001)
-    }
-
-    /// LET GO MOVING, AN AXIS WITH NO SNAPS GOES ON AS THE HAND WENT: no frame after the lift carries it farther
-    /// than a frame of the hand did - a springy layout motion or none - and it slows to where its throw ends.
-    func testLetGoMovingAnAxisWithNoSnapsGoesOnAsTheHandWent() {
-        for motion in [Motion.spring(response: .milliseconds(420), damping: 0.82), .eased(.milliseconds(300), curve: .cubicOut)] {
-            Renderer.shared.clearStates()
-            let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-            let built = tree(table, handed, motion: motion) {
-                $0.axis(\.x, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...3)
-            }
-            _ = bench.laid(renders, built)
-
-            // Two units a second: 3.2 points, three hundredths of a unit, a frame.
-            bench.hand(renders, built, .began)
-            for _ in 0..<10 { bench.hand(renders, built, .changed, moved: Point(-3.2, 0)) }
-            bench.hand(renders, built, .ended, velocity: Point(-200, 0))
-
-            var shown = [handed.tables.last?.x ?? 0]
-            for _ in 0..<40 {
-                bench.cycle()
-                shown.append(handed.tables.last?.x ?? 0)
-            }
-            let leaps = zip(shown, shown.dropFirst()).map { $1 - $0 }
-
-            XCTAssertLessThanOrEqual(leaps.max() ?? 0, 0.032 * 1.05, "no leap ahead of the hand under \(motion)")
-            XCTAssertGreaterThanOrEqual(leaps.min() ?? 0, -0.000_1, "nor back")
-            XCTAssertEqual(table.wrappedValue.x, 0.32 + 0.8 / 3, accuracy: 0.001, "where the throw ends")
-        }
-    }
-
-    /// LET GO, EVERY AXIS IS NAMED WHERE IT RESTS AND THE RUN GOES ON THERE AS ONE JOURNEY FROM WHERE THE HANDS LEFT
-    /// IT: the host walks it from there, no leap back at the lift, each axis setting out at its hand's speed - one let
-    /// go still where it rests standing still.
-    func testLetGoEveryAxisIsNamedWhereItRestsAndOneJourneyGoesOnFromTheHands() throws {
-        let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-        let built = tree(table, handed, motion: .spring(response: .milliseconds(420), damping: 0.82)) {
-            $0.axis(\.x, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...3)
-                .axis(\.turn, input: .scroll(.vertical, lengthPerUnit: 100), range: 0...3)
-        }
-        let worn = try XCTUnwrap(bench.laid(renders, built).patch.first(.motionLayout)?.driven?[.parameters]?.state)
-
-        // Across, and a little down: thrown across, let go still down.
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-140, -30))
-        bench.hand(renders, built, .ended, velocity: Point(-300, -10))
-
-        let lanes = try XCTUnwrap(standing(worn, as: JourneyLanes<Table>.self))
-        XCTAssertEqual(lanes.value.x, 1.4, accuracy: 0.000_1, "from where the hand left it")
-        XCTAssertEqual(lanes.destination.x, table.wrappedValue.x, "to where it rests")
-        XCTAssertGreaterThan(lanes.destination.x, 1.4)
-        XCTAssertEqual(lanes.velocity.x, 3, accuracy: 0.000_1, "at the hand's speed: 300 points a second, 100 a unit")
-        XCTAssertEqual(lanes.value.turn, 0.3, accuracy: 0.000_1, "the axis let go still where it was let go")
-        XCTAssertEqual(lanes.destination.turn, 0.3, accuracy: 0.000_1, "and resting there")
-        XCTAssertEqual(lanes.velocity.turn, 0, "standing still")
-        XCTAssertEqual(handed.tables.last?.turn ?? 0, 0.3, accuracy: 0.000_1, "shown there")
-    }
-
-    /// PAST ITS END THE AXIS GIVES LESS AND LESS, and let go it comes back onto the end.
-    func testPastItsEndTheAxisComesBackOntoTheEnd() {
-        bench.walks = true
-        let (table, handed, renders) = (State(wrappedValue: Table(x: 3)), Handed(), Renders())
-        let built = tree(table, handed) { $0.axis(\.x, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...3) }
-        _ = bench.laid(renders, built)
-
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-100, 0))
-        XCTAssertEqual(handed.tables.last?.x ?? 0, 3.3, accuracy: 0.001, "a unit past gives three tenths")
-
-        bench.hand(renders, built, .ended)
-        frames()
-        XCTAssertEqual(table.wrappedValue.x, 3)
-        XCTAssertEqual(handed.tables.last?.x ?? 0, 3, accuracy: 0.000_1)
-    }
-
-    /// A THROW GOES ON TO WHERE IT WOULD END, and no farther than the range's end.
-    func testAThrowGoesOnToWhereItWouldEnd() {
-        let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-        let built = tree(table, handed) { $0.axis(\.x, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...3) }
-        _ = bench.laid(renders, built)
-
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-20, 0))
-        // A unit a second, for 400 ms over the cubic's steepness at its start, three: two fifteenths on.
-        bench.hand(renders, built, .ended, velocity: Point(-100, 0))
-        frames(60)
-        XCTAssertEqual(table.wrappedValue.x, 0.2 + 0.4 / 3, accuracy: 0.001)
-
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .ended, velocity: Point(-3_000, 0))
-        frames(60)
-        XCTAssertEqual(table.wrappedValue.x, 3, "held to the end")
-    }
-
-    /// LIMITS ALONE: let go anywhere between, the axis comes onto the nearer end.
-    func testAnAxisSnappingToItsLimitsRestsOnTheNearerEnd() {
-        let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-        let built = tree(table, handed) {
-            $0.axis(\.x, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...3, snaps: .endpoints)
-        }
-        _ = bench.laid(renders, built)
-
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-140, 0))
-        bench.hand(renders, built, .ended)
-        frames()
-        XCTAssertEqual(table.wrappedValue.x, 0)
-
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-160, 0))
-        bench.hand(renders, built, .ended)
-        frames()
-        XCTAssertEqual(table.wrappedValue.x, 3)
-    }
-
-    // MARK: - Coming round
-
-    /// AN AXIS THAT COMES ROUND HAS NO END: the hand moves it on past its range's length, and with no snaps it
-    /// rests there.
-    func testAnAxisThatComesRoundHasNoEnd() {
-        let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-        let built = tree(table, handed) {
-            $0.axis(\.turn, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...1, periodic: true)
-        }
-        _ = bench.laid(renders, built)
-
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-250, 0))
-        XCTAssertEqual(handed.tables.last?.turn ?? 0, 2.5, accuracy: 0.001, "no end to give less past")
-
-        bench.hand(renders, built, .ended)
-        frames()
-        XCTAssertEqual(table.wrappedValue.turn, 2.5, accuracy: 0.001)
-    }
-
-    /// SNAPS COME ROUND: a quarter a snap, let go at nine tenths the axis comes onto one - the first again, a turn
-    /// on.
-    func testSnapsComeRoundATurnOn() {
-        let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-        let built = tree(table, handed) {
-            $0.axis(
-                \.turn, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...1, snaps: .every(0.25),
-                periodic: true)
-        }
-        _ = bench.laid(renders, built)
-
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-90, 0))
-        bench.hand(renders, built, .ended)
-        frames()
-        XCTAssertEqual(table.wrappedValue.turn, 1)
-    }
-
-    // MARK: - One input, several axes
-
-    /// ONE INPUT MOVES SEVERAL AXES, each by its own unit and resting its own way: the hand moves the table and, half
-    /// as fast, the sky - one way, heard along the layout.
-    func testOneInputMovesSeveralAxes() throws {
-        let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-        let built = tree(table, handed) {
-            $0.axis(\.x, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...3, snaps: .every(1))
-                .axis(\.sky, input: .scroll(.horizontal, lengthPerUnit: 200), range: 0...3)
-        }
-        let layout = try XCTUnwrap(bench.laid(renders, built).patch.first(.motionLayout))
-        XCTAssertEqual(layout.properties[.translationOrientation], .enumeration(Orientation.horizontal.rawValue))
-        XCTAssertNil(layout.properties[.pans])
-
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-140, 0))
-        XCTAssertEqual(handed.tables.last?.x ?? 0, 1.4, accuracy: 0.001)
-        XCTAssertEqual(handed.tables.last?.sky ?? 0, 0.7, accuracy: 0.001)
-
-        bench.hand(renders, built, .ended)
-        frames()
-        XCTAssertEqual(table.wrappedValue.x, 1, "onto its snap")
-        XCTAssertEqual(table.wrappedValue.sky, 0.7, accuracy: 0.001, "where the hand left it")
-    }
-
-    /// TWO FINGERS ON A MAGNIFICATION WITH NO SNAPS rest where they leave it, and past its end come back onto it.
-    func testAMagnificationWithNoSnapsRestsWhereTheFingersLeaveIt() {
-        let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-        let built = tree(table, handed) { $0.axis(\.zoom, input: .magnification, range: 0.5...2) }
-        _ = bench.laid(renders, built)
-
-        bench.pinch(renders, built, .began)
-        bench.pinch(renders, built, .changed, scale: 1.5)
-        bench.pinch(renders, built, .ended)
-        frames()
-        XCTAssertEqual(table.wrappedValue.zoom, 1.5, accuracy: 0.000_1)
-
-        bench.pinch(renders, built, .began)
-        bench.pinch(renders, built, .changed, scale: 2)
-        XCTAssertGreaterThan(handed.tables.last?.zoom ?? 0, 2, "past the end")
-        bench.pinch(renders, built, .ended)
-        frames()
-        XCTAssertEqual(table.wrappedValue.zoom, 2, accuracy: 0.000_1)
-    }
 
     // MARK: - What is wrong
 
@@ -290,45 +76,178 @@ final class LayoutAxisTests: XCTestCase {
     func testAnAxisTheParametersDoNotListMovesNothing() throws {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         let patch = Renders().render(tree(table, handed) {
-            $0.axis(\.note, input: .scroll(.horizontal), range: 0...1)
+            $0.interaction(.value(table.projectedValue.note, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...1).release(.projected(.eased(.milliseconds(400)))))
         }())
 
-        XCTAssertNil(try XCTUnwrap(patch.first(.motionLayout)).events?[.translationUpdated])
-        XCTAssertTrue(hasComplained("an axis its parameters' `axes` do not list"))
+        XCTAssertTrue(try XCTUnwrap(patch.first(.layout)).moved.isEmpty)
+        XCTAssertTrue(hasComplained("a number its state's `axes` do not list"))
     }
 
-    /// AN AXIS NO INPUT MOVES SAYS SOMETHING: with no keyframes it declares nothing, and its snaps would be where no
-    /// hand rests - each is said.
-    func testAnAxisNoInputMovesSaysSomething() throws {
+    /// AN AXIS MAPPING NOTHING SAYS SO: with no keyframes and no segments the declaration changes nothing.
+    func testAnAxisMappingNothingSaysSo() throws {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
         _ = Renders().render(tree(table, handed) { $0.axis(\.x, range: 0...1) }())
-        XCTAssertTrue(hasComplained("no input and no keyframes"))
+        XCTAssertTrue(hasComplained("no keyframes and no segments"))
+    }
 
-        _ = Renders().render(tree(table, handed) { $0.axis(\.sky, range: 0...2, keyframes: .every(1), snaps: .every(1)) }())
-        XCTAssertTrue(hasComplained("snaps and no input"))
+    /// AN INTERACTION THAT DOES NOT STAND MOVES NOTHING, and says why: coming round over no range, the ends of no
+    /// range, points a unit not above nought, and what each value says for itself said of several at once.
+    func testAnInteractionThatDoesNotStandMovesNothing() throws {
+        let (table, handed) = (State(wrappedValue: Table()), Handed())
+        let hand = InteractionGesture.translation(.horizontal, unit: .points(100))
+        func heard(_ interaction: Interaction) throws -> Bool {
+            let patch = Renders().render(tree(table, handed) { $0.interaction(interaction) }())
+            return try !XCTUnwrap(patch.first(.layout)).moved.isEmpty
+        }
+
+        XCTAssertFalse(try heard(.value(table.projectedValue.x, gesture: hand).periodic(true)))
+        XCTAssertTrue(hasComplained("told to come round with no range"))
+
+        XCTAssertFalse(try heard(.value(table.projectedValue.x, gesture: hand).snaps(.endpoints)))
+        XCTAssertTrue(hasComplained("the ends of a range, and no range"))
+
+        _ = try heard(.value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .points(0))))
+        XCTAssertTrue(hasComplained("points a unit that are not above nought"))
+
+        XCTAssertTrue(try heard(.simultaneous([.value(table.projectedValue.x, gesture: hand)]).range(0...1)))
+        XCTAssertTrue(hasComplained("several values at once was given `range`"))
     }
 
     /// A MAGNIFICATION'S RANGE STANDS ABOVE NOUGHT: one reaching it moves nothing, and says why.
     func testAMagnificationReachingNoughtMovesNothing() throws {
         let (table, handed) = (State(wrappedValue: Table()), Handed())
-        let patch = Renders().render(tree(table, handed) { $0.axis(\.zoom, input: .magnification, range: 0...2) }())
+        let patch = Renders().render(tree(table, handed) { $0.interaction(.value(table.projectedValue.zoom, gesture: .magnification).range(0...2).release(.projected(.eased(.milliseconds(400))))) }())
 
-        XCTAssertNil(try XCTUnwrap(patch.first(.motionLayout)).properties[.magnifies])
+        XCTAssertTrue(try XCTUnwrap(patch.first(.layout)).moved.isEmpty)
         XCTAssertTrue(hasComplained("a range reaching nought"))
     }
 
-    /// A SWIPE GIVEN NO SNAPS swipes from end to end, and says why.
-    func testASwipeGivenNoSnapsSwipesFromEndToEnd() {
+    /// A SWIPE GIVEN NO SNAPS MOVES NOTHING, and says why: a swipe goes a snap a hand.
+    func testASwipeGivenNoSnapsMovesNothing() throws {
+        let (table, handed) = (State(wrappedValue: Table()), Handed())
+        let patch = Renders().render(tree(table, handed) {
+            $0.interaction(
+                .value(table.projectedValue.x, gesture: .swipe(.horizontal, unit: .points(100))).range(0...3))
+        }())
+
+        XCTAssertTrue(try XCTUnwrap(patch.first(.layout)).moved.isEmpty)
+        XCTAssertTrue(hasComplained("was given no snaps"))
+    }
+
+    // MARK: - What the host is handed
+
+    /// SNAPS WITH NO RANGE STAND AS WRITTEN: every multiple of a step, worked out by the host and never listed; a
+    /// list as it is; and between the ends of a range, the ends with them.
+    func testSnapsWithNoRangeStandAsWritten() throws {
+        let (table, handed) = (State(wrappedValue: Table()), Handed())
+        let hand = InteractionGesture.translation(.horizontal, unit: .points(100))
+        func snaps(_ interaction: Interaction) throws -> HostInteractionSnaps? {
+            let patch = Renders().render(tree(table, handed) { $0.interaction(interaction) }())
+            return try XCTUnwrap(XCTUnwrap(patch.first(.layout)).moved.first).snaps
+        }
+
+        XCTAssertEqual(try snaps(.value(table.projectedValue.x, gesture: hand).snaps(.every(0.5))), .every(0.5))
+        XCTAssertEqual(try snaps(.value(table.projectedValue.x, gesture: hand).snaps([2, 1, 2])), .at([1, 2]))
+        XCTAssertEqual(
+            try snaps(.value(table.projectedValue.x, gesture: hand).range(0...3).snaps([1, 2])),
+            .at([0, 1, 2, 3]))
+        XCTAssertNil(try snaps(.value(table.projectedValue.x, gesture: hand).range(0...3)), "anywhere")
+    }
+
+    /// EACH VALUE IS HANDED AS ITS STATE'S LANE: the state's number, the axis's place among its numbers, what moves
+    /// it, its ends, which way it grows, how it goes on let go and what a write of the program does to it.
+    func testEachValueIsHandedAsItsStatesLane() throws {
+        let (table, handed) = (State(wrappedValue: Table()), Handed())
+        let release = InteractionRelease.nearest(.eased(.milliseconds(200)))
+        let patch = Renders().render(tree(table, handed) {
+            $0.interaction(.simultaneous([
+                .value(table.projectedValue.x, gesture: .swipe(.vertical, unit: .containerLength))
+                    .reversed(true).range(0...3).snaps(.every(1)),
+                .value(table.projectedValue.turn, gesture: .rotation(degreesPerUnit: 90))
+                    .range(0...4).periodic(true),
+            ]).release(release).programWrites(.deferLatest))
+        }())
+        let layout = try XCTUnwrap(patch.first(.layout))
+        let state = try XCTUnwrap(layout.driven?[.parameters]?.state)
+
+        XCTAssertEqual(layout.moved, [
+            HostInteractionValue(
+                state: state, lane: 0, gesture: .translation(.vertical, unit: .containerLength, swipes: true), low: 0,
+                high: 3, snaps: .at([0, 1, 2, 3]), reversed: true, release: release, programWrites: .deferLatest),
+            HostInteractionValue(
+                state: state, lane: 3, gesture: .rotation(degreesPerUnit: 90), low: 0, high: 4, periodic: true,
+                release: release, programWrites: .deferLatest),
+        ])
+    }
+
+    /// A PROGRAM DESCRIBED AGAIN ALIKE IS NOT TOLD AGAIN, one that changed is, and one said no longer is cleared.
+    func testAProgramIsToldWhenItChanges() throws {
         let (table, handed, renders) = (State(wrappedValue: Table()), Handed(), Renders())
-        let built = tree(table, handed) { $0.axis(\.x, input: .swipe(.horizontal, lengthPerUnit: 100), range: 0...3) }
-        _ = bench.laid(renders, built)
+        let hand = InteractionGesture.translation(.horizontal, unit: .points(100))
+        var range = 0.0...3.0
+        var moves = true
+        let built = tree(table, handed) {
+            $0.interaction(moves ? .value(table.projectedValue.x, gesture: hand).range(range) : nil)
+        }
 
-        bench.hand(renders, built, .began)
-        bench.hand(renders, built, .changed, moved: Point(-40, 0))
-        bench.hand(renders, built, .ended, velocity: Point(-300, 0))
-        frames(60)
+        XCTAssertFalse(try XCTUnwrap(renders.render(built()).first(.layout)).moved.isEmpty)
+        XCTAssertNil(renders.render(built()).first(.layout)?.interaction, "alike: nothing to tell")
 
-        XCTAssertEqual(table.wrappedValue.x, 3)
-        XCTAssertTrue(hasComplained("its axis was given none"))
+        range = 0...5
+        XCTAssertEqual(renders.render(built()).first(.layout)?.moved.first?.high, 5)
+
+        moves = false
+        XCTAssertEqual(renders.render(built()).first(.layout)?.interaction, .clear)
+    }
+
+    /// One layout of one view, moved as `interaction` says.
+    private func moved(_ dial: State<Table>, _ interaction: Interaction) -> Layout<[Int], Int, Table> {
+        Layout([0], parameters: dial.projectedValue) { Text("\($0)") } placements: { _, _ in
+            [Placement(Rect(x: 0, y: 0, width: 40, height: 40))]
+        }
+        .interaction(interaction)
+    }
+
+    /// AN INTERACTION SAID AGAIN TAKES THE OTHER'S PLACE: one declaration says the whole of it.
+    func testAnInteractionSaidAgainTakesTheOthersPlace() throws {
+        let dial = State(wrappedValue: Table())
+        let layout = moved(
+            dial, .value(dial.projectedValue.zoom, gesture: .translation(.horizontal, unit: .frontItem)).range(1...2))
+            .interaction(.value(dial.projectedValue.zoom, gesture: .magnification).range(1...2))
+
+        let element = try XCTUnwrap(Renders().settled(layout.node).first(.layout))
+        XCTAssertEqual(element.moved.map(\.gesture), [.magnification], "the hand's place taken")
+    }
+
+    /// TWO MOVING ONE NUMBER ARE REFUSED TOGETHER: neither is the one the author meant, and it is said.
+    func testTwoMovingOneNumberAreRefusedTogether() throws {
+        let dial = State(wrappedValue: Table())
+        let layout = moved(dial, .simultaneous([
+            .value(dial.projectedValue.zoom, gesture: .translation(.horizontal, unit: .frontItem)).range(1...2),
+            .value(dial.projectedValue.zoom, gesture: .magnification).range(1...2),
+            .value(dial.projectedValue.turn, gesture: .rotation()).range(0...1),
+        ]))
+
+        let element = try XCTUnwrap(Renders().settled(layout.node).first(.layout))
+        XCTAssertEqual(element.moved.map(\.gesture), [.rotation(degreesPerUnit: 360)], "the number moved once stands")
+        XCTAssertTrue(hasComplained("An interaction moves one number twice"))
+    }
+
+    /// A VALUE OF ANOTHER STATE THAN THE LAYOUT'S PARAMETERS IS MOVED AS ON ANY VIEW: the hand over the layout holds
+    /// it by its own state's channel, beside the values of the parameters.
+    func testAValueOfAnotherStateIsMovedAsOnAnyView() throws {
+        let (table, handed, other) = (State(wrappedValue: Table()), Handed(), State(wrappedValue: 0.0))
+        let patch = Renders().render(tree(table, handed) {
+            $0.interaction(.simultaneous([
+                .value(table.projectedValue.x, gesture: .translation(.horizontal, unit: .frontItem)).range(0...3),
+                .value(other.projectedValue, gesture: .translation(.vertical)),
+            ]))
+        }())
+        let layout = try XCTUnwrap(patch.first(.layout))
+        let parameters = try XCTUnwrap(layout.driven?[.parameters]?.state)
+
+        XCTAssertEqual(layout.moved.map(\.state), [parameters, try XCTUnwrap(other.storage.image?.number)])
+        guard case .replace(let followed)? = layout.consumed else { return XCTFail("the other state is not followed") }
+        XCTAssertEqual(followed.map(\.state), [try XCTUnwrap(other.storage.image?.number)], "the other state alone")
     }
 }

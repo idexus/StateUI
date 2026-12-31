@@ -32,13 +32,13 @@
 
     /// Tells the inspector what applying the message of `generation` cost: every scene's part by its key, then the
     /// whole.
-    func inspected(_ tally: RenderTally, generation: Int32) {
+    func inspected(_ tally: ApplyTally, generation: Int32) {
         var scenes: [String: Double] = [:]
         for (scene, spent) in tally.scenes {
-            if case .manual(let name) = scene { scenes[name] = RenderTally.micros(spent) }
+            if case .named(let name) = scene { scenes[name] = ApplyTally.micros(spent) }
         }
         HostBoundary.inspected(
-            generation: generation, scenes: scenes, apply: RenderTally.micros(ContinuousClock.now - tally.began),
+            generation: generation, scenes: scenes, apply: ApplyTally.micros(ContinuousClock.now - tally.began),
             nodes: tally.nodes, made: tally.made)
     }
 
@@ -56,55 +56,123 @@
     /// What this process's renders came to - the tally a runtime prints to count leaks.
     public var tally: HostTally { HostBoundary.tally }
 
-    /// Runs the display's cycle at `now` and returns what it published.
-    public func cycle(now: Double, reducesMotion: Bool) -> HostCycle {
-        HostBoundary.cycle(now: now, reducesMotion: reducesMotion)
+    /// A view shows `value` for a property the application reads of it.
+    public func shown(_ value: MemberValue, of property: PropertyKey, at place: [ElementID]) {
+        HostBoundary.shown(value, of: property, at: place)
+    }
+
+    /// Whether a sample changed whose readings wait for this frame to be shown.
+    public var readingsWait: Bool { HostBoundary.readingsWait }
+
+    /// The frame at `now` is shown: the core takes the readings of what it shows, and answers the earliest time
+    /// one held back by its cadence still waits for.
+    public func frameApplied(at now: Double) -> Double? {
+        HostBoundary.frameApplied(at: now)
+    }
+
+    /// Runs the display's cycle at `now` and returns what it published; a `settling` one is a round of the frame
+    /// the last cycle worked out, in which only what was asked runs.
+    public func cycle(now: Double, reducesMotion: Bool, settling: Bool = false) -> HostCycleResult {
+        HostBoundary.cycle(now: now, reducesMotion: reducesMotion, settling: settling)
+    }
+
+    /// Tells the core how to find, for a scene's window named by key, the close handlers its visible pages answer
+    /// with, from the front.
+    public func readVisibleCloseHandlers(_ read: @escaping (String, String) -> [Int32]?) {
+        HostBoundary.visibleCloseHandlers = read
+    }
+
+    /// Says, once a process, what an application does that the host layer cannot serve as written - under `code`,
+    /// where the complaint has one.
+    public func complain(_ message: String, code: Complaint.Code? = nil) {
+        HostBoundary.complain(message, code: code)
+    }
+
+    /// The law the number on `lane` of the state `number` comes to rest under where nothing names one.
+    public func restingLaw(of number: Int32, lane: Int) -> MotionLaw? {
+        HostBoundary.restingLaw(of: number, lane: lane)
+    }
+
+    /// Whether an engine of the application's animates the state `number`.
+    public func engineAnimates(_ number: Int32) -> Bool {
+        HostBoundary.engineAnimates(number)
+    }
+
+    /// The presentation changes made whose render is still to come.
+    var changesToCome: [HostPresentationChange] { HostBoundary.changesToCome }
+
+    /// The movement an engine of the application's makes of the state `number`; nil where none animates it.
+    public func engineMovement(of number: Int32) -> (sent: Int, ended: HostMotionResult?)? {
+        HostBoundary.engineMovement(of: number)
     }
 
     /// The complete image of an attached state.
-    public func value(for binding: HostStateBinding) -> HostStateValue? {
-        HostBoundary.value(for: binding)
+    public func value(for attachment: HostStateAttachment) -> CarriedForm? {
+        HostBoundary.value(for: attachment)
     }
 
-    /// Reports a complete text, plain value or feed a user changed.
+    /// Reports a complete text, plain value or feed, and who made it: the user, or the platform measuring.
     @discardableResult
-    public func report(_ value: HostStateValue, through binding: HostStateBinding) -> Bool {
-        HostBoundary.report(value, through: binding)
+    public func report(_ value: CarriedForm, through attachment: HostStateAttachment, origin: WriteOrigin) -> Bool {
+        HostBoundary.report(value, through: attachment, origin: origin)
     }
 
-    /// Reports where a host-walked journey stands.
+    /// How many of the user's values the state numbered `state` refused so far: a report that moved it is no event.
+    public func refusals(of state: Int32) -> Int { HostBoundary.refusals(of: state) }
+
+    /// How many times what the state numbered `state` holds began anew.
+    public func generation(of state: Int32) -> Int { HostBoundary.generation(of: state) }
+
+    /// Whether the state numbered `state` hears the host now, its value no other model's since.
+    public func hears(_ state: Int32) -> Bool { HostBoundary.hears(state) }
+
+    /// Reports where a host-animated channel stands on the frame at `time`, and who moved it.
     @discardableResult
     public func report(
-        _ journey: HostJourney,
-        updating update: HostJourneyUpdate,
-        through binding: HostStateBinding
+        _ standing: HostChannelLanes,
+        updating groups: HostChannelLaneGroups,
+        through attachment: HostStateAttachment,
+        at time: Double,
+        origin: WriteOrigin
     ) -> Bool {
-        HostBoundary.report(journey, updating: update, through: binding)
+        HostBoundary.report(standing, updating: groups, through: attachment, at: time, origin: origin)
     }
 
-    /// Answers the caller awaiting a journey's end.
+    /// Answers the caller awaiting a movement's end with how its run ended.
     @discardableResult
-    public func complete(_ completion: Int, succeeded: Bool) -> Bool {
-        HostBoundary.complete(completion, succeeded: succeeded)
+    public func complete(_ completion: Int, as result: HostMotionResult) -> Bool {
+        HostBoundary.complete(completion, as: result)
     }
 
-    /// Where a one-lane state named by a native gesture stands.
-    public func gestureValue(state: Int32) -> Double? {
-        HostBoundary.gestureValue(state: state)
-    }
-
-    /// Moves a one-lane state named by a native gesture.
+    /// Answers the caller awaiting a presentation change's application.
     @discardableResult
-    public func moveGestureValue(_ value: Double, state: Int32) -> Bool {
-        HostBoundary.moveGestureValue(value, state: state)
+    public func answer(_ completion: Int, applied: Bool) -> Bool {
+        HostBoundary.answer(completion, applied: applied)
+    }
+
+    /// Answers the caller awaiting a presentation change's end with how its movements ended.
+    @discardableResult
+    public func answer(_ completion: Int, settled result: PresentationResult) -> Bool {
+        HostBoundary.answer(completion, settled: result)
     }
 
     // MARK: - Events, jobs and acts
 
     /// Reports a native event and runs its handler.
     @discardableResult
-    public func dispatch(_ handler: Int32, payload: [HostValue] = []) -> Bool {
+    public func dispatch(_ handler: Int32, payload: [MemberValue] = []) -> Bool {
         HostBoundary.dispatch(handler, payload: payload)
+    }
+
+    /// Reports a native event and says `ended` once every run its handler started has - at once where nobody
+    /// handles it.
+    @discardableResult
+    public func dispatch(_ handler: Int32, payload: [MemberValue], ended: (@MainActor () -> Void)?) -> Bool {
+        guard let ended else { return dispatch(handler, payload: payload) }
+
+        let known = HostBoundary.dispatch(handler, payload: payload, ended: ended)
+        if !known { ended() }
+        return known
     }
 
     /// Claims the calling thread as the UI thread, whose jobs are `MainActor`'s - the host's start, before anything.
@@ -131,7 +199,7 @@
 
     /// Answers a performed act call with the values it came to.
     @discardableResult
-    public func reply(_ completion: Int, with values: [HostValue]) -> Bool {
+    public func reply(_ completion: Int, with values: [MemberValue]) -> Bool {
         HostBoundary.reply(completion, with: values)
     }
 
@@ -141,12 +209,23 @@
         HostBoundary.fail(completion, reason: reason)
     }
 
+    /// Ends an act call something later took over: its caller throws `CancellationError`.
+    @discardableResult
+    public func cancel(_ completion: Int) -> Bool {
+        HostBoundary.cancel(completion)
+    }
+
     /// Raises an application event no control raises, from any thread; its subscriptions hear it on the UI thread.
     public nonisolated func raise<Owner: ApplicationTier, each Value: HostRepresentable>(
         _ event: ElementEvent<Owner, (repeat each Value)>,
         _ value: repeat each Value
     ) {
         HostBoundary.raise(event, repeat each value)
+    }
+
+    /// Whether this runtime said it realizes `member`, on any element.
+    public func realizes<Owner: Contract, Value>(_ member: ElementProperty<Owner, Value>) -> Bool {
+        HostBoundary.realizes(member)
     }
 
     /// Tells the core what this runtime realizes before its first render: its registry's elements and members,
@@ -177,24 +256,28 @@
 
     // MARK: - The application, its scenes and its kept values
 
-    /// Reports the theme the system asks for; themed values resolve against the theme in force (`HostThemes`).
-    public func setColorScheme(_ theme: ColorScheme) {
-        HostBoundary.setColorScheme(HostThemes.report(system: theme))
+    /// Reports the theme the system asks for; themed values resolve against the theme in force (`HostTheme`).
+    public func setTheme(_ theme: Theme) {
+        HostBoundary.setTheme(HostTheme.report(system: theme))
     }
 
     /// Reports the accent the platform draws in: the user's, or its own where the user chooses none.
-    public func setAccentColor(_ color: Color) { HostBoundary.setAccentColor(HostAccents.report(system: color)) }
+    public func setAccentColor(_ color: Color) { HostBoundary.setAccentColor(HostAccent.report(system: color)) }
+
+    /// The color the platform writes words in, in `theme`: what its own words stand in, unstyled.
+    public func setTextColor(_ color: Color, for theme: Theme) { HostBoundary.setTextColor(color, for: theme) }
 
     /// Takes the application's accent its platform took, nil for none.
-    public func holdAccentColor(_ accent: Color?) { HostBoundary.setAccentColor(HostAccents.hold(accent)) }
+    public func holdAccentColor(_ accent: Color?) { HostBoundary.setAccentColor(HostAccent.hold(accent)) }
 
     /// Takes the theme the application holds, nil for the system's; themed values resolve against the theme in force.
-    public func holdColorScheme(_ theme: ColorScheme?) {
-        HostBoundary.setColorScheme(HostThemes.hold(theme))
+    public func holdTheme(_ theme: Theme?) {
+        HostBoundary.setTheme(HostTheme.hold(theme))
     }
 
     /// Reports the device the application runs on.
     public func setDeviceInfo(_ info: HostDeviceInfo) { HostBoundary.setDeviceInfo(info) }
+
 
     /// Reports the main display.
     public func setDisplayInfo(_ info: HostDisplayInfo) { HostBoundary.setDisplayInfo(info) }
@@ -222,7 +305,10 @@
     }
 
     /// Reports the user's locale.
-    public func setLocaleInfo(_ info: HostLocaleInfo) { HostBoundary.setLocaleInfo(info) }
+    public func setUserLocale(_ reported: HostUserLocale) { HostBoundary.setUserLocale(reported) }
+
+    /// Takes the device's clock, which a picker of a `Date` asks.
+    public func setLocalClock(_ clock: HostLocalClock) { HostBoundary.setLocalClock(clock) }
 
     /// What a window's chrome says of its own controls, in the system's language.
     public var chromeWords: ChromeWords { HostBoundary.chromeWords }
@@ -250,13 +336,13 @@
     /// Hands a platform window to StateUI - through `HostRuntime.connectWindow`, which lets the turns held for it run.
     @discardableResult
     func connectWindow(
-        kind: String? = nil, value: String? = nil, restoring values: [String: HostValue] = [:]
+        kind: String? = nil, value: String? = nil, restoring values: [String: MemberValue] = [:]
     ) -> String? {
         HostBoundary.connectWindow(kind: kind, value: value, restoring: values)
     }
 
     /// Gives the core the reader of the platform's store: a kept key's name and kind to its value, nil for none.
-    public func readsKept(_ reader: @escaping @MainActor (_ name: String, _ kind: PersistentKind) -> HostValue?) {
+    public func readsKept(_ reader: @escaping @MainActor (_ name: String, _ kind: PersistentKind) -> MemberValue?) {
         HostBoundary.readsKept(reader)
     }
 }

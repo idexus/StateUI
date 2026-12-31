@@ -13,12 +13,12 @@
 /// Design: docs/design/host/conformance.md#the-driver
 extension WebDriver {
     func focused(_ element: MountedElement) throws -> Bool {
-        let view = try self.view(of: element, reading: .frame)
+        let view = try self.view(of: element, reading: .layoutFrame)
         return try WebBrowser.truth("e.contains(document.activeElement)", on: view.node)
     }
 
     func reaches(_ element: MountedElement, at point: Point) throws -> Bool {
-        let view = try self.view(of: element, reading: .frame)
+        let view = try self.view(of: element, reading: .layoutFrame)
         // The point is of the element's laid-out rectangle, no transform in it.
         guard let corner = (element.native as? WebElement)?.windowCorner else { return false }
         let (x, y) = (corner.x + point.x, corner.y + point.y)
@@ -26,13 +26,22 @@ extension WebDriver {
             "((hit) => !!hit && e.contains(hit))(document.elementFromPoint(\(x), \(y)))", on: view.node)
     }
 
+    /// The blur the inset's layer stands on, as the page lays it out.
+    func showsEdge(under view: MountedElement) throws -> Bool {
+        guard let layer = (view.parent?.native as? WebElement)?.view as? WebLayoutView else {
+            throw DriverCannot("read the edge under an inset")
+        }
+        return try numbers(
+            "[e.querySelector(':scope > .stateui-inset-ground')?.getBoundingClientRect().height ?? 0]", on: layer.node).first ?? 0 > 0
+    }
+
     /// The layout's children by where the page paints each one's node among the layout node's children: by its
     /// z-index, then its place in the document - the last painted last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         let cannot = DriverCannot("read the drawing order of \(layout.type.name)")
         guard let parent = (layout.native as? WebElement)?.view else { throw cannot }
-        try WebBrowser.run("window.stateuiLayout = e", on: parent.node)
-        return try layout.children.map { child in
+        try WebBrowser.run("window.stateuiLayout = e", on: (parent as? WebLayoutView)?.childContainer.node ?? parent.node)
+        return try layout.presentedChildren.map { child in
             guard let node = (child.native as? WebElement)?.view?.node else { throw cannot }
             let key = try numbers("""
                 ((n) => { const p = window.stateuiLayout; while (n && n.parentElement !== p) n = n.parentElement; \
@@ -45,43 +54,66 @@ extension WebDriver {
     }
 
     func place(of element: MountedElement) throws -> Rect {
-        let view = try self.view(of: element, reading: .frame)
-        let numbers = try numbers("stateui.box(e)", on: view.node)
+        let view = try self.view(of: element, reading: .layoutFrame)
+        let numbers = try numbers("e.isConnected ? stateui.box(e) : []", on: view.node)
+        guard !numbers.isEmpty else { throw NotPlaced(element) }
         guard numbers.count == 4 else { throw DriverCannot("read where \(element.type.name) stands") }
         let laid = Rect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
         return view.frame(laidOut: laid) ?? laid
     }
 
-    /// The color the window shows at `point` of `element`, where it differs from what shows there without the
-    /// element: the page's own picture, a pixel of it read with the element and again with it unseen - which lays
-    /// nothing out anew.
+    /// Where the element's view is drawn in the window: the browser's box of its node, every transform on it and
+    /// above it in.
+    func drawnRect(of element: MountedElement) throws -> Rect {
+        guard let view = (element.native as? WebElement)?.view else {
+            throw DriverCannot("read where \(element.type.name) is drawn")
+        }
+        let numbers = try numbers(
+            "((r) => [r.left, r.top, r.width, r.height].join('\\u0000'))(e.getBoundingClientRect())", on: view.node)
+        guard numbers.count == 4 else { throw DriverCannot("read where \(element.type.name) is drawn") }
+        return Rect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
+    }
+
+    /// The color the window shows at `point` of `element`; nil where it shows what stands there without it.
     func color(of element: MountedElement, at point: Point) throws -> Color? {
+        try colors(of: element, at: [point])[0]
+    }
+
+    /// The colors the window shows at each of `points` of `element`, where they differ from what shows there
+    /// without the element: two pictures of the page's own, one with the element and one with it unseen - which lays
+    /// nothing out anew - however many the points.
+    func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
         guard let view = (element.native as? WebElement)?.view else { throw DriverCannot("read the color of \(element.type.name)") }
         let box = try box(of: view.node)
-        // The point of the view's frame, which a picture filling its room reaches past.
-        let at = Point(x: box.x + view.reach + point.x, y: box.y + view.reach + point.y)
-        let shown = try pixel(at)
+        let frame = DrawingFrame(width: box.width, height: box.height)
+        guard frame.covers(points, of: element.type) else { throw DriverCannot("obtain a complete drawing of \(element.type.name)") }
+        // The points of the view's frame, which a picture filling its room reaches past.
+        let at = points.map { Point(x: box.x + view.reach + $0.x, y: box.y + view.reach + $0.y) }
+        let shown = try pixels(at)
         try WebBrowser.run("e.dataset.stateuiSeen = e.style.visibility; e.style.visibility = 'hidden'", on: view.node)
-        let behind = try pixel(at)
+        let behind = try pixels(at)
         try WebBrowser.run("e.style.visibility = e.dataset.stateuiSeen; delete e.dataset.stateuiSeen", on: view.node)
-        return shown == behind ? nil : shown
+        return zip(shown, behind).map { $0 == $1 ? nil : $0 }
     }
 
-    /// The color of the window's picture at `point` in it.
-    private func pixel(_ point: Point) throws -> Color {
-        let channels = (WebBrowser.ask([("pixel", .points([point]))]) ?? "").split(separator: ",").compactMap { Int($0) }
-        guard channels.count == 4 else { throw DriverCannot("read the window's picture") }
-        return Color(red: channels[0], green: channels[1], blue: channels[2], opacity: Double(channels[3]) / 255)
+    /// The colors of the window's picture at `points` in it, read from one picture.
+    private func pixels(_ points: [Point]) throws -> [Color] {
+        guard !points.isEmpty else { return [] }
+        let channels = (WebBrowser.ask([("pixel", .points(points))]) ?? "").split(separator: ",").compactMap { Int($0) }
+        guard channels.count == 4 * points.count else { throw DriverCannot("read the window's picture") }
+        return points.indices.map {
+            Color(red: channels[4 * $0], green: channels[4 * $0 + 1], blue: channels[4 * $0 + 2], opacity: Double(channels[4 * $0 + 3]) / 255)
+        }
     }
 
-    func question(over element: MountedElement) throws -> Question? {
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         let shown = "document.querySelector('dialog.stateui-question[open]')"
         guard try WebBrowser.truth("!!\(shown)", on: 0) else { return nil }
         let title = try WebBrowser.evaluate("\(shown).querySelector('h2')?.textContent ?? ''", on: 0) ?? ""
         let message = try WebBrowser.evaluate("\(shown).querySelector('p')?.textContent ?? ''", on: 0) ?? ""
         let buttons = try words("[...\(shown).querySelectorAll('button')].map((b) => b.textContent)", on: 0)
         let field = try WebBrowser.evaluate("\(shown).querySelector('input')?.value", on: 0)
-        return Question(title: title, message: message, buttons: buttons, field: field)
+        return ShownQuestion(title: title, message: message, buttons: buttons, field: field)
     }
 
     /// The question showing answered by its button doing `button`, its field first holding `typing`.
@@ -94,6 +126,13 @@ extension WebDriver {
         }
         let named = "\(shown).querySelector('button[data-answer=\"\(WebQuestion.answer(of: button))\"]')"
         guard try WebBrowser.truth("!!\(named)", on: 0) else { throw DriverCannot("find the answer \(button)") }
+        // The question rises as it opens, and the mouse reaches the page a moment after the measure: the answer is
+        // measured once it stands.
+        // Design: docs/design/platforms/web/runtime.md#the-conformance-run
+        for _ in 0..<150 {
+            guard try !WebBrowser.truth("stateui.still(\(named))", on: 0) else { break }
+            WebBrowser.pause()
+        }
         let numbers = try numbers("stateui.box(\(named))", on: 0)
         guard numbers.count == 4 else { throw DriverCannot("find the answer \(button)") }
         let box = Rect(x: numbers[0], y: numbers[1], width: numbers[2], height: numbers[3])
@@ -102,7 +141,7 @@ extension WebDriver {
     }
 
     /// The file dialog the relay holds: one that opens or one that saves.
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
         switch try WebBrowser.evaluate("stateui.fileDialog?.kind ?? ''", on: 0) {
         case "open": .open
         case "save": .save
@@ -145,7 +184,7 @@ extension WebDriver {
     }
 
     /// The color scheme the page's root stands in: the one it holds, else the system's.
-    func theme() throws -> ColorScheme {
+    func theme() throws -> Theme {
         let held = try WebBrowser.evaluate("getComputedStyle(document.documentElement).colorScheme", on: 0) ?? ""
         if held == "dark" { return .dark }
         if held == "light" { return .light }
@@ -167,7 +206,7 @@ extension WebDriver {
     }
 
     /// The requests for `/held` the page's server took and those stopped, asked of it as the page asks.
-    func held() throws -> (taken: Int, stopped: Int) {
+    func heldRequests() throws -> (taken: Int, stopped: Int) {
         let said = try WebBrowser.evaluate(
             "(() => { const asked = new XMLHttpRequest(); asked.open('GET', '/stateui-held', false); asked.send(); "
                 + "return asked.responseText; })()", on: 0) ?? ""
@@ -198,6 +237,11 @@ extension WebDriver {
     /// from the menu its More opens.
     func chooseAction(_ element: MountedElement) throws {
         if let button = try barButtons().first(where: { $0.item === element }) { return try click(button) }
+        // Behind the More of a bar at a page's foot: its own item there.
+        if footToolbars(in: runtime?.runtime.tree.root).contains(where: { $0.standsBehindForTesting(element) }) {
+            try openMore(holding: element)
+            return try click(try openItem(element.value(.text)?.string ?? "", depth: 0))
+        }
         guard let item = try behindTheBar(element) else { throw DriverCannot(.activate, on: element) }
         try click(item)
     }
@@ -224,30 +268,33 @@ extension WebDriver {
     static let sidebarMore = ".stateui-bar-side button:has(> [data-glyph=more])"
 
     /// What the toolbar item `element` holds, as its button on the bar - or in the menu behind it - shows it.
-    func toolbarItemHolds(_ property: Prop, on element: MountedElement) throws -> HostValue?? {
+    func toolbarItemHolds(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue?? {
         if let button = try barButtons().first(where: { $0.item === element }) {
             let e = button.node
             switch property {
-            case .showsText: return try WebBrowser.truth("!e.querySelector('span').hidden", on: e).propValue
-            case .isOn: return try WebBrowser.truth("e.getAttribute('aria-pressed') === 'true'", on: e).propValue
+            case .shows:
+                return TextAndIconReading.said(
+                    text: try WebBrowser.truth("!e.querySelector('span').hidden", on: e),
+                    icon: try WebBrowser.truth("((i) => !!i && !i.hidden)(e.querySelector('img'))", on: e))
+            case .isOn: return try WebBrowser.truth("e.getAttribute('aria-pressed') === 'true'", on: e).memberValue
             case .showsMenuArrow:
                 let shows = "e.dataset.menu === 'opens' && !e.hasAttribute('data-bare')"
-                return try WebBrowser.truth(shows, on: e).propValue
+                return try WebBrowser.truth(shows, on: e).memberValue
             // An action names itself; words on the bar show theirs.
             case .text:
                 return try WebBrowser.evaluate("e.getAttribute('aria-label') ?? e.querySelector('span').textContent", on: e)?
-                    .propValue
-            case .isEnabled: return try (!WebBrowser.truth("e.disabled", on: e)).propValue
+                    .memberValue
+            case .isEnabled: return try (!WebBrowser.truth("e.disabled", on: e)).memberValue
             case ActionElementContract.role.token:
                 let destructive = try WebBrowser.truth("e.hasAttribute('data-destructive')", on: e)
-                return (destructive ? ActionRole.destructive : .normal).propValue
-            case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier ?? null", on: e)?.propValue)
+                return (destructive ? ActionRole.destructive : .normal).memberValue
+            case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier ?? null", on: e)?.memberValue)
             case .icon: return .some(try picture("e.querySelector('img')", on: e))
             case .keyboardShortcut: return .some(try shortcut(on: e))
             // The look the application gives it: its box, and its words.
             case .background, BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape:
                 return try boxHolds(property, button)
-            case .textColor, .fontSize, .fontWeight, .fontFamily, .fontAttributes, .textStyle, .isFontAutoScalingEnabled,
+            case .textColor, .fontSize, .fontWeight, .fontFamily, .fontAttributes, .textRole, .isFontAutoScalingEnabled,
                  .padding:
                 return try wordsHolds(property, e)
             default: return nil
@@ -260,7 +307,7 @@ extension WebDriver {
     func barView(of element: MountedElement) throws -> WebDOMView? {
         switch element.type {
         case .toolbarButton, .toolbarToggle, .toolbarLabel: return try barButtons().first { $0.item === element }
-        case .toolbarGroup: return renderer?.roster.controllers.first?.window.bar.shownGroups.first { $0.group === element }
+        case .toolbarGroup: return runtime?.roster.controllers.first?.window.bar.shownGroups.first { $0.group === element }
         default: return nil
         }
     }
@@ -269,47 +316,63 @@ extension WebDriver {
     /// More - at its top the window's bar, at its foot the page's own.
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         guard edge == .top else { return try toolbar(of: page) }
-        guard let bar = renderer?.roster.controllers.first?.window.bar else { throw DriverCannot("read the bar of \(page.type.name)") }
+        guard let bar = runtime?.roster.controllers.first?.window.bar else { throw DriverCannot("read the bar of \(page.type.name)") }
         let groups = { (edge: String) throws -> [[String]] in try Self.groups(edge, on: bar.node, buttons: Array(bar.buttons.values)) }
-        // A split view's page reads its part: the sidebar's over the sidebar, the detail's beside it.
-        guard page.splitBarPart?.part == .sidebar else {
+        // A sidebar view's page reads its part: the sidebar's over the sidebar, the detail's beside it.
+        guard page.splitBarPane?.pane == .sidebar else {
             let leading = try groups(".stateui-bar-start > .stateui-bar-actions")
             let trailing = try groups(":scope > .stateui-bar-actions")
-            return BarWords.said(leading: leading, trailing: trailing, overflow: try overflow(of: page, behind: Self.more))
+            return BarTranscript.said(leading: leading, trailing: trailing, overflow: try overflow(of: page, behind: Self.more))
         }
         let leading = try groups(".stateui-bar-side > .stateui-bar-actions[data-edge=start]")
         let trailing = try groups(".stateui-bar-side > .stateui-bar-actions:not([data-edge])")
-        return BarWords.said(leading: leading, trailing: trailing, overflow: try overflow(of: page, behind: Self.sidebarMore))
+        return BarTranscript.said(leading: leading, trailing: trailing, overflow: try overflow(of: page, behind: Self.sidebarMore))
     }
 
     /// The bar at `page`'s foot: its groups at either edge, then those behind its More; nothing while it shows none.
     private func toolbar(of page: MountedElement) throws -> String {
-        guard let toolbar = (page.native as? WebElement)?.bottomBar?.toolbar,
-              try WebBrowser.truth("!e.hidden && !e.closest('[hidden]')", on: toolbar.node)
-        else { return BarWords.said(leading: [], trailing: [], overflow: []) }
+        try said((page.native as? WebElement)?.footBar?.toolbar)
+    }
+
+    /// The bar a toolbar standing in content shows: its own, read as a page's foot is.
+    func toolbar(_ toolbar: MountedElement) throws -> String {
+        guard let bar = (toolbar.native as? WebElement)?.view as? WebBottomToolbar else {
+            throw DriverCannot("read the bar \(toolbar.type.name) shows")
+        }
+        waitForPlacement(of: toolbar)
+        return try said(bar)
+    }
+
+    /// What `toolbar` shows: its groups at either edge, then those behind its More; nothing while it shows none.
+    private func said(_ toolbar: WebBottomToolbar?) throws -> String {
+        guard let toolbar, try WebBrowser.truth("!e.hidden && !e.closest('[hidden]')", on: toolbar.node)
+        else { return BarTranscript.said(leading: [], trailing: [], overflow: []) }
         let buttons = Array(toolbar.buttons.values)
         let leading = try Self.groups(":scope > .stateui-bar-actions[data-edge=start]", on: toolbar.node, buttons: buttons)
         let trailing = try Self.groups(":scope > .stateui-bar-actions:not([data-edge])", on: toolbar.node, buttons: buttons)
         var overflow: [String] = []
         if try WebBrowser.truth("!e.hidden", on: toolbar.more.node) {
-            try click(toolbar.more)
-            defer { press("Escape") }
-            overflow = try openMenu()
+            overflow = try openMenu { try click(toolbar.more) }
         }
-        return BarWords.said(leading: leading, trailing: trailing, overflow: overflow)
+        return BarTranscript.said(leading: leading, trailing: trailing, overflow: overflow)
     }
 
-    /// The groups standing in `edge` under the bar `node`, each its shown items said by the elements of `buttons`.
+    /// The groups standing in `edge` under the bar `node`, each its shown items said by the elements of `buttons`,
+    /// and the room shown among them - `~`, or `~` and the width it stands.
     private static func groups(_ edge: String, on node: Int32, buttons: [WebBarButton]) throws -> [[String]] {
-            let script = "[...e.querySelectorAll('\(edge) > .stateui-bar-group')].map((g) => [...g.children]"
+            let script = "[...e.querySelectorAll('\(edge) > :is(.stateui-bar-group, .stateui-bar-room)')]"
+                + ".filter((g) => !(g.classList.contains('stateui-bar-room') && g.hidden)).map((g) => g.classList"
+                + ".contains('stateui-bar-room') ? '~' + (g.hasAttribute('data-width') ? Math.round(g.getBoundingClientRect()"
+                + ".width) : '') : [...g.children]"
                 + ".filter((b) => !b.hidden).map((b) => stateui.numberOf(b) + (b.disabled ? '!' : '')).join(',')).join(';')"
             let said = try WebBrowser.evaluate(script, on: node) ?? ""
             return said.split(separator: ";").map { group in
-                group.split(separator: ",").compactMap { word in
+                if group.hasPrefix("~") { return BarTranscript.room(width: Double(group.dropFirst())) }
+                return group.split(separator: ",").compactMap { word in
                     let enabled = !word.hasSuffix("!")
                     guard let node = Int32(word.filter(\.isNumber)),
                           let item = buttons.first(where: { $0.node == node })?.item else { return nil }
-                    return BarWords.word(item, enabled: enabled)
+                    return BarTranscript.word(item, enabled: enabled)
                 }
             }.filter { !$0.isEmpty }
     }
@@ -318,25 +381,39 @@ extension WebDriver {
     private func overflow(of page: MountedElement, behind more: String) throws -> [String] {
         let bar = try self.bar(over: page)
         guard try WebBrowser.truth("!e.querySelector('\(more)').hidden", on: bar) else { return [] }
-        try click(bar, part: more)
-        defer { press("Escape") }
-        return try openMenu()
+        return try openMenu { try click(bar, part: more) }
     }
 
-    /// The actions the menu open now shows, its sections run together, each said by its element: the page's menus
-    /// after them, no bar's items, left out.
-    private func openMenu() throws -> [String] {
-        let open = "[...document.querySelectorAll('.stateui-menu')].find((m) => m.matches(':popover-open'))"
+    /// The actions the menu `click` opens shows, its sections run together, each said by its element: the page's menus
+    /// after them, no bar's items, left out. One still closing from the last reading is closed first - a click on its
+    /// button would only close it - and one asked for is waited for.
+    private func openMenu(by click: () throws -> Void) throws -> [String] {
+        let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
+        try WebBrowser.run("\(menus).forEach((m) => m.hidePopover())", on: 0)
+        let wait = { (open: Bool) in
+            for _ in 0..<150 {
+                guard (try? WebBrowser.truth("\(menus).length > 0", on: 0)) != open else { break }
+                WebBrowser.pause()
+            }
+        }
+        try click()
+        // Closed before this answers: an Escape still on its way would close the menu the next reading opens.
+        defer {
+            press("Escape")
+            wait(false)
+        }
+        wait(true)
+        let open = "\(menus)[0]"
         let script = "((m) => { const out = []; for (const c of m ? m.children : []) {"
             + " if (c.getAttribute('role') === 'separator' || c.classList.contains('stateui-menu')) continue;"
             + " out.push((c.disabled ? '!' : '') + ([...c.querySelectorAll('span')].pop()?.textContent ?? '')); }"
             + " return out.join(String.fromCharCode(10)); })(\(open))"
         let said = try WebBrowser.evaluate(script, on: 0) ?? ""
-        let items = toolbarItems(in: renderer?.runtime.tree.root)
+        let items = toolbarItems(in: runtime?.runtime.tree.root)
         return said.split(separator: "\n").compactMap { line in
             let enabled = !line.hasPrefix("!")
             let caption = String(enabled ? line : line.dropFirst())
-            return items.first { $0.value(.text)?.string == caption }.map { BarWords.word($0, enabled: enabled) }
+            return items.first { $0.value(.text)?.string == caption }.map { BarTranscript.word($0, enabled: enabled) }
         }
     }
 
@@ -349,17 +426,19 @@ extension WebDriver {
 
     /// The bar's items, in their order on the page, then those of the bars at the pages' feet.
     func barButtons() throws -> [WebBarButton] {
-        guard let bar = renderer?.roster.controllers.first?.window.bar else { return [] }
+        guard let bar = runtime?.roster.controllers.first?.window.bar else { return [] }
         let order = try numbers("[...e.querySelectorAll('.stateui-bar-group > *')].map(stateui.numberOf)", on: bar.node)
         let buttons = bar.buttons.values
-        let feet = footToolbars(in: renderer?.runtime.tree.root).flatMap(\.buttons.values)
+        let feet = footToolbars(in: runtime?.runtime.tree.root).flatMap(\.buttons.values)
         return order.compactMap { node in buttons.first { Double($0.node) == node } } + feet
     }
 
     /// The bars at the feet of the pages under `element`.
     func footToolbars(in element: MountedElement?) -> [WebBottomToolbar] {
         guard let element else { return [] }
-        let own = element.type == .page ? [(element.native as? WebElement)?.bottomBar?.toolbar].compactMap { $0 } : []
+        // A page's foot, and a toolbar standing in content: the one bar.
+        let own = element.type == .page ? [(element.native as? WebElement)?.footBar?.toolbar].compactMap { $0 }
+            : element.type == .toolbar ? [(element.native as? WebElement)?.view as? WebBottomToolbar].compactMap { $0 } : []
         return own + element.children.flatMap { footToolbars(in: $0) }
     }
 }

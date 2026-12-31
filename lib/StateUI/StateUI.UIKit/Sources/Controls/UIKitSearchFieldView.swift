@@ -10,7 +10,7 @@ import UIKit
 /// are only written.
 @MainActor
 final class UIKitSearchFieldView: UISearchTextField, UIKitTextInputView {
-    let typing = UIKitTyping()
+    let typing = UIKitTypingDelegate()
     let outline = UIKitFieldOutline()
 
     init() {

@@ -19,12 +19,12 @@ final class PagePointerTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
         // The window shown, as its host shows it: its pages are on the screen.
-        _ = WindowPresentation().show(try XCTUnwrap(runtime.tree.root?.windows.first), in: runtime.lifecycle)
-        let element = { (id: String) in try XCTUnwrap(runtime.tree.root?.first(id: .manual(id))) }
+        _ = ShownWindow().show(try XCTUnwrap(runtime.tree.root?.windows.first), in: runtime.sessionPhases)
+        let element = { (id: String) in try XCTUnwrap(runtime.tree.root?.first(id: .named(id))) }
         let (row, left) = (try element("row"), try element("left"))
-        row.hear(.pointer(.pointerEntered, Point(1, 1)), in: runtime)
-        left.hear(.pointer(.pointerEntered, Point(1, 1)), in: runtime)
-        left.hear(.pointer(.pointerExited, Point(1, 1)), in: runtime)
+        row.hear(.pointer(.pointerEntered, Point(x: 1, y: 1)), in: runtime)
+        left.hear(.pointer(.pointerEntered, Point(x: 1, y: 1)), in: runtime)
+        left.hear(.pointer(.pointerExited, Point(x: 1, y: 1)), in: runtime)
         for _ in 0..<5 { runtime.pump.turn() }
         exited = []
 
@@ -41,17 +41,21 @@ final class PagePointerTests: XCTestCase {
 /// A native half that keeps nothing.
 @MainActor
 private final class StillView: NativeElement {
+    func measured(width: Double?, height: Double?) -> HostChildSize {
+        HostChildSize(size: .zero, firstBaseline: nil)
+    }
     let id: ElementID
     let presentsView = true
     init(id: ElementID) { self.id = id }
-    func standingValue(_ property: Prop) -> HostValue? { nil }
-    func animates(_ property: Prop) -> Bool { false }
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {}
-    func presentFrame(_ changed: Set<Prop>) {}
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { false }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
+    func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
+    func layOutAgain() {}
+    func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
-    func leave() {}
+    func deactivate() {}
 }
 
 private struct PointerPage: View {

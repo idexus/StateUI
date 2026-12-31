@@ -5,7 +5,7 @@ import StateUI
 /// this is a view of its own.
 ///
 /// The view a window shows is where an application says what a screenful IS, so everything
-/// about the way the gallery moves lives here: the split view holding the menu and
+/// about the way the gallery moves lives here: the sidebar view holding the menu and
 /// the section, the stack the sections push onto, the tabs that one section is
 /// arranged as, and the page presented over all of it. `GalleryWindow` next door is
 /// then what it should be - the window's state, and the page built from it.
@@ -34,7 +34,7 @@ struct MainPage: View {
 
     /// What the gallery looks like - its bars are the platform's own, or
     /// painted in the accent the Colors window chooses.
-    let style: SessionStyle
+    let appearance: SessionAppearance
 
     /// The log of this window's lifecycle - kept by `GalleryWindow`.
     let log: WindowLog
@@ -56,11 +56,11 @@ struct MainPage: View {
 
     // MARK: - What the user is looking at
 
-    /// THE ARRANGEMENT, and it is three ordinary values: a split view holding two
+    /// THE ARRANGEMENT, and it is three ordinary values: a sidebar view holding two
     /// pages, a stack holding an array, a set of tabs holding a selection.
     var body: some View {
         // listing: MainPage.split
-        SplitView {
+        SidebarView {
             MenuPage(
                 catalog: catalog,
                 nav: nav,
@@ -77,47 +77,68 @@ struct MainPage: View {
         // Where the platform places it for the room: a choice closes it
         // over the page and leaves it open beside it.
         .sidebarOverlays(into: nav.$menuOverlays)
-        // Whether the bar offers the menu's button - the Split view
+        // Whether the bar offers the menu's button - the Sidebar view
         // sample's switch takes it away.
         .showsSidebarToggle(nav.$showsMenuButton)
         // listing: end
         // listing: MainPage.bar
         // The gallery's own actions, declared once over every page of the
-        // detail - the part a split view's own stand in unless they say
+        // detail - the part a sidebar view's own stand in unless they say
         // another - together on one background: a page's own stand nearer
         // the title, and these keep their place at the edge. Each wears an
         // icon, which keeps its size on the bar steady; its caption stays
         // for accessibility and for bars that show words.
         .toolbar {
             ToolbarGroup {
-                ToolbarButton.debugInspector(window, text: "Inspector")
-                    .icon(ImageSource(light: "nav_inspect.png", dark: "nav_inspect_dark.png"))
+                Button {
+                    window.toggleDebugInspector()
+                } label: {
+                    Label("Inspector", icon: .info)
+                }
+                .id("stateui.inspector")
+                .accessibilityIdentifier("stateui.inspector")
 
                 if !nav.showing(.home) {
-                    ToolbarButton.home(nav)
+                    Button.home(nav)
                 }
             }
 
             // The menu's own: over the sidebar, and at the detail's start
             // while the sidebar is hidden.
             if bar.showsSurprise {
-                ToolbarButton("Surprise me")
-                    .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
+                Button {
+                    nav.surprise(from: catalog, on: device)
+                } label: {
+                    Label("Surprise me", icon: "nav_surprise.png")
+                }
                     .placement(.sidebar)
-                    .onClicked { nav.surprise(from: catalog, on: device) }
             }
         }
         // listing: end
         // The bars of both panes, as the gallery's looks say in each theme.
         .barLook(
-            light: style.look(dark: false).bars, dark: style.look(dark: true).bars,
+            light: appearance.look(dark: false).bars, dark: appearance.look(dark: true).bars,
             system: application.info.accentColor)
-        .toolbarStyle(style.toolbarStyle)
+        // listing: MainPage.look
+        .barItemLook(appearance.barItemLook)
+        .barItemLook(appearance.footHasItsOwnLook ? appearance.footItemLook : appearance.barItemLook, at: .bottom)
+        .barGroupSpacing(appearance.$footGroupSpacing, at: .bottom)
+        // listing: end
         // listing: MainPage.links
         // A link the application is asked to open, given to this window: the
         // window shows the sample it names - its own navigation, as every
         // gallery window moves on its own.
-        .onLinkOpened { nav.follow(link: $0, in: catalog) }
+        .onLinkOpened(policy: .waitForPrevious) { address in
+            nav.follow(link: address, in: catalog)
+        }
+        // listing: end
+        // listing: MainPage.closing
+        // Asked before the window closes - by its close button, the system's
+        // Back, or a program's close: its user decides while the switch is on.
+        .onWindowCloseRequested {
+            guard nav.asksBeforeClosing else { return true }
+            return try await window.confirm("Close this window?", accept: "Close", cancel: "Keep open")
+        }
         // listing: end
         // listing: MainPage.overlays
         // The window's notice, over every page while the gallery says so.
@@ -149,12 +170,12 @@ struct MainPage: View {
             log.note("created")
         }
         // The Appearance sample changes the look while the window stands.
-        .onChanged(style.look(dark: false)) { dress(window) }
-        .onChanged(style.look(dark: true)) { dress(window) }
+        .onChanged(appearance.look(dark: false)) { dress(window) }
+        .onChanged(appearance.look(dark: true)) { dress(window) }
         .onChanged(application.info.accentColor) { dress(window) }
         // listing: end
         // listing: MainPage.modal
-        // What is over all of it: a page presented over the split view,
+        // What is over all of it: a page presented over the sidebar view,
         // the stack and the bars alike - while the state says so, the
         // user's dismissal writing it false.
         .sheet(isPresented: nav.$presentsPage) {
@@ -164,7 +185,7 @@ struct MainPage: View {
     }
 
     // listing: MainPage.detail
-    /// The other half of the split view: the section, arranged the way that section
+    /// The other half of the sidebar view: the section, arranged the way that section
     /// wants to be.
     ///
     /// Almost always a STACK - a `NavigationStack` over the path, with the
@@ -237,11 +258,9 @@ struct MainPage: View {
         case .level(let level):
             LevelPage(level: level, nav: nav, path: path)
 
-        case .item(let item):
-            ItemPage(item: item, nav: nav, path: path)
-
         case .layer(let depth):
             ToolbarLayerPage(depth: depth, path: path)
+
         }
     }
 
@@ -261,7 +280,7 @@ struct MainPage: View {
                 // tab's page is the stack rather than the page inside it - so
                 // they are written on the stack.
                 .pageTitle("Stack")
-                .pageIcon(ImageSource(light: "tab_bar.png", dark: "tab_bar_dark.png"))
+                .pageIcon("tab_bar.png")
 
             case .second:
                 SecondTabPage(nav: nav)
@@ -282,15 +301,15 @@ struct MainPage: View {
     private func surface(_ part: KeyPath<ThemeLook, SurfaceLook>, _ painted: GallerySurface) -> Material {
         let system = application.info.accentColor
         return Material(
-            light: style.look(dark: false)[keyPath: part].material(system: system, for: painted),
-            dark: style.look(dark: true)[keyPath: part].material(system: system, for: painted))
+            light: appearance.look(dark: false)[keyPath: part].material(system: system, for: painted),
+            dark: appearance.look(dark: true)[keyPath: part].material(system: system, for: painted))
     }
 
     /// Dresses `window` as the gallery's looks say, one for each theme: what it
     /// is made of behind its pages - the platform's own where both leave it.
     private func dress(_ window: WindowSession) {
-        let unsaid = style.look(dark: false).window.material == .platform
-            && style.look(dark: true).window.material == .platform
+        let unsaid = appearance.look(dark: false).window.material == .platform
+            && appearance.look(dark: true).window.material == .platform
         window.background = unsaid ? nil : surface(\.window, .window)
     }
     // listing: end

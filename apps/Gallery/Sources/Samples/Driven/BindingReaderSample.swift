@@ -40,24 +40,27 @@ struct BindingReaderSample: SampleContent, ExampleContent {
                 + "it - and what each meter costs is decided inside it. The first "
                 + "meter READS `level` to set its bar, so every report the thumb makes "
                 + "rebuilds that meter and its count climbs; the second is handed the "
-                + "same `$level` and CONVERTS it - `$level.convert { … }`, words the "
-                + "host works out on its own frames - and its count stays at one.")
-                .fontSize(12)
+                + "same `$level` and CONVERTS it - `$level.convert { … }`, words worked "
+                + "out from where `level` is going, with no body built - and its count "
+                + "stays at one.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`@Binding` is the same spelling at every depth: in a child, `level` "
                 + "is the value and `$level` is the binding again, so `Slider($level)`, "
                 + "`following: $level` and `level = 1` are written as the owner writes "
-                + "them. Full and Empty are assignments, and the thumb travels under the "
-                + "slider's own `.motion`.")
-                .fontSize(12)
+                + "them. Full and Empty are assignments: the slider travels to the new "
+                + "level under the law the knob declares for the binding, "
+                + "`.motionLaw(_:for: $level)`, while both meters show where `level` is "
+                + "going at once - the first reads it, the second converts it.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A read in a body is the ONE thing that makes a reader, whether the "
                 + "state is the view's own or borrowed. So a value a view must show is "
                 + "read where it is shown and costs that view's renders alone, and a "
                 + "value that only has to move is handed on and costs none.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -74,14 +77,12 @@ private struct Knob: View {
             Slider($level)
                 .accessibilityIdentifier("bindingReader.level")
                 .accessibilityLabel("Level")
-                .motion(.eased(.milliseconds(600), curve: .cubicOut))
+                .motionLaw(.eased(.milliseconds(600)), for: $level)
 
             HStack {
-                Button("Full")
-                    .onClicked { level = 1 }
+                Button("Full") { level = 1 }
 
-                Button("Empty")
-                    .onClicked { level = 0 }
+                Button("Empty") { level = 0 }
             }
             .spacing(10)
         }
@@ -106,7 +107,7 @@ private struct ReadingMeter: View {
                 .tint(Palette.accent)
 
             Text("a bar that reads the value — \(count)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -124,13 +125,13 @@ private struct ConvertedMeter: View {
         let count = BuildCount.of(debugInfo())   // stays at one
 
         return VStack {
-            // The words are the host's own arithmetic over the state, worked
-            // out on its frames - handing a conversion on reads nothing here.
+            // The words are worked out from where `level` is going, as it is
+            // written - handing a conversion on reads nothing here.
             Text($level.convert { "\(Int(($0 * 100).rounded()))%" })
-                .fontSize(17)
+                .font(.size(17))
 
             Text("a conversion of the same state — \(count)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

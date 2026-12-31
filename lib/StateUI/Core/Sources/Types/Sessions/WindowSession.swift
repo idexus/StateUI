@@ -16,7 +16,7 @@
 ///             if window.phase == .background { try await save() }
 ///         }
 ///
-///     Button("Close").onClicked(policy: .ignoreWhileRunning) { try await window.close() }
+///     Button("Close", policy: .ignoreWhileRunning) { try await window.close() }
 ///
 /// Every window offers its own, so a view acts on the window it is in, and
 /// what the window is told stands until it is told otherwise. See
@@ -37,6 +37,15 @@ public final class WindowSession {
     }
 
     @State private var _phase: SessionPhase = .background
+
+    /// Whether a docked on-screen keyboard currently covers part of this window.
+    /// A layout choosing an arrangement from its aspect ratio can keep its current arrangement while typing.
+    public internal(set) var isOnScreenKeyboardVisible: Bool {
+        get { keyboardVisible }
+        set { keyboardVisible = newValue }
+    }
+
+    @State private var keyboardVisible = false
 
     /// What the window is called in native window chrome and system surfaces.
     @State public var title: String? = nil
@@ -99,38 +108,40 @@ public final class WindowSession {
 
     /// The scene the window is in - nothing for the one a view outside every
     /// window reads, and nothing once that scene has ended.
-    weak var record: SceneRecord?
+    weak var scene: OpenScene?
 
     /// The state saying which value a window for a value is about - a `State` of the group's value type, made
     /// the first time its page is built.
     var value: AnyObject?
 
     /// A window's own, made by the scene it is in.
-    init(key: String, record: SceneRecord?) {
+    init(key: String, scene: OpenScene?) {
         self.key = key
-        self.record = record
+        self.scene = scene
     }
 
     /// A fresh instance, for providing a fake to one branch with
     /// `.environment(...)` - one that closes nothing.
     public convenience init() {
-        self.init(key: "", record: nil)
+        self.init(key: "", scene: nil)
     }
 
-    /// Closes the window - and where it is its scene's last, the scene with it.
+    /// Closes the window - and where it is its scene's last, the scene with it - once the pages of it that are
+    /// asked agree (`onWindowCloseRequested`).
     ///
     /// - Throws: `WindowError.noScene` for a window of no open scene - one
-    ///   whose scene has ended included, whoever still holds it - and
-    ///   `WindowError.notOpen` for one already closed.
+    ///   whose scene has ended included, whoever still holds it -
+    ///   `WindowError.notOpen` for one already closed, and
+    ///   `WindowError.closeRefused` where a page keeps it open.
     public func close() async throws {
-        guard let record, OpenScenes.shared.record(id: record.id) === record else {
+        guard let scene, OpenScenes.shared.openScene(id: scene.id) === scene else {
             throw WindowError.noScene
         }
 
-        try record.closeWindow(key: key)
+        try await scene.closeWindow(key: key)
     }
 
-    /// The window as an act aimed at it names it: its scene's key and its own - both empty for a session of no
+    /// The window as an act on it names it: its scene's key and its own - both empty for a session of no
     /// scene, whose acts ask in the window the user is in.
     ///
     /// - Throws: `WindowError.noScene` for a window whose scene ended - whether its record still stands or is
@@ -138,35 +149,35 @@ public final class WindowSession {
     /// Design: docs/design/core/acts.md#a-windows-acts
     var address: (scene: Name, window: Name) {
         get throws {
-            guard let record else {
+            guard let scene else {
                 // A window's session has its key; the session of no scene has none.
                 guard key.isEmpty else { throw WindowError.noScene }
                 return (Name(""), Name(""))
             }
-            guard OpenScenes.shared.record(id: record.id) === record else { throw WindowError.noScene }
-            guard record.windows.contains(where: { $0.key == key }) else { throw WindowError.notOpen }
-            return (Name(record.id), Name(key))
+            guard OpenScenes.shared.openScene(id: scene.id) === scene else { throw WindowError.noScene }
+            guard scene.windows.contains(where: { $0.key == key }) else { throw WindowError.notOpen }
+            return (Name(scene.id), Name(key))
         }
     }
 
     /// The explicitly authored window properties. An absent value leaves that
     /// capability under native window management.
-    var props: [Prop: PropValue] {
-        var props: [Prop: PropValue] = [:]
+    var properties: [PropertyKey: MemberValue] {
+        var properties: [PropertyKey: MemberValue] = [:]
 
-        props.describe(WindowContract.title, title)
-        props.describe(WindowContract.x, x)
-        props.describe(WindowContract.y, y)
-        props.describe(WindowContract.width, width)
-        props.describe(WindowContract.height, height)
-        props.describe(WindowContract.isMaximizable, isMaximizable)
-        props.describe(WindowContract.isMinimizable, isMinimizable)
-        props.describe(BackgroundElementContract.background, background)
-        props.describe(WindowContract.minimumWidth, minimumWidth)
-        props.describe(WindowContract.minimumHeight, minimumHeight)
-        props.describe(WindowContract.maximumWidth, maximumWidth)
-        props.describe(WindowContract.maximumHeight, maximumHeight)
+        properties.describe(WindowContract.title, title)
+        properties.describe(WindowContract.x, x)
+        properties.describe(WindowContract.y, y)
+        properties.describe(WindowContract.width, width)
+        properties.describe(WindowContract.height, height)
+        properties.describe(WindowContract.isMaximizable, isMaximizable)
+        properties.describe(WindowContract.isMinimizable, isMinimizable)
+        properties.describe(BackgroundElementContract.background, background)
+        properties.describe(WindowContract.minimumWidth, minimumWidth)
+        properties.describe(WindowContract.minimumHeight, minimumHeight)
+        properties.describe(WindowContract.maximumWidth, maximumWidth)
+        properties.describe(WindowContract.maximumHeight, maximumHeight)
 
-        return props
+        return properties
     }
 }

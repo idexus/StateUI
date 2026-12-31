@@ -11,12 +11,12 @@ import CStateUIWinUI
 /// Design: docs/design/platforms/winui/runtime.md#files
 @MainActor
 final class WinUIFileToolkit: FileToolkit {
-    private unowned let renderer: WinUIRenderer
+    private unowned let runtime: WinUIRuntime
 
     /// What hears each dialog's files, each file's bytes and each launch's answer, by the ticket the relay hands back.
-    private let dialogs = Numbered<(Result<[ChosenFile], ActFailure>) -> Void>()
-    private let reads = Numbered<(Result<[UInt8], ActFailure>) -> Void>()
-    private let launches = Numbered<(Bool) -> Void>()
+    private let dialogs = NumberedTable<(Result<[ChosenFile], ActFailure>) -> Void>()
+    private let reads = NumberedTable<(Result<[UInt8], ActFailure>) -> Void>()
+    private let launches = NumberedTable<(Bool) -> Void>()
 
     /// Whether a launch is only held, never handed to Windows: a test's, which answers it as taken.
     var holdsLaunchesForTesting = false
@@ -25,15 +25,15 @@ final class WinUIFileToolkit: FileToolkit {
     /// holds the launches.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: WinUIRenderer) {
-        self.renderer = renderer
+    init(runtime: WinUIRuntime) {
+        self.runtime = runtime
     }
 
     func show(
         _ dialog: HostFileDialog, over window: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window) else { return nil }
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window) else { return nil }
         let ticket = dialogs.hold(answered)
         let kind: StateUIFileDialogKind = switch dialog.kind {
         case .open: .open
@@ -67,6 +67,13 @@ final class WinUIFileToolkit: FileToolkit {
     /// The dialog under `ticket` closed: the files chosen, by their paths and names, or why it failed.
     func chose(ticket: Int64, files: [ChosenFile], failure: String?) {
         dialogs.take(ticket)?(failure.map { .failure(ActFailure($0)) } ?? .success(files))
+    }
+
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        let ticket = reads.hold { answered(Self.replacementResult($0)) }
+        contents.withUnsafeBufferPointer {
+            stateui_winui_replace_file(ticket, file.address, $0.baseAddress, Int64($0.count))
+        }
     }
 
     func read(_ file: ChosenFile, atMost maximum: Int?, answered: @escaping (Result<[UInt8], ActFailure>) -> Void) {

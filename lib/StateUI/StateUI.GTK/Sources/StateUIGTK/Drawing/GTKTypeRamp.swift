@@ -5,21 +5,21 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// libadwaita's type ramp: the size and weight GTK's style gives a label wearing each text style's class, read from
+/// libadwaita's type ramp: the size and weight GTK's style gives a label wearing each text role's class, read from
 /// labels of those classes, never shown - the theme's own numbers, following the desktop's font.
-/// Design: docs/design/platforms/gtk/controls.md#a-text-style
+/// Design: docs/design/platforms/gtk/controls.md#a-text-role
 @MainActor
 enum GTKTypeRamp {
     /// A label of each style's class.
-    private static var probes: [TextStyle: GTKWidget] = [:]
+    private static var probes: [TextRole: GTKWidget] = [:]
 
-    /// The size of `style`, in StateUI's points, and its weight's number on libadwaita's type ramp.
-    static func step(_ style: TextStyle) -> (size: Double, weight: Int) {
-        let probe = probes[style] ?? {
+    /// The size of `role`, in StateUI's points, and its weight's number on libadwaita's type ramp.
+    static func step(_ role: TextRole) -> (size: Double, weight: Int) {
+        let probe = probes[role] ?? {
             let label = gtk_label_new(nil)!
             g_object_ref_sink(label)
-            gtk_widget_add_css_class(label, style.adwaitaClass)
-            probes[style] = label
+            gtk_widget_add_css_class(label, role.adwaitaClass)
+            probes[role] = label
             return label
         }()
         guard let font = pango_context_get_font_description(gtk_widget_get_pango_context(probe)) else {
@@ -31,7 +31,7 @@ enum GTKTypeRamp {
     }
 }
 
-extension TextStyle {
+extension TextRole {
     /// libadwaita's style class for the style.
     var adwaitaClass: String {
         switch self {
@@ -50,8 +50,8 @@ extension TextLook {
     /// type ramp - its own number, which may stand between StateUI's weights.
     @MainActor
     var gtkStanding: (size: Double?, weight: Int?) {
-        let step = style.map(GTKTypeRamp.step)
-        let (size, weight) = standing(styleSize: step?.size, styleWeight: step.map { FontWeight(nearest: Double($0.weight)) })
+        let step = role.map(GTKTypeRamp.step)
+        let (size, weight) = standing(roleSize: step?.size, roleWeight: step.map { FontWeight(nearest: Double($0.weight)) })
         return (size, self.weight == nil ? step?.weight : weight?.number)
     }
 }

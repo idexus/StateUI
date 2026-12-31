@@ -29,21 +29,32 @@ final class BarFitTests: XCTestCase {
         XCTAssertEqual(BarFit.standing(groups: 0) { _ in false }, .init(groups: 0, title: .between))
     }
 
+    /// A title standing at the bar's start is never centered: the groups are tried around it in the room they leave
+    /// between them, one fewer each time.
+    func testATitleAtTheStartIsNeverTriedCentered() {
+        var tried: [BarFit.Standing] = []
+        let none = BarFit.standing(groups: 2, title: .start) { tried.append($0); return false }
+
+        XCTAssertEqual(tried, [.init(groups: 2, title: .between), .init(groups: 1, title: .between)])
+        XCTAssertEqual(none, .init(groups: 0, title: .between))
+        XCTAssertEqual(BarFit.standing(groups: 2, title: .start) { _ in true }, .init(groups: 2, title: .between))
+    }
+
     /// Behind More stand the items of each group that left the bar, then of each placed there, each group apart.
     func testTheGroupsThatLeftStandBehindMoreAheadOfThosePlacedThere() throws {
         let runtime = HostRuntime.still()
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.children = .arranged(["a", "b", "c", "d"].map { HostPatch(id: .manual($0), type: .toolbarButton) })
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.children = .arranged(["a", "b", "c", "d"].map { HostPatch(id: .named($0), type: .toolbarButton) })
         runtime.tree.apply(stack, complete: true)
         let items = try XCTUnwrap(runtime.tree.root).children
         let said = { (entries: [MenuEntry]) in entries.map { $0.kind == .separator ? "-" : $0.element.map { "\($0.id)" } ?? "?" } }
 
         XCTAssertEqual(
             said(BarFit.behind(left: [[items[0], items[1]], [items[2]]], placed: [[items[3]]])),
-            ["manual(\"a\")", "manual(\"b\")", "-", "manual(\"c\")", "-", "manual(\"d\")"])
+            ["named(\"a\")", "named(\"b\")", "-", "named(\"c\")", "-", "named(\"d\")"])
         XCTAssertEqual(
-            said(BarFit.behind(left: [], placed: [[items[2]], [items[3]]])), ["manual(\"c\")", "-", "manual(\"d\")"],
+            said(BarFit.behind(left: [], placed: [[items[2]], [items[3]]])), ["named(\"c\")", "-", "named(\"d\")"],
             "none left: each group placed a section")
-        XCTAssertEqual(said(BarFit.behind(left: [[items[0]]], placed: [[]])), ["manual(\"a\")"], "none placed")
+        XCTAssertEqual(said(BarFit.behind(left: [[items[0]]], placed: [[]])), ["named(\"a\")"], "none placed")
     }
 }

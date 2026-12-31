@@ -31,9 +31,24 @@ Appending a case is free; inserting or reordering one is not.
 number, refuses an enum whose raw value is its spelling, and refuses a raw
 value written out as text.
 
+## An icon is a picture
+
+The platform's own icons are a closed vocabulary a host reads, `PlatformIcon`
+- each case numbered, appended, mapped by every host to its toolkit's icon.
+An application writes none of its cases: an icon is a picture, so each is a
+member of `ImageSource` by the same name (`.share`), given wherever a
+picture is - `Image(.share)`, `Label("Home", icon: .home)`, a page's `.pageIcon(.edit)`.
+A file is written in quotes and an icon after a dot, and nothing else names
+a picture's kind. The members and the cases are two lists of one
+vocabulary, held together by the compiler: `ImageSource.platform(_:)`
+switches over every case to its member, so a case added without its member
+does not compile. `ImageSource.platformIcons` lists them in the vocabulary's
+order for a page that shows them all, and a picture says its name
+(`description`).
+
 ## Flag sets carry bits
 
-`FontAttributes`, `TextDecorations`, `SwipeDirections`, `SafeAreaEdges`, `ScrollAxes` and `KeyModifiers` are option sets, so `.underline` and
+`FontAttributes`, `TextDecorations`, `ScreenDirections`, `SafeAreaEdges`, `Orientations` and `KeyModifiers` are option sets, so `.underline` and
 `[.underline, .strikethrough]` both work. Their bits are StateUI's own by the same rule, each written out
 and rising in declaration order - not always from `1 << 0`: `FontAttributes.italic` is `1 << 1` - and a
 composite such as `.all` is the OR of its parts. A
@@ -49,9 +64,9 @@ kind is made of.
 ```text
   GridLength.proportional(2)       [1, 2]
   GridLength.automatic             [2, 1]      every length carries both parts
-  ContainerShape.roundedRectangle(12) [1, 12]
-  ContainerShape.ellipse              [2]
-  ContainerShape.capsule              [3]
+  BoxShape.roundedRectangle(12) [1, 12]
+  BoxShape.ellipse                    [2]
+  BoxShape.capsule                    [3]
   Brush.solidColor(.red)           [1, #FFFF0000]
 ```
 

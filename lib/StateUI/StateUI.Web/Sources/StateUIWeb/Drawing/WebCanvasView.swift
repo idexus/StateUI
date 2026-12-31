@@ -4,8 +4,8 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A Canvas: its drawing replayed in order on a `<canvas>` filling the room its layout gives it - the instructions
-/// and the pen the host layer reads (`CanvasInstruction`, `CanvasPen`), its arcs the host layer's curves - drawn
+/// A Canvas: its drawing replayed in order on a `<canvas>` filling the room its layout gives it - the instructions and
+/// the settings the host layer reads (`CanvasInstruction`, `CanvasSettings`), its arcs the host layer's curves - drawn
 /// again as the room or the screen's density changes.
 /// Design: docs/design/platforms/web/drawing.md#a-canvas
 @MainActor
@@ -28,8 +28,8 @@ final class WebCanvasView: WebDOMView {
     }
 
     private func redraw() {
-        let stroke = WebCanvasStroke(instructions)
-        WebRelay.drawCanvas(surface.node, stroke.numbers, words: stroke.words)
+        let drawing = WebCanvasDrawing(instructions)
+        WebRelay.drawCanvas(surface.node, drawing.numbers, words: drawing.words)
     }
 
     override func release() {

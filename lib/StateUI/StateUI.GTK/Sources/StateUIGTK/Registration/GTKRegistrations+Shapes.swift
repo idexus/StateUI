@@ -11,7 +11,7 @@ extension GTKRegistrations {
         registry.add(RectangleContract.self, create: { _ in GTKShapeView() }) { shape in
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
                 paint(view, values)
-                view.draw(.rectangle(BoxArithmetic.clockwise(values[RectangleContract.cornerRadius]), transform: moved(values)))
+                view.draw(.rectangle(values.clockwiseCorners, transform: moved(values)))
             }
         }
         registry.add(EllipseContract.self, create: { _ in GTKShapeView() }) { shape in
@@ -34,9 +34,9 @@ extension GTKRegistrations {
             }
         }
         registry.add(PathContract.self, create: { _ in GTKShapeView() }) { shape in
-            shape.applies(ShapeMembers.corneredMembers, PathContract.data) { view, values in
+            shape.applies(ShapeMembers.corneredMembers, PathContract.geometry) { view, values in
                 paint(view, values)
-                let curves = HostPath(svg: values[PathContract.data] ?? "")?.arcsAsCubics ?? []
+                let curves = values[PathContract.geometry]?.arcsAsCubics ?? []
                 view.draw(authored(curves.flatMap(\.numbers), evenOdd: false, values))
             }
         }
@@ -65,8 +65,8 @@ extension GTKRegistrations {
 
     private static func paint<Realized: ElementContract>(_ view: GTKShapeView, _ values: ElementValues<Realized>) {
         view.paint(
-            fill: GTKBrush(HostMaterial(values[FilledShapeContract.fill]?.propValue).painted),
-            stroke: GTKBrush(values[ShapeContract.stroke]?.propValue),
+            fill: GTKBrush(HostMaterial(values[FilledShapeContract.fill]?.memberValue).painted),
+            stroke: GTKBrush(values[ShapeContract.stroke]?.memberValue),
             width: values[ShapeContract.lineWidth] ?? 1,
             dashes: values[ShapeContract.dash] ?? [],
             dashOffset: values[ShapeContract.dashPhase] ?? 0,
@@ -84,7 +84,7 @@ extension GTKRegistrations {
 
     /// The shape's transform, as the six numbers of its matrix; nil for none, or numbers that are not six and finite.
     private static func moved<Realized: ElementContract>(_ values: ElementValues<Realized>) -> [Double]? {
-        let transform = values[ShapeContract.geometryTransform]?.propValue.values?.compactMap(\.number)
+        let transform = values[ShapeContract.geometryTransform]?.memberValue.values?.compactMap(\.number)
         return transform.flatMap { $0.count == 6 && $0.allSatisfy(\.isFinite) ? $0 : nil }
     }
 

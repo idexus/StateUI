@@ -32,24 +32,37 @@ extension StyleKey where Target == ZStack {
     static let card = StyleKey("Card")
     /// A page's panel.
     static let panel = StyleKey("Panel")
-    /// A row of a list.
-    static let listRow = StyleKey("ListRow")
 }
 
-extension StyleKey where Target == VStack {
+extension StyleKey where Target == Stack {
     /// A group of rows.
     static let rowGroup = StyleKey("RowGroup")
 }
 
-extension StyleKey where Target == HStack {
-    /// A row of the gallery's menu.
-    static let menuRow = StyleKey("MenuRow")
+// listing: AppStyles.linkKeys
+extension StyleKey where Target == Link {
+    /// A link in a box of its own.
+    static let boxed = StyleKey("Boxed")
 }
 
 extension StyleKey where Target == Button {
+    /// An action as its words alone, with no box of its own.
+    static let wordsAlone = StyleKey("WordsAlone")
+}
+// listing: end
+
+extension StyleKey where Target == Button {
+    /// A row of a list: a button showing content of its own.
+    static let listRow = StyleKey("ListRow")
+
+    /// A row of the gallery's menu: a button showing content of its own.
+    static let menuRow = StyleKey("MenuRow")
+
     /// A button that is only its icon.
     static let iconButton = StyleKey("IconButton")
 
+    /// A button showing the picture of saving, a lock while it is disabled.
+    static let picturedSave = StyleKey("PicturedSave")
 }
 
 extension StyleKey where Target == RatingBar {
@@ -63,23 +76,22 @@ enum AppStyles {
     /// Built once, as the application is made, and never sent: the differ
     /// merges each style into the controls it applies to, so what crosses is a
     /// control with its values already on it.
-    static var sheet: StyleSheet { sheet(barsInOwnLook: false) }
+    static var sheet: StyleSheet { sheet(barsInOwnStyle: false) }
 
-    /// The sheet, the bars' buttons in the gallery's own look where
-    /// `barsInOwnLook` (Appearance ▸ The bars' buttons).
-    static func sheet(barsInOwnLook: Bool) -> StyleSheet {
+    /// The sheet, the bars' items in the gallery's own style where
+    /// `barsInOwnStyle` (Appearance ▸ The bars' items).
+    static func sheet(barsInOwnStyle: Bool) -> StyleSheet {
         StyleSheet {
             // MARK: Text
 
-            // listing: AppStyles.sample keep
+            // listing: AppStyles.sample
             // A page's own name for itself. Tight tracking, because a large
             // size at the default spacing reads loose.
             Style<Text>(.headline)
-                .fontSize(32)
-                .fontWeight(.bold)
-                .tracking(-0.5)
-                .horizontalAlignment(.center)
-                .horizontalTextAlignment(.center)
+                .font(.size(32).weight(.bold))
+                .letterSpacing(-0.5)
+                .alignment(horizontal: .center)
+                .textAlignment(horizontal: .center)
 
             // A PAIR, and the second is written from the first: everything
             // about the shape of a quotation is stated once here, and
@@ -87,10 +99,9 @@ enum AppStyles {
             // sample draws both, one under the other.
             Style<Text>(.quote)
                 .textColor(Palette.subtle)
-                .fontSize(17)
-                .fontAttributes(.italic)
-                .tracking(0.3)
-                .horizontalTextAlignment(.center)
+                .font(.size(17).attributes(.italic))
+                .letterSpacing(0.3)
+                .textAlignment(horizontal: .center)
 
             Style<Text>(.quoteLoud)
                 .basedOn(.quote)
@@ -109,10 +120,12 @@ enum AppStyles {
                 .rating(4)
                 .background(Palette.selected)
 
-            // listing: AppStyles.sample keep
+            // listing: AppStyles.sample
             // Every button the gallery shows wears its violet - a style with no
-            // key is every button's - in its platform's shape: a capsule on
-            // Apple's platforms and the Web, rounded everywhere else; and
+            // key is every button's - in its platform's shape: on Apple's
+            // platforms, Windows and the Web a capsule while it stands on one
+            // line - its corners half a one-line button's height, kept as its
+            // words wrap taller - rounded everywhere else; and
             // lower on the desktops and the Web, where a pointer presses it.
             // Held down on a phone or a tablet, it grows a breath and lights
             // up, under its own motion; elsewhere it presses as the
@@ -121,8 +134,14 @@ enum AppStyles {
                 .textColor(Palette.onAccent)
                 .background(Palette.accent)
                 .lineWidth(0)
-                #if APPKIT || UIKIT || WEB
-                .shape(.capsule)
+                #if APPKIT
+                .shape(.roundedRectangle(15))
+                #elseif UIKIT
+                .shape(.roundedRectangle(21))
+                #elseif WINUI
+                .shape(.roundedRectangle(16))
+                #elseif WEB
+                .shape(.roundedRectangle(18))
                 #else
                 .shape(.roundedRectangle(10))
                 #endif
@@ -134,12 +153,12 @@ enum AppStyles {
                 .padding(horizontal: 16, vertical: 11)
                 #endif
                 #if UIKIT || ANDROID
-                .visualState(.pressed) { $0
+                .controlState(.pressed) { $0
                     .scale(1.05)
                     .background(Palette.accentLit)
                 }
                 #endif
-                .visualState(.disabled) { $0
+                .controlState(.disabled) { $0
                     .textColor(Palette.disabled)
                     .background(Palette.outline)
                 }
@@ -153,18 +172,26 @@ enum AppStyles {
                 .textColor(Palette.text)
                 .background(Palette.selected)
                 #if UIKIT || ANDROID
-                .visualState(.pressed) { $0.background(Palette.selectedLit) }
+                .controlState(.pressed) { $0.background(Palette.selectedLit) }
                 #endif
             Style<Button>(role: .destructive)
                 .textColor(Palette.danger)
                 .background(Palette.dangerWash)
                 #if UIKIT || ANDROID
-                .visualState(.pressed) { $0.background(Palette.dangerWashLit) }
+                .controlState(.pressed) { $0.background(Palette.dangerWashLit) }
                 #endif
 
+            // A picture, its size and its room, for every button asking for
+            // this style by its key; a disabled one shows another.
+            Style<Button>(.picturedSave)
+                .icon(.save)
+                .iconSize(20)
+                .iconSpacing(6)
+                .controlState(.disabled) { $0.icon(.lock) }
+
             // A picker's presentation chooses a style as a button's role
-            // does: the chosen segment in the gallery's violet.
-            Style<Picker>(presentation: .segmented)
+            // does: the selected segment in the gallery's violet.
+            Style<Picker>(kind: .segmented)
                 .tint(Palette.accent)
             // listing: end
 
@@ -175,7 +202,7 @@ enum AppStyles {
                 .shape(.roundedRectangle(10))
                 .minimumHeight(44)
                 .minimumWidth(44)
-                .visualState(.disabled) { $0
+                .controlState(.disabled) { $0
                     .opacity(0.4)
                 }
 
@@ -192,41 +219,66 @@ enum AppStyles {
 
             // MARK: The menu's rows
             //
-            // A menu row is a view like any other, so it takes a style like any
-            // other. What it does NOT take is a visual state saying which row
+            // A menu row is a button showing content of its own, so it takes a
+            // button's style: flat, with no outline and no padding of its own -
+            // its content keeps the row's room. What it does NOT take is a control state saying which row
             // you are on: the application holds the section, so the row that is
-            // chosen writes its fill ON TOP of this style - see
+            // current writes its fill ON TOP of this style - see
             // Gallery/Views/MenuRow.swift, and the rule that a control's own
             // value wins over its style, per property.
 
-            Style<HStack>(.menuRow)
+            Style<Button>(.menuRow)
                 .shape(.roundedRectangle(8))
                 .background(.transparent)
-                .visualState(.pressed) { $0
+                .lineWidth(0)
+                .padding(0)
+                .controlState(.pressed) { $0
                     .background(Palette.hovered)
                 }
 
             Style<Text>(.menuRowText)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
 
             // MARK: Lists
 
             // A list's rows stand in one rounded group, shaded and edged as a
             // sample's panel is; a row lights up under the pointer, and more
             // while it is pressed - as a button is, out as the press leaves it.
-            Style<VStack>(.rowGroup)
+            Style<Stack>(.rowGroup)
                 .background(Palette.shade)
                 .stroke(Palette.edge)
                 .lineWidth(1)
                 .shape(.roundedRectangle(12))
                 .clipsContent(true)
 
-            Style<ZStack>(.listRow)
+            // listing: AppStyles.links
+            // An action as its words alone: no box, the gallery's accent, dimmed while it cannot be chosen.
+            Style<Button>(.wordsAlone)
                 .background(.transparent)
-                .visualState(.pressed) { $0
+                .lineWidth(0)
+                .padding(0)
+                .textColor(Palette.accent)
+                .controlState(.disabled) { $0.opacity(0.4) }
+
+            // A link in a box: the gallery's accent under its words.
+            Style<Link>(.boxed)
+                .background(Palette.accent)
+                .textColor(Palette.onAccent)
+                .shape(.roundedRectangle(8))
+                .padding(horizontal: 14, vertical: 8)
+                .controlState(.disabled) { $0.opacity(0.4) }
+            // listing: end
+
+            // A row fills its line: lit edge to edge, its group rounding the corners.
+            Style<Button>(.listRow)
+                .background(.transparent)
+                .lineWidth(0)
+                .padding(0)
+                .shape(.rectangle)
+                .controlState(.pressed) { $0
                     .background(Palette.selected)
                 }
-                .visualState(.pointerOver) { $0
+                .controlState(.hovered) { $0
                     .background(Palette.hovered)
                 }
 
@@ -253,40 +305,53 @@ enum AppStyles {
 
             // MARK: The bars
 
-            if barsInOwnLook {
+            if barsInOwnStyle {
                 barStyles
             }
         }
     }
 
-    /// The bars' buttons in the gallery's own look.
+    /// The bars' items in the gallery's own style.
     @StyleBuilder
     private static var barStyles: [AnyStyle] {
         // listing: AppStyles.bars
-        // Where the host draws the bars' buttons itself - the Web - each
+        // Where the host draws the bars' items itself - the Web - each
         // group stands in a light rounded box in a fine outline, its buttons
         // inset from it, a button standing alone in one of its own; its
         // buttons' words semibold, each a shade darker under the pointer and
         // pressed.
-        Style<ToolbarGroup>()
-            .background(Color(light: Color(hex: 0xF4F6F8), dark: Color(hex: 0x2A2F37)))
+        Style<ToolbarGroup>(.toolbarGroup)
+            .background(Palette.barItem)
             .shape(.roundedRectangle(12))
-            .stroke(Color(light: Color(hex: 0xB8BEC6), dark: Color(hex: 0x4A515C)))
+            .stroke(Palette.barItemEdge)
             .lineWidth(1)
             .padding(3)
             .spacing(2)
-            .visualState(.pointerOver) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
+            .controlState(.hovered) { $0.stroke(Palette.barItemEdgeLit) }
 
-        Style<ToolbarButton>()
-            .fontWeight(.semibold)
+        Style<Button>(.toolbarButton)
+            .font(.weight(.semibold))
             .shape(.roundedRectangle(9))
-            .visualState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
-            .visualState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
+            .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.pressed) { $0.background(Color(light: .black, dark: .white).opacity(0.12)) }
 
-        Style<ToolbarToggle>()
-            .fontWeight(.semibold)
+        // At a page's foot the actions' words stand regular, the rest as above.
+        Style<Button>(.toolbarButton(.bottom))
+            .font(.weight(.regular))
+
+        Style<Text>(.toolbarText)
+            .textColor(Palette.subtle)
+        Style<Text>(.toolbarText(.bottom))
+            .font(.weight(.regular))
+        Style<Label>(.toolbarLabel)
+            .textColor(Palette.accent)
+        Style<Label>(.toolbarLabel(.bottom))
+            .font(.weight(.semibold))
+
+        Style<Toggle>(.toolbarToggle)
+            .font(.weight(.semibold))
             .shape(.roundedRectangle(9))
-            .visualState(.pointerOver) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
+            .controlState(.hovered) { $0.background(Color(light: .black, dark: .white).opacity(0.06)) }
         // listing: end
     }
 }

@@ -10,11 +10,11 @@ API is C, and Swift calls it as it stands ([the C API](c-api.md)).
 
 ## The GTK runtime
 
-`GTKRenderer` holds the host layer's runtime (`HostRuntime`), which holds the
+`GTKRuntime` holds the host layer's runtime (`HostRuntime`), which holds the
 elements every runtime holds alike: the core link, the intake, the mounted
 tree whose native halves are `GTKElement`s, the pump, the animator and what
 follows it, and the display cycle on GTK's frame clock. It is the runtime's
-`HostPresenter` - after a render that touched the chrome, and a frame that
+`RuntimeToolkit` - after a render that touched the chrome, and a frame that
 moved it, it shows the window.
 
 A view is let go of in the turn after its element left: its `deinit` is
@@ -110,6 +110,13 @@ closes](../../host/runtime.md#a-window-the-user-closes)); one the tree or the
 host closes tells nothing. A window let go of tells nobody it went: its
 handlers leave before GTK destroys it.
 
+The close request's answer is the window's stay: the handler asks the host
+layer's rule ([a window asked before it
+closes](../../host/runtime.md#a-window-asked-before-it-closes)) and answers
+`TRUE` - stop - where a page of the window is asked first. The tree's own
+`gtk_window_close` raises the same request, and passes it unasked: the window
+is marked closed before the call.
+
 ## A link opened
 
 The application handles `open` (`G_APPLICATION_HANDLES_OPEN`): started with a
@@ -147,9 +154,9 @@ GTK hears: it is the one `TZ` names, else the machine's as it stands - one
 reader for the locale, the clock and a local offset (`GTKEnvironment.localZone`),
 GLib keeping its own local zone from its first reading - read again as the
 application comes back to the front ([facts read again at the
-front](../../host/runtime.md#facts-read-again-at-the-front)). Once the window stands it
+front](../../host/runtime.md#facts-read-again-at-the-front)). Once the first window stands it
 tells the screen it stands on: its size in pixels, its scale and its refresh
-rate.
+rate - read again once another window is first (`WindowRoster.update`).
 
 ## The suite's desktop
 
@@ -202,7 +209,7 @@ GNOME offers an application no share sheet: a share fails with that reason.
 A question - an alert, a confirmation, a choice of actions, a prompt - is
 libadwaita's `AdwAlertDialog` over the window, kept under a number its
 dialog's answer comes back with until the user answers; a number is one
-across the process, so an answer that arrives after its renderer has gone
+across the process, so an answer that arrives after its runtime has gone
 answers nothing of another's. The host layer shows one question at a time,
 as a desktop's sheets are, so a question asked while one shows waits for it
 to close. A
@@ -214,7 +221,7 @@ that nothing was chosen. Each response is named by what it answers
 prompt's field takes the placeholder, the most characters and the keyboard
 its purpose asks for, holds the keyboard as the dialog shows, and Enter in
 it accepts. Its bound counts characters, as a field's does - only those that
-fit go in, from its first words, a key and a paste alike (`InputWords.fitting`)
+fit go in, from its first words, a key and a paste alike (`InputWordsArithmetic.fitting`)
 - never GTK's own `max-length`, which counts Unicode scalars and would cut an
 accent from its letter.
 
@@ -232,6 +239,15 @@ GIO's reason. A dialog dismissed answers nothing. A file is launched by
 `GtkFileLauncher`, an address by `GtkUriLauncher`, each answering whether an
 application took it; an address with no scheme is taken by none. A test
 holds the dialog and the launches back in the host, which records them.
+
+### Replacing a document
+
+A chosen document's new contents are written by GIO's replace, which writes
+the file whole beside it and renames it over: a write that fails leaves the
+file as it was. So GIO's error says the outcome - permission denied is
+`readOnly`, not found `accessLost`, anything else `failed` - and never
+`outcomeUnknown`, which would send the application to check a file nothing
+touched.
 
 ## Kept values
 

@@ -4,7 +4,7 @@
 /// What an element draws of its own box - a layout's, a scroller's, a
 /// button's: the shape its background fills, and an outline on it.
 ///
-///     Button("Save")
+///     Button("Save") { save() }
 ///         .stroke(.cornflowerBlue)
 ///         .lineWidth(1)
 ///         .shape(.roundedRectangle(8))
@@ -12,7 +12,7 @@ public protocol BorderElement: PropertyContainer {}
 
 extension BorderElement {
     /// The shape the background and the outline follow, and - with `clipsContent` - what the element holds.
-    public func shape(_ value: ContainerShape) -> Modified {
+    public func shape(_ value: BoxShape) -> Modified {
         setValue(BorderElementContract.shape, value)
     }
 
@@ -26,7 +26,8 @@ extension BorderElement {
         stroke(.solidColor(value))
     }
 
-    /// How wide the outline is, in device units; one where none is said.
+    /// How wide the outline is, in device units; one where none is said. Nought draws none, the frame a platform
+    /// draws around a button or a text field neither.
     public func lineWidth(_ value: Double) -> Modified {
         setValue(BorderElementContract.lineWidth, value)
     }

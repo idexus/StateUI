@@ -40,15 +40,15 @@ enum WinUITestHost {
 
     /// The room a test's window stands in whatever the screen - Windows gives a window three quarters of it -
     /// as AppKit's and GTK's windows open.
-    static let room = LayoutSize(width: 560, height: 440)
+    static let room = Size(width: 560, height: 440)
 
-    /// A room where a split view's sidebar stands beside its detail, which a screen of 1024 x 768 holds.
-    @MainActor static let wideRoom = LayoutSize(width: WinUISidebarView.expandsAt + 8, height: 700)
+    /// A room where a sidebar view's sidebar stands beside its detail, which a screen of 1024 x 768 holds.
+    @MainActor static let wideRoom = Size(width: WinUISidebarContentView.expandsAt + 8, height: 700)
 
     /// The window a bare host's root stands in, made once.
     @MainActor static let window: WinUIWindow = {
         let window = WinUIWindow()
-        window.request(WindowFrame(width: room.width, height: room.height))
+        window.request(WindowFrameRequest(width: room.width, height: room.height))
         return window
     }()
 }
@@ -62,12 +62,12 @@ extension XCTestCase {
     }
 }
 
-extension WinUIRenderer {
+extension WinUIRuntime {
     /// A host showing `page` in a window of its own, laid out in `room`, on `clock` where one is given.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, room: Size = WinUITestHost.room,
         @ViewBuilder _ page: @escaping @MainActor () -> any View
-    ) -> WinUIRenderer {
+    ) -> WinUIRuntime {
         let application = OneWindowApplication(page: page)
         return running(
             clock: clock, reducesMotion: reducesMotion, room: room,
@@ -78,19 +78,19 @@ extension WinUIRenderer {
     /// asks for itself, as a window opens at its host's size and then stands as it is asked - on `clock` where one
     /// is given.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, room: LayoutSize = WinUITestHost.room,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, room: Size = WinUITestHost.room,
         application: @escaping @MainActor () -> any Application
-    ) -> WinUIRenderer {
+    ) -> WinUIRuntime {
         Renderer.shared.setApplication(application())
-        let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
-        renderer.start()
-        for controller in renderer.windows {
-            let asked = controller.element.map { WindowFrame(of: $0) } ?? WindowFrame()
-            controller.window.request(WindowFrame(
+        let host = replacing(clock: clock, reducesMotion: reducesMotion)
+        host.start()
+        for controller in host.windows {
+            let asked = controller.element.map { WindowFrameRequest(of: $0) } ?? WindowFrameRequest()
+            controller.window.request(WindowFrameRequest(
                 width: asked.width == nil ? room.width : nil, height: asked.height == nil ? room.height : nil))
         }
-        renderer.waitForFirstLayout()
-        return renderer
+        host.waitForFirstLayout()
+        return host
     }
 
     /// Runs the thread's messages until the window's content is laid out - its first frame - at most half a second:
@@ -104,20 +104,20 @@ extension WinUIRenderer {
 
     /// A host whose tree takes only what a test applies; its root stands in the test's window. The core's own
     /// render is taken and set aside, so no frame renders the core's tree over the test's.
-    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> WinUIRenderer {
-        let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
-        _ = renderer.runtime.core.render(baseline: 0)
-        return renderer
+    static func bare(clock: DriverClock? = nil, reducesMotion: Bool = false) -> WinUIRuntime {
+        let host = replacing(clock: clock, reducesMotion: reducesMotion)
+        _ = host.runtime.core.render(baseline: 0)
+        return host
     }
 
     /// A host in place of the one before it, which leaves; its window closes.
-    private static func replacing(clock: TestClock?, reducesMotion: Bool) -> WinUIRenderer {
+    private static func replacing(clock: DriverClock?, reducesMotion: Bool) -> WinUIRuntime {
         shared?.finish()
         WinUITestHost.window.show(nil)
 
-        let renderer = WinUIRenderer(clock: clock.map { clock in { clock.now } }, reducesMotion: { reducesMotion })
-        shared = renderer
-        return renderer
+        let host = WinUIRuntime(clock: clock.map { clock in { clock.now } }, reducesMotion: { reducesMotion })
+        shared = host
+        return host
     }
 
     /// Ends this test host without changing its kept values or another host's windows; a file dialog still asking is
@@ -125,7 +125,7 @@ extension WinUIRenderer {
     func finish() {
         WinUITestHost.closeFileDialogs()
         runtime.tree.root?.leave()
-        runtime.presenter = nil
+        runtime.toolkit = nil
         frameClock.held = false
         if Self.shared === self { Self.shared = nil }
         for controller in windows.reversed() { controller.window.close() }
@@ -149,20 +149,23 @@ extension WinUIRenderer {
     }
 
     /// One display frame at the clock's time, then the layout pass WinUI runs in it.
-    func frame() {
+    @discardableResult
+    func frame() -> Int32 {
         runtime.displayCycle.frame(now: frameClock.now())
-        layOut()
+        return layOut()
     }
 
     /// Runs WinUI's layout pass over the shown tree now.
-    func layOut() {
-        let root = window?.content ?? WinUITestHost.window.content
-        if let root { stateui_winui_update_layout(root.handle) }
+    @discardableResult
+    func layOut() -> Int32 {
+        guard let root = window?.content ?? WinUITestHost.window.content else { return 0 }
+        return stateui_winui_update_layout(root.handle)
     }
 
-    /// Turns until `done` holds: a handler resumed on the pool comes back to the UI thread's queue.
+    /// Turns until `done` holds: a handler resumed on the pool comes back to the UI thread's queue. The limit, some
+    /// twenty seconds, only ends a wait for what never comes.
     func settle(until done: () -> Bool) {
-        for _ in 0..<150 {
+        for _ in 0..<2_000 {
             if done() { return }
             step()
         }
@@ -170,11 +173,12 @@ extension WinUIRenderer {
 
     /// One bounded step: the thread's messages a moment - WinUI's frames among them - the jobs, a turn, and the
     /// frame a held clock waits for.
-    func step() {
+    @discardableResult
+    func step() -> Int32 {
         WinUITestHost.pump(0.01)
         _ = runtime.core.runJobs()
         runtime.pump.turn()
-        if frameClock.held { frame() }
+        return frameClock.held ? frame() : 0
     }
 
     /// Every view of `type` in the tree, in order.
@@ -195,6 +199,21 @@ extension WinUIView {
     var frame: (x: Double, y: Double, width: Double, height: Double) {
         let frame = laidOutFrame
         return (frame.x.rounded(), frame.y.rounded(), frame.width.rounded(), frame.height.rounded())
+    }
+
+    /// The place WinUI's arrange last gave the element in its parent, in DIPs: it stands there, or larger and cut to
+    /// it where its last measure asked for more.
+    var laidOutSlot: Rect {
+        var slot = [0.0, 0.0, 0.0, 0.0]
+        stateui_winui_layout_slot(handle, &slot)
+        return Rect(x: slot[0], y: slot[1], width: slot[2], height: slot[3])
+    }
+
+    /// The size the element asked for in WinUI's last measure, in DIPs.
+    var askedSize: Size {
+        var size = [0.0, 0.0]
+        stateui_winui_asked_size(handle, &size)
+        return Size(width: size[0], height: size[1])
     }
 
     /// The colors WinUI draws the element in at `points`, in DIPs of it, as ARGB - premultiplied, so a color
@@ -295,13 +314,14 @@ extension WinUIButtonView {
 }
 
 extension WinUIPickerView {
-    /// The choices the picker holds, as WinUI has them.
-    var choices: [String] {
-        let length = Int(stateui_winui_picker_choices(handle, nil, 0))
-        var bytes = [CChar](repeating: 0, count: length + 1)
-        _ = stateui_winui_picker_choices(handle, &bytes, Int32(bytes.count))
-        let joined = String(decoding: bytes.prefix(length).map { UInt8(bitPattern: $0) }, as: UTF8.self)
-        return joined.isEmpty ? [] : joined.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+    /// The options the picker holds, as WinUI has them, each whole.
+    var options: [String] { eachOption("name") }
+
+    /// What each option holds of `what` (`stateui_winui_picker_option_at`).
+    func eachOption(_ what: String) -> [String] {
+        (0..<stateui_winui_picker_option_count(handle)).map { index in
+            WinUIStrings.read { stateui_winui_picker_option_at(handle, index, what, $0, $1) }
+        }
     }
 }
 

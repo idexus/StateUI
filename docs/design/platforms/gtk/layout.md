@@ -13,6 +13,31 @@ pass GTK runs. A child's size is whole logical pixels, and never less than the
 least GTK measured it at; its position is a translation, which may fall
 between pixels, so a traveling child moves smoothly.
 
+## A view kept as it leaves
+
+A stack, a grid and a ZStack keep a child that left
+(`GTKElement.keepsExits`). The tree hands a layout its active children as
+items and, apart from them, the views of those kept as they leave
+([a view kept as it leaves](../../host/tree.md#a-view-kept-as-it-leaves));
+the layout is told the kept first (`keep(_:)`), then its items, and its
+panel holds both in the order it draws them, each kept view after the one
+it stood after ([drawing order](../../host/layout.md#drawing-order)). A kept
+view is no item's, so the arithmetic neither measures it nor gives it a
+place; the panel allocates it again in each pass at the place it last had,
+with the move and the scale its exit gives it, while the rows around it
+close over its place. Found leaving, it takes no pointer - a press goes to
+whatever stands behind it - and assistive technology meets nothing of it.
+As its exit ends the tree arranges its holder again, and the panel lets the
+widget go.
+
+The trap is leaving a kept widget out of the pass: GTK draws only what the
+pass allocated, and a move or a scale is part of the allocation, so a
+widget left alone would neither travel nor be drawn. The other is the early
+return of an arrangement of the same items - an exit ending changes none,
+so a change of the kept alone holds the children again. There is one
+`setItems`: a scroller, a sidebar view, tabs and a stack of pages set their
+own.
+
 ## A place between passes
 
 A child is allocated only inside its parent's allocation, so a view keeps the
@@ -26,16 +51,30 @@ the child the place it keeps.
 
 ## Measured per axis
 
-GTK asks a widget for its size one axis at a time: its width, then its height
-for a width. A panel says it wants its height for its width, and answers the
-width with the arithmetic's natural width and the height with the
-arithmetic's height at the width GTK gives. Its least is nothing: what fits
+GTK asks a widget for its size one axis at a time. Most StateUI panels
+request height for width so text wraps at the physical width GTK gives it.
+A vertical stack with wrapping enabled requests width for height: GTK
+offers the height at which the stack must start another column. An
+unbounded height leaves all children in one column. Its least is nothing: what fits
 where is the arithmetic's decision, and a panel whose least were its natural
 size would hold the window at the size of its content. Each measure GTK asks
 for measures the children again; GTK keeps each child's own answer until
 something about it changes, so asking again costs little.
 
+## Measured again
+
+A child measured again - its words changed, or let go after a slide - has
+each StateUI layout above it forget what it kept and asks GTK to measure it
+again, the layout itself too: GTK allocates a layout whose own size stays
+only when asked, and otherwise lays the re-measured child again at its former
+place - a text let go at a sidebar's rest stood at the height it was bound
+to, in a page-filling stack whose size never changed.
+
 ## Measuring a widget
+
+Explicit zero padding clears the theme's padding. Omitting the modifier
+restores the theme. A row button with zero padding can place a separator
+at the same edge as its hover background.
 
 A widget's size counts its CSS margin, border and padding: a button measured
 34 high draws its caption in the 24 inside that box. `gtk_widget_measure` and
@@ -47,12 +86,24 @@ narrower than its least, and then at its natural height for that width - a
 label wraps to the width it is given. Its first baseline is measured at that
 width too, and at no width where GTK's 32-bit pixels cannot hold it.
 
+## A view only measured
+
+A layout choosing among variants measures each and stands one
+(`Placement.measureOnly` for the rest). GTK measures a widget that is not visible as
+nothing, and a choice made by its size then goes the other way each time it is asked.
+So a view only measured stays visible and its parent maps it not
+(`gtk_widget_set_child_visible`): GTK measures it, draws it nowhere, and neither the
+pointer nor the keyboard reaches it; assistive technology is told it is hidden
+(`GTKView.setMeasuredOnly`). A view the application hides is not visible, and takes
+no room.
+
 ## Where a view stands
 
-A view whose frame the tree reads - a state its frame drives, or a handler
-for its changes - says where it stands in the frame that lays it out or
+A view whose frame the tree reads - a handler for its changes, or a reading
+by key - says where it stands in the frame that lays it out or
 scrolls it, in the frame clock's layout phase: its frame in its parent, its place in the window, and
-that place from the top left of its page's content, beneath the page's own
+that place from [where its page's safe area
+begins](../../host/runtime.md#where-the-safe-area-begins), beneath the page's own
 header bar, all in logical pixels. The host hears every StateUI panel GTK
 allocates and every scroller's movement, and asks only the views that are
 read, in the order they were made; a view that did not move says nothing. It
@@ -100,6 +151,12 @@ offset written before the first layout waits for it.
 A viewport owns its child: a view whose parent is not a StateUI panel is not
 taken out by the view as it goes, and the scroller takes its document out of
 the viewport before it goes itself.
+
+GTK's scrolled window and its viewport cut what they hold by themselves. A
+split's pane is such a scroller, and a pane cuts only while it scrolls
+([resizable splits](../../host/layout.md#resizable-splits)): while its child
+fits, the pane shows no bar - so GTK asks no room for one and the pane stands
+no larger than its place - and both widgets are told to cut nothing.
 
 ## Whole pixels
 

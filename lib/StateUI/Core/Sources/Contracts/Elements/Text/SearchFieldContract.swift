@@ -9,11 +9,11 @@ public enum SearchFieldContract: ElementContract {
     /// Every base host presents it with its native control.
     public static let layer: ElementLayer = .native
 
-    /// A search field is an input of text in a font, aligned.
+    /// A search field is an input of text in a font, aligned, which the user submits.
     public static let tiers: [any Tier.Type] = [
         TextInputContract.self, TextualElementContract.self, FontElementContract.self,
         TextAlignmentElementContract.self, BorderElementContract.self,
-        SubmitElementContract.self,
+        SubmitElementContract.self, TextFieldElementContract.self,
     ]
 
     /// The element's own members.

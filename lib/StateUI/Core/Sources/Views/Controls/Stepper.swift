@@ -59,9 +59,9 @@ public struct Stepper: ElementView, StepperProperties, FocusElement, RangeElemen
         setValue(RangeElementContract.value, value)
     }
 
-    /// The value from a state, carried by the host as a journey.
+    /// The value from a state the host animates on its channel.
     func value(_ state: Binding<Double>) -> Modified {
-        journey(RangeElementContract.value.token, by: state)
+        animated(RangeElementContract.value.token, by: state)
     }
 }
 

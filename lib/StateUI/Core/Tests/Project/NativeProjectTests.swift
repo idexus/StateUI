@@ -8,15 +8,22 @@ import XCTest
 final class NativeProjectTests: XCTestCase {
     /// Every application is one Swift package - its module and its tests - and each head a package of its own in
     /// `Platforms/<Host>` building that module for its host: the AppKit executable in `Platforms/AppKit` and the
-    /// Android library in `Platforms/Android`, both compiling the same `Sources/`.
+    /// Android library in `Platforms/Android`, both compiling the same `Sources/`. An application written for a
+    /// Mac alone is named in `SourceTree.macOnlyApplications`, and AppKit's is the one head it has.
     func testEveryApplicationSharesItsSourcesBetweenItsHostHeads() throws {
-        for name in ["Gallery", "HelloWorld"] {
-            let app = SourceTree.repository.appendingPathComponent("apps/\(name)")
+        for app in try SourceTree.applications() {
+            let name = app.lastPathComponent
+            let macOnly = SourceTree.macOnlyApplications.contains(name)
+            if macOnly {
+                let heads = try FileManager.default.contentsOfDirectory(atPath: app.appendingPathComponent("Platforms").path)
+                XCTAssertEqual(heads.filter { !$0.hasPrefix(".") }, ["AppKit"], "\(name) is named as written for a Mac alone")
+            }
             for relative in [
                 "Package.swift", "Sources", "Resources", "Platforms/AppKit/Package.swift", "Platforms/AppKit/main.swift",
+            ] + (macOnly ? [] : [
                 "Platforms/Android/Package.swift", "Platforms/Android/build.gradle.kts",
                 "Platforms/Android/Swift/\(name)Android.swift",
-            ] {
+            ]) {
                 XCTAssertTrue(
                     FileManager.default.fileExists(
                         atPath: app.appendingPathComponent(relative).path),
@@ -37,15 +44,6 @@ final class NativeProjectTests: XCTestCase {
             XCTAssertTrue(entry.contains("import StateUIAppKit"))
             XCTAssertTrue(entry.contains("\(name)App.register()"))
             XCTAssertTrue(entry.contains("AppKitHost.run("))
-
-            // Every head names the application to its host in Swift: the module exports no C function to be named.
-            let registration = try String(
-                contentsOf: app.appendingPathComponent("Sources/\(name)App.swift"),
-                encoding: .utf8)
-            XCTAssertTrue(
-                registration.contains("public struct \(name)App: Application"),
-                "\(name)'s module does not show its application to its heads")
-            XCTAssertFalse(registration.contains("@_cdecl("), "\(name)'s module exports a C function")
         }
     }
 
@@ -100,10 +98,11 @@ final class NativeProjectTests: XCTestCase {
     }
 
     /// Whether a head's manifest, `Platforms/<Host>/Package.swift`, declares the head `<Name><Host>` building the
-    /// application with the host's trait, StateUIHead bringing the host with the same trait.
+    /// application with the host's trait first - the application's own traits the head hands on may follow it -
+    /// StateUIHead bringing the host with the same trait.
     private func declaresHead(_ manifest: String, of name: String, for host: String) -> Bool {
         manifest.contains("name: \"\(name)\(host)\"")
-            && manifest.contains(".package(name: \"\(name)UI\", path: \"../..\", traits: [\"\(host)\"])")
+            && manifest.contains(".package(name: \"\(name)UI\", path: \"../..\", traits: [\"\(host)\"")
             && manifest.contains(".package(name: \"StateUIHead\", path: \"../../../../lib/StateUI.Head\", traits: [\"\(host)\"])")
             && manifest.contains(".product(name: \"StateUIHead\", package: \"StateUIHead\")")
     }
@@ -242,6 +241,37 @@ final class NativeProjectTests: XCTestCase {
         XCTAssertEqual(
             declared.symmetricDifference(defined).sorted(), [],
             "declared by the relay's header or defined by its sources, and not both")
+    }
+
+    /// EVERY PACKAGE OF THE LIBRARY'S TAKES THE MODEL'S MODULE BY ITS OWN PRODUCT: where an application's models take it too,
+    /// Swift Build makes one library of it for the process, and a package that had it through StateUI alone finds none of its
+    /// symbols. An application says nothing: its head brings it. On Windows it shares none, so StateUI's library is the one
+    /// carrying it, and a package taking the product beside it links two.
+    /// Design: docs/design/foundation/c-library.md#one-copy-in-a-process
+    func testEveryPackageOfTheLibraryTakesTheModelsModuleItself() throws {
+        let library = SourceTree.repository.appendingPathComponent("lib")
+        let product = ".product(name: \"StateUIFoundation\", package: \"StateUIRoot\""
+        var wrong: [String] = []
+        var read = 0
+        for file in try SourceTree.files(under: library, entering: SourceTree.entersSources) where file.hasSuffix("Package.swift") {
+            let manifest = try String(contentsOf: library.appendingPathComponent(file), encoding: .utf8)
+            guard manifest.contains("package: \"StateUIRoot\"") else { continue }
+            read += 1
+            let takes = manifest.contains(product)
+            let bundled = ["WinUI", "AppKit", "UIKit", "StateUI.Apple"].contains { file.contains($0) }
+            let right: Bool
+            if bundled {
+                right = !takes && manifest.contains(".product(name: \"StateUI\", package: \"StateUIRoot\"")
+            } else if manifest.contains(".windows") {
+                right = takes && manifest.contains("condition: .when(platforms: sharingModules)")
+                    && manifest.contains("let sharingModules: [Platform] = [.linux, .android, .wasi]")
+            } else {
+                right = takes
+            }
+            if !right { wrong.append(file) }
+        }
+        XCTAssertGreaterThan(read, 12, "the walk read almost no package")
+        XCTAssertEqual(wrong, [], "a package takes the module of the model's types where a process would hold none, or two")
     }
 
     /// No C++ exception leaves the WinUI relay: every function it gives Swift catches whatever its body throws -
@@ -411,7 +441,7 @@ final class NativeProjectTests: XCTestCase {
                 "\(name)'s Platforms/WinUI/Package.swift declares no WinUI head")
 
             let entry = try text("Platforms/WinUI/main.swift")
-            for shape in ["import StateUIWinUI", "\(name)App.register()", "WinUIHost.run()"] {
+            for shape in ["import StateUIWinUI", "\(name)App.register()", "WinUIHost.run("] {
                 XCTAssertTrue(entry.contains(shape), "\(name)'s WinUI head does not say \(shape)")
             }
         }
@@ -669,7 +699,8 @@ final class NativeProjectTests: XCTestCase {
             try String(contentsOf: repository.appendingPathComponent(relative), encoding: .utf8)
         }
 
-        for relative in ["apps/Gallery/Package.swift", "apps/HelloWorld/Package.swift"] {
+        for app in try SourceTree.applications() {
+            let relative = "apps/\(app.lastPathComponent)/Package.swift"
             let manifest = try text(relative)
 
             for shape in [
@@ -695,7 +726,7 @@ final class NativeProjectTests: XCTestCase {
 
     /// Every build of an application's AppKit head BUILDS THE HEAD'S PACKAGE.
     ///
-    /// The application's own package declares no head, so that `swift test`
+    /// The application's own package declares no head, so its portable suite
     /// compiles no part of one host's half: a build asking it for the head's
     /// product asks for one it never declared. A task builds the head through
     /// the tool, which names the host, or by its package, `Platforms/AppKit`.

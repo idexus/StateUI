@@ -6,15 +6,15 @@
 @_spi(Host) import StateUI
 import XCTest
 
-extension Prop: @retroactive ExpressibleByStringLiteral {
+extension PropertyKey: @retroactive ExpressibleByStringLiteral {
     public init(stringLiteral name: String) { self.init(LibraryNames.token(name)) }
 }
 
-extension Event: @retroactive ExpressibleByStringLiteral {
+extension EventKey: @retroactive ExpressibleByStringLiteral {
     public init(stringLiteral name: String) { self.init(LibraryNames.token(name)) }
 }
 
-extension Act: @retroactive ExpressibleByStringLiteral {
+extension ActKey: @retroactive ExpressibleByStringLiteral {
     public init(stringLiteral name: String) { self.init(LibraryNames.token(name)) }
 }
 

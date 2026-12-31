@@ -36,12 +36,12 @@ struct InteropEventsSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("battery: \(battery)")
-                .fontSize(17)
+                .font(.size(17))
 
             Text(log.isEmpty
                 ? "Plug or unplug the power."
                 : log.suffix(4).joined(separator: "\n"))
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
@@ -58,22 +58,22 @@ struct InteropEventsSample: SampleContent, ExampleContent {
             Text("The host calls `StateUIEvents.raise(event, values)`, from any thread, "
                 + "when the platform reports something. Every `.onHostEvent` - and every "
                 + "`HostEvents.on` subscription - hears it in a job of the UI thread's, like a control's handler: on "
-                + "`MainActor`, free to write `@State`, and to await through a `gate:`. "
+                + "`MainActor`, free to write `@State`, and to await with a `policy:`. "
                 + "The head declares each event it raises with `StateUIEvents.declares`, so "
                 + "a handler listening for one nothing raises is told so once.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.onHostEvent` belongs to the page: it listens while the page is in the "
                 + "tree, and nothing is cancelled by hand. A raise nobody hears is an "
                 + "ordinary answer, so the host wires its sources unconditionally.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A desktop with no battery reports nothing at all, and that is the "
                 + "honest answer rather than a failure: this page then keeps saying it "
                 + "has not heard.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

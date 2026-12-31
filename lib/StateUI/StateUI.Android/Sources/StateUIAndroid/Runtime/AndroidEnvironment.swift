@@ -16,7 +16,8 @@ enum AndroidEnvironment {
     static func report(to core: CoreLink, activity: jobject) {
         reportChanging(to: core, context: activity)
         guard Java.jni.IsInstanceOf(Java.env, activity, JavaAPI.androidActivity) != 0 else {
-            return core.setColorScheme(.light)
+            core.setTheme(.light)
+            return reportWords(to: core, context: activity, theme: .light)
         }
 
         Java.frame {
@@ -35,10 +36,19 @@ enum AndroidEnvironment {
             core.setApplicationInfo(HostApplicationInfo(
                 name: application[0], packageName: application[1],
                 version: application[2], build: application[3]))
-            core.setColorScheme(display[6] == 1 ? .dark : .light)
+            let theme: Theme = display[6] == 1 ? .dark : .light
+            core.setTheme(theme)
             let accent = UInt32(bitPattern: Java.callStaticInt(JavaAPI.environment, JavaAPI.accent, .object(activity)))
             core.setAccentColor(Color(argb: accent))
+            reportWords(to: core, context: activity, theme: theme)
         }
+    }
+
+    /// The theme's primary words color, which words no color is given for wear (`Color.text`), in `theme`, the one
+    /// `context` stands in.
+    private static func reportWords(to core: CoreLink, context: jobject, theme: Theme) {
+        let words = UInt32(bitPattern: Java.callStaticInt(JavaAPI.environment, JavaAPI.words, .object(context)))
+        core.setTextColor(Color(argb: words), for: theme)
     }
 
     /// Pixels a point, as `context`'s resources stand now.
@@ -51,7 +61,7 @@ enum AndroidEnvironment {
     static func reportChanging(to core: CoreLink, context: jobject) {
         Java.frame {
             let locale = Java.texts(Java.callStaticObject(JavaAPI.environment, JavaAPI.localeFacts, .object(context)))
-            if let locale = HostLocaleInfo(words: locale) { core.setLocaleInfo(locale) }
+            if let locale = HostUserLocale(words: locale) { core.setUserLocale(locale) }
 
             let battery = floats(Java.callStaticObject(JavaAPI.environment, JavaAPI.batteryFacts, .object(context)))
             if battery.count == 4 { core.setBatteryInfo(batteryInfo(battery)) }
@@ -74,9 +84,9 @@ enum AndroidEnvironment {
 
     /// The battery as `StateUIEnvironment.battery` reads it: a charge, `BatteryManager`'s status and plug.
     private static func batteryInfo(_ facts: [Float]) -> HostBatteryInfo {
-        let saver: EnergySaverStatus = facts[3] == 1 ? .on : .off
+        let saver: EnergySaver = facts[3] == 1 ? .on : .off
         guard facts[0] >= 0 else {
-            return HostBatteryInfo(chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaverStatus: saver)
+            return HostBatteryInfo(chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaver: saver)
         }
 
         let state: BatteryState = switch Int(facts[1]) {
@@ -93,7 +103,7 @@ enum AndroidEnvironment {
         default: .ac
         }
         return HostBatteryInfo(
-            chargeLevel: Double(facts[0]), state: state, powerSource: source, energySaverStatus: saver)
+            chargeLevel: Double(facts[0]), state: state, powerSource: source, energySaver: saver)
     }
 
     private static func floats(_ array: jobject?) -> [Float] {

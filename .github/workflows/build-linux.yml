@@ -1,6 +1,6 @@
 # The core's suites on Linux - the library, the host layer, the conformance
-# runner and the application-testing package - and the Gallery's and starter
-# application's. The GTK host's suite stands in gtk.yml, the stateui tool's in
+# runner and the application-testing package - plus CapacityKit and the apps.
+# The GTK host's suite stands in gtk.yml, the stateui tool's in
 # cli.yml.
 #
 # The container is swift.org's own image, so the library compiles with the
@@ -37,21 +37,25 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Report the toolchain
+        id: toolchain
         run: swift --version
 
-      - name: Swift tests
-        run: swift test
+      - name: Test StateUI
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite core
 
       - name: Host layer tests
-        run: swift test --package-path lib/StateUI/StateUI.Host
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer
 
       # The conformance runner's own rules and every contract's family complete,
       # pure Swift: no host runs here, so no verdict is read or written.
       - name: Conformance runner tests
-        run: swift test --package-path lib/StateUI/StateUI.Conformance
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite conformance
 
       - name: Application-testing package tests
-        run: swift test --package-path lib/StateUI/StateUI.Testing
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite testing
 
   gallery:
     name: Gallery
@@ -62,10 +66,44 @@ jobs:
       - uses: actions/checkout@v7.0.1
 
       - name: Report the toolchain
+        id: toolchain
         run: swift --version
 
       - name: Gallery tests
-        run: swift test --package-path apps/Gallery
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
 
+      - name: Check the offline symbol reference
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo explain check
+      - name: CapacityKit tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite capacitykit
+      - name: Aura tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite aura
+      - name: Notes tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite notes
+      - name: PackLight tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite packlight
       - name: HelloWorld tests
-        run: swift test --package-path apps/HelloWorld
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld
+
+      - name: Test Studio
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite studio
+
+  # Gesture counts are checked in every debug suite. Release timings are a Linux series.
+  benchmarks:
+    name: Benchmarks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: swift:6.4.2-noble
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Report the toolchain
+        run: swift --version
+      - name: Benchmark StateUI.Host, release
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host-layer --configuration release --filter StateUIHostBenchmarks

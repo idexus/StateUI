@@ -18,6 +18,19 @@ and removed when it stops, and every controller's signals name the view by
 its number. A view that leaves the tree stops listening first, so its widget
 holds none of them.
 
+### A controller taken off
+
+A controller a view stops listening for is taken off its widget once GTK has
+ended the event it may be dispatching (`GTKControllers.takeOff`, at the next
+idle of high priority), the widget and the controller held until then. The
+trap: a pan's own release can drop its view - the home screen's app pulled up
+closes - and GTK, still running the controllers of the widgets the release
+bubbles through, marks a controller taken off in its list; a dispatch nested
+in that one - a crossing GTK sends as the widget under the pointer goes -
+sweeps the marked entries out of the list the outer run is walking, and the
+outer run reads a freed controller (`SIGSEGV` in
+`gtk_event_controller_get_propagation_phase`, or its assertion failing).
+
 GTK hits a widget across its bounds, whatever it draws: a panel with nothing
 between its children still takes a click there, so a row answers past its
 words as well as on them. GTK tries a widget's children before the widget
@@ -40,21 +53,24 @@ event can stand at its address and pass for it.
 
 `GtkGestureClick` stays for a run of taps: its release of the primary button,
 or of a finger, over the view, of a press that has not moved past GTK's drag
-threshold. GTK counts the run itself - the release's place in it - by the
-desktop's double-click time and distance; a view asking for `count` taps
-answers each time the run reaches a multiple of it. GTK stops counting a press
+threshold. A pointer's run is its window's, counted by the host layer from
+where it let go on the window and when, by the desktop's double-click time and
+distance (`runtime.md`, a run of taps); a finger's is its widget's, GTK's own
+count of the gesture. A view asking for `count` taps
+answers each time the run reaches a multiple of it, and a view taking a tap a
+run at its first release. GTK stops counting a press
 as a click when it moves past the drag threshold, and also when it is held past
 the double-click time, and it still tells the release after either. The host
 takes the stop as a move only where the press now stands past the threshold
 from where it went down, so a slow click is still a tap. The run's tap claims
 its press, and GTK denies it to every view around the one tapped.
 
-## A press held
+## A long press
 
-A hold is `GtkGestureLongPress`'s press, claimed as a tap's is. GTK waits its
+A long press is `GtkGestureLongPress`'s press, claimed as a tap's is. GTK waits its
 long-press time scaled by a factor it takes only between a half and two, so a
 view's time is held to that range - a longer or shorter one stands at its end.
-The press held is no tap as it lets go, and the host layer's rule keeps it
+The long press is no tap as it lets go, and the host layer's rule keeps it
 from becoming a drag.
 
 ## A view the press passes through
@@ -134,6 +150,24 @@ touchpad's two fingers (`scroll-begin`, each step, `scroll-end`) told as the
 hand and a wheel's notches (`GDK_SCROLL_UNIT_WHEEL`, parts of one for a fine
 wheel) as notches, each a step of the run to the next target - every step
 answering whether the layout took it.
+
+The drag's offset is the widget's own - where the pointer stands in it now,
+less where the press went down in it - and a widget the hand takes comes
+after the pointer. So the offset is turned into the widget the host layer
+names for the hand (`handSpace`,
+[where the hand is measured](../../host/interaction.md#where-the-hand-is-measured)),
+`gtk_widget_compute_point` of where the press went down and of where it
+stands, and their difference is what the hand moved.
+
+A press GTK takes away is told by the gesture's own `cancel` - a touch
+cancelled, a grab broken, its controller reset - which ends the hand as
+cancelled (`handCancelled`), as a press's `cancel` ends the press; the end
+of the drag GTK tells after it says nothing more. A drag that ends by no
+release - one the host denied, for a scrolled window to take - is cancelled
+too, read off its last event. The trap is reading a taking off the last
+event alone: a cancel with no event behind it would be a lift, and the
+view would be let go as thrown.
+
 ## A drag between views
 
 A view's drags are GTK's own controllers. A view that can be dragged holds a
@@ -144,3 +178,17 @@ started and, wherever it ended, ended. A view taking drops holds a
 where it takes files: its `enter` and `motion` say the drag is over it, its
 `leave` that it went, and its `drop` hands over the words or each file's
 path. The host layer's rule makes over once and no leave after a drop.
+
+What stands under the pointer is the widget as it shows, held where the press
+is (`gtk_widget_paintable_new`), for words and for a carried value alike.
+Without one GTK draws the icon of what is carried, a document for any words.
+GTK gives no reading of a source's icon, so a test cannot hold this: it is
+looked at in the Gallery, "Drag and drop".
+
+A private drag starts on the deepest source under the pointer. GTK can also
+prepare a source on its parent after the child's drag has begun. The parent
+declines that preparation so its drag cannot cancel the child's. The
+starting position GTK reports is in the widget's content coordinates.
+Each later one is in the surface's. The adapter tells each as a place of the
+window: a surface that scrolls under the pointer moves its own coordinates with
+it.

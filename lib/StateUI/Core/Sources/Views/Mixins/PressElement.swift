@@ -3,7 +3,7 @@
 
 /// What a control held down and let go of shares - a button, a slider: what a press beginning and ending do.
 ///
-///     Button("Record")
+///     Button("Record") { record() }
 ///         .onPressed { recorder.start() }
 ///         .onReleased { recorder.stop() }
 public protocol PressElement: ModifiableElement {}
@@ -20,13 +20,8 @@ extension PressElement {
         onEvent(PressElementContract.pressed, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onPressed(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(PressElementContract.pressed, gate: gate, handler)
-    }
-
     /// Runs when the press ends, wherever the pointer ends up - unlike
-    /// `onClicked`, which needs it to end on the button.
+    /// the button's action, which needs it to end on the button.
     public func onReleased(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         onEvent(PressElementContract.released, handler)
     }
@@ -35,10 +30,5 @@ extension PressElement {
     /// again while a run is under way.
     public func onReleased(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         onEvent(PressElementContract.released, policy: policy, handler)
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onReleased(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(PressElementContract.released, gate: gate, handler)
     }
 }

@@ -7,7 +7,7 @@ import CStateUIWinUI
 
 /// The one chrome of a StateUI window: WinUI's `TitleBar`. WinUI owns placement, overflow, the caption buttons and
 /// dragging the window; StateUI owns what stands on it - its way back and sidebar toggle as the bar's own buttons,
-/// an action as a button of the command bar at its edge, a title view attached as it is.
+/// an action as a button of the command bar at its edge.
 /// Design: docs/design/platforms/winui/pages.md#the-windows-chrome
 @MainActor
 final class WinUITitleBarView: WinUIView {
@@ -15,7 +15,7 @@ final class WinUITitleBarView: WinUIView {
     private(set) var chrome = WinUIWindowChrome()
 
     /// The actions on the bar.
-    private var actions = WinUIBarActions(bar: .titleBar)
+    private var actions = WinUIToolbarActions(bar: .titleBar)
 
     /// The actions as they were last drawn, in reading order, those behind "more" last.
     var drawn: [WinUIToolbarAction] { actions.drawn }
@@ -29,16 +29,16 @@ final class WinUITitleBarView: WinUIView {
 
     /// Shows `chrome`, writing only the parts that changed.
     func apply(_ chrome: WinUIWindowChrome) {
-        let previous = self.chrome
         self.chrome = chrome
+        search.take(chrome.search as? WinUISearchFieldView, collapses: chrome.searchCollapses)
 
         // The bar's material: a color, or the in-app acrylic for a blur.
         let ground = WinUIGround(chrome.material)
         // Words on a bar the tree paints - its title and its actions: the color written, else light on a dark one
-        // and dark on a light one (`BandWords`).
-        let foreground = BandWords.color(on: chrome.background, written: chrome.foreground)?.argb
+        // and dark on a light one (`BandTextColor`).
+        let foreground = BandTextColor.color(on: chrome.background, written: chrome.foreground)?.argb
         // The bar's own theme: dark for light words on a dark bar.
-        let theme: ColorScheme? = chrome.background.flatMap(BandWords.light(on:)).map { $0 ? .dark : .light }
+        let theme: Theme? = chrome.background.flatMap(BandTextColor.light(on:)).map { $0 ? .dark : .light }
         // A title area stands in the title's place, as an application names itself on WinUI's title bar; else the
         // page's title.
         let area = chrome.titleArea
@@ -46,22 +46,31 @@ final class WinUITitleBarView: WinUIView {
         let title = area?.title ?? (chrome.showsTitle ? chrome.title : "")
         // A gradient over the bar's box, in the ground's place.
         let gradient = HostBrush(chrome.background).isGradient ? WinUIBrush(chrome.background) : .none
-        gradient.withRelayBrush(over: LayoutSize(width: 0, height: 0)) { painted in
+        gradient.withRelayBrush(over: Size(width: 0, height: 0)) { painted in
             stateui_winui_title_bar_set(
                 handle, title, icon, chrome.back != nil, chrome.sidebarToggle != nil, ground.kind,
                 ground.argb, ground.opacity, ground.tintOpacity, painted, foreground != nil, foreground ?? 0,
                 theme?.rawValue ?? 0)
         }
 
-        menuActions = actions.show(
-            leading: chrome.leading, trailing: chrome.trailing, overflow: chrome.overflow, on: handle)
-
-        if previous.center !== chrome.center { stateui_winui_title_bar_set_title_view(handle, chrome.center?.handle) }
+        actions.show(
+            leading: chrome.leading, trailing: chrome.trailing + (search.isFolded ? [[search.magnifier]] : []), overflow: chrome.overflow,
+            on: handle)
+        search.stand()
     }
+
+    /// The search in the bar's middle.
+    private lazy var search: WinUIHeadSearch = {
+        let search = WinUIHeadSearch(on: self) { [weak self] box in
+            if let self { stateui_winui_title_bar_set_search(handle, box) }
+        }
+        search.showsAgain = { [weak self] in if let self { apply(chrome) } }
+        return search
+    }()
 
     /// A key went down in the window, before the element holding the focus has it: whether a view took it.
     func takesKey(key: Int32, modifiers: Int32) -> Bool {
-        WinUIKeys.shortcut(key: key, modifiers: modifiers).map { chrome.takeKey?($0) == true } ?? false
+        WinUIShortcuts.shortcut(key: key, modifiers: modifiers).map { chrome.takeKey?($0) == true } ?? false
     }
 
     /// The user pressed the way back (-1), the sidebar's toggle (-2), Escape (-3), or an action by its place.
@@ -76,7 +85,8 @@ final class WinUITitleBarView: WinUIView {
 
     override func detach() {
         super.detach()
+        search.release()
         chrome = WinUIWindowChrome()
-        actions = WinUIBarActions(bar: .titleBar)
+        actions = WinUIToolbarActions(bar: .titleBar)
     }
 }

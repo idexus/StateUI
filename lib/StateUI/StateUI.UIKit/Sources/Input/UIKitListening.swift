@@ -19,23 +19,31 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     /// What hears what the view heard, answering whether the element took it.
     var onHeard: ((HeardInput) -> Bool)?
 
-    /// Which way the hand moves the layout the view is, where one does; how the hand takes one of its views by
-    /// itself, and whether it holds one.
+    /// Which way the hand moves the layout the view is, where one does; whether the hand's first move begins over
+    /// the view, by the host layer's rule.
     var handWay: (() -> HandWay?)?
-    var handItems: (() -> (start: ItemDragStart?, holding: Bool))?
+    var takesHand: ((Point) -> Bool)?
+
+    /// The view the hand's moves are measured in, which the hand itself does not move: the layout placing the
+    /// view, else the view above it. A view the hand takes comes after it, and a move measured in the view itself
+    /// would shrink as it came.
+    /// Design: docs/design/platforms/uikit/input.md#the-hand-over-a-layout
+    var handSpace: (() -> UIView?)?
+    private var measured: UIView? { handSpace?() ?? view?.superview ?? view }
 
     /// The hand over a layout, and where it had come to at its last report; a wheel turned notch by notch over it,
     /// and where it had come to.
-    private var handPan: UIKitHandPan?
+    private var handPan: UIKitHandPanRecognizer?
     private var handLast = CGPoint.zero
     private var handWheel: UIPanGestureRecognizer?
     private var wheelLast = CGPoint.zero
 
     private var recognizers: [Hearing: [UIGestureRecognizer]] = [:]
 
-    /// The press held, while the view listens for one, and UIKit's own time, which a view saying none waits.
+    /// The long press, while the view listens for one, and UIKit's own time, which a view saying none waits.
     private var hold: UILongPressGestureRecognizer?
-    private static let platformHold = UILongPressGestureRecognizer().minimumPressDuration
+    private var pointerPressByFinger = false
+    private static let platformLongPress = UILongPressGestureRecognizer().minimumPressDuration
 
     /// The place in its quick run of the tap the tap recognizer follows, as the touch counts it.
     var tapRun = 1
@@ -45,8 +53,8 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
 
     /// The press dragged, by the host layer's rule, on the window; and the pinch's steps.
     private var drag = DragRecognition(distance: .eachAxis(x: 0, y: 0))
-    private var pinch = PinchStep()
-    private var rotation = RotationStep()
+    private var pinch = PinchSteps()
+    private var rotation = RotationSteps()
 
     init(view: UIView) {
         self.view = view
@@ -71,7 +79,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
                     handPan = nil
                     handWheel = nil
                 }
-                if kind == .holds { hold = nil }
+                if kind == .longPresses { hold = nil }
             }
         }
         self.hearing = hearing
@@ -83,7 +91,12 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
             let press = UIKitPressRecognizer(target: nil, action: nil)
             press.onPress = { [weak self] phase, at, byFinger in self?.press(phase, at: at, byFinger: byFinger) }
             return [press, UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))]
-        case .holds:
+        case .presses:
+            // The view's own press, told as a tap's is, with no tap.
+            let press = UIKitPressRecognizer(target: nil, action: nil)
+            press.onPress = { [weak self] phase, at, byFinger in self?.press(phase, at: at, byFinger: byFinger) }
+            return [press]
+        case .longPresses:
             let press = UILongPressGestureRecognizer(target: self, action: #selector(held(_:)))
             hold = press
             return [press]
@@ -100,7 +113,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         case .hand:
             // A finger and a trackpad's two fingers: one pan; a wheel turned notch by notch, which touches nothing:
             // another, each of its steps a notch.
-            let pan = UIKitHandPan(target: self, action: #selector(translationUpdated(_:)))
+            let pan = UIKitHandPanRecognizer(target: self, action: #selector(handMoved(_:)))
             pan.allowedScrollTypesMask = .continuous
             pan.onPress = { [weak self] at in self?.hand(.began, moved: .zero, point: at) }
             pan.onLift = { [weak self] cancelled in self?.hand(cancelled ? .cancelled : .ended, moved: .zero) }
@@ -130,26 +143,26 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     /// Design: docs/design/platforms/uikit/input.md#a-press-as-a-button-takes-it
     func press(_ phase: GesturePhase, at point: CGPoint, byFinger: Bool = true) {
         guard let view else { return }
-        let size = LayoutSize(width: Double(view.bounds.width), height: Double(view.bounds.height))
+        let size = Size(width: Double(view.bounds.width), height: Double(view.bounds.height))
         tell(.press(phase, at: Point(x: Double(point.x), y: Double(point.y)), size: size, byFinger: byFinger))
     }
 
-    // MARK: - A press held
+    // MARK: - A long press
 
-    /// Waits `milliseconds` for a hold, or UIKit's own time for nil.
-    /// Design: docs/design/platforms/uikit/input.md#a-press-held
+    /// Waits `milliseconds` for a long press, or UIKit's own time for nil.
+    /// Design: docs/design/platforms/uikit/input.md#a-long-press
     func wait(_ milliseconds: Double?) {
-        hold?.minimumPressDuration = milliseconds.map { $0 / 1000 } ?? Self.platformHold
+        hold?.minimumPressDuration = milliseconds.map { $0 / 1000 } ?? Self.platformLongPress
     }
 
-    /// How long the view's hold waits, in milliseconds; nil while it listens for none.
-    var holdTime: Double? {
+    /// How long the view's long press waits, in milliseconds; nil while it listens for none.
+    var longPressTime: Double? {
         hold.map { $0.minimumPressDuration * 1000 }
     }
 
     @objc func held(_ recognizer: UILongPressGestureRecognizer) {
         guard recognizer.state == .began else { return }
-        tell(.hold)
+        tell(.longPress)
     }
 
     // MARK: - The pointer
@@ -166,8 +179,9 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
 
     @objc func pressed(_ recognizer: UILongPressGestureRecognizer) {
         switch recognizer.state {
-        case .began: tell(.pointer(.pointerPressed, location(of: recognizer)))
-        case .ended, .cancelled: tell(.pointer(.pointerReleased, location(of: recognizer)))
+        case .began: tell(.pointer(.pointerPressed, location(of: recognizer), byFinger: pointerPressByFinger))
+        case .changed: tell(.pointer(.pointerMoved, location(of: recognizer), byFinger: pointerPressByFinger))
+        case .ended, .cancelled: tell(.pointer(.pointerReleased, location(of: recognizer), byFinger: pointerPressByFinger))
         default: break
         }
     }
@@ -202,8 +216,8 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
 
     /// The hand over a layout: what it moved since the last report, from the top left, and as it lifts, its speed.
     /// Design: docs/design/platforms/uikit/input.md#the-hand-over-a-layout
-    @objc func translationUpdated(_ recognizer: UIPanGestureRecognizer) {
-        let total = recognizer.translation(in: view)
+    @objc func handMoved(_ recognizer: UIPanGestureRecognizer) {
+        let total = recognizer.translation(in: measured)
         switch recognizer.state {
         case .began:
             // A finger told its press as it went down; a trackpad's fingers touch nothing, and begin here.
@@ -215,8 +229,8 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
             hand(.changed, moved: Point(x: total.x - handLast.x, y: total.y - handLast.y))
             handLast = total
         case .ended:
-            let speed = recognizer.velocity(in: view)
-            hand(.ended, moved: .zero, speed: Point(x: speed.x, y: speed.y))
+            let velocity = recognizer.velocity(in: measured)
+            hand(.ended, moved: .zero, velocity: Point(x: velocity.x, y: velocity.y))
         case .cancelled, .failed:
             hand(.cancelled, moved: .zero)
         default: break
@@ -242,11 +256,11 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         onHeard?(.notch(notches)) ?? false
     }
 
-    /// The hand at `phase`, having moved what is under it by `moved`, lifting at `speed`: the host's entry. Whether
+    /// The hand at `phase`, having moved what is under it by `moved`, lifting at `velocity`: the host's entry. Whether
     /// the layout took it.
     @discardableResult
-    func hand(_ phase: GesturePhase, moved: Point, speed: Point? = nil, point: Point? = nil) -> Bool {
-        onHeard?(.hand(phase, moved: moved, speed: speed, point: point)) ?? false
+    func hand(_ phase: GesturePhase, moved: Point, velocity: Point? = nil, point: Point? = nil) -> Bool {
+        onHeard?(.hand(phase, moved: moved, velocity: velocity, point: point)) ?? false
     }
 
     /// The hand over a layout begins only where the host layer's rule takes its first move or, from a trackpad or a
@@ -256,10 +270,10 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         guard recognizer === handPan || recognizer === handWheel, let pan = recognizer as? UIPanGestureRecognizer
         else { return true }
 
-        let moved = pan.translation(in: view)
-        let first = moved == .zero ? pan.velocity(in: view) : moved
+        let moved = pan.translation(in: measured)
+        let first = moved == .zero ? pan.velocity(in: measured) : moved
         guard recognizer === handPan else {
-            return HandReading.takes(Point(x: first.x, y: first.y), way: handWay?(), items: nil, holding: false)
+            return HandReading.takes(Point(x: first.x, y: first.y), way: handWay?(), drag: nil, holding: false)
         }
         return handBegins(first: Point(x: first.x, y: first.y))
     }
@@ -268,8 +282,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     /// declines is told all the same: the pan tells nothing of the press after it, which would stand still for the
     /// host layer and hold a view.
     func handBegins(first: Point) -> Bool {
-        let items = handItems?()
-        let begins = HandReading.takes(first, way: handWay?(), items: items?.start, holding: items?.holding ?? false)
+        let begins = takesHand?(first) ?? false
         if !begins { hand(.changed, moved: first) }
         return begins
     }
@@ -289,7 +302,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         }
         let step = pinch.step(phase, scale: phase == .changed ? recognizer.scale : 1)
         let size = view?.bounds.size ?? .zero
-        let at = PinchStep.share(of: location(of: recognizer), width: size.width, height: size.height)
+        let at = PinchSteps.share(of: location(of: recognizer), width: size.width, height: size.height)
         tell(.pinch(phase, scale: step, at: at))
     }
 
@@ -309,6 +322,10 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     // MARK: - Recognizers together
 
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        if recognizer.state == .possible, recognizer is UILongPressGestureRecognizer,
+           recognizers[.pointer]?.contains(where: { $0 === recognizer }) == true {
+            pointerPressByFinger = touch.type == .direct
+        }
         if recognizer is UITapGestureRecognizer { tapRun = max(1, touch.tapCount) }
         if recognizer is UIKitPressRecognizer { return pressIsOwn(touch.view) }
         return true
@@ -330,12 +347,13 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     }
 
     /// Every recognizer hears with the others but a stack's swipe back from within its page, which a drag comes
-    /// before, and a press held, which keeps the view's tap and drag from the press.
+    /// before, and a long press, which keeps the view's tap and drag from the press.
     /// Design: docs/design/platforms/uikit/input.md#a-press-dragged
-    /// Design: docs/design/platforms/uikit/input.md#a-press-held
+    /// Design: docs/design/platforms/uikit/input.md#a-long-press
     func gestureRecognizer(
         _ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
     ) -> Bool {
+        if dividerDrag(recognizer, precedes: other) { return false }
         // A scroll takes the press: its pan recognized, the press fails and is told taken away.
         if recognizer is UIKitPressRecognizer || other is UIKitPressRecognizer {
             let another = recognizer is UIKitPressRecognizer ? other : recognizer
@@ -344,7 +362,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         }
         // The hand over a layout is the layout's alone: a scroller holding it does not move with it.
         if recognizer === handPan || recognizer === handWheel, other is UIPanGestureRecognizer { return false }
-        // A press held is the hold's: no tap of the view, and no drag of it.
+        // A long press is no tap of the view, and no drag of it.
         if let hold, recognizer === hold || other === hold, heldApart(recognizer === hold ? other : recognizer) {
             return false
         }
@@ -355,6 +373,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     func gestureRecognizer(
         _ recognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer
     ) -> Bool {
+        if dividerDrag(recognizer, precedes: other) { return true }
         if recognizer === handPan || recognizer === handWheel, let scroller = other.view as? UIScrollView,
            other === scroller.panGestureRecognizer {
             return true
@@ -362,7 +381,13 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         return recognizer is UIPanGestureRecognizer && isSwipeBack(other)
     }
 
-    /// Whether `other` is the view's own tap or drag, which a press held keeps from it.
+    private func dividerDrag(_ recognizer: UIGestureRecognizer, precedes other: UIGestureRecognizer) -> Bool {
+        guard let divider = view as? UIKitSplitDivider, recognizer === recognizers[.drags]?.first,
+              let scroller = other.view as? UIScrollView, other === scroller.panGestureRecognizer else { return false }
+        return divider.isDescendant(of: scroller)
+    }
+
+    /// Whether `other` is the view's own tap or drag, which a long press keeps from it.
     private func heldApart(_ other: UIGestureRecognizer) -> Bool {
         [Hearing.taps, .drags].contains { kind in recognizers[kind]?.contains { $0 === other } == true }
     }

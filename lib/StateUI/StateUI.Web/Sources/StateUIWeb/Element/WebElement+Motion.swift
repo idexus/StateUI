@@ -8,21 +8,23 @@
 /// change of visibility crossed - each by the host layer's rule.
 /// Design: docs/design/host/motion.md#layout-motion
 extension WebElement {
-    /// Hands a traveling layout what its children travel under and who reads their places, and tells it a patch
-    /// reached it.
-    func configureLayoutMotion() {
-        guard let layout = view as? WebLayoutView, layout.travels, let host else { return }
-        layout.placing = host.placements
-        host.placements.follow(layout)
-        layout.places.layoutMotion = host.runtime.layoutMotion
-        layout.places.motion = element.motion
-        layout.places.framesRead = element.framesRead
-        layout.places.patchArrived()
+    var travelingPlaces: TravelingPlaces? {
+        (view as? WebLayoutView).flatMap { $0.travels ? $0.places : nil }
     }
 
-    /// Whether the element fades in as it joins a standing layout, by the host layer's rule.
-    var fadesIn: Bool {
-        view != nil && element.fadesIn(presentsOpacity: WebTransitionSurface.presents(.opacity, on: type))
+    /// Hands a layout the runtime's layout motion - which child a shared entry draws in front - and a traveling one who
+    /// reads its children's places.
+    func followPlaces() {
+        guard let layout = view as? WebLayoutView, let host else { return }
+        layout.places.travelingLayouts = host.runtime.travelingLayouts
+        guard layout.travels else { return }
+        layout.placing = host.placements
+        host.placements.follow(layout)
+    }
+
+    /// Whether the element may come moving as it is given its first place, by the host layer's rule.
+    var entersMoving: Bool {
+        view != nil && element.entersMoving(presentsOpacity: WebTravelingProperties.presents(.opacity, on: type))
     }
 
     /// The layouts from the element's own view up through its ancestors' to the page's root, nearest first: whose
@@ -31,10 +33,10 @@ extension WebElement {
         sequence(first: element, next: { $0.parent }).compactMap { ($0.native as? WebElement)?.view as? WebLayoutView }
     }
 
-    /// Fades the element in as it joins a layout already standing, by the host layer's rule.
-    func fadeIn(under motion: Motion) {
-        guard fadesIn, let view else { return }
-        element.fadeIn(view, under: motion)
+    /// Brings the element in as it is given its first place, by the host layer's rule.
+    func enter(_ entry: LayoutEntry) {
+        guard entersMoving, let view else { return }
+        element.enter(view, as: entry, presentsOpacity: WebTravelingProperties.presents(.opacity, on: type))
     }
 
     /// Crosses a change of visibility by the host layer's rule; as a fade out ends, the layout closes over it.

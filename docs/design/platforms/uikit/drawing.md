@@ -103,8 +103,9 @@ it is a view's, heard as every view hears one, where it is.
 ## A placed child
 
 A ZStack whose places a state drives stands each child where the run says, and
-draws it as the run says - moved, turned, tipped in depth and scaled, and as
-opaque as the run makes it - over the child's own transform and opacity. The
+draws it as the run says - moved, turned in its plane and scaled, and as
+opaque as the run makes it - over the child's own transform and opacity, a
+tilt in depth among them. The
 run's order is the drawing order: the ZStack holds its children back to front
 in that order, and the one drawn in front takes the touch. A placed grid's
 second child is its shade, drawn as opaque as the run says.
@@ -120,7 +121,7 @@ on a child, a field taking it, is the glass's too; every other layout stands
 its children in itself, above the backdrop. A layout letting a touch beside
 its children through counts the glass as beside them. The children move only
 as the glass comes or goes, and then stand in the order the layout draws them
-(`orderChildren`) - a motion layout's front view in front - never in the
+(`orderChildren`) - a custom layout's front view in front - never in the
 tree's order on every pass of UIKit's layout.
 
 UIKit keeps whether glass answers the touch as it was where one glass effect
@@ -128,3 +129,15 @@ gives way to another of the same style: turned interactive alone, the glass
 stayed still under the finger until its clarity changed, and then answered
 on both clarities. A change of interactivity alone takes the old effect away
 before the new one stands.
+
+## A picture's frames
+
+A picture with frames - a GIF, an animated WebP - is read by ImageIO into
+its frames and the time they stand, for the image view showing it alone; the
+picture the buttons, bars and tabs share stays its first frame. UIKit's image
+view runs them (`animationImages`, `startAnimating`) as the Image is told, or
+where it is told nothing (`HostPicture.runsFrames`). UIKit runs the frames
+evenly over their whole time and, stopped, shows its still picture, so the
+host stands the frame reached - the time since they set out over each frame's
+share - and runs them again from it. The conformance case reads whether the
+view runs them (`isAnimating`), on a GIF of the tests' own.

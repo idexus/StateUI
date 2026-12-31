@@ -10,7 +10,8 @@ final class ReleaseTests: XCTestCase {
     /// states, the release's only home: the published-package line in the root's Package.swift, the editor
     /// extension's `package.json`, the `stateui` tool's release - the version of the UIKit and Android hosts' test
     /// applications - each application's `stateui.json` - the version of its every head - the bug report's example,
-    /// and the newest section of the changes. A reader copying any of them gets this release, not the one before.
+    /// the first-day example's `AGENTS.md`, whose section no command renews, and the newest section of the changes.
+    /// A reader copying any of them gets this release, not the one before.
     func testEveryMentionOfTheReleaseNamesThisOne() throws {
         let home = "lib/StateUI/Core/Sources/Types/Environment/ApplicationInfo.swift"
         let release = try XCTUnwrap(
@@ -24,6 +25,7 @@ final class ReleaseTests: XCTestCase {
             ("editors/VSCode/package.json", "\"version\": \"", "\""),
             ("tools/StateUI.CLI/Sources/StateUITooling/Release/Release.swift", "version = \"", "\""),
             (".github/ISSUE_TEMPLATE/bug.yml", "placeholder: StateUI ", ","),
+            ("apps/Notes/AGENTS.md", "## StateUI ", "\n"),
         ]
 
         for application in try SourceTree.applications() {
@@ -41,8 +43,26 @@ final class ReleaseTests: XCTestCase {
 
         let changes = try String(contentsOf: SourceTree.repository.appendingPathComponent("CHANGELOG.md"), encoding: .utf8)
         XCTAssertEqual(
-            changes.occurrences(between: "\n## ", and: " ").first, release,
-            "CHANGELOG.md says nothing of \(release) above the releases before it.")
+            ReleaseText.newest(in: changes)?.version, release,
+            "CHANGELOG.md says nothing of \(release) above the releases before it: its section is headed by the "
+                + "number alone, a tagged release's by its number and date.")
+    }
+
+    func testTheNewestReleaseKeepsItsWholeVersionedSection() throws {
+        let older = "## 1.3.0 - 2020-02-01\n`Older` is gone."
+        let changes = "### API\n`First` is gone.\n\n### Controls\n`Second` is gone."
+
+        // The number alone until its tag, which dates it; a tagged release's section says the date.
+        for heading in ["1.4.0", "1.4.0 - 2020-03-01"] {
+            let changelog = "# Changes\n\n## \(heading)\n\n\(changes)\n\n\(older)"
+            let newest = try XCTUnwrap(ReleaseText.newest(in: changelog))
+            XCTAssertEqual(newest.version, "1.4.0")
+            XCTAssertEqual(ReleaseText.namesSaidGone(in: newest.section), ["First", "Second"])
+        }
+        XCTAssertNil(ReleaseText.newest(in: "## Unreleased\nDraft\n" + older))
+        XCTAssertNil(ReleaseText.newest(in: "## 1.4.0\n" + older + "\n## 1.4.0 - 2020-01-01"))
+        XCTAssertNil(ReleaseText.newest(in: "## 1.4.0 - Draft\n" + older))
+        XCTAssertNil(ReleaseText.newest(in: "## Other\n" + older))
     }
 
     /// What the newest release says is gone is gone: no name its section lists before "is gone" or "are gone"
@@ -56,7 +76,7 @@ final class ReleaseTests: XCTestCase {
             return String(line[line.index(after: space)..<colon.lowerBound])
         })
 
-        let newest = changes.components(separatedBy: "\n## ").dropFirst().first ?? ""
+        let newest = try XCTUnwrap(ReleaseText.newest(in: changes)).section
         let gone = ReleaseText.namesSaidGone(in: newest)
         // A release taking nothing away says nothing is gone; one saying so names what, and the guard reads it.
         let saysGone = newest.range(of: #"\s(is|are)\s+gone"#, options: .regularExpression) != nil
@@ -69,6 +89,21 @@ final class ReleaseTests: XCTestCase {
 
 /// How the changes' prose names what a release took away.
 private enum ReleaseText {
+    static func newest(in changes: String) -> (version: String, section: String)? {
+        let headingPattern = #"^[0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.+-]+)?(?: - [0-9]{4}-[0-9]{2}-[0-9]{2})?$"#
+        var versions: Set<String> = []
+        var first: (version: String, section: String)?
+
+        for section in ("\n" + changes).components(separatedBy: "\n## ").dropFirst() {
+            let heading = section.prefix { !$0.isNewline }
+            guard heading.range(of: headingPattern, options: .regularExpression) != nil else { return nil }
+            let version = String(heading.prefix { $0 != " " })
+            guard versions.insert(version).inserted else { return nil }
+            if first == nil { first = (version, section) }
+        }
+        return first
+    }
+
     /// The names in backticks a section lists before "is gone" or "are gone" - a list joined by commas and "and",
     /// a rename's target (`a` is `b`) left out - each `.member` given the owner named before it.
     static func namesSaidGone(in section: String) -> [String] {

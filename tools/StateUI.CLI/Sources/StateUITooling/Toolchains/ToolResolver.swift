@@ -28,7 +28,7 @@ public struct ToolResolver: Sendable {
     var lldb: URL? { toolchainProgram("lldb") }
 
     /// The Swift toolchain's program `name`: beside `swift` - its links followed - else on the search path.
-    private func toolchainProgram(_ name: String) -> URL? {
+    func toolchainProgram(_ name: String) -> URL? {
         let path = SearchPath(environment: environment)
         if let swift = (environment["SWIFT_BIN"].map { URL(fileURLWithPath: $0) } ?? path.find("swift"))?.resolvingSymlinksInPath() {
             #if os(Windows)

@@ -22,35 +22,37 @@ import StateUI
 /// gallery building a catalog of its own: where it is (`nav` - see
 /// Gallery/Navigation.swift), what it looks like, what its window's chrome
 /// says, and its window's lifecycle log. The samples that move the gallery or
-/// change its look are handed the means to.
+/// change its look are handed the means to, and the sample of the windows'
+/// editors the model its scene keeps for them.
 @MainActor
 final class Catalog {
     let groups: [SampleGroup]
 
     init(
         nav: Navigation,
-        style: SessionStyle,
+        appearance: SessionAppearance,
         bar: WindowBarState,
-        log: WindowLog
+        log: WindowLog,
+        editors: WindowEditors
     ) {
         var groups: [SampleGroup] = [
-            Self.fundamentalsGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.drivenGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.stateGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.animationGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.basicInputGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.textGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.layoutGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.motionLayoutGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.stylesGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.shapesGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.collectionsGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.gesturesGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.mediaGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.navigationGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.sceneGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.environmentGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.dateTimeGroup(nav: nav, style: style, bar: bar, log: log),
+            Self.fundamentalsGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.drivenGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.stateGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.animationGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.basicInputGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.textGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.layoutGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.customLayoutGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.stylesGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.shapesGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.collectionsGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.gesturesGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.mediaGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.navigationGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.sceneGroup(nav: nav, appearance: appearance, bar: bar, log: log, editors: editors),
+            Self.environmentGroup(nav: nav, appearance: appearance, bar: bar, log: log),
+            Self.dateTimeGroup(nav: nav, appearance: appearance, bar: bar, log: log),
         ]
 
         #if APPKIT || UIKIT || ANDROID || WINUI || GTK || WEB
@@ -61,8 +63,8 @@ final class Catalog {
                 route: InteropHost.key + "Interop",
                 title: InteropHost.name + " interop",
                 summary: "Calling the host, hearing from it, and a control the app registers.",
-                icon: ImageSource(light: "nav_interop.png", dark: "nav_interop_dark.png"),
-                card: ImageSource("cat_interop.png"),
+                icon: "nav_interop.png",
+                card: "cat_interop.png",
                 samples: [
                     Sample(InteropActsSample()),
                     Sample(InteropEventsSample()),
@@ -75,15 +77,15 @@ final class Catalog {
 
     /// The group at `fundamentals`.
     private static func fundamentalsGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "fundamentals",
             title: "Fundamentals",
             summary: "One declaration, and the rule the whole library is written on: "
                 + "whoever reads a value is rebuilt when it changes.",
-            icon: ImageSource(light: "nav_fundamentals.png", dark: "nav_fundamentals_dark.png"),
-            card: ImageSource("cat_fundamentals.png"),
+            icon: "nav_fundamentals.png",
+            card: "cat_fundamentals.png",
             samples: [
                 Sample(StateSample()),
                 Sample(RebuildSample()),
@@ -100,15 +102,15 @@ final class Catalog {
 
     /// The group at `driven`.
     private static func drivenGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "driven",
             title: "Driven values",
             summary: "The second layer: a value handed on with $ and carried by the "
                 + "host on its own frames, engines following it with nothing described.",
-            icon: ImageSource(light: "nav_driven.png", dark: "nav_driven_dark.png"),
-            card: ImageSource("cat_driven.png"),
+            icon: "nav_driven.png",
+            card: "cat_driven.png",
             samples: [
                 Sample(BindingReaderSample()),
                 Sample(BoundPropertiesSample()),
@@ -121,22 +123,23 @@ final class Catalog {
 
     /// The group at `state`.
     private static func stateGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "state",
             title: "Using state",
-            summary: "The rest of what an author holds - a control you aim an "
-                + "act at, a class, a value kept across launches, a cadence, "
+            summary: "The rest of what an author holds - the handle of a "
+                + "control, a class, a value kept across launches, a cadence, "
                 + "writes from many tasks at once, and what a press does while the "
                 + "last still runs.",
-            icon: ImageSource(light: "nav_state.png", dark: "nav_state_dark.png"),
-            card: ImageSource("cat_state.png"),
+            icon: "nav_state.png",
+            card: "cat_state.png",
             samples: [
                 Sample(OnChangedSample()),
-                Sample(AimSample()),
+                Sample(ControlSample()),
                 Sample(StateClassSample()),
                 Sample(RecordEditingSample()),
+                Sample(RowEditingSample()),
                 Sample(PropertyReadsSample()),
                 Sample(PersistentStateSample()),
                 Sample(PacedStateSample()),
@@ -148,20 +151,21 @@ final class Catalog {
 
     /// The group at `animation`.
     private static func animationGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "animation",
             title: "Animation",
             summary: "A value that changes travels to it - at a length, on a spring, "
-                + "or not at all - and journeys started, overlapped and awaited.",
-            icon: ImageSource(light: "nav_animation.png", dark: "nav_animation_dark.png"),
-            card: ImageSource("cat_animation.png"),
+                + "or not at all - and movements started, overlapped and awaited.",
+            icon: "nav_animation.png",
+            card: "cat_animation.png",
             samples: [
-                Sample(MotionSample()),
+                Sample(MotionLawSample()),
                 Sample(AnimationSample()),
                 Sample(AnimatedPropertySample()),
                 Sample(AnimatedInputSample()),
+                Sample(TransitionSample()),
                 Sample(ConcurrentAnimationSample()),
                 Sample(AnalogClockSample()),
             ] + Self.drawnByTheHost)
@@ -169,27 +173,29 @@ final class Catalog {
 
     /// The group at `basicInput`.
     private static func basicInputGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "basicInput",
             title: "Controls",
-            summary: "Button, Switch, CheckBox, Slider, Stepper, Picker and ColorPicker, "
+            summary: "Button, Toggle, Slider, Stepper, Picker and ColorPicker, "
                 + "the spinner and the bar that show work, and what a "
                 + "control says about itself; text fields are under Text & typing.",
-            icon: ImageSource(light: "nav_input.png", dark: "nav_input_dark.png"),
-            card: ImageSource("cat_basicinput.png"),
+            icon: "nav_input.png",
+            card: "cat_basicinput.png",
             samples: [
                 Sample(ButtonSample()),
                 Sample(ButtonRoleSample()),
                 Sample(ButtonMenuSample()),
+                Sample(ControlLabelSample()),
+                Sample(ControlContentSample()),
                 Sample(IconButtonSample()),
                 Sample(LinkSample()),
-                Sample(SwitchSample()),
-                Sample(CheckBoxSample()),
+                Sample(ToggleSample()),
                 Sample(SliderSample()),
                 Sample(StepperSample()),
                 Sample(PickerSample()),
+                Sample(PickerLabelSample()),
             ] + Self.pickingColors + [
                 Sample(ProgressBarSample()),
                 Sample(SpinnerSample()),
@@ -211,7 +217,7 @@ final class Catalog {
 
     /// The group at `text`.
     private static func textGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "text",
@@ -219,11 +225,12 @@ final class Catalog {
             summary: "Words shown and words typed - a Text and its spans, TextField, "
                 + "TextEditor, SearchField on the page rather than in the navigation "
                 + "bar, and giving the keyboard back.",
-            icon: ImageSource(light: "nav_text.png", dark: "nav_text_dark.png"),
-            card: ImageSource("cat_text.png"),
+            icon: "nav_text.png",
+            card: "cat_text.png",
             samples: [
                 Sample(TextSample()),
-                Sample(TextStyleSample()),
+                Sample(FontSample()),
+                Sample(LabelSample()),
                 Sample(SelectableTextSample()),
                 Sample(TextSpanSample()),
                 Sample(TextFieldSample()),
@@ -236,17 +243,20 @@ final class Catalog {
 
     /// The group at `layout`.
     private static func layoutGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "layout",
             title: "Layout",
             summary: "Stacks, grids, layers, scrolling, sizing and transforms.",
-            icon: ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"),
-            card: ImageSource("cat_layout.png"),
+            icon: "nav_layout.png",
+            card: "cat_layout.png",
             samples: [
                 Sample(StackLayoutSample()),
-                Sample(FillSample()),
+                Sample(SplitViewSample()),
+                Sample(MovingEditorSample()),
+                Sample(PanelHeaderSample()),
+                Sample(SurfaceSample()),
                 Sample(GridSample()),
                 Sample(ZStackSample()),
                 Sample(ScrollViewSample()),
@@ -261,19 +271,20 @@ final class Catalog {
             ])
     }
 
-    /// The group at `motionLayout`.
-    private static func motionLayoutGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+    /// The group at `customLayout`.
+    private static func customLayoutGroup(
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
-            route: "motionLayout",
-            title: "Motion Layout",
-            summary: "Views placed by arithmetic of your own, worked out from parameters the hand or the "
-                + "program moves: a ring, a deck, pages of icons, a table panned, pinched and turned.",
-            icon: ImageSource(light: "nav_motionlayout.png", dark: "nav_motionlayout_dark.png"),
-            card: ImageSource("cat_motionlayout.png"),
+            route: "customLayout",
+            title: "Custom Layout",
+            summary: "Use Layout to place each view yourself. Start with two fields that adapt to the available "
+                + "width, then add motion and gestures to cards, icons and photos.",
+            icon: "nav_customlayout.png",
+            card: "cat_customlayout.png",
             samples: [
-                Sample(MotionLayoutSample()),
+                Sample(AdaptiveFieldsSample()),
+                Sample(LayoutSample()),
                 Sample(LayoutParametersSample()),
                 Sample(LayoutAxesSample()),
                 Sample(LayoutKeyframesSample()),
@@ -282,12 +293,13 @@ final class Catalog {
                 Sample(AppSwitcherSample()),
                 Sample(TwoFingersSample()),
                 Sample(LightTableSample()),
+                Sample(CommonBoardSample()),
             ])
     }
 
     /// The group at `styles`.
     private static func stylesGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "styles",
@@ -296,76 +308,80 @@ final class Catalog {
                 + "type, how it looks held down or disabled, the theme it "
                 + "answers light and dark, what a surface is made of, and the "
                 + "look the gallery wears.",
-            icon: ImageSource(light: "nav_styles.png", dark: "nav_styles_dark.png"),
-            card: ImageSource("cat_styles.png"),
+            icon: "nav_styles.png",
+            card: "cat_styles.png",
             samples: [
                 Sample(StyleSample()),
-                Sample(VisualStateSample()),
+                Sample(ControlStateSample()),
                 Sample(AppThemeSample()),
                 Sample(MaterialsSample()),
-                Sample(AppearanceSample(style: style)),
+                Sample(AppearanceSample(appearance: appearance)),
             ])
     }
 
     /// The group at `shapes`.
     private static func shapesGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "shapes",
             title: "Shapes",
             summary: "Outlines, gradients and a canvas - seven shapes, brushes on any "
                 + "view at all, and drawing instructions the host carries out.",
-            icon: ImageSource(light: "nav_shapes.png", dark: "nav_shapes_dark.png"),
-            card: ImageSource("cat_shapes.png"),
+            icon: "nav_shapes.png",
+            card: "cat_shapes.png",
             samples: [
                 Sample(ShapesSample()),
                 Sample(BrushSample()),
                 Sample(CanvasSample()),
+                Sample(CanvasAnimationSample()),
             ])
     }
 
     /// The group at `collections`.
     private static func collectionsGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "collections",
             title: "Items and Cards",
             summary: "The platform's own lists of items, cards swiped through one at a time, and the dots "
                 + "that say which one shows.",
-            icon: ImageSource(light: "nav_collections.png", dark: "nav_collections_dark.png"),
-            card: ImageSource("cat_collections.png"),
+            icon: "nav_collections.png",
+            card: "cat_collections.png",
             samples: [
                 Sample(ItemsViewSample()),
-                Sample(ChoosingItemsSample()),
+                Sample(SelectingItemsSample()),
                 Sample(LoadingItemsSample()),
                 Sample(RefreshSample()),
                 Sample(ItemActionsSample()),
-                Sample(GalleryViewSample()),
+                Sample(CarouselViewSample()),
                 Sample(PositionDotsSample()),
             ])
     }
 
     /// The group at `gestures`.
     private static func gesturesGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "gestures",
             title: "Gestures",
-            summary: "A gesture on any view that wants one - a tap, a hold, a drag, a swipe, "
-                + "a pinch, a pointer, and carrying something from one view to another.",
-            icon: ImageSource(light: "nav_gestures.png", dark: "nav_gestures_dark.png"),
-            card: ImageSource("cat_gestures.png"),
+            summary: "A gesture on any view that wants one - a tap, a long press, a drag, a state given to the hand, a "
+                + "swipe, a pinch, a pointer, and carrying something from one view to another.",
+            icon: "nav_gestures.png",
+            card: "cat_gestures.png",
             samples: [
                 Sample(TapSample()),
-                Sample(HoldSample()),
+                Sample(LongPressSample()),
                 Sample(PanSample()),
+                Sample(HandMovesStateSample()),
+                Sample(HandOnViewSample()),
                 Sample(SwipeSample()),
                 Sample(PinchSample()),
                 Sample(PointerSample()),
                 Sample(DragAndDropSample()),
+                Sample(LocalDropSample()),
                 Sample(TouchThroughSample()),
                 Sample(DrawnAwaySample()),
             ])
@@ -373,15 +389,15 @@ final class Catalog {
 
     /// The group at `media`.
     private static func mediaGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "media",
             title: "Media",
             summary: "Pictures from the app's resources, the platform's icons, a page of "
                 + "the web, and the world on a map.",
-            icon: ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"),
-            card: ImageSource("cat_media.png"),
+            icon: "nav_media.png",
+            card: "cat_media.png",
             samples: [
                 Sample(ImageSample()),
                 Sample(IconSample()),
@@ -392,51 +408,57 @@ final class Catalog {
 
     /// The group at `navigation`.
     private static func navigationGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "navigation",
             title: "Navigation",
-            summary: "Moving between pages - the stack, the tabs and the split view; a "
+            summary: "Moving between pages - the stack, the tabs and the sidebar view; a "
                 + "modal, an alert, a file dialog, the clipboard, sharing, a toolbar, a menu and a popover over them; "
-                + "and a search field in the navigation bar.",
-            icon: ImageSource(light: "nav_shell.png", dark: "nav_shell_dark.png"),
-            card: ImageSource("cat_navigation.png"),
+                + "and the page's search on its bar.",
+            icon: "nav_shell.png",
+            card: "cat_navigation.png",
             samples: [
                 Sample(NavigationSample(nav: nav)),
                 Sample(TabsSample(nav: nav)),
-                Sample(SplitViewSample(nav: nav)),
+                Sample(SidebarViewSample(nav: nav)),
                 Sample(ModalSample(nav: nav)),
                 Sample(SheetsSample()),
                 Sample(DialogsSample()),
                 Sample(FilesSample()),
                 Sample(ClipboardSample()),
                 Sample(ShareSample()),
-                Sample(ToolbarSample()),
-                Sample(BottomBarSample()),
+                Sample(ToolbarSample(nav: nav)),
+                Sample(PageFootSample()),
+                Sample(StackInsetSample()),
+                Sample(ToolbarViewSample()),
                 Sample(ToolbarLayersSample(nav: nav)),
                 Sample(MenuBarSample()),
                 Sample(ContextMenuSample()),
                 Sample(PopoverSample()),
-                Sample(SearchSample(nav: nav)),
+                Sample(BarSearchSample()),
             ])
     }
 
     /// The group at `scene`.
     private static func sceneGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog, editors: WindowEditors
     ) -> SampleGroup {
         SampleGroup(
             route: "scene",
             title: "Scene",
             summary: "A scene and the frame around its pages - its windows and their bar, what it lays over "
                 + "them, and what it says as the app comes and goes.",
-            icon: ImageSource(light: "nav_windows.png", dark: "nav_windows_dark.png"),
-            card: ImageSource("cat_windows.png"),
+            icon: "nav_windows.png",
+            card: "cat_windows.png",
             samples: Self.openingWindows([Sample(WindowSample())]) + [
                 Sample(WindowBarSample(bar: bar)),
-            ] + Self.openingWindows([Sample(MultiWindowSample(style: style)), Sample(ScenesSample())]) + [
+            ] + Self.openingWindows([
+                Sample(MultiWindowSample(appearance: appearance)), Sample(WindowEditorsSample(editors: editors)),
+                Sample(ScenesSample()),
+            ]) + [
                 Sample(WindowOverlaySample(nav: nav)),
+                Sample(WindowClosingSample(nav: nav)),
                 Sample(LifecycleSample(log: log)),
                 Sample(WindowPhaseSample()),
                 Sample(LinksSample(nav: nav)),
@@ -445,7 +467,7 @@ final class Catalog {
 
     /// The group at `environment`.
     private static func environmentGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "environment",
@@ -455,13 +477,13 @@ final class Catalog {
                 + "of your own provided above and resolved below by type, and a document "
                 + "in its own language; the theme is under Styles, the scene's and the "
                 + "window's sessions under Scene.",
-            icon: ImageSource(light: "nav_environment.png", dark: "nav_environment_dark.png"),
-            card: ImageSource("cat_environment.png"),
+            icon: "nav_environment.png",
+            card: "cat_environment.png",
             samples: [
                 Sample(EnvironmentSample()),
                 Sample(DeviceInfoSample()),
                 Sample(DeviceDisplaySample()),
-                Sample(LocaleInfoSample()),
+                Sample(UserLocaleSample()),
                 Sample(LocalizationSample()),
                 Sample(ConnectivitySample()),
                 Sample(HTTPRequestSample()),
@@ -474,7 +496,7 @@ final class Catalog {
 
     /// The group at `dateTime`.
     private static func dateTimeGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, appearance: SessionAppearance, bar: WindowBarState, log: WindowLog
     ) -> SampleGroup {
         SampleGroup(
             route: "dateTime",
@@ -482,11 +504,13 @@ final class Catalog {
             summary: "Choosing a day or a time, what the host answers about the "
                 + "clock and the zone, and three ways to repeat work on a timer "
                 + "without blocking anything - Ticker, Poll and Task.sleep.",
-            icon: ImageSource(light: "nav_datetime.png", dark: "nav_datetime_dark.png"),
-            card: ImageSource("cat_datetime.png"),
+            icon: "nav_datetime.png",
+            card: "cat_datetime.png",
             samples: [
                 Sample(DatePickerSample()),
                 Sample(TimePickerSample()),
+                Sample(LocalDateTimeSample()),
+                Sample(MomentPickersSample()),
                 Sample(HostTimeSample()),
                 Sample(TickerSample()),
                 Sample(PollSample()),

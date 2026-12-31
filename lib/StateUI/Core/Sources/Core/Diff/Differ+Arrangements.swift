@@ -8,13 +8,13 @@
 
 extension Differ {
     /// Whether `child` may stand under `parent`, whose page positions `placer` stands, nil where none: an
-    /// arrangement only where a page stands, a split view only at the root of a window or of a sheet.
+    /// arrangement only where a page stands, a sidebar view only at the root of a window or of a sheet.
     func standsWhereItMay(_ child: RenderedNode, under parent: NodeType, placedBy placer: NodeType?) -> Bool {
         guard NodeType.arrangements.contains(child.type) else { return true }
 
-        if child.type == .splitView, let placer, placer != .window, placer != .sheet {
+        if child.type == .sidebarView, let placer, placer != .window, placer != .sheet {
             complain(
-                "SplitView stands as the root of a window or of a sheet, and was left out of \(placer.name)")
+                "SidebarView stands as the root of a window or of a sheet, and was left out of \(placer.name)")
             return false
         }
         guard placer == nil else { return true }
@@ -28,10 +28,13 @@ extension Differ {
     /// Says once a place `child` was given for a layout it does not stand in - a grid's row or column outside a
     /// Grid, an area outside a ZStack: the layout it stands in places it by its own rule.
     func saysAPlaceForAnotherLayout(_ child: RenderedNode, under parent: NodeType) {
-        guard !child.props.isEmpty else { return }
+        // A view on an anchor stands where the anchor does.
+        guard parent != .anchor else { return }
+        if child.type == .anchor, let held = child.children.first { return saysAPlaceForAnotherLayout(held, under: parent) }
+        guard !child.properties.isEmpty else { return }
 
         for (layout, members) in Self.placements where parent != layout {
-            for member in members where child.props[member] != nil {
+            for member in members where child.properties[member] != nil {
                 complain(
                     "\(child.type.name)'s \(member.name) places it in a \(layout.name), and it stands in a "
                         + "\(parent.name)")
@@ -40,8 +43,9 @@ extension Differ {
     }
 
     /// The places a layout gives its children, by the layout giving them - made once, asked of every child.
-    private static let placements: [(layout: NodeType, members: [Prop])] = [
+    private static let placements: [(layout: NodeType, members: [PropertyKey])] = [
         (.grid, [.gridRow, .gridColumn, .gridRowSpan, .gridColumnSpan]),
+        (.splitView, [.splitLength]),
         (.zStack, [.area]),
     ]
 }
@@ -51,17 +55,33 @@ extension Node {
     /// host with nothing to act on. An arrangement fills where a page stands, so a view's width, margin or gesture
     /// written on it is one of these.
     mutating func keepingDeclared() {
-        guard let declared = Self.declared[type] else { return }
-
-        // What is left out, in name order; nothing is sorted where nothing is.
-        for prop in props.keys.filter({ !declared.props.contains($0) }).sorted() {
-            leaveOut(prop.name)
-            props[prop] = nil
+        guard let contract = contract ?? Self.builtIn[type] else { return }
+        let id = ObjectIdentifier(contract)
+        let declared: Declared
+        if let known = Self.members[id] {
+            declared = known
+        } else {
+            declared = Self.declared(by: contract)
+            Self.members[id] = declared
         }
 
-        for prop in driven.keys.filter({ !declared.props.contains($0) }).sorted() {
+        // What is left out, in name order; nothing is sorted where nothing is.
+        for prop in properties.keys.filter({ !declared.properties.contains($0) }).sorted() {
+            leaveOut(prop.name)
+            properties[prop] = nil
+        }
+
+        for prop in driven.keys.filter({ !declared.properties.contains($0) }).sorted() {
             leaveOut(prop.name)
             driven[prop] = nil
+        }
+
+        for index in controlStates.indices {
+            let keys = controlStates[index].setters.keys
+            for key in keys.filter({ !declared.properties.contains($0) }).sorted() {
+                leaveOut(key.name)
+                controlStates[index].setters[key] = nil
+            }
         }
 
         for event in events.keys.filter({ !declared.events.contains($0) }).sorted() {
@@ -72,28 +92,26 @@ extension Node {
 
     private func leaveOut(_ member: String) {
         if NodeType.arrangements.contains(type) {
-            complain("\(type.name) fills where a page stands and takes no \(member): it was left out")
+            complain("\(type.name) fills where a page stands and takes no \(member): it was left out", code: .undeclaredMember)
         } else {
-            complain("\(type.name) takes no \(member) - its contract does not wear it: it was left out")
+            complain("\(type.name) takes no \(member) - its contract does not wear it: it was left out", code: .undeclaredMember)
         }
     }
 
-    /// The keys each element of the library's contract declares, its tiers' included - a property as a property
-    /// and an event as an event, so neither keeps the other's name.
-    private static let declared: [NodeType: (props: Set<Prop>, events: Set<Event>)] = {
-        var declared: [NodeType: (props: Set<Prop>, events: Set<Event>)] = [:]
-        for contract in LibraryContracts.elements {
-            var props: Set<Prop> = []
-            var events: Set<Event> = []
-            for case let member as any DeclaredMember in contract.worn.flatMap({ $0.members }) {
-                switch member.facts.kind {
-                case .property: props.insert(Prop(key: member.memberKey))
-                case .event: events.insert(Event(key: member.memberKey))
-                case .act: break
-                }
+    private typealias Declared = (properties: Set<PropertyKey>, events: Set<EventKey>)
+    private static var members: [ObjectIdentifier: Declared] = [:]
+    private static let builtIn = Dictionary(uniqueKeysWithValues: LibraryContracts.elements.map { ($0.nodeType, $0) })
+
+    private static func declared(by contract: any ElementContract.Type) -> Declared {
+        var properties: Set<PropertyKey> = []
+        var events: Set<EventKey> = []
+        for case let member as any DeclaredMember in contract.worn.flatMap({ $0.members }) {
+            switch member.facts.kind {
+            case .property: properties.insert(PropertyKey(key: member.memberKey))
+            case .event: events.insert(EventKey(key: member.memberKey))
+            case .act, .program: break
             }
-            declared[contract.nodeType] = (props, events)
         }
-        return declared
-    }()
+        return (properties, events)
+    }
 }

@@ -1,81 +1,88 @@
-# revision 31.4
-Button.accessibilityHeading: ✅
-Canvas.maximumHeight: ✅
-Canvas.maximumWidth: ✅
-Canvas.rotation: ✅
-Capsule.accessibilityHint: ✅
-Capsule.translationX: ✅
-CheckBox.accessibilityHeading: ✅
-ColorPicker.maximumHeight: ✅
-ColorPicker.maximumWidth: ✅
-ColorPicker.rotation: ✅
-DatePicker.accessibilityHint: ✅
-DatePicker.translationX: ✅
-Ellipse.accessibilityHeading: ✅
-Fill.maximumHeight: ✅
-Fill.maximumWidth: ✅
-Fill.rotation: ✅
-Grid.accessibilityHint: ✅
-Grid.translationX: ✅
-HStack.tooltip: ✅
-Image.height: ✅
-Image.pivotX: ✅
-Image.width: ✅
-ItemsView.accessibilityHeading: ✅
-ItemsView.scaleX: ✅
-Line.scale: ✅
-Line.zIndex: ✅
-Link.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Link.accessibilityActions: – UI Automation offers no action of an application's own words.
-Map.layoutDirection: 🧩
-Map.opacity: 🧩
-MotionLayout.height: ✅
-MotionLayout.pivotX: ✅
-MotionLayout.width: ✅
-Path.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Path.accessibilityActions: – UI Automation offers no action of an application's own words.
-Picker.layoutDirection: ✅
-Picker.opacity: ✅
-Polygon.scale: ✅
-Polygon.zIndex: ✅
-Polyline.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Polyline.accessibilityActions: – UI Automation offers no action of an application's own words.
-ProgressBar.layoutDirection: ✅
-ProgressBar.opacity: ✅
-Rectangle.scale: ✅
-Rectangle.zIndex: ✅
-ScrollView.accessibilityHint: ✅
-ScrollView.translationX: ✅
-SearchField.tooltip: ✅
-Separator.scale: ✅
-Separator.zIndex: ✅
-Slider.maximumHeight: ✅
-Slider.maximumWidth: ✅
-Slider.minimumHeight: ✅
-Slider.minimumWidth: ✅
-Slider.pivotY: ✅
-Space.accessibilityLabel: ✅
-Space.scaleY: ✅
+# revision 51.6
+Button.accessibilityLabel: ✅
+Button.maximumHeight: ✅
+Button.maximumWidth: ✅
+Button.rotation: ✅
+Button.scaleY: ✅
+Canvas.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Capsule.height: ✅
+Capsule.pivotX: ✅
+Capsule.width: ✅
+ColorPicker.accessibilityPresence: ✅
+ColorPicker.scaleX: ✅
+DatePicker.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Ellipse.height: ✅
+Ellipse.pivotX: ✅
+Ellipse.width: ✅
+Grid.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Image.accessibilityPresence: ✅
+Image.isVisible: ✅
+ItemsView.rotationY: ✓ read rotationY of ItemsView: the host's own tip, checked against the projection it laid on the element
+ItemsView.zIndex: ✅
+Layout.accessibilityPresence: ✅
+Line.maximumHeight: ✅
+Line.maximumWidth: ✅
+Line.minimumHeight: ✅
+Line.minimumWidth: ✅
+Line.pivotY: ✅
+Map.accessibilityLabel: 🧩
+Map.scaleY: 🧩
+Path.maximumHeight: ✅
+Path.maximumWidth: ✅
+Path.minimumHeight: ✅
+Path.minimumWidth: ✅
+Path.pivotY: ✅
+Picker.accessibilityLabel: ✅
+Picker.scaleY: ✅
+Polygon.tooltip: ✅
+Polyline.maximumHeight: ✅
+Polyline.maximumWidth: ✅
+Polyline.minimumHeight: ✅
+Polyline.minimumWidth: ✅
+Polyline.pivotY: ✅
+ProgressBar.accessibilityLabel: ✅
+ProgressBar.scaleY: ✅
+Rectangle.isVisible: ✅
+Rectangle.tooltip: ✅
+SafeAreaInset.accessibilityHeading: ✅
+ScrollView.accessibilityPresence: ✅
+SearchField.maximumHeight: ✅
+SearchField.maximumWidth: ✅
+SearchField.minimumHeight: ✅
+SearchField.minimumWidth: ✅
+SearchField.pivotY: ✅
+Separator.tooltip: ✅
+Slider.accessibilityLabel: ✅
+Slider.scaleY: ✅
+Spacer.tooltip: ✅
 Spinner.accessibilityHint: ✅
 Spinner.translationX: ✅
-Stepper.tooltip: ✅
-Switch.maximumHeight: ✅
-Switch.maximumWidth: ✅
-Switch.minimumHeight: ✅
-Switch.minimumWidth: ✅
-Switch.pivotY: ✅
-Text.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-TextEditor.accessibilityLabel: ✅
-TextEditor.scaleY: ✅
-TextField.tooltip: ✅
-TimePicker.maximumHeight: ✅
-TimePicker.maximumWidth: ✅
-TimePicker.minimumHeight: ✅
-TimePicker.minimumWidth: ✅
-TimePicker.pivotY: ✅
-VStack.accessibilityLabel: ✅
-VStack.scaleY: ✅
-WebView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-ZStack.height: ✅
-ZStack.pivotX: ✅
-ZStack.width: ✅
+SplitView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+Stack.accessibilityPresence: ✅
+Stack.isVisible: ✅
+Stepper.maximumHeight: ✅
+Stepper.maximumWidth: ✅
+Stepper.minimumHeight: ✅
+Stepper.minimumWidth: ✅
+Stepper.pivotY: ✅
+Surface.accessibilityPresence: ✅
+Surface.scaleX: ✅
+Text.accessibilityHeading: ✅
+Text.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own tip, checked against the projection it laid on the element
+TextEditor.zIndex: ✅
+TextField.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+TimePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
+TimePicker.isVisible: ✅
+Toggle.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Toggle.accessibilityLabel: ✅
+Toggle.layoutDirection: ✅
+Toggle.opacity: ✅
+Toggle.scaleY: ✅
+Toolbar.rotationY: ✓ read rotationY of Toolbar: the host's own tip, checked against the projection it laid on the element
+Toolbar.zIndex: ✅
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.rotation: ✅
+ZStack.accessibilityHint: ✅
+ZStack.translationX: ✅

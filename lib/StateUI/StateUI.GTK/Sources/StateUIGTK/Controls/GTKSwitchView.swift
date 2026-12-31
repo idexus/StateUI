@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A Switch: a `GtkSwitch` and the words it says beside it, in a row - the words at its start, the switch at its
+/// A toggle as a switch: a `GtkSwitch` and the words it says beside it, in a row - the words at its start, the switch at its
 /// end - where a click on the words turns it too.
 /// Design: docs/design/platforms/gtk/controls.md#a-switchs-words
 @MainActor
@@ -21,7 +21,9 @@ final class GTKSwitchView: GTKToggleView {
         didSet { name() }
     }
 
-    init() {
+    /// A switch; `holdsContent` makes it for the views it stands in place of its words, a click on them turning it as
+    /// a click on its words does.
+    init(holdsContent: Bool = false) {
         let row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12)!
         let control = gtk_switch_new()!
         caption = gtk_label_new(nil)!
@@ -33,18 +35,19 @@ final class GTKSwitchView: GTKToggleView {
         gtk_box_append(row.of(GtkBox.self), caption)
         gtk_box_append(row.of(GtkBox.self), control)
         // The words name the switch, which assistive technology meets alone.
-        var hidden = GValue()
-        g_value_init(&hidden, g_type_from_name("gboolean"))
-        g_value_set_boolean(&hidden, 1)
-        var states = [GTK_ACCESSIBLE_STATE_HIDDEN]
-        gtk_accessible_update_state_value(caption.opaque, 1, &states, &hidden)
-        g_value_unset(&hidden)
-        super.init(row, control: control, turning: "active")
-        let click = gtk_gesture_click_new()!
-        connectSignal(UnsafeMutableRawPointer(click), "released", number: number) { (_, _: Int32, _: Double, _: Double, data) in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSwitchView)?.clickWords() }
+        GTKView.present(caption, as: GTK_ACCESSIBLE_ROLE_NONE)
+        super.init(row, form: .switch, control: control, turning: "active", holdsContent: holdsContent)
+        if let contentLayout {
+            gtk_widget_set_hexpand(contentLayout.widget, 1)
+            gtk_box_insert_child_after(row.of(GtkBox.self), contentLayout.widget, caption)
         }
-        gtk_widget_add_controller(caption, click)
+        for words in [caption] + [contentLayout?.widget].compactMap({ $0 }) {
+            let click = gtk_gesture_click_new()!
+            connectSignal(UnsafeMutableRawPointer(click), "released", number: number) { (_, _: Int32, _: Double, _: Double, data) in
+                MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSwitchView)?.clickWords() }
+            }
+            gtk_widget_add_controller(words, click)
+        }
     }
 
     override var isOn: Bool { gtk_switch_get_active(control.opaque) != 0 }
@@ -54,7 +57,7 @@ final class GTKSwitchView: GTKToggleView {
 
     /// None: GTK paints a switch's box as its track, which a color there would recolor - its register's
     /// `notPlanned`.
-    override func setBackground(_ value: HostValue?) {}
+    override func setBackground(_ value: MemberValue?) {}
 
     override func setOn(_ on: Bool) {
         gtk_switch_set_active(control.opaque, on ? 1 : 0)
@@ -72,11 +75,13 @@ final class GTKSwitchView: GTKToggleView {
         gtk_label_get_text(caption.opaque).map { String(cString: $0) } ?? ""
     }
 
-    /// The words beside the switch, and how they look; empty words show none.
-    func setCaption(_ text: String, look: TextLook) {
+    /// The words beside the switch, and how they look; empty words, or words out of sight, show none - naming it
+    /// still.
+    override func setCaption(_ text: String, look: TextLook) {
         self.look = look
+        words = text
         gtk_label_set_text(caption.opaque, text)
-        gtk_widget_set_visible(caption, text.isEmpty ? 0 : 1)
+        gtk_widget_set_visible(caption, text.isEmpty || !wordsShown || contentLayout != nil ? 0 : 1)
         let list = pango_attr_list_new()!
         look.insert(into: list)
         gtk_label_set_attributes(caption.opaque, list)
@@ -84,10 +89,13 @@ final class GTKSwitchView: GTKToggleView {
         name()
     }
 
+    override func showWords() {
+        setCaption(words, look: look)
+    }
+
     /// Turns the switch as the user's click on its words does.
     func clickWords() {
-        guard gtk_widget_is_sensitive(control) != 0 else { return }
-        _ = gtk_widget_activate(control)
+        turnAsTheUser()
     }
 
     /// Names the switch to assistive technology: by the element's label, else by its words.

@@ -18,16 +18,16 @@ final class Bench {
     private let clock = BenchClock()
 
     /// Where the last child a run placed went, kept so the release build places every child.
-    var placedAt = Rect(0, 0, 0, 0)
+    var placedAt = Rect(x: 0, y: 0, width: 0, height: 0)
 
     /// Runs `application` in `room`: its window, the first render, and a second of frames for its arrival.
-    init<Declared: Application>(_ application: @autoclosure @escaping () -> Declared, room: Rect = Rect(0, 0, 390, 700)) {
+    init<Declared: Application>(_ application: @autoclosure @escaping () -> Declared, room: Rect = Rect(x: 0, y: 0, width: 390, height: 700)) {
         self.room = room
         Renderer.shared.setApplication(application())
         runtime = HostRuntime(
             clock: clock, reducesMotion: { false },
             makeNative: { [unowned self] element in CountedView(element, in: self) }, log: { _ in })
-        runtime.presenter = self
+        runtime.toolkit = self
         runtime.connectWindow()
         runtime.pump.turn()
         laidOut()
@@ -38,9 +38,9 @@ final class Bench {
     var work: Work {
         let tally = HostBoundary.tally
         return Work(
-            renders: tally.renders, built: tally.built, walks: tally.walks, texts: tally.texts, made: calls.made,
-            applied: calls.applied, arranged: calls.arranged, presented: calls.presented, placed: calls.placed,
-            left: calls.left)
+            renders: tally.renders, built: tally.built, walks: tally.walks, texts: tally.texts, visited: tally.visited,
+            made: calls.made, applied: calls.applied, arranged: calls.arranged, presented: calls.presented,
+            placed: calls.placed, left: calls.left)
     }
 
     /// The first element of `type`.
@@ -67,12 +67,13 @@ final class Bench {
         while clock.time < end { frame() }
     }
 
-    /// The hand over `element` at `phase`, moving what is under it by `moved` - lifted at `speed`, pressed at `point`.
+    /// The hand over `element` at `phase`, moving what is under it by `moved` - lifted at `velocity`, pressed at
+    /// `point`.
     func hand(
-        _ phase: GesturePhase, on element: MountedElement, moved: Point = Point(0, 0), speed: Point? = nil,
+        _ phase: GesturePhase, on element: MountedElement, moved: Point = Point(x: 0, y: 0), velocity: Point? = nil,
         at point: Point? = nil
     ) {
-        element.hear(.hand(phase, moved: moved, speed: speed, at: clock.time, point: point), in: runtime)
+        element.hear(.hand(phase, moved: moved, velocity: velocity, at: clock.time, point: point), in: runtime)
     }
 
     /// Runs `steps` steps of a gesture, each timed: the work they cost, written out with their times as a trend.
@@ -107,11 +108,14 @@ final class Bench {
 }
 
 /// No windows around the tree, and no acts performed: what a bench counts is the tree's.
-extension Bench: HostPresenter {
+extension Bench: RuntimeToolkit {
+    var localClock: HostLocalClock { HostLocalClock { _ in 0 } }
+
     func presentRendered(touchedChrome: Bool) {}
     func presentFrame(movedChrome: Bool) {}
     func perform(_ call: HostActCall) {}
     func open(link address: String) {}
+    func turn(_ toggle: MountedElement) {}
     func focus(_ element: MountedElement) {}
 }
 

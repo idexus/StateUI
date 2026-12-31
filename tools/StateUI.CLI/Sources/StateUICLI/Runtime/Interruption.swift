@@ -13,26 +13,35 @@ import Glibc
 import WinSDK
 #endif
 
-/// The terminal's interrupt: the first cancels the command's work, which stops what it started; the second ends
-/// the tool at once.
+/// The terminal's interrupt - Ctrl+C, the tool asked to end (SIGTERM), its terminal closed (SIGHUP): the first cancels
+/// the command's work, which stops what it started; the second ends the tool at once.
 /// Design: docs/design/tooling/command-line.md#an-interrupt
 enum Interruption {
     private static let count = Mutex(0)
     private static let work = Mutex<Task<Void, any Error>?>(nil)
 
-    /// Runs `body` as the command's work; an interrupted command ends with status 130 once its work has stopped.
+    /// Runs `body` as the command's work, once the interrupts are heard; an interrupted command ends with status 130
+    /// once its work has stopped.
+    /// Design: docs/design/tooling/command-line.md#an-interrupt
     static func run(_ body: sending @escaping () async throws -> Void) async throws {
-        let task = Task { try await body() }
-        work.withLock { $0 = task }
+        // Heard before the work starts: an interrupt that follows the work's first answer finds them standing.
         #if os(Windows)
         listen()
         #else
         let signals = listen()
-        defer { signals.cancel() }
+        defer { for each in signals { each.cancel() } }
         #endif
+        let task = Task { try await body() }
+        // An interrupt heard before the work stood cancels it as it starts.
+        let early = work.withLock { work in
+            work = task
+            return count.withLock { $0 } > 0
+        }
+        if early { task.cancel() }
+        // Whatever the work ends with once interrupted - a service's lost client among it - the interrupt is said.
         do {
             try await task.value
-        } catch is CancellationError where task.isCancelled {
+        } catch where task.isCancelled {
         }
         if task.isCancelled {
             StandardOutput.diagnose("stateui: interrupted")
@@ -61,13 +70,16 @@ enum Interruption {
         }, true)
     }
     #else
-    /// The terminal's interrupt, heard while the source returned lives.
-    private static func listen() -> any DispatchSourceSignal {
-        signal(SIGINT, SIG_IGN)
-        let signals = DispatchSource.makeSignalSource(signal: SIGINT, queue: DispatchQueue(label: "stateui interrupt"))
-        signals.setEventHandler { interrupted() }
-        signals.resume()
-        return signals
+    /// The interrupts, heard while the sources returned live.
+    private static func listen() -> [any DispatchSourceSignal] {
+        let queue = DispatchQueue(label: "stateui interrupt")
+        return [SIGINT, SIGTERM, SIGHUP].map { number in
+            signal(number, SIG_IGN)
+            let source = DispatchSource.makeSignalSource(signal: number, queue: queue)
+            source.setEventHandler { interrupted() }
+            source.resume()
+            return source
+        }
     }
     #endif
 }

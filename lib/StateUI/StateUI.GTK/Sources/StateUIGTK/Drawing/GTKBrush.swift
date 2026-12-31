@@ -14,7 +14,7 @@ enum GTKBrush: Equatable {
     case radial(center: (Double, Double), radius: Double, stops: [GTKColorStop])
 
     /// The brush the tree's `value` describes, read by the host layer's rule (`HostBrush`), in GDK's colors.
-    init(_ value: HostValue?) {
+    init(_ value: MemberValue?) {
         switch HostBrush(value) {
         case .none: self = .none
         case .solid(let color): self = GTKBrush.rgba(color).map { .solid($0) } ?? .none
@@ -40,7 +40,7 @@ enum GTKBrush: Equatable {
     }
 
     /// A color as GDK's.
-    static func rgba(_ value: HostValue) -> GdkRGBA? {
+    static func rgba(_ value: MemberValue) -> GdkRGBA? {
         guard let color = value.fractions else { return nil }
         return GdkRGBA(red: Float(color.red), green: Float(color.green), blue: Float(color.blue),
                        alpha: Float(color.alpha))

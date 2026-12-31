@@ -10,7 +10,7 @@
 @MainActor
 enum WebInterop {
     /// The application's acts, performed where no act of the library's answers the call.
-    static let acts = InteropActs<WebDOMView>()
+    static let acts = RegisteredActs<WebDOMView>()
 }
 
 /// A control of the application's own on this host: an object that makes and holds the page's element it shows.
@@ -20,7 +20,7 @@ enum WebInterop {
 @MainActor
 public protocol WebControl: AnyObject {
     /// The page's element the control shows.
-    var element: WebPageElement { get }
+    var element: WebDOMElement { get }
 }
 
 /// An element of the page an application's control shows: one of the browser's own, or one the application defines
@@ -28,7 +28,7 @@ public protocol WebControl: AnyObject {
 /// application starts. The control says what it is through its attributes, and hears what it does through its
 /// events.
 @MainActor
-public final class WebPageElement {
+public final class WebDOMElement {
     /// The relay's number for the element.
     let node: Int32
 
@@ -101,7 +101,7 @@ public enum StateUIScripts {
     }
 }
 
-/// The acts an application performs on this host - what its own calls, `application.call` and an `Aim`, reach.
+/// The acts an application performs on this host - what its own calls, `application.call` and a control's handle, reach.
 ///
 /// Said once, from the application's Web head, before `WebHost.run()`.
 @MainActor
@@ -122,9 +122,9 @@ public enum StateUIActs {
         WebInterop.acts.add(act, perform)
     }
 
-    /// Performs an act AIMED at one of the application's own elements, when the application calls it through an
-    /// `Aim`: the performer is handed the element's control. An aim at nothing, or at an element no longer on
-    /// screen, fails the call with that reason.
+    /// Performs an act ON one of the application's own elements, when the application calls it through the
+    /// element's handle: the performer is handed the element's control. An act naming no element, or one no
+    /// longer on screen, fails the call with that reason.
     ///
     ///     StateUIActs.add(RatingBarContract.flash, on: RatingBarElement.self) { bar in
     ///         bar.element.call("flash")
@@ -250,10 +250,8 @@ public final class WebRegistration<Realized: ElementContract, Made: WebControl> 
     /// child has no element of its own on the page. `properties` and `events` are what the control realizes of each
     /// child - members of the child's contract or of a tier it wears; any other is left out, and said once.
     ///
-    ///     map.children(MarkerContract.self, properties: MarkerContract.location, events: MarkerContract.selected) {
-    ///         control, markers in
-    ///         control.show(markers)
-    ///     }
+    /// map.children(MapMarkerContract.self, properties: MapMarkerContract.location, events: MapMarkerContract.selected)
+    /// { control, markers in control.show(markers) }
     public func children<
         Child: ElementContract, each PropertyOwner: WornContract, each Value: HostRepresentable,
         each EventOwner: WornContract, each Payload

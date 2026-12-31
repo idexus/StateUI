@@ -8,12 +8,20 @@
 /// dictionary; a member is recorded once a test of this package covers it.
 /// Design: docs/design/contracts/dictionary.md#marks
 enum GTKRealization {
+    /// The form a toggle takes where it says none: the switch, which GNOME's settings slide.
+    /// Design: docs/design/views/controls.md#a-toggles-form
+    static let platformToggle = ToggleForm.switch
+
+    /// Why a switch or a check box among views shows no picture.
+    static let formsPicture = "GTK's switch and check button in a view show their words alone: a toggle's picture "
+        + "stands on its button and on a bar."
+
     /// The entries this host realizes none of: those it shows as unsupported, and the parts of one.
     static let unrealized: [any ElementContract.Type] = []
 
     /// The entries this host leaves to the application, which registers its own control for each: the platform has
     /// no map of its own, and a map needs a provider and its key.
-    static let byApplication: [any ElementContract.Type] = [MapContract.self, MarkerContract.self]
+    static let byApplication: [any ElementContract.Type] = [MapContract.self, MapMarkerContract.self]
 
     /// The entries a backend realizes on this host - a package of its own, for a library GTK does not ship - which
     /// the application's head registers: WebKitGTK's web view. Realized none of until it is registered.
@@ -31,7 +39,9 @@ enum GTKRealization {
     }
 
     /// The entries GTK will not have; none.
-    static let notPlanned: [(any ElementContract.Type, reason: String)] = []
+    static let notPlanned: [(any ElementContract.Type, reason: String)] = [
+        (ToolbarSpacerContract.self, reason: "GNOME's header bar and action bar pack their buttons at their edges: they keep no room among them."),
+    ]
 
     /// Why no element is pulled to refresh here.
     private static let noPull = "GTK and libadwaita offer no pull to refresh: a GNOME application refreshes by a "
@@ -41,10 +51,9 @@ enum GTKRealization {
     private static let wordsAlone = "Pango sets a text's words by it - their breaks, hyphens and the typeface a "
         + "script falls back to; GTK gives no other widget a language of its own."
 
+
     /// Every record, the tiers' first.
     static let records: [HostRecord] = [
-        .partial(BottomBarContract.scrollEdge, missing: "No edge: GNOME's flat bottom bar shows its shadow while the "
-            + "content scrolls, whatever the edge says."),
         // MARK: Tiers - a member every wearer realizes alike
         .partial(LanguageElementContract.language, on: TextContract.self, missing: Self.wordsAlone),
         .partial(LanguageElementContract.language, on: WindowContract.self, missing: Self.wordsAlone),
@@ -53,17 +62,17 @@ enum GTKRealization {
         .notPlanned(RefreshElementContract.isRefreshEnabled, reason: Self.noPull),
         .notPlanned(RefreshElementContract.isRefreshing, reason: Self.noPull),
         .notPlanned(RefreshElementContract.refreshRequested, reason: Self.noPull),
-        .notPlanned(LayoutContract.ignoresSafeArea, reason: "A GNOME window keeps no area of its content clear: its "
-            + "header bar stands above the content, over none of it."),
+        .complete(SafeAreaElementContract.ignoresSafeArea),
         .notPlanned(AutomationElementContract.accessibilityIdentifier, reason: "GTK 4 tells assistive technology no "
             + "identifier before 4.22, and from 4.22 only a GtkBuilder file's id, which no public call sets on a widget "
             + "made in code."),
         .partial(BarElementContract.barBackground,
             missing: "GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner "
                 + "or out from a point keeps the header bar's proportions as it was painted, not as the window resizes."),
-        .partial(BarElementContract.barScrollEdge,
-                 missing: "No edge: GNOME's flat header bar shows its shadow while the content scrolls."),
-        .notPlanned(BarElementContract.toolbarStyle, reason: "The header bar's buttons keep libadwaita's own look."),
+        .partial(BarElementContract.barBackground, on: ToolbarContract.self,
+            missing: "GNOME blurs nothing inside a window: a blur or glass shows its color."),
+        .notPlanned(BarElementContract.barItemLook, reason: "A bar's buttons keep libadwaita's own look."),
+        .notPlanned(BottomBarElementContract.bottomBarItemLook, reason: "A bar's buttons keep libadwaita's own look."),
         .complete(BarElementContract.barForegroundColor),
         .complete(MenuBarContract.order),
         .complete(EnabledElementContract.isEnabled, on: MenuContract.self),
@@ -77,14 +86,21 @@ enum GTKRealization {
         .complete(IconElementContract.icon, on: ToolbarToggleContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuItemContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuToggleContract.self),
+        .complete(ChoiceElementContract.options, on: MenuPickerContract.self),
+        .complete(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
+        .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
+        .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
+        .complete(ChoiceElementContract.optionNumbers, on: MenuPickerContract.self),
+        .complete(TextElementContract.text, on: MenuHeadingContract.self),
+        .notPlanned(AutomationElementContract.accessibilityIdentifier, on: MenuPickerContract.self,
+            reason: "A menu holds no group of its items here: each row of the picker is an item of its own, found by its words."),
         .complete(EnabledElementContract.isEnabled, on: ToolbarButtonContract.self),
         .complete(EnabledElementContract.isEnabled, on: ToolbarToggleContract.self),
         .complete(TextElementContract.text, on: MenuItemContract.self),
         .complete(TextElementContract.text, on: MenuToggleContract.self),
         .complete(TextElementContract.text, on: ToolbarButtonContract.self),
         .complete(TextElementContract.text, on: ToolbarToggleContract.self),
-        .notPlanned(IconElementContract.icon, on: PageElementContract.self,
-            reason: "GTK's tab switcher shows a tab's picture in place of its caption, not beside it: the tabs show their captions."),
+        .complete(IconElementContract.icon, on: PageElementContract.self),
         .complete(PageElementContract.title),
         .notPlanned(VisualElementContract.accessibilityActionPerformed,
             reason: "GTK's accessibility offers no action of an application's own words."),
@@ -97,13 +113,10 @@ enum GTKRealization {
             reason: "GTK fixes a widget's role as it is made, and a widget is the kind its class says."),
         .notPlanned(VisualElementContract.accessibilityValue,
             reason: "GTK says a value only of a range, a role a widget takes as it is made."),
-        .partial(ViewContract.holdDuration,
+        .partial(ViewContract.longPressDuration,
             missing: "GTK waits from half to twice its long-press time: a time beyond either stands at that end."),
         .partial(VisualElementContract.accessibilityPresence,
             missing: "GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too."),
-        .partial(VisualElementContract.accessibilityHeading,
-            missing: "GTK fixes a widget's role once it is shown: a view "
-            + "becomes a heading, or stops being one, only as it is made; its level changes."),
         .partial(FilledShapeContract.fill, missing: "GTK blurs nothing behind a figure: a blur or glass shows the theme's color standing in, its tint over it."),
         .partial(BackgroundElementContract.background, on: VisualElementContract.self,
             missing: "A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it."),
@@ -111,17 +124,25 @@ enum GTKRealization {
         .complete(StyledElementContract.style, on: VisualElementContract.self),
 
         // MARK: Entries - a control's or a part's own
-        .complete(ButtonMenuElementContract.menuKind, on: ButtonContract.self),
-        .complete(ButtonMenuElementContract.menuKind, on: ToolbarButtonContract.self),
+        .complete(ButtonMenuElementContract.menuOpening, on: ButtonContract.self),
+        .complete(ButtonMenuElementContract.menuOpening, on: ToolbarButtonContract.self),
         .complete(ButtonMenuElementContract.showsMenuArrow, on: ButtonContract.self),
-        .complete(TextAndIconElementContract.showsText, on: ButtonContract.self),
+        .complete(ControlContentElementContract.showsContent, on: ButtonContract.self),
+        .complete(ControlContentElementContract.showsContent, on: ToggleContract.self),
+        .complete(TextAndIconElementContract.shows, on: ButtonContract.self),
         .complete(ButtonMenuElementContract.showsMenuArrow, on: ToolbarButtonContract.self),
         .notPlanned(PageContract.backButtonTitle, reason: "GNOME's way back in the bar is an arrow, with no words."),
         .partial(SubmitElementContract.submitLabel, on: SearchFieldContract.self,
             missing: "The return key's word: GTK gives an entry no word for the return key of a keyboard on the screen; Next "
             + "hands the keyboard on all the same."),
-        .notPlanned(TextFieldContract.showsClearButton,
+        .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
             reason: "GTK's entry has no button of its own that empties it."),
+        .notPlanned(SubmitElementContract.submitLabel, on: ToolbarSearchFieldContract.self,
+            reason: "GTK gives an entry no word for the return key of a keyboard on the screen, and the bar's search "
+            + "hands it to no next field."),
+        .notPlanned(TextFieldElementContract.showsClearButton, on: SearchFieldContract.self,
+            reason: "GTK's search entry shows its own button that empties it while it holds words, and no property "
+            + "of it takes the button away."),
         .partial(TextInputContract.inputPurpose,
             missing: "Filling in: GNOME keeps no saved names, passwords or codes to fill a field in from; a name, a "
             + "password and a code get their keys and checking all the same."),
@@ -129,25 +150,18 @@ enum GTKRealization {
             missing: "The return key's word: GTK gives an entry no word for the return key of a keyboard on the screen; Next "
             + "hands the keyboard on all the same."),
         .complete(BackgroundElementContract.background, on: GridContract.self),
-        .complete(BackgroundElementContract.background, on: HStackContract.self),
+        .complete(BackgroundElementContract.background, on: StackContract.self),
         .complete(BackgroundElementContract.background, on: ScrollViewContract.self),
-        .notPlanned(BackgroundElementContract.background, on: SwitchContract.self,
-            reason: "GTK's switch paints its own box as its track: a color there would "
-            + "recolor the track, not lie under it."),
-        .complete(BackgroundElementContract.background, on: VStackContract.self),
+        .notPlanned(BackgroundElementContract.background, where: ToggleContract.kind, is: .switch,
+            reason: "GTK's switch paints its own box as its track: a color there would recolor the track, not lie "
+            + "under it; the check box takes one."),
         .complete(BackgroundElementContract.background, on: ZStackContract.self),
-        .complete(BackgroundElementContract.background, on: FillContract.self),
-        .complete(BackgroundElementContract.background, on: SpaceContract.self),
-        .complete(BackgroundElementContract.background, on: MotionLayoutContract.self),
-        .complete(MotionLayoutContract.translationOrientation),
-        .complete(MotionLayoutContract.translationUpdated),
-        .complete(MotionLayoutContract.wheelStepped),
-        .complete(MotionLayoutContract.itemDrag),
-        .complete(MotionLayoutContract.itemDragUpdated),
-        .complete(MotionLayoutContract.magnifies),
-        .complete(MotionLayoutContract.pans),
-        .complete(MotionLayoutContract.rotates),
-        .complete(MotionLayoutContract.pinchRotationUpdated),
+        .complete(BackgroundElementContract.background, on: SurfaceContract.self),
+        .complete(BackgroundElementContract.background, on: SpacerContract.self),
+        .complete(BackgroundElementContract.background, on: LayoutContract.self),
+        .complete(LayoutContract.itemDismissed),
+        .complete(LayoutContract.itemDragUpdated),
+        .complete(LayoutContract.settled),
         .partial(DatePickerContract.format,
             missing: "GTK writes the long and the short day in the user's own way, and the medium as the short."),
         .partial(DatePickerContract.maximum,
@@ -156,7 +170,11 @@ enum GTKRealization {
             missing: "GtkCalendar offers every day: one the user picks past the range stands at its end."),
         .notPlanned(IconElementContract.icon, on: MenuItemContract.self,
             reason: "GNOME's menus show words alone, no picture beside them."),
+        .notPlanned(ChoiceElementContract.icons, on: MenuPickerContract.self,
+            reason: "GNOME's menus show words alone, no picture beside them."),
         .notPlanned(IconElementContract.icon, on: MenuToggleContract.self,
+            reason: "GNOME's menus show words alone, no picture beside them."),
+        .notPlanned(IconElementContract.icon, on: MenuContract.self,
             reason: "GNOME's menus show words alone, no picture beside them."),
         .notPlanned(ActionElementContract.role, on: MenuItemContract.self,
             reason: "GNOME's menus mark no entry as destroying something."),
@@ -165,26 +183,27 @@ enum GTKRealization {
         .complete(NavigationStackContract.popped),
         .complete(PageContract.appearing),
         .complete(BackgroundElementContract.background, on: PageElementContract.self),
-        .complete(BackgroundElementContract.background, on: SplitViewContract.self),
+        .complete(BackgroundElementContract.background, on: SidebarViewContract.self),
         .complete(OpenedLinkElementContract.linkOpened),
+        .complete(WindowCloseElementContract.windowCloseRequested),
         .complete(PageContract.disappearing),
         .complete(PageContract.showsBackButton),
         .complete(PageContract.showsCloseButton),
         .complete(PageContract.showsNavigationBar),
         .complete(PageContract.showsTitle),
+        .complete(PageContract.titlePosition),
         .complete(PresentedElementContract.isPresented, on: PopoverContract.self),
         .complete(PresentedElementContract.isPresentedChanged, on: PopoverContract.self),
         .complete(PageContract.navigatedFrom),
         .complete(PageContract.navigatedTo),
-        .complete(PageContract.navigatingFrom),
         .notPlanned(PopupElementContract.closed, on: PickerContract.self, reason: "GTK's drop-down tells no one its list opened or closed."),
         .notPlanned(TextAlignmentElementContract.horizontalTextAlignment, on: PickerContract.self,
-            reason: "GTK's drop-down draws its choice with the factory "
-            + "that draws its list: the choice alone takes no alignment without redrawing GNOME's list."),
+            reason: "GTK's drop-down draws its selected option with the factory "
+            + "that draws its list: the selected option alone takes no alignment without redrawing GNOME's list."),
         .notPlanned(PopupElementContract.isOpen, on: PickerContract.self, reason: "GTK's drop-down tells no one its list opened or closed."),
         .notPlanned(PopupElementContract.opened, on: PickerContract.self, reason: "GTK's drop-down tells no one its list opened or closed."),
         .notPlanned(TintElementContract.tint, on: PickerContract.self,
-            reason: "A GNOME drop-down wears no accent: a check in its words' color marks the choice."),
+            reason: "A GNOME drop-down wears no accent: a check in its words' color marks the selected one."),
         .notPlanned(PlaceholderElementContract.placeholder, on: PickerContract.self,
             reason: "GTK's drop-down shows a choice or nothing: it has no words standing for none."),
         .complete(SessionElementContract.activated, on: SceneContract.self),
@@ -196,53 +215,60 @@ enum GTKRealization {
         .notPlanned(PressElementContract.pressed, on: SliderContract.self, reason: "GTK's scale tells no one it is held: its range claims the "
             + "press, and GTK denies every other gesture on it."),
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
-        .complete(TrackingElementContract.tracking, on: TextSpanContract.self),
-        .complete(PickerContract.presentation),
+        .complete(LetterSpacingElementContract.letterSpacing, on: TextSpanContract.self),
+        .complete(PickerContract.kind),
+        .complete(ToggleContract.kind),
+        .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
+        .complete(TextAndIconElementContract.shows, on: ToggleContract.self),
+        .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .switch, reason: Self.formsPicture),
+        .notPlanned(IconElementContract.icon, where: ToggleContract.kind, is: .checkbox, reason: Self.formsPicture),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
         .complete(FontElementContract.fontWeight, on: TextSpanContract.self),
-        .complete(FontElementContract.textStyle, on: TextSpanContract.self),
+        .complete(FontElementContract.textRole, on: TextSpanContract.self),
         .complete(FontElementContract.fontFamily, on: TextSpanContract.self),
         .complete(FontElementContract.fontSize, on: TextSpanContract.self),
         .complete(FontElementContract.isFontAutoScalingEnabled, on: TextSpanContract.self),
         .complete(TextElementContract.text, on: TextSpanContract.self),
         .complete(TextualElementContract.textCase, on: TextSpanContract.self),
         .complete(TextColorElementContract.textColor, on: TextSpanContract.self),
-        .complete(DecorableTextElementContract.textDecorations, on: TextSpanContract.self),
-        .complete(SplitViewContract.showsSidebar),
-        .complete(SplitViewContract.showsSidebarChanged),
-        .complete(SplitViewContract.showsSidebarToggle),
-        .partial(SplitViewContract.sidebarBackground,
+        .complete(TextDecorationsElementContract.textDecorations, on: TextSpanContract.self),
+        .complete(SidebarViewContract.showsSidebar),
+        .complete(SidebarViewContract.showsSidebarChanged),
+        .complete(SidebarViewContract.showsSidebarToggle),
+        .partial(SidebarViewContract.sidebarBackground,
             missing: "GTK blurs nothing inside a window: a blur or glass shows its color."),
-        .partial(SplitViewContract.sidebarOverlayBackground,
+        .partial(SidebarViewContract.sidebarOverlayBackground,
             missing: "GTK blurs nothing inside a window: a blur or glass shows its color."),
-        .complete(SplitViewContract.sidebarOverlays),
+        .complete(SidebarViewContract.sidebarOverlays),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
+        .complete(TabViewContract.tabShownInstead),
         .partial(VisualElementContract.layoutDirection, on: TextEditorContract.self,
             missing: "Its placeholder stands at the left edge whichever way the words are written."),
         .partial(TimePickerContract.format,
             missing: "GTK writes hours and minutes in the user's own clock, whatever the style asks: no seconds."),
         .complete(ActionElementContract.role, on: ToolbarButtonContract.self),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToolbarButtonContract.self),
-        .complete(TextAndIconElementContract.showsText, on: ToolbarButtonContract.self),
+        .complete(TextAndIconElementContract.shows, on: ToolbarButtonContract.self),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToolbarToggleContract.self),
         .complete(ToggleElementContract.isOn, on: ToolbarToggleContract.self),
-        .complete(ToolbarToggleContract.onIcon),
-        .complete(TextAndIconElementContract.showsText, on: ToolbarToggleContract.self),
+        .complete(TextAndIconElementContract.shows, on: ToolbarToggleContract.self),
         .complete(ToggleElementContract.toggled, on: ToolbarToggleContract.self),
         .complete(ViewContract.layoutBody),
         .complete(IconElementContract.icon, on: ToolbarLabelContract.self),
         .complete(TextElementContract.text, on: ToolbarLabelContract.self),
         .complete(ToolbarGroupContract.barEdge),
+        .complete(ToolbarSearchFieldContract.collapses),
         .complete(ToolbarGroupContract.order),
-        .complete(ToolbarGroupContract.part),
+        .complete(ToolbarGroupContract.pane),
         .complete(ToolbarGroupContract.hidesWithSidebar),
         .complete(EnabledElementContract.isEnabled, on: ToolbarGroupContract.self),
         .complete(ToolbarGroupContract.position),
-        .notPlanned(ToolbarGroupContract.standsAlone,
-            reason: "A header bar draws its buttons flat: no background stands behind a group."),
+        .complete(ToolbarGroupContract.standsAlone),
         .complete(SessionElementContract.activated, on: WindowContract.self),
+        .complete(WindowContract.closeRequested),
         .complete(WindowContract.created),
+        .notPlanned(WindowContract.keyboardVisibilityChanged, reason: "This host does not receive on-screen keyboard occlusion for its windows."),
         .complete(SessionElementContract.deactivated, on: WindowContract.self),
         .complete(WindowContract.destroying),
         .notPlanned(WindowContract.floatsOnTop,
@@ -267,8 +293,11 @@ enum GTKRealization {
         .complete(WindowContract.windowValue),
         .notPlanned(WindowContract.x, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
         .notPlanned(WindowContract.y, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
-    ] + HostRecord.motionLayout
-        + BarItemLook.notPlanned(reason: "A header bar's buttons stand in libadwaita's own look.")
+    ] + HostRecord.canvas + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+        + HostRecord.scrollEdge(missing: "No edge under a bar: GNOME's flat bars show their shadow while the content scrolls.")
+        + HostRecord.barItemStyling(notPlanned: "A bar's buttons stand in libadwaita's own look.")
+        + HostRecord.toggleButtonsOwn(notPlanned: "GTK's switch and check button draw their own control: neither "
+            + "stands in a box or beside a picture as a toggle's button does.")
 
     /// What GTK's registry says it realizes: the export's content.
     @MainActor static var declaration: HostDeclaration {

@@ -37,63 +37,60 @@ private struct OwnGates: ExampleContent {
             Text("Press each button three times, quickly.")
                 .textColor(Palette.subtle)
 
-            row("Ignore while running", ignored)
-                .onClicked(policy: .ignoreWhileRunning) {
-                    ignored.started += 1
-                    try await Task.sleep(for: .milliseconds(1500))
-                    ignored.finished += 1
-                }
-                .accessibilityIdentifier("gate.ignore")
+            row("Ignore while running", ignored, policy: .ignoreWhileRunning) {
+                ignored.started += 1
+                try await Task.sleep(for: .milliseconds(1500))
+                ignored.finished += 1
+            }
+            .accessibilityIdentifier("gate.ignore")
 
             // The run a press cancels ends at its sleep: what it would write
             // after is never written.
-            row("Cancel previous", cancelled)
-                .onClicked(policy: .cancelPrevious) {
-                    cancelled.started += 1
-                    try await Task.sleep(for: .milliseconds(1500))
-                    cancelled.finished += 1
-                }
-                .accessibilityIdentifier("gate.cancel")
+            row("Cancel previous", cancelled, policy: .cancelPrevious) {
+                cancelled.started += 1
+                try await Task.sleep(for: .milliseconds(1500))
+                cancelled.finished += 1
+            }
+            .accessibilityIdentifier("gate.cancel")
 
             // Work that keeps going through a cancel - it swallows the sleep's
             // error - comes to its end all the same, and what it writes then
             // is refused: only the last press finishes.
-            row("Cancel previous, keep working", stubborn)
-                .onClicked(policy: .cancelPrevious) {
-                    stubborn.started += 1
-                    try? await Task.sleep(for: .milliseconds(1500))
-                    stubborn.finished += 1
-                }
-                .accessibilityIdentifier("gate.cancel.stubborn")
+            row("Cancel previous, keep working", stubborn, policy: .cancelPrevious) {
+                stubborn.started += 1
+                try? await Task.sleep(for: .milliseconds(1500))
+                stubborn.finished += 1
+            }
+            .accessibilityIdentifier("gate.cancel.stubborn")
 
-            row("Wait for previous", waited)
-                .onClicked(policy: .waitForPrevious) {
-                    waited.started += 1
-                    try await Task.sleep(for: .milliseconds(1500))
-                    waited.finished += 1
-                }
-                .accessibilityIdentifier("gate.wait")
+            row("Wait for previous", waited, policy: .waitForPrevious) {
+                waited.started += 1
+                try await Task.sleep(for: .milliseconds(1500))
+                waited.finished += 1
+            }
+            .accessibilityIdentifier("gate.wait")
 
-            row("Run concurrently", unheld)
-                .onClicked(policy: .runConcurrently) {
-                    unheld.started += 1
-                    try await Task.sleep(for: .milliseconds(1500))
-                    unheld.finished += 1
-                }
-                .accessibilityIdentifier("gate.concurrent")
+            row("Run concurrently", unheld, policy: .runConcurrently) {
+                unheld.started += 1
+                try await Task.sleep(for: .milliseconds(1500))
+                unheld.finished += 1
+            }
+            .accessibilityIdentifier("gate.concurrent")
         }
         .spacing(12)
     }
 
-    /// One button, and what its runs did so far.
-    private func row(_ caption: String, _ tally: Tally) -> Button {
-        Button("\(caption) - started \(tally.started), finished \(tally.finished)")
+    /// One button, what its runs did so far, and its action under `policy`.
+    private func row(
+        _ caption: String, _ tally: Tally, policy: GatePolicy, action: @escaping EventHandler
+    ) -> Button {
+        Button("\(caption) - started \(tally.started), finished \(tally.finished)", policy: policy, action: action)
     }
     // listing: end
 
     var notes: (any View)? {
         VStack {
-            Text("A handler that awaits passes through a gate, whose policy says what an event "
+            Text("An action that awaits passes through a gate, whose policy says what a press "
                 + "does while a run is under way. Ignore lets a press go while a run is under "
                 + "way: one run, however often it is pressed meanwhile. Cancel ends the run "
                 + "under way and starts its own: "
@@ -101,16 +98,16 @@ private struct OwnGates: ExampleContent {
                 + "a queue: each runs after the one before. Run concurrently runs every press "
                 + "beside the others: every one of them finishes. Each of these gates is the "
                 + "button's own: a policy given alone.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A cancelled run changes nothing afterwards: its task is cancelled, so "
                 + "the sleep ends it, and anything it wrote, posted or asked of the host "
                 + "after it was cancelled is refused. Keep working shows the refusal: its "
                 + "work swallows the cancel and runs on to its end, and its tally still "
-                + "finishes once. A handler with no `await` runs whole inside the press and "
+                + "finishes once. An action with no `await` runs whole inside the press and "
                 + "needs no policy.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)
@@ -130,22 +127,12 @@ private struct SaveAndDelete: ExampleContent {
                 .textColor(Palette.subtle)
 
             HStack {
-                Button("Save")
+                Button("Save", policy: .through(document), action: save)
                     .isEnabled(!document.isBusy)
-                    .onClicked(gate: document) {
-                        said = "Saving…"
-                        try await Task.sleep(for: .milliseconds(1500))
-                        said = "Saved."
-                    }
                     .accessibilityIdentifier("gate.save")
 
-                Button("Delete")
+                Button("Delete", policy: .through(document), action: delete)
                     .isEnabled(!document.isBusy)
-                    .onClicked(gate: document) {
-                        said = "Deleting…"
-                        try await Task.sleep(for: .milliseconds(1500))
-                        said = "Deleted."
-                    }
                     .accessibilityIdentifier("gate.delete")
             }
             .spacing(10)
@@ -161,13 +148,25 @@ private struct SaveAndDelete: ExampleContent {
         }
         .spacing(12)
     }
+
+    private func save() async throws {
+        said = "Saving…"
+        try await Task.sleep(for: .milliseconds(1500))
+        said = "Saved."
+    }
+
+    private func delete() async throws {
+        said = "Deleting…"
+        try await Task.sleep(for: .milliseconds(1500))
+        said = "Deleted."
+    }
     // listing: end
 
     var notes: (any View)? {
         Text("A Gate kept in a state is shared by every handler written with it: Save "
             + "and Delete pass through one, so neither runs while the other does, and "
             + "its isBusy dims both and turns the indicator meanwhile.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -200,13 +199,11 @@ private struct WorkFromCode: ExampleContent {
 
             HStack {
                 // No await: the press asks the draft, whose own gate decides.
-                Button("Save")
+                Button("Save") { draft.save() }
                     .isEnabled(!draft.saving.isBusy)
-                    .onClicked { draft.save() }
                     .accessibilityIdentifier("gate.draft.save")
 
-                Button(autosave.isRunning ? "Stop autosave" : "Start autosave")
-                    .onClicked { autosave.isRunning ? autosave.stop() : autosave.start() }
+                Button(autosave.isRunning ? "Stop autosave" : "Start autosave") { autosave.isRunning ? autosave.stop() : autosave.start() }
                     .accessibilityIdentifier("gate.draft.autosave")
             }
             .spacing(10)
@@ -225,7 +222,7 @@ private struct WorkFromCode: ExampleContent {
             + "as a handler written with the gate would, so the autosave and the button "
             + "never save at once, and isBusy dims Save while either does. The task "
             + "belongs to the gate: no element leaving ends it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -241,14 +238,12 @@ private struct AwaitingEvents: ExampleContent {
 
     var body: some View {
         VStack {
-            // No await: the handler runs whole inside the press and names no policy.
-            Button("+1 - \(count)")
-                .onClicked { count += 1 }
+            // No await: the action runs whole inside the press and names no policy.
+            Button("+1 - \(count)") { count += 1 }
 
-            // Every letter cancels the search under way: only the last one finishes.
+            // Search only after typing pauses.
             SearchField($query)
-                .onTextChanged(policy: .cancelPrevious) { text in
-                    try await Task.sleep(for: .milliseconds(600))
+                .onChanged(query, debounce: .milliseconds(600), policy: .cancelPrevious) { _, text in
                     found = text.isEmpty ? "Nothing searched yet." : "Found 3 for \"\(text)\"."
                 }
             Text(found)
@@ -272,7 +267,7 @@ private struct AwaitingEvents: ExampleContent {
             + "a click, the words typed, a change - on every event but `.onCreated` and "
             + "`.onDestroying`, which come once: a handler that awaits without one does not "
             + "compile, and the compiler says what to write.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -292,11 +287,10 @@ private struct Uploads: ExampleContent {
                 .textColor(Palette.subtle)
 
             ForEach(files) { file in
-                Button("Send \(file)")
-                    .onClicked(gate: uploads) {
-                        try await Task.sleep(for: .milliseconds(1500))
-                        sent.append(file)
-                    }
+                Button("Send \(file)", policy: .through(uploads)) {
+                    try await Task.sleep(for: .milliseconds(1500))
+                    sent.append(file)
+                }
             }
 
             Text(uploads.isBusy ? "Uploading…" : "Sent: \(sent.isEmpty ? "nothing" : sent.joined(separator: ", "))")
@@ -309,7 +303,7 @@ private struct Uploads: ExampleContent {
     var notes: (any View)? {
         Text("A shared gate that holds nothing back still says when it is busy: "
             + "the uploads run side by side, and the line under them waits for the last.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

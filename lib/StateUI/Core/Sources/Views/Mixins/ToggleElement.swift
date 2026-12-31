@@ -4,7 +4,7 @@
 /// What a control turned on and off shares - a check box, a switch, a menu's and a toolbar's toggle: its
 /// position, given in its initializer, and `onToggled`, what the user's turn does.
 ///
-///     Switch("Wi-Fi", isOn: $wifi)
+///     Toggle("Wi-Fi", isOn: $wifi)
 ///         .onToggled { on in log("Wi-Fi \(on)") }
 public protocol ToggleElement: PropertyContainer {}
 
@@ -18,10 +18,5 @@ extension ToggleElement where Modified == Self {
     /// again while a run is under way.
     public func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Modified {
         modified { $0.addHandler(ToggleElementContract.toggled, policy: policy, handler) }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onToggled(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Modified {
-        modified { $0.addHandler(ToggleElementContract.toggled, gate: gate, handler) }
     }
 }

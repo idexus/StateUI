@@ -9,24 +9,32 @@ import StateUIToolingProtocol
 /// backend held to their API records, their C modules found by their maps and pkg-config's flags.
 /// Design: docs/design/tooling/repository.md#the-gtk-hosts-suite
 struct GTKSuite {
+    let plan: HostTestPlan
     let checkout: URL
     let tools: ToolResolver
-    /// Whether the API phase writes its records rather than holds them.
-    var recordingAPI = false
+    let permit: BuildPermit
+    /// What the API phase does with its records: holds them, writes them, or is left out of the run.
+    var api = APIRecords.held
 
-    func run(filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
+    func run(filter: TestFilter?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
         // Every machine meets one desktop: a user who chose the accent, as GNOME's from 47 on.
         let desktop = environment.setting("ADW_DEBUG_ACCENT_COLOR", to: "blue")
         var phases: [SuiteResult.Phase] = []
-        if filter == nil {
+        if filter == nil, plan.entry.foundation == true {
             reporter.progress("testing the foundation on Linux")
             phases.append(SuiteResult.Phase(name: "foundation", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "StateUIFoundationTests"], desktop, reporter)))
+                TestManifest(checkout).check("foundation"), desktop, reporter, scratch: .leased(permit))))
         }
-        let testing = checkout.appendingPathComponent("lib/StateUI/StateUI.GTK/Testing").path
+        let testing = plan.package.path
+        let lease = try await permit.hold(
+            .folder(URL(fileURLWithPath: testing).appendingPathComponent(".build")), for: "the GTK host's suite", reporter: reporter)
+        defer { lease.release() }
         reporter.progress("testing the GTK host")
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
-            ["test", "--package-path", testing] + (filter.map { ["--filter", $0] } ?? []), desktop, reporter)))
+            ["test", "--package-path", testing] + (filter.map { $0.xctest(conformance: plan.conformance).arguments } ?? []),
+            desktop, reporter, scratch: .held(lease), names: filter)))
+
+        guard api != .leftOut else { return phases }
 
         reporter.progress("checking the API records")
         let modules = try await ProductFolder.of(tools.swift, placing: ["--package-path", testing], environment: environment).path
@@ -36,17 +44,27 @@ struct GTKSuite {
         let flags = (await ToolOutput.standardOutput(.name("pkg-config"), ["--cflags", "libadwaita-1", "libsoup-3.0", "webkitgtk-6.0"]) ?? "")
             .split(whereSeparator: \.isWhitespace).map(String.init)
         let arguments = (maps + flags).flatMap { ["-Xcc", $0] }
-        for module in ["StateUIGTK", "StateUIWebViewGTK"] {
-            let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: module)
+        for module in plan.apiModules {
+            let held = environment.forAPIRecord(api).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: try await swift(
-                ["test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"], held, reporter)))
+                TestManifest(checkout).check("api.module"), held, reporter,
+                scratch: .leased(permit))))
         }
         return phases
     }
 
-    private func swift(_ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter) async throws -> Bool {
-        try await TestRun.swift(tools.swift, arguments, environment, reporter)
+    private func swift(
+        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch,
+        names: TestFilter? = nil
+    ) async throws -> Bool {
+        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch, names: names, conformance: plan.conformance)
+    }
+
+    private func swift(
+        _ check: TestManifest.CheckRun, _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+    ) async throws -> Bool {
+        try await TestRun.swift(tools.swift, check, environment, reporter, scratch: scratch)
     }
 }

@@ -7,7 +7,7 @@ import StateUI
 import StateUIAndroid
 
 // listing: InteropControlSample.Android.swift
-/// Three lamps in a dark housing, one lit: the gallery's own Java view, com.stateui.gallery.TrafficLightView, which
+/// Three lamps in a dark housing, one lit: the gallery's own Java view, dev.stateui.gallery.TrafficLightView, which
 /// knows nothing of StateUI. The Swift half is Sources/Samples/Interop/TrafficLight.swift.
 @MainActor
 final class TrafficLightView: AndroidControl {
@@ -24,7 +24,7 @@ final class TrafficLightView: AndroidControl {
 
     private let number: Int64
 
-    private static let viewClass = Java.findClass("com/stateui/gallery/TrafficLightView")
+    private static let viewClass = Java.findClass("dev/stateui/gallery/TrafficLightView")
     private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
     private static let setSignal = Java.method(viewClass, "setSignal", "(I)V")
 

@@ -32,9 +32,9 @@ final class WebWindowTests: XCTestCase {
     /// THE PAGE UNDER THE WINDOW WEARS ITS COLOR where the window is one opaque color - what Safari takes above
     /// the page and around its bars - and none where it is translucent, a blur, or the platform's own.
     func testThePageWearsTheWindowsColorWhereItIsOneOpaqueColor() {
-        let opaque = HostValue.color(red: 42, green: 33, blue: 84, alpha: 255)
+        let opaque = MemberValue.color(red: 42, green: 33, blue: 84, alpha: 255)
         XCTAssertEqual(WebWindowController.pageColor(HostMaterial(opaque)), "rgb(42 33 84 / 1)")
-        let translucent = HostValue.color(red: 42, green: 33, blue: 84, alpha: 128)
+        let translucent = MemberValue.color(red: 42, green: 33, blue: 84, alpha: 128)
         XCTAssertNil(WebWindowController.pageColor(HostMaterial(translucent)), "the page under it would show through")
         XCTAssertNil(WebWindowController.pageColor(HostMaterial(nil)), "the platform's own window")
     }

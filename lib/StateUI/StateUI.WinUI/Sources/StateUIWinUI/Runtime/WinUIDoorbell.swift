@@ -17,7 +17,7 @@ enum WinUIDoorbell {
     /// A turn the relay posted: what libdispatch's main queue holds, the work a layout pass left, then the turn.
     @MainActor static func turn() {
         WinUIMainQueue.drain()
-        guard let runtime = WinUIRenderer.shared?.runtime else { return }
+        guard let runtime = WinUIRuntime.shared?.runtime else { return }
         runtime.afterLayout.passEnded()
         runtime.pump.turn()
     }

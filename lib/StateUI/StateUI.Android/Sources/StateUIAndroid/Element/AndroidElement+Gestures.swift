@@ -11,14 +11,38 @@ extension AndroidElement {
     /// reader's, the keyboard's; runs of taps, a press dragged, a pinch and the pointer are the listener's.
     func configureGestures() {
         guard let view else { return }
-        let hearing = element.hearing
-        let count = max(1, element.whole(.tapCount) ?? 1)
+        // A private value is dragged as Android's own drag and drop, its shadow under the finger.
+        let carried = element.carriesLocalValue
+        let hearing = carried ? element.hearing.subtracting([.drags]) : element.hearing
+        let counts = element.countsTapRuns
         let heard: (HeardInput) -> Bool = { [weak self] heard in
             guard let self, let host else { return false }
             return element.hear(heard, in: host.runtime)
         }
-        view.setTapped(hearing.contains(.taps) && count == 1 ? { _ = heard(.tap(run: 0)) } : nil)
-        view.hear(hearing, countsTaps: count > 1, heard)
-        view.offer(element.dragAndDrop) { _ = heard($0) }
+        view.setTapped(hearing.contains(.taps) && !counts ? { _ = heard(.tap(run: 0)) } : nil)
+        view.hear(hearing, countsTaps: counts, heard)
+        let changed = view.carriesPart != carried
+        view.offer(element.dragAndDropOffer, carriesPart: carried) { _ = heard($0) }
+        if let button = view as? AndroidButtonView {
+            button.enclosingDrag = { [weak self] in self?.enclosingDrag }
+            button.longPressChanged()
+        }
+        if changed { updateChildDrags() }
+    }
+
+    private var enclosingDrag: AndroidView? {
+        var ancestor = parent
+        while let current = ancestor {
+            if current.element.carriesLocalValue { return current.view }
+            ancestor = current.parent
+        }
+        return nil
+    }
+
+    private func updateChildDrags() {
+        for child in children where !child.element.carriesLocalValue {
+            if let button = child.view as? AndroidButtonView { button.longPressChanged() }
+            else { child.updateChildDrags() }
+        }
     }
 }

@@ -19,30 +19,27 @@ struct ToolbarLayerPage: View {
     var body: some View {
         VStack {
             Text("Layer \(depth)")
-                .fontSize(28)
-                .fontWeight(.bold)
+                .font(.size(28).weight(.bold))
 
             Text("Shared \(shared) time(s)")
-                .fontSize(14)
+                .font(.size(14))
                 .textColor(Palette.subtle)
 
             Text("Go back and this page's actions leave with it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
         .padding(24)
         .toolbar {
             ToolbarGroup {
-                ToolbarButton("Share")
+                Button("Share") { shared += 1 }
                     .id("layer.share")
                     .accessibilityIdentifier("layer.share")
-                    .onClicked { shared += 1 }
 
-                ToolbarButton("Deeper")
+                Button("Deeper") { path.append(.layer(depth + 1)) }
                     .id("layer.deeper")
                     .accessibilityIdentifier("layer.deeper")
-                    .onClicked { path.append(.layer(depth + 1)) }
             }
         }
         .galleryPage("Layer \(depth)")

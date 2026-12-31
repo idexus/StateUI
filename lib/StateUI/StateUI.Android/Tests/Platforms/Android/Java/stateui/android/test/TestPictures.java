@@ -57,6 +57,12 @@ public final class TestPictures {
         return ink(view.getDrawable());
     }
 
+    /** The picture the choice at `place` shows before its words or over them, drawn alone: its most opaque pixel. */
+    public static int choiceInk(ViewGroup choices, int place) {
+        Drawable[] sides = ((TextView) choices.getChildAt(place)).getCompoundDrawablesRelative();
+        return ink(sides[0] != null ? sides[0] : sides[1]);
+    }
+
     /** The picture before a button's words, drawn alone at its own size: its most opaque pixel; 0 for none. */
     public static int iconInk(TextView view) {
         return ink(view.getCompoundDrawablesRelative()[0]);

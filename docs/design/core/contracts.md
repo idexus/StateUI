@@ -41,10 +41,11 @@ A member found as a leading-dot member of its own type cannot be paired with a
 single-value payload by the compiler, so nothing is declared for that spelling.
 The public API has no road by token.
 
-An element that wears no tier - a map's `Marker`, which stands only among its
-map's pins - carries no modifiers but its own. It writes a member on its node,
-`node.write(MarkerContract.title, value)`, and hears one,
-`node.addHandler(MarkerContract.selected, handler)`: the same typed members a
+An element that stands only among its holder's children - a map's `MapMarker`,
+among its map's markers - carries no modifiers but its own, whatever tier it
+wears (a marker's words are `TextElementContract.text`). It writes a member on
+its node, `node.write(MapMarkerContract.subtitle, value)`, and hears one,
+`node.addHandler(MapMarkerContract.selected, handler)`: the same typed members a
 view's `setValue` and `onEvent` are written over, so the compiler still pairs
 each member with its value.
 
@@ -53,14 +54,52 @@ each member with its value.
 A member's type pairs it with its value, not with who may wear it: a view is
 handed a member of any contract, and the compiler takes it. The description
 checks instead. A node made through its contract, `Node(contract:)`, keeps
-it, and a value, a state, a handler, or an act through an aim on it - each
-written with its member - is judged once per element, contract and member:
-the element takes a member a contract it wears declares among its `members`.
-One it does not take is said once and left out of what the host is told - its
-properties, driven values and events (`Node.keepingDeclared`).
-A node made by type - a style's, the library's structure - judges nothing.
-A test reads the same judgment: `TestElement.value` fails for a member of a
-contract its view does not wear.
+it, and a value, a state, a handler, or an act through a handle on it - each
+written with its member - must match a declaration in a contract the element
+wears. `WornMembers` caches successes by element, name and concrete member
+type, including its owner, kind and payload. The write stops before it can
+replace a value or register a handler or state channel. A style can check the
+declaration before it knows the receiver. `Node.keepingDeclared` checks the
+merged style and each state's setters, including those on application
+elements. The renderer then attaches the internal events needed to follow
+the control states. Those events belong to the renderer.
+The same judgment guards reads. A `SampleKey` keeps the declaring property
+through coordinate changes and projections. Both `samples` forms check it
+before subscribing. An invalid key reports `UNDECLARED_MEMBER`. A test's
+`TestElement.value` throws. A support query through `Device.honors` answers
+false silently. In the absence of a register, an element-specific query
+matches the realized element as well as its tier and member.
+
+## A program
+
+A fourth kind of member stands beside a property, an event and an act: a
+program, `ElementProgram<Owner, Definition>` - a definition holding code the
+host runs for the element, as a custom layout's arithmetic is
+(`LayoutContract.layout`, [a layout's program](layout-program.md)). A
+contract lists it among its members, so the dictionary shows it, a host
+records whether it realizes it and a conformance case proves it, like any
+member.
+
+```text
+  a property   a value: written, animated, carried by a state, read back
+  an event     a handler the host raises
+  an act       a call the application makes, answered by the host
+  a program    code of the application's the host runs: no value, no token
+```
+
+It is no `PropertyMember`: it has no value type, travels nowhere, and
+crosses under no token - a host is handed it typed, in the patch's own
+field. `Node.setProgram(_:definition:)` is the one road onto an element,
+judged by `WornMembers.takes` as every member is, and nil takes the program
+away; a style and a text span take none. Only the library declares a
+program and makes its definition - the member's initializer is the
+library's, and a definition (`LayoutProgram`) is opaque, made by
+the view it belongs to.
+
+The trap is a program written as a property - a number or a name standing
+for a closure kept somewhere beside the tree. A property is a value a host
+may compare, animate and report; a closure is none of those, and the two
+would then leave the tree at different times.
 
 ## Member facts
 
@@ -79,7 +118,7 @@ layer:
            items, where the host puts an item (a toolbar item's order, a
            swipe's side), a choice clearing would move, and a window's kind,
            value and behavior, which the host keeps its windows by
-  moves    which group of a view's values it is for `.motion(_:_:)` - a size,
+  moves    which group of a view's values it is for `.motionLaw(_:_:)` - a size,
            a place, a transform, spacing, text - where the value cannot say;
            a color says its own group through its value
   unsaid   the value the library writes itself where an author says nothing,
@@ -100,7 +139,7 @@ animates, is cleared, and says nothing of motion.
 `Bool`, `Int` (a `Double`, read back as the whole number nearest it - exact up to 2^53, and
 a whole number past it, which arrives rounded, said once; a carried `Int` lane
 alike), `Double`, `String`, `UInt8` (a byte), an
-optional of any of them (nil crosses as `.nothing`), `PropValue` itself, and an
+optional of any of them (nil crosses as `.nothing`), `MemberValue` itself, and an
 `Int32` enum (its member's number). A list of `Double` crosses as one run of
 numbers, a list of text as one list of text, a list of bytes - a file's
 contents - as one run of bytes (`.bytes`); any other list - of `Int` included -
@@ -117,7 +156,7 @@ platform does not know.
 ### A number that is none
 
 A view reads no value for a member whose number is none - NaN, or infinite,
-alone or among a run's (`ElementValues`, `PropValue.holdsNonFiniteNumber`),
+alone or among a run's (`ElementValues`, `MemberValue.holdsNonFiniteNumber`),
 and says so once: its own stands, as for a member not described. The host
 layer reads an element's values alike (`MountedElement.value`), past a
 padding's or a margin's sides, which stand at nought one by one. A toolkit takes no such number into its geometry -
@@ -126,7 +165,7 @@ infinite end places its thumb at NaN - and no value of a contract means one.
 
 ## Tokens
 
-`NodeType`, `Prop`, `Event` and `Act` are tokens: structs holding a key - a
+`NodeType`, `PropertyKey`, `EventKey` and `ActKey` are tokens: structs holding a key - a
 name and its number - with the library's entries as static members. A token is
 a key and only a key; a host reads it by its name. That is what makes the
 library's tokens and an application's the same thing.
@@ -155,7 +194,7 @@ other's keys.
 
 ## A key is a number
 
-A key is a name and the number its work is done by (`KeyName`): the name's
+A key is a name and the number its work is done by (`InternedName`): the name's
 64-bit FNV-1a hash, so one name has one number in every process on every
 platform, and no run depends on which key it met first. Two keys are equal
 where their numbers are, a key hashes its number, and keys order by their
@@ -175,7 +214,7 @@ type's key, made once a type as the walk first meets it (`typeKey(of:)`).
 Making one takes the process's table under a lock (`KeyNumbers`), which stops
 a second name of one number, so the library makes no key of a word it meets
 during work: a window's kind the platform kept is found among the kinds the
-scenes declare, and `Prop`, `Event` and `Act` have no literal form.
+scenes declare, and `PropertyKey`, `EventKey` and `ActKey` have no literal form.
 `KeyGuardTests` reads every library source for a key made - called or its
 initializer named - or a key's name compared or looked up, anywhere else. A name in a file - a kept value, a scene's - stays the file's
 word: a key claims its own by its name, and a file never makes a key. A
@@ -211,7 +250,7 @@ host takes the same machinery.
 A view taking several properties at once names them in `applies`, one by one
 or in a `PropertyList` the hosts share, and a list holds properties alone: an
 event or an act among them does not compile. Nor does a type of an
-application's own offered as properties: `AppliedProperties` keeps its one
+application's own offered as properties: `PropertyListing` keeps its one
 requirement on the host's side, and the default it offers every other type is
 unavailable. A child the view draws itself is named the same way, its
 properties apart from its events (`children(_:properties:events:apply:)`).
@@ -255,7 +294,9 @@ hands one, what its registry said it realizes answers. A tier's member the
 register records element by element - realized on a slider, never on a
 switch - is honored by its tier in part, so the answer to
 `honors(TintElementContract.tint)` is the same before the register comes and
-after.
+after. An element the host leaves to the application - a map where the platform
+has none - the register says nothing of but that: there the application's own
+registration answers, member by member.
 
 ## Declarations
 

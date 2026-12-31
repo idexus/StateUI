@@ -14,8 +14,8 @@ final class ItemsScrollBenchmarks: XCTestCase {
     /// and let go of the rows they leave behind.
     func testAThousandRowsScrolledToTheEnd() throws {
         let bench = Bench(ItemsApplication())
-        let cells = try XCTUnwrap(bench.element(.itemsView).native as? CountedView).cells
-        let list = try XCTUnwrap(cells)
+        let holders = try XCTUnwrap(bench.element(.itemsView).native as? CountedView).holders
+        let list = try XCTUnwrap(holders)
         let identities = list.identities.filter(list.isItem)
         let screen = (0..<16).map { _ in Cell() }
         for (cell, identity) in zip(screen, identities) { list.hold(identity, in: cell) }
@@ -34,8 +34,8 @@ final class ItemsScrollBenchmarks: XCTestCase {
         }
 
         XCTAssertEqual(work, Work(
-            renders: 108, built: 1_188, walks: 972, texts: 0, made: 2_916, applied: 3_456, arranged: 0,
-            presented: 0, placed: 0, left: 2_856))
+            renders: 108, built: 1_080, walks: 972, texts: 0, visited: 540, made: 2_916, applied: 3_456,
+            arranged: 0, presented: 0, placed: 0, left: 2_856))
     }
 }
 
@@ -51,10 +51,10 @@ private struct NumbersPage: View {
         ItemsView(1...1_000) { number in
             HStack {
                 Text("\(number)")
-                    .fontSize(14)
+                    .font(.size(14))
                     .width(90)
                 Text("\(number * number)")
-                    .fontSize(13)
+                    .font(.size(13))
             }
             .spacing(12)
             .padding(horizontal: 14, vertical: 10)
@@ -64,13 +64,13 @@ private struct NumbersPage: View {
 
 /// A platform's cell, holding the entry it shows.
 @MainActor
-private final class Cell: ItemsHolding {
+private final class Cell: ItemHolder {
     var identity: String?
     var shown: MountedElement?
 
-    func hold(_ identity: String, _ item: MountedElement?) {
-        self.identity = identity
-        shown = item
+    func hold(_ identity: String, _ item: MountedElement?) -> Bool {
+        defer { (self.identity, shown) = (identity, item) }
+        return shown !== item
     }
 
     func letGo() {

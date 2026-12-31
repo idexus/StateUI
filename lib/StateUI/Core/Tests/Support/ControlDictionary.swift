@@ -3,7 +3,7 @@
 
 // The control dictionary - docs/controls - as the library's contracts and the
 // hosts' test runs say it is. A page per element contract and per tier,
-// rendered whole: the contract's doc, its example (ControlDictionaryExamples.swift),
+// rendered whole: the contract's doc, its example (ControlDictionary+Examples.swift),
 // what it wears, and a row per member with
 // its kind, its value, its layer and a mark for every host. The index and the
 // platform contract are written by hand around the tables rendered here, which
@@ -70,9 +70,12 @@ struct ControlDictionary {
     }
 
     /// The line over every page: that it is rendered, and how it is rendered again.
-    static let rendered = "<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's "
-        + "runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter "
-        + "ControlDictionaryTests writes it again. -->"
+    static let rendered = "<!-- Run stateui repo docs update to render this page from the contracts "
+        + "and the host verdicts in lib/StateUI/exports/marks. -->"
+
+    /// The elements the library makes itself, which no view an application writes becomes - a split's divider: its
+    /// events are the library's, named by their member alone, never by a modifier no application can write there.
+    static let madeByTheLibrary: Set<String> = ["SplitDivider"]
 
     /// The sources outside Views/ that declare an element's `on…` modifiers.
     static let modifierSources: Set<String> = [
@@ -144,13 +147,14 @@ struct ControlDictionary {
         var notPlanned = 0
         var byApplication = 0
         var byHost = 0
+        var failed = 0
 
         /// The members the host meets the contract on: realized in full, proven only through the host's own, or not
         /// planned for its family.
         var met: Int { done + notPlanned + byHost }
 
         /// Whether the host has any mark that is counted or shown in a total.
-        var any: Bool { met + partial + byApplication > 0 }
+        var any: Bool { met + partial + byApplication + failed > 0 }
     }
 
     /// Every element contract, by name.
@@ -165,6 +169,9 @@ struct ControlDictionary {
 
     /// The `on…` spellings each event is heard through.
     let spellings: [String: Set<String>]
+
+    /// The events an element takes in its initializer, by the element and the event: the initializer's label.
+    let initializerEvents: [String: [String: String]]
 
     /// Each surface's native counterpart on each host.
     let mapping: [String: [String: String]]
@@ -184,6 +191,7 @@ struct ControlDictionary {
         tiers = LibraryContracts.tiers
         self.columns = try columns ?? Self.columns()
         spellings = try Self.handlerSpellings()
+        initializerEvents = try Self.initializerEvents()
         mapping = try Self.nativeMapping()
         layers = try Self.layers()
 
@@ -211,6 +219,7 @@ struct ControlDictionary {
             pages["tiers/\(tier.name).md"] = page(ofTier: tier)
         }
 
+        pages.merge((try? Self.compositionPages()) ?? [:]) { element, _ in element }
         return pages
     }
 
@@ -228,7 +237,10 @@ struct ControlDictionary {
             var lines = ["<table>", Self.head(["Member", "Kind", "Value", "Layer"] + Self.platforms)]
 
             for member in contract.members {
-                var cells = describe(member).map { "<td>\(Self.html($0))</td>" }
+                var described = describe(member)
+                if let label = initializerEvents[name]?[member.name] { described[0] = "`\(label):` (`\(member.name)`)" }
+                if Self.madeByTheLibrary.contains(name) { described[0] = "`\(member.name)`" }
+                var cells = described.map { "<td>\(Self.html($0))</td>" }
                 var notes: [String: String] = [:]
 
                 for platform in Self.platforms {
@@ -246,6 +258,7 @@ struct ControlDictionary {
                     if mark == "–" { marks[platform, default: Marks()].notPlanned += 1 }
                     if mark == "🧩" { marks[platform, default: Marks()].byApplication += 1 }
                     if mark == "✓" { marks[platform, default: Marks()].byHost += 1 }
+                    if mark == "❌" { marks[platform, default: Marks()].failed += 1 }
                 }
 
                 let noted = Self.notes(notes)
@@ -257,7 +270,10 @@ struct ControlDictionary {
         }
 
         var tables = ["## \(name)'s own members", ""]
-        tables += element.members.isEmpty ? ["\(name) declares no members of its own."] : table(of: element, tier: nil)
+        tables += element.members.isEmpty
+            ? ["\(name) declares no members of its own."]
+            : (Self.madeByTheLibrary.contains(name) ? [] : ((try? writtenTable(of: element)) ?? []) + ["", "How far each platform takes them:", ""])
+                + table(of: element, tier: nil)
         tables.append("")
         for tier in worn {
             tables += ["## From [\(tier.name)](tiers/\(tier.name).md)", "", Self.firstSentence(doc(of: tier)), ""]
@@ -268,7 +284,7 @@ struct ControlDictionary {
             Self.rendered, "",
             "# \(name)", "",
             doc(of: element), "",
-        ] + Self.exampleBlock(of: element) + Self.registrationBlock(of: element) + [
+        ] + Self.exampleBlock(of: element) + Self.registrationBlock(of: element) + Self.guideBlock(of: element) + [
             "Layer: `\(element.layer)`. " + meaning(of: element.layer), "",
             worn.isEmpty
                 ? "Inherits nothing: every member below is its own."
@@ -315,7 +331,7 @@ struct ControlDictionary {
         let wearers = elements.filter { element in
             element.worn.contains { ObjectIdentifier($0) == ObjectIdentifier(tier) }
         }
-        var body = [Self.rendered, "", "# \(tier.name)", "", doc(of: tier), ""] + Self.exampleBlock(of: tier)
+        var body = [Self.rendered, "", "# \(tier.name)", "", doc(of: tier), ""] + Self.exampleBlock(of: tier) + Self.guideBlock(of: tier)
 
         if !tier.tiers.isEmpty {
             body += ["Wears: " + tier.tiers.map { "[\($0.name)](\($0.name).md)" }.joined(separator: " · "), ""]
@@ -325,10 +341,8 @@ struct ControlDictionary {
             "Worn by: " + wearers.map { "[\($0.name)](../\($0.name).md)" }.joined(separator: " · "), "",
             "Declared in `lib/StateUI/Core/Sources/\(declared[ObjectIdentifier(tier)] ?? "")`.", "",
             "How each of them realizes these members is on its own page.", "",
-            "| Member | Kind | Value | Layer |",
-            "| --- | --- | --- | --- |",
         ]
-        body += tier.members.map { "| " + describe($0).joined(separator: " | ") + " |" }
+        body += (try? writtenTable(of: tier, home: "../")) ?? []
 
         return Self.ending(body)
     }
@@ -422,9 +436,11 @@ struct ControlDictionary {
             "members": memberTable(),
             "shared": sharedTable(),
             "acts": actTable(),
-            "vocabulary": vocabulary(),
         ]
     }
+
+    /// Every name the contracts declare, by the block it stands in on the page for whoever changes one.
+    func vocabularyBlocks() -> [String: String] { ["vocabulary": vocabulary()] }
 
     /// A row per element, linked to its page: the layer that realizes it, and
     /// a ✅ for each host whose test proved it makes it.
@@ -546,6 +562,7 @@ struct ControlDictionary {
             if mark == "–" { counts.notPlanned += 1 }
             if mark == "🧩" { counts.byApplication += 1 }
             if mark == "✓" { counts.byHost += 1 }
+            if mark == "❌" { counts.failed += 1 }
         }
         return Self.counted(counts)
     }
@@ -629,6 +646,7 @@ struct ControlDictionary {
                 totals[platform, default: Marks()].notPlanned += marks.notPlanned
                 totals[platform, default: Marks()].byApplication += marks.byApplication
                 totals[platform, default: Marks()].byHost += marks.byHost
+                totals[platform, default: Marks()].failed += marks.failed
                 // An element with no members is said by its own mark: whether the host makes it.
                 guard page.members == 0 else { return Self.counted(marks) }
                 return column(of: platform)?.mark(of: nil, on: element.name).mark ?? ""
@@ -638,11 +656,11 @@ struct ControlDictionary {
                 + cells.joined(separator: " | ") + " |")
         }
 
-        // The sums: a row each mark that counts as met, met itself, then what is left to the application, shown and
-        // not counted. A host with no mark at all shows none.
+        // The sums: a row each mark that counts as met, met itself, then what is left to the application and what
+        // failed, shown and not counted. A host with no mark at all shows none.
         let counted: [(label: String, count: (Marks) -> Int, members: String)] = [
             ("✅", \.done, ""), ("✓", \.byHost, ""), ("–", \.notPlanned, ""), ("**Met**", \.met, "\(total)"),
-            ("🧩", \.byApplication, ""),
+            ("🧩", \.byApplication, ""), ("❌", \.failed, ""),
         ]
         for row in counted {
             let cells = Self.platforms.map { platform -> String in
@@ -658,7 +676,8 @@ struct ControlDictionary {
 
     /// One host's marks on one element, counted: each kind it has, in the legend's order.
     static func counted(_ marks: Marks) -> String {
-        [(marks.done, "✅"), (marks.partial, "☑️"), (marks.byHost, "✓"), (marks.notPlanned, "–"), (marks.byApplication, "🧩")]
+        [(marks.done, "✅"), (marks.partial, "☑️"), (marks.byHost, "✓"), (marks.notPlanned, "–"), (marks.byApplication, "🧩"),
+         (marks.failed, "❌")]
             .filter { $0.0 > 0 }
             .map { "\($0.0) \($0.1)" }
             .joined(separator: " · ")
@@ -744,13 +763,16 @@ struct ControlDictionary {
     /// The `on…` modifier each event is heard through, read from the sources
     /// declaring the elements' modifiers: `onClicked` hears `clicked`. A
     /// modifier hears the first event its body registers - by its token or by
-    /// its member - its body running to the next function declared.
+    /// its member - its body running to the next function declared; one that
+    /// hands its handler to a helper of its file hears what the helper registers.
     static func handlerSpellings() throws -> [String: Set<String>] {
         let kinds = memberKinds()
         let declared = try NSRegularExpression(pattern: #"public func (on\w+)\("#)
+        let helper = try NSRegularExpression(pattern: #"\bfunc (\w+)\("#)
         let boundary = try NSRegularExpression(pattern: #"\bfunc\b"#)
         let token = try NSRegularExpression(pattern: #"addHandler\(\.(\w+)"#)
         let member = try NSRegularExpression(pattern: #"\b(?:addHandler|onEvent)\(\s*(\w+)\.(\w+)"#)
+        let call = try NSRegularExpression(pattern: #"\b(\w+)\("#)
         var spellings: [String: Set<String>] = [:]
 
         for source in try SourceTree.allSources()
@@ -759,30 +781,77 @@ struct ControlDictionary {
             let nsText = text as NSString
             let whole = NSRange(location: 0, length: nsText.length)
             let starts = boundary.matches(in: text, range: whole).map { $0.range.location }
-
-            for function in declared.matches(in: text, range: whole) {
+            func body(of function: NSTextCheckingResult) -> NSRange {
                 let end = starts.first { $0 >= NSMaxRange(function.range) } ?? nsText.length
-                let body = NSRange(location: function.range.location, length: end - function.range.location)
+                return NSRange(location: function.range.location, length: end - function.range.location)
+            }
+            /// The first event `range` registers itself.
+            func registered(in range: NSRange) -> String? {
                 var heard: [(at: Int, event: String)] = []
-
-                for match in token.matches(in: text, range: body) {
+                for match in token.matches(in: text, range: range) {
                     heard.append((match.range.location, nsText.substring(with: match.range(at: 1))))
                 }
-
-                for match in member.matches(in: text, range: body) {
+                for match in member.matches(in: text, range: range) {
                     let contract = nsText.substring(with: match.range(at: 1))
                     let name = nsText.substring(with: match.range(at: 2))
-
                     if kinds[contract]?[name] == .event { heard.append((match.range.location, name)) }
                 }
+                return heard.min(by: { $0.at < $1.at })?.event
+            }
+            var helpers: [String: String] = [:]
+            for function in helper.matches(in: text, range: whole) {
+                let name = nsText.substring(with: function.range(at: 1))
+                if helpers[name] == nil, let event = registered(in: body(of: function)) { helpers[name] = event }
+            }
 
-                if let first = heard.min(by: { $0.at < $1.at }) {
-                    spellings[first.event, default: []].insert(nsText.substring(with: function.range(at: 1)))
+            for function in declared.matches(in: text, range: whole) {
+                let range = body(of: function)
+                let called = call.matches(in: text, range: NSRange(location: NSMaxRange(function.range), length: NSMaxRange(range) - NSMaxRange(function.range)))
+                    .lazy.compactMap { helpers[nsText.substring(with: $0.range(at: 1))] }.first
+                if let event = registered(in: range) ?? called {
+                    spellings[event, default: []].insert(nsText.substring(with: function.range(at: 1)))
                 }
             }
         }
 
         return spellings
+    }
+
+    /// The events an element takes in its initializer, read from its source as `handlerSpellings` reads the
+    /// modifiers: a public initializer whose closure parameter's label names it - `action:` - and whose body registers
+    /// the event, by the element its file is named for: `["Button": ["clicked": "action"]]`.
+    static func initializerEvents() throws -> [String: [String: String]] {
+        let kinds = memberKinds()
+        let declared = try NSRegularExpression(pattern: #"(?m)^\s*public init\(([^{]*)\{"#)
+        let label = try NSRegularExpression(pattern: #"(\w+): @escaping"#)
+        let boundary = try NSRegularExpression(pattern: #"(?m)^\s*(?:@\w+(?:\(\w+\))? )*(?:public )?(?:func|init)\b"#)
+        let member = try NSRegularExpression(pattern: #"\baddHandler\(\s*(\w+)\.(\w+)"#)
+        var events: [String: [String: String]] = [:]
+
+        for source in try SourceTree.allSources() where source.path.hasPrefix("Views/") {
+            let text = uncommented(source.text)
+            let nsText = text as NSString
+            let whole = NSRange(location: 0, length: nsText.length)
+            let starts = boundary.matches(in: text, range: whole).map { $0.range.location }
+            let element = String(SourceTree.name(of: source.path).dropLast(".swift".count))
+
+            for initializer in declared.matches(in: text, range: whole) {
+                let signature = nsText.substring(with: initializer.range(at: 1))
+                guard let given = label.firstMatch(in: signature, range: NSRange(location: 0, length: (signature as NSString).length))
+                else { continue }
+                let end = starts.first { $0 >= NSMaxRange(initializer.range) } ?? nsText.length
+                let body = NSRange(location: initializer.range.location, length: end - initializer.range.location)
+                for match in member.matches(in: text, range: body) {
+                    let contract = nsText.substring(with: match.range(at: 1))
+                    let name = nsText.substring(with: match.range(at: 2))
+                    if kinds[contract]?[name] == .event {
+                        events[element, default: [:]][name] = (signature as NSString).substring(with: given.range(at: 1))
+                    }
+                }
+            }
+        }
+
+        return events
     }
 
     /// Each surface's native counterpart on each host, from the platform

@@ -8,23 +8,26 @@ import AppKit
 
 /// A one-child native container used by pages and content-bearing controls.
 @MainActor
-class AppKitSingleChildView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
+class AppKitSingleChildView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     AppKitMeasurementCaching, AppKitDirectedLayout {
     let measurements = MeasurementCache()
     var direction = LayoutDirection.leftToRight {
         didSet { if direction != oldValue { needsLayout = true } }
     }
 
-    private(set) var item: AppKitLayoutItem?
+    private(set) var item: AppKitLayoutChild?
 
     override var isFlipped: Bool { true }
 
-    func setItem(_ item: AppKitLayoutItem?) {
-        guard !AppKitLayoutItem.sameArrangement(self.item, item) else { return }
+    /// Holds `item` where it is another than the one held; answers whether it was.
+    @discardableResult
+    func setItem(_ item: AppKitLayoutChild?) -> Bool {
+        guard !AppKitLayoutChild.sameArrangement(self.item, item) else { return false }
 
         replaceSubviews(with: item.map { [$0.view] } ?? [])
         self.item = item
         invalidateMeasurements()
+        return true
     }
 
     override var intrinsicContentSize: NSSize {
@@ -32,13 +35,17 @@ class AppKitSingleChildView: AppKitHitTestView, AppKitWidthConstrainedMeasuring,
     }
 
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        measurements.size(offering: availableWidth) {
-            measuredContentSize(width: availableWidth)
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        measurements.size(offering: availableWidth, height: height) {
+            measuredContentSize(width: availableWidth, height: height)
         }
     }
 
-    private func measuredContentSize(width availableWidth: CGFloat?) -> NSSize {
-        NSSize(SingleChildArithmetic.size(of: item, width: availableWidth.map(Double.init)))
+    private func measuredContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        NSSize(SingleChildArithmetic.size(of: item, width: availableWidth.map(Double.init), height: height.map(Double.init)))
     }
 
     override func layout() {

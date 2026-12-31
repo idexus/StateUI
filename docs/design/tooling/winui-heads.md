@@ -22,13 +22,31 @@ WinUI, the Windows App SDK and WebView2, in
 `lib/StateUI/StateUI.WinUI/.projection`, with WinUI's header for drawing with
 DirectX into its elements beside it. Its `versions.txt` names the pins it
 was made of; a build makes it again before SwiftPM compiles where a pin
-changed. One application build at a time on a machine keeps two builds from
-writing it at once.
+changed. Its folder is held while it is made, and checked again once a wait
+for it is over, so two builds finding none make it once
+([Builds](builds.md#builds-side-by-side)).
+
+The application build and the host's test build share a precompiled
+`Projection.h` under `.projection`. It includes the Windows and C++/WinRT
+headers that every relay source needs. The relay's declarations and its
+public C header follow it, so a change to a callback reuses the projection.
+
+The tool asks the Swift toolchain's Clang for its compilation plan. The
+compiler version, target, flags and SDK search paths in that plan, the
+package pins and the header contents identify the file. Under a lock for
+that file, Clang checks that it can load the header into an empty C++
+source with the same flags. A new file takes its place only after
+compilation succeeds.
+
+The tool passes the file's path to SwiftPM in `STATEUI_WINUI_PCH`.
+Only the `CStateUIWinUI` target gives it to Clang with `-include-pch`.
+Without that setting, a direct build or an indexer reads the same header
+through `Relay.h`.
 
 ## The head
 
 `stateui build --host winui` builds the head's package, `Platforms/WinUI` - the
-toolchain's own architecture as it is, the other with `--arch` - and
+toolchain's own architecture as it is, the other with `--architecture` - and
 publishes, from SwiftPM's folder, the program and every library and
 package's resources beside it, never what only a build reads (`WinUIHead`):
 

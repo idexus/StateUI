@@ -21,10 +21,10 @@ final class WinUITextEditorView: WinUITextInputView {
 
     /// Growing, the height its words take; not growing, one line's, whatever it holds.
     /// Design: docs/design/platforms/winui/controls.md#an-editor
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         guard !growsWithText else { return super.measure(width: width, height: height) }
         let own = super.measure(width: width, height: 0)
-        return LayoutSize(width: own.width, height: lineHeight(width: width ?? .infinity))
+        return Size(width: own.width, height: lineHeight(width: width ?? .infinity))
     }
 
     /// The empty TextBox WinUI measures the editor's line by, once it was first measured.

@@ -19,7 +19,7 @@ final class WebQuestionTests: XCTestCase {
         withExtendedLifetime(asked) { answer(WebPage.children(of: WebRelay.body)[0]) }
     }
 
-    private func question(_ act: Act, _ arguments: [HostValue]) -> HostQuestion {
+    private func question(_ act: ActKey, _ arguments: [MemberValue]) -> HostQuestion {
         HostQuestion(HostActCall(act: act, arguments: [.string(""), .string("")] + arguments, completion: nil))!
     }
 
@@ -71,7 +71,7 @@ final class WebQuestionTests: XCTestCase {
     /// A choice's actions stand in order, the dangerous one marked, its cancel last; the action pressed answers its
     /// place, and Escape nothing.
     func testAChoiceAnswersThePlaceOfTheActionPressed() {
-        let choose = question(.chooseAction, [.string("Share via"), ["Mail", "Delete"].propValue, .number(1), .string("Back")])
+        let choose = question(.chooseAction, [.string("Share via"), ["Mail", "Delete"].memberValue, .number(1), .string("Back")])
         ask(choose) { dialog in
             let buttons = WebPage.children(of: WebPage.children(of: dialog).last!)
             XCTAssertEqual(buttons.map(WebPage.text), ["Mail", "Delete", "Back"])

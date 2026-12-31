@@ -44,8 +44,8 @@ private struct NoteRow: View {
                 .placeholder("A note on the basket")
 
             Text(basket.note.isEmpty ? "No note yet" : "Note: \(basket.note)")
-                .fontSize(17)
-                .horizontalTextAlignment(.center)
+                .font(.size(17))
+                .textAlignment(horizontal: .center)
         }
         .spacing(14)
     }
@@ -70,29 +70,26 @@ struct StateClassSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("\(basket.items.count) item(s)")
-                .fontSize(22)
-                .horizontalTextAlignment(.center)
+                .font(.size(22))
+                .textAlignment(horizontal: .center)
 
             Text(basket.summary)
-                .fontSize(15)
+                .font(.size(15))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             HStack {
-                Button("Add")
-                    .onClicked { basket.items.append("Item \(basket.items.count + 1)") }
+                Button("Add") { basket.items.append("Item \(basket.items.count + 1)") }
 
-                Button("Remove")
+                Button("Remove") { basket.items.removeLast() }
                     .isEnabled(!basket.items.isEmpty)
-                    .onClicked { basket.items.removeLast() }
             }
             .spacing(12)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             NoteRow(basket: $basket)
 
-            Button("Tap a plain property (\(basket.plainTaps))")
-                .onClicked { basket.plainTaps += 1 }
+            Button("Tap a plain property (\(basket.plainTaps))") { basket.plainTaps += 1 }
 
         }
         .spacing(14)
@@ -106,29 +103,29 @@ struct StateClassSample: SampleContent, ExampleContent {
                 + "write lands on the property's own @State, and that is what asks for the "
                 + "render. Both are needed: @State on the properties makes the writes "
                 + "visible, @State on the view keeps the instance across the rebuild.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The note is written by a child row the basket was lent to - @Binding, "
                 + "the same wrapper an Int is borrowed with. `basket.$note` is the note's "
                 + "own state, handed to the field whole, and it works the same off the "
                 + "view's own @State. No handler either way.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The plain property's count really is going up - press Add afterwards "
                 + "and it jumps to where it got to. A plain `var` is stored and nothing "
                 + "more: a cache, a scratch value, anything the interface does not draw - "
                 + "and writing it asks for nothing.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("Swift's own @Observable is a different attribute reporting to a "
-                + "different listener, and this library does not listen to it: a model "
-                + "marked with it can be held in @State, and its writes redraw nothing. "
-                + "The compiler says so on the line that holds it. What this library "
-                + "hears is @State - in a view or in a class alike.")
-                .fontSize(12)
+            Text("Swift's own @Observable is heard through a binding: a model marked "
+                + "with it, held in @State, lends a property as `$player.title`, and a "
+                + "control shown it follows the model's own writes. A property read in a "
+                + "body is not heard - its writes redraw nothing. What this library hears "
+                + "in a body is @State - in a view or in a class alike.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)

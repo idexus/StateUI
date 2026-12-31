@@ -10,15 +10,15 @@ import XCTest
 /// A layout's children stand back to front as it draws them, whatever passes of UIKit's layout come after.
 @MainActor
 final class UIKitDrawingOrderTests: XCTestCase {
-    /// A MOTION LAYOUT'S FRONT VIEW STAYS IN FRONT AS UIKIT LAYS IT OUT AGAIN: the view its placements rank highest
+    /// A CUSTOM LAYOUT'S FRONT VIEW STAYS IN FRONT AS UIKIT LAYS IT OUT AGAIN: the view its placements rank highest
     /// stands last, the views after it in the tree's order behind it.
-    func testAMotionLayoutsFrontViewStaysInFrontAsUIKitLaysItOutAgain() throws {
-        let host = UIKitRenderer.running {
-            MotionLayout([0, 1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+    func testACustomLayoutsFrontViewStaysInFrontAsUIKitLaysItOutAgain() throws {
+        let host = UIKitRuntime.running {
+            Layout([0, 1, 2], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                 Rectangle()
                     .fill(.red)
             } placements: { _, _ in
-                (0..<3).map { Placement(Rect(Double($0) * 50, 0, 80, 80), zIndex: $0 == 1 ? 2 : 0) }
+                (0..<3).map { Placement(Rect(x: Double($0) * 50, y: 0, width: 80, height: 80), zIndex: $0 == 1 ? 2 : 0) }
             }
             .width(300)
             .height(100)

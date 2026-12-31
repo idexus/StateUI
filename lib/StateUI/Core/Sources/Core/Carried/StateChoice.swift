@@ -4,9 +4,9 @@
 /// A choice the host can be handed as a channel: an alignment, a keyboard, a line
 /// break, a set of flags. This library's own.
 ///
-///     @State private var side = Alignment.start
+///     @State private var side = HorizontalAlignment.start
 ///
-///     Text("Where am I?").horizontalAlignment($side)
+///     Text("Where am I?").alignment(horizontal: $side)
 ///
 ///     side = .center                  // the host moves it; nothing is rebuilt
 ///
@@ -16,10 +16,10 @@ public protocol StateChoice: LaneValue, RawRepresentable where RawValue == Int32
 
 extension StateChoice {
     /// The member's number, as its one lane.
-    public var carried: StateCarried { .lanes([Double(rawValue)]) }
+    public var carried: CarriedForm { .lanes([Double(rawValue)]) }
 
     /// And back - or nothing, where those bytes name no member of this type.
-    public init?(carried: StateCarried) {
+    public init?(carried: CarriedForm) {
         guard case .lanes(let lanes) = carried,
               let first = lanes.first,
               let number = Int(nearest: first),

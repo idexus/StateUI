@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A picture from the application's resources.
+/// A picture: a file of the application's by name, an icon of the platform's own, or an encoded picture's bytes.
 public enum ImageContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Image"
@@ -9,10 +9,10 @@ public enum ImageContract: ElementContract {
     /// Every base host presents it with its native control.
     public static let layer: ElementLayer = .native
 
-    /// An image is a view whose picture is fitted.
-    public static let tiers: [any Tier.Type] = [ViewContract.self, ContentModeElementContract.self]
+    /// An image is a view whose picture is fitted, an icon of the platform's drawn in its tint.
+    public static let tiers: [any Tier.Type] = [ViewContract.self, ContentModeElementContract.self, TintElementContract.self]
 
-    /// Whether an animated picture is running.
+    /// Whether an animated picture runs its frames; unwritten, it runs.
     public static let isAnimating = ElementProperty<Self, Bool>("isAnimating", layer: .native)
 
     /// The picture shown.

@@ -10,6 +10,37 @@ import StateUIConformance
 import XCTest
 
 final class WinUIPagesTests: XCTestCase {
+    func testAPopoverHasItsSolidThemeBackgroundBeforeOpening() throws {
+        try onUIThread {
+            let content = WinUIPopoverView()
+            let flyout = try XCTUnwrap(stateui_winui_popover_make(content.number, content.handle))
+            defer { stateui_winui_release(flyout) }
+            let fill = Self.words(flyout, "popoverBackground")
+            XCTAssertTrue(fill.hasPrefix("#FF"), fill)
+            XCTAssertFalse(stateui_winui_popover_is_open(flyout))
+        }
+    }
+
+    /// What an item shows is the bar's: one showing its words alone stands with no picture on the bar, and behind
+    /// "more" - an entry of its menu - with its picture, as every entry there.
+    func testAnItemsWordsAloneAreTheBarsNotItsMores() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                Text("Actions").pageTitle("Actions").toolbar {
+                    Button {} label: { Label("Save", icon: "test_dot.png") }.shows(.textOnly)
+                    Button {} label: { Label("Share", icon: "test_dot.png") }.shows(.textOnly).placement(at: .overflow)
+                }
+            }
+            let titleBar = try XCTUnwrap(host.window?.titleBar)
+            let icons = (0..<2).map { place in
+                WinUIStrings.read { stateui_winui_read(titleBar.handle, "action \(place) icon", $0, $1) }
+            }
+
+            XCTAssertEqual(icons[0], "", "on the bar, its words alone")
+            XCTAssertNotEqual(icons[1], "", "behind more, an entry with its picture")
+        }
+    }
+
     /// A bar's edge shows only where a window told a bar stands: a list's row, a popover, an overlay and a page no
     /// window told of a bar draw no line.
     func testABarsEdgeShowsOnlyWhereABarStands() {
@@ -19,7 +50,7 @@ final class WinUIPagesTests: XCTestCase {
             ]
             for container in containers {
                 container.layout(Rect(x: 0, y: 0, width: 300, height: 40))
-                let lines = container.heldViews().filter { $0 is WinUIStackPartView && $0.isShown }
+                let lines = container.heldViews().filter { $0 is WinUISeparatorView && $0.isShown }
                 XCTAssertEqual(lines.count, 0, "\(type(of: container)) draws a bar's edge with no bar over it")
             }
         }
@@ -30,8 +61,8 @@ final class WinUIPagesTests: XCTestCase {
     func testADetailBesideTheSidebarTakesTheRoomBesideIt() throws {
         try onUIThread {
             let open = State(wrappedValue: false)
-            let host = WinUIRenderer.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     ScrollView {
@@ -56,13 +87,13 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// As the sidebar beside the detail slides out and in, the detail takes every width between, frame by frame,
-    /// not its end width at once.
+    /// As the sidebar beside the detail slides out and in, the detail's box takes every width between, frame by frame,
+    /// not its end width at once - what stands in it laid out at that end width.
     func testTheDetailTakesTheWidthsBetweenAsTheSidebarSlides() throws {
         try onUIThread {
             let open = State(wrappedValue: true)
-            let host = WinUIRenderer.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
                     Text("Menu words").pageTitle("Menu")
                 } detail: {
                     ScrollView { VStack { HStack { Text("row") } } }
@@ -70,15 +101,16 @@ final class WinUIPagesTests: XCTestCase {
                 .showsSidebar(open.projectedValue)
             }
             let scroller = try XCTUnwrap(host.views(WinUIScrollView.self).first)
-            host.settle { scroller.laidOutFrame.width > 0 }
-            let beside = scroller.laidOutFrame.width
+            let detail = try XCTUnwrap(host.views(WinUIPageView.self).first { $0.items.first?.view === scroller })
+            host.settle { detail.laidOutFrame.width > 0 }
+            let beside = detail.laidOutFrame.width
 
             for (shown, name) in [(false, "out"), (true, "in")] {
                 open.wrappedValue = shown
                 var widths: [Double] = []
                 for _ in 0..<60 {
                     host.step()
-                    let width = scroller.laidOutFrame.width
+                    let width = detail.laidOutFrame.width
                     if widths.last != width { widths.append(width) }
                 }
                 let (from, to) = shown ? (widths.max() ?? 0, beside) : (beside, widths.max() ?? 0)
@@ -90,19 +122,395 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
+    /// As the sidebar beside the detail slides out and in, every box follows the slide live - a text's growing from the
+    /// box it stood in to the one it rests in - and the text's words stand laid out in the box they rest in from the
+    /// slide's start, never at the widths between, where they would break onto other lines.
+    func testTheDetailsWordsStandWhereTheSlideRests() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                } detail: {
+                    VStack { Text(String(repeating: "Words that wrap across the detail. ", count: 12)) }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let text = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text.hasPrefix("Words") })
+            host.settle { text.laidOutFrame.width > 0 }
+            var stood = text.laidOutFrame.width
+
+            for (shown, name) in [(false, "out"), (true, "in")] {
+                let stoodWords = text.laidOutWords.width
+                open.wrappedValue = shown
+                var (boxes, words): ([Double], [Double]) = ([], [])
+                for _ in 0..<60 {
+                    host.step()
+                    let (box, laid) = (text.laidOutFrame.width, text.laidOutWords.width)
+                    if boxes.last != box { boxes.append(box) }
+                    if words.last != laid { words.append(laid) }
+                }
+                let (rests, restWords) = (boxes.last ?? 0, text.laidOutWords.width)
+                let between = { (width: Double) in width > min(stood, rests) + 1 && width < max(stood, rests) - 1 }
+                XCTAssertGreaterThan(abs(rests - stood), 100, "sliding \(name), the detail's room changed")
+                XCTAssertTrue(boxes.contains(where: between), "sliding \(name), its box on the way: \(boxes)")
+                XCTAssertTrue(
+                    words.allSatisfy { abs($0 - stoodWords) < 0.5 || abs($0 - restWords) < 0.5 },
+                    "sliding \(name), its words as they stood or as they rest, never between: \(words)")
+                stood = rests
+            }
+        }
+    }
+
+    /// While the sidebar beside the detail slides, the detail's words stay drawn every frame - their box cuts them,
+    /// never hides them - and once it rests they stand in their box alone, on a page shaped as the Gallery's sample:
+    /// a scroller of an example and its notes, pushed on a stack over another, in its window's room.
+    func testTheDetailsWordsStayDrawnWhileTheSlideMovesAndAfter() throws {
+        try onUIThread {
+            let clock = DriverClock()
+            let open = State(wrappedValue: true)
+            let host = Self.samplePageBesideASidebar(open: open, clock: clock)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.layOut()
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+            for text in notes {
+                XCTAssertGreaterThan(Self.ink(text), 50, "the words drawn at rest: \(Self.told(text))")
+            }
+
+            for (shown, name) in [(false, "out"), (true, "in"), (false, "out again")] {
+                open.wrappedValue = shown
+                host.runtime.pump.turn()
+                host.layOut()
+                var (frames, larger, blank) = (0, [String](), [String]())
+                for _ in 0..<100 {
+                    guard split.slide?.target != nil else { break }
+                    clock.now += 16
+                    host.frame()
+                    frames += 1
+                    // Told before the ink is read: reading it renders, which lays the page out again.
+                    let told = notes.map { Self.told($0) }
+                    larger += notes.indices.filter {
+                        let (box, slot) = (notes[$0].laidOutFrame, notes[$0].laidOutSlot)
+                        return box.width > slot.width + 0.5 || box.height > slot.height + 0.5
+                    }.map { told[$0] }
+                    blank += notes.indices.filter { Self.ink(notes[$0]) < 50 }.map { told[$0] }
+                }
+                XCTAssertGreaterThan(frames, 2, "sliding \(name), frames on the way")
+                XCTAssertTrue(larger.isEmpty, "sliding \(name), each box where put: \(larger.prefix(3))")
+                XCTAssertTrue(blank.isEmpty, "sliding \(name), the words drawn every frame: \(blank.prefix(3))")
+                // A second's frames after the slide rests: whatever its end set traveling arrives.
+                for _ in 0..<60 {
+                    clock.now += 16
+                    host.frame()
+                }
+                Self.assertStandInTheirBoxes(notes, "slid \(name)")
+            }
+        }
+    }
+
+    /// Once a slide on WinUI's own frames rests - the page laid out by WinUI's passes alone, as in an application -
+    /// every word of the detail stands in its box: the box where its parent put it, the words no wider than it.
+    func testTheDetailsWordsStandInTheirBoxesOnceASlideOnWinUIsFramesRests() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = Self.samplePageBesideASidebar(open: open, clock: nil)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+            Self.assertStandInTheirBoxes(notes, "at first")
+
+            for (shown, name) in [(false, "out"), (true, "in"), (false, "out again")] {
+                let stood = notes[0].laidOutSlot.width
+                open.wrappedValue = shown
+                Self.untilTheSlideRests(host, split)
+                XCTAssertNotEqual(
+                    notes[0].laidOutSlot.width, stood, accuracy: 100, "slid \(name): the notes' room changed")
+                Self.assertStandInTheirBoxes(notes, "slid \(name)")
+            }
+        }
+    }
+
+    /// A page that comes as the sidebar over the detail slides out - a group picked from a menu that closes as it
+    /// picks - stands its words in their boxes once the slide rests: they stood nowhere as it set out, and the
+    /// detail's room stays as it was all the way.
+    func testAPageComingAsTheSidebarOverTheDetailSlidesOutStandsItsWords() throws {
+        try onUIThread {
+            let open = State(wrappedValue: false)
+            let path = State(wrappedValue: [Int]())
+            let host = WinUIRuntime.running(room: Size(width: 700, height: 808)) {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                } detail: {
+                    NavigationStack(path.projectedValue) {
+                        Text("Words of the home page.").pageTitle("Home")
+                    } destination: { _ in
+                        VStack {
+                            Text("Stacks, grids, layers, scrolling, sizing and transforms.").id("summary")
+                            Text("Stack layouts").id("row")
+                        }
+                        .pageTitle("Layout")
+                    }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            host.settle { Self.words(split.sidebar, "paneBeside") == "0" }
+            open.wrappedValue = true
+            host.settle { Self.words(split.sidebar, "paneOpen") == "1" }
+
+            path.wrappedValue = [1]
+            open.wrappedValue = false
+            Self.untilTheSlideRests(host, split)
+
+            let texts = ["summary", "row"].compactMap { host.view(id: .named($0)) as? WinUITextView }
+            XCTAssertEqual(texts.count, 2)
+            XCTAssertEqual(Self.words(split.sidebar, "paneOpen"), "0", "the pane closed")
+            Self.assertStandInTheirBoxes(texts, "the page picked")
+        }
+    }
+
+    /// The sidebar beside the detail hidden, the window narrowed or widened, then shown: the detail's words rest in
+    /// their boxes, as tall as they are - nothing of the room the detail stood in beside the sidebar before.
+    func testTheDetailsWordsRestInTheirBoxesOnceTheSidebarShowsInAResizedWindow() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = WinUIRuntime.running(room: Size(width: 1500, height: 808)) {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                } detail: {
+                    Self.notes
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            let window = try XCTUnwrap(host.window)
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+            XCTAssertEqual(Self.words(split.sidebar, "paneBeside"), "1", "the sidebar stands beside the detail")
+            Self.assertStandInTheirBoxes(notes, "at first")
+
+            for (width, name) in [(1100.0, "narrowed"), (1500, "widened")] {
+                open.wrappedValue = false
+                Self.untilTheSlideRests(host, split)
+                let stood = split.laidOutFrame.width
+                window.request(WindowFrameRequest(width: width, height: 808))
+                host.settle(until: { abs(split.laidOutFrame.width - stood) > 100 })
+                open.wrappedValue = true
+                Self.untilTheSlideRests(host, split)
+                XCTAssertEqual(Self.words(split.sidebar, "paneOpen"), "1", "\(name), the sidebar shows")
+                Self.assertStandInTheirBoxes(notes, name)
+            }
+        }
+    }
+
+    /// With motion reduced, the sidebar beside the detail hidden and shown again: every word of the detail rests in
+    /// its box, as tall as its words, framed nowhere.
+    func testWithMotionReducedTheDetailsWordsRestInTheirBoxes() throws {
+        try onUIThread {
+            let open = State(wrappedValue: true)
+            let host = WinUIRuntime.running(reducesMotion: true, room: Size(width: 1116, height: 808)) {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                } detail: {
+                    Self.notes
+                }
+                .showsSidebar(open.projectedValue)
+            }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+
+            for (shown, name) in [(false, "hidden"), (true, "shown"), (false, "hidden again")] {
+                open.wrappedValue = shown
+                Self.untilTheSlideRests(host, split)
+                Self.assertStandInTheirBoxes(notes, name)
+            }
+        }
+    }
+
+    /// Runs WinUI's own frames until the sidebar's slide rests and the runtime asks for no more: whatever the slide's
+    /// end set moving has arrived - the page laid out by WinUI's passes alone, as in an application.
+    @MainActor private static func untilTheSlideRests(_ host: WinUIRuntime, _ split: WinUISidebarView) {
+        for _ in 0..<300 {
+            WinUITestHost.pump(0.016)
+            _ = host.runtime.core.runJobs()
+            host.runtime.pump.turn()
+            if split.slide?.target == nil, split.slide != nil { break }
+        }
+        for _ in 0..<300 {
+            guard host.frameClock.held else { break }
+            WinUITestHost.pump(0.016)
+            _ = host.runtime.core.runJobs()
+            host.runtime.pump.turn()
+        }
+        WinUITestHost.pump(0.016)
+    }
+
+    /// Texts whose room widens and narrows again - one coming to fit a line, others wrapping at every width - stand
+    /// in the boxes their parent gives them, their words laid out there: the room changed with no slide and no motion.
+    func testWrappedWordsStandInTheirBoxesAsTheirRoomWidensAndNarrows() {
+        onUIThread {
+            let width = State(wrappedValue: 747.0)
+            let host = WinUIRuntime.running(reducesMotion: true, room: Size(width: 1116, height: 808)) {
+                Self.notes.width(width.wrappedValue)
+            }
+            let notes = (1...4).compactMap { host.view(id: .named("note\($0)")) as? WinUITextView }
+            XCTAssertEqual(notes.count, 4)
+            host.layOut()
+            host.settle { notes.allSatisfy { $0.laidOutFrame.width > 0 } }
+            Self.assertStandInTheirBoxes(notes, "narrow")
+            for (room, name) in [(1067.0, "widened"), (747.0, "narrowed"), (1067.0, "widened again")] {
+                width.wrappedValue = room
+                host.runtime.pump.turn()
+                host.layOut()
+                host.settle { notes.allSatisfy { $0.laidOutSlot.width == room } }
+                Self.assertStandInTheirBoxes(notes, name)
+            }
+        }
+    }
+
+    /// Each text stands where its parent put it, its words no wider than their box and in no frame of their own.
+    @MainActor private static func assertStandInTheirBoxes(
+        _ texts: [WinUITextView], _ name: String, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        for text in texts {
+            let (box, slot) = (text.laidOutFrame, text.laidOutSlot)
+            let put = "\(name), where put: \(told(text))"
+            XCTAssertEqual(box.height, slot.height, accuracy: 0.5, put, file: file, line: line)
+            XCTAssertEqual(box.width, slot.width, accuracy: 0.5, put, file: file, line: line)
+            XCTAssertNil(text.wordsFrame, "\(name), no frame left: \(told(text))", file: file, line: line)
+            XCTAssertLessThanOrEqual(
+                text.laidOutWords.width, box.width + 0.5, "\(name), in its box: \(told(text))", file: file, line: line)
+            XCTAssertEqual(
+                text.laidOutWords.height, box.height, accuracy: 1, "\(name), as tall as its words: \(told(text))",
+                file: file, line: line)
+            XCTAssertGreaterThan(ink(text), 50, "\(name), drawn: \(told(text))", file: file, line: line)
+        }
+    }
+
+    /// How many of a text's points WinUI draws its words over, in its box's first 400 DIPs.
+    @MainActor private static func ink(_ text: WinUITextView) -> Int {
+        let box = text.laidOutFrame
+        let points = stride(from: 1.0, to: box.height, by: 2).flatMap { down in
+            stride(from: 1.0, to: min(box.width, 400), by: 2).map { ($0, down) }
+        }
+        return text.pixels(at: points).filter { $0 >> 24 > 0x40 }.count
+    }
+
+    /// Where a text and its words stand, read without drawing it.
+    @MainActor private static func told(_ text: WinUITextView) -> String {
+        "\(text.text.prefix(16)): box \(text.laidOutFrame) slot \(text.laidOutSlot) asked \(text.askedSize) "
+            + "words \(text.laidOutWords) frame \(String(describing: text.wordsFrame)) reach \(text.appliedReach)"
+    }
+
+    /// The Gallery's sample page pushed on a stack beside a sidebar shown while `open` holds, in its window's room.
+    @MainActor private static func samplePageBesideASidebar(open: State<Bool>, clock: DriverClock?) -> WinUIRuntime {
+        WinUIRuntime.running(clock: clock, room: Size(width: 1116, height: 808)) {
+            SidebarView {
+                Text("Menu words").pageTitle("Menu")
+            } detail: {
+                NavigationStack(State(wrappedValue: [1]).projectedValue) {
+                    Text("Words of a group's page under the sample.").pageTitle("Group")
+                } destination: { _ in
+                    Grid { Self.samplePage }
+                        .ignoresSafeArea(.all)
+                        .pageTitle("Sample")
+                }
+            }
+            .showsSidebar(open.projectedValue)
+        }
+    }
+
+    /// The four notes of the Gallery's State sample, as the page shows them.
+    @MainActor private static var notes: some View {
+        VStack {
+            Text("This view is a value, made afresh whenever the closure around it runs, "
+                + "and its @State is declared right on it. The same view at the same place "
+                + "keeps its state through every build; nothing is invalidated by hand.")
+                .font(.size(12)).textColor(.gray).id("note1")
+            Text("A child view borrows a value with @Binding - `$name` lends it - and "
+                + "writes through it reach the owner. Lending makes no reader: what makes "
+                + "a reader is reading the value inside a closure, and only that closure "
+                + "is rebuilt when the value is written.")
+                .font(.size(12)).textColor(.gray).id("note2")
+            Text("The two rectangles are those two closures drawn. The outlines are "
+                + "decoration: the reader is the VStack whose braces the get sits in. "
+                + "Increment rebuilds the outer closure and the inner one goes with it, "
+                + "which is what `with its parent` means; typing rebuilds the inner "
+                + "closure alone and leaves the one around it standing.")
+                .font(.size(12)).textColor(.gray).id("note3")
+            Text("State lives as long as its owner is held - by the tree, or here by the "
+                + "catalog each gallery window keeps, so the count is still here when you "
+                + "come back.")
+                .font(.size(12)).textColor(.gray).id("note4")
+        }
+        .spacing(8)
+    }
+
+    /// A Gallery sample's page: its summary, an example in its panel, the example's notes, and its Swift.
+    @MainActor private static var samplePage: some View {
+        ScrollView {
+            VStack {
+                Text("A view is a value, made again and again - and its @State survives that.")
+                    .font(.size(15)).textColor(.gray)
+                VStack {
+                    VStack {
+                        Text("Example").font(.size(13).weight(.bold)).alignment(vertical: .center)
+                        ZStack {
+                            VStack {
+                                Text("This closure reads `counter`").font(.size(11)).letterSpacing(1)
+                                Text("Count: 0").font(.size(22)).textAlignment(horizontal: .center)
+                                HStack {
+                                    Button("Increment") {}
+                                    Button("Reset") {}
+                                }
+                                .spacing(12)
+                                .alignment(horizontal: .center)
+                                TextField(State(wrappedValue: "").projectedValue).placeholder("And the same for text")
+                                Text("Hello, stranger").font(.size(17)).textAlignment(horizontal: .center)
+                            }
+                            .spacing(14)
+                            .padding(16)
+                        }
+                    }
+                    .spacing(8)
+                    VStack {
+                        Text("Notes").font(.size(13).weight(.bold)).alignment(vertical: .center)
+                        Self.notes
+                    }
+                    .spacing(8)
+                    VStack {
+                        Text("In Swift").font(.size(13).weight(.bold)).alignment(vertical: .center)
+                        Text("var body: some View {\n    ZStack {\n        VStack {\n        }\n    }\n}")
+                            .font(.size(12))
+                    }
+                    .spacing(8)
+                }
+                .spacing(16)
+            }
+            .spacing(24)
+            .padding(24)
+        }
+    }
+
     /// A sidebar slid out stays closed: its pane does not open again, empty, once WinUI tells it closed.
     func testASidebarSlidOutStaysClosed() throws {
         try onUIThread {
             let open = State(wrappedValue: true)
-            let host = WinUIRenderer.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
                     Text("Menu words").pageTitle("Menu")
                 } detail: {
                     Text("Detail words")
                 }
                 .showsSidebar(open.projectedValue)
             }
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             host.settle { Self.words(split.sidebar, "paneOpen") == "1" }
 
             // As the user hides it, by the toggle on the window's title bar.
@@ -119,15 +527,15 @@ final class WinUIPagesTests: XCTestCase {
     func testASidebarOverTheDetailSlidesOut() throws {
         try onUIThread {
             let open = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
-                SplitView {
+            let host = WinUIRuntime.running {
+                SidebarView {
                     Text("Menu words").pageTitle("Menu")
                 } detail: {
                     Text("Detail words")
                 }
                 .showsSidebar(open.projectedValue)
             }
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             host.settle { Self.words(split.sidebar, "paneBeside") == "0" }
 
             open.wrappedValue = true
@@ -153,11 +561,11 @@ final class WinUIPagesTests: XCTestCase {
     func testTheSidebarsFooterStandsInTheWindowFromTheFirstStart() throws {
         try onUIThread {
             let open = State(wrappedValue: true)
-            let host = WinUIRenderer.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
                     Grid {
                         ScrollView {
-                            VStack { ForEach(0..<60, id: \.self) { Text("row \($0)") } }
+                            VStack { ForEach(0..<60) { Text("row \($0)") } }
                         }
                         Text("footer").gridRow(1)
                     }
@@ -170,7 +578,7 @@ final class WinUIPagesTests: XCTestCase {
             for _ in 0..<20 { host.step() }
             host.layOut()
 
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             let footer = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text == "footer" })
             XCTAssertGreaterThan(footer.frame.height, 0)
             XCTAssertLessThanOrEqual(
@@ -183,11 +591,11 @@ final class WinUIPagesTests: XCTestCase {
     /// rows inside it.
     func testTheSidebarsFooterStaysInAWindowMadeShorter() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
                     Grid {
                         ScrollView {
-                            VStack { ForEach(0..<60, id: \.self) { Text("row \($0)") } }
+                            VStack { ForEach(0..<60) { Text("row \($0)") } }
                         }
                         Text("footer").gridRow(1)
                     }
@@ -200,11 +608,11 @@ final class WinUIPagesTests: XCTestCase {
             for _ in 0..<20 { host.step() }
             host.layOut()
             let window = try XCTUnwrap(host.window)
-            window.request(WindowFrame(width: WinUITestHost.wideRoom.width, height: 400))
+            window.request(WindowFrameRequest(width: WinUITestHost.wideRoom.width, height: 400))
             for _ in 0..<20 { host.step() }
             host.layOut()
 
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             let footer = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text == "footer" })
             XCTAssertLessThan(split.frame.height, 450, "the window made shorter")
             XCTAssertLessThanOrEqual(
@@ -213,13 +621,13 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// A row of tabs marks the tab the view shows as the tabs change, and what the program changes is no choice of the
-    /// user's.
+    /// A row of tabs marks the tab the view shows as the tabs change, and what the program changes is no selection
+    /// of the user's.
     func testTheRowMarksTheTabShownAsTheTabsChange() throws {
         try onUIThread {
             let tabs = State(wrappedValue: [0, 1, 2])
             let tab = State(wrappedValue: 2)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 TabView(tabs.wrappedValue) { number in Text("Tab \(number)") }.selection(tab.projectedValue)
             }
             let tabbed = try XCTUnwrap(host.views(WinUITabView.self).first)
@@ -231,14 +639,14 @@ final class WinUIPagesTests: XCTestCase {
             let now = try XCTUnwrap(host.views(WinUITabView.self).first)
             XCTAssertEqual(now.tabs.count, 2)
             XCTAssertEqual(Self.selected(row), now.shownIndex, "the row marks the tab shown")
-            XCTAssertEqual(tab.wrappedValue, 2, "and no choice of the user's heard")
+            XCTAssertEqual(tab.wrappedValue, 2, "and no selection of the user's heard")
         }
     }
 
     /// A tab asked for past every whole number a host holds - a number past `Int` - names none: the first shows.
     func testATabPastEveryWholeNumberNamesNone() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 TabView([0, 1]) { number in Text("Tab \(number)") }.setValue(TabViewContract.selectedTab, Int.max)
             }
             let tabbed = try XCTUnwrap(host.views(WinUITabView.self).first)
@@ -250,7 +658,7 @@ final class WinUIPagesTests: XCTestCase {
     /// tells WinUI a size of thousands of pixels: nothing in the tab's template bounds its icon.
     func testATabsPictureStandsAsTallAsTheThemesTabIcons() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 TabView([0, 1]) { tab in
                     if tab == 0 {
                         Text("Wide").pageTitle("Wide").pageIcon("test_wide.png")
@@ -271,7 +679,7 @@ final class WinUIPagesTests: XCTestCase {
     func testTabsOnAStackNameTheWindowByTheirOwnTitle() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 NavigationStack(path.projectedValue) {
                     TitledPage(title: "Items and Cards")
                 } destination: { _ in
@@ -282,9 +690,9 @@ final class WinUIPagesTests: XCTestCase {
             host.settle { Self.words(window.titleBar, "title") == "Items and Cards" }
 
             path.wrappedValue = [1]
-            host.settle { host.views(WinUITabView.self).first?.tabs.map(\.title) == ["Example 1", "Example 2"] }
+            host.settle { host.views(WinUITabView.self).first?.tabs.map(\.words) == ["Example 1", "Example 2"] }
             XCTAssertEqual(
-                host.views(WinUITabView.self).first?.tabs.map(\.title), ["Example 1", "Example 2"], "pushed")
+                host.views(WinUITabView.self).first?.tabs.map(\.words), ["Example 1", "Example 2"], "pushed")
             XCTAssertEqual(Self.words(window.titleBar, "title"), "ItemsView", "the chrome's title")
             var bytes = [CChar](repeating: 0, count: 64)
             let length = stateui_winui_window_system_title(window.handle, &bytes, Int32(bytes.count))
@@ -298,6 +706,14 @@ final class WinUIPagesTests: XCTestCase {
     @MainActor
     private static func words(_ view: WinUIView, _ what: String) -> String {
         words(view.handle, what)
+    }
+
+    /// Whether the bar's second action draws its words in another color than its first. A template's state comes
+    /// frames after its control, so a read of a fade waits for it.
+    @MainActor
+    private static func fades(_ bar: WinUIView) -> Bool {
+        let (chosen, faded) = (words(bar, "action 0 wordsColor"), words(bar, "action 1 wordsColor"))
+        return !faded.isEmpty && faded != chosen
     }
 
     /// What the relay reads of the object `handle` holds, as `what` names it; empty for nothing.
@@ -317,26 +733,42 @@ final class WinUIPagesTests: XCTestCase {
         return Double(words).map { Int($0) } ?? -1
     }
 
-    /// Words on a bar the tree paints stand light on a dark bar and dark on a light one, where the tree writes no
-    /// color for them (`BandWords`) - the title, the way back and the actions alike: the bar stands in the dark theme
-    /// or the light one, said as a window's theme is (`ColorScheme`).
+    func testThePagesSearchStandsInTheTitleBarsMiddle() throws {
+        try onUIThread {
+            let query = State(wrappedValue: "")
+            let host = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Root")
+                        .toolbar { SearchField(query.projectedValue).id("search") }
+                } destination: { _ in Text("Pushed") }
+            }
+            let bar = try XCTUnwrap(host.window).titleBar
+            let field = host.runtime.tree.root?.first(id: .named("search"))?.native as? WinUIElement
+            let search = try XCTUnwrap(field?.view?.handle)
+            XCTAssertTrue(stateui_winui_title_bar_middle_holds(bar.handle, search))
+        }
+    }
+
+    /// Words on a bar the tree paints stand light on a dark bar and dark on a light one, where the tree writes no color
+    /// for them (`BandTextColor`) - the title, the way back and the actions alike: the bar stands in the dark theme or
+    /// the light one, said as a window's theme is (`Theme`).
     func testWordsOnAPaintedBarFollowHowDarkItIs() throws {
         try onUIThread {
             let dark = State(wrappedValue: true)
             let (navy, yellow) = (Color(red: 0, green: 0, blue: 128), Color(red: 255, green: 230, blue: 0))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Root")
                 } destination: { _ in Text("Pushed") }
                     .barBackground(dark.wrappedValue ? navy : yellow)
             }
             let bar = try XCTUnwrap(host.window).titleBar
-            XCTAssertEqual(ColorScheme(rawValue: stateui_winui_title_bar_theme(bar.handle)), .dark, "light on navy")
+            XCTAssertEqual(Theme(rawValue: stateui_winui_title_bar_theme(bar.handle)), .dark, "light on navy")
 
             dark.wrappedValue = false
-            host.settle { ColorScheme(rawValue: stateui_winui_title_bar_theme(bar.handle)) == .light }
+            host.settle { Theme(rawValue: stateui_winui_title_bar_theme(bar.handle)) == .light }
             XCTAssertEqual(
-                ColorScheme(rawValue: stateui_winui_title_bar_theme(bar.handle)), .light,
+                Theme(rawValue: stateui_winui_title_bar_theme(bar.handle)), .light,
                 "dark on yellow, once the color traveled")
         }
     }
@@ -347,10 +779,10 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let painted = State(wrappedValue: true)
             let (navy, yellow) = (Color(red: 0, green: 0, blue: 128), Color(red: 255, green: 230, blue: 0))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Root")
-                        .menuBar { Menu("File") { MenuItem("Save") } }
+                        .menuBar { Menu("File") { Button("Save") } }
                 } destination: { _ in Text("Pushed") }
                 return painted.wrappedValue ? stack.barBackground(navy).barForegroundColor(yellow) : stack
             }
@@ -372,33 +804,33 @@ final class WinUIPagesTests: XCTestCase {
     func testTheEditMenuActsOnTheWordsTypedInto() throws {
         try onUIThread {
             let words = State(wrappedValue: "hello")
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     VStack {
                         TextField(words.projectedValue)
                         Button("Other")
                     }
-                    .menuBar { Menu("Edit") { MenuItem("Find") }.joins(.edit) }
+                    .menuBar { Menu("Edit") { Button("Find") }.joins(.edit) }
                 } destination: { _ in Text("Pushed") }
             }
             let window = try XCTUnwrap(host.window)
             host.settle { window.menuBarStands }
             let field = try XCTUnwrap(host.views(WinUITextFieldView.self).first)
             XCTAssertTrue(stateui_winui_focus(field.handle, true), "the field holds the focus")
-            host.settle { WinUIEditing.typed === field }
-            XCTAssertTrue(WinUIEditing.typed === field, "the field typed into is kept")
+            host.settle { WinUIEditCommands.typed === field }
+            XCTAssertTrue(WinUIEditCommands.typed === field, "the field typed into is kept")
             let other = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             XCTAssertTrue(stateui_winui_focus(other.handle, true), "the focus leaves it, as a menu takes it")
 
             // The Edit menu's entries in their order, the page's Find after them: Undo is 0, Cut 2, Paste 4, All 6.
-            window.menuBar.menuChosen(6)
-            window.menuBar.menuChosen(2)
+            stateui_winui_menus_choose(window.menuBar.handle, 6)
+            stateui_winui_menus_choose(window.menuBar.handle, 2)
             host.settle { words.wrappedValue.isEmpty }
             XCTAssertEqual(words.wrappedValue, "", "the words cut")
-            window.menuBar.menuChosen(4)
+            stateui_winui_menus_choose(window.menuBar.handle, 4)
             host.settle { words.wrappedValue == "hello" }
             XCTAssertEqual(words.wrappedValue, "hello", "the clipboard's words pasted back")
-            window.menuBar.menuChosen(0)
+            stateui_winui_menus_choose(window.menuBar.handle, 0)
             host.settle { words.wrappedValue.isEmpty }
             XCTAssertEqual(words.wrappedValue, "", "the paste undone")
         }
@@ -409,15 +841,15 @@ final class WinUIPagesTests: XCTestCase {
     func testTheSidebarsPaneWearsItsPagesBackground() throws {
         try onUIThread {
             let tone = State(wrappedValue: Color(red: 0, green: 0, blue: 128))
-            let host = WinUIRenderer.running {
-                SplitView {
+            let host = WinUIRuntime.running {
+                SidebarView {
                     TonedSidebar(tone: tone.wrappedValue)
                 } detail: {
                     Text("detail")
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             host.settle { Self.words(split.sidebar, "paneBackground") == "#FF000080" }
             XCTAssertEqual(Self.words(split.sidebar, "paneBackground"), "#FF000080")
 
@@ -433,8 +865,8 @@ final class WinUIPagesTests: XCTestCase {
     func testTheDetailShowsTheWindowsWrittenBackground() throws {
         try onUIThread {
             let written = State(wrappedValue: Material?.some(.blur(.ultraThick)))
-            let host = WinUIRenderer.running {
-                SplitView {
+            let host = WinUIRuntime.running {
+                SidebarView {
                     Text("sidebar")
                 } detail: {
                     WindowSessionPage(key: "\(String(describing: written.wrappedValue))") {
@@ -456,23 +888,23 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// The sidebar page stands at the top of the split view: no border of the navigation view's and no margin of its
+    /// The sidebar page stands at the top of the sidebar view: no border of the navigation view's and no margin of its
     /// pane's stands above it, as a band of another tone between the window's bar and the page.
-    func testTheSidebarPageStandsAtTheSplitViewsTop() throws {
+    func testTheSidebarPageStandsAtTheSidebarViewsTop() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
-                SplitView {
+            let host = WinUIRuntime.running {
+                SidebarView {
                     TonedSidebar(tone: Color(red: 0, green: 0, blue: 128))
                 } detail: {
                     Text("detail")
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             host.settle { host.views(WinUITextView.self).contains { $0.text == "sidebar" && $0.frame.height > 0 } }
             host.layOut()
             let sidebar = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text == "sidebar" })
-            XCTAssertEqual(sidebar.origin.y, split.origin.y, accuracy: 0.5, "the page at the split view's top")
+            XCTAssertEqual(sidebar.origin.y, split.origin.y, accuracy: 0.5, "the page at the sidebar view's top")
         }
     }
 
@@ -483,22 +915,22 @@ final class WinUIPagesTests: XCTestCase {
     func testASheetsHeadShowsItsPagesActions() throws {
         try onUIThread {
             let undone = State(wrappedValue: 0)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Draft").pageTitle("Draft").id("draft").toolbar {
-                            ToolbarButton("Undo").placement(at: .start).onClicked { undone.wrappedValue += 1 }
+                            Button("Undo") { undone.wrappedValue += 1 }.placement(at: .start)
                             ToolbarGroup {
-                                ToolbarButton("Save")
-                                ToolbarButton("Add")
+                                Button("Save")
+                                Button("Add")
                             }
-                            ToolbarButton("Pin")
-                            ToolbarButton("Delete").placement(at: .overflow)
+                            Button("Pin")
+                            Button("Delete").placement(at: .overflow)
                         }
                     } destination: { _ in Text("Pushed") }
                 }
             }
-            let page = try XCTUnwrap(host.runtime.tree.root?.first(id: .manual("draft")))
+            let page = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("draft")))
             let sheet = try XCTUnwrap(host.controller(of: page)?.sheetForTesting(presenting: try XCTUnwrap(
                 page.enclosing(type: .sheet)?.children.first)))
             host.settle { Self.words(sheet, "actions") == "Undo|Save;Add;Pin|Delete" }
@@ -515,7 +947,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let navy = Color(red: 0, green: 0, blue: 128)
             for (written, words) in [(Color(red: 255, green: 230, blue: 0) as Color?, "#FFFFE600"), (nil, "#FFFFFFFF")] {
-                let host = WinUIRenderer.running {
+                let host = WinUIRuntime.running {
                     let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         TitledPage(title: "Notes", actions: [ToolbarButton("Scan")])
                     } destination: { _ in Text("Pushed") }
@@ -535,7 +967,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             var reds: [(red: UInt32, green: UInt32, blue: UInt32)] = []
             for background in [Color(red: 0, green: 0, blue: 128), Color(red: 255, green: 255, blue: 224)] {
-                let host = WinUIRenderer.running {
+                let host = WinUIRuntime.running {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         TitledPage(
                             title: "Notes", actions: [ToolbarButton("Scan"), ToolbarButton("Delete").role(.destructive)])
@@ -557,11 +989,77 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
+    /// An action that cannot be chosen fades its words on a bar the application paints, as on WinUI's own: its words
+    /// stand in another color than an action's that can be chosen - alone on the bar, or on a group's capsule.
+    func testADisabledActionsWordsFadeOnAPaintedBar() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    TitledPage(title: "Notes", actions: [ToolbarButton("Keep"), ToolbarButton("Restore").isEnabled(false)])
+                } destination: { _ in Text("Pushed") }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+            }
+            let bar = try XCTUnwrap(host.window).titleBar
+            host.settle { Self.words(bar, "actions") == "|Keep;!Restore|" && Self.fades(bar) }
+            let (chosen, faded) = (Self.words(bar, "action 0 wordsColor"), Self.words(bar, "action 1 wordsColor"))
+            XCTAssertFalse(chosen.isEmpty, "words read")
+            XCTAssertNotEqual(faded, chosen, "faded: \(faded) beside \(chosen)")
+
+            let grouped = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar {
+                        ToolbarGroup {
+                            Button("Keep")
+                            Button("Restore").isEnabled(false)
+                        }
+                    }
+                } destination: { _ in Text("Pushed") }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+            }
+            let capsule = try XCTUnwrap(grouped.window).titleBar
+            grouped.settle { Self.fades(capsule) }
+            let (inGroup, fadedInGroup) = (
+                Self.words(capsule, "action 0 wordsColor"), Self.words(capsule, "action 1 wordsColor"))
+            XCTAssertEqual(Self.words(capsule, "action 1 capsule"), "on 2", "the two on one capsule")
+            XCTAssertNotEqual(fadedInGroup, inGroup, "faded on a capsule: \(fadedInGroup) beside \(inGroup)")
+            // An action that could be chosen and no longer can fades as one made so.
+            let enabled = State(wrappedValue: true)
+            let title = State(wrappedValue: "Notes")
+            let turning = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle(title.wrappedValue).toolbar {
+                        ToolbarGroup {
+                            Button("Keep")
+                            Button("Restore").isEnabled(enabled.wrappedValue)
+                        }
+                    }
+                } destination: { _ in Text("Pushed") }
+                    .barBackground(Material(light: nil, dark: nil))
+                    .barForegroundColor(Color(light: Color(hex: 0x1B1A22), dark: Color(hex: 0xF4F2FA)))
+            }
+            let turned = try XCTUnwrap(turning.window).titleBar
+            turning.settle { !Self.words(turned, "action 1 wordsColor").isEmpty }
+            let before = Self.words(turned, "action 1 wordsColor")
+            enabled.wrappedValue = false
+            turning.settle { Self.words(turned, "actions").contains("!Restore") }
+            turning.settle { Self.fades(turned) }
+            let after = (Self.words(turned, "action 0 wordsColor"), Self.words(turned, "action 1 wordsColor"))
+            XCTAssertEqual(before, after.0, "the same color while it could be chosen")
+            XCTAssertNotEqual(after.1, after.0, "faded once it cannot be: \(after.1) beside \(after.0)")
+
+            // The bar painted again with its actions as they were - its title changed - keeps the faded one faded.
+            title.wrappedValue = "Notes again"
+            for _ in 0..<30 { turning.step() }
+            let repainted = (Self.words(turned, "action 0 wordsColor"), Self.words(turned, "action 1 wordsColor"))
+            XCTAssertNotEqual(repainted.1, repainted.0, "still faded: \(repainted.1) beside \(repainted.0), was \(after)")
+        }
+    }
+
     /// An action that cannot be chosen fades its picture as its words fade: WinUI fades a glyph with the words, and
     /// leaves a picture of the application's own as drawn.
     func testADisabledActionsPictureFadesAsItsWords() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Notes", actions: [
                         ToolbarButton("Add").icon("test_wide.png").isEnabled(false),
@@ -583,10 +1081,10 @@ final class WinUIPagesTests: XCTestCase {
     /// stands as wide as they are.
     func testAPictureAloneStandsAsNarrowAsACompactCommand() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    ToolbarButton("Add").icon("test_wide.png")
-                    ToolbarButton("Scan").icon("test_wide.png").showsText(true)
+                    Button(label: { Label("Add", icon: "test_wide.png") })
+                    Button(label: { Label("Scan", icon: "test_wide.png") }).shows(.textAndIcon)
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -600,19 +1098,19 @@ final class WinUIPagesTests: XCTestCase {
     /// the page's foot.
     func testGroupsBehindTheOverflowAreSectionsOfItsMenu() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Rename")
-                            ToolbarButton("Move")
+                            Button("Rename")
+                            Button("Move")
                         }
                         .placement(at: .overflow)
-                        ToolbarButton("Delete").placement(at: .overflow)
+                        Button("Delete").placement(at: .overflow)
                     }
                     .toolbar(.bottom) {
-                        ToolbarButton("Share").placement(at: .overflow)
-                        ToolbarButton("Print").placement(at: .overflow)
+                        Button("Share").placement(at: .overflow)
+                        Button("Print").placement(at: .overflow)
                     }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -620,20 +1118,172 @@ final class WinUIPagesTests: XCTestCase {
             XCTAssertEqual(Self.words(bar, "bar"), "||0,1 2")
             let page = try XCTUnwrap(host.runtime.tree.root?.first(type: .page))
             let foot = try XCTUnwrap(((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar)
-            XCTAssertEqual(Self.words(foot, "footBar"), "||0 1")
+            XCTAssertEqual(Self.words(foot, "bottomToolbar"), "||0 1")
+        }
+    }
+
+    /// How the items of a bar's start and end stand in the room its holder gives it, as `what` reads them: the room,
+    /// then each item's edge, its right edge in the room, and whether it stands behind its part's own More.
+    @MainActor
+    private static func fit(
+        _ handle: StateUIObjectRef, _ what: String
+    ) -> (room: Double, items: [(edge: String, right: Double, behind: Bool)]) {
+        let said = WinUIStrings.read { stateui_winui_read(handle, what, $0, $1) }.split(separator: " ")
+        guard said.count >= 2, said[0] == "room" else { return (0, []) }
+        let items = said.dropFirst(2).map { part in
+            let pieces = part.split(separator: ":")
+            let behind = pieces[1].hasSuffix("o")
+            return (String(pieces[0]), Double(behind ? pieces[1].dropLast() : pieces[1]) ?? -1, behind)
+        }
+        return (Double(said[1]) ?? 0, items)
+    }
+
+    /// Holds a bar's items to their room: each one standing ends inside it, Save stands, and what its start holds
+    /// past the room - `stepping` - steps behind that part's More while some of it stands where `some` says.
+    private static func expect(
+        _ fit: (room: Double, items: [(edge: String, right: Double, behind: Bool)]), allBehind: Bool,
+        _ case: String
+    ) {
+        let standing = fit.items.filter { !$0.behind }
+        XCTAssertGreaterThan(fit.room, 0, "\(`case`): laid out")
+        XCTAssertTrue(standing.allSatisfy { $0.right <= fit.room + 0.5 }, "\(`case`): inside \(fit.room): \(fit.items)")
+        XCTAssertTrue(fit.items.contains { $0.edge == "T" && !$0.behind }, "\(`case`): Save stands: \(fit.items)")
+        let start = fit.items.filter { $0.edge == "L" }
+        XCTAssertTrue(start.contains { $0.behind }, "\(`case`): what is past the room steps behind More: \(fit.items)")
+        if !allBehind {
+            XCTAssertTrue(start.contains { !$0.behind }, "\(`case`): what fits stands: \(fit.items)")
+        }
+    }
+
+    /// WHAT THE FOOT'S START HOLDS PAST ITS ROOM STEPS BEHIND ITS MORE: the foot stands as wide as its page, words
+    /// longer than its room or many buttons at its start step behind that part's own More - the words an entry
+    /// nobody chooses there - and Save stands inside the window.
+    func testWhatTheFootsStartHoldsPastItsRoomStepsBehindItsMore() throws {
+        try onUIThread {
+            let long = String(repeating: "Synced every file in the list to the server ", count: 4)
+            for buttons in [false, true] {
+                let host = WinUIRuntime.running {
+                    Text("Notes").pageTitle("Notes")
+                        .toolbar(.bottom) {
+                            if buttons {
+                                (1...12).map { Button("Tool \($0)") {}.placement(at: .start) }
+                            } else {
+                                Text(long).placement(at: .start)
+                            }
+                            Button("Save") {}
+                        }
+                }
+                defer { host.finish() }
+                let page = try XCTUnwrap(host.runtime.tree.root?.first(type: .page))
+                let foot = try XCTUnwrap(((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar)
+                host.settle { Self.fit(foot.handle, "fit").items.contains { $0.edge == "T" && $0.right > 0 } }
+                WinUITestHost.pump(0.4)
+                Self.expect(Self.fit(foot.handle, "fit"), allBehind: !buttons, buttons ? "buttons" : "words")
+            }
+        }
+    }
+
+    /// The same of the sidebar's part of the bar, on the head over the sidebar's page: its start's long words step
+    /// behind its own More, and Save stands inside the pane.
+    func testWhatTheSidebarsBarHoldsPastThePanesRoomStepsBehindItsMore() throws {
+        try onUIThread {
+            let long = String(repeating: "Synced every file in the list to the server ", count: 4)
+            let host = WinUIRuntime.running {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                        .toolbar {
+                            Text(long).placement(at: .start)
+                            Button("Save") {}
+                        }
+                } detail: {
+                    Text("Detail words")
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+            defer { host.finish() }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            host.settle { Self.fit(split.sidebar.handle, "paneFit").items.contains { $0.edge == "T" && $0.right > 0 } }
+            WinUITestHost.pump(0.4)
+            Self.expect(Self.fit(split.sidebar.handle, "paneFit"), allBehind: true, "the pane")
+        }
+    }
+
+    /// THE SIDEBAR'S LEADING ACTION STANDS AT ITS PANE HEAD'S START, the rest at its end - as a foot's and a toolbar's
+    /// in content do.
+    func testTheSidebarsLeadingActionStandsAtItsPaneHeadsStart() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                        .toolbar {
+                            Button("Bold") {}.placement(at: .start)
+                            Button("Save") {}
+                        }
+                } detail: {
+                    Text("Detail words")
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+            defer { host.finish() }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            host.settle {
+                let fit = Self.fit(split.sidebar.handle, "paneFit")
+                return fit.items.count == 2 && fit.items.allSatisfy { $0.right > 0 }
+            }
+            WinUITestHost.pump(0.4)
+            let fit = Self.fit(split.sidebar.handle, "paneFit")
+            let (leading, trailing) = (fit.items.first { $0.edge == "L" }?.right ?? -1, fit.items.first { $0.edge == "T" }?.right ?? -1)
+
+            XCTAssertLessThan(leading, fit.room / 2, "the leading action at the start: \(fit)")
+            XCTAssertGreaterThan(trailing, fit.room / 2, "the rest at the end: \(fit)")
+        }
+    }
+
+    /// AT THE PAGE'S FOOT EVERY BUTTON STANDS BARE: the groups the title bar stands on capsules - a group of one too -
+    /// stand at the foot on none, each button clear at rest and filled under the pointer, told apart by room alone.
+    func testAtThePagesFootEveryButtonStandsBare() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                Text("Notes").pageTitle("Notes")
+                    .toolbar {
+                        ToolbarGroup {
+                            Button("Save")
+                            Button("Add")
+                        }
+                        ToolbarGroup { Button("Share") }
+                        Button("Sort")
+                    }
+                    .toolbar(.bottom) {
+                        ToolbarGroup {
+                            Button("Bold")
+                            Button("Italic")
+                        }
+                        ToolbarGroup { Button("Print") }
+                        Button("Clear")
+                    }
+            }
+            let bar = try XCTUnwrap(host.window).titleBar
+            host.settle { Self.words(bar, "bar") == "|0,1 2 3|" }
+            let page = try XCTUnwrap(host.runtime.tree.root?.first(type: .page))
+            let foot = try XCTUnwrap(((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar)
+            host.settle { Self.words(foot, "bottomToolbar") == "|0,1 2 3|" }
+
+            XCTAssertEqual((0..<4).map { Self.words(bar, "action \($0) capsule") }, ["on 2", "on 2", "on 1", "bare"])
+            XCTAssertEqual((0..<4).map { Self.words(foot, "action \($0) capsule") }, ["bare", "bare", "bare", "bare"])
+            XCTAssertEqual(Self.words(foot, "bottomToolbar"), "|0,1 2 3|", "its groups still told apart")
         }
     }
 
     /// Groups stand apart by room alone: the bar draws no line between them, as a Windows application's toolbar.
     func testGroupsStandApartByRoomAlone() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Save")
-                        ToolbarButton("Add")
+                        Button("Save")
+                        Button("Add")
                     }
-                    ToolbarButton("Sort")
+                    Button("Sort")
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -648,17 +1298,17 @@ final class WinUIPagesTests: XCTestCase {
     /// bar button's, 16.
     func testADeclaredGroupStandsOnACapsule() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Save").icon("test_wide.png")
-                        ToolbarButton("Add").icon("test_wide.png")
+                        Button(label: { Label("Save", icon: "test_wide.png") })
+                        Button(label: { Label("Add", icon: "test_wide.png") })
                     }
                     ToolbarGroup {
-                        ToolbarButton("Share").icon("test_wide.png")
+                        Button(label: { Label("Share", icon: "test_wide.png") })
                     }
-                    ToolbarButton("Sort").icon("test_wide.png")
-                    ToolbarButton("Scan").icon("test_wide.png").showsText(true)
+                    Button(label: { Label("Sort", icon: "test_wide.png") })
+                    Button(label: { Label("Scan", icon: "test_wide.png") }).shows(.textAndIcon)
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -674,10 +1324,10 @@ final class WinUIPagesTests: XCTestCase {
     /// border, as the bar's other buttons, its fill coming under the pointer.
     func testAMenusButtonOnTheBarRestsAsTheBarsOthers() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    ToolbarButton("Save").onClicked {}.menu(.split) { MenuItem("Save a copy") }
-                    ToolbarButton("Sort").menu { MenuItem("A to Z") }
+                    Button("Save") {}.menu { Button("Save a copy") }
+                    Menu("Sort") { Button("A to Z") }
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -694,7 +1344,7 @@ final class WinUIPagesTests: XCTestCase {
     /// saying them would stand under the pointer over everything the window shows.
     func testTheKeysAWindowTakesShowInNoTip() throws {
         try onUIThread {
-            let host = WinUIRenderer.running { VStack { Text("Content") } }
+            let host = WinUIRuntime.running { VStack { Text("Content") } }
             XCTAssertFalse(stateui_winui_window_shows_keys(try XCTUnwrap(host.window).handle))
         }
     }
@@ -705,7 +1355,7 @@ final class WinUIPagesTests: XCTestCase {
     /// them fails here.
     func testTheChromeKeepsTheCaptionButtonsTheirRoomOnce() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TitledPage(title: "Home", actions: [ToolbarButton("Inspector")])
                 } destination: { _ in Text("Pushed") }
@@ -726,10 +1376,10 @@ final class WinUIPagesTests: XCTestCase {
     /// holds.
     func testASidebarTallerThanTheWindowScrolls() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
                     ScrollView {
-                        VStack { ForEach(Array(0..<100), id: \.self) { number in Text("Row \(number)") } }
+                        VStack { ForEach(0..<100) { number in Text("Row \(number)") } }
                     }
                 } detail: {
                     Text("Detail")
@@ -746,11 +1396,11 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// A tabbed view in a split view's detail stands its tabs across the detail, beside the sidebar.
+    /// A tabbed view in a sidebar view's detail stands its tabs across the detail, beside the sidebar.
     func testATabbedDetailStandsItsTabsAcrossTheDetail() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
-                SplitView {
+            let host = WinUIRuntime.running {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TabView([0, 1]) { number in TitledPage(title: "Tab \(number)") }
@@ -758,21 +1408,21 @@ final class WinUIPagesTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
             let window = try XCTUnwrap(host.window)
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             XCTAssertFalse(window.tabsStandInWindow)
             XCTAssertTrue(split.detailRow === window.tabRow)
         }
     }
 
-    /// A tabbed detail of a split view the window's anchor holds - a sheet written on the view choosing the
+    /// A tabbed detail of a sidebar view the window's anchor holds - a sheet written on the view choosing the
     /// window's arrangement - stands its tabs across the detail as it does with no anchor.
     func testATabbedDetailInTheWindowsAnchorStandsItsTabsAcrossTheDetail() throws {
         try onUIThread {
             let signedIn = State(wrappedValue: true)
-            let host = WinUIRenderer.running {
-                Group {
+            let host = WinUIRuntime.running {
+                ViewScope {
                     if signedIn.wrappedValue {
-                        SplitView {
+                        SidebarView {
                             TitledPage(title: "Menu")
                         } detail: {
                             TabView([0, 1]) { number in TitledPage(title: "Tab \(number)") }
@@ -787,17 +1437,17 @@ final class WinUIPagesTests: XCTestCase {
                 .sheet(isPresented: State(wrappedValue: false).projectedValue) { TitledPage(title: "Sheet") }
             }
             let window = try XCTUnwrap(host.window)
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             XCTAssertTrue(split.detailRow === window.tabRow)
         }
     }
 
-    /// A page that asks for the focus as it appears holds it in a new arrangement of the window - a split view in
+    /// A page that asks for the focus as it appears holds it in a new arrangement of the window - a sidebar view in
     /// place of the stack a sign-in stood on - though the field that held it leaves with that stack.
     func testAPageInANewArrangementHoldsTheFocusItAskedFor() throws {
         try onUIThread {
             let signedIn = State(wrappedValue: false)
-            let host = WinUIRenderer.running { Self.signIn(signedIn) }
+            let host = WinUIRuntime.running { Self.signIn(signedIn) }
             let typed = try XCTUnwrap(host.views(WinUITextFieldView.self).first)
             XCTAssertTrue(stateui_winui_focus(typed.handle, true), "the sign-in's field holds the focus")
 
@@ -806,7 +1456,7 @@ final class WinUIPagesTests: XCTestCase {
 
             let field = try XCTUnwrap(host.views(WinUITextFieldView.self).first)
             XCTAssertFalse(field === typed, "the sign-in has left")
-            XCTAssertTrue(stateui_winui_focused(field.handle), "the field the page aimed at holds the focus")
+            XCTAssertTrue(stateui_winui_focused(field.handle), "the field the page's handle is on holds the focus")
         }
     }
 
@@ -816,8 +1466,8 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             for room in [WinUITestHost.room, WinUITestHost.wideRoom] {
                 let open = State(wrappedValue: false)
-                let host = WinUIRenderer.running(room: room) {
-                    SplitView {
+                let host = WinUIRuntime.running(room: room) {
+                    SidebarView {
                         Button("Sign out")
                     } detail: {
                         Text("Detail")
@@ -844,7 +1494,7 @@ final class WinUIPagesTests: XCTestCase {
     /// Tab walks what the window shows and comes back: the chrome's places nothing is written in are no stops.
     func testTabStopsOnlyWhereSomethingShows() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     TextField(State(wrappedValue: "").projectedValue)
                 } destination: { _ in Text("Pushed") }
@@ -863,16 +1513,16 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// A sign-in's field on a stack, then a split view whose stack's page aims at its field.
+    /// A sign-in's field on a stack, then a sidebar view whose stack's page keeps a handle on its field.
     @ViewBuilder
     @MainActor
     private static func signIn(_ signedIn: State<Bool>) -> some View {
         if signedIn.wrappedValue {
-            SplitView {
+            SidebarView {
                 Text("Menu")
             } detail: {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                    AimedFieldPage()
+                    FieldWithHandlePage()
                 } destination: { _ in Text("Pushed") }
             }
             .showsSidebar(State(wrappedValue: false).projectedValue)
@@ -885,13 +1535,13 @@ final class WinUIPagesTests: XCTestCase {
 }
 
 /// A page that puts the focus in its field as it appears.
-private struct AimedFieldPage: View {
-    @Aim(TextField.self) private var field
+private struct FieldWithHandlePage: View {
+    @State private var field = Control<TextField>()
 
     var body: some View {
         let field = self.field
         return VStack {
-            TextField(State(wrappedValue: "").projectedValue).aim(field)
+            TextField(State(wrappedValue: "").projectedValue).control(field)
             Button("Below")
         }
         .onAppearing(policy: .ignoreWhileRunning) { try await field.focus() }

@@ -16,7 +16,7 @@ private extension WindowKind where Value == String {
     static let label = WindowKind("label")
 }
 
-/// A gauge window: its value in a stepper, which the host reports a journey into.
+/// A gauge window: its value in a stepper, whose channel the host reports.
 private struct Gauge: View {
     @Binding var reading: Double
 
@@ -62,9 +62,9 @@ final class WindowValueTests: XCTestCase {
     private var application: ApplicationSession { StandardEnvironment.application }
 
     /// The windows of `kind` open, in the order opened, each with the scene it is in - a serial counts within one.
-    private func windows<Value>(_ kind: WindowKind<Value>) -> [(record: SceneRecord, window: OpenedWindow)] {
+    private func windows<Value>(_ kind: WindowKind<Value>) -> [(scene: OpenScene, window: OpenWindow)] {
         OpenScenes.shared.list.flatMap { record in
-            record.windows.filter { $0.type?.name == kind.name }.map { (record, $0) }
+            record.windows.filter { $0.kind?.name == kind.name }.map { (record, $0) }
         }
     }
 
@@ -80,14 +80,14 @@ final class WindowValueTests: XCTestCase {
     }
 
     /// The channel the first element of `type` under `patch` is driven on for `key`.
-    private func channel(_ type: NodeType, _ key: Prop, in patch: HostPatch) throws -> HostStateBinding {
+    private func channel(_ type: NodeType, _ key: PropertyKey, in patch: HostPatch) throws -> HostStateAttachment {
         let element = try XCTUnwrap(patch.subtree.first { $0.type == type })
-        guard case .replace(let driven)? = element.driven else { throw Unexpected() }
+        guard case .replace(let driven, _)? = element.driven else { throw Unexpected() }
         return try XCTUnwrap(driven[key])
     }
 
     /// Opens two gauge windows, for 1 and 2: the first's binding, and the channel its stepper walks.
-    private func gauges() async throws -> (first: Binding<Double>, channel: HostStateBinding) {
+    private func gauges() async throws -> (first: Binding<Double>, channel: HostStateAttachment) {
         try await application.openWindow(.gauge, value: 1)
         try await application.openWindow(.gauge, value: 2)
         let whole = renders.renderFromScratch(tree())
@@ -95,22 +95,22 @@ final class WindowValueTests: XCTestCase {
     }
 
     /// The host reports the stepper landed at `value`: there, going nowhere, standing still.
-    private func report(_ value: Double, through channel: HostStateBinding) throws {
-        let standing = try XCTUnwrap(HostBoundary.value(for: channel).flatMap(HostBoundary.journey(from:)))
-        let landed = HostJourney(
+    private func report(_ value: Double, through channel: HostStateAttachment) throws {
+        let standing = try XCTUnwrap(HostBoundary.value(for: channel).flatMap(HostBoundary.channelLanes(from:)))
+        let landed = HostChannelLanes(
             value: [value], destination: [value], velocity: [0],
-            motion: standing.motion, completion: standing.completion, stopped: standing.stopped)
+            law: standing.law, completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(HostBoundary.report(landed, updating: .position, through: channel))
     }
 
     /// What the next cycle hands the host for `channel`'s state - where its control is put - or nil for nothing.
-    private func handed(_ channel: HostStateBinding) -> HostStateValue? {
+    private func handed(_ channel: HostStateAttachment) -> CarriedForm? {
         HostBoundary.cycle(now: 0, reducesMotion: false).changes.first { $0.state == channel.state }?.value
     }
 
     /// The host reporting the first gauge's stepper at 2 - the value the second is open for - is refused: the
     /// state, the windows and their texts stand, and the stepper is put back to 1.
-    func testAHostReportOfAJourneyIsRefusedWhereAnotherWindowIsOpenForIt() async throws {
+    func testAHostReportOfAMovementIsRefusedWhereAnotherWindowIsOpenForIt() async throws {
         let (first, channel) = try await gauges()
         try report(2, through: channel)
         renders.render(tree(), changed: Renderer.shared.pendingChanges)
@@ -118,20 +118,20 @@ final class WindowValueTests: XCTestCase {
         XCTAssertEqual(first.wrappedValue, 1)
         XCTAssertTrue(hasComplained("is open for the value 2.0 already"))
         XCTAssertEqual(about(.gauge).values, [AnyHashable(1.0), AnyHashable(2.0)])
-        XCTAssertEqual(about(.gauge).texts, [try ValueText.write(1.0), try ValueText.write(2.0)])
+        XCTAssertEqual(about(.gauge).texts, [try JSONText.write(1.0), try JSONText.write(2.0)])
         guard case .lanes(let lanes)? = handed(channel) else { return XCTFail("the host is handed the value put back") }
         XCTAssertEqual(Array(lanes.prefix(2)), [1, 1], "value and destination, where the window's value stands")
     }
 
     /// The same report to a value no window is open for lands: the state, the window and its text all say 3.
-    func testAHostReportOfAJourneyToAFreeValueRetargetsTheWindow() async throws {
+    func testAHostReportOfAMovementToAFreeValueRetargetsTheWindow() async throws {
         let (first, channel) = try await gauges()
         try report(3, through: channel)
         renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(first.wrappedValue, 3)
         XCTAssertEqual(about(.gauge).values, [AnyHashable(3.0), AnyHashable(2.0)])
-        XCTAssertEqual(about(.gauge).texts, [try ValueText.write(3.0), try ValueText.write(2.0)])
+        XCTAssertEqual(about(.gauge).texts, [try JSONText.write(3.0), try JSONText.write(2.0)])
     }
 
     /// The host reporting the first label's field typed to "b" - the second's value - is refused, and the field is
@@ -148,37 +148,37 @@ final class WindowValueTests: XCTestCase {
 
         XCTAssertEqual(first.wrappedValue, "a")
         XCTAssertEqual(about(.label).values, [AnyHashable("a"), AnyHashable("b")])
-        XCTAssertEqual(about(.label).texts, [try ValueText.write("a"), try ValueText.write("b")])
+        XCTAssertEqual(about(.label).texts, [try JSONText.write("a"), try JSONText.write("b")])
         guard case .string(let put)? = handed(channel) else { return XCTFail("the host is handed the text put back") }
         XCTAssertEqual(put, "a")
     }
 
     /// A movement of the first gauge's value to 2 is refused before it starts: nothing travels, the windows stand,
-    /// and the movement answers that it did not arrive.
+    /// and the movement answers that its destination was refused.
     func testAMovementToAValueAnotherWindowIsOpenForIsRefused() async throws {
         let (first, _) = try await gauges()
-        let movement = first.journey.move(to: 2, .none)
+        let movement = try XCTUnwrap(first.motionChannel).move(to: 2, .none)
 
         XCTAssertEqual(first.wrappedValue, 1)
         XCTAssertEqual(about(.gauge).values, [AnyHashable(1.0), AnyHashable(2.0)])
-        let arrived = try await movement.arrived()
-        XCTAssertFalse(arrived)
+        let result = try await movement.result()
+        XCTAssertEqual(result, .notStarted(.invalidDestination))
     }
 
-    /// A landing - `snap(to:)` - is a value coming in like any other: at 2 it is refused, at 3 it retargets the
-    /// window, the state and the window's record never parting.
+    /// A value landing on the state - `land(_:)` - comes in like any other: at 2 it is refused, at 3 it retargets
+    /// the window, the state and the window's record never parting.
     func testALandingIsRefusedOrRetargetsTheWindowAsAWriteDoes() async throws {
         let (first, _) = try await gauges()
-        first.journey.snap(to: 2)
+        first.land(2)
 
         XCTAssertEqual(first.wrappedValue, 1)
         XCTAssertEqual(about(.gauge).values, [AnyHashable(1.0), AnyHashable(2.0)])
 
-        first.journey.snap(to: 3)
+        first.land(3)
 
         XCTAssertEqual(first.wrappedValue, 3)
         XCTAssertEqual(about(.gauge).values, [AnyHashable(3.0), AnyHashable(2.0)])
-        XCTAssertEqual(about(.gauge).texts, [try ValueText.write(3.0), try ValueText.write(2.0)])
+        XCTAssertEqual(about(.gauge).texts, [try JSONText.write(3.0), try JSONText.write(2.0)])
     }
 
     /// A post lands as a write does, in a job of the UI thread's: at 2 refused, at 3 retargeting the window.

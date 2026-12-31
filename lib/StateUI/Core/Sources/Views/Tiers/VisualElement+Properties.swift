@@ -7,7 +7,7 @@ extension VisualElementProperties {
     /// Showing and hiding animate: a view being hidden fades out before it
     /// goes, one being shown fades in, so two views swapped in one place
     /// cross-fade. A view on its way out answers no touch. A view described for
-    /// the first time is simply shown or not; `.motion(.none)` makes the change
+    /// the first time is simply shown or not; `.motionLaw(.none)` makes the change
     /// immediate.
     public func isVisible(_ value: Bool) -> Modified { setValue(VisualElementContract.isVisible, value) }
 
@@ -96,10 +96,11 @@ extension VisualElementProperties {
         modified { node in
             let five = [VisualElementContract.translationX, VisualElementContract.translationY,
                         VisualElementContract.rotation, VisualElementContract.scaleX, VisualElementContract.scaleY]
-            if let said = five.first(where: { node.props[$0.token] != nil }) {
+            if let said = five.first(where: { node.setMembers.contains($0.token) }) {
                 complain("`.transform` writes the view's `\(said.name)` too: written after `.\(said.name)`, the "
                     + "transform stands - use one or the other.")
             }
+            for member in five { node.givesUp(member.token) }
             node.write(VisualElementContract.translationX, transform.x)
             node.write(VisualElementContract.translationY, transform.y)
             node.write(VisualElementContract.rotation, transform.rotation)

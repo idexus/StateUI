@@ -1,4 +1,4 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # MenuItem
 
@@ -9,11 +9,53 @@ One entry in a menu.
 
 Text("Report.pdf")
     .contextMenu {
-        MenuItem(archived ? "Unarchive" : "Archive")
-            .icon("archive.png")
-            .onClicked { archived.toggle() }
+        Button {
+            archived.toggle()
+        } label: {
+            Label(archived ? "Unarchive" : "Archive", icon: "archive.png")
+        }
     }
 ```
+
+## A command
+
+A `Button` in a menu is its command: its words, its picture, its shortcut and its action, the same button a page shows.
+
+```swift
+struct Document: View {
+    @State private var pages = 1
+
+    var body: some View {
+        Text("\(pages) pages")
+            .menuBar {
+                Menu("Edit") {
+                    Button {
+                        pages += 1
+                    } label: {
+                        Label("Add a page", icon: .add)
+                    }
+                    .keyboardShortcut("n", modifiers: [.primary, .shift])
+                    Button("Remove the last") { pages -= 1 }
+                        .isEnabled(pages > 1)
+                        .role(.destructive)
+                    Link("How pages work", address: "https://example.com/pages")
+                }
+                .joins(.edit)
+            }
+    }
+}
+```
+
+It needs words. Its form, its colors and its `content:` are the page's and stay behind. A button with a `.menu` of its own
+becomes a submenu whose first entry is its action. A setting is a [Toggle](MenuToggle.md), a choice a
+[Picker](MenuPicker.md).
+
+## Where platforms differ
+
+- Android's and GNOME's menus draw no picture, and GNOME's marks no entry as destructive.
+- iOS shows a shortcut in the menu bar alone, never in a context menu.
+
+## On each host
 
 Layer: `structure`. It carries structure or protocol data rather than configuring a visual platform object.
 

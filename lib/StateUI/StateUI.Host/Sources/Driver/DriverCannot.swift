@@ -13,12 +13,12 @@
     public var because: String? = nil
 
     /// `act` on `element`, which the driver has no path for.
-    @MainActor public init(_ act: UserAct, on element: MountedElement) {
+    @MainActor public init(_ act: DriverAction, on element: MountedElement) {
         ability = "\(act) on \(element.type.name)"
     }
 
     /// `property` of `element`, which the driver cannot read.
-    @MainActor public init(reading property: Prop, of element: MountedElement) {
+    @MainActor public init(reading property: PropertyKey, of element: MountedElement) {
         ability = "read \(property.memberName) of \(element.type.name)"
     }
 

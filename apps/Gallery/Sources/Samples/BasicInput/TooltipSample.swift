@@ -17,30 +17,32 @@ struct TooltipSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             Text("Rest the pointer on a button or on the swatch.")
-                .fontSize(14)
+                .font(.size(14))
 
             HStack {
                 // A button that is only a picture says what it does
                 // to the eye under the pointer.
-                Button("Media")
-                    .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                    .showsText(false)
-                    .style(.iconButton)
-                    .contentMode(.fit)
-                    .width(48)
-                    .height(48)
-                    .padding(10)
-                    .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
+                Button {} label: {
+                    Label("Media", icon: "nav_media.png")
+                }
+                .shows(.iconOnly)
+                .style(.iconButton)
+                .contentMode(.fit)
+                .width(48)
+                .height(48)
+                .padding(10)
+                .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
-                Button("Layout")
-                    .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-                    .showsText(false)
-                    .style(.iconButton)
-                    .contentMode(.fit)
-                    .width(48)
-                    .height(48)
-                    .padding(10)
-                    .tooltip(detailed ? "Opens the stacks, grids and placement" : "Layout")
+                Button {} label: {
+                    Label("Layout", icon: "nav_layout.png")
+                }
+                .shows(.iconOnly)
+                .style(.iconButton)
+                .contentMode(.fit)
+                .width(48)
+                .height(48)
+                .padding(10)
+                .tooltip(detailed ? "Opens the stacks, grids and placement" : "Layout")
 
                 // Any view takes one, not only a control.
                 Rectangle()
@@ -51,7 +53,7 @@ struct TooltipSample: SampleContent, ExampleContent {
             }
             .spacing(12)
 
-            Switch("Detailed", isOn: $detailed)
+            Toggle("Detailed", isOn: $detailed).kind(.switch)
                 .accessibilityIdentifier("tooltip.detailed")
         }
         .spacing(16)
@@ -60,7 +62,7 @@ struct TooltipSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Android shows one after a long press too.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

@@ -14,16 +14,20 @@ public enum TabViewContract: ElementContract {
     /// Tabs have a bar, are shown as a page with a title and an icon, and
     /// automation finds them by their name.
     public static let tiers: [any Tier.Type] = [
-        BarElementContract.self, PageElementContract.self, AutomationElementContract.self,
+        BarElementContract.self, BottomBarElementContract.self, PageElementContract.self, AutomationElementContract.self,
     ]
 
-    /// Which tab is showing, counted from zero.
+    /// Which tab is showing, counted from zero; -1 where the selection names a tab that is not there.
     public static let selectedTab = ElementProperty<Self, Int>(
         "selectedTab", layer: .structure, travels: false, cleared: false)
 
-    /// The user chose another tab, the one it carries.
+    /// The user selected another tab, the one it carries.
     public static let selectedTabChanged = ElementEvent<Self, Int>("selectedTabChanged", layer: .adaptive)
 
+    /// The tab the view shows instead of the one the selection named, which is not there: the selection follows it,
+    /// and the user chose nothing.
+    public static let tabShownInstead = ElementEvent<Self, Int>("tabShownInstead", layer: .structure)
+
     /// The element's own members.
-    public static let members: [any ContractMember] = [selectedTab, selectedTabChanged]
+    public static let members: [any ContractMember] = [selectedTab, selectedTabChanged, tabShownInstead]
 }

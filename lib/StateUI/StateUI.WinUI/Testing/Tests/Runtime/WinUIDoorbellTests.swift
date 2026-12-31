@@ -24,7 +24,7 @@ final class WinUIDoorbellTests: XCTestCase {
     func testAWriteNoEventFollowsIsRendered() {
         onUIThread {
             let said = State(wrappedValue: "before")
-            let host = WinUIRenderer.running { SaidPage(said: said) }
+            let host = WinUIRuntime.running { SaidPage(said: said) }
             WinUIDoorbell.install()
             defer { CoreLink().postTurns(with: nil) }
 
@@ -38,7 +38,7 @@ final class WinUIDoorbellTests: XCTestCase {
     func testAPostFromAnotherThreadIsRendered() {
         onUIThread {
             let said = State(wrappedValue: "before")
-            let host = WinUIRenderer.running { SaidPage(said: said) }
+            let host = WinUIRuntime.running { SaidPage(said: said) }
             WinUIDoorbell.install()
             defer { CoreLink().postTurns(with: nil) }
             let binding = said.projectedValue
@@ -52,7 +52,7 @@ final class WinUIDoorbellTests: XCTestCase {
     /// Runs the thread's messages alone - no turn of the test's own - until the page shows `text`, at most two
     /// seconds; then a moment more, for a turn still posted to run before the next test.
     @MainActor
-    private static func messagesShow(_ text: String, _ host: WinUIRenderer) -> Bool {
+    private static func messagesShow(_ text: String, _ host: WinUIRuntime) -> Bool {
         defer { WinUITestHost.pump(0.05) }
         for _ in 0..<200 {
             if host.views(WinUITextView.self).map(\.text) == [text] { return true }

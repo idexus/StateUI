@@ -27,6 +27,9 @@ struct WorkspaceCommand: AsyncParsableCommand {
         @Option(help: "The name of a first application made in it.")
         var application: String?
 
+        @Flag(help: "Use the workspace's own workflow in AGENTS.md instead of StateUI's authoring guide.")
+        var noAuthoring = false
+
         @OptionGroup var library: LibraryOptions
         @OptionGroup var output: OutputOptions
 
@@ -35,7 +38,7 @@ struct WorkspaceCommand: AsyncParsableCommand {
             try await output.answer({
                 try await ToolingService().createWorkspace(
                     name, in: parent, checkout: library.checkout.map { URL(fileURLWithPath: $0) }, release: library.release,
-                    repository: library.repository, application: application)
+                    repository: library.repository, application: application, authoring: !noAuthoring)
             }, text: WorkspaceCommand.words)
         }
     }

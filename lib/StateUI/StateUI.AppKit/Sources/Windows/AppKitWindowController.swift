@@ -15,16 +15,16 @@ import Foundation
 final class AppKitWindowController: NSWindowController {
     /// The window element shown.
     private(set) weak var element: MountedElement?
-    weak var host: AppKitRenderer?
+    weak var host: AppKitRuntime?
     let presentsWindow: Bool
-    var record: WindowRecord
-    var restorationRecordForTesting: WindowRecord { record }
+    var keptWindow: KeptWindow
+    var keptWindowForTesting: KeptWindow { keptWindow }
 
     /// What the window shows, by the host layer's rule.
-    let presentation = WindowPresentation()
+    let shownWindow = ShownWindow()
 
     /// The bounds the element asks, applied again on every presentation: they count the chrome, which can grow.
-    private var bounds: WindowBounds?
+    private var sizeLimits: WindowSizeLimits?
 
     /// What the element says the window is.
     private(set) var traits: WindowTraits?
@@ -42,18 +42,18 @@ final class AppKitWindowController: NSWindowController {
     /// Whether the window is the main one - what the user works in; a sheet over it takes the key, never this.
     var isMain = false
     var closingFromTree = false
-    var modals: [AppKitModalWindowController] = []
+    var modals: [AppKitSheetWindowController] = []
 
     /// The window's first responder, watched so every element that follows its
     /// focus hears it move.
     var focusWatch: NSKeyValueObservation?
-    lazy var toolbar = AppKitWindowToolbar(windowIdentifier: record.identifier)
+    lazy var toolbar = AppKitWindowToolbar()
 
     /// The row a window's tabs stand in beneath its toolbar, and where it
-    /// stands: the title bar's accessory, or a split view detail's own.
-    lazy var tabRow = AppKitTabRow(frame: NSRect(x: 0, y: 0, width: 400, height: 40))
+    /// stands: the title bar's accessory, or a sidebar view detail's own.
+    lazy var tabRow = AppKitTabsView(frame: NSRect(x: 0, y: 0, width: 400, height: 40))
     var tabRowAccessory: NSTitlebarAccessoryViewController?
-    weak var tabRowSplit: AppKitSplitView?
+    weak var tabRowSplit: AppKitSidebarView?
     var titleAccessory: NSTitlebarAccessoryViewController?
     let titleCluster = AppKitTitleAreaView()
 
@@ -75,31 +75,28 @@ final class AppKitWindowController: NSWindowController {
     /// opaque window. See `AppKitWindowContentView.backdrop`.
     var backdrop: Blur.Thickness?
 
-    /// The bars' edge the rooms were last laid out for.
-    var shownBarScrollEdge = ScrollEdge.automatic
-
     var pageMenuItemsForTesting: [NSMenuItem] { AppKitMenus.items(pageMenus) }
     var modalCountForTesting: Int { modals.count }
-    var modalsForTesting: [AppKitModalWindowController] { modals }
+    var modalsForTesting: [AppKitSheetWindowController] { modals }
     var hiddenBySceneForTesting: Bool { hiddenByScene }
     var toolbarForTesting: AppKitWindowToolbar { toolbar }
-    var tabRowForTesting: AppKitTabRow { tabRow }
+    var tabRowForTesting: AppKitTabsView { tabRow }
     var tabRowStandsInTitleBarForTesting: Bool { tabRowAccessory != nil }
     var tabRowAccessoryForTesting: NSTitlebarAccessoryViewController? { tabRowAccessory }
-    var tabRowSplitForTesting: AppKitSplitView? { tabRowSplit }
+    var tabRowSplitForTesting: AppKitSidebarView? { tabRowSplit }
     var titleAccessoryForTesting: NSTitlebarAccessoryViewController? { titleAccessory }
     var titleClusterForTesting: AppKitTitleAreaView { titleCluster }
 
     init(
         _ element: MountedElement,
-        host: AppKitRenderer?,
-        record: WindowRecord,
+        host: AppKitRuntime?,
+        keptWindow: KeptWindow,
         nativeWindow: NSWindow? = nil,
         presentsWindow: Bool
     ) {
         self.element = element
         self.host = host
-        self.record = record
+        self.keptWindow = keptWindow
         self.presentsWindow = presentsWindow
         presented = nativeWindow != nil
 
@@ -122,7 +119,7 @@ final class AppKitWindowController: NSWindowController {
             MainActor.assumeIsolated { self?.focusMoved() }
         }
         if nativeWindow == nil {
-            window.identifier = NSUserInterfaceItemIdentifier(record.identifier)
+            window.identifier = NSUserInterfaceItemIdentifier(keptWindow.identifier)
             window.isRestorable = true
             window.restorationClass = AppKitWindowRestorer.self
         }
@@ -162,7 +159,7 @@ final class AppKitWindowController: NSWindowController {
         nil
     }
 
-    func standingValue(_ property: Prop) -> HostValue? {
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
         guard let window else { return nil }
 
         switch property {
@@ -187,11 +184,11 @@ final class AppKitWindowController: NSWindowController {
         self.element = element
         guard let window else { return }
 
-        let changes = presentation.show(element, in: runtime.lifecycle)
-        record = WindowRecord(of: element, identifier: record.identifier, kept: record.kept)
+        let changes = shownWindow.show(element, in: runtime.sessionPhases)
+        keptWindow = KeptWindow(of: element, identifier: keptWindow.identifier, kept: keptWindow.kept)
 
         if let frame = changes.frame { request(frame, of: window) }
-        let asked = WindowFrame(of: element)
+        let asked = WindowFrameRequest(of: element)
         if !presented, asked.x == nil, asked.y == nil {
             window.center()
             if cascade > 0 {
@@ -201,27 +198,21 @@ final class AppKitWindowController: NSWindowController {
             }
         }
 
-        let arrangement = presentation.arrangement
-        content.visiblePage = arrangement?.visiblePage
-        content.showBottomBar(of: arrangement?.type == .splitView ? nil : arrangement?.visiblePage)
-        (arrangement?.appKit.view as? AppKitSplitView)?.columnsChanged()
-        content.set(
-            page: arrangement?.appKit.presentableViews.first,
-            overlays: presentation.overlays.compactMap { $0.children.first?.appKit.layoutItem },
-            spansTitleBar: arrangement?.type == .splitView)
+        content.show(
+            shownWindow.arrangement, overlays: shownWindow.overlays.compactMap { $0.children.first?.appKit.layoutItem })
         if window.contentView !== content {
             content.frame = NSRect(origin: .zero, size: window.contentLayoutRect.size)
             content.autoresizingMask = [.width, .height]
-            content.unclaimedKey = { [weak self] in self?.choosesABarItem(by: $0) ?? false }
+            content.unclaimedKey = { [weak self] in self?.actsByShortcut(on: $0) ?? false }
             (window as? AppKitWindow)?.takesKey = { [weak self, weak window] key, modifiers in
                 self?.takesKey(key, modifiers, in: window) ?? false
             }
             window.contentView = content
         }
-        synchronizeModals(presentation.sheets.map(\.appKit))
+        synchronizeModals(shownWindow.sheets.map(\.appKit))
 
-        if let bounds = changes.bounds { self.bounds = bounds }
-        if let bounds { bound(bounds, window) }
+        if let sizeLimits = changes.sizeLimits { self.sizeLimits = sizeLimits }
+        if let sizeLimits { bound(sizeLimits, window) }
         if let traits = changes.traits { apply(traits, window) }
         if let hidden = changes.hidden { setHidden(hidden, window) }
         refreshChrome()
@@ -240,11 +231,11 @@ final class AppKitWindowController: NSWindowController {
     /// words on its bar - and nothing a frame cannot move: no window, sheet, menu or restorable state.
     func followFrame(in runtime: HostRuntime) {
         guard let element, let window else { return }
-        let changes = presentation.show(element, in: runtime.lifecycle)
+        let changes = shownWindow.show(element, in: runtime.sessionPhases)
         if let frame = changes.frame { request(frame, of: window) }
-        if let bounds = changes.bounds {
-            self.bounds = bounds
-            bound(bounds, window)
+        if let sizeLimits = changes.sizeLimits {
+            self.sizeLimits = sizeLimits
+            bound(sizeLimits, window)
         }
         if let traits = changes.traits { apply(traits, window) }
         if let hidden = changes.hidden { setHidden(hidden, window) }
@@ -255,7 +246,7 @@ final class AppKitWindowController: NSWindowController {
     /// toolbar do not cover, the window keeping its top edge; a place is counted from the top left of the screen's
     /// work area. A frame AppKit's 32-bit coordinates cannot hold - over which it raises - is not asked for.
     /// Design: docs/design/platforms/appkit/runtime.md#a-windows-frame
-    private func request(_ frame: WindowFrame, of window: NSWindow) {
+    private func request(_ frame: WindowFrameRequest, of window: NSWindow) {
         if frame.width != nil || frame.height != nil {
             var standing = window.frame
             let top = standing.maxY
@@ -289,19 +280,20 @@ final class AppKitWindowController: NSWindowController {
 
     /// Bounds the content area as the tree asks; AppKit bounds the whole content view, which reaches under the title
     /// bar and toolbar. What the tree leaves unsaid is the window's own.
-    private func bound(_ bounds: WindowBounds, _ window: NSWindow) {
+    private func bound(_ limits: WindowSizeLimits, _ window: NSWindow) {
         let chrome = chromeHeight(of: window)
         let minimum = NSSize(
-            width: bounds.minimumWidth.map { CGFloat($0) } ?? nativeContentMinSize.width,
-            height: bounds.minimumHeight.map { CGFloat($0) + chrome } ?? nativeContentMinSize.height)
+            width: limits.minimumWidth.map { CGFloat($0) } ?? nativeContentMinSize.width,
+            height: limits.minimumHeight.map { CGFloat($0) + chrome } ?? nativeContentMinSize.height)
         window.contentMinSize = minimum
         window.contentMaxSize = NSSize(
-            width: max(minimum.width, bounds.maximumWidth.map { CGFloat($0) } ?? nativeContentMaxSize.width),
-            height: max(minimum.height, bounds.maximumHeight.map { CGFloat($0) + chrome } ?? nativeContentMaxSize.height))
+            width: max(minimum.width, limits.maximumWidth.map { CGFloat($0) } ?? nativeContentMaxSize.width),
+            height: max(minimum.height,
+                limits.maximumHeight.map { CGFloat($0) + chrome } ?? nativeContentMaxSize.height))
         // A bounded window takes no full screen; its zoom grows it to its maximum instead.
         // Design: docs/design/platforms/appkit/runtime.md#a-windows-frame
         var behavior = nativeCollectionBehavior
-        if bounds.maximumWidth != nil || bounds.maximumHeight != nil {
+        if limits.maximumWidth != nil || limits.maximumHeight != nil {
             behavior.remove(.fullScreenPrimary)
             behavior.insert(.fullScreenNone)
         }
@@ -341,31 +333,40 @@ final class AppKitWindowController: NSWindowController {
 }
 
 extension AppKitWindowController {
-    /// A key a view takes, pressed in this window or a sheet over it, handed to that view (`KeyPresses`): out from the
-    /// view holding the keyboard, else from the page in front. Whether one took it.
+    /// A key a view takes, pressed in this window or a sheet over it, handed to that view (`KeyPresses`): the view
+    /// holding the keyboard, or for Escape a divider the hand moves on the page in front - and a shortcut stated more
+    /// than once, sent by the host layer before AppKit hands it to the first button stating it. Whether one took it.
+    /// Design: docs/design/types/keyboard.md#on-each-platform
     func takesKey(_ key: String, _ modifiers: NSEvent.ModifierFlags, in window: NSWindow?) -> Bool {
-        guard let element, let runtime = host?.runtime, let pressed = AppKitKeys.shortcut(key: key, modifiers: modifiers)
+        guard let element, let runtime = host?.runtime, let pressed = AppKitShortcuts.shortcut(key: key, modifiers: modifiers)
         else { return false }
-        let responder = window?.firstResponder
+        let responder = window?.firstResponder, typing = AppKitShortcuts.typing(responder)
         let holder = KeyPresses.holder(under: element) { held in
             (held.native as? AppKitElement)?.view.map { AppKitFocus.holds($0, responder) } ?? false
         }
         return KeyPresses.press(
-            pressed.key, modifiers: pressed.modifiers, focused: holder, front: presentation.frontPage, in: runtime)
+            pressed.key, modifiers: pressed.modifiers, focused: holder, page: shownWindow.frontPage, typing: typing,
+            in: runtime)
+            || KeyboardShortcuts.pressStatedTwice(pressed, under: element, in: runtime, typing: typing, focused: holder)
     }
 
-    /// A key equivalent no view took choosing the bar's item stating it (`KeyboardShortcuts`): AppKit holds no
-    /// shortcut on a toolbar's item. A button's and a menu bar entry's are AppKit's own.
+    /// A key equivalent no view of `window` - this one, or a sheet over it - took reaching the toggle, the bar's item or
+    /// the button menu's entry stating it (`KeyboardShortcuts.act`): AppKit holds no shortcut on a switch, a toolbar's
+    /// item or an entry of a button's menu, and a check box takes the same road as a switch. A button's and a menu bar
+    /// entry's are AppKit's own.
     /// Design: docs/design/types/keyboard.md#on-each-platform
-    func choosesABarItem(by event: NSEvent) -> Bool {
+    func actsByShortcut(on event: NSEvent, in window: NSWindow? = nil) -> Bool {
         guard let element, let runtime = host?.runtime,
-              let shortcut = AppKitKeys.shortcut(
+              let shortcut = AppKitShortcuts.shortcut(
                 key: event.charactersIgnoringModifiers ?? "", modifiers: event.modifierFlags),
               let target = KeyboardShortcuts.target(of: shortcut, under: element),
-              [.toolbarButton, .toolbarToggle].contains(target.type)
+              [.toggle, .toolbarButton, .toolbarToggle].contains(target.type)
+                || KeyboardShortcuts.isButtonMenuEntry(target)
         else { return false }
-        if window?.firstResponder is NSText, KeyboardShortcuts.givesWayToTyping(shortcut) { return false }
-        target.chosen(in: runtime)
+        if KeyboardShortcuts.givesWay(shortcut, to: AppKitShortcuts.typing((window ?? self.window)?.firstResponder)) {
+            return false
+        }
+        KeyboardShortcuts.act(on: target, in: runtime)
         return true
     }
 }

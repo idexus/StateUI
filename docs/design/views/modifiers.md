@@ -11,12 +11,12 @@ node, change one thing, return the copy. There is a single place where a
 change is stored, and only that place knows where it goes, which keeps every
 modifier working for controls, styles and composed views alike - a composed
 view's `modified` answers a `ModifiedContent` (composition.md). The few that
-edit a copy directly - `Map.markers`, a style's `basedOn` and `visualState`
+edit a copy directly - `Map.markers`, a style's `basedOn` and `controlState`
 among them - do the same thing by hand.
 
 ```text
-  Text("Total")           Node(Text, props: [text: "Total"])
-    .fontSize(20)          copy, props[fontSize] = 20
+  Text("Total")           Node(Text, properties: [text: "Total"])
+    .font(.size(20))       copy, properties[fontSize] = 20
     .onTapped { … }        copy, events[tapped] += handler
     .id("total")           copy, id = "total"
     .contextMenu { … }     copy, children += ContextMenu(...)
@@ -27,23 +27,28 @@ among them - do the same thing by hand.
 A modifier reads alike wherever it is written, in the editor's hint as much
 as in code. A state it borrows is named `state` - `isOn(_ state:)`,
 `Text(_ state:)` - whatever the property it carries, since the binding is
-the thing handed over. A modifier of what carries properties - a control, a
+the thing handed over. An initializer taking more beside it names each
+parameter for what it holds - `Toggle(_ text:isOn:)`, `Link(_ text:address:)` -
+as the same parameter is named where it comes as a value: two bindings in
+one hint, one of them `state`, say nothing of which is the words and which
+the value. A modifier of what carries properties - a control, a
 tier, a style, a run of text - gives back `Modified`, which for a control is
 the control itself and for a composed view a `ModifiedContent`, so a chain
 offers the same modifiers after it as before. The library's own composed
-views - a list, a gallery, a motion layout, position dots - give back
+views - a list, a carousel, a custom layout, position dots - give back
 themselves: each carries what every view's modifiers wrote on it
 (`WrittenOnView`), the placeholder its body is built under, so its own
 modifiers and every view's come in any order, as a control's do. The walk
 passes that by, as it never meets a `ModifiedContent`'s: what is written on
 the view is the differ's to compare, never a reason to build its body anew. What configures itself gives
-back `Self`: a composed view's own settings (a gallery's position, a list's
-selection), a list's `Section`, a scene's declaration, and an entry of a menu
-or a map that wears no tier (`Menu`, `MenuSeparator`, `Marker`).
-A state only the platform writes - a frame, the focus, a web view's history,
-a sidebar's place - is handed `into:` (`frame(into:)`), the one label that
+back `Self`: a composed view's own settings (a carousel's position, a list's
+selection), a list's `ItemsSection`, a scene's declaration, and an entry of a menu
+or a map that wears no tier (`Menu`, `MapMarker`).
+A state only the platform writes - the focus, a web view's history, a
+sidebar's place - is handed `into:` (`isFocused(into:)`), the one label that
 gives the direction: writing such a state moves nothing, so its spelling
-cannot look like a property's two-way `$x`.
+cannot look like a property's two-way `$x`. A reading of what a view shows
+takes the same label (`samples(_:into:)`).
 `ModifierShapeTests` holds these rules, its list of what configures itself
 saying why for each.
 
@@ -83,31 +88,36 @@ test of the direction could tell from a real one.
 ## Slot children
 
 Some modifiers write a child rather than a property: `.contextMenu` appends a
-context menu, `.toolbar` a group of actions, `.titleView` the view in a page's
-title place, `.bottomBar` the view at a page's foot, `.overlays` the views laid
+context menu, `.toolbar` a group of actions, `.overlays` the views laid
 over the window, `.menuBar` the window's menus while the page shows, and
 `Map.markers` writes markers. A slot whose view stands in a room of the host's -
-the overlays, a bottom bar - holds it in a layer, which places it as its values
+the overlays - holds it in a layer, which places it as its values
 say: no layout arranges what a slot holds. On an
 arrangement the child follows its pages, and the host keeps it apart from
 them.
 They sit after whatever the view lays out, so the view's own children keep the
 positions the differ gave them, and the host finds each by type and leaves it
-out of the arrangement. The slot a `.contextMenu` appended stays last: a
+out of the arrangement. A sheet, a popover, an arrangement's inset and a word
+on scroll edges are declarations: each stands by a path of its kind and how
+many of its kind came before it on the owner it lands on, so a group of the
+bar coming and going before it neither remakes it nor - for a presentation -
+closes it ([what an arrangement declares](pages.md#what-an-arrangement-declares)). The slot a `.contextMenu` appended stays last: a
 modifier that writes other children - markers - puts them in front of it. A
 view has one context menu and a button one menu: written again, each stands
 in for the last, a button's kind of menu included, and a text's runs written
-after a slot replace only the runs.
+after a slot replace only the runs. A control's slots stand in one order
+whatever order their modifiers were written in - its content, its menu, its
+context menu (`Node.stand(slot:)`) - so either writing is the same patch.
 
 ## Motion is per view
 
-`.motion(_:)` says how this view's values animate, and it applies to this view
+`.motionLaw(_:)` says how this view's values animate, and it applies to this view
 and not to what is inside it. Nothing in the library reaches down a tree: a
 value animating because something four levels up said so is a surprise slow to
-find. A whole application is set once, with `application.motion` in its
+find. A whole application is set once, with `application.motionLaw` in its
 session.
 
-`.motion(_:_:)` answers for some values only, and the last rule naming a value
+`.motionLaw(_:_:)` answers for some values only, and the last law naming a value
 answers for it, which is what a modifier written later means everywhere. Its
 usual use is a view whose shape changes: it takes its new size at once while
 its place still animates, since a panel growing out of nothing reads as a
@@ -123,29 +133,30 @@ wherever a key is given (builders.md, ForEach keys are values). A key is not a
 property and does not go through `setValue`: it travels as the element's
 identity, and the host finds and keeps the native control by it.
 
-## An aim is not a key
+## A handle is not a key
 
-An aim (`@Aim`, `.aim(_:)`) is who a view is to an act; `.id(_:)` is who it is
-to the differ. The differ fills the aim with the element's own identity as it
-walks, so there is nothing to spell and nothing to collide. A view carrying
-only an aim is still matched by where it was written, so a collection's rows
-keep wanting `.id()`, and the two compose. The aim is typed by the control it
-reaches - `Aim<WebView>`, `Aim<ItemsView<Int>>` - so the declaration and the
-view agree at compile time and the aim offers exactly the acts the control
-has: a list scrolls to an item of its own identity type, and an identity of
-another type does not compile.
+A handle (`Control<Target>`, `.control(_:)`) is who a view is to an act;
+`.id(_:)` is who it is to the differ. The differ pins the handle on the
+element as it describes it, so there is nothing to spell and nothing to
+collide. A view carrying only a handle is still matched by where it was
+written, so a collection's rows keep wanting `.id()`, and the two compose. The
+handle is typed by the control it reaches - `Control<WebView>`,
+`Control<ItemsView<Int>>` - so the handle and the view agree at compile time
+and the handle offers exactly the acts the control has: a list scrolls to an
+item of its own identity type, and an identity of another type does not
+compile.
 
 ## Showing and hiding cross fades
 
 `isVisible` animates rather than blinking a view in and out: a view being
 hidden fades to nothing first and goes when it gets there, and one being shown
-appears at nothing and fades in. Two views in one place - a tab chosen, a
+appears at nothing and fades in. Two views in one place - a tab selected, a
 panel swapped - therefore cross-fade. The view stays in the tree the whole
 time and is hidden once the fade lands. A view on its way out answers no
 input on every host, so a tap during the change reaches what is arriving;
 shown again as it fades, it answers again. A view described for the
 first time is simply shown or not, since nothing anybody saw is changing, and
-`.motion(.none)` makes the property a plain flag again.
+`.motionLaw(.none)` makes the property a plain flag again.
 
 ## One transform about the center
 
@@ -251,8 +262,8 @@ asked, each handler hearing its own: swipe directions add up and each handler
 hears the directions it named; file types add up (none is any file) and each
 handler is handed the files of its own types. What one recognizer cannot hear
 at once - two counts of taps, two touch counts of a pan, two thresholds of a
-swipe, two times of a hold - is said, the last asked standing; a pan saying no
-touch count keeps the one said, and a hold saying no time the one said.
+swipe, two times of a long press - is said, the last asked standing; a pan saying no
+touch count keeps the one said, and a long press saying no time the one said.
 
 A drag carries text, the portable payload. A native drag session needs its
 payload at once, so the handler that runs as the drag starts cannot decide it.

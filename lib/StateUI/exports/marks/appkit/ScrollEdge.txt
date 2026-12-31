@@ -1,0 +1,4 @@
+# revision 5.1
+ScrollEdge: ✅
+ScrollEdge.edges: ✅
+ScrollEdge.look: ☑️ No edge under a sidebar's bar: macOS keeps its own over what scrolls under it.

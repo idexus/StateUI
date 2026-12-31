@@ -25,13 +25,13 @@ enum TestScene {
     }
 }
 
-extension UIKitRenderer {
+extension UIKitRuntime {
     /// A host running the application whose only window shows what `page` builds, in the tests' scene, laid out;
     /// on `clock` where one is given.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
         @ViewBuilder _ page: @escaping @MainActor () -> any View
-    ) -> UIKitRenderer {
+    ) -> UIKitRuntime {
         let application = OneWindowApplication(page: page)
         return running(clock: clock, reducesMotion: reducesMotion, preferences: preferences) { application }
     }
@@ -39,19 +39,19 @@ extension UIKitRenderer {
     /// A host running `application` in the tests' scene, laid out, its kept values read from `preferences` first,
     /// as a launch reads them.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, preferences: UserDefaults = TestScene.preferences,
         application: @escaping @MainActor () -> any Application
-    ) -> UIKitRenderer {
+    ) -> UIKitRuntime {
         Renderer.shared.setApplication(application())
-        UIKitRenderer.resourceDirectory = Bundle.main.resourceURL?.appendingPathComponent("Images", isDirectory: true)
-        let renderer = UIKitRenderer(
+        UIKitRuntime.resourceDirectory = Bundle.main.resourceURL?.appendingPathComponent("Images", isDirectory: true)
+        let host = UIKitRuntime(
             clock: clock.map { clock in { clock.now } }, preferences: preferences, reducesMotion: { reducesMotion })
-        renderer.ownsScenes = false
-        renderer.readKeptFromPreferences()
+        host.ownsScenes = false
+        host.readKeptFromPreferences()
         TestScene.scene?.session.userInfo = nil  // no window an earlier test kept
-        renderer.connect(TestScene.scene!)
-        renderer.layOut()
-        return renderer
+        host.connect(TestScene.scene!)
+        host.layOut()
+        return host
     }
 
     /// Lays out every window as the display's next pass would.
@@ -63,7 +63,7 @@ extension UIKitRenderer {
 
     /// One display frame at the clock's time, as the display link gives one.
     func frame() {
-        runtime.displayCycle.frame(now: frameClock.now())
+        runtime.displayFrame(now: frameClock.now())
     }
 
     /// Turns the main run loop until `done` holds: a handler resumed on the main queue runs there. Each turn drains

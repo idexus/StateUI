@@ -14,22 +14,22 @@ import XCTest
 @MainActor
 final class AppKitFileDialogTests: XCTestCase {
     @MainActor
-    private func settle(_ renderer: AppKitRenderer, until done: () -> Bool) {
+    private func settle(_ host: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
+            host.runtime.pump.turn()
         }
     }
 
     @MainActor
     func testASavePanelOffersEachKindUnderItsCaptionAndWritesWhereTheUserSays() throws {
-        let renderer = AppKitRenderer.running { Saving() }
-        defer { renderer.finish() }
-        let answer = { renderer.nativeViews(AppKitTextView.self).last?.textForTesting.string }
-        try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first).clickForTesting()
-        settle(renderer) { renderer.fileToolkit.showing != nil }
-        let dialog = try XCTUnwrap(renderer.fileToolkit.showing)
+        let host = AppKitRuntime.running { Saving() }
+        defer { host.finish() }
+        let answer = { host.nativeViews(AppKitTextView.self).last?.textForTesting.string }
+        try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first).clickForTesting()
+        settle(host) { host.fileToolkit.showing != nil }
+        let dialog = try XCTUnwrap(host.fileToolkit.showing)
         let html = try XCTUnwrap(UTType(filenameExtension: "html"))
         let text = try XCTUnwrap(UTType(filenameExtension: "txt"))
 
@@ -42,20 +42,20 @@ final class AppKitFileDialogTests: XCTestCase {
         let place = FileManager.default.temporaryDirectory.appendingPathComponent("AppKitFileDialogTests.html")
         defer { try? FileManager.default.removeItem(at: place) }
         dialog.chooseForTesting([place])
-        settle(renderer) { answer() != "-" }
+        settle(host) { answer() != "-" }
 
         XCTAssertEqual(answer(), "AppKitFileDialogTests.html")
         XCTAssertEqual(try String(contentsOf: place, encoding: .utf8), "<p>Kept</p>")
-        XCTAssertNil(renderer.fileToolkit.showing)
+        XCTAssertNil(host.fileToolkit.showing)
     }
 
     @MainActor
     func testAnOpenPanelOffersEveryKindsFilesSeveralWhereAsked() throws {
-        let renderer = AppKitRenderer.running { Opening() }
-        defer { renderer.finish() }
-        try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first).clickForTesting()
-        settle(renderer) { renderer.fileToolkit.showing != nil }
-        let panel = try XCTUnwrap(renderer.fileToolkit.showing?.panel as? NSOpenPanel)
+        let host = AppKitRuntime.running { Opening() }
+        defer { host.finish() }
+        try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first).clickForTesting()
+        settle(host) { host.fileToolkit.showing != nil }
+        let panel = try XCTUnwrap(host.fileToolkit.showing?.panel as? NSOpenPanel)
 
         XCTAssertTrue(panel.allowsMultipleSelection)
         XCTAssertFalse(panel.canChooseDirectories)
@@ -71,7 +71,7 @@ private struct Saving: View {
 
     var body: some View {
         VStack {
-            Button("Save").onClicked(policy: .ignoreWhileRunning) {
+            Button("Save", policy: .ignoreWhileRunning) {
                 let kinds = [FileType("Web page", extensions: ["html", "htm"]), FileType("Text", extensions: ["txt"])]
                 let saved = try await window.saveFile(Array("<p>Kept</p>".utf8), name: "Report", types: kinds)
                 answer = saved?.name ?? "nothing"
@@ -86,7 +86,7 @@ private struct Opening: View {
     @Environment(\.window) private var window
 
     var body: some View {
-        Button("Open").onClicked(policy: .ignoreWhileRunning) {
+        Button("Open", policy: .ignoreWhileRunning) {
             _ = try await window.openFiles(types: [
                 FileType("Text", extensions: ["txt", "md"]), FileType("Web page", extensions: ["html"]),
             ])

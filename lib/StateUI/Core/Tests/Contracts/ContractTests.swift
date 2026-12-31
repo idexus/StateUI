@@ -48,123 +48,127 @@ final class ContractTests: XCTestCase {
             .setValue(LampContract.count, 3)
 
         XCTAssertEqual(lamp.node.type, "Test.Lamp")
-        XCTAssertEqual(lamp.node.props[LampContract.signal.token], .enumeration(2))
-        XCTAssertEqual(lamp.node.props[LampContract.brightness.token], .number(0.5))
-        XCTAssertEqual(lamp.node.props[LampContract.caption.token], .nothing)
-        XCTAssertEqual(lamp.node.props[LampContract.count.token], .number(3))
+        XCTAssertEqual(lamp.node.properties[LampContract.signal.token], .enumeration(2))
+        XCTAssertEqual(lamp.node.properties[LampContract.brightness.token], .number(0.5))
+        XCTAssertEqual(lamp.node.properties[LampContract.caption.token], .nothing)
+        XCTAssertEqual(lamp.node.properties[LampContract.count.token], .number(3))
     }
 
     /// A property is kept only where the contract declares a property of that name: an event of the same name is
     /// another member, so a property named like a button's event is left out of a button.
     func testAPropertyNamedLikeAnEventItWearsIsLeftOut() {
-        let button = Button("Save").setValue(EchoContract.clicked, true)
+        let heard = WindowDiagnostics()
+        let button = heard.observing { Button("Save").setValue(EchoContract.clicked, true) }
 
         let patch = Renders().render(button.id("save").node)
 
-        XCTAssertNil(patch.props[EchoContract.clicked.token])
-        XCTAssertTrue(hasComplained("Button takes no \(EchoContract.clicked.token) - its contract does not wear it"))
+        XCTAssertNil(patch.properties[EchoContract.clicked.token])
+        XCTAssertEqual(heard.complaints.map(\.code), [.undeclaredMember])
     }
 
     /// A library element keeps only what its contract wears: a member another contract declares, written on it by
     /// the generic road, reaches no host - it is left out and said once - and what it wears stays.
     func testALibraryElementLeavesOutWhatItsContractDoesNotWear() {
-        let text = Text("Save")
-            .setValue(ButtonContract.role, .primary)
-            .onEvent(RangeElementContract.valueChanged) { _ in }
-            .setValue(FontElementContract.fontSize, 20)
+        let heard = WindowDiagnostics()
+        let text = heard.observing {
+            Text("Save")
+                .setValue(ButtonContract.role, .primary)
+                .onEvent(RangeElementContract.valueChanged) { _ in }
+                .setValue(FontElementContract.fontSize, 20)
+        }
 
         let patch = Renders().render(text.id("label").node)
 
-        XCTAssertNil(patch.props["Button.role"])
+        XCTAssertNil(patch.properties["Button.role"])
         XCTAssertFalse(patch.eventNames.contains("RangeElement.valueChanged"))
-        XCTAssertEqual(patch.props["fontSize"], .number(20))
-        XCTAssertTrue(hasComplained("Text takes no Button.role - its contract does not wear it"))
-        XCTAssertTrue(hasComplained("Text takes no RangeElement.valueChanged - its contract does not wear it"))
+        XCTAssertEqual(patch.properties["fontSize"], .number(20))
+        XCTAssertEqual(heard.complaints.map(\.code), [.undeclaredMember, .undeclaredMember])
     }
 
     /// What comes back from a host is the declared kind or no value at all -
     /// never a guess, and never a trap on a number that is not one.
     func testAValueBackFromTheHostIsTheDeclaredKindOrNone() {
-        XCTAssertEqual(Int(propValue: .number(2.7)), 3)
-        XCTAssertNil(Int(propValue: .number(.nan)))
-        XCTAssertNil(Int(propValue: .number(.infinity)))
-        XCTAssertNil(Int(propValue: .string("2")))
-        XCTAssertEqual(LampSignal(propValue: .enumeration(1)), .caution)
-        XCTAssertNil(LampSignal(propValue: .enumeration(7)))
-        XCTAssertNil(LampSignal(propValue: .number(1)))
-        XCTAssertEqual(String?(propValue: .nothing), .some(nil))
-        XCTAssertTrue(String?(propValue: .number(1)) == nil, "a number is not text, nor nothing")
-        XCTAssertNil(Bool(propValue: .string("true")))
+        XCTAssertEqual(Int(memberValue: .number(2.7)), 3)
+        XCTAssertNil(Int(memberValue: .number(.nan)))
+        XCTAssertNil(Int(memberValue: .number(.infinity)))
+        XCTAssertNil(Int(memberValue: .string("2")))
+        XCTAssertEqual(LampSignal(memberValue: .enumeration(1)), .caution)
+        XCTAssertNil(LampSignal(memberValue: .enumeration(7)))
+        XCTAssertNil(LampSignal(memberValue: .number(1)))
+        XCTAssertEqual(String?(memberValue: .nothing), .some(nil))
+        XCTAssertTrue(String?(memberValue: .number(1)) == nil, "a number is not text, nor nothing")
+        XCTAssertNil(Bool(memberValue: .string("true")))
     }
 
     /// A list crosses in the form its values' type gives it: numbers as one
     /// run, text as one list, points as one flat run of pairs.
     func testAListCrossesInItsValuesForm() {
-        XCTAssertEqual([1.0, 2.5].propValue, .numbers([1, 2.5]))
-        XCTAssertEqual(["a", "b"].propValue, .strings(["a", "b"]))
-        XCTAssertEqual([Point(1, 2), Point(3, 4)].propValue, .numbers([1, 2, 3, 4]))
+        XCTAssertEqual([1.0, 2.5].memberValue, .numbers([1, 2.5]))
+        XCTAssertEqual(["a", "b"].memberValue, .strings(["a", "b"]))
+        XCTAssertEqual([Point(x: 1, y: 2), Point(x: 3, y: 4)].memberValue, .numbers([1, 2, 3, 4]))
 
-        XCTAssertEqual([Double](propValue: .numbers([1, 2])), [1, 2])
-        XCTAssertEqual([Point](propValue: .numbers([1, 2, 3, 4])), [Point(1, 2), Point(3, 4)])
-        XCTAssertNil([Point](propValue: .numbers([1, 2, 3])), "an odd run is not points")
-        XCTAssertNil([String](propValue: .numbers([1])))
+        XCTAssertEqual([Double](memberValue: .numbers([1, 2])), [1, 2])
+        XCTAssertEqual([Point](memberValue: .numbers([1, 2, 3, 4])), [Point(x: 1, y: 2), Point(x: 3, y: 4)])
+        XCTAssertNil([Point](memberValue: .numbers([1, 2, 3])), "an odd run is not points")
+        XCTAssertNil([String](memberValue: .numbers([1])))
     }
 
     /// A name crosses as a name, never as prose - the type decides: a style
     /// key, a font family, a window's kind, a kept value's key alike.
     func testANameCrossesAsAName() {
-        let lamp = Lamp().setValue(StyledElementContract.style, "Card")
+        let title = Text("Title").setValue(StyledElementContract.style, "Card")
 
-        XCTAssertEqual(lamp.node.props["style"], .name("Card"))
-        XCTAssertEqual(Name("Menlo").propValue, .name("Menlo"))
-        XCTAssertEqual(Name(propValue: .name("Menlo")), "Menlo")
-        XCTAssertNil(Name(propValue: .string("Menlo")), "prose is not a name")
+        XCTAssertEqual(title.node.properties["style"], .name("Card"))
+        XCTAssertEqual(Name("Menlo").memberValue, .name("Menlo"))
+        XCTAssertEqual(Name(memberValue: .name("Menlo")), "Menlo")
+        XCTAssertNil(Name(memberValue: .string("Menlo")), "prose is not a name")
     }
 
     /// A shape, a grid's lengths, a web view's source and a drawing cross as
     /// their kind and then what that kind is made of; a kind without its
     /// parts, or one this library has none of, reads as no value.
     func testAKindCrossesInFrontOfItsParts() {
-        XCTAssertEqual(ContainerShape.roundedRectangle(12).propValue, .values([.enumeration(1), .number(12)]))
-        XCTAssertEqual(ContainerShape.ellipse.propValue, .values([.enumeration(2)]))
-        XCTAssertEqual(ContainerShape.capsule.propValue, .values([.enumeration(3)]))
+        XCTAssertEqual(BoxShape.roundedRectangle(12).memberValue, .values([.enumeration(1), .number(12)]))
+        XCTAssertEqual(BoxShape.ellipse.memberValue, .values([.enumeration(2)]))
+        XCTAssertEqual(BoxShape.capsule.memberValue, .values([.enumeration(3)]))
         XCTAssertEqual(
-            [GridLength.automatic, .fixed(100)].propValue,
+            [GridLength.automatic, .fixed(100)].memberValue,
             .values([.values([.enumeration(2), .number(1)]), .values([.enumeration(0), .number(100)])]))
         XCTAssertEqual(
-            WebViewSource.address("https://example.com").propValue,
+            WebViewSource.address("https://example.com").memberValue,
             .values([.enumeration(0), .string("https://example.com")]))
         XCTAssertEqual(
-            WebViewSource.html("<p>Hi</p>", baseAddress: nil).propValue,
+            WebViewSource.html("<p>Hi</p>", baseAddress: nil).memberValue,
             .values([.enumeration(1), .string("<p>Hi</p>"), .nothing]))
         XCTAssertEqual(
-            [Draw.fillColor(.gold)].propValue,
-            .values([.values([.enumeration(0), Color.gold.propValue])]))
+            [Draw.fillColor(.gold)].memberValue,
+            .values([.values([.enumeration(0), Color.gold.memberValue])]))
 
-        XCTAssertNil(ContainerShape(propValue: .values([.enumeration(1)])), "a rounded rectangle without its radius")
-        XCTAssertNil(GridLength(propValue: .values([.enumeration(9), .number(1)])), "a kind with no member")
-        XCTAssertNil(WebViewSource(propValue: .values([.enumeration(1), .string("<p/>")])), "two places, not three")
+        XCTAssertNil(BoxShape(memberValue: .values([.enumeration(1)])), "a rounded rectangle without its radius")
+        XCTAssertNil(GridLength(memberValue: .values([.enumeration(9), .number(1)])), "a kind with no member")
+        XCTAssertNil(WebViewSource(memberValue: .values([.enumeration(1), .string("<p/>")])), "two places, not three")
     }
 
     /// The unions cross exactly as their parts do, and read back.
     func testTheUnionsCrossAsTheirPartsDo() {
-        XCTAssertEqual(CornerRadius.uniform(8).propValue, .number(8))
+        XCTAssertEqual(CornerRadius.uniform(8).memberValue, .number(8))
         XCTAssertEqual(
-            CornerRadius.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: 4).propValue,
+            CornerRadius.corners(topStart: 1, topEnd: 2, bottomStart: 3, bottomEnd: 4).memberValue,
             .numbers([1, 2, 3, 4]))
-        XCTAssertEqual(MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: 1500).propValue, .numbers([52, 21, 1500]))
+        XCTAssertEqual(MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 1500).memberValue,
+            .numbers([52, 21, 1500]))
 
         let brush = Brush.linearGradient([GradientStop(.gold, 0), GradientStop(.tomato, 1)])
 
-        XCTAssertEqual(Material.color(.tomato).propValue, Color.tomato.propValue)
-        XCTAssertEqual(Material.gradient(brush).propValue, brush.propValue)
-        XCTAssertEqual(Material(propValue: Color.tomato.propValue), .color(.tomato))
-        XCTAssertEqual(Material(propValue: brush.propValue), .gradient(brush))
-        XCTAssertEqual(Brush(propValue: Color.tomato.propValue), .solidColor(.tomato), "a color state's fill")
+        XCTAssertEqual(Material.color(.tomato).memberValue, Color.tomato.memberValue)
+        XCTAssertEqual(Material.gradient(brush).memberValue, brush.memberValue)
+        XCTAssertEqual(Material(memberValue: Color.tomato.memberValue), .color(.tomato))
+        XCTAssertEqual(Material(memberValue: brush.memberValue), .gradient(brush))
+        XCTAssertEqual(Brush(memberValue: Color.tomato.memberValue), .solidColor(.tomato), "a color state's fill")
 
-        XCTAssertEqual(([] as SafeAreaEdges).propValue, .enumeration(0))
-        XCTAssertEqual(SafeAreaEdges([.start, .top]).propValue, .enumeration(3))
-        XCTAssertEqual(SafeAreaEdges(propValue: .enumeration(15)), .all)
+        XCTAssertEqual(([] as SafeAreaEdges).memberValue, .enumeration(0))
+        XCTAssertEqual(SafeAreaEdges([.start, .top]).memberValue, .enumeration(3))
+        XCTAssertEqual(SafeAreaEdges(memberValue: .enumeration(15)), .all)
     }
 
     /// Every value a member holds comes back from its host form as itself -
@@ -172,11 +176,20 @@ final class ContractTests: XCTestCase {
     /// property of a type with none fails.
     func testEveryValueAMemberHoldsComesBackAsItself() {
         func comesBack<Value: HostRepresentable & Equatable>(_ value: Value) -> Bool {
-            Value(propValue: value.propValue) == value
+            Value(memberValue: value.memberValue) == value
         }
 
+        let adjustedAxes = [
+            SplitAdjustment(orientation: .horizontal, sizes: [
+                SplitElementAdjustment(element: .named("editor"), declared: .automatic, value: .fixed(112)),
+                SplitElementAdjustment(element: .numbered(7), declared: .fill, value: .proportional(0.75)),
+            ], slackWeight: 0),
+            SplitAdjustment(orientation: .vertical, sizes: [
+                SplitElementAdjustment(element: .numbered(7), declared: .proportional(2), value: .proportional(1.5)),
+            ], slackWeight: 0.5),
+        ]
         let samples: [any HostRepresentable & Equatable] = [
-            true, 3, 0.5, "text", Name("Card"), LocaleTag("sr-Latn-RS"),
+            true, 3, 0.5, "text", Name("Card"), LanguageTag("sr-Latn-RS"),
             Color.tomato, Color(light: .white, dark: .black),
             Brush.solidColor(.gold),
             Brush.linearGradient([GradientStop(.gold, 0), GradientStop(.tomato, 1)]),
@@ -184,42 +197,57 @@ final class ContractTests: XCTestCase {
             Material.color(.tomato), Material.gradient(.linearGradient([GradientStop(.gold, 0)])),
             Material.blur(.thin.tint(.indigo)), Material.glass(.clear.tint(.indigo).isInteractive(true)),
             Material(light: nil, dark: .blur(.thick)), Blur.Thickness.ultraThick, Glass.Clarity.clear,
-            Insets(start: 1, top: 2, end: 3, bottom: 4), Rect(1, 2, 3, 4), Point(5, 6),
-            [Point(1, 2), Point(3, 4)] as [Point], [1, 2.5] as [Double], ["a", "b"] as [String],
-            ImageSource("logo.png"), ImageSource(light: "logo.png", dark: "logo_dark.png"),
+            Insets(start: 1, top: 2, end: 3, bottom: 4), Rect(x: 1, y: 2, width: 3, height: 4), Point(x: 5, y: 6),
+            [Point(x: 1, y: 2), Point(x: 3, y: 4)] as [Point], [1, 2.5] as [Double], [3, 0] as [Int], ["a", "b"] as [String],
+            "logo.png" as ImageSource,
             ViewTransform.rotate(15).scaleX(1.2),
             SafeAreaEdges.all, SafeAreaEdges([.start, .bottom]),
-            CornerRadius.uniform(8), CornerRadius.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: 4),
+            CornerRadius.uniform(8), CornerRadius.corners(topStart: 1, topEnd: 2, bottomStart: 3, bottomEnd: 4),
             WebViewSource.address("https://example.com"), WebViewSource.html("<p/>", baseAddress: nil),
             WebViewSource.html("<p/>", baseAddress: "https://example.com"),
-            MapRegion(center: Location(latitude: 52.25, longitude: 21.01), radiusMeters: 1500),
-            Location(latitude: 52.25, longitude: 21.01),
-            CalendarDate(year: 2026, month: 9, day: 15), ClockTime(hour: 9, minute: 30, second: 5),
-            ContainerShape.rectangle, ContainerShape.roundedRectangle(12), ContainerShape.ellipse,
-            ContainerShape.capsule,
+            MapRegion(center: MapLocation(latitude: 52.25, longitude: 21.01), radiusMeters: 1500),
+            MapLocation(latitude: 52.25, longitude: 21.01),
+            LocalDate(year: 2026, month: 9, day: 15), LocalTime(hour: 9, minute: 30, second: 5),
+            TextSelection(start: 2, count: 3),
+            BoxShape.rectangle, BoxShape.roundedRectangle(12), BoxShape.ellipse,
+            BoxShape.capsule,
             [GridLength.automatic, .proportional(2), .fixed(100)] as [GridLength],
+            Thresholds(0).from(460, 1), Thresholds([GridLength.fill]).from(460, [.automatic, .fill]),
+            GridLength.fixed(112), ElementID.named("editor"), ElementID.numbered(7), adjustedAxes,
+            PathGeometry(from: .zero) { path in
+                path.move(to: Point(x: 2, y: 1))
+                path.arc(to: Point(x: 8, y: 5), radii: Size(width: 4, height: 6), rotation: 20, size: .large, sweep: .clockwise)
+                path.close()
+            },
             [Draw.fillColor(.gold)] as [DrawCommand],
-            FontAttributes.italic, FontWeight.semibold, TextStyle.title, PickerPresentation.radio,
-            ButtonMenuKind.held, ToolbarStyle.rounded,
+            FontAttributes.italic, FontWeight.semibold, TextRole.title, PickerKind.radio, [ImageSource?.some(.home)], ToggleKind.checkbox,
+            FontFamily.system, FontFamily.monospaced, "Inter" as FontFamily, ButtonKind.link,
+            MenuOpening.click, BarItemLook.rounded, SplitDividerLook.dots,
             TextDecorations(rawValue: 1),
             KeyboardShortcut("s"), KeyboardShortcut(.f5, modifiers: [.primary, .shift, .alt]),
-            Area.absolute(Rect(0, 0, 120, 40)), Area.proportional(Rect(0.5, 0, 0.5, 1)), SwipeDirections.all,
-            Alignment(rawValue: 1)!, TextAlignment.center, LineBreak(rawValue: 1)!, TextCase.uppercase,
-            InputPurpose(rawValue: 1)!, SubmitLabel(rawValue: 1)!, ScrollAxes.horizontal,
-            MarkerKind(rawValue: 1)!, ContentMode(rawValue: 1)!, LayoutDirection(rawValue: 1)!,
+            Area.absolute(Rect(x: 0, y: 0, width: 120, height: 40)),
+            Area.proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)), ScreenDirections.all,
+            HorizontalAlignment(rawValue: 1)!, VerticalAlignment.bottom, TextAlignment.center, VerticalTextAlignment.bottom, LineBreak(rawValue: 1)!, TextCase.uppercase,
+            InputPurpose(rawValue: 1)!, SubmitLabel(rawValue: 1)!, Orientations.horizontal,
+            MapMarkerRole(rawValue: 1)!, ContentMode(rawValue: 1)!, LayoutDirection(rawValue: 1)!,
             AccessibilityHeadingLevel(rawValue: 1)!, AccessibilityRole.adjustable, AccessibilityPresence.hiddenWithContents,
             ScrollIndicatorVisibility(rawValue: 1)!,
             LineCap(rawValue: 1)!, LineJoin(rawValue: 1)!,
-            FillRule(rawValue: 1)!, DotShape(rawValue: 1)!, ToolbarPosition.overflow, ToolbarPart.sidebar,
-            SafeAreaEdges.top, IconPosition(rawValue: 1)!, ButtonRole.cancel, ActionRole.destructive, DateFormat.medium,
+            FillRule(rawValue: 1)!, DotShape(rawValue: 1)!, ToolbarPosition.overflow, SearchCollapse.always, SidebarViewPane.sidebar,
+            SafeAreaEdges.top, SafeAreaEdge.end, IconSide(rawValue: 1)!, [IconSide.automatic, .top], TextAndIconShown.textOnly, ButtonRole.cancel, ActionRole.destructive,
+            DateFormat.medium, TitlePosition.start,
             TimeFormat.medium,
-            [Key.escape, "a"], MapKind(rawValue: 1)!,
+            [Key.escape, "a"], MapImagery(rawValue: 1)!,
             WebNavigationKind(rawValue: 1)!, WebNavigationResult(rawValue: 1)!, GesturePhase.changed,
             Orientation.vertical,
-            ItemDragStart.longPress,
             ItemsLayout.list(), ItemsLayout.row(spacing: 8), ItemsLayout.grid(minimumItemWidth: 120, spacing: 4),
-            SelectionMode.multiple, ScrollAnchor.center, ScrollEdge.hard, ToolbarEdge.bottom,
+            SelectionMode.multiple, ScrollAlignment.center, ScrollEdgeLook.hard, ToolbarEdge.bottom,
             LayoutBody.followsLayout(response: .milliseconds(420), damping: 0.6),
+            Transition(enter: .opacity.combined(with: .translation(y: 12)), exit: .scale(0.8)).initialAppearance(true),
+            PresentationSample(
+                layoutFrame: Rect(x: 80, y: 40, width: 120, height: 40),
+                presentationFrame: Rect(x: 60, y: 30, width: 180, height: 60),
+                translation: Point(x: 10, y: 0), scaleX: 1.5, scaleY: 1.5, rotation: 0, opacity: 0.5),
             ItemsEntries(header: "h", sections: [ItemsEntries.Section("0", footer: "f", items: ["1", "2"])]),
             [0, 7, 255] as [UInt8], FileType("Page", extensions: ["html", "htm"]),
             [FileType("Text", extensions: ["txt"]), FileType("Page", extensions: ["html"])] as [FileType],
@@ -227,7 +255,7 @@ final class ContractTests: XCTestCase {
         ]
 
         for sample in samples {
-            XCTAssertTrue(comesBack(sample), "\(sample) does not come back from \(sample.propValue) as itself")
+            XCTAssertTrue(comesBack(sample), "\(sample) does not come back from \(sample.memberValue) as itself")
         }
 
         let held = Set(samples.map { ObjectIdentifier(type(of: $0)) })
@@ -247,9 +275,9 @@ final class ContractTests: XCTestCase {
     /// kind of file keeps each extension once, bare and in lowercase, however
     /// it was written.
     func testBytesCrossAsOneRunAndAKindOfFileKeepsBareExtensions() {
-        XCTAssertEqual(([0, 255] as [UInt8]).propValue, .bytes([0, 255]))
-        XCTAssertNil([UInt8](propValue: .values([.number(1)])))
-        XCTAssertNil(UInt8(propValue: .number(256)))
+        XCTAssertEqual(([0, 255] as [UInt8]).memberValue, .bytes([0, 255]))
+        XCTAssertNil([UInt8](memberValue: .values([.number(1)])))
+        XCTAssertNil(UInt8(memberValue: .number(256)))
         XCTAssertEqual(FileType("Page", extensions: [".HTML", "*.htm", "html", "", "*"]).extensions, ["html", "htm"])
     }
 
@@ -260,7 +288,7 @@ final class ContractTests: XCTestCase {
         let given: Point?? = MemberValues.decode([.numbers([1, 2])], as: Point?.self)
 
         XCTAssertEqual(omitted, .some(nil))
-        XCTAssertEqual(given, .some(Point(1, 2)))
+        XCTAssertEqual(given, .some(Point(x: 1, y: 2)))
         XCTAssertNil(MemberValues.decode([], as: Point.self), "a value the contract requires")
         XCTAssertEqual(MemberValues.decode([.number(1)], as: Int.self, String?.self).map { "\($0.0) \($0.1 ?? "-")" },
                        "1 -")
@@ -351,13 +379,13 @@ final class ContractTests: XCTestCase {
         }
     }
 
-    /// An act of an element's own goes through its aim: the element first,
+    /// An act of an element's own goes through its handle: the element first,
     /// then the arguments its contract declares.
-    func testAnAimedActPutsTheElementFirst() async throws {
+    func testAHandlesActPutsTheElementFirst() async throws {
         let renders = Renders()
-        let lamp = Aim(Lamp.self)
+        let lamp = Control<Lamp>()
 
-        renders.render(stack([Lamp().aim(lamp).node], id: "root"))
+        renders.render(stack([Lamp().control(lamp).node], id: "root"))
         _ = drainedActs()
 
         let asked = Self.begin { try await lamp.call(LampContract.flash, 3) }

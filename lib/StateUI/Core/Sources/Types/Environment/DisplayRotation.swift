@@ -10,14 +10,14 @@ public enum DisplayRotation: Int32, Sendable {
     case unknown = 0
 
     /// Not rotated.
-    case rotation0 = 1
+    case none = 1
 
     /// A quarter turn.
-    case rotation90 = 2
+    case quarter = 2
 
     /// Upside down.
-    case rotation180 = 3
+    case half = 3
 
     /// Three quarters.
-    case rotation270 = 4
+    case threeQuarters = 4
 }

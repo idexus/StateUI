@@ -11,6 +11,9 @@ import Synchronization
 /// the toolchain's `lldb-dap` starts it. Cancelled, the program is stopped with everything it started.
 /// Design: docs/design/tooling/runs.md#a-desktop-head
 struct DesktopLaunch: Sendable {
+    /// What the program is handed of the asking tool's environment, in place of the running tool's own.
+    var handed: HandedEnvironment
+
     /// Readies `built`'s program to start: a GTK head installed for the user, a copy of it running stopped.
     static func ready(_ built: BuildResult) async throws {
         guard built.host == .gtk else { return }
@@ -30,10 +33,11 @@ struct DesktopLaunch: Sendable {
         if underGDB { try Data(GTKHead.gdbCommands(for: built.architecture).utf8).write(to: commands) }
         reporter.started(LaunchedApplication(build: built, process: nil, held: false))
         let said = reporter.output
-        let outcome = try await ProcessRunner().run(
-            Self.request(program, gdbCommands: underGDB ? commands : nil), output: { line in if !underGDB || !Self.gdbNoise(line.text) { said(line) } })
+        let result = try await ProcessRunner().run(
+            Self.request(program, gdbCommands: underGDB ? commands : nil, handing: handed, own: ProcessInfo.processInfo.environment),
+            output: { line in if !underGDB || !Self.gdbNoise(line.text) { said(line) } })
         try Task.checkCancellation()
-        return RunResult(launched: LaunchedApplication(build: built, process: nil, held: false), exitStatus: Int(outcome.exitStatus))
+        return RunResult(launched: LaunchedApplication(build: built, process: nil, held: false), exitStatus: Int(result.exitStatus))
     }
 
     /// `program` held for LLDB by the toolchain's `lldb-dap`, listening on a free port of the loopback, which starts
@@ -46,11 +50,11 @@ struct DesktopLaunch: Sendable {
         return try await DebugPorts.holding(port) {
             let launched = LaunchedApplication(
                 build: built, process: nil, held: true, debugger: DebugDescriptors.adapter(program: program, port: port))
-            let outcome = try await ProcessRunner().run(
-                ProcessRequest(.path(adapter.path), arguments: ["--connection", "listen://127.0.0.1:\(port)"]),
+            let result = try await ProcessRunner().run(
+                Self.adapterRequest(adapter, port: port, handing: handed, own: ProcessInfo.processInfo.environment),
                 output: Self.announcing(output: reporter.output, started: { reporter.started(launched) }))
             try Task.checkCancellation()
-            return RunResult(launched: launched, exitStatus: Int(outcome.exitStatus))
+            return RunResult(launched: launched, exitStatus: Int(result.exitStatus))
         }
     }
 
@@ -71,12 +75,28 @@ struct DesktopLaunch: Sendable {
         line.hasPrefix("During symbol reading: Could not find DWO CU ") && line.contains(".pcm(")
     }
 
+    /// What starts the toolchain's `adapter`, listening on `port` of the loopback, which starts the program in its own
+    /// environment: what is `handing` in place of the `STATEUI_` variables of `own`.
+    static func adapterRequest(_ adapter: URL, port: UInt16, handing: HandedEnvironment, own: [String: String]) -> ProcessRequest {
+        ProcessRequest(
+            .path(adapter.path), arguments: ["--connection", "listen://127.0.0.1:\(port)"],
+            environment: Self.environment(handing: handing, own: own))
+    }
+
+    /// The running tool's environment with what is `handing` in place of the `STATEUI_` variables of `own`.
+    static func environment(handing: HandedEnvironment, own: [String: String]) -> ProcessEnvironment {
+        let mine = own.keys.filter { $0.hasPrefix("STATEUI_") }.reduce(ProcessEnvironment.inherited) { $0.removing($1) }
+        return handing.sorted.reduce(mine) { $0.setting($1.name, to: $1.value) }
+    }
+
     /// What starts `program`: itself, or gdb running it with the commands in `gdbCommands` - Swift's own backtrace off,
-    /// as gdb tells the stack.
-    static func request(_ program: URL, gdbCommands: URL?) -> ProcessRequest {
-        guard let gdbCommands else { return ProcessRequest(.path(program.path)) }
+    /// as gdb tells the stack - with what is `handing` in place of the `STATEUI_` variables of `own`, the running
+    /// tool's environment, which gdb hands the program it runs.
+    static func request(_ program: URL, gdbCommands: URL?, handing: HandedEnvironment, own: [String: String]) -> ProcessRequest {
+        let environment = Self.environment(handing: handing, own: own)
+        guard let gdbCommands else { return ProcessRequest(.path(program.path), environment: environment) }
         return ProcessRequest(
             .name("gdb"), arguments: ["-batch", "-x", gdbCommands.path, "--args", program.path],
-            environment: ProcessEnvironment.inherited.setting("SWIFT_BACKTRACE", to: "enable=no"))
+            environment: environment.setting("SWIFT_BACKTRACE", to: "enable=no"))
     }
 }

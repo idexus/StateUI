@@ -1,16 +1,18 @@
 import StateUI
 
-/// One value chosen out of a list - offered as a menu, as segments or as radio buttons - opened by the user or by a
+/// One value selected out of a list - offered as a menu, as segments or as radio buttons - opened by the user or by a
 /// button.
 struct PickerSample: SampleContent, ExampleContent {
     // listing: PickerSample
     /// The values on offer.
-    enum Size: CaseIterable, Equatable {
+    enum SizeChoice: CaseIterable, Equatable {
         case small, medium, large
     }
 
-    /// The value chosen, nil while none is.
-    @State private var size: Size? = .medium
+    /// The value selected, nil while none is.
+    @State private var size: SizeChoice? = .medium
+    @State private var limited = false
+    @State private var closed = 0
     @State private var opened = 0
     @State private var showing = false
 
@@ -20,16 +22,20 @@ struct PickerSample: SampleContent, ExampleContent {
 
     static let id = "picker"
     static let title = "Picker"
-    static let summary = "One value chosen out of a list, as a menu, as segments or as radio buttons."
+    static let summary = "One value selected out of a list, as a menu, as segments or as radio buttons."
 
     // listing: PickerSample
+    private func applyLimit() {
+        if limited && size == .large { size = .medium }
+    }
+
     var body: some View {
         VStack {
-            // The choice and the count are read here, so a pick builds this
+            // The selection and the count are read here, so a pick builds this
             // closure - and a write of OURS raises no event at all.
             DebugInfoLabel()
 
-            Picker(Size.allCases, selection: $size) { "\($0)".titled }
+            Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.size")
                 .accessibilityLabel("Size")
                 .placeholder("Size")
@@ -38,32 +44,40 @@ struct PickerSample: SampleContent, ExampleContent {
                 // and the platform - never this side's own write.
                 .isOpen($showing)
                 .onOpened { opened += 1 }
+                .onClosed { closed += 1 }
+                .onSelectionChanged(applyLimit)
 
             // Only where the platform opens a list at the program's asking.
             if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
-                Button("Open the list")
-                    .onClicked { showing = true }
-                    .horizontalAlignment(.center)
+                Button("Open the list") { showing = true }
+                    .alignment(horizontal: .center)
             }
 
-            // The same choice, offered as segments and as radio buttons.
-            Picker(Size.allCases, selection: $size) { "\($0)".titled }
+            // The same selection, offered as segments and as radio buttons.
+            Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.segments")
                 .accessibilityLabel("Size as segments")
-                .presentation(.segmented)
+                .kind(.segmented)
+                .onSelectionChanged(applyLimit)
 
-            Picker(Size.allCases, selection: $size) { "\($0)".titled }
+            Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.radio")
                 .accessibilityLabel("Size as radio buttons")
-                .presentation(.radio)
+                .kind(.radio)
+                .onSelectionChanged(applyLimit)
 
-            Text(size.map { "Chosen: \($0)" } ?? "Nothing chosen")
-                .fontSize(17)
-                .horizontalTextAlignment(.center)
+            Toggle("Limit to Medium", isOn: $limited)
+                .kind(.switch)
+                .accessibilityIdentifier("picker.limit")
+                .onChanged(limited) { applyLimit() }
 
-            Text("Opened \(opened)x")
-                .fontSize(13)
-                .horizontalTextAlignment(.center)
+            Text(size.map { "Selected: \($0)" } ?? "Nothing selected")
+                .font(.size(17))
+                .textAlignment(horizontal: .center)
+
+            Text("Opened \(opened)x, closed \(closed)x")
+                .font(.size(13))
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -71,26 +85,26 @@ struct PickerSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("The choice is one of the values, not a place in the list: "
-                + "nil while nothing is chosen, and the same value however the list is ordered.")
-                .fontSize(12)
+            Text("The selection is one of the values, not a place in the list: "
+                + "nil while nothing is selected, and the same value however the list is ordered.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("The three pickers share one state: choose in any and the others follow.")
-                .fontSize(12)
+            Text("Enable Limit to Medium, then choose Large. All three controls should show Medium.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`isOpen($showing)` goes both ways: the button opens the list without "
                 + "touching it, and when the platform closes it on its own - a tap outside, "
-                + "a choice made - the state is written back.")
-                .fontSize(12)
+                + "a selection made - the state is written back.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("THE COUNT ONLY MOVES FOR A USER. Opening the list with the button "
                 + "leaves `opened` where it was: that open is this side's own write, and "
                 + "a write made here never comes back as an event. Tap the field itself "
                 + "and the count goes up.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

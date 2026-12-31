@@ -1,10 +1,10 @@
 # The C library
 
 `StateUIFoundation` is the ground StateUI and an application build on that
-needs no interface: the platform's C library behind one import, and what is
-built on it. It is a
-module of the StateUI package and travels in the StateUI library, so a
-process holds one copy of it.
+needs no interface: the platform's C library behind one import, what is
+built on it, and the model's days, times and zone names. It is a
+module of the StateUI package, travels in the StateUI library, and is a product
+of its own for a package of models.
 
 Every platform names its C library differently - Darwin, Android, Glibc,
 CRT on Windows, WASILibc on the Web - and a file that wants `exp`, `sin` or
@@ -20,10 +20,50 @@ What a platform holds beyond its C library is no part of what it passes on:
 a basic built on it imports it under its own condition - Windows' threads
 below - and so does a file that needs it for itself, Apple's run loop.
 
-An application that imports the foundation meets the C library and nothing
-of the foundation's own: every basic it builds on the library is the host's,
-behind `@_spi(Host)`, and a guard (`FoundationSurfaceTests`) refuses a
+An application that imports the foundation meets the C library and the model's
+four types: every basic it builds on the library is the host's, behind
+`@_spi(Host)`, and a guard (`FoundationSurfaceTests`) refuses another
 declaration it opens to anyone else.
+
+One import for the arithmetic is kept on every platform for what the other one
+costs. On the Web, one `import Foundation` for one `sin` in a module of its own
+takes a program that already encodes JSON by `FoundationEssentials` from 3.7 to
+19 megabytes compressed: Foundation's calendars and languages come with it. The
+foundation itself imports the C library alone (`testTheModelsModuleStandsAlone`).
+
+## The model's types
+
+`LocalDate`, `LocalTime`, `LocalDateTime` and `TimeZoneName` stand here so a
+package of models takes them with no interface ([values without a
+zone](../types/dates-and-time.md#values-without-a-zone)). StateUI passes the
+four on by name (`ModelTypes.swift`), so `import StateUI` shows them and shows
+no C library with them: an application that wants `sin` in a view imports this
+module too, and meets one declaration of each type, not two.
+
+## One copy in a process
+
+StateUI's dynamic library carries StateUIFoundation. Apple and Windows
+packages in the same process take both modules through that one product.
+An Apple Swift Build graph that also names the automatic StateUIFoundation
+product in several targets can reject the duplicate static dependency.
+Using a standalone models product only in one branch can instead leave
+the other libraries with unresolved symbols. On Windows the linker can
+see the same symbol twice. Keep the same choice across the graph, including
+the tests, the models package and application extensions.
+
+Linux, Android and WebAssembly packages name the foundation product
+directly. The `sharingModules` condition selects these platforms in
+manifests that also build on Apple and Windows. The Gallery's models,
+CapacityKit and the generated component package exercise this boundary.
+
+The native build system, which SwiftPM is taking away, puts one copy in the
+library and one in the application. The handbook says so
+([the product and the import](../../concepts/dates-and-time.md#the-product-and-the-import)).
+
+`Date` is the one name the library takes from Apple's Foundation, in three
+sources and by the narrowest module that holds it: `FoundationEssentials` where
+the platform has it, Foundation on Apple
+(`testTheLibraryKeepsItsFourNonNegotiables`).
 
 ## Which thread
 

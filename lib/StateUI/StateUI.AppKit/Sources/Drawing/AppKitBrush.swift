@@ -13,7 +13,7 @@ struct AppKitBrush: Equatable {
     let brush: HostBrush
 
     /// The brush the tree's `value` describes: a color, a gradient, or nothing.
-    init(_ value: HostValue? = nil) {
+    init(_ value: MemberValue? = nil) {
         brush = HostBrush(value)
     }
 
@@ -45,7 +45,8 @@ struct AppKitBrush: Equatable {
             guard let gradient = Self.gradient(stops) else { return }
             NSGraphicsContext.saveGraphicsState()
             path.addClip()
-            gradient.draw(from: Self.point(from, in: bounds), to: Self.point(to, in: bounds), options: [])
+            gradient.draw(from: Self.point(from, in: bounds), to: Self.point(to, in: bounds),
+                          options: [.drawsBeforeStartingLocation, .drawsAfterEndingLocation])
             NSGraphicsContext.restoreGraphicsState()
         case .radial(let center, let radius, let stops):
             guard let gradient = Self.gradient(stops) else { return }
@@ -55,7 +56,7 @@ struct AppKitBrush: Equatable {
             gradient.draw(
                 fromCenter: middle, radius: 0, toCenter: middle,
                 radius: HostBrush.reach(of: radius, width: bounds.width, height: bounds.height),
-                options: [])
+                options: [.drawsAfterEndingLocation])
             NSGraphicsContext.restoreGraphicsState()
         }
     }
@@ -82,12 +83,12 @@ struct AppKitBrush: Equatable {
 /// The color a view that blurs nothing paints its background in: a color, or a blur's or glass's tint over the
 /// color standing in for it (`HostMaterial.painted`); nil for a gradient or nothing.
 @MainActor
-func paintedColor(_ material: HostValue?) -> NSColor? {
+func paintedColor(_ material: MemberValue?) -> NSColor? {
     HostMaterial(material).painted.flatMap(nsColor)
 }
 
 /// A StateUI color is four sRGB channels, drawn in sRGB exactly.
-func nsColor(_ value: HostValue) -> NSColor? {
+func nsColor(_ value: MemberValue) -> NSColor? {
     guard let color = value.fractions else { return nil }
     return NSColor(srgbRed: color.red, green: color.green, blue: color.blue, alpha: color.alpha)
 }

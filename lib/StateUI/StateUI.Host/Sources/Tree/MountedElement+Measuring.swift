@@ -7,25 +7,31 @@
 /// Design: docs/design/host/layout.md#measured-once
 extension MountedElement {
     /// The properties a parent reads into its child's place: a change arranges the parent again.
-    public static let arrangedProperties: Set<Prop> = [
+    public static let arrangedProperties: Set<PropertyKey> = [
         .margin, .horizontalAlignment, .verticalAlignment,
         VisualElementContract.width.token, VisualElementContract.height.token,
         VisualElementContract.minimumWidth.token, VisualElementContract.minimumHeight.token,
         VisualElementContract.maximumWidth.token, VisualElementContract.maximumHeight.token,
+        SpacerContract.preferredWidth.token, SpacerContract.preferredHeight.token,
         .isVisible,
         .gridRow, .gridColumn, .gridRowSpan, .gridColumnSpan,
-        .area,
+        .area, ViewContract.splitLength.token,
+    ]
+
+    /// The properties that choose a child's place in its layout, where a measure does not: its alignment, its cell.
+    public static let placeChoiceProperties: Set<PropertyKey> = [
+        .horizontalAlignment, .verticalAlignment, .gridRow, .gridColumn, .gridRowSpan, .gridColumnSpan,
     ]
 
     /// The properties drawn without changing any measurement; any other one measures the element again.
-    public static let unmeasuredProperties = Set<Prop>([
+    public static let unmeasuredProperties = Set<PropertyKey>([
         .opacity, .background, .textColor, .placeholderColor, .tint, .isEnabled,
         .isOn, .value, RangeElementContract.minimum.token, RangeElementContract.maximum.token,
-        DatePickerContract.minimum.token, DatePickerContract.maximum.token, .progress, .cursorPosition, .selectionLength,
+        DatePickerContract.minimum.token, DatePickerContract.maximum.token, .progress, .selection,
         ShapeContract.stroke.token, BorderElementContract.stroke.token, .fill, ShapeContract.lineWidth.token,
         BorderElementContract.lineWidth.token, .dash, .dashPhase, .lineCap, .lineJoin,
         .miterLimit, .shape, .cornerRadius, .geometryTransform, .barBackground, .barForegroundColor,
-        .drawing, .scrollOffset, .clipsContent, .ignoresInput, .letsInputThrough, .parameters,
+        .drawing, .input, .geometry, .scrollOffset, .clipsContent, .ignoresInput, .letsInputThrough, .parameters,
     ]).union(transformProperties).union(accessibilityProperties)
 
     /// Where this element's size may change, the elements whose layouts forget what they measured - this one and

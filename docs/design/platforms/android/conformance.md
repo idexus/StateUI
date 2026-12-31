@@ -78,10 +78,10 @@ typeface's family, which keeps no name, and a stepper's range, which its
 buttons do not hold.
 
 A run of a text's words is its text view's spans over the letters the host
-layer's runs place it at (`RunPlace`), the view's own look where none is.
+layer's runs place it at (`TextRunPlace`), the view's own look where none is.
 A window's title is the activity's. A tab's title is the words on its tab and
 its icon the picture the tab shows, told by its very pixels among the
-pictures the suite shows; the tab chosen is the one marked selected, as
+pictures the suite shows; the tab selected is the one marked selected, as
 TalkBack tells it. A scroller's offset is where Android's scrollers stand.
 
 The rest a view holds is read through one reader, `TestRead`, by the name of
@@ -128,7 +128,7 @@ the relay's result path, as no picker is shown, and a drag between views and
 documents dropped to the drag listeners' reports, as a test can make no drag
 event. A few reads are the host's or its relay's own: a slider's range,
 which the SeekBar keeps only as steps, a stepper's value, which its two
-buttons do not hold, a picker's rows, a split view's
+buttons do not hold, a picker's rows, a sidebar view's
 showing sidebar and its color, a date picker's bounds and a date or time
 picker's format, what the relay keeps of a dialog, the document picker it
 holds, what it launched and what the host handed Android to announce - no

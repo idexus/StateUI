@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One run of text inside a label, with its own color, size and weight.
+/// One run of text inside a text, with its own color, size and weight.
 public enum TextSpanContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "TextSpan"
@@ -11,8 +11,8 @@ public enum TextSpanContract: ElementContract {
 
     /// A run is text in a font, decorated - and no view: no line of its own, and nothing automation finds.
     public static let tiers: [any Tier.Type] = [
-        TextualElementContract.self, FontElementContract.self, TrackingElementContract.self,
-        DecorableTextElementContract.self,
+        TextualElementContract.self, FontElementContract.self, LetterSpacingElementContract.self,
+        TextDecorationsElementContract.self,
         BackgroundElementContract.self,
     ]
 

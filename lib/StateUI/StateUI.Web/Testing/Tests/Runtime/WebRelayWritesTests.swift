@@ -15,6 +15,43 @@ final class WebRelayWritesTests: XCTestCase {
         WebTestLoop.started
     }
 
+    func testClipboardAnswersOnlyAfterTheBrowserAcceptsOrRejects() throws {
+        try WebBrowser.run("""
+        globalThis.clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+        Object.defineProperty(navigator, "clipboard", {configurable: true, value: {
+            writeText: () => new Promise((accept, refuse) => { globalThis.finishWrite = {accept, refuse}; })
+        }});
+        """)
+        defer {
+            try? WebBrowser.run("""
+            delete navigator.clipboard;
+            if (globalThis.clipboardDescriptor) Object.defineProperty(navigator, "clipboard", clipboardDescriptor);
+            delete globalThis.clipboardDescriptor;
+            delete globalThis.finishWrite;
+            """)
+        }
+        var results: [Bool] = []
+        func expectAnswers(_ count: Int) {
+            for _ in 0..<20 {
+                if results.count >= count { break }
+                WebBrowser.pause()
+            }
+            XCTAssertEqual(results.count, count)
+        }
+        for finish in ["refuse('denied')", "accept()"] {
+            let count = results.count
+            let listener = WebRelay.once { results.append(WebRelay.fileKept) }
+            WebRelay.writeClipboard("List", listener)
+            XCTAssertEqual(results.count, count)
+            try WebBrowser.run("globalThis.finishWrite.\(finish)")
+            expectAnswers(count + 1)
+        }
+        try WebBrowser.run("Object.defineProperty(navigator, 'clipboard', {value: undefined, configurable: true})")
+        WebRelay.writeClipboard("List", WebRelay.once { results.append(WebRelay.fileKept) })
+        expectAnswers(3)
+        XCTAssertEqual(results, [false, true, false])
+    }
+
     /// What the observer on `element` saw since it was set, each record's kind, a space apart.
     private func seen(on element: Int32) throws -> String {
         WebBrowser.pause()
@@ -52,14 +89,14 @@ final class WebRelayWritesTests: XCTestCase {
     /// A press on a bar's button and its release replace nothing in the bar - its look following the pointer and the
     /// press: the button the pointer stands on keeps every node it had.
     func testAPressOnABarButtonReplacesNothingUnderThePointer() throws {
-        WebRenderer.shared?.finish()
+        WebRuntime.shared?.finish()
         let path = State(wrappedValue: [Int]())
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             NavigationStack(path.projectedValue) {
                 Text("Reasons").toolbar {
-                    ToolbarButton("Add").onClicked {}
-                        .visualState(.pointerOver) { $0.background(.lightGray) }
-                        .visualState(.pressed) { $0.background(.gray) }
+                    Button("Add") {}
+                        .controlState(.hovered) { $0.background(.lightGray) }
+                        .controlState(.pressed) { $0.background(.gray) }
                 }
             } destination: { _ in
                 Text("")

@@ -73,6 +73,9 @@ public final class DeviceInfo {
 
     @State private var _isVirtual: Bool?
 
+    /// The edge whose bar the platform stands a page's search on (`ToolbarEdge.searchEdge`).
+    @State var searchEdge = ToolbarEdge.top
+
     /// The processor architecture the application was compiled for and runs as - "arm64", "x86_64", "wasm32" -
     /// compiled in, never from a host.
     public let architecture = DeviceInfo.compiledArchitecture

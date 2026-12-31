@@ -20,7 +20,7 @@ final class UIKitTwoFingerTests: XCTestCase {
     /// A gesture taken away ends cancelled, not ended, at the total it reached, and the next begins afresh.
     func testAPinchOrARotationTakenAwayEndsCancelled() throws {
         let told = Told()
-        let host = UIKitRenderer.running(reducesMotion: false) {
+        let host = UIKitRuntime.running(reducesMotion: false) {
             Text("Two fingers")
                 .onPinchUpdated { told.pinches.append(($0.phase, $0.scale)) }
                 .onRotationUpdated { told.rotations.append(($0.phase, $0.angle)) }

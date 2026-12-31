@@ -27,11 +27,20 @@ public enum WinUIHost {
     ///     WinUIHost.run(linkSchemes: ["notes"])
     ///
     /// - Parameter linkSchemes: the schemes of the links the application opens - `notes://` - which it registers
-    ///   for the user as it starts; naming any makes it its one instance, a second start handing its link to the
-    ///   first.
+    ///   for the user as it starts, under its name, taking them from another copy of it; naming any makes it its one
+    ///   instance, a second start handing its link to the first.
     public static func run(linkSchemes: [String] = []) -> Never {
         var callbacks = WinUICallbacks.table
-        exit(linkSchemes.joined(separator: "\n").withCString { stateui_winui_run(&callbacks, $0) })
+        // The thread that starts the host is the one WinUI runs on.
+        let application = MainActor.assumeIsolated { WinUIEnvironment.application() }
+        let stale = WinUILinks.takingOver(
+            for: application.map { $0.packageName.isEmpty ? $0.name : $0.packageName } ?? "", schemes: linkSchemes)
+        let (schemes, name) = (linkSchemes.joined(separator: "\n"), application?.name ?? "")
+        exit(schemes.withCString { schemes in
+            name.withCString { name in
+                stale.joined(separator: "\n").withCString { stale in stateui_winui_run(&callbacks, schemes, name, stale) }
+            }
+        })
     }
 }
 
@@ -40,7 +49,7 @@ public enum WinUIHost {
 enum WinUICallbacks {
     static var table: StateUIWinUICallbacks {
         StateUIWinUICallbacks(
-            launched: { WinUIRenderer.launch() },
+            launched: { WinUIRuntime.launch() },
             turn: { MainActor.assumeIsolated { WinUIDoorbell.turn() } },
             frame: { MainActor.assumeIsolated { WinUIFrameClock.current?.frame() } },
             measure: { view, width, height, size in
@@ -56,25 +65,35 @@ enum WinUICallbacks {
             arrange: { view, width, height in
                 MainActor.assumeIsolated {
                     (WinUIView.find(view) as? WinUILayoutView)?.arrange(width: width, height: height)
-                    WinUIRenderer.shared?.runtime.frames.laidOut()
+                    WinUIRuntime.shared?.runtime.frames.laidOut()
                 }
             },
             clicked: { view in
                 MainActor.assumeIsolated { WinUIView.find(view)?.clicked() }
             },
             toggled: { view, on in
-                MainActor.assumeIsolated { (WinUIView.find(view) as? WinUIToggleView)?.onToggled?(on) }
+                MainActor.assumeIsolated { (WinUIView.find(view) as? WinUIToggleView)?.turned(on) }
             },
             valueChanged: { view, value in
-                MainActor.assumeIsolated { (WinUIView.find(view) as? WinUIValueView)?.onValueChanged?(value) }
+                MainActor.assumeIsolated {
+                    let control = WinUIView.find(view)
+                    if let divider = control as? WinUISplitDividerView { divider.adjust(to: value) }
+                    else { (control as? WinUIValueView)?.onValueChanged?(value) }
+                }
             },
             textChanged: { view, utf8, composing in
                 let text = utf8.map { String(cString: $0) } ?? ""
                 MainActor.assumeIsolated { (WinUIView.find(view) as? WinUITextInputView)?.typed(text, composing: composing) }
             },
+            selectionChanged: { view, start, length, composing in
+                MainActor.assumeIsolated {
+                    (WinUIView.find(view) as? WinUITextInputView)?
+                        .selectionMoved(start: Int(start), length: Int(length), composing: composing)
+                }
+            },
             promptTyped: { ticket, utf8, composing in
                 let words = utf8.map { String(cString: $0) } ?? ""
-                MainActor.assumeIsolated { WinUIRenderer.shared?.promptTyped(ticket: ticket, words, composing: composing) }
+                MainActor.assumeIsolated { WinUIRuntime.shared?.promptTyped(ticket: ticket, words, composing: composing) }
             },
             submitted: { view in
                 MainActor.assumeIsolated { (WinUIView.find(view) as? WinUITextInputView)?.onSubmitted?() }
@@ -82,7 +101,7 @@ enum WinUICallbacks {
             scrolled: { view, x, y in
                 MainActor.assumeIsolated {
                     (WinUIView.find(view) as? WinUIScrollerView)?.onScrolled?(Point(x: x, y: y))
-                    WinUIRenderer.shared?.runtime.frames.laidOut()
+                    WinUIRuntime.shared?.runtime.frames.laidOut()
                 }
             },
             held: { view, holding in
@@ -98,15 +117,16 @@ enum WinUICallbacks {
                 MainActor.assumeIsolated { WinUIView.find(view)?.presented(open) }
             },
             environmentChanged: {
-                MainActor.assumeIsolated { WinUIRenderer.shared?.environmentChanged() }
+                MainActor.assumeIsolated { WinUIRuntime.shared?.environmentChanged() }
             },
             heard: { view, what, phase, x, y, scale in
-                if what == .hold {
-                    return MainActor.assumeIsolated { WinUIView.find(view)?.heardHold() }
+                if what == .longPress {
+                    return MainActor.assumeIsolated { WinUIView.find(view)?.heardLongPress() }
                 }
                 if what == .tap {
                     return MainActor.assumeIsolated {
-                        WinUIView.find(view)?.heardTap(at: Point(x: x, y: y), time: .milliseconds(Int(phase)))
+                        WinUIView.find(view)?.heardTap(
+                            at: Point(x: x, y: y), time: .milliseconds(Int(phase)), byFinger: scale != 0)
                     }
                 }
                 if what == .buttonPress {
@@ -122,9 +142,9 @@ enum WinUICallbacks {
                 MainActor.assumeIsolated { WinUIView.find(view)?.heard(heard) }
             },
             pressed: { view, phase, x, y, inX, inY in
-                guard let phase = StateUIPressPhase(rawValue: phase) else { return }
-                MainActor.assumeIsolated {
-                    WinUIView.find(view)?.heardPress(phase, at: Point(x: x, y: y), inView: Point(x: inX, y: inY))
+                guard let phase = StateUIPressPhase(rawValue: phase) else { return false }
+                return MainActor.assumeIsolated {
+                    WinUIView.find(view)?.heardPress(phase, at: Point(x: x, y: y), inView: Point(x: inX, y: inY)) ?? false
                 }
             },
             answered: { ticket, accepted, utf8, chosen, failure in
@@ -133,7 +153,7 @@ enum WinUICallbacks {
                     ? HostQuestion.Given(chosen: Int(chosen)) : HostQuestion.Given(accepted: accepted, words: words)
                 let answer: Result<HostQuestion.Given, ActFailure> = failure.map { .failure(ActFailure(String(cString: $0))) }
                     ?? .success(given)
-                MainActor.assumeIsolated { WinUIRenderer.shared?.answered(ticket: ticket, answer) }
+                MainActor.assumeIsolated { WinUIRuntime.shared?.answered(ticket: ticket, answer) }
             },
             filesChosen: { ticket, count, paths, names, failure in
                 let files = (0..<Int(count)).compactMap { index -> ChosenFile? in
@@ -141,24 +161,24 @@ enum WinUICallbacks {
                     return ChosenFile(address: String(cString: path), name: String(cString: name))
                 }
                 let why = failure.map { String(cString: $0) }
-                MainActor.assumeIsolated { WinUIRenderer.shared?.fileToolkit.chose(ticket: ticket, files: files, failure: why) }
+                MainActor.assumeIsolated { WinUIRuntime.shared?.fileToolkit.chose(ticket: ticket, files: files, failure: why) }
             },
             fileRead: { ticket, bytes, length, failure in
                 let read = bytes.map { Array(UnsafeBufferPointer(start: $0, count: Int(length))) } ?? []
                 let why = failure.map { String(cString: $0) }
-                MainActor.assumeIsolated { WinUIRenderer.shared?.fileToolkit.read(ticket: ticket, bytes: read, failure: why) }
+                MainActor.assumeIsolated { WinUIRuntime.shared?.fileToolkit.read(ticket: ticket, bytes: read, failure: why) }
             },
             requestAnswered: { ticket, status, headers, body, length, failure in
                 let said = headers.map { String(cString: $0) } ?? ""
                 let read = body.map { Array(UnsafeBufferPointer(start: $0, count: Int(length))) } ?? []
                 let why = failure.map { String(cString: $0) }
                 MainActor.assumeIsolated {
-                    WinUIRenderer.shared?.network.answered(
+                    WinUIRuntime.shared?.network.answered(
                         ticket: ticket, status: Int(status), headers: said, body: read, failure: why)
                 }
             },
             launchAnswered: { ticket, taken in
-                MainActor.assumeIsolated { WinUIRenderer.shared?.fileToolkit.launched(ticket: ticket, taken: taken) }
+                MainActor.assumeIsolated { WinUIRuntime.shared?.fileToolkit.launched(ticket: ticket, taken: taken) }
             },
             dragHeard: { view, heard, words in
                 let said = words.map { String(cString: $0) } ?? ""
@@ -171,35 +191,59 @@ enum WinUICallbacks {
                 }
                 MainActor.assumeIsolated { WinUIView.find(view)?.heardDrag(.filesDropped(files)) }
             },
+            partDragged: { view, phase, x, y in
+                let told: GesturePhase = switch phase {
+                case StateUIGesturePhaseBegan: .began
+                case StateUIGesturePhaseChanged: .changed
+                case StateUIGesturePhaseEnded: .ended
+                default: .cancelled
+                }
+                MainActor.assumeIsolated { WinUIView.find(view)?.heardPart(told, at: Point(x: x, y: y)) }
+            },
             picked: { view, first, second, third in
                 MainActor.assumeIsolated { WinUIView.find(view)?.picked(first, second, third) }
             },
             colorChosen: { view, argb in
                 MainActor.assumeIsolated { WinUIView.find(view)?.colorChosen(argb) }
             },
-            menuChosen: { view, index in
-                MainActor.assumeIsolated { WinUIView.find(view)?.menuChosen(Int(index)) }
+            menuRetain: { pointer in
+                _ = Unmanaged<WinUIMenuActions>.fromOpaque(pointer!).retain()
+            },
+            menuRelease: { pointer in
+                Unmanaged<WinUIMenuActions>.fromOpaque(pointer!).release()
+            },
+            menuChosen: { view, pointer, index in
+                let actions = Unmanaged<WinUIMenuActions>.fromOpaque(pointer!).takeUnretainedValue()
+                MainActor.assumeIsolated {
+                    if WinUIView.find(view)?.acceptsMenuActions == true { actions.choose(Int(index)) }
+                }
             },
             focused: { view, focused in
                 MainActor.assumeIsolated { WinUIView.find(view)?.focusChanged(focused) }
             },
-            windowStateChanged: { window, minimized, activated in
+            focusMoved: {
+                MainActor.assumeIsolated { WinUIRuntime.shared?.focusMoved() }
+            },
+            windowStateChanged: { window, inBackground, activated in
                 MainActor.assumeIsolated {
-                    WinUIRenderer.shared?.windowStateChanged(number: window, minimized: minimized, activated: activated)
+                    WinUIRuntime.shared?.windowStateChanged(number: window, inBackground: inBackground, activated: activated)
                 }
             },
             windowClosed: { window in
-                MainActor.assumeIsolated { WinUIRenderer.shared?.windowClosed(number: window) }
+                MainActor.assumeIsolated { WinUIRuntime.shared?.windowClosed(number: window) }
             },
-            windowLaidOut: { _ in
-                MainActor.assumeIsolated { WinUIRenderer.shared?.runtime.frames.reportLaidOut() == true }
+            windowCloseRequested: { window in
+                MainActor.assumeIsolated { WinUIRuntime.shared?.windowCloseRequested(number: window) ?? true }
+            },
+            windowLaidOut: { window in
+                MainActor.assumeIsolated { WinUIRuntime.shared?.windowLaidOut(number: window) == true }
             },
             itemCell: { view, kind, cell in
                 // The relay's own out-parameter, and the panel it takes a reference of.
                 nonisolated(unsafe) let cell = cell
                 nonisolated(unsafe) var panel: StateUIObjectRef?
                 MainActor.assumeIsolated {
-                    guard let made = WinUIItemsList.owner(of: view)?.makeCell(item: kind == .item) else { return }
+                    guard let made = WinUIItemsListView.owner(of: view)?.makeCell(item: kind == .item) else { return }
                     cell?.pointee = made.number
                     panel = made.handle
                 }
@@ -207,36 +251,54 @@ enum WinUICallbacks {
             },
             itemHeld: { view, cell, utf8 in
                 let identity = utf8.map { String(cString: $0) } ?? ""
-                MainActor.assumeIsolated { WinUIItemsList.owner(of: view)?.held(identity, in: cell) }
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.held(identity, in: cell) }
             },
             itemLetGo: { view, cell in
-                MainActor.assumeIsolated { WinUIItemsList.owner(of: view)?.letGo(cell) }
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.letGo(cell) }
             },
-            itemsChose: { view, count, identities in
-                let chosen = (0..<Int(count)).compactMap { index -> String? in
+            itemsSelected: { view, count, identities in
+                let selected = (0..<Int(count)).compactMap { index -> String? in
                     guard let identity = identities?[index] else { return nil }
                     return String(cString: identity)
                 }
                 MainActor.assumeIsolated {
-                    WinUIItemsList.owner(of: view)?.chose(chosen)
+                    WinUIItemsListView.owner(of: view)?.selected(selected)
                 }
             },
             itemInvoked: { view, utf8 in
                 let identity = utf8.map { String(cString: $0) } ?? ""
-                MainActor.assumeIsolated { WinUIItemsList.owner(of: view)?.invoked(identity) }
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.invoked(identity) }
+            },
+            itemsReturn: { view in
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.returnPressed() }
+            },
+            itemTapped: { view, cell, run in
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.tapped(cell: cell, run: Int(run)) }
+            },
+            itemsUserScrolled: { view in
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.userScrolled() }
+            },
+            itemsBrought: { view in
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.brought() }
             },
             itemsShowing: { view, first, last in
-                MainActor.assumeIsolated { WinUIItemsList.owner(of: view)?.showing(Int(first)...Int(last)) }
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.showing(Int(first)...Int(last)) }
+            },
+            itemsColumns: { width, minimum, spacing, columns, column in
+                let count = ItemsGridArithmetic.columns(width: width, minimumItemWidth: minimum, spacing: spacing)
+                columns?.pointee = Int32(count)
+                column?.pointee = ItemsGridArithmetic.columnWidth(width: width, columns: count, spacing: spacing)
             },
             keyTaken: { view, key, modifiers in
                 MainActor.assumeIsolated {
                     (WinUIView.find(view) as? WinUITitleBarView)?.takesKey(key: key, modifiers: modifiers) == true
                 }
             },
-            hand: { view, phase, x, y, time, speedX, speedY in
+            hand: { view, phase, x, y, time, velocityX, velocityY in
                 MainActor.assumeIsolated {
-                    let speed = speedX.isNaN || speedY.isNaN ? nil : Point(x: speedX, y: speedY)
-                    return WinUIView.find(view)?.heardHand(phase: phase, moved: Point(x: x, y: y), at: time, speed: speed)
+                    let velocity = velocityX.isNaN || velocityY.isNaN ? nil : Point(x: velocityX, y: velocityY)
+                    return WinUIView.find(view)?.heardHand(phase: phase, moved: Point(x: x, y: y), at: time,
+                        velocity: velocity)
                         == true
                 }
             },
@@ -259,8 +321,13 @@ enum WinUICallbacks {
             linkOpened: { address in
                 guard let address else { return }
                 let opened = String(cString: address)
-                MainActor.assumeIsolated { WinUIRenderer.shared?.openLinks([opened]) }
+                MainActor.assumeIsolated { WinUIRuntime.shared?.openLinks([opened]) }
             },
-            layoutDidNotSettle: { Complaints.say(LayoutComplaint.didNotSettle(on: "Windows")) })
+            layoutDidNotSettle: { Complaints.say(LayoutComplaint.didNotSettle(on: "Windows")) },
+            pictureDrawn: { view, width, height, made in
+                MainActor.assumeIsolated {
+                    (WinUIView.find(view) as? WinUIImageView)?.drawn(Size(width: width, height: height), made: made)
+                }
+            })
     }
 }

@@ -9,19 +9,24 @@
     /// A tap: its place in a quick run of taps, from 1; 0 for a press assistive technology made.
     case tap(run: Int)
 
-    /// A press held as long as the view's hold waits, before it moved as far as a drag.
-    case hold
+    /// A long press: a press held as long as the view waits for one, before it moved as far as a drag.
+    case longPress
 
     /// A press on a view that hears taps, as a button takes one (`ButtonPress`): its phase, where it stands in points
     /// of the view, the view's size, and whether a finger presses - which stands over the view a little beyond it.
-    case press(GesturePhase, at: Point, size: LayoutSize, byFinger: Bool)
+    case press(GesturePhase, at: Point, size: Size, byFinger: Bool)
 
     /// The pointer over the view: the View tier's event, where it is, in points of the view, and whether a finger
     /// is the pointer - which presses and lets go, and hovers over nothing.
-    case pointer(Event, Point, byFinger: Bool = false)
+    case pointer(EventKey, Point, byFinger: Bool = false)
 
     /// A press dragged: its phase, how far it has moved since it began, and where it began, in the view's points.
     case drag(GesturePhase, x: Double, y: Double, from: Point)
+
+    /// The value a view carries dragged with it: its phase, and where the pointer stands in the window, as a frame says a corner
+    /// there; nil for where it stood last.
+    /// Design: docs/design/host/runtime.md#a-private-value-dragged-inside-a-surface
+    case valueDragged(GesturePhase, at: Point?)
 
     /// A pinch: its phase, its scale since the last step, and where, as shares of the view's size.
     case pinch(GesturePhase, scale: Double, at: Point)
@@ -41,7 +46,7 @@
     /// it since the last report, as it lifts its speed, per second, where the platform tells one, when the platform
     /// says it happened, in the frame clock's milliseconds, where it says so, and - a press beginning - where it
     /// went down, in points of the view.
-    case hand(GesturePhase, moved: Point, speed: Point?, at: Double? = nil, point: Point? = nil)
+    case hand(GesturePhase, moved: Point, velocity: Point?, at: Double? = nil, point: Point? = nil)
 
     /// A wheel's step over a layout: how far it moved what is under the hand - a stream of them, a trackpad's.
     case wheel(Point)
@@ -63,7 +68,7 @@
     case dragLeft
 
     /// A drag between views was let go over the view, carrying these words.
-    case dropped(String)
+    case textDropped(String)
 
     /// Files the user dragged from the system were let go over the view - every one of them, of whatever kind.
     case filesDropped([ChosenFile])
@@ -103,15 +108,18 @@
     /// Two fingers turning: over a layout that `rotates`.
     public static let rotations = Hearing(rawValue: 1 << 5)
 
-    /// A press held.
-    public static let holds = Hearing(rawValue: 1 << 6)
+    /// A long press.
+    public static let longPresses = Hearing(rawValue: 1 << 6)
+
+    /// Presses watched as they stand and move, taken from nobody: no tap comes of them.
+    public static let presses = Hearing(rawValue: 1 << 7)
 
     /// Each kind of input on its own.
-    public static let kinds: [Hearing] = [.taps, .pointer, .drags, .pinches, .hand, .rotations, .holds]
+    public static let kinds: [Hearing] = [.taps, .pointer, .drags, .pinches, .hand, .rotations, .longPresses, .presses]
 }
 
 /// A pinch's steps: each step's scale since the last, of a pinch a toolkit tells as its whole scale.
-@_spi(Host) public struct PinchStep: Sendable {
+@_spi(Host) public struct PinchSteps: Sendable {
     private var last = 1.0
 
     /// A pinch not begun.

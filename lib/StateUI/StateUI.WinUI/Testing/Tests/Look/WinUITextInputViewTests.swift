@@ -16,7 +16,7 @@ final class WinUITextInputViewTests: XCTestCase {
     func testASearchBoxDrawsItsPlaceholderInItsColor() throws {
         try onUIThread {
             let color = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     SearchField(State(wrappedValue: "").projectedValue)
                         .placeholder("MMMM")
@@ -41,12 +41,12 @@ final class WinUITextInputViewTests: XCTestCase {
     /// centered.
     func testAColoredPlaceholderStandsWhereTheWordsDo() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     TextField(State(wrappedValue: "").projectedValue)
                         .placeholder("MMMM")
                         .placeholderColor(Color(red: 255, green: 0, blue: 0))
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                         .width(300)
                 }
             }
@@ -62,7 +62,7 @@ final class WinUITextInputViewTests: XCTestCase {
     /// WinUI lays it out as tall as it is placed, on the window's pixels at any scale.
     func testAnEditorThatDoesNotGrowStandsALineTall() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     TextEditor(State(wrappedValue: "").projectedValue).growsWithText(true).width(300)
                     TextEditor(State(wrappedValue: "One\nTwo\nThree").projectedValue).width(300)
@@ -97,5 +97,23 @@ final class WinUITextInputViewTests: XCTestCase {
         let drawn = zip(points, view.pixels(at: points)).filter { matches($1) }.map(\.0.0)
         guard let first = drawn.min(), let last = drawn.max() else { return nil }
         return first...last
+    }
+
+    /// An outline nought wide is none at all, the template's frame neither; a field nothing outlines keeps WinUI's.
+    func testAnOutlineNoughtWideTakesWinUIsOwnFrameAway() {
+        onUIThread {
+            let words = State(wrappedValue: "")
+            let host = WinUIRuntime.running {
+                VStack {
+                    TextField(words.projectedValue).width(120).alignment(horizontal: .start)
+                    TextField(words.projectedValue).lineWidth(0).width(120).alignment(horizontal: .start)
+                }
+            }
+            let fields = host.views(WinUITextFieldView.self)
+            let thickness = { (view: WinUIView) in WinUIStrings.read { stateui_winui_read(view.handle, "borderThickness", $0, $1) } }
+            host.settle { fields.count == 2 && thickness(fields[1]).hasPrefix("0") }
+            XCTAssertTrue(thickness(fields[1]).hasPrefix("0"), "no frame: \(thickness(fields[1]))")
+            XCTAssertFalse(thickness(fields[0]).hasPrefix("0"), "WinUI's own: \(thickness(fields[0]))")
+        }
     }
 }

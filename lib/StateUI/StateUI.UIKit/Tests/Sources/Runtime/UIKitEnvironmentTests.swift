@@ -16,7 +16,7 @@ final class UIKitEnvironmentTests: XCTestCase {
     @MainActor
     func testTheThemeIsFollowedOnAConnectedScene() throws {
         let scene = try XCTUnwrap(TestScene.scene)
-        let host = UIKitRenderer.running { Text("Themed") }
+        let host = UIKitRuntime.running { Text("Themed") }
         defer { host.finish() }
         XCTAssertTrue(host.environment.followedSceneForTesting === scene)
 
@@ -31,19 +31,35 @@ final class UIKitEnvironmentTests: XCTestCase {
     @MainActor
     func testTheThemeIsTheScenes() throws {
         let scene = try XCTUnwrap(TestScene.scene)
-        let host = UIKitRenderer.running { Text("Themed") }
+        let host = UIKitRuntime.running { Text("Themed") }
         defer {
             scene.traitOverrides.remove(UITraitUserInterfaceStyle.self)
             host.finish()
         }
 
         scene.traitOverrides.userInterfaceStyle = .dark
-        host.settle { StandardEnvironment.application.info.colorScheme == .dark }
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .dark)
+        host.settle { StandardEnvironment.application.info.theme == .dark }
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .dark)
 
         scene.traitOverrides.userInterfaceStyle = .light
-        host.settle { StandardEnvironment.application.info.colorScheme == .light }
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .light)
+        host.settle { StandardEnvironment.application.info.theme == .light }
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .light)
+    }
+
+    /// The color UIKit writes words in is stated for both themes: `.label`, as the light and the dark theme draw it.
+    @MainActor
+    func testTheWordsColorIsTheLabelOfEitherTheme() throws {
+        let host = UIKitRuntime.running { Text("Words") }
+        defer { host.finish() }
+        host.settle { HostBoundary.statedTextColor(for: .dark) != nil }
+        for (style, theme) in [(UIUserInterfaceStyle.light, Theme.light), (.dark, .dark)] {
+            var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            UIColor.label.resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+                .getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            XCTAssertEqual(
+                HostBoundary.statedTextColor(for: theme),
+                Color(fractions: (Double(red), Double(green), Double(blue), Double(alpha))), "\(theme)")
+        }
     }
 
     /// A window the user is not in stands inactive: iPadOS keeps every window on screen active and dims those behind
@@ -51,7 +67,7 @@ final class UIKitEnvironmentTests: XCTestCase {
     @MainActor
     func testAWindowDimmedBehindAnotherStandsInactive() throws {
         let scene = try XCTUnwrap(TestScene.scene)
-        let host = UIKitRenderer.running { Text("Behind") }
+        let host = UIKitRuntime.running { Text("Behind") }
         defer {
             scene.traitOverrides.remove(UITraitActiveAppearance.self)
             host.finish()
@@ -82,7 +98,7 @@ final class UIKitEnvironmentTests: XCTestCase {
         }
         environment.reportDisplay(of: scene)
         XCTAssertEqual(display.orientation, .portrait)
-        XCTAssertEqual(display.rotation, .rotation0)
+        XCTAssertEqual(display.rotation, .none)
         let (width, height) = (display.width, display.height)
 
         Self.turn(scene, to: .landscapeRight)
@@ -91,7 +107,7 @@ final class UIKitEnvironmentTests: XCTestCase {
         }
         environment.reportDisplay(of: scene)
         XCTAssertEqual(display.orientation, .landscape)
-        XCTAssertEqual(display.rotation, .rotation90)
+        XCTAssertEqual(display.rotation, .quarter)
         XCTAssertEqual([display.width, display.height], [height, width])
     }
 
@@ -106,12 +122,12 @@ final class UIKitEnvironmentTests: XCTestCase {
             throw XCTSkip("iOS turns this scene with the device alone, as it does an iPad's")
         }
         let heard = Received<[Bool]>()
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.steelBlue)
             }
-                .onFrameChanged { room in
+                .samples(\.layoutFrame) { room in
                     heard.values.append([
                         room.width > room.height, StandardEnvironment.device.display.orientation == .landscape,
                     ])
@@ -150,19 +166,20 @@ final class UIKitEnvironmentTests: XCTestCase {
     @MainActor
     func testTheLocaleReportedIsTheUsers() {
         let locale = StandardEnvironment.locale
-        let before = HostLocaleInfo(
+        let before = HostUserLocale(
             language: locale.language, timeZone: locale.timeZone,
             uses24HourClock: locale.uses24HourClock, firstDayOfWeek: locale.firstDayOfWeek,
             isMetric: locale.isMetric, writingDirection: locale.writingDirection, languages: locale.languages)
-        defer { HostBoundary.setLocaleInfo(before) }
+        defer { HostBoundary.setUserLocale(before) }
         locale.language = nil
         locale.writingDirection = .rightToLeft
 
         UIKitEnvironment(core: CoreLink()).reportLocale()
 
-        XCTAssertEqual(locale.language, LocaleTag(Locale.current.identifier(.bcp47)))
+        XCTAssertEqual(locale.language, LanguageTag(Locale.current.identifier(.bcp47)))
         XCTAssertEqual(locale.language?.language, Locale.current.language.languageCode?.identifier)
-        XCTAssertEqual(locale.languages, Locale.preferredLanguages.map { LocaleTag($0) }, "the user's languages, in order")
+        XCTAssertEqual(locale.languages, Locale.preferredLanguages.map { LanguageTag($0) },
+            "the user's languages, in order")
         XCTAssertFalse(locale.languages.isEmpty)
         XCTAssertEqual(locale.timeZone?.identifier, TimeZone.current.identifier)
         XCTAssertEqual(
@@ -177,14 +194,14 @@ final class UIKitEnvironmentTests: XCTestCase {
         let battery = StandardEnvironment.device.battery
         let before = HostBatteryInfo(
             chargeLevel: battery.chargeLevel, state: battery.state, powerSource: battery.powerSource,
-            energySaverStatus: battery.energySaverStatus)
+            energySaver: battery.energySaver)
         defer { HostBoundary.setBatteryInfo(before) }
         battery.state = .unknown
 
         UIKitEnvironment(core: CoreLink()).reportBattery()
 
         XCTAssertNotEqual(battery.state, .unknown)
-        XCTAssertNotEqual(battery.energySaverStatus, .unknown)
+        XCTAssertNotEqual(battery.energySaver, .unknown)
         if battery.state == .notPresent {
             XCTAssertNil(battery.chargeLevel)
         } else {

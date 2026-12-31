@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+@_spi(Host) import StateUIHost
 import CStateUIGTK
 
 /// A control that stands on or off - a switch, a check box - and the turn the user makes, told through one road.
@@ -13,9 +14,20 @@ class GTKToggleView: GTKView {
     /// The widget that turns: the view's own, or the switch in a switch's row.
     let control: GTKWidget
 
-    /// Makes the view of `widget`, whose `control` notifies `property` as it turns.
-    init(_ widget: GTKWidget, control: GTKWidget, turning property: String) {
+    /// The form it is made as.
+    let form: ToggleForm
+
+    /// The layout its content stands in, where its words stand; nil for a toggle made for its words.
+    /// Design: docs/design/host/layout.md#a-toggles-content
+    let contentLayout: GTKSingleChildView?
+
+    /// Makes the view of `widget` in `form`, whose `control` notifies `property` as it turns; `holdsContent` makes it
+    /// for the views it stands in place of its words.
+    init(_ widget: GTKWidget, form: ToggleForm, control: GTKWidget, turning property: String, holdsContent: Bool = false) {
         self.control = control
+        self.form = form
+        contentLayout = holdsContent ? GTKSingleChildView() : nil
+        if let contentLayout { gtk_widget_add_css_class(contentLayout.widget, GTKStyleSheet.buttonContent) }
         super.init { _ in widget }
         connectNotify(UnsafeMutableRawPointer(control), property, number: number) { _, _, data in
             MainActor.assumeIsolated {
@@ -32,6 +44,38 @@ class GTKToggleView: GTKView {
 
     /// Turns the control on or off.
     func setOn(_ on: Bool) {}
+
+    /// Turns it as the user's click does: the control flips and reports the turn.
+    func turnAsTheUser() {
+        guard gtk_widget_is_sensitive(control) != 0 else { return }
+        _ = gtk_widget_activate(control)
+    }
+
+    /// The words beside it, in their look: each form stands them its own way - in sight where `wordsShown`.
+    func setCaption(_ text: String, look: TextLook) {}
+
+    /// The words last given.
+    var words = ""
+
+    /// What it shows of its words - and, a button, of its picture; words out of sight name it still
+    /// (`MountedElement.accessibilityDescription`).
+    private(set) var face = ToggleFace<HostPicture>(said: nil, form: .button, hasText: true)
+
+    /// Whether its words stand in sight.
+    var wordsShown: Bool {
+        var face = face
+        face.hasText = !words.isEmpty
+        return face.shown.text
+    }
+
+    /// Shows its words - and its picture - as `face` says.
+    func setFace(_ face: ToggleFace<HostPicture>) {
+        self.face = face
+        showWords()
+    }
+
+    /// Shows its words as its face says: each form its own way.
+    func showWords() {}
 
     override func detach() {
         super.detach()

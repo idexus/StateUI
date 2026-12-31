@@ -1,25 +1,29 @@
 Button
+  address
   background
+  contentMode
   fontAttributes
   fontFamily
   fontSize
   fontWeight
   icon
-  iconPosition
+  iconSide
+  iconSize
   iconSpacing
   isFontAutoScalingEnabled
+  kind
+  letterSpacing
   lineBreak
   lineWidth
   padding
   role
   shape
-  showsText
+  shows
   stroke
   text
   textCase
   textColor
-  textStyle
-  tracking
+  textRole
   clicked()
   pressed()
   released()
@@ -34,13 +38,6 @@ Capsule
   lineCap
   lineWidth
   stroke
-CheckBox
-  isOn
-  text
-  textCase
-  textColor
-  tint
-  toggled()
 ColorPicker
   choosesOpacity
   color
@@ -59,11 +56,6 @@ Ellipse
   lineCap
   lineWidth
   stroke
-Fill
-  background
-  lineWidth
-  shape
-  stroke
 Grid
   background
   clipsContent
@@ -76,21 +68,11 @@ Grid
   rows
   shape
   stroke
-HStack
-  background
-  clipsContent
-  letsInputThrough
-  lineAlignment
-  lineWidth
-  padding
-  rowSpacing
-  shape
-  spacing
-  stroke
-  wraps
 Image
   contentMode
+  isAnimating
   source
+  tint
 ItemsView
   endReachedWithin
   isRefreshEnabled
@@ -101,9 +83,16 @@ ItemsView
   selectionMode
   endReached()
   itemActivated()
-  realizedChanged()
+  itemsReachChanged()
   refreshRequested()
   selectedItemsChanged()
+Layout
+  background
+  clipsContent
+  letsInputThrough
+  lineWidth
+  shape
+  stroke
 Line
   contentMode
   dash
@@ -114,40 +103,27 @@ Line
   lineWidth
   stroke
   to
-Link
-  address
-  text
-  textCase
-  textColor
-  clicked()
 Map
+  imagery
   isScrollEnabled
   isZoomEnabled
-  kind
   region
   showsTraffic
   showsUserLocation
-  locationTapped()
-Marker
-  kind
+  locationClicked()
+MapMarker
   location
+  role
   subtitle
-  title
+  text
   detailsClicked()
   selected()
-MotionLayout
-  background
-  clipsContent
-  letsInputThrough
-  lineWidth
-  shape
-  stroke
 Path
   contentMode
   dash
   dashPhase
-  data
   fill
+  geometry
   geometryTransform
   lineCap
   lineJoin
@@ -160,12 +136,16 @@ Picker
   fontSize
   fontWeight
   horizontalTextAlignment
+  iconSides
+  icons
   isFontAutoScalingEnabled
+  optionNumbers
   options
   placeholder
   selectedIndex
+  shows
   textColor
-  textStyle
+  textRole
   tint
   closed()
   opened()
@@ -211,13 +191,14 @@ Rectangle
   lineWidth
   miterLimit
   stroke
+SafeAreaInset
 ScrollView
-  axes
   background
   horizontalScrollIndicator
   isRefreshEnabled
   isRefreshing
   lineWidth
+  orientations
   padding
   scrollOffset
   shape
@@ -226,7 +207,6 @@ ScrollView
   refreshRequested()
   scrollStopped()
 SearchField
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -241,14 +221,16 @@ SearchField
   maximumLength
   placeholder
   placeholderColor
-  selectionLength
+  selection
   shape
+  showsClearButton
   stroke
   submitLabel
   text
   textCase
   textColor
-  textStyle
+  textRole
+  selectionChanged()
   submitted()
   textChanged()
 Separator
@@ -260,27 +242,56 @@ Slider
   pressed()
   released()
   valueChanged()
-Space
+Spacer
   background
   lineWidth
+  preferredHeight
+  preferredWidth
   shape
   stroke
 Spinner
   isAnimating
   tint
+SplitDivider
+  after
+  contextChanged()
+SplitView
+  adjustments
+  background
+  clipsContent
+  dividerLook
+  dividerThickness
+  letsInputThrough
+  lineWidth
+  orientation
+  padding
+  shape
+  stroke
+  resized()
+Stack
+  background
+  clipsContent
+  letsInputThrough
+  lineAlignment
+  lineSpacing
+  lineWidth
+  orientation
+  padding
+  shape
+  spacing
+  stroke
+  wraps
 Stepper
   maximum
   minimum
   step
   value
   valueChanged()
-Switch
-  isOn
-  text
-  textCase
-  textColor
-  tint
-  toggled()
+Surface
+  background
+  lineWidth
+  shape
+  stroke
 Text
   background
   fontAttributes
@@ -289,6 +300,7 @@ Text
   fontWeight
   horizontalTextAlignment
   isFontAutoScalingEnabled
+  letterSpacing
   lineBreak
   lineHeight
   maximumLines
@@ -297,11 +309,9 @@ Text
   textCase
   textColor
   textDecorations
-  textStyle
-  tracking
+  textRole
   verticalTextAlignment
 TextEditor
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -317,16 +327,16 @@ TextEditor
   maximumLength
   placeholder
   placeholderColor
-  selectionLength
+  selection
   shape
   stroke
   text
   textCase
   textColor
-  textStyle
+  textRole
+  selectionChanged()
   textChanged()
 TextField
-  cursorPosition
   fontAttributes
   fontFamily
   fontSize
@@ -342,7 +352,7 @@ TextField
   maximumLength
   placeholder
   placeholderColor
-  selectionLength
+  selection
   shape
   showsClearButton
   stroke
@@ -350,21 +360,45 @@ TextField
   text
   textCase
   textColor
-  textStyle
+  textRole
+  selectionChanged()
   submitted()
   textChanged()
 TimePicker
   time
   timeChanged()
-VStack
+Toggle
   background
-  clipsContent
-  letsInputThrough
+  fontAttributes
+  fontFamily
+  fontSize
+  fontWeight
+  icon
+  iconSide
+  iconSize
+  iconSpacing
+  isFontAutoScalingEnabled
+  isOn
   lineWidth
   padding
   shape
-  spacing
+  shows
   stroke
+  text
+  textCase
+  textColor
+  textRole
+  tint
+  toggled()
+Toolbar
+  barBackground
+  barForegroundColor
+  barItemLook
+ToolbarSearchField
+  placeholder
+  submitLabel
+  text
+  submitted()
 WebView
   source
   userAgent
@@ -378,9 +412,12 @@ ZStack
   clipsContent
   letsInputThrough
   lineWidth
+  localDropRefused
+  localDropScope
   padding
   shape
   stroke
+  localDropUpdated()
 (every element)
   accessibilityActions
   accessibilityHeading
@@ -394,18 +431,20 @@ ZStack
   area
   dragText
   droppedFileTypes
-  frame
   gridColumn
   gridColumnSpan
   gridRow
   gridRowSpan
   height
-  holdDuration
   horizontalAlignment
+  interaction
   isDraggable
   isEnabled
   isVisible
   keysTaken
+  layoutFrame
+  localDragScope
+  longPressDuration
   margin
   maximumHeight
   maximumWidth
@@ -413,19 +452,22 @@ ZStack
   minimumWidth
   opacity
   panTouchCount
-  panXChannel
-  panYChannel
   pivotX
   pivotY
+  presentationFrame
   rotation
   rotationX
   rotationY
   scale
   scaleX
   scaleY
+  splitLength
   swipeDirections
   swipeThreshold
   tapCount
+  transition
+  transitionID
+  transitionScope
   translationX
   translationY
   verticalAlignment
@@ -433,16 +475,17 @@ ZStack
   zIndex
   accessibilityActionPerformed()
   accessibilityAdjusted()
+  dismissed()
   dragEnded()
   dragEntered()
   dragExited()
   dragStarting()
-  dropped()
   filesDropped()
-  frameChanged()
-  held()
+  focusWithinChanged()
+  heldChanged()
   isFocusedChanged()
   keyPressed()
+  longPressed()
   panUpdated()
   pinchUpdated()
   pointerEntered()
@@ -453,6 +496,7 @@ ZStack
   rotationUpdated()
   swiped()
   tapped()
+  textDropped()
 (acts)
   alert()
   announce()
@@ -472,16 +516,18 @@ ZStack
   openFiles()
   persistSceneValue()
   persistValue()
+  presentationSample()
   prompt()
   readClipboard()
   readFile()
   reload()
+  replaceFile()
   saveFile()
   scrollTo()
   sendRequest()
   share()
   unfocus()
   useAccentColor()
-  useColorScheme()
+  useTheme()
   utcOffset()
   writeClipboard()

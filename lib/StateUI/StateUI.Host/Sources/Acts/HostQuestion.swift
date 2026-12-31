@@ -37,7 +37,7 @@
     public let cancel: String?
 
     /// The caption of the button cancelling a confirmation, a choice or a prompt, which always offer one: `cancel`.
-    public var cancelling: String { cancel ?? standingCancel }
+    public var cancelCaption: String { cancel ?? standingCancel }
 
     /// The library's own cancelling word, as the question was asked.
     private let standingCancel: String
@@ -83,8 +83,8 @@
         if kind == .chooseAction {
             message = nil
             accept = own.accept
-            let offered = arguments.count > 1 ? [String](propValue: arguments[1]) ?? [] : []
-            let dangerous = arguments.count > 2 ? Int(propValue: arguments[2]) : nil
+            let offered = arguments.count > 1 ? [String](memberValue: arguments[1]) ?? [] : []
+            let dangerous = arguments.count > 2 ? Int(memberValue: arguments[2]) : nil
             choices = offered
             destructive = dangerous.flatMap { offered.indices.contains($0) ? $0 : nil }
             cancel = text(3) ?? own.cancel
@@ -97,8 +97,8 @@
         }
         placeholder = kind == .prompt ? text(4) : nil
         maximumLength = kind == .prompt && arguments.count > 5
-            ? Int(propValue: arguments[5]).flatMap { $0 > 0 && $0 <= Int(Int32.max) ? $0 : nil } : nil
-        purpose = kind == .prompt && arguments.count > 6 ? InputPurpose(propValue: arguments[6]) ?? .automatic : .automatic
+            ? Int(memberValue: arguments[5]).flatMap { $0 > 0 && $0 <= Int(Int32.max) ? $0 : nil } : nil
+        purpose = kind == .prompt && arguments.count > 6 ? InputPurpose(memberValue: arguments[6]) ?? .automatic : .automatic
         words = kind == .prompt ? text(7) ?? "" : ""
     }
 
@@ -108,8 +108,8 @@
     public var buttons: [(caption: String, role: QuestionButton)] {
         switch kind {
         case .alert: [(accept, .accept)]
-        case .confirm, .prompt: [(accept, .accept), (cancelling, .cancel)]
-        case .chooseAction: choices.enumerated().map { ($1, .action($0)) } + [(cancelling, .cancel)]
+        case .confirm, .prompt: [(accept, .accept), (cancelCaption, .cancel)]
+        case .chooseAction: choices.enumerated().map { ($1, .action($0)) } + [(cancelCaption, .cancel)]
         }
     }
 
@@ -154,46 +154,47 @@
 
     /// The act's answer: a confirmation's yes or no; a choice's place - of an action it offers - or a prompt's words,
     /// cut to its bound, where the user accepted, nothing where not; an alert's nothing.
-    public func answer(_ given: Given) -> [HostValue] {
+    public func answer(_ given: Given) -> [MemberValue] {
         switch kind {
         case .alert: []
         case .confirm: [.bool(given.accepted)]
         case .chooseAction:
-            [(given.accepted ? given.chosen.flatMap { choices.indices.contains($0) ? $0 : nil } : nil).propValue]
+            [(given.accepted ? given.chosen.flatMap { choices.indices.contains($0) ? $0 : nil } : nil).memberValue]
         case .prompt:
-            [(given.accepted ? given.words.map { InputWords.cut($0, toBound: maximumLength) ?? $0 } : nil).propValue]
+            [(given.accepted ? given.words.map { InputWordsArithmetic.cut($0,
+                toBound: maximumLength) ?? $0 } : nil).memberValue]
         }
     }
 }
 
 /// Questions for the user, one at a time: each under a ticket of its own across the process - so an answer after
 /// its runtime has gone answers nothing of another's - the first asked showing, the next once it is answered.
-@_spi(Host) @MainActor public final class QuestionQueue<Question> {
-    private var waiting: [(ticket: Int64, question: Question)] = []
+@_spi(Host) @MainActor public final class QuestionQueue<ShownQuestion> {
+    private var waiting: [(ticket: Int64, question: ShownQuestion)] = []
 
     /// No question waiting.
     public init() {}
 
     /// Asks `question`: its ticket, and whether it shows now - none before it waits.
-    public func ask(_ question: Question) -> (ticket: Int64, showsNow: Bool) {
+    public func ask(_ question: ShownQuestion) -> (ticket: Int64, showsNow: Bool) {
         let ticket = HostNumbers.next()
         waiting.append((ticket, question))
         return (ticket, waiting.count == 1)
     }
 
     /// The question showing now - the first waiting - with its ticket; nil where none waits.
-    public var first: (ticket: Int64, question: Question)? {
+    public var first: (ticket: Int64, question: ShownQuestion)? {
         waiting.first
     }
 
     /// The ticket of the first question waiting that `matches` picks; nil where none does.
-    public func ticket(where matches: (Question) -> Bool) -> Int64? {
+    public func ticket(where matches: (ShownQuestion) -> Bool) -> Int64? {
         waiting.first { matches($0.question) }?.ticket
     }
 
     /// The question under `ticket` was answered: it, and the next question to show now; nil where none waits under
     /// that ticket.
-    public func answered(_ ticket: Int64) -> (question: Question, next: Question?)? {
+    public func answered(_ ticket: Int64) -> (question: ShownQuestion, next: ShownQuestion?)? {
         guard let index = waiting.firstIndex(where: { $0.ticket == ticket }) else { return nil }
         let question = waiting.remove(at: index).question
         return (question, index == 0 ? waiting.first?.question : nil)

@@ -7,11 +7,11 @@
 @MainActor
 protocol LanguageSpeaking: AnyObject {
     /// The language in use.
-    var spokenLanguage: LocaleTag { get }
+    var spokenLanguage: LanguageTag { get }
 }
 
 extension Localization: LanguageSpeaking {
-    var spokenLanguage: LocaleTag { resolvedLanguage.rawValue }
+    var spokenLanguage: LanguageTag { resolvedLanguage.rawValue }
 }
 
 extension Node {
@@ -20,6 +20,6 @@ extension Node {
         guard let speaking = environments.last(where: { $0.object is any LanguageSpeaking })?.object
             as? any LanguageSpeaking
         else { return }
-        readsWhenDescribed { node in node.write(LanguageElementContract.language, speaking.spokenLanguage) }
+        readsWhenDescribed(of: speaking, writing: nil) { node in node.write(LanguageElementContract.language, speaking.spokenLanguage) }
     }
 }

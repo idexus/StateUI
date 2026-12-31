@@ -56,19 +56,19 @@ final class WindowTests: XCTestCase {
         let node = Node.window(Home(), session: desktop()).built
 
         XCTAssertEqual(node.type, "Window")
-        XCTAssertEqual(node.props["Window.title"], .string("My Application"))
-        XCTAssertEqual(node.props["Window.width"], .number(1200))
-        XCTAssertEqual(node.props["Window.height"], .number(800))
-        XCTAssertEqual(node.props["Window.minimumWidth"], .number(600))
-        XCTAssertEqual(node.props["Window.minimumHeight"], .number(400))
-        XCTAssertEqual(node.props["x"], .number(100))
-        XCTAssertEqual(node.props["y"], .number(100))
+        XCTAssertEqual(node.properties["Window.title"], .string("My Application"))
+        XCTAssertEqual(node.properties["Window.width"], .number(1200))
+        XCTAssertEqual(node.properties["Window.height"], .number(800))
+        XCTAssertEqual(node.properties["Window.minimumWidth"], .number(600))
+        XCTAssertEqual(node.properties["Window.minimumHeight"], .number(400))
+        XCTAssertEqual(node.properties["x"], .number(100))
+        XCTAssertEqual(node.properties["y"], .number(100))
     }
 
     /// The bar's look is values an arrangement declares on itself - no child of the window and nothing in its
     /// session.
     func testAnArrangementDeclaresItsBarAsValues() {
-        let node = SplitView {
+        let node = SidebarView {
             AnyView(node: label("menu"))
         } detail: {
             AnyView(node: label("detail"))
@@ -78,8 +78,8 @@ final class WindowTests: XCTestCase {
         .barForegroundColor(.white)
         .node
 
-        XCTAssertNotNil(node.props["barBackground"])
-        XCTAssertNotNil(node.props["barForegroundColor"])
+        XCTAssertNotNil(node.properties["barBackground"])
+        XCTAssertNotNil(node.properties["barForegroundColor"])
         XCTAssertEqual(node.children.count, 2, "its two pages alone: values, not declarations")
     }
 
@@ -98,8 +98,8 @@ final class WindowTests: XCTestCase {
         XCTAssertEqual(overlay.type, .overlay)
         let layers = try XCTUnwrap(overlay.children.first)
         XCTAssertEqual(layers.type, .zStack)
-        XCTAssertEqual(layers.props["letsInputThrough"], .bool(true))
-        XCTAssertEqual(layers.children.map { $0.props["text"] }, [.string("banner"), .string("toast")])
+        XCTAssertEqual(layers.properties["letsInputThrough"], .bool(true))
+        XCTAssertEqual(layers.children.map { $0.properties["text"] }, [.string("banner"), .string("toast")])
     }
 
     /// An overlay keeps its element as another comes and goes: the one standing second stays itself as the first is
@@ -123,7 +123,7 @@ final class WindowTests: XCTestCase {
     func testTheTwoBranchesOfAnIfInADeclarationAreDifferentElements() {
         func tree(editing: Bool) -> Node {
             AnyView(node: label("home"))
-                .titleView {
+                .safeAreaInset(edge: .bottom) {
                     if editing {
                         TextField("name")
                     } else {
@@ -164,8 +164,8 @@ final class WindowTests: XCTestCase {
 
         let node = Node.window(Home(), session: session).built
 
-        XCTAssertEqual(node.props["Window.maximumWidth"], .number(1600))
-        XCTAssertEqual(node.props["Window.maximumHeight"], .number(1200))
+        XCTAssertEqual(node.properties["Window.maximumWidth"], .number(1600))
+        XCTAssertEqual(node.properties["Window.maximumHeight"], .number(1200))
     }
 
     /// A window whose session says nothing about its size sends nothing about
@@ -178,7 +178,7 @@ final class WindowTests: XCTestCase {
 
         let node = Node.window(Home(), session: session).built
 
-        XCTAssertEqual(node.propNames, ["Window.title"])
+        XCTAssertEqual(node.propertyKeys, ["Window.title"])
     }
 
     /// The page is still the child, whatever else the window carries - the
@@ -195,8 +195,8 @@ final class WindowTests: XCTestCase {
     func testTheSessionsSizeIsTheWindowsProperties() {
         let patch = Renders().render(Node.window(Home(), session: desktop()))
 
-        XCTAssertEqual(patch.props["Window.width"], .number(1200))
-        XCTAssertEqual(patch.props["Window.minimumHeight"], .number(400))
+        XCTAssertEqual(patch.properties["Window.width"], .number(1200))
+        XCTAssertEqual(patch.properties["Window.minimumHeight"], .number(400))
     }
 
     /// A window resized through its session is a property change like any
@@ -215,7 +215,7 @@ final class WindowTests: XCTestCase {
             Node.window(Home(), session: session),
             changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(patch.propNames, ["Window.width"])
+        XCTAssertEqual(patch.propertyKeys, ["Window.width"])
         XCTAssertEqual(patch.children.count, 0)
     }
 
@@ -226,7 +226,7 @@ final class WindowTests: XCTestCase {
 
         XCTAssertEqual(
             patch.events.map { Set($0.keys) },
-            ["activated", "created", "deactivated", "destroying", "stopped"])
+            HostPatch.windowEvents)
     }
 
     /// A moment the platform reports moves the session's phase: out of sight before the platform made it, showing
@@ -240,7 +240,7 @@ final class WindowTests: XCTestCase {
         XCTAssertEqual(session.phase, .background)
 
         var phases: [SessionPhase] = []
-        let moments: [Event] = [.created, .activated, .deactivated, .stopped, .activated, .destroying]
+        let moments: [EventKey] = [.created, .activated, .deactivated, .stopped, .activated, .destroying]
         for moment in moments {
             XCTAssertTrue(renders.fire(try XCTUnwrap(events[moment])))
             phases.append(session.phase)
@@ -252,5 +252,5 @@ final class WindowTests: XCTestCase {
 private extension Node {
     /// The property names this node carries, sorted - the same convenience the
     /// patches have.
-    var propNames: [String] { props.keys.map(\.name).sorted() }
+    var propertyKeys: [String] { properties.keys.map(\.name).sorted() }
 }

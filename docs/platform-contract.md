@@ -1,123 +1,75 @@
 # Platform contract
 
-This document is the shared delivery contract for StateUI's hosts: AppKit,
-UIKit, Android Views, WinUI 3, GTK 4, and Web DOM/CSS. It records the StateUI
-surface and the implementation evidence for each host.
+What each platform does with everything StateUI offers, as its tests found it: AppKit
+on macOS, UIKit on iOS and iPadOS, Android Views, WinUI 3 on Windows, GTK 4 on
+Linux, and the Web. Look here before you rely on something on a platform you
+have not tried.
+
+| You want to know | Look at |
+| --- | --- |
+| whether a platform has a control | [Control creation](#control-creation) |
+| what one control does on each platform, property by property | its page in the [control dictionary](controls/README.md) |
+| how much of a control a platform has | [Contract members](#contract-members) |
+| which native control stands for it | [Native control mapping](#native-control-mapping) |
+| whether the platform tells a fact: the battery, the text size | [Not every platform tells every fact](concepts/environment.md#what-the-library-offers) |
+| what differs in windows, links, permissions and packaging | [the platform's own page](hosts/README.md) |
+| whether the platform honors a member, while the application runs | [`device.honors`](concepts/environment.md#what-the-platform-honors) |
 
 ## Reading the matrix
 
-Every mark is the verdict of a test: each host's suite runs the conformance
-families - one a contract, a case for every cell - and writes what each said
-under `lib/StateUI/exports/marks/<host>/`, which the tables are rendered from. A case says
-what it proves apart from what it only needs - a button whose click makes the
-change - and its outcome is the verdict of what it proves alone. Nothing a
-host merely implements or declares by hand earns a mark.
+A mark is a test's verdict. Nobody writes one by hand.
 
-| Mark | Meaning |
+| Mark | For your application |
 | :---: | --- |
-| ✅ | Every test of the member that ran on that host passed. |
-| ☑️ | The member is proven by its tests, but the host's register records what is still missing; the element's page in [the control dictionary](controls/README.md) names it. |
-| ✓ | Its tests passed only through the host's own entry or record - an act the driver hands past the toolkit's input, a read of what the host keeps rather than what the toolkit holds - which the driver names. The member works and its effect is proven, by weaker evidence than ✅: it counts as met, in a row of its own in each total. |
-| – | The member will never be met by that host's family - a phone with no menu bar, a desktop whose keyboard captions no return key, a view that takes no keyboard focus - and meets the contract there: the host's register, or the case that proved it absent, says why. |
-| 🧩 | Left to the application: the platform ships no control for it - a map on Android Views, WinUI 3, GTK 4 and the Web, where each provider needs the application's own key - so the host makes none, and the application registers its own control with the host, as each host's page shows ([Android Views](hosts/android.md#controls-acts-and-events-registered-in-swift)). Shown in each total, it is not counted as met: what the user gets there is the application's. |
-| ❌ | A test of the member failed on that host's last run; the note gives the first failure. |
-| ◐ | Some of its tests proved it and another could not run or read; the note says which. |
-| · | The driver cannot do or read what the test needs - not yet, or because the platform holds nothing the test reads; the note says which. |
-| ⏸ | Its test waits on another member the host does not realize. |
-| ⌛ | The verdict was written at another revision of its family than it stands at: each run writes its family's revision over its verdicts, and a change that changes what a family's cases prove raises the family's in `lib/StateUI/StateUI.Conformance/revisions.txt`, so a verdict of another is stale until the host's suite runs the family again. It carries no note: what that run said is no verdict of the family as it stands. |
-| empty | Not realized on that host, or no run of it; the note says which. It is deliberately not an estimate of how difficult the work will be. |
+| ✅ ✓ | It works there. |
+| ☑️ | It works, but not all of it: the element's page says what is missing. |
+| – | That platform never has it: a phone has no menu bar. Writing it changes nothing there, so give the user another way. |
+| 🧩 | The platform has none of its own, and you register yours: a map on Android, Windows, Linux and the Web ([how](hosts/README.md#a-control-an-act-and-an-event-of-your-own)). |
+| anything else, or empty | Not proved: do not count on it. The element's page says why. |
 
-A host's totals count its ✅, ✓ and –, a row each, and their sum is what it
-meets; its 🧩 stand in a row of their own, apart from the sum. An element's ✅ under
-[Control creation](#control-creation) means that host's own test proved it
-makes the element. It does not imply that every member has been completed;
-the member rows state that separately.
+- An element's ✅ under [Control creation](#control-creation) says that the
+  platform shows it, not that every property of it works there.
+- Under [Contract members](#contract-members) an element's row counts its
+  properties and events by mark. What it shares with other elements is on its
+  own page, since one element may honor what another does not.
 
-An element's row under [Contract members](#contract-members) counts its
-members by mark. A tier's member and an act are marked only on the page of
-each element that has it: one element may realize what another does not, so
-no one mark says it for a host, and the tables naming them here carry none.
-
-Member by member and element by element, the marks live in [the control
-dictionary](controls/README.md). Every table of marks here that a contract can
-say is rendered from the contracts and from each host's verdicts, as the
-dictionary is: `STATEUI_UPDATE_DOCS=1 swift test --filter
-ControlDictionaryTests` writes them, and the test fails while one differs -
-also once a family's revision is raised in `revisions.txt` and its verdicts
-turn ⌛. The
-capabilities, the standard environment and the core view members name no
-contract member and carry no mark.
-
-The matrix describes observable StateUI semantics. Platform classes are
-implementation details. A host may choose another native class when it
-preserves the same state, event, accessibility, lifetime, and motion contract.
-
-## Target hosts
-
-| Platform | Runtime | Boundary | Native toolkit |
-| --- | --- | --- | --- |
-| macOS | Swift | typed `HostPatch` | AppKit |
-| iOS and iPadOS | Swift | typed `HostPatch` | UIKit |
-| Linux desktop | Swift with the C API | typed `HostPatch` | GTK 4 |
-| Android | Swift with JNI | typed `HostPatch` | Android Views |
-| Windows | Swift with C++/WinRT behind a C ABI | typed `HostPatch` | WinUI 3 |
-| Browser | Swift compiled to WebAssembly, under a JavaScript relay | typed `HostPatch` | DOM and CSS |
-
-Every host is Swift in the application's process. Code in a platform's own
-language - Java, C++/WinRT, JavaScript - relays calls beneath it and holds no
-StateUI logic.
-
-Web is last in the implementation order. The native desktop and mobile hosts
-settle the common semantics before they are mapped to the browser.
-
-## Admission rule
-
-A base control remains in StateUI only when it has one honest semantic contract
-across the target toolkits or is derived once in StateUI from smaller accepted
-primitives. An optional capability belongs to a provider package. A control,
-property, or event that meets neither rule does not remain as an inert API.
-
-A contract change is vertical. Public Swift API, host vocabulary, every
-applicable host, tests, Gallery example, and documentation change together.
-The core owns identity, state, diffing, and composition; the host is kept thin.
+[The dictionary](controls/README.md#reading-the-tables) lists every mark, and
+[Conformance and marks](internals/development.md#conformance-and-marks) says
+how a mark is made.
 
 ## Control creation
 
-Every element contract, with the layer that realizes it and a ✅ for each
-host whose own passing test proved it makes the element. An empty cell is not
-proven there yet: the element's page says what it is on each host, how many
-of its members each meets, and why a cell is empty.
+Each element, who realizes it, and a ✅ for each platform whose own test proved
+that it shows it.
 
 <!-- creation:begin -->
 | Element | Layer | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [Anchor](controls/Anchor.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Application](controls/Application.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [BottomBar](controls/BottomBar.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Button](controls/Button.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [ButtonMenu](controls/ButtonMenu.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ButtonMenu](controls/ButtonMenu.md) | structure | ✅ | ◐ | ✅ | ✅ | ✅ | ✅ |
 | [Canvas](controls/Canvas.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Capsule](controls/Capsule.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [CheckBox](controls/CheckBox.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ColorPicker](controls/ColorPicker.md) | native | ✅ | ✅ | – | ✅ | ✅ | ✅ |
 | [ContextMenu](controls/ContextMenu.md) | structure | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
+| [ControlContent](controls/ControlContent.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [DatePicker](controls/DatePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Ellipse](controls/Ellipse.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Fill](controls/Fill.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Grid](controls/Grid.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [HStack](controls/HStack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Image](controls/Image.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ItemsView](controls/ItemsView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Layout](controls/Layout.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Line](controls/Line.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Link](controls/Link.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Map](controls/Map.md) | provider | ✅ | ✅ | 🧩 | 🧩 | 🧩 | 🧩 |
-| [Marker](controls/Marker.md) | provider | ✅ | ✅ | 🧩 | 🧩 | 🧩 | 🧩 |
+| [MapMarker](controls/MapMarker.md) | provider | ✅ | ✅ | 🧩 | 🧩 | 🧩 | 🧩 |
 | [Menu](controls/Menu.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuBar](controls/MenuBar.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [MenuHeading](controls/MenuHeading.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuItem](controls/MenuItem.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [MenuPicker](controls/MenuPicker.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuSeparator](controls/MenuSeparator.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuToggle](controls/MenuToggle.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [MotionLayout](controls/MotionLayout.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [NavigationStack](controls/NavigationStack.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Overlay](controls/Overlay.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Page](controls/Page.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -128,17 +80,22 @@ of its members each meets, and why a cell is empty.
 | [Popover](controls/Popover.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ProgressBar](controls/ProgressBar.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Rectangle](controls/Rectangle.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [SafeAreaInset](controls/SafeAreaInset.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Scene](controls/Scene.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ScrollEdge](controls/ScrollEdge.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✓ | ✅ |
 | [ScrollView](controls/ScrollView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SearchField](controls/SearchField.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Separator](controls/Separator.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Sheet](controls/Sheet.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [SidebarView](controls/SidebarView.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Slider](controls/Slider.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Space](controls/Space.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Spacer](controls/Spacer.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Spinner](controls/Spinner.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [SplitView](controls/SplitView.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [SplitDivider](controls/SplitDivider.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [SplitView](controls/SplitView.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Stack](controls/Stack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Stepper](controls/Stepper.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Switch](controls/Switch.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Surface](controls/Surface.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TabView](controls/TabView.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Text](controls/Text.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TextEditor](controls/TextEditor.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -146,64 +103,29 @@ of its members each meets, and why a cell is empty.
 | [TextSpan](controls/TextSpan.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TextSpans](controls/TextSpans.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TimePicker](controls/TimePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [TitleView](controls/TitleView.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Toggle](controls/Toggle.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Toolbar](controls/Toolbar.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarButton](controls/ToolbarButton.md) | structure | ✓ | ✅ | ✅ | ✓ | ✅ | ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarLabel](controls/ToolbarLabel.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ToolbarSearchField](controls/ToolbarSearchField.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ToolbarSpacer](controls/ToolbarSpacer.md) | structure | ✅ | ✅ | – | – | – | ✅ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [VStack](controls/VStack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [WebView](controls/WebView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Window](controls/Window.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ZStack](controls/ZStack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 <!-- creation:end -->
 
-The AppKit split view uses `NSSplitViewController`.
-
-Every arrangement exposes an optional `barBackground` - a color or a material -
-and a `barForegroundColor` for its bar's title and native action affordances; a
-page's bar takes each from the nearest arrangement around it that declares one. A split view's bar is both its panes': a sidebar
-with a bar of its own wears what its split view declares, and nothing from
-around the split view. On AppKit and WinUI 3 a tab selector keeps the
-toolkit's selected and unselected appearance; GTK 4 stands its switcher on a
-bar painted as its header bar is, and UIKit, Android Views and Web paint
-their tabs in the bar's colors. An unwritten background retains the native
-material; StateUI does not ask a host to rasterize an arbitrary brush into
-page chrome.
-
-On AppKit a written bar color paints the bars alone: the band the title bar
-and toolbar cover, the window's under a floating sidebar's glass and the
-visible content's - a split view's detail. The window's background is the one
-written for the window; on a translucent window it tints the window's
-material, which shows around the sidebar and under the page. Text on a painted
-band - the page's title, and the application's name and line at the trailing
-edge - is in the declared `barForegroundColor`, else white or black by the
-band's lightness.
-On the system's material both keep the system's colors.
-
-`ItemsView` is the native virtualized collection. It presents identified
-items as a list, a row or a grid, and StateUI builds an item as the
-platform's collection comes near it. Its host adapters map to `NSCollectionView`,
-`UICollectionView`, `RecyclerView`, WinUI `ItemsView`, `GtkListView` or
-`GtkGridView`, and a semantic DOM list/grid; each member's mark is its case's
-verdict on that host, as for every element.
-
-`ForEach`, `GeometryReader` and `GalleryView` are StateUI compositions or
-readers rather than additional platform controls. The core implements them
-once; their platform behavior depends only on the rows they use.
-`MotionLayout` is an element of StateUI's own - its arithmetic, its parameters
-and the hand that moves them are the core's - which every host stands on its ZStack,
-and its row below says how far each host carries it.
+`Label`, `Link`, `ForEach`, `GeometryReader`, `CarouselView` and
+`PositionDots` are made of other views, so they stand wherever those do and
+have no row.
 
 ## Native control mapping
 
-The table names the native class or API that each host adapts for a StateUI
-surface. It records no implementation status; the ✅ tables keep that. Each
-column names the class its host creates. `custom` marks the host's own view
-built on the class it names, `structure` a node that creates no native object
-of its own, `the application's own, registered` an element the application
-registers with that host, and `—` a toolkit without an honest native
-counterpart. A host may still choose another class that preserves the same
-contract.
+The native class or API that stands for each element. `custom` is a view of the
+host's own, built on the class named; `structure` is a part with no native
+object of its own; `the application's own, registered` is one you register; `—`
+is a platform with none. The classes may change; what the element does may not.
 
 | StateUI surface | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -211,38 +133,44 @@ contract.
 | `Window` | `NSWindow` | `UIWindow` | `Activity` | `Window` | `AdwApplicationWindow` | fixed `<div>` over the browser window |
 | `Page` | custom `NSView` | `UIViewController` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` in an `AdwToolbarView` | `<section>` |
 | `NavigationStack` | custom `NSView` stack; title, back and actions in the window's `NSToolbar` | `UINavigationController` | custom `ViewGroup` stack + `Toolbar` | custom `Panel` stack; title, back and actions in the window's `TitleBar` | `AdwNavigationView` of `AdwNavigationPage`s | `<div>` stack; one History API entry to go back |
-| `TabView` | `NSTabView`: tabless under a full-width select-one `NSSegmentedControl` beneath the toolbar - the split view detail's `NSSplitViewItemAccessoryViewController` where the tabbed view stands in a split view's detail, else the title bar's bottom accessory - with top tabs where no window serves it | `UITabBarController` | custom `ViewGroup` + `LinearLayout` tab row | custom `Panel` under a `SelectorBar` | `GtkStack` + `GtkStackSwitcher` | ARIA `tablist` of `<button>` tabs |
-| `SplitView` | `NSSplitViewController` | `UISplitViewController` | custom `ViewGroup`: a drawer where narrow, beside where wide | `SplitView`, the sidebar in its pane: beside the detail from 1008 DIPs, over it where narrower | `AdwOverlaySplitView` | `<aside>` in a CSS grid: beside the detail from 900px wide, a drawer over it where narrower |
+| `TabView` | `NSTabView`: tabless under a full-width select-one `NSSegmentedControl` beneath the toolbar - the sidebar view detail's `NSSplitViewItemAccessoryViewController` where the tabbed view stands in a sidebar view's detail, else the title bar's bottom accessory - with top tabs where no window serves it | `UITabBarController` | custom `ViewGroup` + `LinearLayout` tab row | custom `Panel` under a `SelectorBar` | `GtkStack` under an `AdwToggleGroup` | ARIA `tablist` of `<button>` tabs |
+| `SidebarView` | `NSSplitViewController` | `UISplitViewController` | custom `ViewGroup`: a drawer where narrow, beside where wide | `SplitView`, the sidebar in its pane: beside the detail from 1008 DIPs, over it where narrower | `AdwOverlaySplitView` | `<aside>` in a CSS grid: beside the detail from 900px wide, a drawer over it where narrower |
 | `Sheet` | sheet `NSWindow` | `present(_:animated:)` | `FrameLayout` sheet over the activity | sheets of `ContentDialog`'s look in a `Grid` layer over the window | `AdwDialog` | `<dialog>` with `showModal()` |
 | `Anchor` | structure | structure | structure | structure | structure | structure |
 | `Overlay` | pass-through `NSView` above the page | pass-through `UIView` above the page | top child of a `FrameLayout` | top layer of a root `Grid` | custom `GtkWidget` in the window's `GtkOverlay` | `<div>` layered over the page |
-| `BottomBar` | custom `NSView` over the page's foot | custom `UIView` over the page's foot, its edge `UIScrollEdgeElementContainerInteraction` | custom `ViewGroup` child of the page, beneath its content | custom `Panel` child of the page, beneath its content | `AdwToolbarView` bottom bar | `<div>` over the page's foot |
 | `Popover` | `NSPopover` | `UIPopoverPresentationController`, a popover on a phone too | `PopupWindow` | `Flyout` | `GtkPopover` | `<div popover>` |
 | `ContextMenu`, `MenuBar`, `Menu`, `MenuItem` | `NSMenu` / `NSMenuItem` | `UIMenu` / `UIAction`; `UIContextMenuInteraction`; `UIMenuBuilder` menu bar | `ContextMenu` / `SubMenu` / `MenuItem`; a menu bar's menus in the `Toolbar` overflow | `MenuFlyout` / `MenuBar` | `GMenu` in a `GtkPopoverMenu`; a menu bar as a `GtkMenuButton` main menu | ARIA `menu` in a `popover`; a menu bar's menus under the bar's More button |
 | `MenuToggle` | an `NSMenuItem` whose `state` is on or off | a `UIAction` whose `state` is on or off | a checkable `MenuItem` | `ToggleMenuFlyoutItem` | a `GMenu` item of a stateful action | `role=menuitemcheckbox` with `aria-checked` in an ARIA `menu` |
-| `ButtonMenu` | the host's `NSButton` popping its `NSMenu`, a split one's arrow a part of its own; on the bar at the page's foot `NSComboButton`, unified or split | `UIButton.menu`, opened by a tap or held | `PopupMenu` at the button, opened by a click or held | `DropDownButton`, `SplitButton` | `GtkMenuButton`, `AdwSplitButton` | `aria-haspopup` button opening an ARIA `menu`, or held for it |
+| `MenuHeading` | an `NSMenuItem.sectionHeader` | the title of its section's inline `UIMenu` | none: the line parting its section | none: the line parting its section | the label of its `GMenu` section | a `role=group` labelled with its words, shown over its section |
+| `MenuPicker` | `NSMenuItem`s, the selected one's `state` on | an inline `UIMenu` of `.singleSelection`, its `UIAction`s' `state` | a `MenuItem` group checkable as one, exclusive | `RadioMenuFlyoutItem`s of one `GroupName` | `GMenu` items of one stateful action, each its target | `role=menuitemradio` with `aria-checked` in a `role=group` of an ARIA `menu` |
+| `ButtonMenu` | the host's `NSButton` popping its `NSMenu`, a split one's arrow a part of its own; on the bar at the page's foot a split one's arrow is a button beside it | `UIButton.menu`, opened by a tap or held | `PopupMenu` at the button, opened by a click or held | `DropDownButton`, `SplitButton` | `GtkMenuButton`, `AdwSplitButton` | `aria-haspopup` button opening an ARIA `menu`, or held for it |
 | `Separator` | an `NSBox` separator | a hairline `UIView` in the separator color | a `View` in the theme's list divider | a line in `DividerStrokeColorDefaultBrush` | a `GtkSeparator` | `<hr>` |
 | `MenuSeparator` | a separator `NSMenuItem` | a group break in a `UIMenu` | a group divider in a menu | `MenuFlyoutSeparator` | a section break in a `GMenu` | `role=separator` in an ARIA `menu` |
+| `Toolbar` | custom `NSView`: the strip of native controls a page's foot stands, laid out in content | `UIToolbar` of its own | `Toolbar` of its own, as at a page's foot | custom `Panel` holding a row of two `CommandBar`s, as at a page's foot | `GtkActionBar` in a `GtkBox` | `<div>` with the ARIA role `toolbar` |
+| `SafeAreaInset` | custom `NSView`, the layout's holder | custom `UIView`, the layout's holder | custom `ViewGroup`, the layout's holder | custom `Panel`, the layout's holder | custom `GtkWidget`, the layout's holder | CSS grid, one shared cell |
+| `ScrollEdge` | structure | structure | structure | structure | structure | structure |
 | `ToolbarGroup` / `ToolbarButton` | `NSToolbarItem`; `NSMenuToolbarItem` overflow; at the page's foot a strip of native controls | `UIBarButtonItemGroup` / `UIBarButtonItem`; at the page's foot the navigation controller's `UIToolbar` | `Toolbar` `MenuItem`; at the page's foot a `Toolbar` of its own | a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`, a group's on a capsule; `AppBarButton` behind More; at the page's foot a `CommandBar` of its own | `GtkButton` in an `AdwHeaderBar`; at the page's foot in a `GtkActionBar`, `AdwToolbarView`'s bottom bar | `<button>` in an ARIA `toolbar`; at the page's foot a `toolbar` of its own |
-| `ToolbarToggle` | an `NSToolbarItem` showing its on picture, prominent while on with none; a checked `NSMenuItem` in the overflow | a `UIBarButtonItem` with `changesSelectionAsPrimaryAction`, `isSelected` while on | a checkable `Toolbar` `MenuItem`, its state on the bar by its on picture | a `ToggleButton` in a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`; `AppBarToggleButton` behind More | `GtkToggleButton` in an `AdwHeaderBar` | `<button aria-pressed>` in an ARIA `toolbar` |
+| `ToolbarToggle` | an `NSToolbarItem`, prominent while on; a checked `NSMenuItem` in the overflow | a `UIBarButtonItem` with `changesSelectionAsPrimaryAction`, `isSelected` while on | a checkable `Toolbar` `MenuItem`, its state on the bar by its picture | a `ToggleButton` in a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`; `AppBarToggleButton` behind More | `GtkToggleButton` in an `AdwHeaderBar` | `<button aria-pressed>` in an ARIA `toolbar` |
 | `ToolbarLabel` | an `NSTextField` label as an `NSToolbarItem`'s view; a disabled `NSMenuItem` in the overflow | a `UIBarButtonItem` holding a label, off its shared background; a disabled `UIAction` in the overflow | a `TextView` as a `Toolbar` `MenuItem`'s action view | a `TextBlock` in a `CommandBar`'s `AppBarElementContainer` | a `GtkLabel` in an `AdwHeaderBar` or a `GtkActionBar` | `<span>` in an ARIA `toolbar` |
-| `ZStack` / `MotionLayout` / `Fill` / `Space` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid, one shared cell |
-| `VStack` / `HStack` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | flexbox |
+| `ToolbarSearchField` | `NSSearchToolbarItem` at the bar's end, which AppKit keeps in sight as the other items go behind its overflow; an `NSSearchField` on the strip at the page's foot | the navigation item's `UISearchController`, on its bar or among a phone's `toolbarItems`; its `UISearchBar` in another `UIToolbar` | the search field as the `Toolbar`'s collapsible action view, behind a magnifier | `AutoSuggestBox` in the `TitleBar`'s content, or between a foot's `CommandBar`s | a search `GtkToggleButton` in the `AdwHeaderBar` revealing a `GtkSearchBar` with its `GtkSearchEntry`; the entry in a `GtkActionBar` at the page's foot | `<input type="search">` at the end of the window's bar, or in the free room of a strip |
+| `ToolbarSpacer` | `NSToolbarItem.Identifier.flexibleSpace`, `.space`; a view on the strip at the page's foot | `UIBarButtonItem.flexibleSpace()`, `fixedSpace(_:)` in the `UIToolbar` at the page's foot | none | none | none | a `div` among the groups at the page's foot, flexible or as wide as it says; none on the window's bar |
+| `ZStack` / `Layout` / `Surface` / `Spacer` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid, one shared cell |
+| `Stack` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | flexbox |
+| `SplitView` | scrollable `NSView` layout | scrollable `UIView` layout | scrollable `ViewGroup` | scrollable `Panel` | scrollable GTK layout | scrollable DOM layout |
+| `SplitDivider` | adjustable AppKit separator | adjustable UIKit view | adjustable Android view | adjustable WinUI control | adjustable GTK widget | ARIA separator |
 | `Grid` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid |
 | `ScrollView` | `NSScrollView` | `UIScrollView` | `ScrollView` / `HorizontalScrollView` | `ScrollViewer` | `GtkScrolledWindow` | `overflow: auto` |
 | `Text` / `TextSpans` / `TextSpan` | `NSTextField` label; `NSAttributedString` runs | `UILabel`; `NSAttributedString` runs | `TextView`; `SpannableStringBuilder` spans | `TextBlock`; `Run` inlines | `GtkLabel`; `PangoAttrList` runs | `<span>`; `<span>` runs |
-| `Button` | `NSButton` | `UIButton` | `Button` | `Button` | `GtkButton` | `<button>` |
-| `Link` | a borderless `NSButton` in the link color, the link role | a plain `UIButton` in the link color, the link trait | a `TextView` in the theme's link color, underlined | `HyperlinkButton` | `GtkLinkButton` | `<a href>` |
+| `Button` | `NSButton`; in a link's form with no bezel, in the link color, the link role | `UIButton`; in a link's form plain, in the link color, the link trait | `Button`; in a link's form a `TextView` in the theme's link color, underlined | `Button`; in a link's form `HyperlinkButton` | `GtkButton`; in a link's form `GtkLinkButton` | `<button>`; holding an address `<a href>` |
 | `Image` | `NSImageView` | `UIImageView` | `ImageView` | `Image` | custom `GtkWidget` drawing a `GdkTexture` | `<img>` |
 | `TextField` | `NSTextField` / `NSSecureTextField` | `UITextField` | `EditText` | `TextBox` / `PasswordBox` | `GtkEntry` | `<input type=text>` / `<input type=password>` |
 | `TextEditor` | `NSTextView` in an `NSScrollView` | `UITextView` | multi-line `EditText` | multi-line `TextBox` | `GtkTextView` in a `GtkScrolledWindow` | `<textarea>` |
 | `SearchField` | `NSSearchField` | `UISearchTextField` | one-line `EditText` with a search key | `AutoSuggestBox` | `GtkSearchEntry` | `<input type=search>` |
-| `Picker` | `NSPopUpButton` | pop-up `UIButton` menu | `android.widget.Spinner` | `ComboBox` | `GtkDropDown` | `<select>` |
+| `Picker` | `NSPopUpButton`; `.segmented` and `.tabBar`, `NSSegmentedControl`; `.radio`, `NSButton` radio buttons | pop-up `UIButton` menu; `.segmented`, `UISegmentedControl`; `.radio`, a column of `UIButton`s; `.tabBar`, `UITabBar` | `android.widget.Spinner`; `.segmented` and `.radio`, `RadioGroup`; `.tabBar`, custom `LinearLayout` | `ComboBox`; `.segmented` and `.tabBar`, `SelectorBar`; `.radio`, `RadioButtons` | `GtkDropDown`; `.segmented`, linked `GtkToggleButton`s; `.radio`, `GtkCheckButton`s; `.tabBar`, `AdwToggleGroup` | `<select>`; `.segmented` and `.tabBar`, `<button>`s in a `radiogroup`; `.radio`, `<input type=radio>`s |
 | `DatePicker` | `NSDatePicker` | `UIDatePicker` | `TextView` opening a `DatePickerDialog` | `CalendarDatePicker` | `GtkCalendar` in a `GtkMenuButton`'s `GtkPopover` | `<input type=date>` |
 | `TimePicker` | `NSDatePicker` showing hour and minute | `UIDatePicker` in time mode | `TextView` opening a `TimePickerDialog` | `TimePicker` | an hour's and a minute's `GtkSpinButton` in a `GtkMenuButton`'s `GtkPopover` | `<input type=time>` |
 | `ColorPicker` | `NSColorWell` opening the color panel | `UIColorWell` opening `UIColorPickerViewController` | — | `DropDownButton` showing the color, its `Flyout` a `ColorPicker` | `GtkColorDialogButton` opening a `GtkColorDialog` | `<input type=color>` |
-| `Switch` | `NSSwitch` beside an `NSTextField` | `UISwitch` beside a `UILabel` | `Switch` | `ToggleSwitch` | `GtkSwitch` beside a `GtkLabel` | checkbox `<input>` with `role=switch` in a `<label>` |
-| `CheckBox` | `NSButton` checkbox | `UIButton` with a box symbol | `CheckBox` | `CheckBox` | `GtkCheckButton` | `<input type=checkbox>` in a `<label>` |
+| `Toggle` | `NSButton` checkbox; `.switch`, `NSSwitch` beside an `NSTextField`; `.button`, `NSButton` push on push off | `UISwitch` beside a `UILabel`; `.checkbox`, `UIButton` with a box symbol; `.button`, `UIButton` changing its selection | `Switch`; `.checkbox`, `CheckBox`; `.button`, `ToggleButton` | `ToggleSwitch`; `.checkbox`, `CheckBox`; `.button`, `ToggleButton` | `GtkSwitch` beside a `GtkLabel`; `.checkbox`, `GtkCheckButton`; `.button`, `GtkToggleButton` | `<input type=checkbox>` in a `<label>`; `.switch`, with `role=switch`; `.button`, `<button aria-pressed>` |
 | `Slider` | `NSSlider` | `UISlider` | `SeekBar` | `Slider` | `GtkScale` | `<input type=range>` |
 | `Stepper` | `NSStepper` | `UIStepper` | custom `LinearLayout` of two `Button`s | `NumberBox` | `GtkSpinButton` | `<input role=spinbutton>` between two `<button>`s |
 | `ProgressBar` | `NSProgressIndicator` bar | `UIProgressView` | horizontal `ProgressBar` | `ProgressBar` | `GtkProgressBar` | `<progress>` |
@@ -250,93 +178,43 @@ contract.
 | `Canvas` | custom `NSView` drawing | custom `UIView` `draw(_:)` | custom `View` `onDraw(Canvas)` | custom `Panel` painting a Direct2D `SurfaceImageSource` | custom `GtkWidget` snapshot | `<canvas>` |
 | `Rectangle` / `Capsule` / `Ellipse` | custom `NSView` drawing `NSBezierPath` | custom `UIView` masked by a `CAShapeLayer` | custom `View` drawing `Path` | `Shapes.Path` in a custom `Grid` | `GskPath` in a snapshot | inline SVG `<path>` |
 | `Line` / `Path` / `Polygon` / `Polyline` | custom `NSView` drawing `NSBezierPath` | custom `UIView` masked by a `CAShapeLayer` | custom `View` drawing `Path` | `Shapes.Path` in a custom `Grid` | `GskPath` in a snapshot | inline SVG `<path>` |
-| `Map` / `Marker` | `MKMapView` / `MKAnnotation` | `MKMapView` / `MKAnnotation` | the application's own, registered | the application's own, registered | the application's own, registered | the application's own, registered |
+| `Map` / `MapMarker` | `MKMapView` / `MKAnnotation` | `MKMapView` / `MKAnnotation` | the application's own, registered | the application's own, registered | the application's own, registered | the application's own, registered |
 | `WebView` | `WKWebView` | `WKWebView` | `WebView` | `WebView2`, a backend | WebKitGTK `WebKitWebView`, a backend | `<iframe>` |
 | `ItemsView` | `NSCollectionView` | `UICollectionView` | AndroidX `RecyclerView` | `ItemsView` | `GtkListView` / `GtkGridView` | ARIA `list` or `listbox` |
-| `TitleView` | structure | structure | structure | structure | structure | structure |
+| `ControlContent` | structure: a layout inside the host's `NSButton` | structure: a layout inside `UIButton` | structure: a layout holding the `Button` and, over it, the content | structure: the `Button`'s own `Content` | structure: the button's own child | structure: a child of the `<button>` |
 
-### Completeness
+### Where a platform has no control of its own
 
-Every element contract appears exactly once in the first column; each
-element's page in the control dictionary takes its native counterparts from
-here, and `ControlDictionaryTests` holds the table to that.
-
-These surfaces lack an honest native counterpart on at least one target:
+What stands there instead:
 
 - `NavigationStack`: Android Views has no page-stack control; GTK 4 has one only in libadwaita, which its host requires.
 - `TabView`: Android Views has no framework tab bar; Web has no tab element.
-- `SplitView`: Android Views has no framework drawer or split pane, so its host lays out its own; Web has no native pane.
+- `SidebarView`: Android Views has no framework drawer or split pane, so its host lays out its own; Web has no native pane.
 - `Sheet`: Android Views has no modal page presentation, so its host slides a sheet over the activity; WinUI 3 shows one `ContentDialog` at a time, so its host stacks sheets of a dialog's look over the window.
-- The application's name and mark in the bar (`barTitle`, `barIcon`): UIKit, Android Views and GTK 4 give each page a bar of its own that names that page; Web shows the mark before the application's name in its bar, and the browser's tab shows the site's icon.
 - Menus: Android Views has no menu bar, so a menu bar's menus join the bar's overflow; Web has no native menu element.
 - `Grid`: AppKit, UIKit, and GTK 4 have no container with star and auto tracks.
-- `CheckBox`: UIKit has no check box.
+- `Toggle`: UIKit has no check box, so its host draws one with the system's symbol; Web has no switch element, so its host draws one over a checkbox; AppKit's, UIKit's and GTK 4's switch says no words, so their hosts set its words beside it.
 - `Stepper`: Android Views has no stepper - `NumberPicker` is an integer wheel - so its host sets two buttons side by side.
 - `DatePicker`: GTK 4 has `GtkCalendar` but no date field.
 - `TimePicker`: GTK 4 has no time picker; its host sets a time as GNOME's applications do, with spin buttons.
-- `Switch`: Web has no switch element; AppKit's, UIKit's and GTK 4's switch says no words, so their hosts set its words beside it.
 - `Spinner`: Web has no spinner - an indeterminate `<progress>` draws a bar - so its host draws a ring.
-- `Map` / `Marker`: Android Views, WinUI 3, GTK 4 and Web have no map of the platform's own - Google Play services, Azure Maps and libshumate each need a provider and its key, and the DOM has no map element - so the application registers its own with the host, the pins as the map's children.
+- `Map` / `MapMarker`: Android Views, WinUI 3, GTK 4 and Web have no map of the platform's own - Google Play services, Azure Maps and libshumate each need a provider and its key, and the DOM has no map element - so the application registers its own with the host, the markers as the map's children.
 - `ItemsView`: Android Views depends on AndroidX `RecyclerView`; Web has no native virtualized list.
 - `WebView`: WinUI 3 and GTK 4 depend on an engine their toolkit does not ship - the WebView2 runtime, WebKitGTK - so their web view is a backend the application registers (`lib/Backends`); Web cannot observe navigation or set a user agent in a cross-origin `<iframe>`.
 
-## Shared state, patch, and motion capabilities
-
-What every host does with the renderer's patch and the motion it carries.
-These carry no mark: no conformance case gives a verdict for a capability
-as such, so none is claimed for any host.
-
-- sparse `HostRender` / `HostPatch` application
-- stable element identity and arranged children
-- driven state modes and typed channel kinds
-- native input committed before handler dispatch
-- silent application writes
-- host-driven Journey interpolation with eased and spring motion
-- host-driven Journey retargeting with standing velocity
-- sparse property transitions through `HostPatch.transitions`
-- layout motion through `HostPatch.motion` and `MotionLanes`
-- Journey completion and interruption
-- Journey stop and snap
-- StateUI display-cycle engines
-- element teardown releases external native attachments
-
-## Standard environment
-
-The facts a host supplies and keeps current, read through the environment by
-name - `\.device`, `\.locale`, `\.application`. These carry no mark: no
-conformance case gives a verdict for a set of facts as a whole, so none is
-claimed for any host.
-
-- `device.accessibility`: `reducesMotion`, `prefersHigherContrast`, `isScreenReaderOn`, `textScale`
-- `device.battery`: `chargeLevel`, `state`, `powerSource`, `energySaverStatus`
-- `device.connectivity`: `networkAccess`, `connectionProfiles`
-- `device.display`: `width`, `height`, `density`, `orientation`, `rotation`, `refreshRate`
-- `device.info`: `formFactor`, `platform`, `model`, `manufacturer`, `name`, `platformVersion`, `isVirtual`
-- `locale`: `language`, `region`, `name`, `timeZone`, `uses24HourClock`, `firstDayOfWeek`, `isMetric`, `writingDirection`
-- `application.info`: `name`, `packageName`, `version`, `build`, `colorScheme`, `accentColor`
-- `application`: `phase`
-
-The public provider and its fallback values exist whatever a host supplies.
-[Environment](concepts/environment.md) defines that schema; the hosts' pages
-say what each host supplies.
-
 ## Host acts
 
-An act is what the application asks a host to do rather than describes: ask
-the user a question or for a file, launch an address, read the clock or a
-zone's offset, keep a value, take a web view back or move a map. An act of the
-application's contract aims at nothing; an element's act aims at one element
-of its kind. Calendar values are
-portable StateUI values; reading the clock or a zone's offset is a host act
-because the host owns the clock and the zone database - `currentTime` is
-`application.clock.now()` and `.today()`, and `utcOffset` is
-`application.clock.utcOffset(of:on:)`. The table names each act; its marks are
-on the page of its element - a tier's act on the page of each element wearing
-the tier.
+What the application asks a platform to do rather than describes: ask the user
+a question, open a file, launch an address, share. [Asking the
+platform](interface/asking-the-platform.md) and [A handle on a
+control](interface/handles.md) show how to call them, and the [clock's
+acts](concepts/dates-and-time.md#host-clock-and-time-zones) are called on
+`application.clock`. An act's marks are on the page of its element.
 
 <!-- acts:begin -->
 | Act | Contract |
 | --- | --- |
+| `presentationSample` | [View](controls/tiers/View.md) |
 | `focus` | [FocusElement](controls/tiers/FocusElement.md) |
 | `unfocus` | [FocusElement](controls/tiers/FocusElement.md) |
 | `alert` | [Application](controls/Application.md) |
@@ -355,11 +233,12 @@ the tier.
 | `prompt` | [Application](controls/Application.md) |
 | `readClipboard` | [Application](controls/Application.md) |
 | `readFile` | [Application](controls/Application.md) |
+| `replaceFile` | [Application](controls/Application.md) |
 | `saveFile` | [Application](controls/Application.md) |
 | `sendRequest` | [Application](controls/Application.md) |
 | `share` | [Application](controls/Application.md) |
 | `useAccentColor` | [Application](controls/Application.md) |
-| `useColorScheme` | [Application](controls/Application.md) |
+| `useTheme` | [Application](controls/Application.md) |
 | `utcOffset` | [Application](controls/Application.md) |
 | `writeClipboard` | [Application](controls/Application.md) |
 | `scrollTo` | [ItemsView](controls/ItemsView.md) |
@@ -372,19 +251,17 @@ the tier.
 
 ## Shared view members
 
-A property or event of the three tiers every view wears -
-[AutomationElement](controls/tiers/AutomationElement.md),
+What every view has: its size and place, gestures, names for assistive
+technology. How to write each is on [View](controls/tiers/View.md),
 [VisualElement](controls/tiers/VisualElement.md) and
-[View](controls/tiers/View.md) - is named here and marked on the page of each
-view: every view realizes it apart, and one may have what another lacks. The
-core view members are StateUI's own API, which a host serves without a member
-of its own; no case gives them a verdict of their own, so no page marks them:
+[AutomationElement](controls/tiers/AutomationElement.md); the marks are on each
+view's own page, since one view may have what another lacks.
 
-- identity: `id`
-- aimed control methods: `aim`
-- core reactions: `onCreated`, `onDestroying`, `onChanged`, `samples`, `engine`
-- motion selection: `motion`, `MotionValues`
-- focus feed: `isFocused`
+These every view has too, on every platform alike, with no mark: `id`,
+`control`, `onCreated`, `onDestroying`, `onChanged`, `samples`, `engine` and
+`motionLaw`. The keyboard's focus is not one of them: the controls that can have it
+are on [FocusElement](controls/tiers/FocusElement.md), and those that hear keys on
+[KeyboardElement](controls/tiers/KeyboardElement.md).
 
 <!-- shared:begin -->
 | Member | Tier | Kind |
@@ -399,7 +276,6 @@ of its own; no case gives them a verdict of their own, so no page marks them:
 | `accessibilityPresence` | [VisualElement](controls/tiers/VisualElement.md) | property |
 | `accessibilityRole` | [VisualElement](controls/tiers/VisualElement.md) | property |
 | `accessibilityValue` | [VisualElement](controls/tiers/VisualElement.md) | property |
-| `frame` | [VisualElement](controls/tiers/VisualElement.md) | property |
 | `height` | [VisualElement](controls/tiers/VisualElement.md) | property |
 | `ignoresInput` | [VisualElement](controls/tiers/VisualElement.md) | property |
 | `isVisible` | [VisualElement](controls/tiers/VisualElement.md) | property |
@@ -428,137 +304,150 @@ of its own; no case gives them a verdict of their own, so no page marks them:
 | `onDragExited` (`dragExited`) | [View](controls/tiers/View.md) | event |
 | `onDragStarting` (`dragStarting`) | [View](controls/tiers/View.md) | event |
 | `dragText` | [View](controls/tiers/View.md) | property |
-| `onDropped` (`dropped`) | [View](controls/tiers/View.md) | event |
+| `onDropped` (`textDropped`) | [View](controls/tiers/View.md) | event |
 | `droppedFileTypes` | [View](controls/tiers/View.md) | property |
 | `onDragEnded` (`dragEnded`) | [View](controls/tiers/View.md) | event |
+| `onDismissed` (`dismissed`) | [View](controls/tiers/View.md) | event |
 | `onDropped` (`filesDropped`) | [View](controls/tiers/View.md) | event |
-| `onFrameChanged` (`frameChanged`) | [View](controls/tiers/View.md) | event |
+| `heldChanged` | [View](controls/tiers/View.md) | event |
 | `gridColumn` | [View](controls/tiers/View.md) | property |
 | `gridColumnSpan` | [View](controls/tiers/View.md) | property |
 | `gridRow` | [View](controls/tiers/View.md) | property |
 | `gridRowSpan` | [View](controls/tiers/View.md) | property |
-| `onHeld` (`held`) | [View](controls/tiers/View.md) | event |
-| `holdDuration` | [View](controls/tiers/View.md) | property |
+| `onLongPressed` (`longPressed`) | [View](controls/tiers/View.md) | event |
+| `longPressDuration` | [View](controls/tiers/View.md) | property |
 | `horizontalAlignment` | [View](controls/tiers/View.md) | property |
+| `interaction` | [View](controls/tiers/View.md) | program |
 | `isDraggable` | [View](controls/tiers/View.md) | property |
+| `localDragScope` | [View](controls/tiers/View.md) | property |
 | `margin` | [View](controls/tiers/View.md) | property |
 | `panTouchCount` | [View](controls/tiers/View.md) | property |
 | `onPanUpdated` (`panUpdated`) | [View](controls/tiers/View.md) | event |
-| `panXChannel` | [View](controls/tiers/View.md) | property |
-| `panYChannel` | [View](controls/tiers/View.md) | property |
 | `layoutBody` | [View](controls/tiers/View.md) | property |
+| `layoutFrame` | [View](controls/tiers/View.md) | property |
 | `onPinchUpdated` (`pinchUpdated`) | [View](controls/tiers/View.md) | event |
 | `onPointerMoved` (`pointerMoved`) | [View](controls/tiers/View.md) | event |
 | `onPointerPressed` (`pointerPressed`) | [View](controls/tiers/View.md) | event |
 | `onPointerReleased` (`pointerReleased`) | [View](controls/tiers/View.md) | event |
+| `presentationFrame` | [View](controls/tiers/View.md) | property |
 | `onRotationUpdated` (`rotationUpdated`) | [View](controls/tiers/View.md) | event |
 | `swipeDirections` | [View](controls/tiers/View.md) | property |
 | `swipeThreshold` | [View](controls/tiers/View.md) | property |
 | `onSwiped` (`swiped`) | [View](controls/tiers/View.md) | event |
+| `splitLength` | [View](controls/tiers/View.md) | property |
+| `takesOneTapPerRun` | [View](controls/tiers/View.md) | property |
 | `tapCount` | [View](controls/tiers/View.md) | property |
 | `onTapped` (`tapped`) | [View](controls/tiers/View.md) | event |
+| `transition` | [View](controls/tiers/View.md) | property |
+| `transitionID` | [View](controls/tiers/View.md) | property |
+| `transitionScope` | [View](controls/tiers/View.md) | property |
 | `verticalAlignment` | [View](controls/tiers/View.md) | property |
 <!-- shared:end -->
 
 ## Control dictionary
 
-Every control, and every part an application, its windows and its pages are made of, has its members in [the control dictionary](controls/README.md): one row per property, event and act, with a mark per platform. The counts below are rendered with it.
+How many members each element has, and how many each platform meets. Each name
+leads to the element's page.
 
 <!-- dictionary:begin -->
 ### Controls
 
 | Control | Members | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Button](controls/Button.md) | 107 | 60 ✅ · 3 ☑️ · 38 ✓ · 4 – | 59 ✅ · 2 ☑️ · 40 ✓ · 5 – | 76 ✅ · 7 ☑️ · 13 ✓ · 5 – | 69 ✅ · 2 ☑️ · 30 ✓ · 6 – | 69 ✅ · 4 ☑️ · 27 ✓ · 7 – | 82 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Canvas](controls/Canvas.md) | 76 | 36 ✅ · 3 ☑️ · 36 ✓ · 1 – | 36 ✅ · 3 ☑️ · 36 ✓ · 1 – | 57 ✅ · 5 ☑️ · 10 ✓ · 3 – | 38 ✅ · 2 ☑️ · 29 ✓ · 6 – | 43 ✅ · 4 ☑️ · 22 ✓ · 7 – | 51 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Capsule](controls/Capsule.md) | 83 | 43 ✅ · 3 ☑️ · 36 ✓ · 1 – | 42 ✅ · 4 ☑️ · 36 ✓ · 1 – | 64 ✅ · 6 ☑️ · 10 ✓ · 2 – | 44 ✅ · 2 ☑️ · 30 ✓ · 7 – | 49 ✅ · 5 ☑️ · 22 ✓ · 7 – | 57 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [CheckBox](controls/CheckBox.md) | 86 | 45 ✅ · 3 ☑️ · 36 ✓ · 2 – | 39 ✅ · 3 ☑️ · 39 ✓ · 5 – | 63 ✅ · 6 ☑️ · 12 ✓ · 4 – | 50 ✅ · 2 ☑️ · 28 ✓ · 6 – | 50 ✅ · 4 ☑️ · 25 ✓ · 7 – | 61 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [ColorPicker](controls/ColorPicker.md) | 83 | 42 ✅ · 3 ☑️ · 36 ✓ · 2 – | 37 ✅ · 3 ☑️ · 38 ✓ · 5 – | 83 – | 47 ✅ · 2 ☑️ · 28 ✓ · 6 – | 48 ✅ · 4 ☑️ · 24 ✓ · 7 – | 57 ✅ · 1 ☑️ · 21 ✓ · 4 – |
-| [DatePicker](controls/DatePicker.md) | 95 | 47 ✅ · 3 ☑️ · 37 ✓ · 8 – | 38 ✅ · 2 ☑️ · 38 ✓ · 13 – | 68 ✅ · 6 ☑️ · 15 ✓ · 4 – | 57 ✅ · 4 ☑️ · 28 ✓ · 6 – | 57 ✅ · 7 ☑️ · 24 ✓ · 7 – | 65 ✅ · 1 ☑️ · 21 ✓ · 7 – |
-| [Ellipse](controls/Ellipse.md) | 83 | 43 ✅ · 3 ☑️ · 36 ✓ · 1 – | 42 ✅ · 4 ☑️ · 36 ✓ · 1 – | 64 ✅ · 6 ☑️ · 10 ✓ · 2 – | 44 ✅ · 2 ☑️ · 30 ✓ · 7 – | 49 ✅ · 5 ☑️ · 22 ✓ · 7 – | 57 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Fill](controls/Fill.md) | 78 | 39 ✅ · 2 ☑️ · 36 ✓ · 1 – | 38 ✅ · 3 ☑️ · 36 ✓ · 1 – | 61 ✅ · 5 ☑️ · 10 ✓ · 2 – | 42 ✅ · 2 ☑️ · 30 ✓ · 4 – | 46 ✅ · 3 ☑️ · 22 ✓ · 7 – | 53 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Grid](controls/Grid.md) | 88 | 48 ✅ · 2 ☑️ · 36 ✓ · 1 – | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 69 ✅ · 5 ☑️ · 12 ✓ · 2 – | 52 ✅ · 2 ☑️ · 28 ✓ · 5 – | 53 ✅ · 3 ☑️ · 24 ✓ · 8 – | 63 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [HStack](controls/HStack.md) | 88 | 49 ✅ · 2 ☑️ · 35 ✓ · 1 – | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 69 ✅ · 5 ☑️ · 12 ✓ · 2 – | 53 ✅ · 2 ☑️ · 27 ✓ · 5 – | 53 ✅ · 3 ☑️ · 24 ✓ · 8 – | 63 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Image](controls/Image.md) | 78 | 37 ✅ · 3 ☑️ · 36 ✓ · 1 – | 37 ✅ · 3 ☑️ · 36 ✓ · 1 – | 58 ✅ · 5 ☑️ · 10 ✓ · 2 – | 39 ✅ · 1 ☑️ · 30 ✓ · 7 – | 44 ✅ · 4 ☑️ · 22 ✓ · 7 – | 52 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [ItemsView](controls/ItemsView.md) | 93 | 45 ✅ · 3 ☑️ · 40 ✓ · 5 – | 43 ✅ · 3 ☑️ · 42 ✓ · 5 – | 71 ✅ · 5 ☑️ · 13 ✓ · 3 – | 54 ✅ · 2 ☑️ · 28 ✓ · 9 – | 55 ✅ · 3 ☑️ · 24 ✓ · 10 – | 64 ✅ · 1 ☑️ · 22 ✓ · 6 – |
-| [Line](controls/Line.md) | 84 | 44 ✅ · 3 ☑️ · 36 ✓ · 1 – | 44 ✅ · 3 ☑️ · 36 ✓ · 1 – | 66 ✅ · 5 ☑️ · 10 ✓ · 2 – | 46 ✅ · 1 ☑️ · 30 ✓ · 7 – | 51 ✅ · 4 ☑️ · 22 ✓ · 7 – | 59 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Link](controls/Link.md) | 85 | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 38 ✅ · 3 ☑️ · 39 ✓ · 5 – | 61 ✅ · 6 ☑️ · 13 ✓ · 4 – | 48 ✅ · 2 ☑️ · 29 ✓ · 6 – | 49 ✅ · 4 ☑️ · 25 ✓ · 7 – | 59 ✅ · 1 ☑️ · 22 ✓ · 3 – |
-| [Map](controls/Map.md) | 83 | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 83 🧩 | 83 🧩 | 83 🧩 | 83 🧩 |
-| [MotionLayout](controls/MotionLayout.md) | 95 | 42 ✅ · 2 ☑️ · 45 ✓ · 2 – | 41 ✅ · 3 ☑️ · 47 ✓ · 2 – | 68 ✅ · 5 ☑️ · 16 ✓ · 3 – | 47 ✅ · 2 ☑️ · 36 ✓ · 9 – | 48 ✅ · 3 ☑️ · 31 ✓ · 9 – | 64 ✅ · 2 ☑️ · 25 ✓ · 4 – |
-| [Path](controls/Path.md) | 86 | 46 ✅ · 3 ☑️ · 36 ✓ · 1 – | 45 ✅ · 4 ☑️ · 36 ✓ · 1 – | 67 ✅ · 6 ☑️ · 10 ✓ · 2 – | 47 ✅ · 2 ☑️ · 30 ✓ · 7 – | 52 ✅ · 5 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Picker](controls/Picker.md) | 97 | 51 ✅ · 3 ☑️ · 37 ✓ · 3 – | 44 ✅ · 4 ☑️ · 41 ✓ · 5 – | 68 ✅ · 6 ☑️ · 13 ✓ · 5 – | 61 ✅ · 2 ☑️ · 28 ✓ · 6 – | 56 ✅ · 4 ☑️ · 24 ✓ · 13 – | 52 ✅ · 1 ☑️ · 20 ✓ · 17 – |
-| [Polygon](controls/Polygon.md) | 87 | 47 ✅ · 3 ☑️ · 36 ✓ · 1 – | 46 ✅ · 4 ☑️ · 36 ✓ · 1 – | 68 ✅ · 6 ☑️ · 10 ✓ · 2 – | 48 ✅ · 2 ☑️ · 30 ✓ · 7 – | 53 ✅ · 5 ☑️ · 22 ✓ · 7 – | 61 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Polyline](controls/Polyline.md) | 87 | 47 ✅ · 3 ☑️ · 36 ✓ · 1 – | 46 ✅ · 4 ☑️ · 36 ✓ · 1 – | 68 ✅ · 6 ☑️ · 10 ✓ · 2 – | 48 ✅ · 2 ☑️ · 30 ✓ · 7 – | 53 ✅ · 5 ☑️ · 22 ✓ · 7 – | 61 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [ProgressBar](controls/ProgressBar.md) | 77 | 35 ✅ · 3 ☑️ · 36 ✓ · 3 – | 36 ✅ · 3 ☑️ · 36 ✓ · 2 – | 59 ✅ · 5 ☑️ · 10 ✓ · 2 – | 41 ✅ · 1 ☑️ · 28 ✓ · 7 – | 43 ✅ · 4 ☑️ · 23 ✓ · 7 – | 52 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Rectangle](controls/Rectangle.md) | 86 | 48 ✅ · 3 ☑️ · 34 ✓ · 1 – | 47 ✅ · 4 ☑️ · 34 ✓ · 1 – | 67 ✅ · 6 ☑️ · 10 ✓ · 2 – | 47 ✅ · 2 ☑️ · 30 ✓ · 7 – | 54 ✅ · 5 ☑️ · 20 ✓ · 7 – | 62 ✅ · 2 ☑️ · 19 ✓ · 3 – |
-| [ScrollView](controls/ScrollView.md) | 92 | 43 ✅ · 4 ☑️ · 37 ✓ · 8 – | 45 ✅ · 3 ☑️ · 38 ✓ · 4 – | 67 ✅ · 5 ☑️ · 13 ✓ · 6 – | 53 ✅ · 2 ☑️ · 28 ✓ · 9 – | 55 ✅ · 3 ☑️ · 24 ✓ · 10 – | 61 ✅ · 1 ☑️ · 21 ✓ · 9 – |
-| [SearchField](controls/SearchField.md) | 105 | 55 ✅ · 5 ☑️ · 36 ✓ · 6 – | 62 ✅ · 3 ☑️ · 38 ✓ · 2 – | 83 ✅ · 6 ☑️ · 12 ✓ · 2 – | 63 ✅ · 6 ☑️ · 28 ✓ · 8 – | 64 ✅ · 6 ☑️ · 28 ✓ · 7 – | 80 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Separator](controls/Separator.md) | 75 | 34 ✅ · 3 ☑️ · 36 ✓ · 2 – | 34 ✅ · 3 ☑️ · 36 ✓ · 2 – | 57 ✅ · 5 ☑️ · 10 ✓ · 2 – | 37 ✅ · 2 ☑️ · 29 ✓ · 6 – | 42 ✅ · 4 ☑️ · 22 ✓ · 7 – | 50 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Slider](controls/Slider.md) | 87 | 43 ✅ · 3 ☑️ · 36 ✓ · 3 – | 39 ✅ · 3 ☑️ · 40 ✓ · 5 – | 63 ✅ · 5 ☑️ · 12 ✓ · 6 – | 49 ✅ · 2 ☑️ · 28 ✓ · 6 – | 49 ✅ · 4 ☑️ · 25 ✓ · 9 – | 62 ✅ · 21 ✓ · 4 – |
-| [Space](controls/Space.md) | 78 | 39 ✅ · 2 ☑️ · 36 ✓ · 1 – | 38 ✅ · 3 ☑️ · 36 ✓ · 1 – | 61 ✅ · 5 ☑️ · 10 ✓ · 2 – | 42 ✅ · 2 ☑️ · 30 ✓ · 4 – | 46 ✅ · 3 ☑️ · 22 ✓ · 7 – | 53 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Spinner](controls/Spinner.md) | 77 | 34 ✅ · 3 ☑️ · 37 ✓ · 3 – | 36 ✅ · 3 ☑️ · 36 ✓ · 2 – | 59 ✅ · 5 ☑️ · 10 ✓ · 2 – | 38 ✅ · 2 ☑️ · 29 ✓ · 7 – | 44 ✅ · 4 ☑️ · 22 ✓ · 7 – | 52 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Stepper](controls/Stepper.md) | 85 | 44 ✅ · 3 ☑️ · 36 ✓ · 2 – | 39 ✅ · 3 ☑️ · 38 ✓ · 5 – | 61 ✅ · 5 ☑️ · 12 ✓ · 6 – | 48 ✅ · 3 ☑️ · 28 ✓ · 6 – | 50 ✅ · 4 ☑️ · 24 ✓ · 7 – | 60 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Switch](controls/Switch.md) | 86 | 44 ✅ · 3 ☑️ · 36 ✓ · 3 – | 40 ✅ · 3 ☑️ · 38 ✓ · 5 – | 62 ✅ · 6 ☑️ · 12 ✓ · 4 – | 50 ✅ · 2 ☑️ · 28 ✓ · 6 – | 50 ✅ · 3 ☑️ · 25 ✓ · 8 – | 61 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [Text](controls/Text.md) | 93 | 51 ✅ · 4 ☑️ · 36 ✓ · 1 – | 53 ✅ · 2 ☑️ · 36 ✓ · 1 – | 74 ✅ · 6 ☑️ · 10 ✓ · 1 – | 56 ✅ · 2 ☑️ · 29 ✓ · 6 – | 59 ✅ · 5 ☑️ · 23 ✓ · 6 – | 68 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [TextEditor](controls/TextEditor.md) | 104 | 61 ✅ · 4 ☑️ · 36 ✓ · 3 – | 61 ✅ · 3 ☑️ · 38 ✓ · 2 – | 82 ✅ · 6 ☑️ · 12 ✓ · 2 – | 67 ✅ · 3 ☑️ · 28 ✓ · 6 – | 63 ✅ · 6 ☑️ · 28 ✓ · 7 – | 79 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [TextField](controls/TextField.md) | 107 | 59 ✅ · 5 ☑️ · 36 ✓ · 4 – | 64 ✅ · 3 ☑️ · 38 ✓ · 2 – | 84 ✅ · 6 ☑️ · 12 ✓ · 3 – | 67 ✅ · 5 ☑️ · 28 ✓ · 6 – | 65 ✅ · 6 ☑️ · 28 ✓ · 8 – | 81 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [TimePicker](controls/TimePicker.md) | 93 | 45 ✅ · 3 ☑️ · 37 ✓ · 8 – | 39 ✅ · 2 ☑️ · 38 ✓ · 10 – | 68 ✅ · 6 ☑️ · 13 ✓ · 4 – | 52 ✅ · 3 ☑️ · 28 ✓ · 6 – | 56 ✅ · 4 ☑️ · 25 ✓ · 7 – | 63 ✅ · 1 ☑️ · 21 ✓ · 7 – |
-| [VStack](controls/VStack.md) | 85 | 45 ✅ · 2 ☑️ · 36 ✓ · 1 – | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 67 ✅ · 5 ☑️ · 11 ✓ · 2 – | 49 ✅ · 2 ☑️ · 28 ✓ · 5 – | 51 ✅ · 3 ☑️ · 23 ✓ · 8 – | 60 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| [WebView](controls/WebView.md) | 91 | 49 ✅ · 3 ☑️ · 37 ✓ · 2 – | 47 ✅ · 3 ☑️ · 39 ✓ · 2 – | 68 ✅ · 5 ☑️ · 12 ✓ · 5 – | 50 ✅ · 13 ✓ · 27 – | 56 ✅ · 4 ☑️ · 24 ✓ · 7 – | 60 ✅ · 1 ☑️ · 21 ✓ · 6 – |
-| [ZStack](controls/ZStack.md) | 84 | 44 ✅ · 2 ☑️ · 36 ✓ · 1 – | 41 ✅ · 3 ☑️ · 38 ✓ · 1 – | 65 ✅ · 5 ☑️ · 12 ✓ · 2 – | 48 ✅ · 2 ☑️ · 28 ✓ · 5 – | 49 ✅ · 3 ☑️ · 24 ✓ · 8 – | 59 ✅ · 1 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1668 | 1610 | 2333 | 1791 | 1874 | 2204 |
-| ✓ |  | 1352 | 1395 | 402 | 1027 | 860 | 759 |
-| – |  | 93 | 106 | 187 | 250 | 273 | 145 |
-| **Met** | 3247 | **3113** | **3111** | **2922** | **3068** | **3007** | **3108** |
-| 🧩 |  | 0 | 0 | 83 | 83 | 83 | 83 |
+| [Button](controls/Button.md) | 117 | 67 ✅ · 3 ☑️ · 42 ✓ · 3 – | 67 ✅ · 2 ☑️ · 41 ✓ · 6 – | 87 ✅ · 8 ☑️ · 13 ✓ · 6 – | 75 ✅ · 2 ☑️ · 34 ✓ · 6 – | 80 ✅ · 3 ☑️ · 27 ✓ · 7 – | 89 ✅ · 2 ☑️ · 23 ✓ · 3 – |
+| [Canvas](controls/Canvas.md) | 86 | 43 ✅ · 3 ☑️ · 39 ✓ · 1 – | 43 ✅ · 3 ☑️ · 38 ✓ · 2 – | 65 ✅ · 5 ☑️ · 11 ✓ · 4 – | 45 ✅ · 2 ☑️ · 32 ✓ · 6 – | 53 ✅ · 3 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Capsule](controls/Capsule.md) | 91 | 48 ✅ · 3 ☑️ · 39 ✓ · 1 – | 47 ✅ · 4 ☑️ · 38 ✓ · 2 – | 70 ✅ · 6 ☑️ · 11 ✓ · 3 – | 49 ✅ · 2 ☑️ · 33 ✓ · 7 – | 57 ✅ · 4 ☑️ · 23 ✓ · 7 – | 63 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [ColorPicker](controls/ColorPicker.md) | 89 | 45 ✅ · 3 ☑️ · 39 ✓ · 2 – | 42 ✅ · 3 ☑️ · 38 ✓ · 6 – | 89 – | 50 ✅ · 2 ☑️ · 31 ✓ · 6 – | 56 ✅ · 3 ☑️ · 23 ✓ · 7 – | 61 ✅ · 2 ☑️ · 22 ✓ · 4 – |
+| [DatePicker](controls/DatePicker.md) | 101 | 50 ✅ · 3 ☑️ · 40 ✓ · 8 – | 43 ✅ · 2 ☑️ · 38 ✓ · 14 – | 75 ✅ · 6 ☑️ · 13 ✓ · 5 – | 60 ✅ · 4 ☑️ · 31 ✓ · 6 – | 65 ✅ · 6 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 7 – |
+| [Ellipse](controls/Ellipse.md) | 91 | 48 ✅ · 3 ☑️ · 39 ✓ · 1 – | 47 ✅ · 4 ☑️ · 38 ✓ · 2 – | 70 ✅ · 6 ☑️ · 11 ✓ · 3 – | 49 ✅ · 2 ☑️ · 33 ✓ · 7 – | 57 ✅ · 4 ☑️ · 23 ✓ · 7 – | 63 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [Grid](controls/Grid.md) | 96 | 53 ✅ · 2 ☑️ · 39 ✓ · 1 – | 52 ✅ · 3 ☑️ · 38 ✓ · 2 – | 77 ✅ · 5 ☑️ · 11 ✓ · 3 – | 59 ✅ · 2 ☑️ · 31 ✓ · 4 – | 64 ✅ · 2 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Image](controls/Image.md) | 87 | 43 ✅ · 3 ☑️ · 39 ✓ · 1 – | 44 ✅ · 3 ☑️ · 38 ✓ · 2 – | 66 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 1 ☑️ · 33 ✓ · 7 – | 53 ✅ · 3 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [ItemsView](controls/ItemsView.md) | 100 | 50 ✅ · 3 ☑️ · 42 ✓ · 5 – | 49 ✅ · 3 ☑️ · 42 ✓ · 6 – | 78 ✅ · 5 ☑️ · 12 ✓ · 4 – | 58 ✅ · 2 ☑️ · 31 ✓ · 9 – | 64 ✅ · 2 ☑️ · 23 ✓ · 10 – | 69 ✅ · 2 ☑️ · 23 ✓ · 6 – |
+| [Layout](controls/Layout.md) | 97 | 51 ✅ · 2 ☑️ · 39 ✓ · 1 – | 52 ✅ · 3 ☑️ · 38 ✓ · 2 – | 75 ✅ · 5 ☑️ · 11 ✓ · 3 – | 58 ✅ · 2 ☑️ · 31 ✓ · 6 – | 61 ✅ · 2 ☑️ · 23 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Line](controls/Line.md) | 92 | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 3 ☑️ · 38 ✓ · 2 – | 72 ✅ · 5 ☑️ · 11 ✓ · 3 – | 51 ✅ · 1 ☑️ · 33 ✓ · 7 – | 59 ✅ · 3 ☑️ · 23 ✓ · 7 – | 65 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Map](controls/Map.md) | 91 | 46 ✅ · 3 ☑️ · 40 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 3 – | 91 🧩 | 91 🧩 | 91 🧩 | 91 🧩 |
+| [Path](controls/Path.md) | 94 | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 50 ✅ · 4 ☑️ · 38 ✓ · 2 – | 73 ✅ · 6 ☑️ · 11 ✓ · 3 – | 52 ✅ · 2 ☑️ · 33 ✓ · 7 – | 60 ✅ · 4 ☑️ · 23 ✓ · 7 – | 66 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [Picker](controls/Picker.md) | 107 | 55 ✅ · 4 ☑️ · 42 ✓ · 3 – | 48 ✅ · 6 ☑️ · 44 ✓ · 6 – | 79 ✅ · 6 ☑️ · 11 ✓ · 6 – | 67 ✅ · 3 ☑️ · 31 ✓ · 6 – | 68 ✅ · 3 ☑️ · 23 ✓ · 13 – | 56 ✅ · 4 ☑️ · 21 ✓ · 16 – |
+| [Polygon](controls/Polygon.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 2 ☑️ · 33 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [Polyline](controls/Polyline.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 2 ☑️ · 33 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [ProgressBar](controls/ProgressBar.md) | 85 | 40 ✅ · 3 ☑️ · 39 ✓ · 3 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 1 ☑️ · 31 ✓ · 7 – | 51 ✅ · 3 ☑️ · 24 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Rectangle](controls/Rectangle.md) | 94 | 53 ✅ · 3 ☑️ · 37 ✓ · 1 – | 52 ✅ · 4 ☑️ · 36 ✓ · 2 – | 73 ✅ · 6 ☑️ · 11 ✓ · 3 – | 52 ✅ · 2 ☑️ · 33 ✓ · 7 – | 62 ✅ · 4 ☑️ · 21 ✓ · 7 – | 68 ✅ · 3 ☑️ · 20 ✓ · 3 – |
+| [SafeAreaInset](controls/SafeAreaInset.md) | 85 | 41 ✅ · 3 ☑️ · 39 ✓ · 2 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 4 – | 43 ✅ · 2 ☑️ · 32 ✓ · 7 – | 51 ✅ · 2 ☑️ · 23 ✓ · 8 – | 57 ✅ · 2 ☑️ · 22 ✓ · 4 – |
+| [ScrollView](controls/ScrollView.md) | 99 | 47 ✅ · 4 ☑️ · 40 ✓ · 8 – | 51 ✅ · 3 ☑️ · 38 ✓ · 5 – | 74 ✅ · 5 ☑️ · 12 ✓ · 7 – | 57 ✅ · 2 ☑️ · 31 ✓ · 9 – | 64 ✅ · 2 ☑️ · 23 ✓ · 10 – | 66 ✅ · 2 ☑️ · 22 ✓ · 9 – |
+| [SearchField](controls/SearchField.md) | 114 | 62 ✅ · 5 ☑️ · 39 ✓ · 6 – | 68 ✅ · 3 ☑️ · 40 ✓ · 3 – | 89 ✅ · 6 ☑️ · 13 ✓ · 4 – | 68 ✅ · 6 ☑️ · 31 ✓ · 9 – | 72 ✅ · 5 ☑️ · 29 ✓ · 8 – | 87 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Separator](controls/Separator.md) | 83 | 39 ✅ · 3 ☑️ · 39 ✓ · 2 – | 39 ✅ · 3 ☑️ · 38 ✓ · 3 – | 63 ✅ · 5 ☑️ · 11 ✓ · 3 – | 42 ✅ · 2 ☑️ · 32 ✓ · 6 – | 50 ✅ · 3 ☑️ · 23 ✓ · 7 – | 56 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Slider](controls/Slider.md) | 93 | 46 ✅ · 3 ☑️ · 39 ✓ · 3 – | 44 ✅ · 3 ☑️ · 40 ✓ · 6 – | 69 ✅ · 5 ☑️ · 11 ✓ · 7 – | 52 ✅ · 2 ☑️ · 31 ✓ · 6 – | 57 ✅ · 3 ☑️ · 24 ✓ · 9 – | 66 ✅ · 1 ☑️ · 22 ✓ · 4 – |
+| [Spacer](controls/Spacer.md) | 88 | 46 ✅ · 2 ☑️ · 39 ✓ · 1 – | 45 ✅ · 3 ☑️ · 38 ✓ · 2 – | 69 ✅ · 5 ☑️ · 11 ✓ · 3 – | 49 ✅ · 2 ☑️ · 33 ✓ · 4 – | 56 ✅ · 2 ☑️ · 23 ✓ · 7 – | 61 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Spinner](controls/Spinner.md) | 85 | 39 ✅ · 3 ☑️ · 40 ✓ · 3 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 43 ✅ · 2 ☑️ · 32 ✓ · 7 – | 52 ✅ · 3 ☑️ · 23 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [SplitView](controls/SplitView.md) | 97 | 50 ✅ · 2 ☑️ · 39 ✓ · 1 – | 51 ✅ · 3 ☑️ · 38 ✓ · 2 – | 75 ✅ · 5 ☑️ · 11 ✓ · 3 – | 57 ✅ · 2 ☑️ · 32 ✓ · 6 – | 61 ✅ · 2 ☑️ · 23 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Stack](controls/Stack.md) | 97 | 55 ✅ · 2 ☑️ · 38 ✓ · 1 – | 53 ✅ · 3 ☑️ · 38 ✓ · 2 – | 78 ✅ · 5 ☑️ · 11 ✓ · 3 – | 61 ✅ · 2 ☑️ · 30 ✓ · 4 – | 65 ✅ · 2 ☑️ · 23 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Stepper](controls/Stepper.md) | 91 | 47 ✅ · 3 ☑️ · 39 ✓ · 2 – | 44 ✅ · 3 ☑️ · 38 ✓ · 6 – | 67 ✅ · 5 ☑️ · 11 ✓ · 7 – | 51 ✅ · 3 ☑️ · 31 ✓ · 6 – | 58 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Surface](controls/Surface.md) | 86 | 44 ✅ · 2 ☑️ · 39 ✓ · 1 – | 43 ✅ · 3 ☑️ · 38 ✓ · 2 – | 67 ✅ · 5 ☑️ · 11 ✓ · 3 – | 47 ✅ · 2 ☑️ · 33 ✓ · 4 – | 54 ✅ · 2 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Text](controls/Text.md) | 101 | 56 ✅ · 4 ☑️ · 39 ✓ · 1 – | 58 ✅ · 2 ☑️ · 38 ✓ · 2 – | 81 ✅ · 6 ☑️ · 11 ✓ · 2 – | 61 ✅ · 2 ☑️ · 32 ✓ · 6 – | 67 ✅ · 4 ☑️ · 24 ✓ · 6 – | 74 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [TextEditor](controls/TextEditor.md) | 112 | 65 ✅ · 4 ☑️ · 39 ✓ · 3 – | 66 ✅ · 3 ☑️ · 40 ✓ · 3 – | 88 ✅ · 6 ☑️ · 13 ✓ · 3 – | 72 ✅ · 3 ☑️ · 31 ✓ · 6 – | 71 ✅ · 5 ☑️ · 29 ✓ · 7 – | 85 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [TextField](controls/TextField.md) | 115 | 64 ✅ · 5 ☑️ · 39 ✓ · 4 – | 69 ✅ · 3 ☑️ · 40 ✓ · 3 – | 90 ✅ · 6 ☑️ · 13 ✓ · 4 – | 72 ✅ · 5 ☑️ · 31 ✓ · 7 – | 73 ✅ · 5 ☑️ · 29 ✓ · 8 – | 87 ✅ · 2 ☑️ · 22 ✓ · 4 – |
+| [TimePicker](controls/TimePicker.md) | 99 | 48 ✅ · 3 ☑️ · 40 ✓ · 8 – | 44 ✅ · 2 ☑️ · 38 ✓ · 11 – | 74 ✅ · 6 ☑️ · 12 ✓ · 5 – | 55 ✅ · 3 ☑️ · 31 ✓ · 6 – | 64 ✅ · 3 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 7 – |
+| [Toggle](controls/Toggle.md) | 110 | 56 ✅ · 11 ☑️ · 39 ✓ · 3 – | 54 ✅ · 11 ☑️ · 39 ✓ · 6 – | 75 ✅ · 16 ☑️ · 12 ✓ · 5 – | 63 ✅ · 10 ☑️ · 31 ✓ · 6 – | 67 ✅ · 11 ☑️ · 25 ✓ · 7 – | 75 ✅ · 10 ☑️ · 22 ✓ · 3 – |
+| [Toolbar](controls/Toolbar.md) | 87 | 40 ✅ · 4 ☑️ · 39 ✓ · 4 – | 41 ✅ · 4 ☑️ · 38 ✓ · 4 – | 62 ✅ · 6 ☑️ · 11 ✓ · 7 – | 44 ✅ · 3 ☑️ · 31 ✓ · 8 – | 51 ✅ · 4 ☑️ · 23 ✓ · 9 – | 59 ✅ · 3 ☑️ · 22 ✓ · 3 – |
+| [WebView](controls/WebView.md) | 97 | 52 ✅ · 3 ☑️ · 40 ✓ · 2 – | 52 ✅ · 3 ☑️ · 39 ✓ · 3 – | 74 ✅ · 5 ☑️ · 11 ✓ · 6 – | 56 ✅ · 14 ✓ · 24 – | 64 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 6 – |
+| [ZStack](controls/ZStack.md) | 95 | 49 ✅ · 2 ☑️ · 42 ✓ · 1 – | 48 ✅ · 3 ☑️ · 41 ✓ · 2 – | 73 ✅ · 5 ☑️ · 13 ✓ · 4 – | 55 ✅ · 2 ☑️ · 34 ✓ · 4 – | 60 ✅ · 2 ☑️ · 26 ✓ · 7 – | 65 ✅ · 2 ☑️ · 25 ✓ · 3 – |
+| ✅ |  | 1842 | 1826 | 2571 | 1971 | 2189 | 2408 |
+| ✓ |  | 1458 | 1431 | 401 | 1130 | 857 | 794 |
+| – |  | 93 | 137 | 230 | 247 | 270 | 145 |
+| **Met** | 3542 | **3393** | **3394** | **3202** | **3348** | **3316** | **3347** |
+| 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
+| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ### Application structure
 
 | Part | Members | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | [Anchor](controls/Anchor.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Application](controls/Application.md) | 23 | 11 ✅ · 11 ✓ · 1 – | 13 ✅ · 10 ✓ | 10 ✅ · 1 ☑️ · 11 ✓ · 1 – | 18 ✅ · 4 ✓ · 1 – | 15 ✅ · 6 ✓ · 1 – | 16 ✅ · 1 ☑️ · 6 ✓ |
-| [BottomBar](controls/BottomBar.md) | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
-| [ButtonMenu](controls/ButtonMenu.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Application](controls/Application.md) | 24 | 11 ✅ · 12 ✓ · 1 – | 13 ✅ · 11 ✓ | 10 ✅ · 1 ☑️ · 12 ✓ · 1 – | 19 ✅ · 4 ✓ · 1 – | 15 ✅ · 7 ✓ · 1 – | 16 ✅ · 1 ☑️ · 6 ✓ · 1 – |
+| [ButtonMenu](controls/ButtonMenu.md) | 0 | ✅ | ◐ | ✅ | ✅ | ✅ | ✅ |
 | [ContextMenu](controls/ContextMenu.md) | 0 | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
-| [Marker](controls/Marker.md) | 6 | 6 ✅ | 4 ✅ · 2 ✓ | 6 🧩 | 6 🧩 | 6 🧩 | 6 🧩 |
-| [Menu](controls/Menu.md) | 2 | 2 ✅ | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
+| [ControlContent](controls/ControlContent.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [MapMarker](controls/MapMarker.md) | 6 | 6 ✅ | 4 ✅ · 2 ✓ | 6 🧩 | 6 🧩 | 6 🧩 | 6 🧩 |
+| [Menu](controls/Menu.md) | 3 | 3 ✅ | 2 ✅ · 1 ☑️ | 2 ✅ · 1 – | 3 ✅ | 2 ✅ · 1 – | 3 ✅ |
 | [MenuBar](controls/MenuBar.md) | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [MenuHeading](controls/MenuHeading.md) | 1 | 1 ✅ | 1 ☑️ | 1 – | 1 – | 1 ✅ | 1 ✅ |
 | [MenuItem](controls/MenuItem.md) | 7 | 6 ✅ · 1 ☑️ | 6 ✅ · 1 ☑️ | 5 ✅ · 2 – | 7 ✅ | 4 ✅ · 3 – | 7 ✅ |
+| [MenuPicker](controls/MenuPicker.md) | 7 | 6 ✅ · 1 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 7 ✅ |
 | [MenuSeparator](controls/MenuSeparator.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuToggle](controls/MenuToggle.md) | 7 | 6 ✅ · 1 ☑️ | 6 ✅ · 1 ☑️ | 5 ✅ · 2 – | 7 ✅ | 5 ✅ · 2 – | 7 ✅ |
-| [NavigationStack](controls/NavigationStack.md) | 11 | 3 ✅ · 3 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 2 ✓ · 2 – | 3 ✅ · 2 ☑️ · 1 ✓ · 4 – | 9 ✅ · 1 ☑️ · 1 ✓ |
+| [NavigationStack](controls/NavigationStack.md) | 13 | 4 ✅ · 2 ☑️ · 2 ✓ · 4 – | 8 ✅ · 1 ✓ · 4 – | 6 ✅ · 2 ☑️ · 1 ✓ · 4 – | 6 ✅ · 1 ☑️ · 2 ✓ · 4 – | 5 ✅ · 1 ☑️ · 1 ✓ · 5 – | 11 ✅ · 1 ☑️ · 1 ✓ |
 | [Overlay](controls/Overlay.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Page](controls/Page.md) | 14 | 10 ✅ · 1 ✓ | 13 ✅ · 1 ✓ | 12 ✅ · 1 ✓ · 1 – | 12 ✅ · 1 ✓ · 1 – | 11 ✅ · 1 ✓ · 2 – | 12 ✅ · 1 ✓ |
+| [Page](controls/Page.md) | 15 | 11 ✅ · 1 ✓ | 14 ✅ · 1 ✓ | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ |
 | [Popover](controls/Popover.md) | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ |
 | [Scene](controls/Scene.md) | 4 | 4 ✅ | 3 ✅ | 3 ✅ | 4 ✅ | 4 ✅ | 3 ✅ · 1 – |
+| [ScrollEdge](controls/ScrollEdge.md) | 2 | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 1 ☑️ · 1 ✓ | 2 ✅ |
 | [Sheet](controls/Sheet.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
-| [SplitView](controls/SplitView.md) | 14 | 7 ✅ · 3 ☑️ · 1 ✓ · 3 – | 9 ✅ · 3 ✓ · 2 – | 4 ✅ · 4 ☑️ · 4 ✓ · 2 – | 7 ✅ · 3 ☑️ · 2 ✓ · 2 – | 5 ✅ · 4 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ☑️ · 1 ✓ |
-| [TabView](controls/TabView.md) | 12 | 4 ✅ · 3 ☑️ · 2 ✓ · 2 – | 9 ✅ · 1 ✓ · 2 – | 7 ✅ · 2 ☑️ · 1 ✓ · 2 – | 8 ✅ · 1 ☑️ · 1 ✓ · 2 – | 4 ✅ · 2 ☑️ · 1 ✓ · 4 – | 10 ✅ · 1 ☑️ · 1 ✓ |
-| [TextSpan](controls/TextSpan.md) | 12 | 11 ✅ · 1 – | 12 ✅ | 10 ✅ · 1 – | 11 ✅ · 1 – | 12 ✅ | 12 ✅ |
+| [SidebarView](controls/SidebarView.md) | 16 | 8 ✅ · 2 ☑️ · 1 ✓ · 5 – | 9 ✅ · 3 ✓ · 4 – | 4 ✅ · 4 ☑️ · 4 ✓ · 4 – | 7 ✅ · 3 ☑️ · 2 ✓ · 4 – | 6 ✅ · 3 ☑️ · 1 ✓ · 5 – | 12 ✅ · 3 ☑️ · 1 ✓ |
+| [SplitDivider](controls/SplitDivider.md) | 7 | 6 ✅ · 1 ✓ | 4 ✅ · 3 ✓ | 5 ✅ · 2 ✓ | 6 ✅ · 1 ✓ | 5 ✅ · 2 ✓ | 7 ✅ |
+| [TabView](controls/TabView.md) | 15 | 6 ✅ · 2 ☑️ · 2 ✓ · 4 – | 10 ✅ · 1 ✓ · 4 – | 8 ✅ · 2 ☑️ · 1 ✓ · 4 – | 9 ✅ · 1 ☑️ · 1 ✓ · 4 – | 7 ✅ · 1 ☑️ · 1 ✓ · 5 – | 13 ✅ · 1 ☑️ · 1 ✓ |
+| [TextSpan](controls/TextSpan.md) | 12 | 11 ✅ · 1 – | 12 ✅ | 11 ✅ · 1 – | 11 ✅ · 1 – | 12 ✅ | 12 ✅ |
 | [TextSpans](controls/TextSpans.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [TitleView](controls/TitleView.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 2 ✓ · 18 – | 6 ✅ · 1 ☑️ · 1 ✓ · 19 – | 6 ✅ · 1 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
-| [ToolbarGroup](controls/ToolbarGroup.md) | 16 | 6 ✅ · 10 – | 6 ✅ · 10 – | 5 ✅ · 1 ☑️ · 10 – | 7 ✅ · 9 – | 6 ✅ · 10 – | 15 ✅ · 1 – |
-| [ToolbarLabel](controls/ToolbarLabel.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
-| [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 18 – | 8 ✅ · 18 – | 6 ✅ · 1 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
-| [Window](controls/Window.md) | 22 | 14 ✅ · 2 ☑️ · 5 ✓ | 3 ✅ · 1 ☑️ · 4 ✓ · 8 – | 2 ✅ · 2 ☑️ · 4 ✓ · 12 – | 16 ✅ · 1 ☑️ · 5 ✓ | 8 ✅ · 3 ☑️ · 4 ✓ · 7 – | 3 ✅ · 1 ☑️ · 4 ✓ · 14 – |
-| ✅ |  | 108 | 113 | 90 | 127 | 101 | 167 |
-| ✓ |  | 26 | 25 | 23 | 20 | 16 | 14 |
-| – |  | 55 | 61 | 72 | 52 | 72 | 16 |
-| **Met** | 211 | **189** | **199** | **185** | **199** | **189** | **197** |
+| [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 1 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
+| [ToolbarGroup](controls/ToolbarGroup.md) | 16 | 6 ✅ · 10 – | 6 ✅ · 10 – | 5 ✅ · 1 ☑️ · 10 – | 7 ✅ · 9 – | 7 ✅ · 9 – | 15 ✅ · 1 – |
+| [ToolbarLabel](controls/ToolbarLabel.md) | 16 | 2 ✅ · 13 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 16 ✅ |
+| [ToolbarSearchField](controls/ToolbarSearchField.md) | 10 | 9 ✅ · 1 – | 10 ✅ | 10 ✅ | 8 ✅ · 1 ✓ · 1 – | 8 ✅ · 2 – | 10 ✅ |
+| [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
+| [ToolbarToggle](controls/ToolbarToggle.md) | 25 | 6 ✅ · 1 ☑️ · 17 – | 7 ✅ · 1 ☑️ · 17 – | 5 ✅ · 2 ☑️ · 18 – | 6 ✅ · 2 ✓ · 17 – | 7 ✅ · 18 – | 25 ✅ |
+| [Window](controls/Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
+| ✅ |  | 136 | 138 | 114 | 153 | 129 | 216 |
+| ✓ |  | 28 | 29 | 27 | 22 | 20 | 14 |
+| – |  | 75 | 80 | 97 | 76 | 95 | 18 |
+| **Met** | 263 | **239** | **247** | **238** | **251** | **244** | **248** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
+| ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
 
 ## Contract members
 
-A row per contract with properties or events - the tiers, then the elements -
-naming them: a property by its modifier's name, an event with the `on…`
-modifier it is heard through beside it. "Count" is how many members the row
-names. An element's row counts them by mark on each host; a tier's carries no
-mark, its members marked on the page of each element wearing it. A contract's
-acts are under [Host acts](#host-acts); each member's own mark, its value and
-its layer are on the element's page in [the control dictionary](controls/README.md).
+What each tier and element declares: a property by its modifier's name, an
+event by the `on…` modifier that hears it, its own name beside it. "Count" is
+how many the row names. A tier is what many elements share; its marks are on
+each element's page. Acts are under [Host acts](#host-acts).
 
 <!-- members:begin -->
 ### Tiers
@@ -566,11 +455,11 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | Tier | Members | Count |
 | --- | --- | --- |
 | [AutomationElement](controls/tiers/AutomationElement.md) | `accessibilityIdentifier` | 1 |
-| [VisualElement](controls/tiers/VisualElement.md) | `accessibilityActionPerformed`, `accessibilityActions`, `onAccessibilityAdjusted` (`accessibilityAdjusted`), `accessibilityHeading`, `accessibilityHint`, `accessibilityLabel`, `accessibilityPresence`, `accessibilityRole`, `accessibilityValue`, `frame`, `height`, `ignoresInput`, `isVisible`, `layoutDirection`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `opacity`, `pivotX`, `pivotY`, `rotation`, `rotationX`, `rotationY`, `scale`, `scaleX`, `scaleY`, `tooltip`, `translationX`, `translationY`, `width`, `zIndex` | 32 |
-| [View](controls/tiers/View.md) | `allowsDrop`, `area`, `onDragEntered` (`dragEntered`), `onDragExited` (`dragExited`), `onDragStarting` (`dragStarting`), `dragText`, `onDropped` (`dropped`), `droppedFileTypes`, `onDragEnded` (`dragEnded`), `onDropped` (`filesDropped`), `onFrameChanged` (`frameChanged`), `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`, `onHeld` (`held`), `holdDuration`, `horizontalAlignment`, `isDraggable`, `margin`, `panTouchCount`, `onPanUpdated` (`panUpdated`), `panXChannel`, `panYChannel`, `layoutBody`, `onPinchUpdated` (`pinchUpdated`), `onPointerMoved` (`pointerMoved`), `onPointerPressed` (`pointerPressed`), `onPointerReleased` (`pointerReleased`), `onRotationUpdated` (`rotationUpdated`), `swipeDirections`, `swipeThreshold`, `onSwiped` (`swiped`), `tapCount`, `onTapped` (`tapped`), `verticalAlignment` | 36 |
-| [Layout](controls/tiers/Layout.md) | `ignoresSafeArea`, `clipsContent`, `letsInputThrough` | 3 |
-| [Stack](controls/tiers/Stack.md) | `spacing` | 1 |
-| [TextInput](controls/tiers/TextInput.md) | `cursorPosition`, `inputPurpose`, `isReadOnly`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `maximumLength`, `placeholderColor`, `selectionLength`, `onTextChanged` (`textChanged`) | 9 |
+| [VisualElement](controls/tiers/VisualElement.md) | `accessibilityActionPerformed`, `accessibilityActions`, `onAccessibilityAdjusted` (`accessibilityAdjusted`), `accessibilityHeading`, `accessibilityHint`, `accessibilityLabel`, `accessibilityPresence`, `accessibilityRole`, `accessibilityValue`, `height`, `ignoresInput`, `isVisible`, `layoutDirection`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `opacity`, `pivotX`, `pivotY`, `rotation`, `rotationX`, `rotationY`, `scale`, `scaleX`, `scaleY`, `tooltip`, `translationX`, `translationY`, `width`, `zIndex` | 31 |
+| [View](controls/tiers/View.md) | `allowsDrop`, `area`, `onDragEntered` (`dragEntered`), `onDragExited` (`dragExited`), `onDragStarting` (`dragStarting`), `dragText`, `onDropped` (`textDropped`), `droppedFileTypes`, `onDragEnded` (`dragEnded`), `onDismissed` (`dismissed`), `onDropped` (`filesDropped`), `heldChanged`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`, `onLongPressed` (`longPressed`), `longPressDuration`, `horizontalAlignment`, `interaction`, `isDraggable`, `localDragScope`, `margin`, `panTouchCount`, `onPanUpdated` (`panUpdated`), `layoutBody`, `layoutFrame`, `onPinchUpdated` (`pinchUpdated`), `onPointerMoved` (`pointerMoved`), `onPointerPressed` (`pointerPressed`), `onPointerReleased` (`pointerReleased`), `presentationFrame`, `onRotationUpdated` (`rotationUpdated`), `swipeDirections`, `swipeThreshold`, `onSwiped` (`swiped`), `splitLength`, `takesOneTapPerRun`, `tapCount`, `onTapped` (`tapped`), `transition`, `transitionID`, `transitionScope`, `verticalAlignment` | 44 |
+| [LayoutElement](controls/tiers/LayoutElement.md) | `clipsContent`, `letsInputThrough`, `layoutBodies`, `onFocusWithinChanged` (`focusWithinChanged`) | 4 |
+| [StackElement](controls/tiers/StackElement.md) | `lineAlignment`, `lineSpacing`, `spacing`, `wraps` | 4 |
+| [TextInput](controls/tiers/TextInput.md) | `inputPurpose`, `isReadOnly`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `maximumLength`, `placeholderColor`, `selection`, `onSelectionChanged` (`selectionChanged`), `onTextChanged` (`textChanged`) | 9 |
 | [Shape](controls/tiers/Shape.md) | `geometryTransform`, `stroke`, `dashPhase`, `dash`, `lineCap`, `lineWidth` | 6 |
 | [FilledShape](controls/tiers/FilledShape.md) | `fill` | 1 |
 | [CorneredShape](controls/tiers/CorneredShape.md) | `lineJoin`, `miterLimit` | 2 |
@@ -587,168 +476,84 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ClickElement](controls/tiers/ClickElement.md) | `onClicked` (`clicked`) | 1 |
 | [RangeElement](controls/tiers/RangeElement.md) | `value`, `onValueChanged` (`valueChanged`), `minimum`, `maximum` | 4 |
 | [SubmitElement](controls/tiers/SubmitElement.md) | `onSubmitted` (`submitted`), `submitLabel` | 2 |
+| [TextFieldElement](controls/tiers/TextFieldElement.md) | `showsClearButton` | 1 |
 | [SessionElement](controls/tiers/SessionElement.md) | `activated`, `deactivated`, `stopped` | 3 |
 | [HoverElement](controls/tiers/HoverElement.md) | `onPointerEntered` (`pointerEntered`), `onPointerExited` (`pointerExited`) | 2 |
 | [PressElement](controls/tiers/PressElement.md) | `onPressed` (`pressed`), `onReleased` (`released`) | 2 |
+| [ControlContentElement](controls/tiers/ControlContentElement.md) | `showsContent` | 1 |
 | [PresentedElement](controls/tiers/PresentedElement.md) | `isPresented`, `isPresentedChanged` | 2 |
 | [PopupElement](controls/tiers/PopupElement.md) | `isOpen`, `onOpened` (`opened`), `onClosed` (`closed`) | 3 |
 | [ToggleElement](controls/tiers/ToggleElement.md) | `isOn`, `onToggled` (`toggled`) | 2 |
+| [ChoiceElement](controls/tiers/ChoiceElement.md) | `icons`, `optionNumbers`, `options`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 5 |
 | [TextColorElement](controls/tiers/TextColorElement.md) | `textColor` | 1 |
-| [FontElement](controls/tiers/FontElement.md) | `fontAttributes`, `fontWeight`, `textStyle`, `isFontAutoScalingEnabled`, `fontFamily`, `fontSize` | 6 |
+| [FontElement](controls/tiers/FontElement.md) | `fontAttributes`, `fontWeight`, `textRole`, `isFontAutoScalingEnabled`, `fontFamily`, `fontSize` | 6 |
 | [TextAlignmentElement](controls/tiers/TextAlignmentElement.md) | `horizontalTextAlignment` | 1 |
 | [LineHeightElement](controls/tiers/LineHeightElement.md) | `lineHeight` | 1 |
-| [TrackingElement](controls/tiers/TrackingElement.md) | `tracking` | 1 |
-| [DecorableTextElement](controls/tiers/DecorableTextElement.md) | `textDecorations` | 1 |
+| [LetterSpacingElement](controls/tiers/LetterSpacingElement.md) | `letterSpacing` | 1 |
+| [TextDecorationsElement](controls/tiers/TextDecorationsElement.md) | `textDecorations` | 1 |
 | [PaddingElement](controls/tiers/PaddingElement.md) | `padding` | 1 |
 | [BorderElement](controls/tiers/BorderElement.md) | `shape`, `stroke`, `lineWidth` | 3 |
+| [SafeAreaElement](controls/tiers/SafeAreaElement.md) | `ignoresSafeArea` | 1 |
+| [DividedElement](controls/tiers/DividedElement.md) | `dividerThickness`, `dividerLook` | 2 |
 | [ContentModeElement](controls/tiers/ContentModeElement.md) | `contentMode` | 1 |
 | [TintElement](controls/tiers/TintElement.md) | `tint` | 1 |
 | [LanguageElement](controls/tiers/LanguageElement.md) | `language` | 1 |
-| [KeyboardElement](controls/tiers/KeyboardElement.md) | `keyPressed`, `keysTaken` | 2 |
+| [KeyboardElement](controls/tiers/KeyboardElement.md) | `onKeyPressed` (`keyPressed`), `keysTaken` | 2 |
 | [FocusElement](controls/tiers/FocusElement.md) | `isFocusedChanged` | 1 |
 | [RefreshElement](controls/tiers/RefreshElement.md) | `isRefreshEnabled`, `isRefreshing`, `onRefreshRequested` (`refreshRequested`) | 3 |
-| [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barScrollEdge`, `toolbarStyle`, `toolbarSpacing` | 5 |
+| [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barItemLook`, `barGroupSpacing` | 4 |
+| [BottomBarElement](controls/tiers/BottomBarElement.md) | `bottomBarItemLook`, `bottomBarGroupSpacing` | 2 |
 | [ActionElement](controls/tiers/ActionElement.md) | `role` | 1 |
-| [ButtonMenuElement](controls/tiers/ButtonMenuElement.md) | `menuKind`, `showsMenuArrow` | 2 |
-| [TextAndIconElement](controls/tiers/TextAndIconElement.md) | `showsText` | 1 |
+| [ButtonMenuElement](controls/tiers/ButtonMenuElement.md) | `menuOpening`, `showsMenuArrow` | 2 |
+| [TextAndIconElement](controls/tiers/TextAndIconElement.md) | `shows` | 1 |
+| [IconPlacementElement](controls/tiers/IconPlacementElement.md) | `iconSide`, `iconSpacing`, `iconSize` | 3 |
 | [PageElement](controls/tiers/PageElement.md) | `title` | 1 |
 | [OpenedLinkElement](controls/tiers/OpenedLinkElement.md) | `onLinkOpened` (`linkOpened`) | 1 |
+| [WindowCloseElement](controls/tiers/WindowCloseElement.md) | `onWindowCloseRequested` (`windowCloseRequested`) | 1 |
 
 ### Elements
 
 | Element | Members | Count | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| [BottomBar](controls/BottomBar.md) | `scrollEdge` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
-| [Button](controls/Button.md) | `iconPosition`, `iconSpacing`, `role` | 3 | 2 ✅ · 1 – | 3 ✅ | 1 ☑️ | 3 ✅ | 3 ✅ | 3 ✅ |
-| [Canvas](controls/Canvas.md) | `drawing` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [Button](controls/Button.md) | `role`, `kind`, `address` | 3 | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ☑️ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ |
+| [Canvas](controls/Canvas.md) | `drawing`, `program`, `input` | 3 | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
-| [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
+| [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 3 ✅ · 2 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
 | [Grid](controls/Grid.md) | `columnSpacing`, `columns`, `rowSpacing`, `rows` | 4 | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ |
-| [HStack](controls/HStack.md) | `lineAlignment`, `rowSpacing`, `wraps` | 3 | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
-| [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ | 1 ✅ |  | 1 ✅ | 1 ✅ | 1 ✅ |
-| [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `realizedChanged` | 9 | 5 ✅ · 4 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
+| [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ | 2 ✅ | 1 ✅ | 2 ✅ | 1 ✅ | 1 ✅ |
+| [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 6 ✅ · 3 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
+| [Layout](controls/Layout.md) | `itemDismissed`, `itemDragUpdated`, `layout`, `mirrorsRightToLeft`, `parameters`, `settled` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
 | [Line](controls/Line.md) | `from`, `to` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
-| [Link](controls/Link.md) | `address` | 1 | 1 ✓ | 1 ✓ | 1 ✓ | 1 ✓ | 1 ✓ | 1 ✓ |
-| [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationTapped` (`locationTapped`), `region`, `showsUserLocation`, `kind` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |
-| [Marker](controls/Marker.md) | `onDetailsClicked` (`detailsClicked`), `kind`, `location`, `onSelected` (`selected`), `subtitle`, `title` | 6 | 6 ✅ | 4 ✅ · 2 ✓ | 6 🧩 | 6 🧩 | 6 🧩 | 6 🧩 |
+| [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationClicked` (`locationClicked`), `region`, `showsUserLocation`, `imagery` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |
+| [MapMarker](controls/MapMarker.md) | `onDetailsClicked` (`detailsClicked`), `location`, `role`, `onSelected` (`selected`), `subtitle` | 5 | 5 ✅ | 3 ✅ · 2 ✓ | 5 🧩 | 5 🧩 | 5 🧩 | 5 🧩 |
 | [MenuBar](controls/MenuBar.md) | `order` | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [MotionLayout](controls/MotionLayout.md) | `itemDrag`, `itemDragUpdated`, `magnifies`, `mirrorsRightToLeft`, `pans`, `parameters`, `pinchRotationUpdated`, `rotates`, `translationOrientation`, `translationUpdated`, `wheelStepped` | 11 | 2 ✅ · 9 ✓ | 2 ✅ · 9 ✓ | 7 ✅ · 4 ✓ | 2 ✅ · 8 ✓ · 1 – | 4 ✅ · 7 ✓ | 6 ✅ · 1 ☑️ · 4 ✓ |
 | [NavigationStack](controls/NavigationStack.md) | `popped` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✓ | 1 ✅ | 1 ✅ |
-| [Page](controls/Page.md) | `onAppearing` (`appearing`), `backButtonTitle`, `onDisappearing` (`disappearing`), `showsBackButton`, `showsCloseButton`, `showsNavigationBar`, `showsTitle`, `onNavigatedFrom` (`navigatedFrom`), `onNavigatedTo` (`navigatedTo`), `onNavigatingFrom` (`navigatingFrom`) | 10 | 8 ✅ | 10 ✅ | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ |
-| [Path](controls/Path.md) | `data` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [Picker](controls/Picker.md) | `options`, `presentation`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 4 | 3 ✅ · 1 ✓ | 1 ☑️ · 3 ✓ | 2 ✅ · 1 ☑️ · 1 ✓ | 4 ✅ | 4 ✅ | 4 ✅ |
+| [Page](controls/Page.md) | `onAppearing` (`appearing`), `backButtonTitle`, `onDisappearing` (`disappearing`), `showsBackButton`, `showsCloseButton`, `showsNavigationBar`, `showsTitle`, `titlePosition`, `onNavigatedFrom` (`navigatedFrom`), `onNavigatedTo` (`navigatedTo`) | 10 | 8 ✅ | 10 ✅ | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ |
+| [Path](controls/Path.md) | `geometry` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [Picker](controls/Picker.md) | `iconSides`, `kind` | 2 | 1 ✅ · 1 ☑️ | 2 ☑️ | 1 ✅ · 1 ☑️ | 1 ✅ · 1 ☑️ | 2 ✅ | 1 ✅ · 1 ☑️ |
 | [ProgressBar](controls/ProgressBar.md) | `progress` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Rectangle](controls/Rectangle.md) | `cornerRadius` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [SafeAreaInset](controls/SafeAreaInset.md) | `edge`, `spacing` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [Scene](controls/Scene.md) | `windowClosed` | 1 | 1 ✅ |  |  | 1 ✅ | 1 ✅ | 1 – |
-| [ScrollView](controls/ScrollView.md) | `axes`, `horizontalScrollIndicator`, `scrollOffset`, `onScrollStopped` (`scrollStopped`), `verticalScrollIndicator` | 5 | 4 ✅ · 1 ✓ | 3 ✅ | 5 ✅ | 5 ✅ | 5 ✅ | 5 ✅ |
+| [ScrollEdge](controls/ScrollEdge.md) | `edges`, `look` | 2 | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 1 ☑️ · 1 ✓ | 2 ✅ |
+| [ScrollView](controls/ScrollView.md) | `orientations`, `horizontalScrollIndicator`, `scrollOffset`, `onScrollStopped` (`scrollStopped`), `verticalScrollIndicator` | 5 | 4 ✅ · 1 ✓ | 3 ✅ | 5 ✅ | 5 ✅ | 5 ✅ | 5 ✅ |
+| [SidebarView](controls/SidebarView.md) | `showsSidebar`, `showsSidebarToggle`, `showsSidebarChanged`, `sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays` | 6 | 5 ✅ · 1 – | 4 ✅ · 2 ✓ | 1 ✅ · 2 ☑️ · 3 ✓ | 3 ✅ · 2 ☑️ · 1 ✓ | 4 ✅ · 2 ☑️ | 4 ✅ · 2 ☑️ |
+| [Spacer](controls/Spacer.md) | `preferredWidth`, `preferredHeight` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [Spinner](controls/Spinner.md) | `isAnimating` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [SplitView](controls/SplitView.md) | `showsSidebar`, `showsSidebarToggle`, `showsSidebarChanged`, `sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays` | 6 | 5 ✅ · 1 – | 4 ✅ · 2 ✓ | 1 ✅ · 2 ☑️ · 3 ✓ | 3 ✅ · 2 ☑️ · 1 ✓ | 4 ✅ · 2 ☑️ | 4 ✅ · 2 ☑️ |
+| [SplitDivider](controls/SplitDivider.md) | `after`, `contextChanged` | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ |
+| [SplitView](controls/SplitView.md) | `adjustments`, `orientation`, `resized` | 3 | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
+| [Stack](controls/Stack.md) | `orientation` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Stepper](controls/Stepper.md) | `step` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [TabView](controls/TabView.md) | `selectedTab`, `selectedTabChanged` | 2 | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
+| [TabView](controls/TabView.md) | `selectedTab`, `onSelectionChanged` (`selectedTabChanged`), `tabShownInstead` | 3 | 2 ✅ · 1 ✓ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
 | [Text](controls/Text.md) | `maximumLines`, `verticalTextAlignment`, `isSelectable` | 3 | 2 ✅ | 2 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
 | [TextEditor](controls/TextEditor.md) | `growsWithText` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [TextField](controls/TextField.md) | `isPassword`, `showsClearButton` | 2 | 1 ✅ · 1 – | 2 ✅ | 1 ✅ · 1 – | 1 ☑️ | 1 ✅ · 1 – | 1 ✅ |
+| [TextField](controls/TextField.md) | `isPassword` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ | 1 ✅ |
 | [TimePicker](controls/TimePicker.md) | `format`, `time`, `onTimeChanged` (`timeChanged`) | 3 | 1 ✅ · 1 ✓ · 1 – | 2 ✅ | 2 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ |
-| [ToolbarGroup](controls/ToolbarGroup.md) | `barEdge`, `hidesWithSidebar`, `order`, `part`, `position`, `spacing`, `standsAlone` | 7 | 5 ✅ · 2 – | 5 ✅ · 2 – | 4 ✅ · 1 ☑️ · 2 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 6 ✅ · 1 – |
-| [ToolbarToggle](controls/ToolbarToggle.md) | `onIcon` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [Toggle](controls/Toggle.md) | `kind` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [ToolbarGroup](controls/ToolbarGroup.md) | `barEdge`, `hidesWithSidebar`, `order`, `pane`, `position`, `spacing`, `standsAlone` | 7 | 5 ✅ · 2 – | 5 ✅ · 2 – | 4 ✅ · 1 ☑️ · 2 – | 6 ✅ · 1 – | 6 ✅ · 1 – | 6 ✅ · 1 – |
+| [ToolbarSearchField](controls/ToolbarSearchField.md) | `collapses` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✓ | 1 ✅ | 1 ✅ |
+| [ToolbarSpacer](controls/ToolbarSpacer.md) | `width` | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [WebView](controls/WebView.md) | `canGoBackChanged`, `canGoForwardChanged`, `onNavigated` (`navigated`), `onNavigating` (`navigating`), `onProcessTerminated` (`processTerminated`), `source`, `userAgent` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 ✅ | 7 ✅ | 7 ✅ | 5 ✅ |
-| [Window](controls/Window.md) | `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 17 | 14 ✅ · 2 ✓ | 2 ✅ · 1 ✓ · 8 – | 2 ✅ · 1 ✓ · 12 – | 15 ✅ · 2 ✓ | 8 ✅ · 2 ✓ · 7 – | 2 ✅ · 1 ✓ · 14 – |
+| [Window](controls/Window.md) | `closeRequested`, `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `keyboardVisibilityChanged`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 19 | 15 ✅ · 2 ✓ · 1 – | 3 ✅ · 1 ✓ · 9 – | 3 ✅ · 2 ✓ · 12 – | 16 ✅ · 2 ✓ · 1 – | 9 ✅ · 2 ✓ · 8 – | 3 ✅ · 1 ✓ · 15 – |
+| [ZStack](controls/ZStack.md) | `localDropScope`, `localDropUpdated`, `localDropRefused` | 3 | 3 ✓ | 3 ✓ | 2 ✓ · 1 – | 3 ✓ | 3 ✓ | 3 ✓ |
 <!-- members:end -->
-
-A one-axis `ScrollView` owns input along its enabled axis. When it is nested,
-a dominant input on its disabled axis passes to the nearest enclosing scroller.
-This behavior is part of the shared contract; no conformance case proves the
-hand-off yet, so the `ScrollView` marks do not cover it.
-
-## Complete host vocabulary
-
-The inventory is rendered from the contracts: every node type an element
-contract declares, and every name a member is declared under, so a review
-sees a name enter or leave the contract. Each contract's `layer` says who
-realizes the element and each of its members.
-
-<!-- vocabulary:begin -->
-### Controls and structural nodes
-
-`Anchor`, `Application`, `BottomBar`, `Button`, `ButtonMenu`, `Canvas`,
-`Capsule`, `CheckBox`, `ColorPicker`, `ContextMenu`, `DatePicker`, `Ellipse`,
-`Fill`, `Grid`, `HStack`, `Image`, `ItemsView`, `Line`, `Link`, `Map`, `Marker`,
-`Menu`, `MenuBar`, `MenuItem`, `MenuSeparator`, `MenuToggle`, `MotionLayout`,
-`NavigationStack`, `Overlay`, `Page`, `Path`, `Picker`, `Polygon`, `Polyline`,
-`Popover`, `ProgressBar`, `Rectangle`, `Scene`, `ScrollView`, `SearchField`,
-`Separator`, `Sheet`, `Slider`, `Space`, `Spinner`, `SplitView`, `Stepper`,
-`Switch`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`,
-`TimePicker`, `TitleView`, `ToolbarButton`, `ToolbarGroup`, `ToolbarLabel`,
-`ToolbarToggle`, `VStack`, `WebView`, `Window`, `ZStack`.
-
-### Properties
-
-`accessibilityActions`, `accessibilityHeading`, `accessibilityHint`,
-`accessibilityIdentifier`, `accessibilityLabel`, `accessibilityPresence`,
-`accessibilityRole`, `accessibilityValue`, `address`, `allowsDrop`, `area`,
-`axes`, `backButtonTitle`, `background`, `barBackground`, `barEdge`,
-`barForegroundColor`, `barScrollEdge`, `choosesOpacity`, `clipsContent`,
-`color`, `columns`, `columnSpacing`, `contentMode`, `cornerRadius`,
-`cursorPosition`, `dash`, `dashPhase`, `data`, `date`, `dragText`, `drawing`,
-`droppedFileTypes`, `endReachedWithin`, `fill`, `fillRule`, `floatsOnTop`,
-`fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`, `format`, `frame`,
-`from`, `geometryTransform`, `gridColumn`, `gridColumnSpan`, `gridRow`,
-`gridRowSpan`, `growsWithText`, `height`, `hidesWhenInactive`,
-`hidesWithSidebar`, `holdDuration`, `horizontalAlignment`,
-`horizontalScrollIndicator`, `horizontalTextAlignment`, `icon`, `iconPosition`,
-`iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `inputPurpose`, `isAnimating`,
-`isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`,
-`isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`,
-`isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`, `isSelectable`,
-`isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`,
-`itemDrag`, `items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`, `kind`,
-`language`, `layoutBody`, `layoutDirection`, `letsInputThrough`,
-`lineAlignment`, `lineBreak`, `lineCap`, `lineHeight`, `lineJoin`, `lineWidth`,
-`location`, `magnifies`, `margin`, `maximum`, `maximumHeight`, `maximumLength`,
-`maximumLines`, `maximumWidth`, `menuKind`, `minimum`, `minimumHeight`,
-`minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `onIcon`, `opacity`,
-`options`, `order`, `padding`, `pans`, `panTouchCount`, `panXChannel`,
-`panYChannel`, `parameters`, `part`, `pivotX`, `pivotY`, `placeholder`,
-`placeholderColor`, `points`, `position`, `presentation`, `progress`, `region`,
-`role`, `rotates`, `rotation`, `rotationX`, `rotationY`, `rows`, `rowSpacing`,
-`scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`, `selectedIndex`,
-`selectedItems`, `selectedTab`, `selectionLength`, `selectionMode`, `shape`,
-`showsBackButton`, `showsClearButton`, `showsCloseButton`, `showsMenuArrow`,
-`showsNavigationBar`, `showsSidebar`, `showsSidebarToggle`, `showsText`,
-`showsTitle`, `showsTraffic`, `showsUserLocation`, `sidebarBackground`,
-`sidebarOverlayBackground`, `sidebarOverlays`, `source`, `spacing`,
-`standsAlone`, `step`, `stroke`, `style`, `submitLabel`, `subtitle`,
-`swipeDirections`, `swipeThreshold`, `tapCount`, `text`, `textCase`,
-`textColor`, `textDecorations`, `textStyle`, `time`, `tint`, `title`, `to`,
-`toolbarSpacing`, `toolbarStyle`, `tooltip`, `tracking`,
-`translationOrientation`, `translationX`, `translationY`, `userAgent`, `value`,
-`verticalAlignment`, `verticalScrollIndicator`, `verticalTextAlignment`,
-`width`, `windowKind`, `windowValue`, `wraps`, `x`, `y`, `zIndex`.
-
-### Events
-
-`accessibilityActionPerformed`, `accessibilityAdjusted`, `activated`,
-`appearing`, `canGoBackChanged`, `canGoForwardChanged`, `clicked`, `closed`,
-`colorChanged`, `created`, `dateChanged`, `deactivated`, `destroying`,
-`detailsClicked`, `disappearing`, `dragEnded`, `dragEntered`, `dragExited`,
-`dragStarting`, `dropped`, `endReached`, `filesDropped`, `frameChanged`, `held`,
-`isFocusedChanged`, `isPresentedChanged`, `itemActivated`, `itemDragUpdated`,
-`keyPressed`, `linkOpened`, `locationTapped`, `navigated`, `navigatedFrom`,
-`navigatedTo`, `navigating`, `navigatingFrom`, `opened`, `panUpdated`,
-`pinchRotationUpdated`, `pinchUpdated`, `pointerEntered`, `pointerExited`,
-`pointerMoved`, `pointerPressed`, `pointerReleased`, `popped`, `pressed`,
-`processTerminated`, `realizedChanged`, `refreshRequested`, `released`,
-`rotationUpdated`, `scrollStopped`, `selected`, `selectedIndexChanged`,
-`selectedItemsChanged`, `selectedTabChanged`, `showsSidebarChanged`, `stopped`,
-`submitted`, `swiped`, `tapped`, `textChanged`, `timeChanged`, `toggled`,
-`translationUpdated`, `valueChanged`, `wheelStepped`, `windowClosed`.
-
-### Acts
-
-`alert`, `announce`, `cancelCall`, `chooseAction`, `confirm`, `currentTime`,
-`evaluateJavaScript`, `focus`, `goBack`, `goForward`, `handlerFailed`,
-`hideOnScreenKeyboard`, `launchAddress`, `launchFile`, `moveToRegion`,
-`openFiles`, `persistSceneValue`, `persistValue`, `prompt`, `readClipboard`,
-`readFile`, `reload`, `saveFile`, `scrollTo`, `sendRequest`, `share`, `unfocus`,
-`useAccentColor`, `useColorScheme`, `utcOffset`, `writeClipboard`.
-<!-- vocabulary:end -->

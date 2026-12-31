@@ -36,13 +36,14 @@ struct SamplePage: View {
 
     var body: some View {
         // Dressed as every page of the gallery is. What a sample adds to the
-        // bar - its buttons, its title view - it declares on its own views.
+        // bar - its buttons and search - it declares on its own views.
         // Under the bars and a phone's home indicator, as the group's list
         // runs: its rows scroll under a glass bar, the first and the last
         // stopping clear of it.
-        Grid { scrolling }
+        scrolling
             .ignoresSafeArea(.all)
             .galleryPage(sample.title)
+            .pageTitlePosition(nav.titleAtStart ? .start : sample.titlePosition)
     }
 
     /// Everything in one scroller: the summary, then each example with its
@@ -53,7 +54,7 @@ struct SamplePage: View {
         ScrollView {
             VStack {
                 Text(sample.summary)
-                    .fontSize(15)
+                    .font(.size(15))
                     .textColor(Palette.subtle)
 
                 // By OFFSET: the examples never change.

@@ -18,7 +18,7 @@
 ///
 /// Design: docs/design/types/localization.md#one-object-in-state
 @MainActor
-public final class Localization<Catalog: LocalizationCatalog> {
+public final class Localization<Catalog: LanguageCatalog> {
     /// Which language the resources speak: one of the catalog's, or nil - the default - for the user's, as the
     /// system says it, changes included.
     ///
@@ -27,7 +27,7 @@ public final class Localization<Catalog: LocalizationCatalog> {
 
     /// Which formats numbers, days and times are written in: a tag such as `"pl-PL"`, or nil for the system's. On
     /// one made by `speaking(_:)`, nil follows its base's.
-    @State public var formatLocale: LocaleTag?
+    @State public var formatLocale: LanguageTag?
 
     /// Which time zone holds: a named one, or nil for the system's. On one made by `speaking(_:)`, nil follows its
     /// base's.
@@ -40,7 +40,7 @@ public final class Localization<Catalog: LocalizationCatalog> {
     public init(
         _ catalog: Catalog.Type,
         language: Catalog.CatalogLanguage? = nil,
-        formatLocale: LocaleTag? = nil,
+        formatLocale: LanguageTag? = nil,
         timeZone: TimeZoneName? = nil
     ) {
         base = nil
@@ -70,7 +70,7 @@ public final class Localization<Catalog: LocalizationCatalog> {
     }
 
     /// The formats chosen here, or above where none is; nil where the system's hold.
-    private var chosenFormatLocale: LocaleTag? { formatLocale ?? base?.chosenFormatLocale }
+    private var chosenFormatLocale: LanguageTag? { formatLocale ?? base?.chosenFormatLocale }
 
     /// The zone chosen here, or above where none is; nil where the system's holds.
     private var chosenTimeZone: TimeZoneName? { timeZone ?? base?.chosenTimeZone }
@@ -114,10 +114,10 @@ public final class Localization<Catalog: LocalizationCatalog> {
     }
 
     /// A day - `MessageContext.date`.
-    public func date(_ day: CalendarDate, format: DateFormat = .short) -> String { context.date(day, format: format) }
+    public func date(_ day: LocalDate, format: DateFormat = .short) -> String { context.date(day, format: format) }
 
     /// A time of day - `MessageContext.time`.
-    public func time(_ time: ClockTime, format: TimeFormat = .short) -> String { context.time(time, format: format) }
+    public func time(_ time: LocalTime, format: TimeFormat = .short) -> String { context.time(time, format: format) }
 
     /// Items as a sentence lists them - `MessageContext.list`.
     public func list(_ items: [String]) -> String { context.list(items) }
@@ -130,13 +130,13 @@ public final class Localization<Catalog: LocalizationCatalog> {
     var context: MessageContext {
         let system = StandardEnvironment.locale
         let speaks = resolvedLanguage.rawValue
-        let formats: LocaleTag
+        let formats: LanguageTag
         var clock: Bool?
         if let tag = chosenFormatLocale {
             formats = tag
         } else {
             let parts = [speaks.language, speaks.script, system.language?.region]
-            formats = LocaleTag(parts.compactMap { $0 }.joined(separator: "-"))
+            formats = LanguageTag(parts.compactMap { $0 }.joined(separator: "-"))
             clock = system.language == nil ? nil : system.uses24HourClock
         }
         let region = RegionConventions.of(formats)
@@ -145,7 +145,7 @@ public final class Localization<Catalog: LocalizationCatalog> {
     }
 
     /// The user's languages, in order: the host's list, or its one language where it gives none.
-    static func preferences(of system: LocaleInfo) -> [LocaleTag] {
+    static func preferences(of system: UserLocale) -> [LanguageTag] {
         if !system.languages.isEmpty { return system.languages }
         return system.language.map { [$0] } ?? []
     }
@@ -153,7 +153,7 @@ public final class Localization<Catalog: LocalizationCatalog> {
     /// The first of `wanted` the catalog speaks: the same tag, then the same language in the same script, then
     /// the language alone where the catalog has it bare.
     /// Design: docs/design/types/localization.md#matching-a-language
-    static func matching(_ wanted: [LocaleTag]) -> Catalog.CatalogLanguage? {
+    static func matching(_ wanted: [LanguageTag]) -> Catalog.CatalogLanguage? {
         let offered = Catalog.CatalogLanguage.allCases.map { (language: $0, tag: $0.rawValue) }
         for tag in wanted where tag.isValid {
             if let same = offered.first(where: { $0.tag == tag }) { return same.language }

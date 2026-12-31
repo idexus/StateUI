@@ -1,9 +1,9 @@
-# revision 10.2
+# revision 20.3
 ToolbarGroup: ✅
 ToolbarGroup.barEdge: ✅
 ToolbarGroup.hidesWithSidebar: ✅
 ToolbarGroup.order: ✅
-ToolbarGroup.part: ✅
+ToolbarGroup.pane: ✅
 ToolbarGroup.position: ✅
-ToolbarGroup.spacing: – The title bar's commands stand in WinUI's own look.
+ToolbarGroup.spacing: – A bar's commands stand in WinUI's own look.
 ToolbarGroup.standsAlone: ✅

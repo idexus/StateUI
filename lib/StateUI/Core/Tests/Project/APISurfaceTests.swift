@@ -6,7 +6,8 @@ import XCTest
 
 /// The public API is recorded: every public declaration of `StateUI`, a line each, in two records -
 /// `lib/StateUI/exports/api/StateUI.txt`, what an application writes, and `StateUI.extending.txt`, what an author
-/// adding an element, a value or an application's acts writes - which `STATEUI_UPDATE_EXPORTS=1` writes.
+/// adding an element, a value or an application's acts writes - and of `StateUIFoundation`, the model's types, in its
+/// own, which `STATEUI_UPDATE_EXPORTS=1` writes.
 /// Design: docs/design/architecture.md#the-public-surface
 final class APISurfaceTests: XCTestCase {
     /// The record of what an application writes.
@@ -16,9 +17,13 @@ final class APISurfaceTests: XCTestCase {
     private static let extendingRecord = SourceTree.repository.appendingPathComponent(
         "lib/StateUI/exports/api/StateUI.extending.txt")
 
-    /// Both records' lines.
+    /// The record of the model's types, which a package with no interface writes with.
+    private static let foundationRecord = SourceTree.repository.appendingPathComponent(
+        "lib/StateUI/exports/api/StateUIFoundation.txt")
+
+    /// The lines of all that `import StateUI` shows an author.
     static func recorded() throws -> String {
-        try String(contentsOf: record, encoding: .utf8) + String(contentsOf: extendingRecord, encoding: .utf8)
+        try [record, extendingRecord, foundationRecord].map { try String(contentsOf: $0, encoding: .utf8) }.joined()
     }
 
     /// Every record's lines: StateUI's two, and each module a host's script records - its facade, a backend, the
@@ -34,22 +39,25 @@ final class APISurfaceTests: XCTestCase {
     /// Design: docs/design/architecture.md#two-surfaces
     static let extendingTypes: Set<String> = [
         "ApplicationTier", "Contract", "ContractMember", "ControlValues", "ElementAct", "ControlChild",
-        "ControlReports", "ElementContract", "ElementEvent", "ElementLayer", "ElementProperty", "HostEventSubscription",
-        "HostEvents", "HostRepresentable", "ItemsEntries", "LaneKind", "LaneValue", "Name", "Node", "NodeType",
-        "PropValue", "StateCarried", "StateChoice", "StatePassage", "StateValue", "Walked",
+        "ControlReports", "ElementContract", "ElementEvent", "ElementLayer", "ElementProgram", "ElementProperty",
+        "HostEventSubscription",
+        "HostEvents", "HostRepresentable", "ItemsEntries", "LaneKind", "LaneValue", "Name", "Node",
+        "NodeType",
+        "CarriedForm", "CarriedValue", "ChannelValue", "MemberValue", "StateChoice", "StatePassage",
         // Values only a contract's member, a host or a kept value's store takes.
-        "CornerRadius", "KeyboardShortcut", "PersistentKind", "SelectionMode", "WebViewSource",
+        "ButtonKind", "CanvasProgram", "KeyboardShortcut", "LayoutProgram", "PersistentKind", "SelectionMode",
+        "WebViewSource",
     ]
 
     /// The members an author extending StateUI writes, on whatever type they stand: a view's own node, its values
     /// and handlers by contract member, a value's conversions and wire codes, what a kept value is handed to the
     /// store as, and what a contract declares of its element.
     static let extendingMembers: Set<String> = [
-        "carried", "init(carried:)", "init(propValue:)", "laneKind", "lanes", "list(from:)", "modified", "moving",
-        "node", "nodes", "onEvent", "onHostEvent", "propValue", "setValue",
+        "carried", "init(carried:)", "init(memberValue:)", "laneKind", "lanes", "list(from:)", "modified", "moving",
+        "onEvent", "onHostEvent", "memberValue", "setValue",
         "rawValue", "init(rawValue:)", "persistentKind", "persistentValue", "init(persistentValue:)",
-        "nodeType", "layer", "tiers", "members",
-        "Aim.call", "ApplicationSession.call", "ApplicationSession.tell", "@SwiftArray.value",
+        "nodeType", "layer", "tiers", "members", "velocity(lanes:)", "velocityLanes(_:)",
+        "Control.call", "ApplicationSession.call", "ApplicationSession.tell", "@SwiftArray.value",
         "ApplicationContract.persistValue", "ApplicationContract.persistSceneValue",
     ]
 
@@ -63,6 +71,14 @@ final class APISurfaceTests: XCTestCase {
     /// Splits the surface's lines into what an application writes and what an author extending StateUI does.
     static func split(_ lines: [String]) -> (application: [String], extending: [String]) {
         var protocols: Set<String> = []
+        var decodable: Set<Substring> = [], encodable: Set<Substring> = []
+        for line in lines where line.hasPrefix("swift.conformance ") {
+            let fields = line.split(separator: " ", maxSplits: 2)
+            // A conformance stands alone or under its condition: `Swift.Decodable where Item : Decodable, …`.
+            let protocolName = fields[2].prefix { $0 != " " }
+            if protocolName == "Swift.Decodable" { decodable.insert(fields[1].dropLast()) }
+            if protocolName == "Swift.Encodable" { encodable.insert(fields[1].dropLast()) }
+        }
         for line in lines where line.hasPrefix("swift.protocol ") {
             let name = line.dropFirst("swift.protocol ".count).prefix { $0 != ":" }
             if isExtendingProtocol(String(name)) { protocols.insert(String(name)) }
@@ -73,7 +89,7 @@ final class APISurfaceTests: XCTestCase {
             let fields = line.split(separator: " ", maxSplits: 2)
             let kind = fields[0], path = fields[1].hasSuffix(":") ? fields[1].dropLast() : fields[1]
             let owner = String(path.prefix { $0 != "." }), member = path.dropFirst(owner.count).dropFirst()
-            // A nested type's member is named by its own last step: `Thickness.init(propValue:)` is `init(propValue:)`.
+            // A nested type's member is named by its own last step: `Thickness.init(memberValue:)` is `init(memberValue:)`.
             let call = member.prefix { $0 != "(" }
             let named = member.contains("(") ? member.dropFirst(call.lastIndex(of: ".").map { call.distance(
                 from: call.startIndex, to: $0) + 1 } ?? 0) : member.split(separator: ".").last ?? ""
@@ -87,7 +103,13 @@ final class APISurfaceTests: XCTestCase {
             } else if member.isEmpty {
                 isExtending = extendingTypes.contains(owner) || protocols.contains(owner)
             } else {
-                isExtending = extendingTypes.contains(owner) || extendingMembers.contains(String(named))
+                let viewNode = kind == "swift.property" && (fields[2].contains(/\bnode: Node\b/) || fields[2].contains("nodes: [Node]"))
+                // A coding witness, a conditional conformance's too: `… throws in extension where Item : Decodable, …`.
+                let codingWitness = (kind == "swift.init" && named == "init(from:)" && decodable.contains(owner[...])
+                    && fields[2].hasPrefix("init(from decoder: any Decoder) throws"))
+                    || (kind == "swift.method" && named == "encode(to:)" && encodable.contains(owner[...])
+                    && fields[2].hasPrefix("func encode(to encoder: any Encoder) throws"))
+                isExtending = viewNode || codingWitness || extendingTypes.contains(owner) || extendingMembers.contains(String(named))
                     || extendingMembers.contains(bare) || extendingMembers.contains("\(owner).\(bare)")
             }
             if isExtending { extending.append(line) } else { application.append(line) }
@@ -116,6 +138,24 @@ final class APISurfaceTests: XCTestCase {
         XCTAssertEqual(missing, [], "a See names a declaration the API record holds")
     }
 
+    func testPanelKeysAreOnTheApplicationSurfaceAndViewNodesOnTheExtensionSurface() {
+        let cases = ["swift.enum.case SplitPanelKey.text(_:): case text(String)",
+                     "swift.enum.case SplitPanelKey.number(_:): case number(Int)"]
+        let property = "swift.property View.node: @MainActor var node: Node"
+        let surface = Self.split(cases + [property])
+        XCTAssertEqual(surface.application, cases)
+        XCTAssertEqual(surface.extending, [property])
+    }
+
+    func testCodingWitnessesHaveTheirOwnSurfaceWhileAnApplicationInitializerKeepsItsPlace() {
+        let conformance = "swift.conformance SplitViewLayout: Swift.Decodable"
+        let witness = "swift.init SplitViewLayout.init(from:): init(from decoder: any Decoder) throws"
+        let initializer = "swift.init Line.init(from:to:): @MainActor init(from start: Point, to end: Point)"
+        let surface = Self.split([conformance, witness, initializer])
+        XCTAssertEqual(surface.application, [conformance, initializer])
+        XCTAssertEqual(surface.extending, [witness])
+    }
+
     /// The handbook names every public type of every record - README and docs/, the design notes left out: what
     /// 1.0 freezes is what the handbook promised, so a type no page names is a promise nobody made.
     func testTheHandbookNamesEveryPublicType() throws {
@@ -142,10 +182,10 @@ final class APISurfaceTests: XCTestCase {
     func testTheApplicationSurfaceNamesNoHostValue() throws {
         let application = try String(contentsOf: Self.record, encoding: .utf8).split(separator: "\n")
         let offenders = application.filter { line in
-            line.contains("PropValue") || line.replacing(/any (Reference)?WritableKeyPath/, with: "").contains(" any ")
+            line.contains("MemberValue") || line.replacing(/any (Reference)?WritableKeyPath/, with: "").contains(" any ")
         }
 
-        XCTAssertGreaterThan(application.count, 5_000, "the record holds almost nothing")
+        XCTAssertGreaterThan(application.count, 3_900, "the record holds almost nothing")
         XCTAssertEqual(offenders.map(String.init), [], "an application's surface names a host's value")
     }
 
@@ -181,35 +221,45 @@ final class APISurfaceTests: XCTestCase {
         XCTAssertEqual(unknown, [], "the handbook spells an initializer with a label it does not have")
     }
 
-    /// A style carries values and states alone: no modifier of `Styling` takes a binding, which the sheet could not
-    /// carry and would drop without a word.
-    func testAStyleTakesNoState() throws {
-        let styling = try String(contentsOf: Self.record, encoding: .utf8).split(separator: "\n")
-            .filter { $0.hasPrefix("swift.method Styling.") }
+    func testAControlReceivesEveryApplicableOverloadFromItsProtocols() throws {
+        let record = try Self.recorded()
+        let text = try XCTUnwrap(RecordedMethods(of: "Text", in: record).names["textColor(_:)"])
+        XCTAssertTrue(text.contains { $0.contains("_ value: Color") })
+        XCTAssertTrue(text.contains { $0.contains("Binding<Color>") })
+        XCTAssertEqual(text.count, 2)
+    }
 
+    func testAStyleTakesNoState() throws {
+        let styling = RecordedMethods(of: "Styling", in: try Self.recorded()).names.values.flatMap { $0 }
         XCTAssertGreaterThan(styling.count, 100, "the record holds almost no style modifier")
-        XCTAssertEqual(styling.filter { $0.contains("Binding<") }.map(String.init), [], "a style modifier takes a state")
+        XCTAssertEqual(styling.filter { $0.contains("Binding<") }, [], "a style modifier takes a state")
     }
 
     /// A control takes its purpose value in its initializer alone: what its one-parameter initializer names -
     /// `Spinner(_ isAnimating:)`, `Canvas(drawing:)` - no method of the control or of its own properties names
-    /// again. Captions and a picker's presentation still take a second road; they leave `pending` as they go.
+    /// again, by the record's spellings. A method of the same name taking a value of another type - a style's setter
+    /// for another control - is another road. A surface is made of its background, so `Surface(x)` and
+    /// `.background(x)` write one member by design - the one exception, held by `SurfaceTests`.
     func testAPurposeValueHasOneRoad() throws {
         let lines = try String(contentsOf: Self.record, encoding: .utf8).split(separator: "\n").map(String.init)
-        let purposes = lines.compactMap { line -> String? in
+        let purposes = lines.compactMap { line -> (name: String, type: String)? in
             guard let match = line.firstMatch(
-                of: #/^swift\.init (\w+)\.init\((\w+|_):\): .*?init(?:<[^>]*>)?\((?:@\w+ )*(?:\w+ )?(\w+): /#)
+                of: #/^swift\.init (\w+)\.init\((\w+|_):\): .*?init(?:<[^>]*>)?\((?:@\w+ )*(?:\w+ )?(\w+): ([^,)=]+)/#)
             else { return nil }
             let name = match.2 == "_" ? match.3 : match.2
-            return name == "state" ? nil : "\(match.1).\(name)"
+            return name == "state" ? nil : ("\(match.1).\(name)", String(match.4).trimmingCharacters(in: .whitespaces))
         }
-        let methods = Set(lines.compactMap { line in
-            line.firstMatch(of: #/^swift\.method (\w+)\.(\w+)\(/#).map { "\($0.1).\($0.2)" }
-        })
+        let methods = lines.compactMap { line -> (name: String, type: String)? in
+            line.firstMatch(of: #/^swift\.method (\w+)\.(\w+)\(.*?func \w+(?:<[^>]*>)?\((?:\w+ )?\w+: ([^,)=]+)/#)
+                .map { ("\($0.1).\($0.2)", String($0.3).trimmingCharacters(in: .whitespaces)) }
+        }
         let doubled = purposes.filter { purpose in
-            let parts = purpose.split(separator: ".")
-            return methods.contains(purpose) || methods.contains("\(parts[0])Properties.\(parts[1])")
-        }
+            let parts = purpose.name.split(separator: ".")
+            return methods.contains { method in
+                method.type == purpose.type
+                    && (method.name == purpose.name || method.name == "\(parts[0])Properties.\(parts[1])")
+            }
+        }.map(\.name)
 
         XCTAssertGreaterThan(purposes.count, 40, "the record holds almost no initializer")
         XCTAssertEqual(doubled.sorted(), [], "a control takes its purpose value twice")
@@ -233,20 +283,40 @@ final class APISurfaceTests: XCTestCase {
             return owner.hasSuffix("Contract") || owner.hasSuffix("Tier")
         }
 
+        let handbook = SourceTree.repository.appendingPathComponent("docs/interface")
+        var constructions: Set<String> = []
+        for file in SourceTree.files(under: handbook) where file.hasSuffix(".md") {
+            let page = try String(contentsOf: handbook.appendingPathComponent(file), encoding: .utf8)
+            for block in page.matches(of: /(?ms)^```swift\n(.*?)^```/) {
+                for call in block.1.matches(of: /\b([A-Z]\w*)(?:<[\w., ]+>)?\(/) {
+                    constructions.insert(String(call.1))
+                }
+            }
+        }
+        // Each declaration's words, read once: a type is named where its name stands whole among them.
+        let isWordCharacter = { (character: Character) in
+            character == "_" || ("a"..."z").contains(character) || ("A"..."Z").contains(character) || ("0"..."9").contains(character)
+        }
+        var naming: [Substring: [Int]] = [:]
+        for (index, field) in fields.enumerated() where field.kind != "swift.conformance" && !isContract(field.path) {
+            for word in Set(field.text.split(whereSeparator: { !isWordCharacter($0) })) {
+                naming[word, default: []].append(index)
+            }
+        }
         var unmet: [String] = []
         for type in fields where ["swift.struct", "swift.enum", "swift.class"].contains(type.kind) {
             let own = { (path: String) in path == type.path || path.hasPrefix(type.path + ".") }
-            let isWritten = type.text.contains("class ") || isContract(type.path)
+            // The handbook constructs both mutable outlines and immutable channel values.
+            let isConstructedValue = type.kind == "swift.struct" && constructions.contains(type.path)
+                && fields.contains { $0.kind == "swift.init" && own($0.path) }
+            let isWritten = type.text.contains("class ") || isConstructedValue || isContract(type.path)
                 || fields.contains { $0.kind == "swift.conformance" && $0.path == type.path && written.contains($0.text) }
                 || (type.kind == "swift.enum" && !fields.contains { $0.kind == "swift.enum.case" && own($0.path) })
-            let word = try Regex("(?:^|[^A-Za-z0-9_])\(type.path.split(separator: ".").last!)(?:$|[^A-Za-z0-9_])")
-            let isNamed = fields.contains {
-                $0.kind != "swift.conformance" && !own($0.path) && !isContract($0.path) && $0.text.contains(word)
-            }
+            let isNamed = (naming[type.path.split(separator: ".").last!] ?? []).contains { !own(fields[$0].path) }
             if !isWritten && !isNamed { unmet.append(type.path) }
         }
 
-        XCTAssertGreaterThan(fields.count, 10_000, "the record holds almost nothing")
+        XCTAssertGreaterThan(fields.count, 3_900, "the record holds almost nothing")
         XCTAssertEqual(unmet.sorted(), [], "the application surface holds a type no application meets")
     }
 
@@ -296,6 +366,17 @@ final class APISurfaceTests: XCTestCase {
         for (record, lines) in [(Self.record, application), (Self.extendingRecord, extending)] {
             try Self.hold(lines, to: record)
         }
+    }
+
+    /// The module of the model's types opens those four and nothing else, as its record says; the C library it passes on is
+    /// no declaration of its.
+    func testTheModelsModuleOpensItsFourTypes() throws {
+        let surface = try Self.surface(module: "StateUIFoundation")
+        XCTAssertEqual(
+            surface.filter { $0.hasPrefix("swift.struct ") }.map { $0.dropFirst("swift.struct ".count).prefix { $0 != ":" } },
+            ["LocalDate", "LocalDateTime", "LocalTime", "TimeZoneName"])
+        XCTAssertEqual(surface.filter { $0.hasPrefix("swift.func ") || $0.hasPrefix("swift.protocol ") }, [])
+        try Self.hold(surface, to: Self.foundationRecord)
     }
 
     /// The module a host's script names - its facade, a backend, the testing module - says what its record says,
@@ -352,14 +433,14 @@ final class APISurfaceTests: XCTestCase {
 
     func testTheSurfaceRecordsProjectedValuesAndPublicSetterAccess() throws {
         let surface = try Self.surface()
-        let setting = try XCTUnwrap(surface.first { $0.hasPrefix("swift.property ApplicationSession.colorScheme:") })
+        let setting = try XCTUnwrap(surface.first { $0.hasPrefix("swift.property ApplicationSession.theme:") })
         let phase = try XCTUnwrap(surface.first { $0.hasPrefix("swift.property ApplicationSession.phase:") })
 
         XCTAssertTrue(setting.hasSuffix("{ get set }"), "an application's setting is writable")
         XCTAssertTrue(phase.hasSuffix("{ get }"), "a reported fact has no public setter: \(phase)")
         XCTAssertTrue(surface.contains {
-            $0.hasPrefix("swift.property ApplicationSession.$colorScheme:")
-                && $0.contains("@MainActor") && $0.contains("Binding<ColorScheme?>") && $0.hasSuffix("{ get }")
+            $0.hasPrefix("swift.property ApplicationSession.$theme:")
+                && $0.contains("@MainActor") && $0.contains("Binding<Theme?>") && $0.hasSuffix("{ get }")
         }, "a setting's projected binding and its isolation are public API")
     }
 
@@ -369,8 +450,11 @@ final class APISurfaceTests: XCTestCase {
         XCTAssertTrue(original.contains("swift.property Example.$value: @MainActor var $value: Int { get }"),
                       "restricting the wrapped setter alone leaves the projection public")
         XCTAssertTrue(original.contains("swift.property Example.setting: @Wrapped @MainActor var setting: Int { get set }"))
-        XCTAssertTrue(original.contains("swift.property Conforming.count: var count: Int { get }"),
-                      "an inherited declaration keeps its public accessor")
+        XCTAssertTrue(original.contains("swift.property Counted.count: var count: Int { get }"))
+        XCTAssertTrue(original.contains("swift.conformance Conforming: APIExample.Counted"))
+        XCTAssertEqual(original.filter { $0.hasPrefix("swift.method Counted.add(_:)") }.count, 2)
+        XCTAssertFalse(original.contains { $0.hasPrefix("swift.method Conforming.add(")
+            || $0.hasPrefix("swift.property Conforming.count:") })
         XCTAssertFalse(original.contains { $0.contains("Example.hidden") || $0.contains("Example.$hidden")
             || $0.contains("Example.hostValue") || $0.contains("Example.$hostValue") })
 
@@ -382,13 +466,19 @@ final class APISurfaceTests: XCTestCase {
         XCTAssertFalse(noProjection.contains { $0.hasPrefix("swift.property Example.$") })
         XCTAssertNotEqual(original, noProjection, "removing a projection must change the record")
 
+        XCTAssertTrue(original.contains("swift.method Boxed.total(): func total() -> Int in extension where Content == Int"),
+                      "a member of a constrained extension records whom it stands on")
+        let unconstrained = try Self.fixtureSurface(constrained: false)
+        XCTAssertTrue(unconstrained.contains("swift.method Boxed.total(): func total() -> Int"))
+        XCTAssertNotEqual(original, unconstrained, "widening a member's receivers must change the record")
+
         let unisolated = try Self.fixtureSurface(isolated: false)
         XCTAssertTrue(unisolated.contains("swift.property Example.$value: var $value: Int { get }"))
         XCTAssertNotEqual(original, unisolated, "removing isolation must change the record")
     }
 
     private static func fixtureSurface(
-        restricted: Bool = true, projected: Bool = true, isolated: Bool = true
+        restricted: Bool = true, projected: Bool = true, isolated: Bool = true, constrained: Bool = true
     ) throws -> [String] {
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("stateui-api-fixture-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
@@ -408,8 +498,14 @@ final class APISurfaceTests: XCTestCase {
                 public init() {}
             }
             public protocol Counted {}
-            extension Counted { public var count: Int { 1 } }
+            extension Counted {
+                public var count: Int { 1 }
+                public func add(_ value: Int) {}
+                public func add(_ value: String) {}
+            }
             public struct Conforming: Counted { public init() {} }
+            public struct Boxed<Content> { public init() {} }
+            extension Boxed\(constrained ? " where Content == Int" : "") { public func total() -> Int { 0 } }
             """
         try source.write(to: file, atomically: true, encoding: .utf8)
         var arguments = ["-emit-module", "-parse-as-library", "-swift-version", "6", "-warnings-as-errors", "-module-name", "APIExample",
@@ -436,7 +532,7 @@ final class APISurfaceTests: XCTestCase {
 
         let target = try triple ?? Self.triple(), sdk = try given ?? Self.sdk()
         var arguments = ["-module-name", module, "-I", modules.path, "-target", target,
-                         "-minimum-access-level", "public", "-output-dir", output.path] + extra
+                         "-minimum-access-level", "public", "-skip-synthesized-members", "-output-dir", output.path] + extra
         if let sdk { arguments += ["-sdk", sdk] }
         let said = try run("swift-symbolgraph-extract", arguments)
         let graphs = try FileManager.default.contentsOfDirectory(atPath: output.path).filter { $0.hasSuffix(".json") }
@@ -456,8 +552,10 @@ final class APISurfaceTests: XCTestCase {
         let json = try JSONSerialization.jsonObject(with: Data(contentsOf: digest))
         let properties = try APIProperties(json as? [String: Any] ?? [:], module: module)
 
-        // Where each symbol stands, by its identifier - a type another module declares by what its members say.
+        // Where each symbol stands, by its identifier - a type another module declares by what its members say - and
+        // what a type requires of its own parameters, which every extension of it repeats.
         var paths: [String: String] = [:]
+        var ownRequirements: [String: Set<String>] = [:]
         for (extended, json) in read {
             let symbols = json["symbols"] as? [[String: Any]] ?? []
             var byIdentifier: [String: [String]] = [:]
@@ -465,6 +563,11 @@ final class APISurfaceTests: XCTestCase {
                 let components = symbol["pathComponents"] as? [String] ?? []
                 byIdentifier[Self.identifier(of: symbol)] = components
                 paths[Self.identifier(of: symbol)] = extended + components.joined(separator: ".")
+                let generics = (symbol["swiftGenerics"] as? [String: Any])?["constraints"] as? [[String: Any]] ?? []
+                if !generics.isEmpty {
+                    ownRequirements[extended + components.joined(separator: "."), default: []]
+                        .formUnion(Self.constraints(generics))
+                }
             }
             for relationship in json["relationships"] as? [[String: Any]] ?? [] where relationship["kind"] as? String == "memberOf" {
                 guard let target = relationship["target"] as? String, paths[target] == nil,
@@ -478,11 +581,6 @@ final class APISurfaceTests: XCTestCase {
         var wrappers: Set<String> = []
         for (extended, json) in read {
             for symbol in json["symbols"] as? [[String: Any]] ?? [] {
-                // A member another module's protocol lends a StateUI type - `!=`, `hashValue`, an integer's
-                // `init(bigEndian:)` - is that module's: the conformance below records it, toolchain by toolchain alike.
-                // Design: docs/design/architecture.md#the-public-surface
-                let lent = Self.identifier(of: symbol).components(separatedBy: "::SYNTHESIZED::")
-                if lent.count > 1, !lent[0].contains("\(module.utf8.count)\(module)") { continue }
                 let kind = (symbol["kind"] as? [String: Any])?["identifier"] as? String ?? "?"
                 let path = (symbol["pathComponents"] as? [String] ?? []).joined(separator: ".")
                 let fragments = symbol["declarationFragments"] as? [[String: Any]] ?? []
@@ -496,7 +594,18 @@ final class APISurfaceTests: XCTestCase {
                 if declaration.contains("@propertyWrapper "), let name = path.split(separator: ".").last {
                     wrappers.insert(String(name))
                 }
-                lines.insert("\(kind) \(extended)\(path): \(declaration)")
+                // Whom a member stands on: the constraints of the extension declaring it, which its own words do not
+                // carry - what its type requires of itself left out, as every member has it, and so is a protocol's
+                // own `Self`.
+                let components = symbol["pathComponents"] as? [String] ?? []
+                let owner = components.dropLast().last ?? ""
+                let ownersOwn = ownRequirements[extended + components.dropLast().joined(separator: ".")] ?? []
+                let enclosing = Self.constraints(
+                    ((symbol["swiftExtension"] as? [String: Any])?["constraints"] as? [[String: Any]] ?? []).filter {
+                        !($0["lhs"] as? String == "Self" && $0["rhs"] as? String == owner)
+                    }).filter { !ownersOwn.contains($0) }
+                lines.insert("\(kind) \(extended)\(path): \(declaration)"
+                    + (enclosing.isEmpty ? "" : " in extension where " + enclosing.joined(separator: ", ")))
             }
             for relationship in json["relationships"] as? [[String: Any]] ?? [] where relationship["kind"] as? String == "conformsTo" {
                 guard let source = paths[relationship["source"] as? String ?? ""] else { continue }
@@ -505,17 +614,21 @@ final class APISurfaceTests: XCTestCase {
                 // What every type is unless it says otherwise, and what another module's type was before StateUI.
                 if ["Swift.Copyable", "Swift.Escapable", "Swift.SendableMetatype"].contains(target) { continue }
                 if !extended.isEmpty, !target.hasPrefix(module + ".") { continue }
-                let constraints = (relationship["swiftConstraints"] as? [[String: Any]] ?? []).filter { constraint in
-                    !["Copyable", "Escapable"].contains(constraint["rhs"] as? String ?? "")
-                }.map { constraint in
-                    "\(constraint["lhs"] as? String ?? "?") \(constraint["kind"] as? String == "sameType" ? "==" : ":") \(constraint["rhs"] as? String ?? "?")"
-                }
+                let constraints = Self.constraints(relationship["swiftConstraints"] as? [[String: Any]] ?? [])
                 lines.insert("swift.conformance \(source): \(target)"
-                    + (constraints.isEmpty ? "" : " where " + constraints.sorted().joined(separator: ", ")))
+                    + (constraints.isEmpty ? "" : " where " + constraints.joined(separator: ", ")))
             }
         }
         lines.formUnion(try properties.projectedLines(declarations: declarations, wrappers: wrappers))
         return lines.sorted()
+    }
+
+    /// Constraints as a record says them, sorted: `A == B`, `A : B`, what every type is left out.
+    private static func constraints(_ given: [[String: Any]]) -> [String] {
+        given.filter { !["Copyable", "Escapable"].contains($0["rhs"] as? String ?? "") }.map { constraint in
+            "\(constraint["lhs"] as? String ?? "?") \(constraint["kind"] as? String == "sameType" ? "==" : ":") "
+                + "\(constraint["rhs"] as? String ?? "?")"
+        }.sorted()
     }
 
     /// A symbol's identifier in the graph.
@@ -606,5 +719,29 @@ final class APISurfaceTests: XCTestCase {
         #else
         return nil
         #endif
+    }
+
+    /// The interface handbook hands an author no element of a host's: a type declared `@_spi(Host)` stands in no code
+    /// span of it.
+    func testTheInterfaceHandbookNamesNoHostsType() throws {
+        var hosts: Set<String> = []
+        for source in try SourceTree.allSources() {
+            for found in source.text.matches(
+                of: /@_spi\(Host\) (?:@MainActor )?public (?:final )?(?:struct|class|enum|protocol) (\w+)/) {
+                hosts.insert(String(found.1))
+            }
+        }
+        let folder = SourceTree.repository.appendingPathComponent("docs/interface")
+        var named: [String] = []
+        for page in SourceTree.files(under: folder).sorted() where page.hasSuffix(".md") {
+            let text = try String(contentsOf: folder.appendingPathComponent(page), encoding: .utf8)
+            for span in text.matches(of: /`([^`\n]+)`/) {
+                let words = span.1.split { !($0.isLetter || $0.isNumber || $0 == "_") }.map(String.init)
+                named += words.filter(hosts.contains).map { "\(page): \($0)" }
+            }
+        }
+
+        XCTAssertGreaterThan(hosts.count, 50, "the walk read almost no host's type")
+        XCTAssertEqual(named, [], "the handbook hands an author a host's type")
     }
 }

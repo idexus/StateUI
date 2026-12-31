@@ -33,7 +33,7 @@ extension TextLook {
         if attributes.contains(.monospacedDigits) || attributesGiven {
             made.append(pango_attr_font_features_new(attributes.contains(.monospacedDigits) ? "tnum 1" : "tnum 0"))
         }
-        if let family, !family.isEmpty { made.append(pango_attr_family_new(family)) }
+        if let family = GTKEnvironment.familyName(self), !family.isEmpty { made.append(pango_attr_family_new(family)) }
         if let color = rgbaColor {
             let (red, green, blue, alpha) = Self.channels(color)
             made += [pango_attr_foreground_new(red, green, blue), pango_attr_foreground_alpha_new(alpha)]

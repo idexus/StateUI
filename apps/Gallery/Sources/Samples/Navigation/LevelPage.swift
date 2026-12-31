@@ -37,47 +37,48 @@ struct LevelPage: View {
     /// reason that was never one - the application waking, a tab bar
     /// rebuilding. Side by side, the difference is the whole lesson.
     @State private var navigatedTo = 0
-    @State private var leaving = 0
     @State private var left = 0
 
-    /// What this page asks of its stack's bar: to show, and to offer the way back.
+    /// What this page asks of its stack's bar: to show, to offer the way back, and where to stand its title.
     @State private var showsBar = true
     @State private var offersBack = true
+    @State private var titlePosition = TitlePosition.automatic
 
     var body: some View {
         VStack {
             SectionTitle("Pushed page")
 
             Text("Level \(level)")
-                .fontSize(32)
-                .fontWeight(.bold)
-                .horizontalTextAlignment(.center)
+                .font(.size(32).weight(.bold))
+                .textAlignment(horizontal: .center)
 
             Text("appeared \(arrivals)× · disappeared \(departures)×")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
-            Text("navigated to \(navigatedTo)× · leaving \(leaving)× · left \(left)×")
-                .fontSize(13)
+            Text("navigated to \(navigatedTo)× · left \(left)×")
+                .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
-            Button("Deeper")
-                .horizontalAlignment(.center)
-                .onClicked { path.append(.level(level + 1)) }
+            Button("Deeper") { path.append(.level(level + 1)) }
+                .alignment(horizontal: .center)
 
-            Button("Back")
-                .horizontalAlignment(.center)
-                .onClicked { path.removeLast() }
+            Button("Back") { path.removeLast() }
+                .alignment(horizontal: .center)
 
             SwitchRow("Bar", $showsBar)
             SwitchRow("Way back", $offersBack)
+            Picker(TitlePosition.allCases, selection: $titlePosition) {
+                $0 == .start ? "Title at the start" : "Title where the platform puts it"
+            }
+            .accessibilityLabel("Where the title stands")
 
             Text("Go deeper and come back: the same page counts a second arrival.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(16)
         .padding(24)
@@ -86,19 +87,20 @@ struct LevelPage: View {
         // top - written on the page the user would go back to. A host
         // whose back affordance has no text ignores it.
         .backButtonTitle("Level \(level)")
-        // The bar and its way back are the page's to ask for, each from the
-        // state its switch writes: the host follows it, no view built again.
+        // The bar, its way back and where its title stands are the page's to
+        // ask for, each from the state its control writes: the host follows
+        // it, no view built again.
         .showsNavigationBar($showsBar)
         .showsBackButton($offersBack)
+        .pageTitlePosition($titlePosition)
         // What this page sees of its own life, one count per moment. Appearing
-        // and disappearing answer visibility; the other three answer a move.
+        // and disappearing answer visibility; the other two answer a move.
         // `onAppearing` runs on every arrival, the first one included, which
         // makes it the moment to refresh what may have changed while the page
         // was covered.
         .onAppearing { arrivals += 1 }
         .onDisappearing { departures += 1 }
         .onNavigatedTo { navigatedTo += 1 }
-        .onNavigatingFrom { leaving += 1 }
         .onNavigatedFrom { left += 1 }
     }
 }

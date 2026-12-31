@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One choice out of a list.
+/// One value selected out of a list.
 public enum PickerContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Picker"
@@ -14,24 +14,18 @@ public enum PickerContract: ElementContract {
         ViewContract.self, TextColorElementContract.self, FontElementContract.self,
         TextAlignmentElementContract.self, TintElementContract.self, FocusElementContract.self,
         PopupElementContract.self,
-        PlaceholderElementContract.self,
+        PlaceholderElementContract.self, ChoiceElementContract.self, TextAndIconElementContract.self,
     ]
 
-    /// The list to choose from, in the order it is offered.
-    public static let options = ElementProperty<Self, [String]>("options", layer: .structure, cleared: false)
+    /// How the values are offered: a menu, segments, radio buttons or a bar of
+    /// tabs. Another value makes the picker anew - each is another control.
+    public static let kind = ElementProperty<Self, PickerKind>(
+        "kind", layer: .native, remakes: true)
 
-    /// How the values are offered: a menu, segments or radio buttons. Another
-    /// value makes the picker anew - each is another control.
-    public static let presentation = ElementProperty<Self, PickerPresentation>(
-        "presentation", layer: .native, remakes: true)
-
-    /// Which item is chosen, counted from zero; -1 for none.
-    public static let selectedIndex = ElementProperty<Self, Int>(
-        "selectedIndex", layer: .native, travels: false, cleared: false)
-
-    /// The user changed the choice, to the index it carries.
-    public static let selectedIndexChanged = ElementEvent<Self, Int>("selectedIndexChanged", layer: .native)
+    /// The side of its words each option's picture stands on, in the options' order; none where the platform puts every
+    /// one where its control does.
+    public static let iconSides = ElementProperty<Self, [IconSide]>("iconSides", layer: .adaptive)
 
     /// The element's own members.
-    public static let members: [any ContractMember] = [options, presentation, selectedIndex, selectedIndexChanged]
+    public static let members: [any ContractMember] = [iconSides, kind]
 }

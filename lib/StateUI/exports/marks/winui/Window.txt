@@ -1,5 +1,6 @@
-# revision 16.3
+# revision 18.3
 Window: ✅
+Window.closeRequested: ✅
 Window.created: ✅
 Window.destroying: ✅
 Window.floatsOnTop: ✓ bringToFront on Window: the relay's report of the window's state handed to the host, no window activated
@@ -7,6 +8,7 @@ Window.height: ✅
 Window.hidesWhenInactive: ✓ bringToFront on Window: the relay's report of the window's state handed to the host, no window activated
 Window.isMaximizable: ✅
 Window.isMinimizable: ✅
+Window.keyboardVisibilityChanged: – This host does not receive on-screen keyboard occlusion for its windows.
 Window.maximumHeight: ✅
 Window.maximumWidth: ✅
 Window.minimumHeight: ✅

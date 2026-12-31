@@ -17,7 +17,7 @@ final class WebCanvasViewTests: XCTestCase {
     /// many pixels to a point as that screen has. The window's width turns with it: Chrome's emulated density alone
     /// tells no media query.
     func testACanvasIsDrawnAgainAtANewDensity() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Canvas {
                 Draw.fillColor(.blue)
                 Draw.fillRectangle(x: 0, y: 0, width: 40, height: 40)

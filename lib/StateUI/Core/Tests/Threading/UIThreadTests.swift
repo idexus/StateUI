@@ -60,12 +60,11 @@ final class UIThreadTests: XCTestCase {
         var woke = false
 
         let patch = renders.render(
-            Button("Nap")
-                .onClicked(policy: .runConcurrently) {
-                    try await Task.sleep(nanoseconds: 30_000_000)
-                    woke = true
-                }
-                .node)
+            Button("Nap", policy: .runConcurrently) {
+                try await Task.sleep(nanoseconds: 30_000_000)
+                woke = true
+            }
+            .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
         XCTAssertTrue(renders.fire(id))
@@ -204,7 +203,7 @@ final class UIThreadTests: XCTestCase {
         let key = PersistentKey<Double>("mainThread.snapped")
         let kept = State(wrappedValue: 1.0, persistentKey: key)
 
-        XCTAssertEqual(asked { kept.projectedValue.journey.snap(to: 0.5) }, 1, "the snap asked for no turn")
+        XCTAssertEqual(asked { kept.projectedValue.land(0.5) }, 1, "a landing asked for no turn")
         XCTAssertFalse(Renderer.shared.needsRender, "nobody reads it, so no render was asked for")
         XCTAssertEqual(drainedActs().map { $0.name }, ["Application.persistValue"], "the turn takes the save")
     }
@@ -215,7 +214,7 @@ final class UIThreadTests: XCTestCase {
         _ = drainedActs()
         stateUIRunJobs()
 
-        let record = SceneRecord(id: "1", declaration: 0)
+        let record = OpenScene(id: "1", declaration: 0)
 
         XCTAssertEqual(asked { record.record(SceneKey<Double>("shade").key, .number(0.5)) }, 1)
         XCTAssertEqual(record.pending, 1)
@@ -235,7 +234,7 @@ final class UIThreadTests: XCTestCase {
         _ = Renderer.shared.dispatch(before)
 
         XCTAssertEqual(
-            asked { fade.projectedValue.journey.move(to: 0.1, .eased(.milliseconds(400), curve: .cubicOut)) }, 1,
+            try asked { try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.1, .eased(.milliseconds(400))) }, 1,
             "the movement asked for no turn - the host would not start it until the next event")
 
         ReplyBuffer.current = .finished([.bool(true)])
@@ -279,11 +278,11 @@ final class UIThreadTests: XCTestCase {
 
     /// How many turns `change` asked the host for, through a poster standing for
     /// the host's, none asked first.
-    private func asked(by change: () -> Void) -> Int {
+    private func asked(by change: () throws -> Void) rethrows -> Int {
         let posts = postingTurns()
         defer { stopPostingTurns() }
 
-        change()
+        try change()
 
         return posts.count.load(ordering: .relaxed)
     }
@@ -333,7 +332,7 @@ final class UIThreadTests: XCTestCase {
         let renders = Renders()
         var taps = 0
 
-        let patch = renders.render(Button("Tap").onClicked { taps += 1 }.node)
+        let patch = renders.render(Button("Tap") { taps += 1 }.node)
         let id = try XCTUnwrap(patch.events?["clicked"])
 
         XCTAssertTrue(renders.fire(id))
@@ -354,7 +353,7 @@ final class UIThreadTests: XCTestCase {
         let queued = OnTheUIThreadsQueue()
         var taps = 0
 
-        let patch = renders.render(Button("Tap").onClicked { taps += 1 }.node)
+        let patch = renders.render(Button("Tap") { taps += 1 }.node)
         let id = try XCTUnwrap(patch.events?["clicked"])
 
         Task.detached { await queued.touch() }
@@ -382,12 +381,11 @@ final class UIThreadTests: XCTestCase {
         _ = drainedActs()
 
         let patch = renders.render(
-            Button("Go")
-                .onClicked(policy: .runConcurrently) {
-                    try await WindowSession().alert("//list", message: "saved")
-                    reached = true
-                }
-                .node)
+            Button("Go", policy: .runConcurrently) {
+                try await WindowSession().alert("//list", message: "saved")
+                reached = true
+            }
+            .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
         XCTAssertTrue(renders.fire(id))
@@ -420,8 +418,7 @@ final class UIThreadTests: XCTestCase {
         _ = drainedActs()
 
         let patch = renders.render(
-            Button("Break")
-                .onClicked { throw NoRoute() }
+            Button("Break") { throw NoRoute() }
                 .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
@@ -430,6 +427,25 @@ final class UIThreadTests: XCTestCase {
         let acts = drainedActs()
         XCTAssertEqual(acts.first?.name, "Application.handlerFailed")
         XCTAssertEqual(acts.first?.arguments.first, .string("no route"))
+    }
+
+    /// A cancellation out of a handler ends its run quietly, superseded or not: an awaited act something later took
+    /// over - a scroll another scroll took the list from - is no failure of the author's.
+    @MainActor
+    func testAHandlerThatThrowsItsCancellationIsNotReported() async throws {
+        let renders = Renders()
+
+        _ = drainedActs()
+
+        let patch = renders.render(
+            Button("Stop") { throw CancellationError() }
+                .node)
+
+        let id = try XCTUnwrap(patch.events?["clicked"])
+        XCTAssertTrue(renders.fire(id))
+        await settle()
+
+        XCTAssertFalse(drainedActs().contains { $0.name == "Application.handlerFailed" })
     }
 
     // MARK: - The rule that keeps it true
@@ -463,9 +479,10 @@ final class UIThreadTests: XCTestCase {
     /// one of them breaks a platform silently and far from the cause, which is
     /// why they are rules rather than preferences, and why a test pins them.
     ///
-    /// - **The LIBRARY never imports Foundation.** A date in it is three
-    ///   integers, and nothing it does needs a formatter or ICU. An
-    ///   application may import it; nothing under `Sources/` may.
+    /// - **The LIBRARY takes `Date` alone of Foundation,** in the files of
+    ///   the two pickers that edit a moment. Any other date in it is integers,
+    ///   and nothing it does needs a formatter or ICU. An application may
+    ///   import it.
     /// - **`DispatchQueue.main` is banned**, but for the one drain
     ///   UIThread.swift posts there. Every native host off Apple drains that
     ///   queue on its UI thread for an application's own posts, but the
@@ -486,7 +503,8 @@ final class UIThreadTests: XCTestCase {
     func testTheLibraryKeepsItsFourNonNegotiables() throws {
         let banned: [(needle: String, why: String)] = [
             ("import Foundation",
-             "the library never imports Foundation - a date in it is three integers"),
+             "Foundation costs an application its formatters and its zones - the library takes `Date` alone of it, for "
+                + "the pickers of a moment"),
             ("DispatchQueue.main",
              "nothing drains libdispatch's main queue on Android or Windows - work for "
                 + "the UI thread goes to MainActor"),
@@ -512,6 +530,12 @@ final class UIThreadTests: XCTestCase {
                     continue
                 }
 
+                // The pickers of a moment take `Date`, by the narrowest module holding it, and nothing else.
+                if rule.needle == "import Foundation", Self.momentSources.contains(where: source.path.hasSuffix) {
+                    XCTAssertEqual(Self.foundationImports(in: code), Self.narrowImport, "\(source.path) imports `Date`")
+                    continue
+                }
+
                 // The turn Apple's hosts take after each pass of Apple's own loop, compiled on Apple alone.
                 if rule.needle == "RunLoop", source.path.hasSuffix("/RunLoopTurns.swift") {
                     continue
@@ -529,6 +553,34 @@ final class UIThreadTests: XCTestCase {
             Each of these breaks one platform while the others go on working. \
             See CONTRIBUTING.md, "Keep the core platform-neutral".
             """)
+    }
+
+    /// The sources naming Foundation's `Date`.
+    private static let momentSources = ["/DeviceMoment.swift", "/DatePicker+Date.swift", "/TimePicker+Date.swift"]
+
+    /// `Date`'s own module where the platform has it apart from the formatters and the zones' names, else Foundation.
+    private static let narrowImport = [
+        "#if canImport(FoundationEssentials)", "import FoundationEssentials", "#else", "import Foundation", "#endif",
+    ]
+
+    /// The lines of `code` choosing its Foundation.
+    private static func foundationImports(in code: String) -> [String] {
+        code.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { $0.hasPrefix("#") || $0.contains("import Foundation") }
+            .map { $0.hasPrefix("public import") ? String($0.dropFirst("public ".count)) : $0 }
+    }
+
+    /// The model's module names no Foundation and no interface: a server's package builds it alone.
+    func testTheModelsModuleStandsAlone() throws {
+        let sources = try SourceTree.allSources().filter { $0.path.hasPrefix("StateUIFoundation/") }
+        XCTAssertGreaterThan(sources.count, 6, "the walk read almost no source of the module")
+        let allowed: Set = ["Darwin", "Android", "Glibc", "CRT", "WASILibc", "WinSDK"]
+        for source in sources {
+            for line in UIThreadTests.withoutComments(source.text).split(separator: "\n") where line.contains("import ") {
+                let module = line.split(separator: " ").last.map(String.init) ?? ""
+                XCTAssertTrue(allowed.contains(module), "\(source.path) imports \(module)")
+            }
+        }
     }
 
     /// No host or backend posts to libdispatch's main queue: work for the UI thread goes to MainActor, which the main

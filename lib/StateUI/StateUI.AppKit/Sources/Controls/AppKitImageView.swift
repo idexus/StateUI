@@ -11,10 +11,15 @@ import AppKit
 /// which no scaling of AppKit's does.
 /// Design: docs/design/host/layout.md#a-picture
 @MainActor
-final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
+final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
     private let imageView = NSImageView()
 
     private(set) var aspect: ContentMode = .fit
+
+    /// The color an icon, a template, is drawn in; nil for the words' color. Any other picture draws its own.
+    var tint: NSColor? {
+        didSet { imageView.contentTintColor = tint ?? .labelColor }
+    }
 
     /// The picture as given; a drawing - an SVG's, a PDF's - is shown as pixels of the size it stands at.
     private(set) var image: NSImage?
@@ -22,9 +27,8 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
     /// What the image view shows: the picture, or a drawing's pixels.
     var shownImage: NSImage? { imageView.image }
 
-    /// The drawing the shown pixels were made of, and how many there are across and down; the ones on their way.
-    private var pixelsMade: (image: NSImage, pixels: LayoutSize)?
-    private var pixelsComing: (image: NSImage, pixels: LayoutSize)?
+    /// The drawings of the picture shown and on their way, by their pixels across and down.
+    private var rasters = PictureRasters()
 
     var animationPlaying: Bool { imageView.animates }
     var renderedImageFrame: NSRect { imageView.frame }
@@ -38,6 +42,18 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
         // An icon, a template, stands in the words' color; any other picture draws its own.
         imageView.contentTintColor = .labelColor
         addSubview(imageView)
+        // The panel is the one element assistive technology meets for the picture, an image named by the icon's own
+        // words unless the author's stand: what is said of it - words, being left out, steps - reaches it alone.
+        // Design: docs/design/platforms/appkit/views.md#accessibility-on-the-control
+        imageView.setAccessibilityElement(false)
+        imageView.cell?.setAccessibilityElement(false)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.image)
+    }
+
+    /// The author's words, else the picture's own - an icon's description.
+    override func accessibilityLabel() -> String? {
+        super.accessibilityLabel() ?? imageView.image?.accessibilityDescription
     }
 
     convenience init() {
@@ -57,8 +73,7 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
         let imageChanged = self.image !== image
         self.image = image
         if imageChanged {
-            pixelsMade = nil
-            pixelsComing = nil
+            rasters = PictureRasters()
             imageView.image = image
         }
         imageView.animates = animationPlaying
@@ -68,20 +83,21 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
         needsLayout = true
     }
 
-    /// The picture as its contract names it: a file this host resolves.
+    /// The picture as its contract names it - a named file, a platform icon or
+    /// bytes - which this host resolves.
     ///
-    /// A registration hands a view the values its members declare, and a file
-    /// NAME is what an `ImageSource` crosses as - so resolving it belongs to
-    /// the side holding the application's resources, which is why `picture` is
+    /// A registration hands a view the values its members declare, and an
+    /// `ImageSource` crosses as one of those - so resolving it belongs to the
+    /// side holding the application's resources, which is why `picture` is
     /// given rather than found.
     ///
     /// - Parameters:
-    ///   - source: the picture's file, or none to show nothing.
+    ///   - source: the picture, or none to show nothing.
     ///   - aspect: how it fills the room it is given.
     ///   - animationPlaying: whether an animated picture runs.
     func apply(source: ImageSource?, aspect: ContentMode, animationPlaying: Bool) {
         apply(
-            image: source.flatMap { HostPicture($0.propValue) }.flatMap { picture?($0) },
+            image: HostPicture(source, dark: false).flatMap { picture?($0) },
             aspect: aspect,
             animationPlaying: animationPlaying)
     }
@@ -99,8 +115,8 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
         case .fill:
             let size = image?.size ?? .zero
             imageView.frame = NSRect(placed: PictureArithmetic.place(
-                LayoutSize(width: Double(size.width), height: Double(size.height)),
-                in: LayoutSize(width: Double(bounds.width), height: Double(bounds.height)), aspect: .fill))
+                Size(width: Double(size.width), height: Double(size.height)),
+                in: Size(width: Double(bounds.width), height: Double(bounds.height)), aspect: .fill))
             imageView.imageScaling = .scaleAxesIndependently
         case .stretch:
             imageView.imageScaling = .scaleAxesIndependently
@@ -116,41 +132,38 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
     }
 
     /// A drawing stands as pixels of the size it is shown at, made away from the main thread - the picture standing as
-    /// it is meanwhile - and again only for more pixels, by the host layer's rule (`PictureArithmetic.vectorPixels`,
-    /// `drawsAgain`): AppKit draws an image view again whenever a transform above it moves, and a drawing made anew
-    /// each time, or on the main thread, drops frames.
+    /// it is meanwhile - and again only as it crosses a step of its pixels, by the host layer's rules
+    /// (`PictureArithmetic.vectorPixels`, `PictureRasters`): AppKit draws an image view again whenever a transform
+    /// above it moves, and a drawing made anew each time, or on the main thread, drops frames.
     /// Design: docs/design/platforms/appkit/views.md#a-drawn-picture
     private func showPixels() {
         guard let image, image.isDrawing else { return }
         let scale = window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2
         let room = imageView.frame.size
-        let pixels = PictureArithmetic.vectorPixels(
-            LayoutSize(width: Double(image.size.width), height: Double(image.size.height)),
-            in: LayoutSize(width: Double(room.width), height: Double(room.height)), aspect: aspect, scale: Double(scale))
-        guard pixels.width >= 1, pixels.height >= 1 else { return }
-        let wanted = pixelsComing?.image === image ? pixelsComing : pixelsMade?.image === image ? pixelsMade : nil
-        guard PictureArithmetic.drawsAgain(drawn: wanted?.pixels, for: pixels) else { return }
+        let wanted = PictureArithmetic.vectorPixels(
+            Size(width: Double(image.size.width), height: Double(image.size.height)),
+            in: Size(width: Double(room.width), height: Double(room.height)), aspect: aspect, scale: Double(scale))
+        guard wanted.width >= 1, wanted.height >= 1, let pixels = rasters.asks(for: wanted) else { return }
 
         let size = NSSize(width: pixels.width / Double(scale), height: pixels.height / Double(scale))
-        pixelsComing = (image, pixels)
-        let drawing = SendableDrawing(image: image)
+        let picture = AppKitSendableImage(image: image)
         // The work holds the drawing, never the view: one the tree dropped meanwhile goes, and the pixels to nobody.
         Task.detached(priority: .userInitiated) { [weak self] in
-            let made = SendableDrawing(image: Self.pixels(of: drawing.image, size: size, pixels: pixels))
-            await self?.take(made.image, of: drawing.image, pixels: pixels)
+            let made = AppKitSendableImage(image: Self.pixels(of: picture.image, size: size, pixels: pixels))
+            await self?.take(made.image, of: picture.image, pixels: pixels)
         }
     }
 
     /// The pixels made for `image`, shown where they are still the ones on their way.
-    private func take(_ made: NSImage?, of image: NSImage?, pixels: LayoutSize) {
-        guard let made, let coming = pixelsComing, coming.image === image, coming.pixels == pixels else { return }
-        pixelsComing = nil
-        pixelsMade = coming
+    private func take(_ made: NSImage?, of image: NSImage?, pixels: Size) {
+        guard image === self.image else { return }
+        guard let made else { return rasters.lost(pixels) }
+        guard rasters.landed(pixels) else { return }
         imageView.image = made
     }
 
     /// `image` drawn into `pixels` across and down, standing `size` big - on any thread.
-    nonisolated private static func pixels(of image: NSImage?, size: NSSize, pixels: LayoutSize) -> NSImage? {
+    nonisolated private static func pixels(of image: NSImage?, size: NSSize, pixels: Size) -> NSImage? {
         guard let image else { return nil }
         guard let bitmap = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(pixels.width), pixelsHigh: Int(pixels.height),
@@ -170,7 +183,7 @@ final class AppKitImageView: AppKitHitTestView, AppKitPictureResolving {
 }
 
 /// A picture handed between the main thread and the one drawing it: neither changes it.
-private struct SendableDrawing: @unchecked Sendable {
+private struct AppKitSendableImage: @unchecked Sendable {
     let image: NSImage?
 }
 

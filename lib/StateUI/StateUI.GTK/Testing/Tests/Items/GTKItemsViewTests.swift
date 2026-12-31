@@ -8,14 +8,42 @@
 import CStateUIGTK
 import XCTest
 
+/// What the library said, as a test hears it.
+private final class Said: @unchecked Sendable {
+    var complaints: [Complaint] = []
+    var emptyViewports: [String] { complaints.filter { $0.code == .emptyViewport }.map(\.message) }
+}
+
 @MainActor
 final class GTKItemsViewTests: XCTestCase {
+    /// A list with entries that GTK lays out with no room says so once the host rests: one whose column was given none. A list given its
+    /// height says nothing.
+    func testAListLaidOutWithNoRoomIsSaidOnce() throws {
+        onUIThread {
+            let said = Said()
+            Complaints.route(to: { said.complaints.append($0) })
+            defer { Complaints.route(to: nil) }
+            let host = GTKRuntime.running {
+                VStack {
+                    Text("Above")
+                    VStack { ItemsView(0..<3) { Text("Folded \($0)") } }.height(0)
+                    ItemsView(0..<4) { Text("Kept \($0)") }.height(160)
+                }
+                .width(305)
+            }
+            host.settle { !said.emptyViewports.isEmpty }
+            XCTAssertEqual(said.emptyViewports.count, 1, "\(said.emptyViewports)")
+            XCTAssertTrue(said.emptyViewports.contains { $0.contains("3 entries") }, "the list its column gave nought")
+            XCTAssertFalse(said.emptyViewports.contains { $0.contains("4 entries") }, "the list given its height")
+        }
+    }
+
     /// A row stands as tall as its entry, so only the rows its view holds are shown: at their least, a StateUI
     /// panel's nothing, every row GTK binds would stand in view at once. The entry is measured beside the list, as
     /// the machine's font sets its words.
     func testARowStandsAsTallAsItsEntry() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("Item 0").padding(12)
                     ItemsView(0..<100) { Text("Item \($0)").padding(12) }.width(300).height(300)
@@ -31,27 +59,51 @@ final class GTKItemsViewTests: XCTestCase {
         }
     }
 
-    /// An item laid out already glides to where its anchor stands it, unless the user asks for less motion; one
+    /// An item laid out already glides to where its alignment stands it, unless the user asks for less motion; one
     /// further off is brought into view at once, as GTK lays its rows out only as it comes to them.
     func testAnItemLaidOutGlidesToItsPlace() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ItemsView(0..<100) { Text("Item \($0)").padding(12) }.width(300).height(300)
             }
             let list = try XCTUnwrap(host.views(GTKItemsView.self).first)
             host.settle { list.shownRows.count > 4 }
             let row = Double(try XCTUnwrap(list.shownRows.first))
-            let ids = list.cells.entries.sections.flatMap(\.items)
+            let ids = list.holders.entries.sections.flatMap(\.items)
             XCTAssertEqual(ids.count, 100)
             guard ids.count == 100 else { return }
 
-            list.scroll(to: ids[3], anchor: .start)
+            list.scroll(to: ids[3], alignment: .start, answering: nil)
             XCTAssertEqual(list.glidesForTesting, !host.runtime.reducesMotion(), "laid out: it glides")
             host.settle { !list.glidesForTesting && abs(list.offsetForTesting - 3 * row) < 0.5 }
             XCTAssertEqual(list.offsetForTesting, 3 * row, accuracy: 0.5, "row 3 at the start")
 
-            list.scroll(to: ids[90], anchor: .start)
+            list.scroll(to: ids[90], alignment: .start, answering: nil)
             XCTAssertFalse(list.glidesForTesting, "too far to be laid out: brought into view at once")
+        }
+    }
+
+    /// A DEPTH A LIST KEEPS CLEAR IS NO RULE OF ITS OWN: a foot growing a point at a time over it writes the list's one
+    /// rule again, never one for each depth.
+    func testAFootGrowingOverAListAddsNoRuleADepth() throws {
+        try onUIThread {
+            let tall = State(wrappedValue: 40.0)
+            let host = GTKRuntime.running(reducesMotion: true) {
+                VStack {
+                    Grid { ItemsView(0..<40) { Text("Item \($0)") } }
+                        .ignoresSafeArea(.bottom)
+                        .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(tall.wrappedValue) }
+                        .width(300).height(300)
+                }
+            }
+            let list = try XCTUnwrap(host.views(GTKItemsView.self).first)
+            host.settle { list.shownRows.count > 1 }
+            let rules = GTKStyleSheet.ruleCount
+            for depth in 41...60 {
+                tall.wrappedValue = Double(depth)
+                host.step()
+            }
+            XCTAssertLessThanOrEqual(GTKStyleSheet.ruleCount, rules + 1, "a rule for each depth on the way")
         }
     }
 }
@@ -60,10 +112,10 @@ extension GTKItemsViewTests {
     /// A collection paints nothing behind its rows of its own, a list and a grid alike: what stands under it shows.
     func testACollectionShowsWhatStandsUnderIt() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ItemsView(0..<1) { Text("Item \($0)").padding(12) }.width(300).height(200)
-                    ItemsView(0..<1) { Text("Tile \($0)").padding(12) }.itemsLayout(.grid(minimumItemWidth: 100)).width(300).height(200)
+                    ItemsView(0..<1) { Text("Tile \($0)").padding(12) }.layout(.grid(minimumItemWidth: 100)).width(300).height(200)
                 }
             }
             let collections = host.views(GTKItemsView.self)
@@ -76,17 +128,17 @@ extension GTKItemsViewTests {
         }
     }
 
-    /// The item chosen is shaded in the color of the words around it, a list's row and a grid's tile alike: no hue
+    /// The item selected is shaded in the color of the words around it, a list's row and a grid's tile alike: no hue
     /// of its own beside the page it stands on.
-    func testTheChosenItemIsShadedInItsWordsColor() throws {
+    func testTheSelectedItemIsShadedInItsWordsColor() throws {
         try onUIThread {
             let (row, tile) = (State<Int?>(wrappedValue: 1), State<Int?>(wrappedValue: 1))
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ItemsView(0..<3) { Text("Item \($0)").padding(12) }.selection(row.projectedValue)
                         .width(300).height(200)
                     ItemsView(0..<3) { Text("Tile \($0)").padding(12) }.selection(tile.projectedValue)
-                        .itemsLayout(.grid(minimumItemWidth: 100)).width(300).height(200)
+                        .layout(.grid(minimumItemWidth: 100)).width(300).height(200)
                 }
             }
             let collections = host.views(GTKItemsView.self)
@@ -105,7 +157,7 @@ extension GTKItemsViewTests {
     /// name alone.
     func testARowIsNamedByWhatItsEntrySays() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { ItemsView(0..<3) { Text("Item \($0)").padding(12) }.width(300).height(300) }
             }
             let list = try XCTUnwrap(host.views(GTKItemsView.self).first)

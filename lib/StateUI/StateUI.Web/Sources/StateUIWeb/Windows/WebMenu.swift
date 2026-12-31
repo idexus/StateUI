@@ -5,7 +5,8 @@
 @_spi(Host) import StateUIHost
 
 /// A menu as the page shows one: the host layer's walk of its entries (`MenuEntry`) as a popover over everything -
-/// an item a button, a separator a line, a submenu a button opening its own popover beside it - which a click beside
+/// an item a button, a separator a line, a submenu a button opening its own popover beside it, a picker's group a
+/// group of radio items, a heading a group labelled with its words holding its section - which a click beside
 /// it or Escape takes down, as does choosing an item, which then hears it chosen, and any element an entry stands
 /// for leaving.
 /// Design: docs/design/platforms/web/pages.md#menus
@@ -18,6 +19,9 @@ final class WebMenu {
     private var owned: [WebDOMView] = []
     private var submenus: [WebMenu] = []
 
+    /// The group a heading opened, which the entries after it stand in up to a line.
+    private var section: WebDOMView?
+
     /// The menu this one stands in, which choosing an item takes down whole.
     private weak var parent: WebMenu?
 
@@ -26,6 +30,21 @@ final class WebMenu {
 
     /// The menus open now, each held until it goes; a menu inside one is held by it.
     private static var open: [ObjectIdentifier: WebMenu] = [:]
+
+    /// The page its view or its bar stands on, or the one in front as it opened for one on no page of its own. Never the view:
+    /// one shown while it has the focus or the pointer hides as its menu takes them.
+    private weak var page: MountedElement?
+    private var stoodOnAPage = false
+
+    /// Whether it opened on a page that has left, or is out of sight.
+    private var lostItsPage: Bool {
+        stoodOnAPage && (page?.lifecycle != .active || page?.standsInSight != true)
+    }
+
+    /// Takes down each menu whose page is out of sight now.
+    static func hideCovered() {
+        open.values.sorted { $0.popover.node > $1.popover.node }.filter(\.lostItsPage).forEach { $0.takeDown() }
+    }
 
     /// A menu of `entries`; one of none shows nothing.
     init(_ entries: [MenuEntry], in parent: WebMenu? = nil) {
@@ -40,9 +59,20 @@ final class WebMenu {
 
     var isEmpty: Bool { placed == 0 }
 
-    /// Shows the menu under `anchor`'s view, or at `point` in the window.
-    func show(under anchor: WebDOMView? = nil, at point: Point = Point(x: 0, y: 0)) {
+    /// Shows the menu of `source` - a view, or the page or toolbar a bar's stands on - under `anchor`'s view, or at `point` in
+    /// the window.
+    func show(under anchor: WebDOMView? = nil, at point: Point = Point(x: 0, y: 0), of source: MountedElement? = nil) {
         guard !isEmpty else { return }
+        // Its button, pressed while its menu stood open, closed it.
+        if let anchor, WebRelay.pressClosed(anchor.node) { return }
+        // A view gone, out of sight or on its way there is under no hand: a finger held on it as it went opens nothing.
+        if let source, !source.isUnderTheHand { return }
+        // One in a sheet, on no page of its own there, goes by the page in front: the page under the sheet is out of sight.
+        var each = source
+        while let element = each, element.type != .page, element.type != .sheet { each = element.parent }
+        page = each?.type == .page ? each : WebRuntime.shared?.roster.controllers.first?.shownWindow.frontPage
+        stoodOnAPage = page != nil
+        guard !lostItsPage else { return }
         Self.open[ObjectIdentifier(self)] = self
         WebRelay.insert(popover.node, into: WebRelay.body, at: 0)
         WebRelay.showPopover(popover.node, under: anchor?.node ?? 0, at: point)
@@ -56,6 +86,7 @@ final class WebMenu {
         (entry.element?.native as? WebElement)?.menuShown = self
         switch entry.kind {
         case .separator:
+            section = nil
             guard placed > 0 else { return }
             let line = WebDOMView(tag: "div")
             line.attribute("role", "separator")
@@ -78,6 +109,66 @@ final class WebMenu {
                 guard let button, let inner, !inner.isEmpty else { return }
                 WebRelay.showPopover(inner.popover.node, under: button.node, beside: true)
             }
+        case .heading:
+            let group = WebDOMView(tag: "div")
+            group.attribute("role", "group")
+            group.attribute("class", "stateui-menu-section")
+            group.attribute("aria-label", entry.title)
+            let words = WebDOMView(tag: "div")
+            words.attribute("class", "stateui-menu-heading")
+            words.attribute("aria-hidden", "true")
+            WebRelay.setText(words.node, entry.title)
+            WebRelay.insert(words.node, into: group.node, at: 0)
+            owned.append(words)
+            place(group)
+            section = group
+        case .choices:
+            let group = WebDOMView(tag: "div")
+            group.attribute("role", "group")
+            group.attribute("class", "stateui-menu-choices")
+            group.attribute("data-identifier", entry.identifier)
+            place(group)
+            for each in entry.entries {
+                if case .option(let option) = each.kind { row(each, option, in: group) }
+            }
+        case .option(let option):
+            row(entry, option, in: nil)
+        }
+    }
+
+    /// Stands the picture of `entry` on its `button`, then its words.
+    private func show(_ entry: MenuEntry, on button: WebDOMView) {
+        if let icon = entry.icon {
+            let picture = WebImageView()
+            picture.apply(picture: icon, aspect: .fit)
+            WebRelay.insert(picture.node, into: button.node, at: 0)
+            owned.append(picture)
+        }
+        let words = WebDOMView(tag: "span")
+        WebRelay.setText(words.node, entry.title)
+        WebRelay.insert(words.node, into: button.node, at: entry.icon == nil ? 0 : 1)
+        owned.append(words)
+    }
+
+    /// A row of a picker's group: the document's radio item, checked for the selected option, which tells the picker
+    /// its row was chosen.
+    private func row(_ entry: MenuEntry, _ option: MenuOption, in group: WebDOMView?) {
+        let button = WebDOMView(tag: "button")
+        button.attribute("type", "button")
+        button.attribute("role", "menuitemradio")
+        button.attribute("aria-checked", entry.isOn == true ? "true" : "false")
+        button.attribute("disabled", entry.isEnabled ? nil : "")
+        show(entry, on: button)
+        if let group {
+            WebRelay.insert(button.node, into: group.node, at: Int(Int32.max))
+            owned.append(button)
+        } else {
+            place(button)
+        }
+        button.listen("click") { [weak self] in
+            guard let self, entry.isEnabled else { return }
+            takeDown()
+            (entry.element?.native as? WebElement)?.choose(option)
         }
     }
 
@@ -91,22 +182,13 @@ final class WebMenu {
         button.attribute("data-identifier", entry.identifier)
         button.attribute("data-destructive", entry.isDestructive ? "" : nil)
         button.attribute("disabled", entry.isEnabled ? nil : "")
-        if let icon = entry.icon {
-            let picture = WebImageView()
-            picture.apply(picture: icon, aspect: .fit)
-            WebRelay.insert(picture.node, into: button.node, at: 0)
-            owned.append(picture)
-        }
-        let words = WebDOMView(tag: "span")
-        WebRelay.setText(words.node, entry.title)
-        WebRelay.insert(words.node, into: button.node, at: entry.icon == nil ? 0 : 1)
-        owned.append(words)
+        show(entry, on: button)
         if let shortcut = entry.keyboardShortcut {
             // Shown at the item's end; assistive technology hears it from `aria-keyshortcuts`.
-            button.attribute("aria-keyshortcuts", WebKeys.spelled(shortcut, onApple: WebRelay.onApple))
+            button.attribute("aria-keyshortcuts", WebShortcuts.spelled(shortcut, onApple: WebRelay.onApple))
             let keys = WebDOMView(tag: "kbd")
             keys.attribute("aria-hidden", "true")
-            WebRelay.setText(keys.node, WebKeys.shown(shortcut, onApple: WebRelay.onApple))
+            WebRelay.setText(keys.node, WebShortcuts.shown(shortcut, onApple: WebRelay.onApple))
             WebRelay.insert(keys.node, into: button.node, at: entry.icon == nil ? 1 : 2)
             owned.append(keys)
         }
@@ -115,7 +197,11 @@ final class WebMenu {
     }
 
     private func place(_ part: WebDOMView) {
-        WebRelay.insert(part.node, into: popover.node, at: placed)
+        if let section {
+            WebRelay.insert(part.node, into: section.node, at: Int(Int32.max))
+        } else {
+            WebRelay.insert(part.node, into: popover.node, at: placed)
+        }
         placed += 1
         owned.append(part)
     }

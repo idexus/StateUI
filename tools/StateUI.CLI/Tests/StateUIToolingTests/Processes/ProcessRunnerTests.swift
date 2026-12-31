@@ -23,11 +23,29 @@ final class ProcessRunnerTests: XCTestCase {
         ]
         var request = Probe.request("arguments")
         request.arguments += written
-        let (outcome, lines) = try await Probe.run(request)
+        let (result, lines) = try await Probe.run(request)
 
-        XCTAssertEqual(outcome, ProcessOutcome(termination: .exited(0)))
+        XCTAssertEqual(result, ProcessResult(termination: .exited(0)))
         let read = try JSONDecoder().decode([String].self, from: Data(lines.of(.standardOutput).joined().utf8))
         XCTAssertEqual(read, written)
+    }
+
+    /// A captured program reads the request's input as written, then its end; with none, its end at once.
+    func testAProgramReadsTheRequestsInputThenItsEnd() async throws {
+        let written = "zażółć\ntwo words \"quoted\" $HOME\n"
+        var request = Probe.request("input")
+        request.input = written
+        let (result, lines) = try await Probe.run(request)
+        let wrote = lines.of(.standardOutput).joined()
+        XCTAssertEqual(
+            try? JSONDecoder().decode(String.self, from: Data(wrote.utf8)), written,
+            "the probe wrote \(wrote.debugDescription), said \(lines.of(.standardError)), and ended \(result)")
+
+        let (ended, none) = try await Probe.run(Probe.request("input"))
+        let read = none.of(.standardOutput).joined()
+        XCTAssertEqual(
+            try? JSONDecoder().decode(String.self, from: Data(read.utf8)), "",
+            "with no input the probe wrote \(read.debugDescription), said \(none.of(.standardError)), and ended \(ended)")
     }
 
     /// An empty argument reaches the program as one; on Windows, whose command line would lose it, the run is
@@ -71,9 +89,9 @@ final class ProcessRunnerTests: XCTestCase {
         let directory = try Probe.directory("Zażółć gęślą jaźń")
         var request = Probe.request("directory")
         request.workingDirectory = directory.path
-        let (outcome, lines) = try await Probe.run(request)
+        let (result, lines) = try await Probe.run(request)
 
-        XCTAssertTrue(outcome.succeeded)
+        XCTAssertTrue(result.succeeded)
         XCTAssertEqual(
             URL(fileURLWithPath: lines.of(.standardOutput).joined()).resolvingSymlinksInPath().path,
             directory.resolvingSymlinksInPath().path)
@@ -81,9 +99,9 @@ final class ProcessRunnerTests: XCTestCase {
 
     /// Both streams are read at once, so a program filling them both runs to its end.
     func testBothStreamsAreReadAtOnce() async throws {
-        let (outcome, lines) = try await Probe.run(Probe.request("flood", "20000"))
+        let (result, lines) = try await Probe.run(Probe.request("flood", "20000"))
 
-        XCTAssertEqual(outcome, ProcessOutcome(termination: .exited(0)))
+        XCTAssertEqual(result, ProcessResult(termination: .exited(0)))
         XCTAssertEqual(lines.of(.standardOutput).count, 20000)
         XCTAssertEqual(lines.of(.standardError).count, 20000)
         XCTAssertEqual(lines.of(.standardOutput).last?.hasPrefix("out 19999 "), true)
@@ -91,27 +109,27 @@ final class ProcessRunnerTests: XCTestCase {
 
     /// A line longer than the longest given whole comes in pieces, and the run goes on.
     func testALongLineComesInPiecesAndTheRunGoesOn() async throws {
-        let (outcome, lines) = try await Probe.run(Probe.request("line", "300000"))
+        let (result, lines) = try await Probe.run(Probe.request("line", "300000"))
 
-        XCTAssertTrue(outcome.succeeded)
+        XCTAssertTrue(result.succeeded)
         let output = lines.of(.standardOutput)
         XCTAssertEqual(output.last, "done")
         XCTAssertEqual(output.dropLast().joined().count, 300000)
         XCTAssertGreaterThan(output.count, 2)
     }
 
-    /// The outcome carries the program's own exit status.
+    /// The result carries the program's own exit status.
     func testTheOutcomeCarriesTheProgramsExitStatus() async throws {
-        let (outcome, _) = try await Probe.run(Probe.request("exit", "3"))
-        XCTAssertEqual(outcome, ProcessOutcome(termination: .exited(3)))
-        XCTAssertFalse(outcome.succeeded)
+        let (result, _) = try await Probe.run(Probe.request("exit", "3"))
+        XCTAssertEqual(result, ProcessResult(termination: .exited(3)))
+        XCTAssertFalse(result.succeeded)
     }
 
     #if !os(Windows)
     /// A signal that ends the program is its termination.
     func testASignalEndingTheProgramIsItsTermination() async throws {
-        let (outcome, _) = try await Probe.run(Probe.request("abort"))
-        XCTAssertEqual(outcome, ProcessOutcome(termination: .signaled(Int(SIGABRT))))
+        let (result, _) = try await Probe.run(Probe.request("abort"))
+        XCTAssertEqual(result, ProcessResult(termination: .signaled(Int(SIGABRT))))
     }
     #endif
 
@@ -143,10 +161,10 @@ final class ProcessRunnerTests: XCTestCase {
     func testATimeoutStopsTheProgramAndEveryProgramItStarted() async throws {
         let file = try Probe.directory().appendingPathComponent("descendant")
         let started = ContinuousClock.now
-        let (outcome, _) = try await Probe.run(
+        let (result, _) = try await Probe.run(
             Probe.request("descendant", file.path, "holds", "stays", timeout: .seconds(3)))
 
-        XCTAssertEqual(outcome.stop, .timeout)
+        XCTAssertEqual(result.stop, .timeout)
         XCTAssertLessThan(ContinuousClock.now - started, .seconds(15))
         let descendant = try await Probe.identifier(writtenTo: file)
         let gone = try await Probe.waitUntilGone(descendant)
@@ -160,12 +178,26 @@ final class ProcessRunnerTests: XCTestCase {
         let run = Task { try await Probe.run(Probe.request("descendant", file.path, "quiet", "stays")) }
         let descendant = try await Probe.identifier(writtenTo: file)
         run.cancel()
-        let (outcome, _) = try await run.value
+        let (result, _) = try await run.value
 
-        XCTAssertEqual(outcome.stop, .cancellation)
+        XCTAssertEqual(result.stop, .cancellation)
         let gone = try await Probe.waitUntilGone(descendant)
         if !gone { Probe.end(descendant) }
         XCTAssertTrue(gone, "the program the probe started outlived the cancellation")
+    }
+
+    /// A program that leaves by itself while it is being stopped - inside its grace period - takes with it what it
+    /// started: the stop is of everything, whoever goes first.
+    /// Design: docs/design/tooling/processes.md#a-program-and-everything-it-started
+    func testAStopEndsWhatAProgramThatLeftMeanwhileHadStarted() async throws {
+        let file = try Probe.directory().appendingPathComponent("descendant")
+        let (result, _) = try await Probe.run(Probe.request("orphan", file.path, "4", timeout: .seconds(3)))
+
+        XCTAssertEqual(result.stop, .timeout)
+        let descendant = try await Probe.identifier(writtenTo: file)
+        let gone = try await Probe.waitUntilGone(descendant, limit: .seconds(20))
+        if !gone { Probe.end(descendant) }
+        XCTAssertTrue(gone, "what the program started outlived a stop during which the program itself left")
     }
 
     #if !os(Windows)
@@ -174,10 +206,10 @@ final class ProcessRunnerTests: XCTestCase {
         var request = Probe.request("deaf", timeout: .seconds(2))
         request.gracePeriod = .milliseconds(500)
         let started = ContinuousClock.now
-        let (outcome, lines) = try await Probe.run(request)
+        let (result, lines) = try await Probe.run(request)
 
         XCTAssertEqual(lines.of(.standardOutput), ["deaf"])
-        XCTAssertEqual(outcome, ProcessOutcome(termination: .signaled(Int(SIGKILL)), stop: .timeout))
+        XCTAssertEqual(result, ProcessResult(termination: .signaled(Int(SIGKILL)), stop: .timeout))
         XCTAssertLessThan(ContinuousClock.now - started, .seconds(10))
     }
     #endif
@@ -186,11 +218,11 @@ final class ProcessRunnerTests: XCTestCase {
     func testAProgramsEndEndsTheRunThoughADescendantHoldsItsOutput() async throws {
         let file = try Probe.directory().appendingPathComponent("descendant")
         let started = ContinuousClock.now
-        let (outcome, _) = try await Probe.run(Probe.request("descendant", file.path, "holds", "leaves"))
+        let (result, _) = try await Probe.run(Probe.request("descendant", file.path, "holds", "leaves"))
         let descendant = try await Probe.identifier(writtenTo: file)
         defer { Probe.end(descendant) }
 
-        XCTAssertEqual(outcome, ProcessOutcome(termination: .exited(0)))
+        XCTAssertEqual(result, ProcessResult(termination: .exited(0)))
         XCTAssertLessThan(ContinuousClock.now - started, .seconds(15))
         XCTAssertTrue(Probe.isRunning(descendant), "a program's own end leaves what it started")
     }
@@ -201,11 +233,11 @@ final class ProcessRunnerTests: XCTestCase {
         let file = try Probe.directory().appendingPathComponent("streams")
         var request = Probe.request("streams", file.path)
         request.streams = .terminal
-        let (outcome, _) = try await Probe.run(request)
+        let (result, _) = try await Probe.run(request)
 
         var status = stat()
         fstat(1, &status)
-        XCTAssertTrue(outcome.succeeded)
+        XCTAssertTrue(result.succeeded)
         XCTAssertEqual(try String(contentsOf: file, encoding: .utf8), "\(status.st_dev):\(status.st_ino)")
     }
     #endif
@@ -214,9 +246,9 @@ final class ProcessRunnerTests: XCTestCase {
     /// A program ended by a signal is no success for the command running it: its status is 128 and the signal, as a
     /// shell says it; one that exited keeps its own.
     func testAProgramEndedByASignalEndsTheCommandAsAFailure() async throws {
-        XCTAssertEqual(ProcessOutcome(termination: .exited(0)).exitStatus, 0)
-        XCTAssertEqual(ProcessOutcome(termination: .exited(3)).exitStatus, 3)
-        XCTAssertEqual(ProcessOutcome(termination: .signaled(15)).exitStatus, 143)
+        XCTAssertEqual(ProcessResult(termination: .exited(0)).exitStatus, 0)
+        XCTAssertEqual(ProcessResult(termination: .exited(3)).exitStatus, 3)
+        XCTAssertEqual(ProcessResult(termination: .signaled(15)).exitStatus, 143)
         #if !os(Windows)
         let (aborted, _) = try await Probe.run(Probe.request("abort"))
         XCTAssertEqual(aborted.exitStatus, 128 + 6)

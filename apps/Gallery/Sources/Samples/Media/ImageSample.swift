@@ -9,28 +9,29 @@ struct ImageSample: SampleContent, ExampleContent {
     // listing: ImageSample
     /// Whether the picture with frames runs them.
     @State private var animates = true
+    @Environment(\.device) private var device
 
     var body: some View {
         VStack {
             HStack {
-                Image(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+                Image("nav_home.png")
                     .width(48)
                     .height(48)
 
-                Image(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                Image("nav_layout.png")
                     .width(48)
                     .height(48)
 
-                Image(ImageSource(light: "nav_input.png", dark: "nav_input_dark.png"))
+                Image("nav_input.png")
                     .width(48)
                     .height(48)
 
-                Image(ImageSource(light: "nav_shell.png", dark: "nav_shell_dark.png"))
+                Image("nav_shell.png")
                     .width(48)
                     .height(48)
             }
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("Fit, fill or stretch")
 
@@ -38,75 +39,76 @@ struct ImageSample: SampleContent, ExampleContent {
             // difference between the three is the content mode.
             HStack {
                 VStack {
-                    Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                    Image("nav_media.png")
                         .contentMode(.fit)
                         .width(96)
                         .height(60)
                         .background(Palette.well)
 
                     Text(".contentMode(.fit)")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
 
                 VStack {
-                    Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                    Image("nav_media.png")
                         .contentMode(.fill)
                         .width(96)
                         .height(60)
                         .background(Palette.well)
 
                     Text(".contentMode(.fill)")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
 
                 VStack {
-                    Image(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                    Image("nav_media.png")
                         .contentMode(.stretch)
                         .width(96)
                         .height(60)
                         .background(Palette.well)
 
                     Text(".contentMode(.stretch)")
-                        .fontSize(11)
+                        .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
             }
+            .wraps(true)
             .spacing(16)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             SectionTitle("One per theme")
 
-            // The same shape twice: one black file, and one file per theme. An
-            // Image has no tint, so what changes is the SOURCE - the half in
-            // force is picked as the image is built, and switching the system
-            // theme builds that image again with the other file.
+            // An Image has no tint, so what changes with the theme is the FILE:
+            // `nav_gestures_dark.png` stands beside `nav_gestures.png` in the
+            // application's pictures, and is drawn in its place while the theme
+            // is dark. `warning.png` has no such file and is drawn as it is.
             HStack {
                 Image("nav_gestures.png")
                     .width(32)
                     .height(32)
 
-                Text("black artwork, always")
-                    .fontSize(13)
-                    .verticalAlignment(.center)
+                Text("a dark file beside it - switch the system between light and dark")
+                    .font(.size(13))
+                    .alignment(vertical: .center)
             }
             .spacing(12)
 
             HStack {
-                Image(ImageSource(light: "nav_gestures.png", dark: "nav_gestures_dark.png"))
+                Image("warning.png")
                     .width(32)
                     .height(32)
 
-                Text("one per theme - switch the system between light and dark")
-                    .fontSize(13)
-                    .verticalAlignment(.center)
+                Text("one file, the same in both themes")
+                    .font(.size(13))
+                    .alignment(vertical: .center)
             }
             .spacing(12)
 
@@ -121,9 +123,13 @@ struct ImageSample: SampleContent, ExampleContent {
                     .height(48)
                     .accessibilityIdentifier("image.turning")
 
-                Switch("Animating", isOn: $animates)
-                    .accessibilityIdentifier("image.animates")
-                    .verticalAlignment(.center)
+                // The switch stands where the platform starts and stops a
+                // picture's frames: elsewhere it would promise what is not.
+                if device.honors(ImageContract.isAnimating) {
+                    Toggle("Animating", isOn: $animates).kind(.switch)
+                        .accessibilityIdentifier("image.animates")
+                        .alignment(vertical: .center)
+                }
             }
             .spacing(12)
         }
@@ -137,30 +143,32 @@ struct ImageSample: SampleContent, ExampleContent {
                 + "each asked for by its `.png` name. Where the build makes no PNG of that "
                 + "name, a host that draws vector pictures loads the SVG of the same name; "
                 + "UIKit and Android load the PNG the build draws from it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`.contentMode` is the choice between showing all of the picture and filling "
                 + "every corner: `.fit` keeps the whole picture and leaves room on "
                 + "two sides, `.fill` covers the box and crops what will not fit, `.stretch` "
                 + "covers it whole and gives up the picture's proportions.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("An `Image` has no tint, so a picture that has to read on both themes is "
-                + "two pictures. `ImageSource(light:dark:)` is picked the way "
-                + "`Color(light:dark:)` is - as the view is built - so a change of theme "
-                + "builds the views wearing one again.")
-                .fontSize(12)
+                + "two files: `name_dark.png` beside `name.png` is drawn in its place while "
+                + "the theme is dark, picked as the view is built - so a change of theme "
+                + "builds the views showing one again. No code names the dark file.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("`.isAnimating(true)` runs a picture that HAS frames - a GIF, an "
-                + "animated WebP - and does nothing at all to a still one. It is a property "
+            Text("A picture that HAS frames - a GIF, an animated WebP - runs them, and "
+                + "`.isAnimating(false)` stands it on the frame it reached; a still one has "
+                + "none to run. It is a property "
                 + "rather than an act, so a paused animation is a state the tree describes "
                 + "and a rebuild cannot lose. A host that cannot start and stop a picture's "
-                + "frames shows the GIF as its platform shows one - still, or running whatever "
-                + "the switch says - and the platform contract marks where.")
-                .fontSize(12)
+                + "frames shows the GIF as its platform shows one, and the platform contract "
+                + "marks where; there `device.honors(ImageContract.isAnimating)` is false and "
+                + "the switch is left out.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

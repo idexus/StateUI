@@ -123,6 +123,23 @@ extern "C" bool stateui_winui_utc_offset(char const *zone, int32_t year, int32_t
     }
 }
 
+extern "C" bool stateui_winui_utc_offset_at(int64_t second, int32_t *seconds) {
+    try {
+        UErrorCode status = U_ZERO_ERROR;
+        auto calendar = ucal_open(nullptr, 0, nullptr, UCAL_GREGORIAN, &status);
+        if (U_FAILURE(status)) return false;
+        ucal_setMillis(calendar, static_cast<UDate>(second) * 1000, &status);
+        auto offset = ucal_get(calendar, UCAL_ZONE_OFFSET, &status) + ucal_get(calendar, UCAL_DST_OFFSET, &status);
+        ucal_close(calendar);
+        if (U_FAILURE(status)) return false;
+        *seconds = offset / 1000;
+        return true;
+    } catch (...) {
+        report("reading the device's distance from UTC");
+        return false;
+    }
+}
+
 extern "C" void stateui_winui_announce(StateUIObjectRef handle, char const *utf8) {
     try {
         auto element = as<xaml::UIElement>(handle);
@@ -142,7 +159,7 @@ extern "C" bool stateui_winui_focus(StateUIObjectRef handle, bool focus) {
     try {
         auto element = as<xaml::UIElement>(handle);
         if (!focus) return within(focused(element), element) && letGoOfFocus(element);
-        auto target = element.try_as<controls::Control>()
+        auto target = element.IsTabStop() || element.try_as<controls::Control>()
             ? element.as<xaml::DependencyObject>() : input::FocusManager::FindFirstFocusableElement(element);
         auto takes = target ? target.try_as<xaml::UIElement>() : nullptr;
         return takes && takes.Focus(xaml::FocusState::Programmatic);
@@ -152,8 +169,29 @@ extern "C" bool stateui_winui_focus(StateUIObjectRef handle, bool focus) {
     }
 }
 
+void stateui::pressBesideBarSearch(xaml::UIElement const &root, xaml::DependencyObject const &target) {
+    for (auto item = focused(root); item; item = xaml::Media::VisualTreeHelper::GetParent(item)) {
+        auto search = item.try_as<controls::AutoSuggestBox>();
+        if (!search) continue;
+        if (winrt::unbox_value_or<winrt::hstring>(search.Tag(), L"") == L"barSearch" && !within(target, search))
+            letGoOfFocus(search);
+        return;
+    }
+}
+
 bool stateui::holdsFocus(xaml::UIElement const &element) {
     return within(focused(element), element);
+}
+
+extern "C" StateUIObjectRef stateui_winui_focused_descendant(StateUIObjectRef handle) {
+    try {
+        auto element = as<xaml::UIElement>(handle);
+        auto current = focused(element);
+        return current && within(current, element) ? detach(current.try_as<xaml::UIElement>()) : nullptr;
+    } catch (...) {
+        report("reading the focused descendant");
+        return nullptr;
+    }
 }
 
 extern "C" bool stateui_winui_focused(StateUIObjectRef handle) {

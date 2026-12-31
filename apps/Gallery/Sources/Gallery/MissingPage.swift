@@ -28,18 +28,16 @@ struct MissingPage: View {
     var body: some View {
         VStack {
             Text("Nothing called \"\(id)\"")
-                .fontSize(20)
-                .fontWeight(.bold)
-                .horizontalTextAlignment(.center)
+                .font(.size(20).weight(.bold))
+                .textAlignment(horizontal: .center)
 
             Text("The route asked for a page the catalog does not have.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
-            Button("Back")
-                .horizontalAlignment(.center)
-                .onClicked { path.removeLast() }
+            Button("Back") { path.removeLast() }
+                .alignment(horizontal: .center)
         }
         .spacing(16)
         .padding(24)

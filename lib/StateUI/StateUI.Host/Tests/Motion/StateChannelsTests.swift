@@ -14,54 +14,56 @@ final class StateChannelsTests: XCTestCase {
     func testOneStateNumberOwnsOneChannelAcrossControls() throws {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let binding = HostStateBinding(state: 7, mode: .inOut, kind: .property, laneKind: .number)
-        let journey = HostJourney(
+        let attachment = HostStateAttachment(state: 7, direction: .inOut, door: .animated, laneKind: .number)
+        channels.attach(7)
+        let standing = HostChannelLanes(
             value: [0],
             destination: [1],
             velocity: [0],
-            motion: .eased(.milliseconds(200), curve: .cubicOut),
+            law: .eased(.milliseconds(200)),
             completion: nil,
             stopped: 0)
-        let carried = HostBoundary.value(of: journey)
+        let carried = HostBoundary.value(of: standing)
 
-        _ = channels.presentedValue(
-            for: binding, from: carried, now: 0, reducesMotion: false)
-        _ = channels.presentedValue(
-            for: binding, from: carried, now: 0, reducesMotion: false)
-        XCTAssertEqual(channels.takeOutputs().count, 1, "the second wearer reuses the channel")
+        _ = channels.standingValue(
+            for: attachment, from: carried, now: 0, reducesMotion: false)
+        _ = channels.standingValue(
+            for: attachment, from: carried, now: 0, reducesMotion: false)
+        XCTAssertEqual(channels.takeFrames().count, 1, "the second wearer reuses the channel")
 
         channels.follow(animator.advance(to: 100))
-        let frame = try XCTUnwrap(channels.takeOutputs().last)
+        let frame = try XCTUnwrap(channels.takeFrames().last)
 
         XCTAssertEqual(frame.state, 7)
-        XCTAssertEqual(frame.journey.value[0], 0.875, accuracy: 0.000_001)
-        XCTAssertEqual(frame.report, .frame)
+        XCTAssertEqual(frame.standing.value[0], 0.875, accuracy: 0.000_001)
+        XCTAssertEqual(frame.reported, .frame)
     }
 
     @MainActor
     func testRetargetingCarriesTheCurrentVelocityIntoTheNewMotion() throws {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let binding = HostStateBinding(state: 9, mode: .inOut, kind: .property, laneKind: .number)
-        let first = HostJourney(
+        let attachment = HostStateAttachment(state: 9, direction: .inOut, door: .animated, laneKind: .number)
+        channels.attach(9)
+        let first = HostChannelLanes(
             value: [0],
             destination: [1],
             velocity: [0],
-            motion: .eased(.milliseconds(200), curve: .cubicOut),
+            law: .eased(.milliseconds(200)),
             completion: nil,
             stopped: 0)
-        _ = channels.presentedValue(
-            for: binding,
+        _ = channels.standingValue(
+            for: attachment,
             from: HostBoundary.value(of: first),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
-        let second = HostJourney(
+        let second = HostChannelLanes(
             value: [0],
             destination: [0.2],
             velocity: [0],
-            motion: .eased(.milliseconds(200), curve: .linear),
+            law: .eased(.milliseconds(200), curve: .linear),
             completion: nil,
             stopped: 0)
         channels.receive(
@@ -72,161 +74,166 @@ final class StateChannelsTests: XCTestCase {
             now: 100,
             reducesMotion: false)
 
-        let aimed = try XCTUnwrap(channels.takeOutputs().last)
-        XCTAssertEqual(aimed.journey.value[0], 0.875, accuracy: 0.000_001)
-        XCTAssertEqual(aimed.journey.velocity[0], 3.75, accuracy: 0.01)
+        let aimed = try XCTUnwrap(channels.takeFrames().last)
+        XCTAssertEqual(aimed.standing.value[0], 0.875, accuracy: 0.000_001)
+        XCTAssertEqual(aimed.standing.velocity[0], 3.75, accuracy: 0.01)
 
         channels.follow(animator.advance(to: 101))
-        let next = try XCTUnwrap(channels.takeOutputs().last)
-        XCTAssertGreaterThan(next.journey.value[0], aimed.journey.value[0])
+        let next = try XCTUnwrap(channels.takeFrames().last)
+        XCTAssertGreaterThan(next.standing.value[0], aimed.standing.value[0])
     }
 
     @MainActor
     func testACompletedMotionReportsItsExactDestinationOnce() throws {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let binding = HostStateBinding(state: 11, mode: .inOut, kind: .property, laneKind: .number)
-        let journey = HostJourney(
+        let attachment = HostStateAttachment(state: 11, direction: .inOut, door: .animated, laneKind: .number)
+        channels.attach(11)
+        let standing = HostChannelLanes(
             value: [0],
             destination: [1],
             velocity: [0],
-            motion: .eased(.milliseconds(100), curve: .linear),
+            law: .eased(.milliseconds(100), curve: .linear),
             completion: -23,
             stopped: 0)
-        _ = channels.presentedValue(
-            for: binding,
-            from: HostBoundary.value(of: journey),
+        _ = channels.standingValue(
+            for: attachment,
+            from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         channels.follow(animator.advance(to: 100))
-        let landed = try XCTUnwrap(channels.takeOutputs().last)
+        let landed = try XCTUnwrap(channels.takeFrames().last)
 
-        XCTAssertEqual(landed.journey.value, [1])
-        XCTAssertEqual(landed.journey.velocity, [0])
-        XCTAssertEqual(landed.report, .position)
+        XCTAssertEqual(landed.standing.value, [1])
+        XCTAssertEqual(landed.standing.velocity, [0])
+        XCTAssertEqual(landed.reported, .position)
         XCTAssertEqual(
             channels.takeCompletions(),
-            [JourneyCompletion(id: -23, succeeded: true)])
+            [StateChannelCompletion(id: -23, result: .reached)])
 
         channels.follow(animator.advance(to: 200))
-        XCTAssertTrue(channels.takeOutputs().isEmpty)
+        XCTAssertTrue(channels.takeFrames().isEmpty)
         XCTAssertTrue(channels.takeCompletions().isEmpty)
     }
 
     @MainActor
-    func testEnablingReducedMotionLandsAnActiveJourneyAndItsWaiter() throws {
+    func testEnablingReducedMotionLandsAnActiveRunAndItsWaiter() throws {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let binding = HostStateBinding(state: 12, mode: .inOut, kind: .property, laneKind: .number)
-        let journey = HostJourney(
+        let attachment = HostStateAttachment(state: 12, direction: .inOut, door: .animated, laneKind: .number)
+        channels.attach(12)
+        let standing = HostChannelLanes(
             value: [0],
             destination: [1],
             velocity: [0],
-            motion: .eased(.milliseconds(200), curve: .linear),
+            law: .eased(.milliseconds(200), curve: .linear),
             completion: -29,
             stopped: 0)
-        _ = channels.presentedValue(
-            for: binding,
-            from: HostBoundary.value(of: journey),
+        _ = channels.standingValue(
+            for: attachment,
+            from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         channels.follow(animator.advance(to: 50, reducesMotion: true))
-        let landed = try XCTUnwrap(channels.takeOutputs().last)
+        let landed = try XCTUnwrap(channels.takeFrames().last)
 
-        XCTAssertEqual(landed.journey.value, [1])
-        XCTAssertEqual(landed.journey.destination, [1])
-        XCTAssertEqual(landed.journey.velocity, [0])
-        XCTAssertEqual(landed.report, .position)
+        XCTAssertEqual(landed.standing.value, [1])
+        XCTAssertEqual(landed.standing.destination, [1])
+        XCTAssertEqual(landed.standing.velocity, [0])
+        XCTAssertEqual(landed.reported, .position)
         XCTAssertEqual(
             channels.takeCompletions(),
-            [JourneyCompletion(id: -29, succeeded: true)])
+            [StateChannelCompletion(id: -29, result: .reached)])
         XCTAssertFalse(channels.isActive)
     }
 
     @MainActor
-    func testAUserTakesAnActiveJourneyAtItsOwnPosition() throws {
+    func testAUserTakesAnActiveRunAtItsOwnPosition() throws {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let binding = HostStateBinding(state: 13, mode: .inOut, kind: .property, laneKind: .number)
-        let journey = HostJourney(
+        let attachment = HostStateAttachment(state: 13, direction: .inOut, door: .animated, laneKind: .number)
+        channels.attach(13)
+        let standing = HostChannelLanes(
             value: [0],
             destination: [1],
             velocity: [0],
-            motion: .eased(.milliseconds(200), curve: .cubicOut),
+            law: .eased(.milliseconds(200)),
             completion: -31,
             stopped: 0)
-        _ = channels.presentedValue(
-            for: binding,
-            from: HostBoundary.value(of: journey),
+        _ = channels.standingValue(
+            for: attachment,
+            from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
-        XCTAssertTrue(channels.take([0.4], through: binding))
-        let taken = try XCTUnwrap(channels.takeOutputs().last)
+        XCTAssertTrue(channels.take([0.4], through: attachment))
+        let taken = try XCTUnwrap(channels.takeFrames().last)
 
-        XCTAssertEqual(taken.journey.value, [0.4])
-        XCTAssertEqual(taken.journey.destination, [0.4])
-        XCTAssertEqual(taken.journey.velocity, [0])
-        XCTAssertEqual(taken.report, .position)
+        XCTAssertEqual(taken.standing.value, [0.4])
+        XCTAssertEqual(taken.standing.destination, [0.4])
+        XCTAssertEqual(taken.standing.velocity, [0])
+        XCTAssertEqual(taken.reported, .position)
         XCTAssertFalse(channels.isActive)
         XCTAssertEqual(
             channels.takeCompletions(),
-            [JourneyCompletion(id: -31, succeeded: false)])
+            [StateChannelCompletion(id: -31, result: .superseded)])
     }
 
     @MainActor
-    func testAnOutputOnlyBindingCannotTakeItsJourney() {
+    func testAnOutputOnlyBindingCannotTakeItsChannel() {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let binding = HostStateBinding(state: 15, mode: .out, kind: .property, laneKind: .number)
-        let journey = HostJourney(
+        let attachment = HostStateAttachment(state: 15, direction: .out, door: .animated, laneKind: .number)
+        channels.attach(15)
+        let standing = HostChannelLanes(
             value: [0],
             destination: [1],
             velocity: [0],
-            motion: .eased(.milliseconds(200), curve: .linear),
+            law: .eased(.milliseconds(200), curve: .linear),
             completion: nil,
             stopped: 0)
-        _ = channels.presentedValue(
-            for: binding,
-            from: HostBoundary.value(of: journey),
+        _ = channels.standingValue(
+            for: attachment,
+            from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
-        XCTAssertFalse(channels.take([0.4], through: binding))
+        XCTAssertFalse(channels.take([0.4], through: attachment))
         XCTAssertTrue(channels.isActive)
-        XCTAssertTrue(channels.takeOutputs().isEmpty)
+        XCTAssertTrue(channels.takeFrames().isEmpty)
     }
 
     @MainActor
     func testAStateSnapCancelsItsWaiterOnceWithoutRebookingIt() throws {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let binding = HostStateBinding(state: 17, mode: .inOut, kind: .property, laneKind: .number)
-        let moving = HostJourney(
+        let attachment = HostStateAttachment(state: 17, direction: .inOut, door: .animated, laneKind: .number)
+        channels.attach(17)
+        let moving = HostChannelLanes(
             value: [0],
             destination: [1],
             velocity: [0],
-            motion: .eased(.milliseconds(100), curve: .linear),
+            law: .eased(.milliseconds(100), curve: .linear),
             completion: -41,
             stopped: 0)
-        _ = channels.presentedValue(
-            for: binding,
+        _ = channels.standingValue(
+            for: attachment,
             from: HostBoundary.value(of: moving),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
-        let snapped = HostJourney(
+        let snapped = HostChannelLanes(
             value: [0.25],
             destination: [0.25],
             velocity: [0],
-            motion: moving.motion,
+            law: moving.law,
             completion: -41,
             stopped: 0)
         channels.receive(
@@ -237,18 +244,18 @@ final class StateChannelsTests: XCTestCase {
             now: 50,
             reducesMotion: false)
 
-        let applied = try XCTUnwrap(channels.takeOutputs().last)
-        XCTAssertEqual(applied.journey.value, [0.25])
-        XCTAssertEqual(applied.journey.destination, [0.25])
-        XCTAssertEqual(applied.journey.velocity, [0])
-        XCTAssertEqual(applied.report, .position)
+        let applied = try XCTUnwrap(channels.takeFrames().last)
+        XCTAssertEqual(applied.standing.value, [0.25])
+        XCTAssertEqual(applied.standing.destination, [0.25])
+        XCTAssertEqual(applied.standing.velocity, [0])
+        XCTAssertEqual(applied.reported, .position)
         XCTAssertFalse(channels.isActive)
         XCTAssertEqual(
             channels.takeCompletions(),
-            [JourneyCompletion(id: -41, succeeded: false)])
+            [StateChannelCompletion(id: -41, result: .superseded)])
 
         channels.follow(animator.advance(to: 200))
-        XCTAssertTrue(channels.takeOutputs().isEmpty)
+        XCTAssertTrue(channels.takeFrames().isEmpty)
         XCTAssertTrue(channels.takeCompletions().isEmpty)
     }
 
@@ -256,26 +263,27 @@ final class StateChannelsTests: XCTestCase {
     func testAnAwaitedRetargetOwnsItsNewCompletion() {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let binding = HostStateBinding(state: 19, mode: .inOut, kind: .property, laneKind: .number)
-        let first = HostJourney(
+        let attachment = HostStateAttachment(state: 19, direction: .inOut, door: .animated, laneKind: .number)
+        channels.attach(19)
+        let first = HostChannelLanes(
             value: [0],
             destination: [1],
             velocity: [0],
-            motion: .eased(.milliseconds(100), curve: .linear),
+            law: .eased(.milliseconds(100), curve: .linear),
             completion: -41,
             stopped: 0)
-        _ = channels.presentedValue(
-            for: binding,
+        _ = channels.standingValue(
+            for: attachment,
             from: HostBoundary.value(of: first),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
-        let second = HostJourney(
+        let second = HostChannelLanes(
             value: [0],
             destination: [0.25],
             velocity: [0],
-            motion: .eased(.milliseconds(100), curve: .linear),
+            law: .eased(.milliseconds(100), curve: .linear),
             completion: -42,
             stopped: 0)
         channels.receive(
@@ -288,12 +296,12 @@ final class StateChannelsTests: XCTestCase {
 
         XCTAssertEqual(
             channels.takeCompletions(),
-            [JourneyCompletion(id: -41, succeeded: false)])
+            [StateChannelCompletion(id: -41, result: .superseded)])
 
         channels.follow(animator.advance(to: 150))
         XCTAssertEqual(
             channels.takeCompletions(),
-            [JourneyCompletion(id: -42, succeeded: true)])
+            [StateChannelCompletion(id: -42, result: .reached)])
     }
 
     /// One state is one channel however many controls wear it: it stays while any of them does, and goes when
@@ -312,47 +320,135 @@ final class StateChannelsTests: XCTestCase {
         XCTAssertEqual(runtime.stateChannels.count, 0, "the last one took it with it")
     }
 
-    /// A channel still moving when its last control leaves runs to where it was sent, and only then goes - what
-    /// awaited its arrival answered as it lands, never left waiting for a control that is gone.
+    /// A channel still moving when its last consumer leaves goes at once, its run with it, and says nothing: the
+    /// core counted the same consumers and answers whoever awaited the movement.
     @MainActor
-    func testAMovingChannelWhoseLastControlLeftLandsAndThenGoes() {
+    func testAMovingChannelWhoseLastConsumerLeftGoesAtOnce() {
         let runtime = HostRuntime.still()
         runtime.tree.apply(Self.labels(["a"]), complete: true)
-        Self.open(Self.worn, in: runtime, from: 0, to: 1, completion: 7)
+        Self.open(Self.worn, in: runtime, from: 0, to: 1, completion: -7)
         XCTAssertTrue(runtime.stateChannels.isActive)
 
         runtime.tree.apply(Self.labels([]), complete: false)
-        runtime.stateChannels.follow(runtime.animator.advance(to: 100))
-        XCTAssertEqual(runtime.stateChannels.count, 1, "it goes on to where it was sent")
-        XCTAssertEqual(runtime.stateChannels.takeCompletions().map(\.id), [], "not there yet")
 
+        XCTAssertEqual(runtime.stateChannels.count, 0, "no consumer, no channel")
+        XCTAssertFalse(runtime.animator.isMoving, "and nothing left moving for it")
+        XCTAssertEqual(runtime.stateChannels.takeCompletions(), [], "the waiter is the core's to answer")
+    }
+
+    /// A consumer that leaves one element for another in the same patch keeps the channel: it goes on from where it
+    /// stands, and its waiter still waits.
+    @MainActor
+    func testAConsumerSwappedInOnePatchKeepsTheChannel() throws {
+        let runtime = HostRuntime.still()
+        runtime.tree.apply(Self.labels(["a"]), complete: true)
+        Self.open(Self.worn, in: runtime, from: 0, to: 1, completion: -8)
+        runtime.stateChannels.follow(runtime.animator.advance(to: 100))
+        _ = runtime.stateChannels.takeFrames()
+
+        runtime.tree.apply(Self.labels(["b"]), complete: false)
+
+        XCTAssertEqual(runtime.stateChannels.count, 1, "the same channel")
+        XCTAssertTrue(runtime.stateChannels.isActive, "still on its way")
         runtime.stateChannels.follow(runtime.animator.advance(to: 200))
-        XCTAssertEqual(runtime.stateChannels.count, 0, "and goes once it has landed")
-        XCTAssertEqual(runtime.stateChannels.takeCompletions().map(\.succeeded), [true], "its arrival answered")
+        XCTAssertEqual(runtime.stateChannels.takeCompletions(), [StateChannelCompletion(id: -8, result: .reached)])
+    }
+
+    /// A value read for a state no consumer holds opens no channel: it is the state's own.
+    @MainActor
+    func testAStateWithNoConsumerHasNoChannel() {
+        let channels = StateChannels(animator: Animator())
+        let attachment = HostStateAttachment(state: 41, direction: .inOut, door: .animated, laneKind: .number)
+        let standing = HostChannelLanes(
+            value: [0], destination: [1], velocity: [0], law: .eased(.milliseconds(200), curve: .linear),
+            completion: nil, stopped: 0)
+
+        let shown = channels.standingValue(for: attachment, from: HostBoundary.value(of: standing), now: 0,
+            reducesMotion: false)
+
+        XCTAssertEqual(shown, HostBoundary.value(of: standing))
+        XCTAssertEqual(channels.count, 0)
+        XCTAssertFalse(channels.isActive)
+    }
+
+    /// A MOVEMENT PUT AT ITS DESTINATION AT ONCE HAS REACHED IT, with no frame run: there already, a motion that does
+    /// not animate, less motion asked for.
+    @MainActor
+    func testAMovementPutThereAtOnceIsReached() {
+        let channels = StateChannels(animator: Animator())
+        let attachment = HostStateAttachment(state: 43, direction: .inOut, door: .animated, laneKind: .number)
+        channels.attach(43)
+        let standing = HostChannelLanes(
+            value: [0], destination: [0], velocity: [0], law: .eased(.milliseconds(200), curve: .linear),
+            completion: nil, stopped: 0)
+        _ = channels.standingValue(for: attachment, from: HostBoundary.value(of: standing), now: 0,
+            reducesMotion: false)
+
+        func send(to destination: Double, _ law: MotionLaw, waiter: Int, reducesMotion: Bool = false) -> [StateChannelCompletion] {
+            let standing = HostChannelLanes(
+                value: [0], destination: [destination], velocity: [0], law: law, completion: waiter, stopped: 0)
+            channels.receive(
+                HostStateChange(state: 43, changed: (1 << 1) | (1 << 6), value: HostBoundary.value(of: standing)),
+                now: 10, reducesMotion: reducesMotion)
+            return channels.takeCompletions()
+        }
+        let eased = MotionLaw.eased(.milliseconds(200), curve: .linear)
+
+        XCTAssertEqual(send(to: 0, eased, waiter: -1), [StateChannelCompletion(id: -1, result: .reached)])
+        XCTAssertEqual(send(to: 1, .none, waiter: -2), [StateChannelCompletion(id: -2, result: .reached)])
+        XCTAssertEqual(
+            send(to: 2, eased, waiter: -3, reducesMotion: true),
+            [StateChannelCompletion(id: -3, result: .reached)])
+    }
+
+    /// A STOP ANSWERS ITS WAITER STOPPED, and the value stands where the stop found it.
+    @MainActor
+    func testAStopAnswersItsWaiterStopped() throws {
+        let animator = Animator()
+        let channels = StateChannels(animator: animator)
+        let attachment = HostStateAttachment(state: 45, direction: .inOut, door: .animated, laneKind: .number)
+        channels.attach(45)
+        let moving = HostChannelLanes(
+            value: [0], destination: [1], velocity: [0], law: .eased(.milliseconds(200), curve: .linear),
+            completion: -9, stopped: 0)
+        _ = channels.standingValue(for: attachment, from: HostBoundary.value(of: moving), now: 0, reducesMotion: false)
+        _ = channels.takeFrames()
+
+        let stopped = HostChannelLanes(
+            value: [0], destination: [1], velocity: [0], law: moving.law, completion: -9, stopped: 1)
+        channels.receive(
+            HostStateChange(state: 45, changed: 1 << 7, value: HostBoundary.value(of: stopped)),
+            now: 100, reducesMotion: false)
+
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .stopped)])
+        let stood = try XCTUnwrap(channels.takeFrames().last)
+        XCTAssertEqual(stood.standing.value[0], 0.5, accuracy: 0.000_001)
+        XCTAssertEqual(stood.standing.destination, stood.standing.value, "it goes nowhere from there")
+        XCTAssertFalse(channels.isActive)
     }
 
     /// A control whose patch binds none of its properties any more lets go of every state it wore.
     @MainActor
     func testAnEmptyDrivenMapLetsItsStatesGo() throws {
         let runtime = HostRuntime.still()
-        var label = HostPatch(id: .manual("label"), type: .text)
+        var label = HostPatch(id: .named("label"), type: .text)
         label.driven = .replace([
-            .opacity: HostStateBinding(state: Self.worn, mode: .out, kind: .property, laneKind: .number),
-            .rotation: HostStateBinding(state: Self.worn + 1, mode: .out, kind: .property, laneKind: .number),
+            .opacity: HostStateAttachment(state: Self.worn, direction: .out, door: .animated, laneKind: .number),
+            .rotation: HostStateAttachment(state: Self.worn + 1, direction: .out, door: .animated, laneKind: .number),
         ])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([label])
         runtime.tree.apply(stack, complete: true)
         Self.open(Self.worn, in: runtime, from: 1, to: 1)
         Self.open(Self.worn + 1, in: runtime, from: 0, to: 0)
         XCTAssertEqual(runtime.stateChannels.count, 2)
 
-        var unbound = HostPatch(id: .manual("label"), type: .text)
+        var unbound = HostPatch(id: .named("label"), type: .text)
         unbound.driven = .replace([:])
         stack.children = .changed([unbound])
         runtime.tree.apply(stack, complete: false)
 
-        XCTAssertEqual(try XCTUnwrap(runtime.tree.root?.first(id: .manual("label"))).driven, [:])
+        XCTAssertEqual(try XCTUnwrap(runtime.tree.root?.first(id: .named("label"))).driven, [:])
         XCTAssertEqual(runtime.stateChannels.count, 0)
     }
 
@@ -361,26 +457,26 @@ final class StateChannelsTests: XCTestCase {
 
     /// Texts under a stack, each wearing `worn` on its opacity.
     private static func labels(_ names: [String]) -> HostPatch {
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged(names.map { name in
-            var label = HostPatch(id: .manual(name), type: .text)
-            label.driven = .replace([.opacity: HostStateBinding(state: worn, mode: .out, kind: .property, laneKind: .number)])
+            var label = HostPatch(id: .named(name), type: .text)
+            label.driven = .replace([.opacity: HostStateAttachment(state: worn, direction: .out, door: .animated, laneKind: .number)])
             return label
         })
         return stack
     }
 
-    /// Opens the channel of `state` on a 200 ms linear journey from `value` to `destination`.
+    /// Opens the channel of `state` on a 200 ms linear movement from `value` to `destination`.
     @MainActor
     private static func open(
         _ state: Int32, in runtime: HostRuntime, from value: Double, to destination: Double, completion: Int? = nil
     ) {
-        let journey = HostJourney(
-            value: [value], destination: [destination], velocity: [0], motion: .eased(.milliseconds(200), curve: .linear),
+        let standing = HostChannelLanes(
+            value: [value], destination: [destination], velocity: [0], law: .eased(.milliseconds(200), curve: .linear),
             completion: completion, stopped: 0)
-        _ = runtime.stateChannels.presentedValue(
-            for: HostStateBinding(state: state, mode: .out, kind: .property, laneKind: .number),
-            from: HostBoundary.value(of: journey),
+        _ = runtime.stateChannels.standingValue(
+            for: HostStateAttachment(state: state, direction: .out, door: .animated, laneKind: .number),
+            from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
     }

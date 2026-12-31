@@ -9,27 +9,37 @@ import XCTest
 @MainActor
 final class HostPictureTests: XCTestCase {
     func testAPictureIsAFileAnIconOrBytes() {
-        XCTAssertEqual(HostPicture(ImageSource("dot.png").propValue), .file("dot.png"))
-        XCTAssertEqual(HostPicture(ImageSource.icon(.share).propValue), .icon(.share))
-        XCTAssertEqual(HostPicture(ImageSource(bytes: [137, 80, 78, 71]).propValue), .bytes([137, 80, 78, 71]))
-        for source in [ImageSource("dot.png"), .icon(.share), ImageSource(bytes: [1, 2])] {
-            XCTAssertEqual(HostPicture(source.propValue)?.value, source.propValue, "a picture names itself again")
+        // A file's name reaches a host with its theme chosen: the differ picked the half in force.
+        XCTAssertEqual(HostPicture(.string("dot.png")), .file("dot.png"))
+        XCTAssertEqual(HostPicture(ImageSource.share.memberValue), .icon(.share))
+        XCTAssertEqual(HostPicture(ImageSource.bytes([137, 80, 78, 71]).memberValue), .bytes([137, 80, 78, 71]))
+        for value in [MemberValue.string("dot.png"), ImageSource.share.memberValue, ImageSource.bytes([1, 2]).memberValue] {
+            XCTAssertEqual(HostPicture(value)?.value, value, "a picture names itself again")
         }
+        XCTAssertNil(HostPicture(("dot.png" as ImageSource).memberValue), "a pair with no theme chosen is no picture a host draws")
+    }
+
+    /// A picture's frames run as its view says, and run where it says nothing.
+    func testFramesRunWhereTheViewSaysNothing() {
+        XCTAssertTrue(HostPicture.runsFrames(nil), "nothing said: they run")
+        XCTAssertTrue(HostPicture.runsFrames(true), "said true: they run")
+        XCTAssertFalse(HostPicture.runsFrames(false), "said false: they stand")
     }
 
     func testNothingToShowIsNoPicture() {
         XCTAssertNil(HostPicture(nil))
-        XCTAssertNil(HostPicture(ImageSource("").propValue))
-        XCTAssertNil(HostPicture(ImageSource(bytes: []).propValue))
+        XCTAssertNil(HostPicture(("" as ImageSource).memberValue))
+        XCTAssertNil(HostPicture(ImageSource.bytes([]).memberValue))
         XCTAssertNil(HostPicture(.enumeration(999)), "no icon of that number")
     }
 
     /// A file stands for its theme's; a picture's identity tells it from another, the same bytes alike.
     func testAFileStandsForItsThemeAndAPictureForItself() {
-        let themed = ImageSource(light: "sun.png", dark: "moon.png")
+        let themed: ImageSource = "sun.png"
         XCTAssertEqual(HostPicture(themed, dark: false), .file("sun.png"))
-        XCTAssertEqual(HostPicture(themed, dark: true), .file("moon.png"))
-        XCTAssertEqual(HostPicture(.icon(.star), dark: true), .icon(.star))
+        XCTAssertEqual(HostPicture(themed, dark: true), .file("sun_dark.png"))
+        XCTAssertEqual(HostPicture("sun_dark.png", dark: true), .file("sun_dark.png"), "a dark file's own name stays")
+        XCTAssertEqual(HostPicture(.star, dark: true), .icon(.star))
 
         XCTAssertEqual(HostPicture.bytes([1, 2]).identity, HostPicture.bytes([1, 2]).identity)
         XCTAssertNotEqual(HostPicture.bytes([1, 2]).identity, HostPicture.bytes([2, 1]).identity)

@@ -19,19 +19,18 @@ struct AppThemeSample: SampleContent, ExampleContent {
             // closure.
             DebugInfoLabel()
 
-            Text("\(app.info.colorScheme)")
-                .fontSize(34)
-                .fontWeight(.bold)
-                .horizontalTextAlignment(.center)
+            Text("\(app.info.theme)")
+                .font(.size(34).weight(.bold))
+                .textAlignment(horizontal: .center)
 
             // LOGIC on the theme - a different WORD, not a color.
             // A color that differs by theme is Color(light:dark:),
             // which follows by itself.
-            Text(app.info.colorScheme == .dark
+            Text(app.info.theme == .dark
                 ? "lights off - a view can choose calmer artwork"
                 : "lights on - a view can choose vivid artwork")
-                .fontSize(15)
-                .horizontalTextAlignment(.center)
+                .font(.size(15))
+                .textAlignment(horizontal: .center)
         }
         .spacing(10)
     }
@@ -43,14 +42,14 @@ struct AppThemeSample: SampleContent, ExampleContent {
                 + "in the same breath, while the application holds no theme of its "
                 + "own. On GNOME the gallery opens held in the dark; the Appearance "
                 + "sample's \"The system's\" lets it follow.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Use this for LOGIC - a different picture, a different word. A "
                 + "color should not need it: a `Color(light:dark:)` reads the theme "
                 + "as the view wearing it is built, so a theme change builds exactly "
                 + "the views wearing one again.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

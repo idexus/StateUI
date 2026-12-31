@@ -14,7 +14,6 @@ enum WinUIRegistrations {
 
         text(registry)
         buttons(registry)
-        links(registry)
         toggles(registry)
         values(registry)
         indicators(registry)
@@ -27,6 +26,7 @@ enum WinUIRegistrations {
         drawing(registry)
         layouts(registry)
         items(registry)
+        toolbars(registry)
         shared(registry)
 
         return registry
@@ -43,7 +43,9 @@ enum WinUIRegistrations {
         registry.everyElementRealizes(BackgroundElementContract.background)
         registry.everyElementTakesItsPlace()
         registry.everyElementIsDrawnOverItsPlace()
+        registry.everyElementEntersByItsTransition()
         registry.everyElementHearsTheUser()
+        registry.everyElementTakesOneTapPerRun()
         registry.everyElementTakesItsKeys()
         registry.everyElementDragsAndDrops()
         registry.everyElementTakesDroppedFiles()

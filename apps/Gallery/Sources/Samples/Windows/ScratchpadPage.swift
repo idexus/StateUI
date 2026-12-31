@@ -17,39 +17,49 @@ struct ScratchpadPage: View {
     @Environment(\.window) private var window
 
     var body: some View {
-        VStack {
+        Grid {
             Text("Write anything: every scratchpad window shows this one text, and keeps it.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
+                .lineBreak(.wordWrap)
 
+            // The editor takes the space left by the text and the buttons, even when they wrap.
             TextEditor($text)
-                .height(180)
                 .accessibilityIdentifier("scratchpad.text")
+                .gridRow(1)
 
             Text("Scratchpad windows: \(scene.windows.count) · scenes open: \(application.scenes.count)")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
+                .lineBreak(.wordWrap)
+                .gridRow(2)
 
             HStack {
-                Button("Close this window")
-                    .accessibilityIdentifier("scratchpad.close")
-                    .onClicked(policy: .ignoreWhileRunning) { try await window.close() }
+                // The editor's return starts a new line, and nothing scrolls here: on a phone the keyboard goes
+                // down by this.
+                Button("Done", policy: .ignoreWhileRunning) { _ = try await window.hideOnScreenKeyboard() }
+                    .accessibilityIdentifier("scratchpad.done")
 
-                Button("Close every scratchpad")
+                Button("Close this window", policy: .ignoreWhileRunning) { try await window.close() }
+                    .accessibilityIdentifier("scratchpad.close")
+
+                Button("Close every scratchpad", policy: .ignoreWhileRunning) { try await scene.close() }
                     .accessibilityIdentifier("scratchpad.closeScene")
-                    .onClicked(policy: .ignoreWhileRunning) { try await scene.close() }
             }
             .spacing(10)
-            .horizontalAlignment(.end)
+            .wraps(true)
+            .alignment(horizontal: .end)
+            .gridRow(3)
         }
-        .spacing(10)
+        .rows(.automatic, .fill, .automatic, .automatic)
+        .rowSpacing(10)
         .padding(16)
         .onCreated {
             window.title = "Scratchpad"
-            window.width = 420
-            window.height = 340
+            window.width = 480
+            window.height = 400
             window.minimumWidth = 320
-            window.minimumHeight = 280
+            window.minimumHeight = 340
         }
     }
 }

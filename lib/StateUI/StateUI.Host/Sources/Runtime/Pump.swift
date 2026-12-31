@@ -84,8 +84,8 @@
 
     /// Raises a native event's handler, then a turn; one raised while a patch applies, or inside the user's
     /// transaction, waits for it.
-    public func dispatch(_ handler: Int32, payload: [HostValue] = []) {
-        if HostProbe.timed(.events, { handlers.raise(handler, payload: payload) }) { turn() }
+    public func dispatch(_ handler: Int32, payload: [MemberValue] = [], ended: (@MainActor () -> Void)? = nil) {
+        if HostProbe.timed(.events, { handlers.raise(handler, payload: payload, ended: ended) }) { turn() }
     }
 
     /// Runs `body` as the user's transaction: the handlers it raises run in order once it is over, and one turn
@@ -103,7 +103,12 @@
             displayCycle.drain(now: now())
         }
 
-        if tree.root == nil || core.needsRender {
+        // While a frame hears the user its cycle is still to come: the render waits for it, so what the render
+        // finds changed is handled reading what the frame's engines made of it.
+        // Design: docs/design/host/runtime.md#one-frame
+        let needsRender = tree.root == nil || core.needsRender
+        let defersRender = needsRender && displayCycle.isHearing && tree.root != nil
+        if needsRender && !defersRender {
             render()
 
             // The cycle the render asks for runs before the turn ends: a layout's run stands with the views it places.
@@ -128,8 +133,12 @@
             return
         }
 
-        for call in core.takeActCalls() {
-            presenter?.perform(call)
+        guard !defersRender else { return }
+        let calls = core.takeActCalls()
+        if !calls.isEmpty {
+            displayCycle.whenPresented { [weak self] in
+                for call in calls { self?.presenter?.perform(call) }
+            }
         }
     }
 
@@ -137,18 +146,28 @@
     private func render() {
         let rendered = HostProbe.timed(.render) { core.render(baseline: intake.baseline) }
 
+        tree.returnsAs = rendered.returnsAs
+        tree.changes.begin(rendered.changes, in: tree)
+        var reads = rendered.shownReadings
         if !intake.take(rendered.root, generation: rendered.generation, apply: { patch in
             HostProbe.timed(.apply) { tree.apply(patch, complete: rendered.complete) }
         }) {
             log("the interface drifted and is asked for whole: \(intake.lastDrift ?? "")")
             let complete = core.render(baseline: 0)
+            tree.returnsAs = complete.returnsAs
+            reads = complete.shownReadings
             intake.take(complete.root, generation: complete.generation, apply: {
                 tree.apply($0, complete: complete.complete)
             })
         }
+        tree.changes.close()
+        if let reads { tree.shownReads.set(reads, in: tree.root) }
 
+        // The channels presented, the readings are told: one that begins is handed what its view shows at rest.
         displayCycle.presentStateChannels()
         let touchedChrome = tree.takeChromeTouched()
         HostProbe.timed(.chrome) { presenter?.presentRendered(touchedChrome: touchedChrome) }
+        // A toolbar standing in content shows its bar again where a render changed what it holds.
+        for toolbar in tree.takeTouchedToolbars() { toolbar.showAgainWhatItHolds() }
     }
 }

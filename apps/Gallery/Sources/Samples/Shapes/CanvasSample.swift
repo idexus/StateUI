@@ -1,17 +1,17 @@
 import StateUI
 
-/// A canvas drawn from state, and one drawn from a finger.
+/// Draws a chart, traces a finger and shares an outline with a figure.
 struct CanvasSample: SampleContent {
     static let id = "canvas"
     static let title = "Canvas"
-    static let summary = "A canvas: the drawing instructions travel, and the host draws them."
+    static let summary = "Draw bars, trace a line and share an outline with a Path."
 
     // A drag is a gesture, and a scroller would claim it before the canvas
     // heard about it - see SampleContent.scrolls.
     static let scrolls = false
 
     var examples: [Example] {
-        [Example(FollowsState()), Example(FollowsAFinger())]
+        [Example(FollowsState()), Example(FollowsAFinger()), Example(SharedOutline())]
     }
 }
 
@@ -45,9 +45,8 @@ private struct FollowsState: ExampleContent {
             }
             .height(120)
 
-            Button("Different numbers")
-                .horizontalAlignment(.center)
-                .onClicked { bars = bars.map { _ in Double.random(in: 0.15...1) } }
+            Button("Different numbers") { bars = bars.map { _ in Double.random(in: 0.15...1) } }
+                .alignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -57,7 +56,7 @@ private struct FollowsState: ExampleContent {
         Text("The drawing is a list of instructions described in Swift. They travel to "
             + "the host, which draws them on the platform's canvas. The bars are read "
             + "inside the drawing, so new numbers draw it again.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -81,23 +80,22 @@ private struct FollowsAFinger: ExampleContent {
             Canvas {
                 Draw.strokeColor(Palette.outline)
                 Draw.lineWidth(1)
-                Draw.strokeRoundedRectangle(x: 1, y: 1, width: 298, height: 118, cornerRadius: 8)
+                Draw.strokeRoundedRectangle(x: 1, y: 1, width: 268, height: 118, cornerRadius: 8)
 
                 Draw.fillColor(Palette.accent)
                 for point in trail {
                     Draw.fillEllipse(x: point.x - 4, y: point.y - 4, width: 8, height: 8)
                 }
             }
-            .width(300)
+            .width(270)
             .height(120)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .onPointerPressed { trail = [$0] }
             .onPanUpdated { pan in trail = Array((trail + [pan.at]).suffix(120)) }
 
-            Button("Clear")
-                .horizontalAlignment(.center)
+            Button("Clear") { trail = [] }
+                .alignment(horizontal: .center)
                 .isEnabled(!trail.isEmpty)
-                .onClicked { trail = [] }
         }
         .spacing(12)
     }
@@ -106,7 +104,58 @@ private struct FollowsAFinger: ExampleContent {
     var notes: (any View)? {
         Text("Every point the finger reports is a write: the trail changes, the "
             + "drawing is described again, and the new instructions travel.")
-            .fontSize(12)
+            .font(.size(12))
+            .textColor(Palette.subtle)
+    }
+}
+
+private struct SharedOutline: ExampleContent {
+    // listing: SharedOutline
+    @State private var filled = true
+
+    var body: some View {
+        let heart = PathGeometry(from: Point(x: 40, y: 74)) { path in
+            path.cubic(to: Point(x: 4, y: 28), control1: Point(x: 28, y: 62), control2: Point(x: 4, y: 46))
+            path.cubic(to: Point(x: 40, y: 18), control1: Point(x: 4, y: 6), control2: Point(x: 28, y: 6))
+            path.cubic(to: Point(x: 76, y: 28), control1: Point(x: 52, y: 6), control2: Point(x: 76, y: 6))
+            path.cubic(to: Point(x: 40, y: 74), control1: Point(x: 76, y: 46), control2: Point(x: 52, y: 62))
+            path.close()
+        }
+        let ink = Palette.accent
+        let inside = filled ? ink : Color.transparent
+        VStack {
+            HStack {
+                VStack {
+                    // Center the path at its own size to match the canvas coordinates.
+                    Path(heart).fill(inside).stroke(ink).lineWidth(3)
+                        .contentMode(.center)
+                        .width(80).height(80)
+                    Text("Path")
+                }
+                VStack {
+                    Canvas {
+                        Draw.fillColor(inside)
+                        Draw.fillPath(heart)
+                        Draw.strokeColor(ink)
+                        Draw.lineWidth(3)
+                        Draw.strokePath(heart)
+                    }
+                    .width(80).height(80)
+                    Text("Canvas")
+                }
+            }
+            .spacing(28)
+            .alignment(horizontal: .center)
+            SwitchRow("Fill both", $filled)
+                .alignment(horizontal: .center)
+        }
+        .spacing(16)
+    }
+    // listing: end
+
+    var notes: (any View)? {
+        Text("Turn off the fill to see the same outline on both sides.")
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

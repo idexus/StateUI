@@ -23,7 +23,7 @@ final class AndroidWebViewTests: XCTestCase {
     func testWhatThePageDoesArrivesAsTheViewsEvents() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running { BrowsingPage(heard: heard) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: heard) }
             let web = try XCTUnwrap(host.views(AndroidWebView.self).first)
 
             TestWeb.start(web, at: "https://a.example/")
@@ -47,9 +47,9 @@ final class AndroidWebViewTests: XCTestCase {
     /// A web view whose process died is made again blank, and a reload shows the page it showed again.
     func testAReloadShowsThePageAgainAfterItsProcessDied() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { BrowsingPage(heard: Received<String>()) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: Received<String>()) }
             let web = try XCTUnwrap(host.views(AndroidWebView.self).first)
-            let source: () -> HostValue? = { (try? AndroidDriver.webHolds(WebViewContract.source.token, web)) ?? nil }
+            let source: () -> MemberValue? = { (try? AndroidDriver.webHolds(WebViewContract.source.token, web)) ?? nil }
             host.settle { source() != nil }
             let shown = try XCTUnwrap(source(), "the page shown")
 
@@ -66,7 +66,7 @@ final class AndroidWebViewTests: XCTestCase {
     func testAHistoryFlagIsSaidWhenItChanges() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running { BrowsingPage(heard: heard) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: heard) }
             let web = try XCTUnwrap(host.views(AndroidWebView.self).first)
 
             web.history(back: true, forward: false)
@@ -83,7 +83,7 @@ final class AndroidWebViewTests: XCTestCase {
     func testAScriptWaitingAsThePageGoesFails() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running { BrowsingPage(heard: heard) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: heard) }
             let web = try XCTUnwrap(host.views(AndroidWebView.self).first)
             try XCTUnwrap(host.views(AndroidButtonView.self).last).click()
             host.runtime.pump.turn()
@@ -102,10 +102,10 @@ final class AndroidWebViewTests: XCTestCase {
     func testAScriptsValueAnswersAsText() throws {
         try onMainActor {
             let heard = Received<String>()
-            let host = AndroidRenderer.running { BrowsingPage(heard: heard) }
+            let host = AndroidRuntime.running { BrowsingPage(heard: heard) }
             try XCTUnwrap(host.views(AndroidButtonView.self).last).click()
             host.runtime.pump.turn()
-            host.answered(ticket: try XCTUnwrap(host.waitingScripts.last), accepted: true, words: "\"Example Domain\"")
+            AndroidRuntime.answered(ticket: try XCTUnwrap(host.waitingScripts.last), accepted: true, words: "\"Example Domain\"")
             host.settle { heard.values.contains { $0.hasPrefix("title") } }
 
             XCTAssertEqual(heard.values, ["title Example Domain"])
@@ -113,9 +113,9 @@ final class AndroidWebViewTests: XCTestCase {
     }
 }
 
-/// A web view, aimed at, with a button that loads it again and one that asks its page's title - or hears it got none.
+/// A web view and its handle, a button that loads it again and one that asks its page's title - or hears it got none.
 private struct BrowsingPage: View {
-    @Aim(WebView.self) private var browser
+    @State private var browser = Control<WebView>()
     @State private var back = false
     @State private var forward = false
     let heard: Received<String>
@@ -125,15 +125,15 @@ private struct BrowsingPage: View {
         let heard = self.heard
         return VStack {
             WebView(html: "<p>Written</p>")
-                .aim(browser)
+                .control(browser)
                 .canGoBack(into: $back)
                 .canGoForward(into: $forward)
                 .onNavigating { heard.values.append("navigating \($0.kind) \($0.address)") }
                 .onNavigated { heard.values.append("navigated \($0.result) \($0.kind) \($0.address)") }
                 .onProcessTerminated { heard.values.append("gone") }
                 .height(200)
-            Button("Reload").onClicked(policy: .ignoreWhileRunning) { try await browser.reload() }
-            Button("Title?").onClicked(policy: .ignoreWhileRunning) {
+            Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
+            Button("Title?", policy: .ignoreWhileRunning) {
                 do {
                     heard.values.append("title \(try await browser.evaluateJavaScript("document.title"))")
                 } catch {

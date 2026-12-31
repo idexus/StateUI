@@ -26,6 +26,9 @@ public final class Renderer {
     public private(set) var applicationRegistration: UInt64 = 0
 
     private var applicationEnd: HostTeardown?
+
+    /// The handlers' uncaught errors, kept for a test's window by the run each descends from.
+    var handlerFailures = HandlerFailures()
     private var dirty = true
 
     /// The states written since the last render, by storage identity, each held
@@ -66,11 +69,13 @@ public final class Renderer {
     /// the tally's `refused`.
     private(set) var refusedWrites = 0
 
-    /// The renders' work - the tally's `built`, `walks` and `texts`: bodies built, views walked for their state and
-    /// inputs, identities named with a text - an author's identity described included.
+    /// The renders' work - the tally's `built`, `walks`, `texts` and `visited`: bodies built, views walked for their
+    /// state and inputs, identities named with a text - an author's identity described included - and kept elements
+    /// a clean walk entered.
     var built = 0
     var walks = 0
     var texts = 0
+    var visited = 0
 
     /// How many rendered nodes are alive - the tally's `alive`.
     private(set) var liveNodes = 0
@@ -86,12 +91,12 @@ public final class Renderer {
     let differ = Differ()
 
     /// The tree as the host is showing it, as far as this side knows.
-    private var rendered: RenderedNode?
+    private(set) var rendered: RenderedNode?
 
     /// Which render produced `rendered`. A host quoting any other generation gets
     /// the whole tree.
     /// Design: docs/design/core/render.md#generations-and-baseline
-    private var generation: Int32 = 0
+    private(set) var generation: Int32 = 0
 
     /// How many renders in a row ended with the tree dirty again.
     private var selfDirtied = 0
@@ -104,12 +109,24 @@ public final class Renderer {
     /// Design: docs/design/core/render.md#handlers-in-the-message
     static let settleLimit = 3
 
-    /// Acts waiting for the host to take them (ActCall.swift).
-    var actCalls: [ActCall] = []
+    /// Acts waiting for the host to take them (HostActCall.swift).
+    var actCalls: [HostActCall] = []
 
     /// Continuations waiting for an act or an animation to finish, by negative id.
     /// Design: docs/design/core/acts.md#completion-ids
     var completions: [Int: (Reply) -> Void] = [:]
+
+    /// The presentation changes booked since the last render, and the waiters of every change its host has yet to answer.
+    var changes: [HostPresentationChange] = []
+    var changeWaiters: Set<Int> = []
+
+    /// The element each of them was made at, by its second waiter: another a later walk of the render puts at its place is none
+    /// of its.
+    var changesMadeAt: [Int: ElementRuns] = [:]
+
+    /// Whether what is sent now is sent by the render that carries the changes: a conversion it built anew.
+    var renderSends = false
+
     var nextCompletionId = -1
 
     /// How many handlers were told their act is over and have not run a line since;
@@ -121,8 +138,14 @@ public final class Renderer {
     /// Design: docs/design/core/cycle.md#the-board
     let board = CycleBoard()
 
+    /// The numbers transition identities and scopes cross as.
+    let transitionNumbers = TransitionNumbers()
+
+    /// What views declare for how a state's destinations travel - laws and animators (MotionDeclarations.swift).
+    let motionDeclarations = MotionDeclarations()
+
     /// Every state issued a number, held weakly: a storage belongs to its view.
-    var states: [Int32: () -> HostStorage?] = [:]
+    var states: [Int32: () -> CarriedImage?] = [:]
 
     /// The next state number, from one.
     var nextNumber: Int32 = 1
@@ -153,20 +176,27 @@ public final class Renderer {
         let ending = HostTeardown()
         applicationEnd = ending
         ending.collect {
+            endChanges()
             StandardEnvironment.application.forget()
-            if let rendered {
-                differ.forget(rendered)
-                self.rendered = nil
-            }
-            unreading(rootReads)
-            rootReads = []
+            releaseTree()
             application = nil
             making = nil
+            HostBoundary.visibleCloseHandlers = nil
             OpenScenes.shared.reset()
             clearInvalidation()
-            for handler in differ.takeFired() { run(handler, teardown: ending) }
+            for handler in differ.takeFoundHandlers() { run(handler, teardown: ending) }
         }
         return ending
+    }
+
+    /// Releases the tree that stands: what it attached, and what its root read.
+    func releaseTree() {
+        if let rendered {
+            differ.release(rendered)
+            self.rendered = nil
+        }
+        unreading(rootReads)
+        rootReads = []
     }
 
     /// The registered application, made the first time it is needed.
@@ -209,6 +239,13 @@ public final class Renderer {
         UIThreadExecutor.shared.askForTurn()
     }
 
+    /// Asks for a render that builds nothing anew: one to carry what is no view's - a presentation change. It
+    /// asks the host for a turn.
+    func setNeedsTurn() {
+        dirty = true
+        UIThreadExecutor.shared.askForTurn()
+    }
+
     /// Records that a state was read. While a view is built, the view becomes
     /// its reader; anywhere else it costs nearly nothing.
     ///
@@ -216,7 +253,17 @@ public final class Renderer {
     @discardableResult
     func stateRead(_ state: AnyObject) -> Bool {
         #if DEBUG
+        if FrameArithmetic.running == .canvas {
+            complain("A canvas drawing read state directly. Capture the value in body or pass its binding to Canvas(sampling:).")
+            return false
+        }
         HandlerRun.noteRead(of: state)
+        // A conversion is handed its sources' values: a state it reads besides is one it will not follow.
+        // Design: docs/design/core/channels.md#conversions
+        if ConversionScope.running {
+            complain("A conversion's arithmetic read `\(BuildScope.name(of: state))`, which is not one of its "
+                + "sources: the result will not follow it. Name it in `.multi(...)`.")
+        }
         #endif
         return ReadScope.note(ObjectIdentifier(state))
     }
@@ -302,6 +349,11 @@ public final class Renderer {
         // The first render is complete although both sides agree at zero.
         let describeAll = baseline != generation || rendered == nil
 
+        // The destinations written since reach what is derived from them before the patch is prepared, so the
+        // walk reads every derived state where its sources put it.
+        // Design: docs/design/core/channels.md#the-graph-of-destinations
+        board.conversions.settle()
+
         let (writtenNow, untrackedNow, everyViewNow) = takeWritten()
 
         let changedNow = Set(writtenNow.keys)
@@ -340,7 +392,7 @@ public final class Renderer {
             unreading(rootReads)
             reading(reads)
             rootReads = reads
-            differ.motion = built.motion
+            differ.law = built.law
 
             result = differ.reconcile(
                 rendered,
@@ -383,15 +435,20 @@ public final class Renderer {
         var patch = result.patch
 
         for _ in 0..<Renderer.settleLimit {
-            let handlers = differ.takeFired()
+            let handlers = differ.takeFoundHandlers()
 
             if handlers.isEmpty {
                 break
             }
 
+            // What the build sent is the render's; what the handlers send on is theirs, converted or not.
+            sendWhatTheBuildConverts()
+            let before = changes.count
             for handler in handlers {
                 run(handler)
             }
+            changesFindTheirViews(from: before, in: patch)
+            if !changes.isEmpty { board.conversions.settle() }
 
             let (wroteNow, wroteUntracked, wroteEveryView) = takeWritten()
 
@@ -415,7 +472,7 @@ public final class Renderer {
                 unreading(rootReads)
                 reading(reads)
                 rootReads = reads
-                differ.motion = built.motion
+                differ.law = built.law
 
                 settled = differ.reconcile(
                     rendered, with: built.tree, styles: built.styles, changed: wrote,
@@ -434,7 +491,9 @@ public final class Renderer {
             emptyRenders += 1
         }
 
-        let message = HostRender(generation: generation, complete: describeAll, root: patch)
+        let message = HostRender(
+            generation: generation, complete: describeAll, root: patch, returnsAs: differ.departures.returned,
+            changes: takeChanges(), shownReadings: takeReadings(whole: describeAll))
 
         // A render the inspector's own state alone caused is not kept, whichever road
         // it took.
@@ -449,7 +508,7 @@ public final class Renderer {
         // Handlers found with no pass left are queued, not started: started now, their
         // writes would land after the host's look for work.
         // Design: docs/design/core/render.md#handlers-in-the-message
-        for handler in differ.takeFired() {
+        for handler in differ.takeFoundHandlers() {
             queue(handler)
         }
 
@@ -458,7 +517,7 @@ public final class Renderer {
 
     /// The whole tree, its styles and its motion, read in one scope, so whatever
     /// they read lands in `rootReads`.
-    private var root: (tree: Node, styles: StyleSheet?, motion: Motion) {
+    private var root: (tree: Node, styles: StyleSheet?, law: MotionLaw) {
         guard let application = madeApplication() else {
             return (Renderer.unregistered, nil, .standard)
         }
@@ -466,7 +525,7 @@ public final class Renderer {
         // The application is the root and its open scenes its children.
         let session = StandardEnvironment.application
 
-        return (OpenScenes.shared.tree(of: application), session.styles, session.motion)
+        return (OpenScenes.shared.tree(of: application), session.styles, session.motionLaw)
     }
 
     /// Shown until an application registers, in the shape a real one has.
@@ -475,8 +534,8 @@ public final class Renderer {
         label.write(TextElementContract.text, "StateUI: no application registered")
 
         let page = Node(contract: PageContract.self, children: [label])
-        let window = Node(contract: WindowContract.self, id: OwnKey.window(kind: nil, serial: 1), children: [page])
-        let scene = Node(contract: SceneContract.self, id: OwnKey.scene("1"), children: [window])
+        let window = Node(contract: WindowContract.self, id: StructuralKey.window(kind: nil, serial: 1), children: [page])
+        let scene = Node(contract: SceneContract.self, id: StructuralKey.scene("1"), children: [window])
 
         return Node(contract: ApplicationContract.self, children: [scene])
     }

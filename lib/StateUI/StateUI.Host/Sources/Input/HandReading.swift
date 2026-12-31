@@ -3,9 +3,9 @@
 
 @_spi(Host) import StateUI
 
-/// The hand over a motion layout, read alike on every host: a press dragged or a trackpad's fingers reported as they
+/// The hand over a custom layout, read alike on every host: a press dragged or a trackpad's fingers reported as they
 /// move, a wheel's notches with no lift - ended after a pause on the frame clock - and the speed at the lift where
-/// the platform tells none. What it answers is the element's `translationUpdated`.
+/// the platform tells none. What it answers the sessions say to the numbers the hand moves (`HandHolds.hand`).
 /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
 @_spi(Host) public struct HandReading: Sendable {
     /// One report of the hand: its phase, how far it moved what is under it since the last, and how fast it goes,
@@ -18,10 +18,10 @@
         public let moved: Point
 
         /// How fast the hand goes, per second - as it lifts, as fast as it lifted; nought as it begins.
-        public let speed: Point
+        public let velocity: Point
 
         /// Whether the hand holds one view by itself rather than moving the run.
-        public let item: Bool
+        public let holdsView: Bool
 
         /// Where a hand holding a view is, in points of the layout.
         public let at: Point
@@ -31,20 +31,20 @@
 
         /// A report of `phase`.
         public init(
-            _ phase: GesturePhase, moved: Point = .zero, speed: Point = .zero, item: Bool = false, at: Point = .zero,
-            still: Double = 0
+            _ phase: GesturePhase, moved: Point = .zero, velocity: Point = .zero, holdsView: Bool = false,
+            at: Point = .zero, still: Double = 0
         ) {
             self.phase = phase
             self.moved = moved
-            self.speed = speed
-            self.item = item
+            self.velocity = velocity
+            self.holdsView = holdsView
             self.at = at
             self.still = still
         }
 
         /// The same report, of the hand holding a view at `at`.
         func holding(at: Point) -> Report {
-            Report(phase, moved: moved, speed: speed, item: true, at: at, still: still)
+            Report(phase, moved: moved, velocity: velocity, holdsView: true, at: at, still: still)
         }
     }
 
@@ -59,7 +59,7 @@
 
     /// How long a press stands still before it holds the view under it, in milliseconds: the long press the
     /// platforms share closely enough.
-    public static let hold = 500.0
+    public static let longPress = 500.0
 
     /// How many steps of a wheel, each slower than the last, say it was let go: a trackpad's momentum.
     public static let fade = 3
@@ -87,25 +87,25 @@
     /// platform tells after it - a trackpad's momentum - goes where the gesture went.
     public private(set) var claimed: Bool?
 
-    /// Where a press went down and when, while nobody has it yet, and how a view of the layout is taken by itself.
+    /// Where a press went down and when, while nobody has it yet, and how the view is taken by itself.
     private var press: (point: Point, time: Double)?
-    private var itemStart: ItemDragStart?
+    private var viewDrag: HostDrag?
 
     /// Whether the hand holds one view by itself, where it is, when it last moved on the frames' clock, and how many
     /// long presses it has stood still since, each told.
-    public private(set) var holdsItem = false
-    private var itemAt = Point.zero
-    private var itemMovedAt = 0.0
+    public private(set) var holdsView = false
+    private var viewAt = Point.zero
+    private var viewMovedAt = 0.0
     private var stood = 0
 
     /// Whether the hand asks the frames for something: a wheel to let go, a press to hold a view, a held view
     /// standing still.
     public var wantsFrames: Bool {
-        isWheeling || holdsItem || (press != nil && itemStart == .longPress && claimed == nil)
+        isWheeling || holdsView || (press != nil && viewDrag?.begins == .longPress && claimed == nil)
     }
 
     /// How fast the hand goes, by its moves of the last `reading` milliseconds.
-    private var trail = SpeedReading()
+    private var trail = GestureVelocity()
 
     /// When the hand last moved.
     private var last = 0.0
@@ -136,35 +136,47 @@
         return along > 0 && along >= across
     }
 
-    /// Whether a hand whose first move is `moved` is taken over a layout moved `way` whose views are taken as `items`
-    /// says - the run's its way, a view's across it with `.perpendicular` - and any way where it already holds a view:
-    /// what a toolkit asks before its drag begins.
-    public static func takes(_ moved: Point, way: HandWay?, items: ItemDragStart?, holding: Bool) -> Bool {
-        holding || way.map { claims(moved, way: $0) } == true || (items == .perpendicular && moved != .zero)
+    /// Whether a hand whose first move is `moved` is taken over a view whose values it moves `way` and which is
+    /// taken by itself as `drag` says - the values' its way, the view's own as its drag begins - and any way where
+    /// it already holds the view: what a toolkit asks before its drag begins.
+    public static func takes(_ moved: Point, way: HandWay?, drag: HostDrag?, holding: Bool) -> Bool {
+        holding || way.map { claims(moved, way: $0) } == true || drag.map { begins($0, with: moved) } == true
+    }
+
+    /// Whether a first move of `moved` takes a view by itself as `drag` says: at once any move, directional one
+    /// its axis leads, a long press none - its frames do.
+    public static func begins(_ drag: HostDrag, with moved: Point) -> Bool {
+        switch drag.begins {
+        case .immediately: moved != .zero
+        case .directional:
+            drag.orientations != .all
+                && claims(moved, way: drag.orientations == .horizontal ? .horizontal : .vertical)
+        case .longPress: false
+        }
     }
 
     /// The hand at `phase` - a press dragged or a trackpad's fingers - moving what is under it by `moved` at `time`,
-    /// lifting at `speed` where the platform tells one, a press going down at `point`: a layout moved `way` takes a
-    /// gesture whose first move goes its way; one whose views are taken as `items` says gives the view under the press
-    /// a first move across it (`.perpendicular`) or a press standing still `hold` (`.longPress`, by the frames); the
-    /// rest is left to whatever holds the layout. A hold and a held view's standing are measured on the frames' clock,
+    /// lifting at `velocity` where the platform tells one, a press going down at `point`: a view whose values go `way`
+    /// takes a gesture whose first move goes that way; one taken by itself as `drag` says takes it as its drag
+    /// begins - by its first move, or a press standing still `longPress` (`.longPress`, by the frames); the rest is left
+    /// to whatever stands behind the view. A long press and a held view's standing are measured on the frames' clock,
     /// `now`; the hand's pace on the platform's, `time`. Whether it took this step, and what it says.
     /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
     public mutating func hand(
-        _ phase: GesturePhase, moved: Point, speed: Point?, at time: Double, way: HandWay?,
-        point: Point? = nil, items: ItemDragStart? = nil, now: Double? = nil
+        _ phase: GesturePhase, moved: Point, velocity: Point?, at time: Double, way: HandWay?,
+        point: Point? = nil, drag: HostDrag? = nil, now: Double? = nil
     ) -> (taken: Bool, reports: [Report]) {
         let now = now ?? time
         switch phase {
         case .began:
             claimed = nil
-            holdsItem = false
-            itemStart = items
+            holdsView = false
+            viewDrag = drag
             press = point.map { ($0, now) }
             return (true, [])
 
         case .changed:
-            if holdsItem { return (true, itemDragUpdated(moved, at: time, now: now)) }
+            if holdsView { return (true, viewDragged(moved, at: time, now: now)) }
             if claimed == nil {
                 guard moved != .zero else { return (true, []) }
 
@@ -173,11 +185,11 @@
                     press = nil
                     return (true, began(at: time) + self.moved(moved, at: time))
                 }
-                guard itemStart == .perpendicular, let press else {
+                guard let viewDrag, Self.begins(viewDrag, with: moved), let press else {
                     self.press = nil
                     return (false, [])
                 }
-                return (true, itemTaken(at: press.point, time: time, now: now) + itemDragUpdated(moved, at: time, now: now))
+                return (true, viewTaken(at: press.point, time: time, now: now) + viewDragged(moved, at: time, now: now))
             }
             guard claimed == true else { return (false, []) }
 
@@ -185,34 +197,35 @@
 
         case .ended, .cancelled:
             press = nil
-            if holdsItem {
-                holdsItem = false
-                let at = itemAt
-                return (true, (phase == .ended ? lifted(at: time, speed: speed) : cancelled()).map { $0.holding(at: at) })
+            if holdsView {
+                holdsView = false
+                let at = viewAt
+                return (true,
+                    (phase == .ended ? lifted(at: time, velocity: velocity) : cancelled()).map { $0.holding(at: at) })
             }
             guard claimed == true else { return (false, []) }
 
-            return (true, phase == .ended ? lifted(at: time, speed: speed) : cancelled())
+            return (true, phase == .ended ? lifted(at: time, velocity: velocity) : cancelled())
         }
     }
 
     /// The press holds the view under `point` at `time`, `now` on the frames' clock: the hand is that view's to its
     /// lift.
-    private mutating func itemTaken(at point: Point, time: Double, now: Double) -> [Report] {
+    private mutating func viewTaken(at point: Point, time: Double, now: Double) -> [Report] {
         press = nil
-        holdsItem = true
-        itemAt = point
-        itemMovedAt = now
+        holdsView = true
+        viewAt = point
+        viewMovedAt = now
         stood = 0
         return began(at: time).map { $0.holding(at: point) }
     }
 
     /// The hand holding a view moved it by `moved` at `time`, `now` on the frames' clock.
-    private mutating func itemDragUpdated(_ moved: Point, at time: Double, now: Double) -> [Report] {
-        itemAt = Point(itemAt.x + moved.x, itemAt.y + moved.y)
-        itemMovedAt = now
+    private mutating func viewDragged(_ moved: Point, at time: Double, now: Double) -> [Report] {
+        viewAt = Point(x: viewAt.x + moved.x, y: viewAt.y + moved.y)
+        viewMovedAt = now
         stood = 0
-        return self.moved(moved, at: time).map { $0.holding(at: itemAt) }
+        return self.moved(moved, at: time).map { $0.holding(at: viewAt) }
     }
 
     /// A wheel's notch moving what is under the hand by `moved` at `time`, over a layout moved `way`: taken where it
@@ -231,9 +244,9 @@
         guard let way, Self.claims(notches, way: way) else { return (false, nil) }
 
         turned = Point(
-            turned.x + (way == .vertical ? 0 : notches.x), turned.y + (way == .horizontal ? 0 : notches.y))
-        let whole = Point(turned.x.rounded(.towardZero), turned.y.rounded(.towardZero))
-        turned = Point(turned.x - whole.x, turned.y - whole.y)
+            x: turned.x + (way == .vertical ? 0 : notches.x), y: turned.y + (way == .horizontal ? 0 : notches.y))
+        let whole = Point(x: turned.x.rounded(.towardZero), y: turned.y.rounded(.towardZero))
+        turned = Point(x: turned.x - whole.x, y: turned.y - whole.y)
         guard whole != .zero else { return (true, nil) }
 
         return (true, whole)
@@ -241,11 +254,11 @@
 
     /// The hand begins, at `time`: a wheel still open is let go first.
     public mutating func began(at time: Double) -> [Report] {
-        let ended = isWheeling ? lifted(at: time, speed: .zero) : []
+        let ended = isWheeling ? lifted(at: time, velocity: .zero) : []
 
         open = true
         coasting = false
-        trail = SpeedReading()
+        trail = GestureVelocity()
         last = time
         return ended + [Report(.began)]
     }
@@ -256,19 +269,19 @@
 
         trail.moved(moved, at: time)
         last = time
-        return [Report(.changed, moved: moved, speed: trail.speed(at: time))]
+        return [Report(.changed, moved: moved, velocity: trail.velocity(at: time))]
     }
 
     /// The hand lifted at `time`, as fast as the platform says, or as its last moves say where it says nothing.
-    public mutating func lifted(at time: Double, speed: Point?) -> [Report] {
+    public mutating func lifted(at time: Double, velocity: Point?) -> [Report] {
         guard open else { return [] }
 
-        let read = trail.speed(at: time)
+        let read = trail.velocity(at: time)
 
         open = false
         isWheeling = false
-        trail = SpeedReading()
-        return [Report(.ended, speed: speed ?? read)]
+        trail = GestureVelocity()
+        return [Report(.ended, velocity: velocity ?? read)]
     }
 
     /// The platform took the hand away.
@@ -277,7 +290,7 @@
 
         open = false
         isWheeling = false
-        trail = SpeedReading()
+        trail = GestureVelocity()
         return [Report(.cancelled)]
     }
 
@@ -312,27 +325,27 @@
         if size >= Self.least { fading = pace < before ? fading + 1 : pace > before ? 0 : fading }
         guard fading >= Self.fade else { return self.moved(moved, at: time) }
 
-        let lift = lifted(at: time, speed: nil)
+        let lift = lifted(at: time, velocity: nil)
         coasting = true
         trough = pace
         last = time
         return lift
     }
 
-    /// A frame at `time`: a wheel standing still for `pause` is let go, with no throw; a press standing still `hold`
-    /// holds the view under it, where the layout's views are taken so; a held view is told again each `hold` it
-    /// stands still.
+    /// A frame at `time`: a wheel standing still for `pause` is let go, with no throw; a press standing still
+    /// `longPress` holds the view under it, where the layout's views are taken so; a held view is told again each
+    /// `longPress` it stands still.
     /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
     public mutating func paced(at time: Double) -> [Report] {
-        if let press, claimed == nil, itemStart == .longPress, time - press.time >= Self.hold {
-            return itemTaken(at: press.point, time: time, now: time)
+        if let press, claimed == nil, viewDrag?.begins == .longPress, time - press.time >= Self.longPress {
+            return viewTaken(at: press.point, time: time, now: time)
         }
-        if holdsItem, time - itemMovedAt >= Double(stood + 1) * Self.hold {
+        if holdsView, time - viewMovedAt >= Double(stood + 1) * Self.longPress {
             stood += 1
-            return [Report(.changed, item: true, at: itemAt, still: time - itemMovedAt)]
+            return [Report(.changed, holdsView: true, at: viewAt, still: time - viewMovedAt)]
         }
         guard isWheeling, time - last >= Self.pause else { return [] }
 
-        return lifted(at: time, speed: .zero)
+        return lifted(at: time, velocity: .zero)
     }
 }

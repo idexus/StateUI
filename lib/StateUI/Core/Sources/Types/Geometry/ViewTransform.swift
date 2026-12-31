@@ -311,14 +311,14 @@ public struct ViewTransform: Equatable, Sendable {
 extension ViewTransform: HostRepresentable {
     /// The matrix's six numbers - a, b, c, d, then the translation - each a
     /// value of its own.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         .values([.number(a), .number(b), .number(c), .number(d), .number(tx), .number(ty)])
     }
 
     /// A transform back from its six numbers - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard let values = propValue.values, values.count == 6 else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard let values = memberValue.values, values.count == 6 else { return nil }
 
         let numbers = values.compactMap(\.number)
         guard numbers.count == 6 else { return nil }

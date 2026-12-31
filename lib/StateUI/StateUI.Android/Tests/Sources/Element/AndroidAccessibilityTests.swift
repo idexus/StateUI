@@ -19,7 +19,7 @@ final class AndroidAccessibilityTests: XCTestCase {
     /// as Android decides.
     func testAViewSaysWhatAssistiveTechnologyMeets() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("Save")
                         .accessibilityIdentifier("save")
@@ -44,7 +44,7 @@ final class AndroidAccessibilityTests: XCTestCase {
     func testWordsTakenAwayLeaveTheViewsOwn() {
         onMainActor {
             let said = State(wrappedValue: true)
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 if !said.wrappedValue { return Text("Save") }
                 return Text("Save")
                     .accessibilityIdentifier("save")
@@ -81,12 +81,37 @@ enum TestAccessibility {
     private static let wording = Java.staticMethod(
         owner, "word", "(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;")
 
+    static func setProgress(_ value: Double, on view: AndroidView) -> Bool {
+        Java.callStaticBool(owner, setProgressAction, .object(view.reference), .float(Float(value)))
+    }
+
+    private static let setProgressAction = Java.staticMethod(owner, "setProgress", "(Landroid/view/View;F)Z")
+
     /// Performs the action of `view`'s node named `name`, as TalkBack does; whether the view took it.
     static func perform(_ name: String, on view: AndroidView) -> Bool {
         Java.frame { Java.callStaticBool(owner, performing, .object(view.reference), .object(Java.string(name))) }
     }
 
     private static let performing = Java.staticMethod(owner, "perform", "(Landroid/view/View;Ljava/lang/String;)Z")
+
+    /// Performs the action of `view`'s node named `name` standing `index` among those so named; whether it took it.
+    static func perform(_ name: String, at index: Int, on view: AndroidView) -> Bool {
+        Java.frame {
+            Java.callStaticBool(owner, performingAt, .object(view.reference), .object(Java.string(name)), .int(Int32(index)))
+        }
+    }
+
+    private static let performingAt = Java.staticMethod(owner, "perform", "(Landroid/view/View;Ljava/lang/String;I)Z")
+
+    /// The words of the actions `view`'s node offers a reader, in their order.
+    static func actionWords(of view: AndroidView) -> [String] {
+        Java.frame {
+            guard let words = Java.callStaticObject(owner, wordsOfActions, .object(view.reference)) else { return [] }
+            return Java.texts(words)
+        }
+    }
+
+    private static let wordsOfActions = Java.staticMethod(owner, "actionWords", "(Landroid/view/View;)[Ljava/lang/String;")
 
     /// Presses `view` as TalkBack's double tap does, by the click its node offers; whether the view took it.
     static func press(_ view: AndroidView) -> Bool {
@@ -102,12 +127,12 @@ enum TestAccessibility {
 
     private static let stepping = Java.staticMethod(owner, "step", "(Landroid/view/View;Z)Z")
 
-    /// How many items a collection's node tells assistive technology the user may choose - Android's
+    /// How many items a collection's node tells assistive technology the user may select - Android's
     /// `CollectionInfo` numbers, none, one, many - nil where the view's node is no collection.
     static func selectionMode(of view: AndroidView) -> Int32? {
-        let mode = Java.callStaticInt(owner, choosing, .object(view.reference))
+        let mode = Java.callStaticInt(owner, readingSelectionMode, .object(view.reference))
         return mode < 0 ? nil : mode
     }
 
-    private static let choosing = Java.staticMethod(owner, "selectionMode", "(Landroid/view/View;)I")
+    private static let readingSelectionMode = Java.staticMethod(owner, "selectionMode", "(Landroid/view/View;)I")
 }

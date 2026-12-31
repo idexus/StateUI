@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The tabs: which tabs there are is a collection the author holds, and which
-// one shows is a state of the same type, written back when the user chooses.
+// one shows is a state of the same type, written back when the user selects one.
 // Design: docs/design/views/pages.md#tabs-report-an-index
 
 /// Several pages shown one at a time, with a bar to choose between them - a
@@ -37,13 +37,14 @@
 /// its own path while the user is on another tab.
 ///
 /// Moving between tabs from code is assigning the binding, `tab = .settings`;
-/// a tab the user chooses is written back into it. Tabs are data: describing
+/// a tab the user selects is written back into it. Tabs are data: describing
 /// another array adds or removes tabs, and when the showing tab is removed the
-/// platform picks another and the binding follows.
+/// platform shows another and the binding follows it - nothing while there
+/// are no tabs. A tab moved stays shown, at its new place.
 ///
 /// Each tab must be a distinct value. A page is keyed by its tab alone, so tabs
 /// can be reordered without their pages being rebuilt.
-public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, AutomationElement {
+public struct TabView<Tab: Hashable>: ElementView, BuiltInArrangement, BottomBarElement, AutomationElement {
     /// The node this page describes.
     public var node: Node
 
@@ -70,7 +71,7 @@ public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, Auto
     }
 
     /// The tab that is showing, both ways: the tab view reads the state as it is described, and the tab the user
-    /// chooses lands on it. Without it the platform chooses which shows until the user does.
+    /// selects lands on it. Without it the platform chooses which shows until the user does.
     ///
     ///     TabView(Tab.allCases) { tab in … }
     ///         .selection($tab)
@@ -79,21 +80,47 @@ public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, Auto
         return modified { node in
             // The current page as its index among the children, and none where the state names no tab.
             // Design: docs/design/views/pages.md#tabs-report-an-index
-            node.readsWhenDescribed { node in
-                if let index = ordered.firstIndex(of: state.wrappedValue) {
-                    node.write(TabViewContract.selectedTab, index)
-                }
+            let changed = TabViewContract.selectedTabChanged.token
+            let selected = TabViewContract.selectedTab.token
+            node.readsWhenDescribed(writing: selected, reportedBy: changed) { node in
+                node.admitsChoices(changed, of: DrivingState(state))
+                node.write(TabViewContract.selectedTab, ordered.firstIndex(of: state.wrappedValue) ?? -1)
             }
 
-            // The user's choice, as that index, written only when it moved.
-            node.addHandler(TabViewContract.selectedTabChanged.token) {
+            // The tab the host shows where the state named one that went: the state follows it as the platform's,
+            // which no observer hears; a state that cannot take it, or names a tab since, keeps its own.
+            node.addHandler(TabViewContract.tabShownInstead.token, binding: selected) {
                 guard let index = EventBuffer.current.value()?.int, ordered.indices.contains(index),
-                      ordered[index] != state.wrappedValue
+                      !ordered.contains(state.wrappedValue)
                 else { return }
+                _ = state.put(ordered[index], origin: .measurement)
+            }
 
-                state.wrappedValue = ordered[index]
+            // The user's selection, as that index: the tab the state holds, chosen again, and one it takes nowhere are
+            // heard by none; another is written before any handler runs, whichever was written first - as the user's: a
+            // converted state's way back takes it as a gesture's, never as a program's write.
+            node.addAdmission(changed, binding: selected) { payload in
+                guard let index = payload?.first?.int, ordered.indices.contains(index), ordered[index] != state.wrappedValue
+                else { return false }
+                return state.put(ordered[index], origin: .choice)
             }
         }
+    }
+
+    /// Hears the user select another tab, after the selection's write - with `.selection(_:)` or without, written
+    /// before it or after: the handler reads the state there. The tab the state holds chosen again, or the state
+    /// written by the application, is heard by none.
+    ///
+    ///     TabView(Tab.allCases) { tab in … }
+    ///         .selection($tab)
+    ///         .onSelectionChanged { visited.insert(tab) }
+    public func onSelectionChanged(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
+        modified { $0.addHandler(TabViewContract.selectedTabChanged.token, handler) }
+    }
+
+    /// The same, with a handler that awaits: its `policy` says what another selection does while a run is under way.
+    public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
+        modified { $0.addHandler(TabViewContract.selectedTabChanged.token, policy: policy, handler) }
     }
 
     /// A page node wearing the key its tab gives it.

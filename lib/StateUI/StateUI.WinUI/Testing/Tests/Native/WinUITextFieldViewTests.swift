@@ -17,7 +17,7 @@ final class WinUITextFieldViewTests: XCTestCase {
             let hidden = State(wrappedValue: false)
             let words = State(wrappedValue: "")
             let focused = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     TextField(words.projectedValue)
                         .isPassword(hidden.wrappedValue)
@@ -68,7 +68,7 @@ final class WinUITextFieldViewTests: XCTestCase {
             try onUIThread {
                 let (hidden, tall) = (State(wrappedValue: false), State(wrappedValue: 32.0))
                 let words = State(wrappedValue: "")
-                let host = WinUIRenderer.running {
+                let host = WinUIRuntime.running {
                     VStack {
                         if hears {
                             TextField(words.projectedValue).isPassword(hidden.wrappedValue).shape(.capsule)
@@ -103,7 +103,7 @@ final class WinUITextFieldViewTests: XCTestCase {
     func testWordsAnInputMethodComposesAreCutOnceCommitted() throws {
         try onUIThread {
             let words = State(wrappedValue: "")
-            let host = WinUIRenderer.running { TextField(words.projectedValue).maximumLength(3) }
+            let host = WinUIRuntime.running { TextField(words.projectedValue).maximumLength(3) }
             let field = try XCTUnwrap(host.views(WinUITextFieldView.self).first)
 
             WinUICallbacks.table.textChanged(field.number, "かんじか", true)
@@ -125,7 +125,7 @@ final class WinUITextFieldViewTests: XCTestCase {
             let shown = State(wrappedValue: true)
             let words = State(wrappedValue: "")
             let offers = stateui_winui_drag_offers()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue {
                         TextField(words.projectedValue).isPassword(hidden.wrappedValue)
@@ -152,7 +152,7 @@ final class WinUITextFieldViewTests: XCTestCase {
         onUIThread {
             let (shown, draggable) = (State(wrappedValue: true), State(wrappedValue: true))
             let hung = stateui_winui_drag_hangs()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     if shown.wrappedValue { Text("Words").dragText("Alpha").isDraggable(draggable.wrappedValue) }
                 }
@@ -187,7 +187,7 @@ final class WinUITextFieldViewTests: XCTestCase {
         try onUIThread {
             let words = State(wrappedValue: "")
             let purpose = State(wrappedValue: InputPurpose.plain)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     TextField(words.projectedValue)
                         .inputPurpose(purpose.wrappedValue)
@@ -217,7 +217,64 @@ final class WinUITextFieldViewTests: XCTestCase {
         return Array(facts[1...2])
     }
 
+    /// A TEXT FIELD GIVING WAY TO A SEARCH FIELD AND BACK IS ITS OWN BOX EACH TIME: a text box taking the caret and
+    /// selection the tree gives, a search box keeping its own, and a text box taking them again - each made anew under
+    /// one id, the box let go leaving no handler behind and hearing nothing more, the user's typing heard once.
+    func testAFieldTurnedToASearchAndBackTakesItsCaretAgain() throws {
+        try onUIThread {
+            let searching = State(wrappedValue: false)
+            let words = State(wrappedValue: "abcdef")
+            let heard = HeardWords()
+            let host = WinUIRuntime.running {
+                VStack {
+                    if searching.wrappedValue {
+                        SearchField(words.projectedValue).selection(TextSelection(start: 1, count: 2))
+                            .onTextChanged { heard.values.append($0) }.id("field").width(200)
+                    } else {
+                        TextField(words.projectedValue).selection(TextSelection(start: 1, count: 2))
+                            .onTextChanged { heard.values.append($0) }.id("field").width(200)
+                    }
+                }
+            }
+            host.layOut()
+            @MainActor func selection(_ view: WinUIView) -> [Int32] {
+                var facts = [Int32](repeating: 0, count: 9)
+                stateui_winui_field_facts(view.handle, &facts)
+                return [facts[5], facts[6]]
+            }
+            let plain = try XCTUnwrap(host.views(WinUITextFieldView.self).first)
+            XCTAssertEqual(selection(plain), [1, 2], "a text box takes the caret and the selection")
+            let hung = stateui_winui_hung_handlers()
+
+            searching.wrappedValue = true
+            host.settle { !host.views(WinUISearchFieldView.self).isEmpty }
+            let search = try XCTUnwrap(host.views(WinUISearchFieldView.self).first)
+            XCTAssertEqual(Self.read(search, "search"), "1", "a search box")
+            XCTAssertTrue(host.views(WinUITextFieldView.self).isEmpty, "the text box let go")
+
+            searching.wrappedValue = false
+            host.settle { !host.views(WinUITextFieldView.self).isEmpty }
+            let again = try XCTUnwrap(host.views(WinUITextFieldView.self).first)
+            XCTAssertFalse(again === plain, "a text box made anew")
+            XCTAssertEqual(Self.read(again, "search"), "0")
+            XCTAssertEqual(selection(again), [1, 2], "taking the caret and the selection again")
+            XCTAssertEqual(again.text, "abcdef")
+            host.settle { stateui_winui_hung_handlers() == hung }
+            XCTAssertEqual(stateui_winui_hung_handlers(), hung, "no handler left on a box let go")
+
+            again.type("abcdefg")
+            host.settle { words.wrappedValue == "abcdefg" }
+            XCTAssertEqual(heard.values, ["abcdefg"], "the box standing heard once, and none before it")
+        }
+    }
+
     @MainActor private static func read(_ view: WinUIView, _ what: String) -> String {
         WinUIStrings.read { stateui_winui_read(view.handle, what, $0, $1) }
     }
+}
+
+/// The words a field's handler heard, in order.
+@MainActor
+private final class HeardWords {
+    var values: [String] = []
 }

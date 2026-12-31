@@ -12,15 +12,14 @@ final class FocusReportTests: XCTestCase {
     /// An element following its focus is told as the focus comes and as it goes, its last word kept, so a pass
     /// finding it where it was tells nothing; one following nothing is not asked.
     func testTheFocusIsToldOnceWhereItMoved() throws {
+        let application = FocusApplication()
+        Renderer.shared.setApplication(application)
         let runtime = HostRuntime.still()
-        var name = HostPatch(id: .manual("name"), type: .text)
-        name.events = .replace([.isFocusedChanged: 7])
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.children = .arranged([name, HostPatch(id: .manual("note"), type: .text)])
-        runtime.tree.apply(stack, complete: true)
+        runtime.connectWindow()
+        runtime.pump.turn()
         let root = try XCTUnwrap(runtime.tree.root)
-        let following = try XCTUnwrap(root.first(id: .manual("name")))
-        var holder: ElementID? = .manual("name")
+        let following = try XCTUnwrap(root.first(id: .named("name")))
+        var holder: ElementID? = .named("name")
         var asked: [ElementID] = []
         let pass = {
             root.reportFocus(in: runtime) { element in
@@ -30,12 +29,29 @@ final class FocusReportTests: XCTestCase {
         }
 
         pass()
+        XCTAssertIdentical(runtime.tree.root, root, "the first event keeps the focus reporter mounted")
         XCTAssertTrue(following.reportedFocus, "told it came")
         pass()
         XCTAssertTrue(following.reportedFocus)
         holder = nil
         pass()
         XCTAssertFalse(following.reportedFocus, "told it went")
-        XCTAssertEqual(Set(asked), [.manual("name")], "what follows nothing is not asked")
+        XCTAssertEqual(application.heard, [true, false], "a repeated pass raises no second event")
+        XCTAssertEqual(Set(asked), [.named("name")], "what follows nothing is not asked")
+    }
+}
+
+private final class FocusApplication: Application {
+    var heard: [Bool] = []
+
+    var body: some Scene {
+        WindowGroup {
+            VStack {
+                Button("Name")
+                    .onEvent(FocusElementContract.isFocusedChanged) { self.heard.append($0) }
+                    .id("name")
+                Text("Note").id("note")
+            }
+        }
     }
 }

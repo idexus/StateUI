@@ -29,9 +29,20 @@ where the fingers' middle went down): a finger down decides nothing and
 leaves the parent free to intercept; the first move past the slop claims the
 hand along the layout's axis or leaves it - claimed, the layout takes the
 rest of the touch and forbids its parent to intercept; left, a page's
-scroller takes it. At the lift the tracker's speed goes with it. A wheel's notches - Android's scroll
+scroller takes it. At the lift the tracker's speed goes with it, read where
+the finger stands on the screen: the tracker is given each touch moved there
+from the view's own points. The trap: a view the hand takes - a card thrown
+away - follows the finger, so in its own points the finger stands still or
+goes back; a tracker fed those reads a short fast throw as none, or as one
+the other way, and a card the finger threw past its threshold comes back. A wheel's notches - Android's scroll
 axes count them, a part of one for a fine wheel - are told as notches
 (`notched`), each a step of the run to the next target.
+
+A scroller's own views carry its listener as well, for the finger's hold on
+them. Where the listener sees the touches first, a touch coming again from
+such a part is the part's own (`StateUIListener.seesBefore`): shown the
+gestures twice, the touch called off in the parts as the hand takes it would
+end the hand it began.
 
 ## A disabled view
 
@@ -47,12 +58,36 @@ and a field's listener while the value is being set, so the listener's call
 during that write is the write's echo, and the element reports nothing. A
 control does not keep a flag of its own.
 
+## A toggle button's words
+
+A toggle lays out its label at the destination width while its box moves.
+The switch stays at the end and the check mark at the start, including in
+right-to-left layouts. Only the opposite edge adjusts its padding, so the
+mark remains visible while the words appear. A button centers its label.
+
+A toggle's button is Android's `ToggleButton`, which shows its own "on" and
+"off" in place of its text each time it turns (`textOn`, `textOff`); the host
+writes the toggle's words to both as well as to its text, so they stand as it
+turns, and none to both as the view is made: a toggle that says no words is
+handed none after. Its picture stands as a button's does (`StateUIViews.setIcon`): a
+compound drawable before the words, or alone a layer in its middle. It is a
+raised button: its elevation draws it over the flat views beside it whatever
+their depth.
+
 ## A long press
+
+Android sends the long click to a button inside a draggable row. If the
+button has no menu, drag or long press of its own, forward that hold to
+the nearest ancestor carrying a local value. The row supplies the drag
+shadow and the button supplies the finger's screen coordinates. Refresh
+the long-click listener when the row gains or loses its drag.
+
 
 A long press is decided in one place, the host's (`AndroidView.longClicked`),
 through the view's one long-press listener: a button's own menu - a split
-button's or a held one's, the road TalkBack offers - else the view's hold,
-where it is no drag yet, and its drag, else nothing the host takes, and
+button's or one a long press opens, the road TalkBack offers - unless the
+button holds a context menu, which takes it (`ButtonMenu.opensContextMenuHeld`,
+asked as the press comes), else the view's long press, where it is no drag yet, and its drag, else nothing the host takes, and
 Android goes on to the view's context menu. A long press taken is no tap of
 the listener's counting, and comes after the system's time: a view keeps
 none of its own. As Android's click, it lasts while the finger stays on the
@@ -71,20 +106,30 @@ on a long press - Android's gesture for it, as the host decides one
 plain text, its shadow the view, the view's number its local state; a view
 that takes drops takes a drag of plain text as it starts. The listener tells
 the host the drag over the view at each of Android's entering and moving,
-its leaving, the drop with the clip's text, and - for the view whose own
-drag it is - its end, wherever it ended; the long press tells its start as
-the drag begins. The host layer's rule makes over once and no leave after a
-drop. A view taking files takes a drag of another application's documents -
-anything but plain text - and its drop asks the activity for leave to read
-them, kept while the application runs, and hands over each document's address
-and name.
+its leaving and the drop with the clip's text; the long press tells a drag's
+start as it begins. Its end the view's window hears, wherever it ended, and not
+the view: Android tells no end to a view taken off its window meanwhile - its
+page covered by the folder a drag over it opened, or a kept view given to
+another column - nor to a disabled one, and the view would go on offering what
+that drag began with. The host layer's rule makes over once and no leave after
+a drop. The clip's description alone says as a drag starts who takes it: words
+as plain text, documents as anything but. The drop has the items: one with an
+address is a document, a text document too, and goes to a view taking files -
+the drop asks the activity for leave to read it, kept while the application
+runs, and hands over its address and name; words are the text an item holds,
+empty as they may be, and an item with none is no words.
+
+A private local value uses the platform drag session and the source view's
+shadow. Its enclosing drop surface receives the position. Text fields
+decline the private payload, so a drag across an editor still reaches the
+surface. The source hears cancellation when the session ends outside it.
 
 ## A slider in steps
 
 `SeekBar` moves in whole steps from zero. The host gives it ten thousand steps
 across the range and turns a step into a value and back, so a value the user
 reports has the range's ten-thousandth as its finest step. An arrow key moves
-it a hundredth of the range, as on every host (`ValueArithmetic.sliderSteps`);
+it a hundredth of the range, as on every host (`RangeArithmetic.sliderSteps`);
 the `SeekBar`'s own is a twentieth, and setting its steps sets that again, so
 the host gives the key's step after them. A new range keeps
 the value the thumb stands at, inside the range, unless the tree wrote a new
@@ -109,7 +154,9 @@ its input type again.
 
 A text field, a search field and a text editor are one `EditText` of three
 kinds. A search field is a field whose keyboard's return key is captioned for
-a search; a text field's is the platform's until the tree names one. An
+a search; a text field's is Done until the tree names one, so the
+platform's own return takes the keyboard down
+([the keyboard down](../../types/keyboard.md#the-keyboard-down)). An
 editor takes several lines, standing from its top, and Return starts a new
 one. One that does not grow with its words is one line tall where nothing
 gives it room, and scrolls within the room it is given; one that grows is as
@@ -137,7 +184,11 @@ of several lines stands lower than a line laid out alone: an editor limited to
 one line would shrink as a second line arrives. The host measures such an
 editor at a line alone - the font's full height, its padding included where
 the view includes it, and the view's own padding - and a height the tree
-states still wins.
+states still wins. The view holds no `maxLines`: a text view limited to one
+line keeps a taller room's other lines back and shows only the caret's line,
+so the measure alone makes the editor a line tall, and a taller room shows
+every line it holds. Placed taller, the editor keeps no more scroll than its
+words leave: Android keeps the scroll a shorter box took to show the caret.
 
 ## Return, once
 
@@ -181,12 +232,12 @@ takes no touch, nor does anything in it, and the touch goes to whatever
 stands behind it: the StateUI layout holding it passes it by
 (`StateUIViewGroup.setIgnoresInput`).
 
-## A label's words
+## A text's words
 
-A label's words stand in the theme's primary words color
+A text's words stand in the theme's primary words color
 (`textColorPrimary`) where the tree colors them not, as Android's own body
 text; a `TextView` made bare reads its text appearance, whose color is the
-secondary one. A label's words are one text, or the runs its spans describe as the host
+secondary one. A text's words are one text, or the runs its spans describe as the host
 layer reads them (`textRuns`), laid down as one spanned text: each run in its
 own color, size, family, weight, background and decorations where it has
 its own.
@@ -200,6 +251,18 @@ number ending with an ellipsis (`ellipsize` at its end). A stated width, within
 the room its layout offers, is the width a view is measured at, so wrapped
 words are as tall as they will stand.
 
+
+## A listing's spans
+
+A listing is one text of hundreds of runs, and Android looks among all of a
+text's spans for the ones over each line, each stretch of one look and each
+letter it paints: spans twice as many cost four times the work. So a run gives
+a span for each part of its look apart, and neighbors sharing a part stand under
+one span of it (`AndroidRunSpan.shared`): a listing in one size and many colors
+is measured under one size, its colors, which measure nothing, only painted.
+The words come whole into a `SpannableString`, whose spans are written to its
+end; a builder sorts its spans again at every one it takes.
+
 ## The user's text size
 
 Words follow the user's font scale (`isFontAutoScalingEnabled`, on unless
@@ -210,6 +273,34 @@ which. A run sized differently from its label is an `AbsoluteSizeSpan` in
 pixels where it scales and in density-independent points where not. A
 picker's rows take the unit too, at the theme's size of each row's layout
 where the tree gives none.
+
+## A control's content
+
+Android's `Button`, `Switch`, `CheckBox` and `ToggleButton` draw words alone
+and hold no view, so a control made for content is placed as a layout of the
+host's own (`AndroidControlContent`): the control the whole of it and, over
+it, the content in the room the control keeps for its words - a button's
+padding; a toggle's compound padding, which holds its switch or its box, and
+a switch's gap beside its thumb, which Android keeps only where it draws
+words. A tap on a toggle's content turns it as a tap on its words does. That layout is what a parent measures, places, moves and fades
+(`outermost`), as large as the content and the padding ask; the button under
+the content stays the control - its face, its ripple, its focus, its menu and
+its name, the host layer's words for it - and writes no words of its own. The
+content hears nothing, so Android hands a finger put down on it to the view
+under it, the button. What the layout measured is forgotten as something in
+the content changes: the walk that forgets the layouts above a change tells
+the button's too, which is no element's view. The room a menu's mark or a
+split's arrow takes is the button's right padding's, so the content, inside
+the padding, keeps clear of it.
+
+Android draws a raised view over the flat ones beside it whatever their
+order, and hands them a touch in the same order; the theme raises a button
+standing in a window, a pressed one higher. So the content stands above the
+button's face in depth (`AndroidControlContent.depth`, `translationZ`), higher
+than a theme raises a button, and casts no shadow there (its shadow colors
+clear): an opaque face never covers it, and - hearing nothing - it lets the
+touch through to the face. A test stands its views in no window, where
+nothing is raised: it raises the face itself to see this.
 
 ## A button's size
 
@@ -264,19 +355,27 @@ it opens. Where its click opens the menu, an arrow pointing down - Material's
 room for it beyond its padding, so its words never run under it. A split
 button's arrow stands at its right edge in a part of its own, set off by a
 line: where the finger went down on it, the click opens the menu rather than
-being the button's, and a long press opens it too, the road TalkBack offers. A
-held menu opens with a long press. The arrow and the line are layers of the
+being the button's, and a long press opens it too - its context menu's
+instead where it holds one. TalkBack takes no part of a press, so the arrow is
+an action of the button's own node, named by the platform's word for more
+(`ButtonMenu.arrowWords`), with an id no author's action takes: performed on a
+button taking presses, it opens the split's menu - on a disabled one nothing -
+and the application hears nothing of it. It goes
+through the one writer of what a reader meets, beside the element's actions.
+A held menu opens with a long press. The arrow and the line are layers of the
 button's foreground, which an icon standing alone shares.
 
 ## A link
 
 Android has no link control of its own, and a `URLSpan` would open its
-address itself through the text's movement method. A link is a `TextView` in
-the theme's link color (`getLinkTextColors`) - or the tree's color - dimmed
-while it cannot be chosen, as the host dims a color of its own (the theme's
-link colors dim nothing) -
-underlined by its paint's flag, focusable, its click heard as any view's; the
-host layer opens the address (`host/runtime.md#a-link-chosen`).
+address itself through the text's movement method. A link is the button's
+view in a link's form (`AndroidButtonView.kind`), made over a `TextView`
+where a button is made over a `Button`: in the theme's link color
+(`getLinkTextColors`) - or the tree's color - dimmed while it cannot be
+chosen, as the host dims a color of its own (the theme's link colors dim
+nothing) - underlined by its paint's flag, focusable, its click and its
+press heard as a button's, its picture, room and box the button view's own.
+The host layer opens the address (`host/runtime.md#a-link-chosen`).
 
 ## A color picker
 
@@ -288,20 +387,41 @@ holding one shows the host's unsupported view in its place.
 ## A picker
 
 A picker is Android's dropdown spinner. A spinner always shows one of its
-rows, and StateUI's choice may be none, so the first row is the title: the
-closed field shows it, in the theme's hint color, while nothing is chosen,
-and the open list leaves it out; a choice is the row after its index. Android
+rows, and StateUI's selection may be none, so the first row is the title: the
+closed field shows it, in the theme's hint color, while nothing is selected,
+and the open list leaves it out; a selection is the row after its index. Android
 tells a spinner's selection as it next measures or lays the spinner out -
 the row it started on, then the program's - when the program's write is long
-over, so the picker itself knows the row the program's choice stands on, and
+over, so the picker itself knows the row the program's selection stands on, and
 a report of that row, or of the title's, is no change. The picker is given
-its options where they changed and the choice only where the tree changed it
-or them (`PickerChoices`): a new title leaves the user's choice standing.
+its options where they changed and the selection only where the tree changed it
+or them (`PickerOptions`): a new title leaves the user's selection standing.
 Its rows' words are sized in points the user's font scale applies to, as a
 label's are. Offered as radio buttons or segments, it is a radio group
 (`StateUIChoices`) - a column, or a row - whose buttons keep the words' look
 last given, the options that come after included, and take the size and
-colors a bare radio button has where the tree gives none.
+colors a bare radio button has where the tree gives none. Offered as a bar of
+tabs it is the row a tabbed view has (`StateUITabs`), standing by itself on the
+theme's ground of what floats, round at its ends. An option's picture stands
+before its words, over them on a tab, or on the side its label says; words out of
+sight are the view's content description, which TalkBack reads it by, and the
+open list's rows say their words whatever the field shows (`StateUIViews.show`).
+
+A `TextView` draws the picture beside its words at its own edge, however wide it
+is, so in wider room the two would part. The closed field is therefore as wide
+as what it shows, and the spinner stands it across the field as the words are
+aligned; a tab, whose width is its share of the bar, pads itself on both sides by
+half of what the two leave (`Tab.onMeasure`).
+
+Android's own rows run words longer than their field past as a marquee, and
+squeeze the ones that nearly fit instead: a field exactly as wide as its words
+had them squeezed, then cut as it was measured again. The picker's rows end
+long words in an ellipsis, so a field as wide as its words shows them whole.
+
+The bar shares its width equally among its tabs, so at the width it asks it asks
+for as many of its widest as it has. A tab's icon takes its color by its own
+drawing, never by the text view's tint: a tint taken off the view again leaves
+an icon with no color at all, which draws black (`StateUIViews.tint`).
 
 The list opens on the user's tap or on `isOpen`; the spinner tells every
 opening and closing, and the host layer's rule (`PickerOpening`) hears only
@@ -322,7 +442,9 @@ shown, one past the bounds stands at the nearer, and a time is added up from
 midnight. The user's choice is written into the field and reported; the
 program's day or time is only written. The field tells every opening and
 closing of its dialog, and only the user's are heard (`PickerOpening`); a
-field that leaves closes its dialog.
+field that leaves, or comes to show another value's day or time
+(`AndroidDateFieldView.shows`), closes its dialog, which keeps a choice until
+its OK.
 
 ## Work under way
 
@@ -354,7 +476,7 @@ first: written while a page loads, Android leaves that page out of the
 history, and there is no way back to it. A document written in place with
 no address of its own is gone to as a `data:` address by the host layer's
 rule ([a document with no address](../../host/web.md#a-document-with-no-address),
-`WebDocument`) - Android's web view takes an address of at most 2 MB, so such
+`WebDocumentAddress`) - Android's web view takes an address of at most 2 MB, so such
 a document stays under about 1.5 MB, or is given an address. Whether there
 is a page behind and ahead is said when it changes. A script runs in the page
 and answers later, by ticket, with the JSON Android hands back read as text
@@ -380,6 +502,38 @@ restores the page it held.
 `focus` answers whether the view took the keyboard; a view laid out with no
 room refuses it, as Android refuses it. A web view's page takes the keyboard,
 not the frame holding it, so what hears the frame's focus hears the page's.
+
+A view taken out of the window loses the focus to the first view that takes
+it (`rootViewRequestFocus`), even when it is put back at once. So whatever
+moves a view between parents gives the focus back. The tree's move of a kept
+view does it through `prepareToMove`. A layout's own moves - a split view's
+panes taken into a scroller when they no longer fit, a group arranging the
+children it holds - go through `setChildren`, which remembers the view holding
+the focus in what it takes out (`AndroidDisplacedFocus`) and gives the focus
+back as soon as that view stands in the window again; the outermost
+arrangement forgets it at its end, so nothing holds a view gone for good.
+
+When a focused editor leaves for good and no other view takes focus, the
+input method can still react to a hardware digit and open the keyboard.
+The first Back then closes that keyboard. After Android finishes detaching
+the field, the host gives the input method a non-editing target, the window
+root. Posting the request lets the old keyboard close first. A new focus
+or a window that lost focus cancels the handoff. The root gives up its
+temporary focusability on blur. This keeps a scanner's Return away from
+the first button on the new page.
+
+A view a layout gives no room while it holds the focus - an editor a rotation
+squeezes for a moment - loses it as well: Android drops the focus of a view
+placed with no size and hands it on. The element holding it - found as the
+keys find theirs (`KeyPresses.holder`), a sheet an arrangement keeps apart
+from its pages included - claims it back by its mount, holding no view: at the end of the host's own work it asks for the
+focus again, which Android grants once the view has room. A focus moving
+inside the host's work - an arrangement, a placement, an element taking its
+values - is Android's and goes unheard, the claimer's loss included; one
+moving outside it is the user's or the program's, whose acts run outside it,
+and it ends the claim, the held loss told then. An element its identity scope
+keeps out of the tree for a moment - a rotation swapping one arrangement for
+another - still claims while its view lives; one that leaves claims nothing.
 
 ## What assistive technology meets
 
@@ -417,7 +571,8 @@ switch's turn (`ownsClick`) - keeps its click; its tap is the press all the
 same. Android's own click is no button's here: a finger that leaves the view
 and comes back clicks nothing, where the press taps. Where more taps make one, the listener counts
 quick taps near each other as Android measures a double tap - Android itself
-counts no run past two - and tells each with its place in its run. A press is
+counts no run past two - and tells each with its place in its run; a view taking
+a tap a run is left to its press, every tap one, as a touch's tap starts its own run. A press is
 told as it goes down, moves, lets go or is taken away, measured on the screen,
 since a view that follows its drag moves where its own touches are measured,
 with the same point in the view beside it, where a pan says it is (`at`);
@@ -440,12 +595,38 @@ child under it - in the order it draws them - and, where that child takes
 none, to its own handling, never to a child behind it, which Android's own
 dispatch would offer it to next. A child hidden, clear or scaled to nothing -
 whose matrix turns no point back - is passed by, and so is a plain view
-answering no tap - a split view's shade, a column's edge -
+answering no tap - a sidebar view's shade, a column's edge -
 which only draws. Where the touch lands on no child, the layout's own area
 has it, unless it lets input through (`letsInputThrough`): then it is as if
 the layout were not there, and the touch goes on to whatever stands behind
 it. An overlay lets a touch beside what it holds through to the page under
 it.
+
+The layout forwards `requestDisallowInterceptTouchEvent` to its parent.
+Its own dispatch skips the per-gesture reset in `ViewGroup.dispatchTouchEvent`.
+Caching a child's request in the layout would suppress the same request
+on the next drag. The native scroller honors each thumb drag until release
+or cancellation and can take the next independent scroll.
+
+Each finger is its own: one going down while others are held lands by the
+same rule on the view under it, and every view hears its own fingers alone -
+the first as the touch's beginning, the last as its end, another's coming and
+going as a move of its own - so a switch pressed beside a view the hand
+drags is pressed, and the dragged view is pinched by no finger of the
+switch's. A finger landing where no child takes it joins the view the touch
+first went to, as Android's own dispatch splits a touch; two fingers on one
+view are one stream, its pinch. The trap: a layout that hands the whole
+touch to the child its first finger lands on gives it every later finger too
+- a second finger on a button beside a held view pinches the view and
+presses nothing.
+
+A view's fingers are told where they stand on the screen as well as in the
+view, by the raw points the hand reads. An event made of some fingers alone
+has its raw points where its points are made, so they are made on the
+screen and moved into the layout. The trap: made in the layout, the held
+finger stands, for as long as the other is down, as far from where it is as
+the layout stands from the screen's corner - the table under the hand jumps
+while a button beside it is pressed, and comes back as it lifts.
 
 A view made of parts - a stepper's two buttons, a web view's page - would hand
 its listener only what no part takes, so its gestures see the touches and the
@@ -453,18 +634,47 @@ hovering first, before the parts do (`StateUIWatch`): a drag or a pinch under
 way takes the rest of the touch from the parts, which are told it was called
 off, and a touch no part takes stays the view's where its element listens.
 
-## A text style
+## A text role
 
 Android Views' type scale is the platform's Material one: `.display` stands
 at Display 1's 34 points, `.title` at the Headline's 24, `.subtitle` at the
 Title's 20 in medium, `.headline` at Body 2's 14 in medium, `.body` at Body
-1's 14 and `.caption` at 12 (`AndroidTypeface`). The size and weight the tree
-gives stand over the style's (`TextLook.standing`). A weight is a typeface of
+1's 14 and `.caption` at 12 (`AndroidTypeRamp`). The size and weight the tree
+gives stand over the role's (`TextLook.standing`). A weight is a typeface of
 the family - the platform's where it names none - at the weight's number
 (`Typeface.create(Typeface, int, boolean)`), which carries the slant; with no
 weight, the view's style bits slant the platform's face. A run's weight is a
 `TypefaceSpan` of such a typeface. Digits of one width are the font feature
 `tnum`: a view's `setFontFeatureSettings`, a run's `StateUIDigitsSpan`.
+
+## A font's family
+
+A family reaches `Typeface.create` by its name (`AndroidTypeRamp.familyName`):
+a name the tree gives, and Android's own generic families for the two the
+platform has - `monospace` for letters of one width, `sans-serif` for the
+platform's own font said. A view and a run take the same typeface, a run as
+its `TypefaceSpan`.
+
+## A field's selection
+
+Android's `EditText` has no listener for its selection: it says a selection
+moved to itself, `onSelectionChanged(int, int)`. The relay's field is already
+its own subclass (`StateUITextInput`), so it overrides that method and hands
+the two ends on to the Swift view of its number (`StateUIHost.selectionChanged`),
+with whether an input method is composing. The number is the constructor's:
+the platform's own constructor calls the method before the subclass has one,
+and that call is left out. The Swift view counts the UTF-16 units as
+characters and tells the tree what the host layer's rule lets through
+([a selection told](../../host/runtime.md#a-selection-told)); the program's
+words and selection are written inside `ProgramWrite`, in which the
+platform's call arrives.
+
+An input method that finishes its composition as it stands changes no words,
+and the platform reports none. The relay's input connection hands the field's
+words on as typed, no longer composed (`StateUIHost.textChanged`), only where
+a composing span stood: the field's bound then cuts them, and the caret after
+them is told once. Finishing where nothing was composed tells nothing, so a
+caret the program put is never reported as the user's.
 
 ## A field's outline
 

@@ -21,29 +21,34 @@ struct ShareSample: SampleContent, ExampleContent {
             TextField($address)
                 .accessibilityLabel("Address to share")
 
-            // False is a cancel; a platform with no share sheet throws why.
-            Button("Share")
+            // A platform may confirm only the choice of a target.
+            Button("Share", policy: .ignoreWhileRunning, action: share)
                 .accessibilityIdentifier("share.share")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        let shared = try await window.share(text: words, address: address)
-                        answer = shared ? "shared" : "cancelled"
-                    } catch {
-                        answer = "\(error)"
-                    }
-                }
 
             Text(answer)
-                .fontSize(15)
-                .horizontalTextAlignment(.center)
+                .font(.size(15))
+                .textAlignment(horizontal: .center)
         }
         .spacing(10)
+    }
+
+    private func share() async throws {
+        do {
+            answer = switch try await window.share(text: words, address: address) {
+            case .completed: "completed"
+            case .targetSelected: "target selected"
+            case .cancelled: "cancelled"
+            case .unconfirmed: "no confirmation"
+            }
+        } catch {
+            answer = "\(error)"
+        }
     }
     // listing: end
 
     var notes: (any View)? {
         Text("Pick a place the platform offers - or cancel the sheet.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

@@ -12,12 +12,12 @@ import XCTest
 /// Every test case the runner runs. A case missing here never runs, so
 /// the stateui tool refuses a `func test` that no `allTests` lists.
 nonisolated(unsafe) let testCases: [XCTestCaseEntry] = [
-    testCase(AndroidRendererTests.allTests),
+    testCase(AndroidRuntimeTests.allTests),
     testCase(AndroidActTests.allTests),
     testCase(AndroidDoorbellTests.allTests),
     testCase(AndroidMainQueueTests.allTests),
     testCase(AndroidFrameClockTests.allTests),
-    testCase(AndroidStandardStreamsTests.allTests),
+    testCase(AndroidLogTests.allTests),
     testCase(AndroidThreadNumberTests.allTests),
     testCase(AndroidFileTests.allTests),
     testCase(AndroidRequestTests.allTests),
@@ -25,12 +25,21 @@ nonisolated(unsafe) let testCases: [XCTestCaseEntry] = [
     testCase(AndroidLeaveTests.allTests),
     testCase(AndroidVocabularyTests.allTests),
     testCase(AndroidTestWindowTests.allTests),
+    testCase(AndroidScrollSupersededTests.allTests),
+    testCase(AndroidCompositionBoundTests.allTests),
+    testCase(AndroidCompositionCaretTests.allTests),
+    testCase(AndroidSheetFocusTests.allTests),
+    testCase(AndroidDriverStartTests.allTests),
     testCase(AndroidMotionTests.allTests),
     testCase(AndroidAccessibilityTests.allTests),
     testCase(AndroidGestureTests.allTests),
     testCase(AndroidTextualViewTests.allTests),
     testCase(AndroidViewTests.allTests),
     testCase(AndroidButtonViewTests.allTests),
+    testCase(AndroidButtonContentTests.allTests),
+    testCase(AndroidToggleContentTests.allTests),
+    testCase(AndroidLinkContentTests.allTests),
+    testCase(AndroidToolbarViewTests.allTests),
     testCase(AndroidDeclarationExportTests.allTests),
     testCase(AndroidSwitchViewTests.allTests),
     testCase(AndroidCheckBoxViewTests.allTests),
@@ -39,22 +48,27 @@ nonisolated(unsafe) let testCases: [XCTestCaseEntry] = [
     testCase(AndroidShapeViewTests.allTests),
     testCase(AndroidCanvasViewTests.allTests),
     testCase(AndroidBrushTests.allTests),
+    testCase(AndroidOpacityTests.allTests),
     testCase(AndroidFrameReportTests.allTests),
     testCase(AndroidWebViewTests.allTests),
     testCase(AndroidSliderViewTests.allTests),
-    testCase(AndroidTextFieldViewTests.allTests),
+    testCase(AndroidTextInputViewTests.allTests),
     testCase(AndroidStackViewTests.allTests),
     testCase(AndroidGridViewTests.allTests),
+    testCase(AndroidInsetChainTests.allTests),
     testCase(AndroidZStackViewTests.allTests),
     testCase(AndroidItemCellTests.allTests),
     testCase(AndroidItemsViewTests.allTests),
+    testCase(AndroidDocumentWriteTests.allTests),
     testCase(AndroidImageViewTests.allTests),
     testCase(AndroidScrollViewTests.allTests),
+    testCase(AndroidSplitViewTests.allTests),
     testCase(AndroidInputTests.allTests),
     testCase(AndroidTextViewTests.allTests),
     testCase(AndroidIndicatorViewTests.allTests),
     testCase(AndroidCrossingTests.allTests),
     testCase(AndroidPagesTests.allTests),
+    testCase(AndroidBarLabelTests.allTests),
     testCase(AndroidMenusTests.allTests),
     testCase(AndroidLayoutMotionTests.allTests),
     testCase(AndroidRegistrationTests.allTests),
@@ -112,8 +126,8 @@ enum AndroidTestRunner {
         return functions.RegisterNatives(env, runner, &methods, jint(methods.count)) == JNI_OK
     }
 
-    /// The items planned, by name, each with what it runs.
-    nonisolated(unsafe) private static var planned: [String: XCTestCase] = [:]
+    /// The selected tests in the order sent to instrumentation.
+    nonisolated(unsafe) private static var planned = PendingTests<XCTestCase>()
 
     /// What the runs said, and how many ran and failed.
     nonisolated(unsafe) private static let observer = ReportingObserver()
@@ -141,7 +155,7 @@ enum AndroidTestRunner {
         nonisolated(unsafe) let filter = filter
 
         let items = MainActor.assumeIsolated { () -> [String] in
-            AndroidStandardStreams.redirect()
+            AndroidLog.redirect()
             Java.env = env
             // The application's class loader, as the activity's start keeps it: a turn the doorbell runs from the
             // looper has no Java frame to find the application's classes by.
@@ -167,13 +181,13 @@ enum AndroidTestRunner {
         return array
     }
 
-    /// Every test whose "Case.test" name holds one of `filter`'s names, split at commas - every test where it is
-    /// empty - a long conformance family in parts, each named "Case.test@part/parts", which a filter may name alone.
+    /// Every test `filter`'s names select (`TestSelection`) - every test where it is empty - a long conformance
+    /// family in parts, each named "Case.test@part/parts".
     @MainActor
     private static func plan(filter: String) -> [String] {
-        let names = filter.split(separator: ",").map { $0.trimmingPrefix(" ") }.filter { !$0.isEmpty }
-        let wanted = { (title: String) in names.isEmpty || names.contains { title.contains($0) } }
-        var items: [String] = []
+        let selection = TestSelection(filter)
+        let wanted = { (title: String) in selection.selects(title) }
+        planned = PendingTests()
         for entry in testCases {
             for (name, test) in entry.allTests {
                 let title = "\(entry.testCaseClass).\(name)"
@@ -183,26 +197,28 @@ enum AndroidTestRunner {
                     let count = (family.cases.count + casesAnItem - 1) / casesAnItem
                     for number in 1...count where wanted("\(title)@\(number)/\(count)") {
                         let item = "\(title)@\(number)/\(count)"
-                        planned[item] = AndroidConformanceTests(name: "\(name)@\(number)/\(count)") { testCase in
+                        planned.append(item, AndroidConformanceTests(name: "\(name)@\(number)/\(count)") { testCase in
                             try (testCase as! AndroidConformanceTests).conform(
                                 family, part: Conformance.Part(number, of: count))
-                        }
-                        items.append(item)
+                        })
                     }
                 } else if wanted(title) {
-                    planned[title] = entry.testCaseClass.init(name: name, testClosure: test)
-                    items.append(title)
+                    planned.append(title, entry.testCaseClass.init(name: name, testClosure: test))
                 }
             }
         }
-        return items
+        return planned.titles
     }
 
     private static func run(item: jstring?) {
         nonisolated(unsafe) let item = item
         MainActor.assumeIsolated {
             let name = Java.text(item)
-            guard let test = planned.removeValue(forKey: name) else { return }
+            guard let test = planned.take(name) else {
+                failed += 1
+                observer.lines.append("Unexpected test callback: \(name)")
+                return
+            }
             let began = ContinuousClock.now
             test.run()
             executed += test.testRun?.executionCount ?? 0
@@ -216,6 +232,11 @@ enum AndroidTestRunner {
     }
 
     private static func end(env: UnsafeMutablePointer<JNIEnv?>) -> jstring? {
+        let remaining = planned.titles
+        if !remaining.isEmpty {
+            failed += remaining.count
+            observer.lines.append("Tests without callbacks: \(remaining.joined(separator: ", "))")
+        }
         observer.lines.append("Executed \(executed) tests, with \(failed) failures")
         let report = observer.lines.joined(separator: "\n")
         print(report)

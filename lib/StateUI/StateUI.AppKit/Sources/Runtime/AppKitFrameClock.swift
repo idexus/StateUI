@@ -7,7 +7,7 @@ import QuartzCore
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// The frame clock: the display link of the window the renderer says the screen shows, moved as that changes.
+/// The frame clock: the display link of the window the runtime says the screen shows, moved as that changes.
 /// Design: docs/design/host/runtime.md#one-frame
 @MainActor
 final class AppKitFrameClock: NSObject, FrameClock {

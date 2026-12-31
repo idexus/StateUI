@@ -20,8 +20,10 @@ final class WinUITextView: WinUITextualView {
         if runs == nil { super.setText(text) }
     }
 
+    override var takesWordsFrame: Bool { true }
+
     /// What the label is drawn over: a color, a gradient, or nothing.
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         let brush = WinUIBrush(value)
         paint(.background, followsSize: brush.followsSize) { [weak self] size in
             guard let handle = self?.handle else { return }
@@ -35,7 +37,7 @@ final class WinUITextView: WinUITextualView {
     }
 
     /// Where the words stand down the label's height.
-    func setVerticalAlignment(_ alignment: TextAlignment) {
+    func setVerticalAlignment(_ alignment: VerticalTextAlignment) {
         stateui_winui_text_set_vertical(handle, alignment.rawValue)
     }
 
@@ -49,7 +51,7 @@ final class WinUITextView: WinUITextualView {
         guard let runs else { return super.setText(ownText) }
 
         WinUIStrings.withCStrings(runs.map(\.text)) { texts in
-            WinUIStrings.withCStrings(runs.map { $0.look.family ?? "" }) { families in
+            WinUIStrings.withCStrings(runs.map { WinUIView.familyName($0.look) ?? "" }) { families in
                 let words = runs.indices.map { index in
                     let look = runs[index].look
                     let color = look.color?.argb
@@ -57,8 +59,8 @@ final class WinUITextView: WinUITextualView {
                     // The space between the letters in ems of the run's own size, its label's where it says none.
                     let shown = look.over(self.look)
                     let (size, weight) = look.standing(
-                        styleSize: look.style?.winUISize, styleWeight: look.style?.winUIWeight)
-                    let shownSize = shown.standing(styleSize: shown.style?.winUISize, styleWeight: nil).size
+                        roleSize: look.role?.winUISize, roleWeight: look.role?.winUIWeight)
+                    let shownSize = shown.standing(roleSize: shown.role?.winUISize, roleWeight: nil).size
                     let spacing = shown.letterSpacing(inEmsOf: shownSize ?? Self.platformFontSize)
                     return StateUIWordsRun(
                         text: texts[index], color: color ?? 0, background: background ?? 0, size: size ?? 0,

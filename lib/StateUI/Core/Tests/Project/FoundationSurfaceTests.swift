@@ -4,10 +4,10 @@
 import Foundation
 import XCTest
 
-/// `StateUIFoundation` is the platform's C library behind one import: an
-/// application that imports it meets that library and nothing of the
-/// foundation's own. What the foundation builds on the library - which thread
-/// runs, the environment, the standard error - is the host's, behind
+/// `StateUIFoundation` is the platform's C library behind one import, and the
+/// model's days, times and zone names: an application that imports it meets
+/// those and nothing else. What the foundation builds on the library - which
+/// thread runs, the environment, the standard error - is the host's, behind
 /// `@_spi(Host)`.
 ///
 /// Design: docs/design/foundation/c-library.md
@@ -17,10 +17,15 @@ final class FoundationSurfaceTests: XCTestCase {
         try SourceTree.allSources().filter { $0.path.hasPrefix("StateUIFoundation/") }
     }
 
-    /// NOTHING PUBLIC OF ITS OWN: every declaration the foundation opens is
-    /// the host's.
-    func testItDeclaresNothingPublicOfItsOwn() throws {
-        let sources = try Self.sources()
+    /// The sources of the model's types, which `APISurfaceTests` records.
+    private static let model = ["LocalDate.swift", "LocalDateTime.swift", "LocalTime.swift", "TimeZoneName.swift"]
+
+    /// NOTHING PUBLIC BUT THE MODEL'S TYPES: every other declaration the
+    /// foundation opens is the host's.
+    func testItOpensTheModelsTypesAndNothingElse() throws {
+        let every = try Self.sources()
+        let sources = every.filter { source in !Self.model.contains { source.path.hasSuffix("/" + $0) } }
+        XCTAssertEqual(every.count - sources.count, Self.model.count, "the model's types stand in a source each")
         XCTAssertFalse(sources.isEmpty, "no foundation source was read")
 
         for (path, text) in sources {

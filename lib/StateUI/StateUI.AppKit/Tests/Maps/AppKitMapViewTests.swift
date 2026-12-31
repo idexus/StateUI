@@ -6,6 +6,7 @@ import AppKit
 import MapKit
 import ObjectiveC
 @_spi(Host) @testable import StateUI
+@_spi(Host) import StateUIHost
 @_spi(Host) import StateUIApple
 @testable import StateUIAppKit
 import XCTest
@@ -13,7 +14,7 @@ import XCTest
 @MainActor
 final class AppKitMapViewTests: XCTestCase {
     /// MapKit's map is the delegate of its own recognizers, so the host's map answers none of their questions: one
-    /// it answered it would answer for all of them, and a click on a marker no longer chose its pin.
+    /// it answered it would answer for all of them, and a click on a marker no longer selected it.
     /// Design: docs/design/host/maps.md#a-tap-on-the-map
     @MainActor
     func testTheMapLeavesMapKitsRecognizersToMapKit() {
@@ -38,45 +39,52 @@ final class AppKitMapViewTests: XCTestCase {
         let map = AppKitMapView()
         map.frame = CGRect(x: 0, y: 0, width: 400, height: 300)
         let regions = [
-            MapRegion(center: Location(latitude: 100, longitude: 0), radiusMeters: 1_000),
-            MapRegion(center: Location(latitude: 0, longitude: 400), radiusMeters: 1_000),
-            MapRegion(center: Location(latitude: .nan, longitude: 0), radiusMeters: 1_000),
-            MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: .nan),
-            MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: -1_000),
-            MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: 1e12),
-            MapRegion(center: Location(latitude: 52, longitude: 21), radiusMeters: .infinity),
-            MapRegion(center: Location(latitude: 90, longitude: 0), radiusMeters: 1_000),
-            MapRegion(center: Location(latitude: -89.9, longitude: 180), radiusMeters: 1e9),
+            MapRegion(center: MapLocation(latitude: 100, longitude: 0), radiusMeters: 1_000),
+            MapRegion(center: MapLocation(latitude: 0, longitude: 400), radiusMeters: 1_000),
+            MapRegion(center: MapLocation(latitude: .nan, longitude: 0), radiusMeters: 1_000),
+            MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: .nan),
+            MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: -1_000),
+            MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 1e12),
+            MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: .infinity),
+            MapRegion(center: MapLocation(latitude: 90, longitude: 0), radiusMeters: 1_000),
+            MapRegion(center: MapLocation(latitude: -89.9, longitude: 180), radiusMeters: 1e9),
         ]
         for region in regions { map.show(region, sliding: false) }
-        map.show(MapRegion(center: Location(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000), sliding: false)
+        map.show(MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000), sliding: false)
         XCTAssertEqual(map.centerCoordinate.latitude, 52.23, accuracy: 0.01, "a region it can show shows")
     }
 
-    /// The button on a pin's callout opening its details says what it does to assistive technology, in the system's
+    /// The button on a marker's callout opening its details says what it does to assistive technology, in the system's
     /// language.
-    func testAPinsDetailsButtonIsNamedInTheSystemsLanguage() throws {
+    func testAMarkersDetailsButtonIsNamedInTheSystemsLanguage() throws {
         let locale = StandardEnvironment.locale
-        let before = HostLocaleInfo(
+        let before = HostUserLocale(
             language: locale.language, timeZone: locale.timeZone,
             uses24HourClock: locale.uses24HourClock, firstDayOfWeek: locale.firstDayOfWeek,
             isMetric: locale.isMetric, writingDirection: locale.writingDirection, languages: locale.languages)
-        defer { HostBoundary.setLocaleInfo(before) }
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        defer { HostBoundary.setUserLocale(before) }
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
-        let renderer = AppKitRenderer.running {
-            Map(region: MapRegion(center: Location(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000))
-                .markers { Marker(at: Location(latitude: 52.23, longitude: 21.02)).title("Home") }
+        let host = AppKitRuntime.running {
+            Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000))
+                .markers { MapMarker("Home", at: MapLocation(latitude: 52.23, longitude: 21.02)) }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        let map = try XCTUnwrap(renderer.nativeViews(AppKitMapView.self).first)
-        let pin = try XCTUnwrap(map.annotations.compactMap { $0 as? MapKitMarker }.first)
-        let marker = MKMarkerAnnotationView(annotation: pin, reuseIdentifier: nil)
-        map.dressCallout(marker, of: pin)
+        let map = try XCTUnwrap(host.nativeViews(AppKitMapView.self).first)
+        let annotation = try XCTUnwrap(map.annotations.compactMap { $0 as? MapKitMarker }.first)
+        let marker = MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: nil)
+        map.dressCallout(marker, of: annotation)
         let details = try XCTUnwrap(marker.rightCalloutAccessoryView as? NSButton)
         XCTAssertEqual(details.image?.accessibilityDescription, "Szczegóły")
+    }
+
+    /// Every symbol a marker wears names an SF Symbol the platform draws.
+    func testEveryMarkerSymbolIsAnSFSymbol() {
+        for symbol in MapMarkerLook.Symbol.allCases {
+            XCTAssertNotNil(NSImage(systemSymbolName: symbol.sfSymbol, accessibilityDescription: nil), symbol.sfSymbol)
+        }
     }
 }
 #endif

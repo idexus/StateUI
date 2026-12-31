@@ -18,8 +18,7 @@ struct NotePage: View {
             if shown {
                 Text("note")
             }
-            Button("Hide")
-                .onClicked { shown = false }
+            Button("Hide") { shown = false }
         }
     }
 }
@@ -29,7 +28,7 @@ final class GTKLeaveTests: XCTestCase {
     /// An element that leaves the tree lets go of its widget: Swift holds one view fewer, and the panel one child.
     func testAViewIsLetGoOfWhenItsElementLeaves() throws {
         try onUIThread {
-            let host = GTKRenderer.running { NotePage() }
+            let host = GTKRuntime.running { NotePage() }
             let before = GTKView.liveCount
             XCTAssertEqual(host.views(GTKTextView.self).map(\.text), ["note"])
             let stack = try XCTUnwrap(host.views(GTKStackView.self).first)
@@ -47,7 +46,7 @@ final class GTKLeaveTests: XCTestCase {
     /// Every element shown and taken away twice leaves the host holding as many views as the first time.
     func testEveryElementsViewIsLetGoOfEachTimeItLeaves() throws {
         try onUIThread {
-            XCTAssertEqual(try Leaving.outlived(on: GTKDriver()), [])
+            XCTAssertEqual(try LeavingWalk.outlived(on: GTKDriver()), [])
         }
     }
 
@@ -55,7 +54,7 @@ final class GTKLeaveTests: XCTestCase {
     func testAViewThatLeavesTakesItsDragsOff() throws {
         try onUIThread {
             let shown = State(wrappedValue: true)
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     if shown.wrappedValue {
                         Text("Target").onDropped { _ in }
@@ -76,12 +75,12 @@ final class GTKLeaveTests: XCTestCase {
     func testAPageTheStackTakesAwayIsLetGoOf() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(path.projectedValue) {
                     Text("Root")
                 } destination: { number in Text("Page \(number)") }
             }
-            let navigation = try XCTUnwrap(host.views(GTKNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
 
             for (pushed, after) in [([1], [Int]()), ([1], [2]), ([3], nil)] {
                 path.wrappedValue = pushed
@@ -107,12 +106,12 @@ final class GTKLeaveTests: XCTestCase {
     func testAPageReplacedWithTheFocusInItIsLetGoOf() throws {
         try onUIThread {
             let path = State(wrappedValue: [1, 2])
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(path.projectedValue) {
                     Text("Root")
-                } destination: { number in VStack { Text("Page \(number)"); Button("Go \(number)").onClicked {} } }
+                } destination: { number in VStack { Text("Page \(number)"); Button("Go \(number)") {} } }
             }
-            let navigation = try XCTUnwrap(host.views(GTKNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             host.settle { navigation.stack.count == 3 }
             let first = try XCTUnwrap(navigation.stack.last?.page)
             let root = try XCTUnwrap(gtk_widget_get_root(first))
@@ -147,12 +146,12 @@ final class GTKLeaveTests: XCTestCase {
     func testPagesComingAndGoingOnTheirTransitionsLeaveNothingHeld() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 NavigationStack(path.projectedValue) {
                     Text("Root")
-                } destination: { number in VStack { Text("Page \(number)"); Button("Go").onClicked {} } }
+                } destination: { number in VStack { Text("Page \(number)"); Button("Go") {} } }
             }
-            let navigation = try XCTUnwrap(host.views(GTKNavigationView.self).first)
+            let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             _ = host.runtime.core.runJobs()
             let before = GTKView.liveCount
 

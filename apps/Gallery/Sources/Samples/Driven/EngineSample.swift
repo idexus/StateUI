@@ -55,30 +55,28 @@ private struct EngineClock: ExampleContent {
             ZStack {
                 // Off a driven state: written ten times a second, never described.
                 Text($reading)
-                    .fontSize(44)
-                    .fontWeight(.bold)
-                    .horizontalTextAlignment(.center)
-                    .horizontalAlignment(.center)
+                    .font(.size(44).weight(.bold))
+                    .textAlignment(horizontal: .center)
+                    .alignment(horizontal: .center)
             }
             .style(.card)
             .padding(horizontal: 24, vertical: 16)
             .background(Palette.well)
             .stroke(.transparent)
             .shape(.roundedRectangle(12))
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
 
             // Off state: the same reading, described every time it lands.
             Text("Lap: \(lap)")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
             HStack {
-                Button($caption)
-                    .onClicked {
-                        running.toggle()
-                        caption = running ? "Stop" : "Start"
-                    }
+                Button($caption) {
+                    running.toggle()
+                    caption = running ? "Stop" : "Start"
+                }
 
                 button("Lap") { lap = reading }
 
@@ -93,7 +91,7 @@ private struct EngineClock: ExampleContent {
                 }
             }
             .spacing(8)
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
         }
         .spacing(12)
         .engine(tracking: $running) { cycle in
@@ -111,14 +109,13 @@ private struct EngineClock: ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("An engine is for arithmetic that remembers. Rewriting one value as "
-                + "another - a number into words, two numbers into one - is a conversion: "
-                + "`$x.convert { … }`, or `$x.journey.convert { … }` where the words must "
-                + "follow the walk, is an engine the differ writes for you. This clock "
+            Text("An engine is for arithmetic that remembers. Rewriting where one value "
+                + "is going as another - a number into words, two numbers into one - is a "
+                + "conversion, `$x.convert { … }`, which needs no engine. This clock "
                 + "cannot be one: what it shows is worked out from how long it has been "
                 + "running, which is not a function of any state on the page. A state of "
                 + "the engine's own holds that, which makes this an engine written by hand.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The two readings are the same reading. The clock is driven; Lap puts "
@@ -126,28 +123,28 @@ private struct EngineClock: ExampleContent {
                 + "how many times this closure has been described and which value for. "
                 + "Start the clock and let it run for a minute: the count does not move. "
                 + "Press Lap once, and it goes up by one and says `for lap`.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`Text($reading)` takes its words off a driven state the engine writes "
                 + "on the display's own frame, and the button's caption is driven the same "
-                + "way by the handler that toggles the clock: one tap starts the clock and "
+                + "way by the action that toggles the clock: one tap starts the clock and "
                 + "renames the button, and neither is a render. Driven text is written onto "
                 + "the control only when its bytes change, so a reading that lands on the "
                 + "same tenth writes nothing - which matters because setting a label's "
                 + "text measures it again.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`running` and `elapsed` are ordinary `@State` that no view reads, so "
                 + "writing them renders nothing - a step, a running total, whatever the sum "
                 + "needs, kept across renders like any state. The engine names `$running` "
-                + "in `tracking:`, which is why tapping Start - a handler writing it - "
+                + "in `tracking:`, which is why tapping Start - an action writing it - "
                 + "wakes the engine; the engine's own writes wake nothing. Answering "
                 + "`.again` holds the frame clock, because a clock is moved by time rather "
                 + "than by anything being written; `.wait` lets the display go back to "
                 + "sleep until Start is tapped again.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)
@@ -156,8 +153,7 @@ private struct EngineClock: ExampleContent {
     // listing: EngineClock
     /// The buttons whose caption is their own rather than a driven state's.
     private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-        Button(caption)
-            .onClicked(act)
+        Button(caption, action: act)
     }
     // listing: end
 }
@@ -187,12 +183,11 @@ struct EngineOrder: ExampleContent {
             Text($seen)
                 .accessibilityIdentifier("engine.seen")
 
-            Switch("Words first", isOn: $wordsFirst)
+            Toggle("Words first", isOn: $wordsFirst).kind(.switch)
                 .accessibilityIdentifier("engine.words.first")
 
-            Button("Tap")
+            Button("Tap") { taps += 1 }
                 .accessibilityIdentifier("engine.tap")
-                .onClicked { taps += 1 }
         }
         .spacing(12)
         // Counts the taps.
@@ -213,7 +208,7 @@ struct EngineOrder: ExampleContent {
             + "before the tap. Engines woken by one write run in ascending priority, ties in "
             + "the order they first stood; one reading what another writes sees it only "
             + "running after it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

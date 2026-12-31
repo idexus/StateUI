@@ -9,6 +9,7 @@ import Foundation
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIWinUI
 @testable import StateUIWinUIDriver
+@_spi(Host) import StateUIConformance
 import XCTest
 
 final class WinUIDeclarationExportTests: XCTestCase {
@@ -61,6 +62,19 @@ final class WinUIDeclarationExportTests: XCTestCase {
         XCTAssertEqual(made.intersection(unmade).sorted(), [])
     }
 
+    /// The marks recorded of this host say what its register does today: a member realized since, in part, or no
+    /// more, moves its mark with no change to the cases.
+    /// Design: docs/design/contracts/dictionary.md#a-mark-the-register-moves
+    @MainActor
+    func testTheRecordedMarksAreWhatTheRegisterSaysToday() {
+        let driver = WinUIDriver()
+        XCTAssertEqual(
+            Conformance.outdated(
+                on: "winui", by: driver.register, byHost: driver.byHost, revisions: WinUIExports.revisions,
+                reading: WinUIExports.marks),
+            [], "run each family named again: stateui repo conformance run --host winui --family <name> --record")
+    }
+
     /// What this host wrote of its register by hand is true of the contracts: no record names what its owner does
     /// not declare, none is written twice, a partial one says what is missing and a never says why.
     @MainActor
@@ -74,9 +88,9 @@ final class WinUIDeclarationExportTests: XCTestCase {
     func testAWebViewsGesturesAreNeverOnWinUI() {
         let register = WinUIDriver().register
         let gestures = [
-            "panTouchCount", "panUpdated", "panXChannel", "panYChannel", "pinchUpdated", "pointerEntered",
+            "interaction", "panTouchCount", "panUpdated", "pinchUpdated", "pointerEntered",
             "pointerExited", "pointerMoved", "pointerPressed", "pointerReleased", "swipeDirections", "swipeThreshold",
-            "swiped", "tapCount", "tapped",
+            "swiped", "tapCount", "tapped", "takesOneTapPerRun",
         ]
         for gesture in gestures {
             let judgment = register.judgment(of: gesture, on: "WebView", from: "View")

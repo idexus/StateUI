@@ -272,7 +272,7 @@ private struct Borrowing: View {
 }
 
 /// A followed state with nothing behind it but its count, written by the test.
-private final class Stamped: FollowedState {
+private final class Stamped: EngineWatch {
     private let written = Atomic(0)
 
     var stamp: Int { written.load(ordering: .relaxed) }
@@ -300,11 +300,11 @@ final class CycleTests: XCTestCase {
     // MARK: - The image
 
     /// Every value that can ride a number goes onto the image and comes back the
-    /// same - which is the whole of what a `StateValue` promises.
-    func testEveryStateValueRoundTrips() {
-        func trip<Value: StateValue>(_ value: Value, _ file: StaticString = #filePath, _ line: UInt = #line) {
-            let bytes = StateImage.bytes(of: value.carried)
-            let back = Value(carried: StateImage.carried(of: bytes, lanes: Value.lanes))
+    /// same - which is the whole of what a `CarriedValue` promises.
+    func testCarriedValuesRoundTrip() {
+        func trip<Value: CarriedValue>(_ value: Value, _ file: StaticString = #filePath, _ line: UInt = #line) {
+            let bytes = ImageBytes.bytes(of: value.carried)
+            let back = Value(carried: ImageBytes.carried(of: bytes, lanes: Value.lanes))
 
             XCTAssertEqual(back, value, "\(Value.self)", file: file, line: line)
         }
@@ -315,13 +315,13 @@ final class CycleTests: XCTestCase {
         trip(true)
         trip(false)
         trip(Point(x: 3, y: -4))
-        trip(Rect(1, 2, 3, 4))
+        trip(Rect(x: 1, y: 2, width: 3, height: 4))
         trip(Insets(start: 1, top: 2, end: 3, bottom: 4))
         trip(Color(hex: 0x40C0FF, opacity: 0.5))
         trip("a caption, ż and 漢")
         trip("")
-        trip(CalendarDate(year: 2026, month: 8, day: 2))
-        trip(ClockTime(hour: 9, minute: 30, second: 5))
+        trip(LocalDate(year: 2026, month: 8, day: 2))
+        trip(LocalTime(hour: 9, minute: 30, second: 5))
     }
 
     /// A TEXT TOLD WHOLE REPLACES THE IMAGE: what the user typed is as long
@@ -372,34 +372,34 @@ final class CycleTests: XCTestCase {
     /// value gets wrong are answered right: minus nought is not nought, and a
     /// NaN is itself.
     func testAWriteIsComparedBitForBit() {
-        var slot = StateImage.bytes(of: StateCarried.lanes([0]))
+        var slot = ImageBytes.bytes(of: CarriedForm.lanes([0]))
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: .lanes([-0.0])), into: &slot), 1,
+            CarriedImage.lay(ImageBytes.bytes(of: .lanes([-0.0])), into: &slot), 1,
             "minus nought is a different number to write")
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: .lanes([-0.0])), into: &slot), 0,
+            CarriedImage.lay(ImageBytes.bytes(of: .lanes([-0.0])), into: &slot), 0,
             "and writing it again is no write at all")
 
-        slot = StateImage.bytes(of: .lanes([Double.nan]))
+        slot = ImageBytes.bytes(of: .lanes([Double.nan]))
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: .lanes([Double.nan])), into: &slot), 0,
+            CarriedImage.lay(ImageBytes.bytes(of: .lanes([Double.nan])), into: &slot), 0,
             "a NaN is the same bits as itself, whatever == says about it")
     }
 
     /// Dirt is per LANE: a rectangle whose width moved says so about the width
     /// and about nothing else.
     func testDirtIsPerLane() {
-        var slot = StateImage.bytes(of: Rect(0, 0, 10, 10).carried)
+        var slot = ImageBytes.bytes(of: Rect(x: 0, y: 0, width: 10, height: 10).carried)
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: Rect(0, 0, 20, 10).carried), into: &slot),
+            CarriedImage.lay(ImageBytes.bytes(of: Rect(x: 0, y: 0, width: 20, height: 10).carried), into: &slot),
             1 << 2)
 
         XCTAssertEqual(
-            HostStorage.lay(StateImage.bytes(of: Rect(5, 0, 20, 10).carried), into: &slot),
+            CarriedImage.lay(ImageBytes.bytes(of: Rect(x: 5, y: 0, width: 20, height: 10).carried), into: &slot),
             1 << 0)
     }
 
@@ -414,23 +414,23 @@ final class CycleTests: XCTestCase {
     /// which the host reads as a snap, so a slider that had been touched once
     /// jumped to every value it was sent for the rest of the session.
     func testAShortReportLaysItsLanesAndLeavesTheRestStanding() {
-        let journey = JourneyLanes(0.25, motion: .eased(.milliseconds(400), curve: .cubicIn))
-        var slot = StateImage.bytes(of: journey.carried)
+        let standing = ChannelLanes(0.25, law: .eased(.milliseconds(400), curve: .cubicIn))
+        var slot = ImageBytes.bytes(of: standing.carried)
         let whole = slot.count
 
         // Three lanes of a reading, laid into an image of eight.
-        let reading = StateImage.bytes(of: StateCarried.lanes([0.75, 0.75, 0]))
+        let reading = ImageBytes.bytes(of: CarriedForm.lanes([0.75, 0.75, 0]))
 
-        _ = HostStorage.lay(reading, into: &slot, only: 0b111)
+        _ = CarriedImage.lay(reading, into: &slot, only: 0b111)
 
         XCTAssertEqual(slot.count, whole, "the shape is the declaration's")
 
-        let read = JourneyLanes<Double>(carried: StateImage.carried(of: slot, lanes: JourneyLanes<Double>.lanes))
+        let read = ChannelLanes<Double>(carried: ImageBytes.carried(of: slot, lanes: ChannelLanes<Double>.lanes))
 
         XCTAssertEqual(read?.value, 0.75, "the lanes it named are laid")
         XCTAssertEqual(read?.destination, 0.75)
         XCTAssertEqual(
-            read?.motion, Motion.eased(.milliseconds(400), curve: .cubicIn),
+            read?.law, MotionLaw.eased(.milliseconds(400), curve: .cubicIn),
             "and the law it says nothing about stands")
     }
 
@@ -474,7 +474,7 @@ final class CycleTests: XCTestCase {
     func testAStateThatGoesLeavesNoNumberBehind() {
         var number: Int32 = 0
 
-        weak var image: HostStorage?
+        weak var image: CarriedImage?
         do {
             let value = State(wrappedValue: 0.0)
             number = value.number
@@ -801,6 +801,26 @@ final class CycleTests: XCTestCase {
         XCTAssertEqual(seen, [1, 1, 2], "the next cycle latched the post")
     }
 
+    /// ONE ENTRY A NUMBER. An engine armed under a number the board still holds takes that entry's place: a
+    /// differ begun afresh numbers from one again, and an entry left under the same number would never run, armed
+    /// for ever, the board asking for a cycle with nothing to do.
+    func testAnEngineArmedUnderAHeldNumberTakesItsPlace() {
+        var ran = [0, 0]
+        board.arm(EngineEntry(id: 1, priority: 0, follows: []) { _ in
+            ran[0] += 1
+            return .wait
+        })
+        board.arm(EngineEntry(id: 1, priority: 0, follows: []) { _ in
+            ran[1] += 1
+            return .wait
+        })
+
+        board.cycle(now: 0, reducesMotion: false)
+
+        XCTAssertEqual(ran, [0, 1], "the entry armed last runs, once")
+        XCTAssertFalse(board.asked, "and nothing is left armed")
+    }
+
     /// AN ENGINE FOLLOWS WHAT THE LATEST RENDER NAMED. `following:` is an
     /// expression the body evaluates, so a render may hand the engine other
     /// states than the one before did - and the entry takes them, forgetting
@@ -839,15 +859,15 @@ final class CycleTests: XCTestCase {
     }
 
     /// THE HOST'S WRITE IS A SIGNAL TOO, on a state the host carries as the
-    /// value itself - what `.frame(into: $room)` makes of a rectangle. Carrying the
+    /// value itself - what a feed makes of a rectangle. Carrying the
     /// state wakes nothing (the image starts at nought and the storage's own
     /// count stops); a report told to the image does.
     func testAHostWriteWakesAnEngineFollowingAPlainState() {
         let ran = Ran()
         let renders = Renders()
-        let room = State(wrappedValue: Rect(0, 0, 0, 0))
+        let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
 
-        renders.render(Text("room").frame(into: room.projectedValue).engine(following: room.projectedValue) { cycle in
+        renders.render(Caliper().measured(into: room.projectedValue).engine(following: room.projectedValue) { cycle in
             ran.note("room", cycle)
         }.node)
         board.cycle(now: 0, reducesMotion: false)
@@ -861,12 +881,12 @@ final class CycleTests: XCTestCase {
         board.cycle(now: 48, reducesMotion: false)
 
         XCTAssertEqual(ran.order.count, 2, "the host's report woke it")
-        XCTAssertEqual(room.wrappedValue, Rect(0, 0, 3, 3))
+        XCTAssertEqual(room.wrappedValue, Rect(x: 0, y: 0, width: 3, height: 3))
     }
 
-    /// A CONVERSION'S SOURCE WRITTEN BY THE HOST re-runs the forward engine:
-    /// the differ's engine follows the source's storage, whose stamp counts
-    /// the image's writes once the host carries it.
+    /// A CONVERSION'S SOURCE WRITTEN BY THE HOST works the result out again:
+    /// the board's graph follows the source's destination revision, which
+    /// counts the image's changed destination lanes once the host carries it.
     func testAConversionFollowsASourceTheHostWrites() {
         let renders = Renders()
         let source = State(wrappedValue: 1.0)
@@ -880,7 +900,7 @@ final class CycleTests: XCTestCase {
         dragged(source.number, to: 5)
         board.cycle(now: 32, reducesMotion: false)
 
-        XCTAssertEqual(words.wrappedValue, "5", "the forward engine followed the source's image")
+        XCTAssertEqual(words.wrappedValue, "5", "the result followed the source's destination")
     }
 
     /// A state LENT to a child is followed through the binding: the child
@@ -982,7 +1002,7 @@ final class CycleTests: XCTestCase {
         }
     }
 
-    /// An engine is told its clock in seconds, as a journey's velocity is per second: the host's milliseconds
+    /// An engine is told its clock in seconds, as a channel's velocity is per second: the host's milliseconds
     /// divided once, here.
     func testAnEngineIsToldItsClockInSeconds() throws {
         let ran = Ran()
@@ -1084,4 +1104,111 @@ final class CycleTests: XCTestCase {
             arms the engine again
             """)
     }
+
+    /// An equal write to an indexed field wakes its follower once, and the follower's own write lets it sleep.
+    func testAnEngineFollowingAnIndexedFieldHearsEqualExternalWrites() {
+        let rows = State([Entry(count: 1), Entry(count: 9)])
+        let field = rows.projectedValue[0].count
+        let renders = Renders()
+        var heard: [Int] = []
+        renders.render(Text("count").engine(following: field) { _ in
+            let before = field.wrappedValue
+            heard.append(before)
+            field.wrappedValue = before + 1
+        }.node)
+        cycle(0)
+        rows.projectedValue[1].count.wrappedValue = 10
+        cycle(16)
+        XCTAssertEqual(heard, [1])
+
+        field.wrappedValue = 2
+        cycle(32)
+        cycle(48)
+        XCTAssertEqual(heard, [1, 2])
+        XCTAssertEqual(rows.wrappedValue.map(\.count), [3, 10])
+    }
+
+    /// An engine following a converted destination wakes when the result changes even when no control displays it.
+    func testAnEngineAloneFollowsAChangedConvertedDestination() {
+        let left = State(2.0)
+        let right = State(3.0)
+        let sum = Binding<Double>.multi(left.projectedValue, right.projectedValue).convert { $0 + $1 }
+        let renders = Renders()
+        var heard: [Double] = []
+        renders.render(Text("sum").engine(following: sum) { _ in
+            heard.append(sum.wrappedValue)
+        }.node)
+        cycle(0)
+        XCTAssertEqual(heard, [5])
+
+        left.wrappedValue = 4
+        right.wrappedValue = 1
+        cycle(16)
+        XCTAssertEqual(heard, [5], "the result still equals five")
+
+        right.wrappedValue = 4
+        cycle(32)
+        cycle(48)
+        XCTAssertEqual(heard, [5, 8], "the engine follows the derived destination")
+    }
+
+    /// A waiting sampler runs once when only the reported destination changes.
+    func testAChangedSampleDestinationAloneWakesTheEngineOnce() throws {
+        let width = State(20.0)
+        let renders = Renders()
+        var heard: [MotionSample<Double>] = []
+        renders.render(Text("width").engine(sampling: width.projectedValue) { _, sample in
+            heard.append(sample)
+            return .wait
+        }.node)
+        cycle(0)
+        let (attachment, initial) = try XCTUnwrap(HostAnimatorReport.standing(width.number))
+        XCTAssertTrue(HostBoundary.report(initial, updating: .position, through: attachment, at: 16, origin: .program))
+        cycle(16)
+        let retargeted = HostChannelLanes(
+            value: initial.value, destination: [80], velocity: initial.velocity,
+            law: initial.law, completion: initial.completion, stopped: initial.stopped)
+        for time in [32.0, 48.0] {
+            XCTAssertTrue(HostBoundary.report(retargeted, updating: .destination, through: attachment, at: time, origin: .program))
+            cycle(time)
+        }
+        XCTAssertEqual(heard, [
+            MotionSample(value: 20, destination: 20, velocity: 0, time: .milliseconds(16)),
+            MotionSample(value: 20, destination: 80, velocity: 0, time: .milliseconds(32)),
+        ])
+    }
+
+    /// Removing an engine discards its queued wake even if the same view identity returns before the next frame.
+    func testAReturningViewCannotRunThePreviousEnginesQueuedWake() {
+        let old = State(0)
+        let new = State(10)
+        let renders = Renders()
+        var heard: [Int] = []
+        func page(_ input: Binding<Int>) -> Node {
+            stack([Text("read").engine(following: input) { _ in
+                heard.append(input.wrappedValue)
+            }.transition(.symmetric(.opacity)).id("reader").node], id: "root")
+        }
+        renders.render(page(old.projectedValue))
+        cycle(0)
+        old.wrappedValue = 1
+        renders.render(stack([], id: "root"))
+        renders.render(page(new.projectedValue))
+        cycle(16)
+
+        old.wrappedValue = 2
+        cycle(32)
+        new.wrappedValue = 11
+        cycle(48)
+        XCTAssertEqual(heard, [0, 10, 11])
+    }
+
+    private func cycle(_ milliseconds: Double) {
+        _ = Renderer.shared.hostCycle(now: milliseconds, reducesMotion: false)
+    }
 }
+
+private struct Entry {
+    var count: Int
+}
+

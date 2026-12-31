@@ -8,18 +8,41 @@ import AppKit
 
 /// AppKit's native search field with separate edit and submit reports.
 @MainActor
-final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
+final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitSelectionTelling, BarHeldSearch {
+    weak var holder: (any SearchHolding)? {
+        didSet {
+            if (oldValue is AppKitBottomToolbar) != (holder is AppKitBottomToolbar) { showGround(nil) }
+        }
+    }
     var onTextChanged: ((String) -> Void)?
+    var onSelectionChanged: ((TextSelection) -> Void)?
+    var selectionReports = SelectionReports()
+    var editedText: NSText? { currentEditor() }
+
+    /// The search is its editor's delegate: it hears the selection move.
+    @objc(textViewDidChangeSelection:)
+    func textViewDidChangeSelection(_ notification: Notification) {
+        selectionMoved()
+    }
     var onSubmitted: (() -> Void)?
+
+    /// Told as the bar it stands on may stand it otherwise: it lets the keyboard go - true - or the program writes its
+    /// words.
+    var onStandingChanged: ((_ letsKeyboardGo: Bool) -> Void)?
     private(set) var maximumLength: Int?
+
+    /// Whether its element says it takes input - what a toolbar adopting the field puts back.
+    private(set) var takesInput = true
 
     /// The case the view holds its words in; nil for as they are typed.
     var textCase: TextCase?
 
     /// What the search's keyboard and its checking of the words do.
     private(set) var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
-    private var cursorPosition: Int?
-    private var selectionLength: Int?
+    private var selection: TextSelection?
+
+    /// The words the field last told or was given: the field's action with other words in it is its cancel button's.
+    private var told = ""
 
     /// The color the field stands on, in the search field's capsule; nil for AppKit's own bezel.
     private(set) var fill: NSColor?
@@ -59,14 +82,12 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
         readOnly: Bool,
         maximumLength: Int?,
         traits: InputTraits,
-        cursorPosition: Int?,
-        selectionLength: Int?,
+        selection: TextSelection?,
         writeSelection: Bool
     ) {
         self.maximumLength = maximumLength.map { max(0, $0) }
         self.traits = traits
-        self.cursorPosition = cursorPosition
-        self.selectionLength = selectionLength
+        self.selection = selection
 
         placeholderString = nil
         placeholderAttributedString = nil
@@ -80,6 +101,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
 
         textColor = foregroundColor
         self.font = font
+        takesInput = enabled
         isEnabled = enabled
         isEditable = !readOnly
         isSelectable = true
@@ -87,11 +109,19 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
         contentType = traits.contentType
         alignment = NSTextAlignment(horizontalAlignment, in: userInterfaceLayoutDirection)
 
-        // AppKit's bezel draws its own ground over any color: a field given one stands in the bezel's capsule,
-        // filled with it, its words and buttons set in as the bezel sets them.
-        // Design: docs/design/platforms/appkit/registrations.md#a-background
-        let colored = backgroundColor.map { $0.alphaComponent > 0 } ?? false
-        fill = colored ? backgroundColor : nil
+        showGround(backgroundColor)
+        if writeText, let text { setText(text) }
+
+        applyEditorPreferences()
+        if writeSelection { applySelection() }
+    }
+
+    // The strip shows through the field's translucent capsule.
+    // Design: docs/design/platforms/appkit/registrations.md#a-background
+    private func showGround(_ backgroundColor: NSColor?) {
+        let color = holder is AppKitBottomToolbar ? NSColor.quaternaryLabelColor : backgroundColor
+        let colored = color.map { $0.alphaComponent > 0 } ?? false
+        fill = colored ? color : nil
         (cell as? AppKitSearchFieldCell)?.isBoxed = colored
         isBordered = false
         isBezeled = !colored
@@ -101,11 +131,19 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
         layer?.cornerRadius = colored ? bounds.height / 2 : 0
         noteFocusRingMaskChanged()
         invalidateIntrinsicContentSize()
+    }
 
-        if writeText, let text { setText(text) }
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        if let fill { layer?.backgroundColor = fill.cgColor }
+    }
 
-        applyEditorPreferences()
-        if writeSelection { applySelection() }
+    func closeBarSearch() {
+        if !stringValue.isEmpty {
+            setText("")
+            onTextChanged?("")
+        }
+        if isEdited { window?.makeFirstResponder(nil) }
     }
 
     override var intrinsicContentSize: NSSize {
@@ -127,12 +165,32 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
 
     override var focusRingMaskBounds: NSRect { fill != nil ? bounds : super.focusRingMaskBounds }
 
+    /// Shows AppKit's button that empties the search, or takes it away.
+    func setShowsClearButton(_ shows: Bool) {
+        guard let cell = cell as? NSSearchFieldCell else { return }
+        if !shows { cell.cancelButtonCell = nil } else if cell.cancelButtonCell == nil { cell.resetCancelButtonCell() }
+        needsDisplay = true
+    }
+
     func setText(_ text: String) {
+        told = text
         guard stringValue != text else { return }
         ProgramWrite.perform {
             stringValue = text
             currentEditor()?.string = text
         }
+        selectionReports.wordsWritten(text)
+        onStandingChanged?(false)
+    }
+
+    /// Whether the user is typing into it: it has the keyboard, and is not letting it go now, while its editor stands still.
+    var isEdited: Bool { !letsKeyboardGo && currentEditor() != nil }
+    private var letsKeyboardGo = false
+
+    func controlTextDidEndEditing(_ notification: Notification) {
+        letsKeyboardGo = true
+        defer { letsKeyboardGo = false }
+        onStandingChanged?(true)
     }
 
     func controlTextDidBeginEditing(_ notification: Notification) {
@@ -141,7 +199,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
 
     func controlTextDidChange(_ notification: Notification) {
         guard !ProgramWrite.isWriting else { return }
-        let typed = InputWords.held(
+        let typed = InputWordsArithmetic.held(
             stringValue, in: textCase, toBound: maximumLength,
             composing: (currentEditor() as? NSTextView)?.hasMarkedText() == true) ?? stringValue
 
@@ -155,10 +213,30 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
             }
         }
 
+        told = typed
         onTextChanged?(typed)
+        selectionAfter(typed)
     }
 
+    /// Whether the editor's change is being heard: the action AppKit sends inside it, as the last letter goes, is the
+    /// user's typing.
+    private var hearsTyping = false
+
+    override func textDidChange(_ notification: Notification) {
+        hearsTyping = true
+        defer { hearsTyping = false }
+        super.textDidChange(notification)
+    }
+
+    /// Return submits the search; AppKit's cancel button and Escape empty the field and send the same action - heard
+    /// as the words emptied, and on a bar as the search closed.
     @objc private func submitted(_ sender: NSSearchField) {
+        guard stringValue == told else {
+            told = stringValue
+            onTextChanged?(stringValue)
+            if holder != nil, stringValue.isEmpty, !hearsTyping { closeBarSearch() }
+            return
+        }
         onSubmitted?()
     }
 
@@ -180,14 +258,7 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
     /// including the one that carries the user's own typing back, leaves
     /// the caret where the user put it.
     private func applySelection() {
-        guard let editor = currentEditor(),
-              cursorPosition != nil || selectionLength != nil
-        else { return }
-
-        let words = editor.string
-        let selection = InputWords.utf16Selection(
-            start: cursorPosition ?? 0, length: selectionLength ?? 0, in: words)
-        editor.selectedRange = NSRange(location: selection.start, length: selection.length)
+        if let selection { write(selection) }
     }
 
     var placeholderStringForTesting: String? {

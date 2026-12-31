@@ -17,7 +17,7 @@
     }
 }
 
-extension PropValue {
+extension MemberValue {
     /// The color as four fractions of full, as a toolkit draws it; nil for a value that is no color.
     @_spi(Host) public var fractions: (red: Double, green: Double, blue: Double, alpha: Double)? {
         color.map { (ColorComponent.fraction($0.red), ColorComponent.fraction($0.green),

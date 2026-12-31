@@ -17,7 +17,10 @@ extension WebDriver {
           if (!menu) return '';
           const inner = [...menu.children].filter((c) => c.classList.contains('stateui-menu'));
           let k = 0;
-          return [...menu.children].filter((c) => !c.classList.contains('stateui-menu')).map((c) => {
+          const flat = (n) => [...n.children].flatMap((c) => c.getAttribute('role') === 'group' ? flat(c)
+            : c.classList.contains('stateui-menu-heading') ? [] : [c]);
+          const entries = flat(menu);
+          return entries.filter((c) => !c.classList.contains('stateui-menu')).map((c) => {
             if (c.getAttribute('role') === 'separator') return '-';
             const caption = (c.disabled ? '!' : '') + ([...c.querySelectorAll('span')].pop()?.textContent ?? '');
             return c.getAttribute('aria-haspopup') === 'menu' ? caption + '[' + said(inner[k++]) + ']' : caption;
@@ -25,12 +28,17 @@ extension WebDriver {
         })([...document.querySelectorAll('.stateui-menu')].find((m) => m.matches(':popover-open') && !m.parentElement.closest('.stateui-menu')))
         """
 
+    /// Whether the window's bar `e` shows its More, as its user sees it.
+    private static let moreShown = "((m) => !!m && m.checkVisibility({ visibilityProperty: true }))(e.querySelector('\(more)'))"
+
     /// The open menu standing deepest - a submenu inside another - as `menu(of:)` says one.
     private static let saidDeepest = saidOpen.replacingOccurrences(
         of: "[...document.querySelectorAll('.stateui-menu')].find((m) => m.matches(':popover-open') && !m.parentElement.closest('.stateui-menu'))",
         with: "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open')).pop()")
 
     func menu(of element: MountedElement) throws -> String {
+        // A window whose bar shows no More offers its user no menu to open.
+        if element.type == .window, try !WebBrowser.truth(Self.moreShown, on: bar(over: element)) { return "" }
         try open(menuOf: element)
         defer { press("Escape") }
         return try WebBrowser.evaluate(Self.saidOpen, on: 0) ?? ""
@@ -70,8 +78,78 @@ extension WebDriver {
         }
     }
 
+    /// The rows of `picker`'s group in its menu, opened as the user opens it and left open: each row's button.
+    private func openRows(of picker: MountedElement) throws -> [Int32] {
+        guard let menu = picker.parent, let (anchor, button) = menuAnchor(of: picker),
+              let group = menu.children.filter({ $0.type == .menuPicker }).firstIndex(where: { $0 === picker })
+        else { throw DriverCannot("find \(picker.type.name) in its menu") }
+        let behind = try open(menuOf: anchor, button: button)
+        let path = captions(to: menu)
+        for (depth, caption) in path.enumerated() { try click(try openItem(caption, depth: behind + depth)) }
+        let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
+        let rows = "[...((m) => m ? [...m.querySelectorAll('.stateui-menu-choices')].filter((g) => g.closest('[role=menu]') === m)"
+            + "[\(group)]?.children ?? [] : [])(\(menus)[\(behind + path.count)])]"
+        let numbers = try WebBrowser.evaluate("\(rows).map((b) => stateui.numberOf(b)).join(',')", on: 0) ?? ""
+        return numbers.split(separator: ",").compactMap { Int32($0) }
+    }
+
+    /// What a picker's group holds, as the rows of its open menu hold it: their words, the one checked, whether they
+    /// can be chosen.
+    func rowsHold(_ property: PropertyKey, on picker: MountedElement) throws -> MemberValue? {
+        let rows = try openRows(of: picker)
+        defer { for _ in 0...captions(to: picker.parent!).count { press("Escape") } }
+        switch property {
+        // Each row's words as assistive technology meets them: the name the browser's accessibility tree gives it.
+        case .options: return .strings(try rows.map(metName(of:)))
+        case .icons:
+            return .values(try rows.map { try picture("e.querySelector('img')", on: $0) ?? .nothing })
+        case .selectedIndex:
+            return (try rows.firstIndex { try WebBrowser.truth("e.getAttribute('aria-checked') === 'true'", on: $0) } ?? -1)
+                .memberValue
+        case .isEnabled: return try rows.allSatisfy { try !WebBrowser.truth("e.disabled", on: $0) }.memberValue
+        case .accessibilityIdentifier:
+            guard let row = rows.first else { throw DriverCannot(reading: property, of: picker) }
+            return try WebBrowser.evaluate("e.parentElement.dataset.identifier ?? null", on: row)?.memberValue
+        default: throw DriverCannot(reading: property, of: picker)
+        }
+    }
+
+    /// The name the browser's accessibility tree gives the node `e`, its role left off.
+    private func metName(of e: Int32) throws -> String {
+        try WebBrowser.run("e.dataset.stateuiAsked = ''", on: e)
+        defer { try? WebBrowser.run("delete e.dataset.stateuiAsked", on: e) }
+        let met = WebBrowser.ask([("accessible", .words("[data-stateui-asked]"))]) ?? ""
+        return met.split(separator: " ", maxSplits: 1).dropFirst().first.map(String.init) ?? ""
+    }
+
+    /// The words a menu's heading labels its section with, as the browser's accessibility tree names the section.
+    func headingHolds(_ property: PropertyKey, on heading: MountedElement) throws -> MemberValue? {
+        guard property == .text, let menu = heading.parent, let (anchor, button) = menuAnchor(of: heading),
+              let place = menu.children.filter({ $0.type == .menuHeading }).firstIndex(where: { $0 === heading })
+        else { throw DriverCannot(reading: property, of: heading) }
+        let behind = try open(menuOf: anchor, button: button)
+        let path = captions(to: menu)
+        defer { for _ in 0...path.count { press("Escape") } }
+        for (depth, caption) in path.enumerated() { try click(try openItem(caption, depth: behind + depth)) }
+        let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
+        let section = "((m) => m ? [...m.querySelectorAll('.stateui-menu-section')].filter((g) => g.closest('[role=menu]') === m)"
+            + "[\(place)] : null)(\(menus)[\(behind + path.count)])"
+        guard let node = try WebBrowser.number("((g) => g ? stateui.numberOf(g) : null)(\(section))", on: 0) else {
+            throw DriverCannot(reading: property, of: heading)
+        }
+        return try metName(of: Int32(node)).memberValue
+    }
+
+    /// The row at `index` of `picker`'s group, held by its button in the menu opened now and left open: choosing it
+    /// clicks that button, as the user's click does.
+    func heldRow(_ index: Int, of picker: MountedElement) throws -> HeldRow {
+        let rows = try openRows(of: picker)
+        guard rows.indices.contains(index) else { throw DriverCannot(.choose(index), on: picker) }
+        return HeldRow { [weak self] in try self?.click(rows[index]) }
+    }
+
     /// What an item of a menu holds, read from its button as the open menu shows it.
-    func menuItemHolds(_ property: Prop, on element: MountedElement) throws -> HostValue?? {
+    func menuItemHolds(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue?? {
         let path = captions(to: element)
         guard let (anchor, button) = menuAnchor(of: element), !path.isEmpty else { return nil }
         let behind = try open(menuOf: anchor, button: button)
@@ -79,14 +157,15 @@ extension WebDriver {
         for (depth, caption) in path.dropLast().enumerated() { try click(try openItem(caption, depth: behind + depth)) }
         let item = try openItem(path.last!, depth: behind + path.count - 1)
         switch property {
-        case .text: return try WebBrowser.evaluate("[...e.querySelectorAll('span')].pop()?.textContent ?? null", on: item)?.propValue
-        case .isEnabled: return try (!WebBrowser.truth("e.disabled", on: item)).propValue
+        // An item's words as assistive technology meets them: the name the browser's accessibility tree gives it.
+        case .text: return .some(try metName(of: item).memberValue)
+        case .isEnabled: return try (!WebBrowser.truth("e.disabled", on: item)).memberValue
         case ActionElementContract.role.token:
             let destructive = try WebBrowser.truth("e.hasAttribute('data-destructive')", on: item)
-            return (destructive ? ActionRole.destructive : .normal).propValue
-        case .isOn: return try WebBrowser.truth("e.getAttribute('aria-checked') === 'true'", on: item).propValue
+            return (destructive ? ActionRole.destructive : .normal).memberValue
+        case .isOn: return try WebBrowser.truth("e.getAttribute('aria-checked') === 'true'", on: item).memberValue
         case .keyboardShortcut: return .some(try shortcut(on: item))
-        case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier ?? null", on: item)?.propValue)
+        case .accessibilityIdentifier: return .some(try WebBrowser.evaluate("e.dataset.identifier ?? null", on: item)?.memberValue)
         case .icon: return .some(try picture("e.querySelector('img')", on: item))
         default: return nil
         }
@@ -111,7 +190,7 @@ extension WebDriver {
             }
             node = shown.node
         } else {
-            node = try self.view(of: element, reading: .frame).node
+            node = try self.view(of: element, reading: .layoutFrame).node
         }
         if button, ButtonMenu.opening(of: element) == .arrow {
             try click(node, part: ".stateui-split-arrow")
@@ -127,8 +206,8 @@ extension WebDriver {
 
     /// Opens the More of the bar a bar's button `item` stands behind: the shown bar at the foot holding it there -
     /// one page of several showing theirs, or the page shown of a stack whose pages share it - or the window's bar.
-    private func openMore(holding item: MountedElement) throws {
-        let holding = footToolbars(in: renderer?.runtime.tree.root).filter { $0.standsBehindForTesting(item) }
+    func openMore(holding item: MountedElement) throws {
+        let holding = footToolbars(in: runtime?.runtime.tree.root).filter { $0.standsBehindForTesting(item) }
         let shown = "e.checkVisibility({ visibilityProperty: true })"
         if let foot = try holding.first(where: { try WebBrowser.truth(shown, on: $0.more.node) }) {
             return try click(foot.more)
@@ -137,7 +216,7 @@ extension WebDriver {
     }
 
     /// The button of the item `caption` in the menu open at `depth` - the outermost 0.
-    private func openItem(_ caption: String, depth: Int) throws -> Int32 {
+    func openItem(_ caption: String, depth: Int) throws -> Int32 {
         let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
         let script = "((m) => m && [...m.children].find((c) => [...c.querySelectorAll('span')].pop()?.textContent === "
             + "\(WebBrowser.quoted(caption))))(\(menus)[\(depth)])"

@@ -13,10 +13,10 @@ Swift protocols behind them refine each other.
   |-- VisualElement  (+ EnabledElement, BackgroundElement, StyledElement)
   |   |                                  size, visibility, transform, input, accessibility
   |   |-- View  (+ HoverElement)         place in a layout, margin, gestures, drag and drop, frame
-  |   |   |-- Layout  (+ PaddingElement, BorderElement, KeyboardElement)
+  |   |   |-- LayoutElement  (+ BorderElement)
   |   |   |   |                          safe area, clipping, own box, input through empty space
-  |   |   |   '-- Stack                  spacing between children
-  |   |   |-- TextInput  (+ FocusElement, PlaceholderElement)
+  |   |   |   '-- StackElement           spacing between children
+  |   |   |-- TextInput  (+ FocusElement, KeyboardElement, PlaceholderElement)
   |   |   |                              text limits, caret, keyboard
   |   |   '-- Shape  (+ ContentModeElement)
   |   |       |                          stroke, dashes and ends, a transform of its own drawing
@@ -31,11 +31,12 @@ Swift protocols behind them refine each other.
   FontElement                            family, size, weight and slant, text-size scaling
   LineHeightElement                      space between lines
   LineBreakElement                       what words too long for their room do
-  TrackingElement                        space between letters
-  DecorableTextElement                   underline and strikethrough
+  LetterSpacingElement                   space between letters
+  TextDecorationsElement                 underline and strikethrough
   PlaceholderElement                     the words shown while an element holds nothing
   PaddingElement                         space inside an element
   BorderElement                          the shape of an element's own box, and its outline
+  DividedElement                         the room each divider takes between panels the user resizes
   BackgroundElement                      what an element is painted on
   StyledElement                          the keyed style an element wears
   ContentModeElement                     how a picture or a shape fills its room
@@ -54,11 +55,13 @@ Swift protocols behind them refine each other.
   SubmitElement                          a submission, and its key's caption
   ButtonMenuElement                      a menu a button opens
   RefreshElement                         a refresh the user pulls
-  KeyboardElement                        keys taken while it holds the keyboard
-  '-- FocusElement                       the keyboard put on it and taken off
+  SafeAreaElement                        the edges it runs under the bars and insets at
+  FocusElement                           the keyboard put on it and taken off
+  KeyboardElement                        keys a field takes while it holds the keyboard
   PageElement  (+ BackgroundElement, IconElement)
                                          a title, an icon, a link its window is given
-  BarElement                             an arrangement's bar: colors, title area
+  BarElement                             a bar's look: its material, colors, items
+  BottomBarElement                       what of it the bar at a page's foot takes apart
   PresentedElement                       whether a sheet or a popover is shown
   SessionElement                         a scene's and a window's phases
 
@@ -68,84 +71,8 @@ Swift protocols behind them refine each other.
 
 ## Who wears what
 
-```text
-  VisualElement        every TextAlignmentElement, every View
-  View                 Button, Canvas, CheckBox, ColorPicker, DatePicker,
-                       Fill, Image, ItemsView, Link, Map, Picker,
-                       ProgressBar, ScrollView, Separator, Slider, Space,
-                       Spinner, Stepper, Switch, Text, TimePicker, WebView,
-                       every Layout, every Shape, every TextInput
-  Layout               Grid, MotionLayout, ZStack, every Stack
-  Stack                HStack, VStack
-  TextInput            SearchField, TextEditor, TextField
-  Shape                Line, every CorneredShape, every FilledShape
-  FilledShape          Capsule, Ellipse, Path, Polygon, Polyline, Rectangle
-  CorneredShape        Path, Polygon, Polyline, Rectangle
-  AutomationElement    MenuItem, MenuToggle, NavigationStack, SplitView,
-                       TabView, ToolbarButton, ToolbarToggle, every
-                       ActionElement, every VisualElement
-  ActionElement        MenuItem, ToolbarButton
-  TextElement          Menu, MenuItem, MenuToggle, ToolbarButton,
-                       ToolbarLabel, ToolbarToggle, every TextualElement
-  TextualElement       Button, CheckBox, Link, SearchField, Switch, Text,
-                       TextEditor, TextField, TextSpan
-  TextColorElement     DatePicker, Picker, TimePicker, ToolbarButton,
-                       ToolbarToggle, every TextualElement
-  FontElement          Button, DatePicker, Picker, SearchField, Text,
-                       TextEditor, TextField, TextSpan, TimePicker,
-                       ToolbarButton, ToolbarToggle
-  TextAlignmentElement Picker, SearchField, Text, TextEditor, TextField
-  LineHeightElement    Text
-  LineBreakElement     Button, Text
-  TrackingElement      Button, Text, TextSpan
-  DecorableTextElement Text, TextSpan
-  PlaceholderElement   Picker, every TextInput
-  PaddingElement       Button, ScrollView, Text, ToolbarButton,
-                       ToolbarGroup, ToolbarToggle, every Layout
-  BorderElement        Button, Fill, ScrollView, SearchField, Space,
-                       TextEditor, TextField, ToolbarButton, ToolbarGroup,
-                       ToolbarToggle, every Layout
-  BackgroundElement    TextSpan, ToolbarButton, ToolbarGroup, ToolbarToggle,
-                       Window, every PageElement, every VisualElement
-  StyledElement        ToolbarButton, ToolbarGroup, ToolbarToggle, every
-                       VisualElement
-  ContentModeElement   Button, Image, every Shape
-  PointsShape          Polygon, Polyline
-  TintElement          CheckBox, Picker, ProgressBar, Slider, Spinner,
-                       Switch
-  IconElement          Button, MenuItem, MenuToggle, ToolbarButton,
-                       ToolbarLabel, ToolbarToggle, every PageElement
-  TextAndIconElement   Button, ToolbarButton, ToolbarToggle
-  EnabledElement       Menu, MenuItem, MenuToggle, ToolbarButton,
-                       ToolbarGroup, ToolbarToggle, every VisualElement
-  HoverElement         ToolbarButton, ToolbarGroup, ToolbarToggle, every
-                       View
-  PressElement         Button, Slider, ToolbarButton, ToolbarToggle
-  ClickElement         Button, Link, every ActionElement
-  ShortcutElement      Button, MenuItem, MenuToggle, ToolbarButton,
-                       ToolbarToggle
-  ToggleElement        CheckBox, MenuToggle, Switch, ToolbarToggle
-  RangeElement         Slider, Stepper
-  PopupElement         DatePicker, Picker, TimePicker
-  SubmitElement        SearchField, TextField
-  ButtonMenuElement    Button, ToolbarButton
-  RefreshElement       ItemsView, ScrollView
-  KeyboardElement      every FocusElement, every Layout
-  FocusElement         Button, CheckBox, ColorPicker, DatePicker, ItemsView,
-                       Link, Picker, ScrollView, Slider, Stepper, Switch,
-                       TimePicker, WebView, every TextInput
-  PageElement          NavigationStack, Page, SplitView, TabView
-  BarElement           NavigationStack, SplitView, TabView
-  PresentedElement     Popover, Sheet
-  SessionElement       Scene, Window
-  no tier              Anchor, Application, BottomBar, ButtonMenu,
-                       ContextMenu, Marker, MenuBar, MenuSeparator, Overlay,
-                       TextSpans, TitleView
-```
-
-An element adds the smaller tiers it needs beside its main one: a `Button`
-is a `View` with a caption in a font, padded, bordered, with a picture
-fitted; a `Switch` is a `View` with a tint and the words it says beside it.
+Who wears a tier stands on the tier's own page, rendered from the contracts
+([the tiers](../../controls/README.md)).
 
 ## Worn once nearest first
 
@@ -173,10 +100,12 @@ wearers wear its tiers.
 ## Wearing without a view
 
 A tier is worn by whatever carries its values, not only by views. A `TextSpan`,
-one run of text inside a label, wears the text tiers and no view. A `Style`
+one run of text inside a text, wears the text tiers and no view. A `Style`
 is a property container typed by its control: `Style<Button>` carries any
 property a button carries, and nothing else. A page
 and a page arrangement say their title and icon under the same keys, so both
 wear `PageElement`, which wears only `BackgroundElement` and `IconElement`: a
 page carries its title, its ground and its icon and no other value an element
-carries.
+carries. A sidebar view wears no `PageElement`: it stands only at a window's or a sheet's
+root, where nothing presents it as an item, and the pages in its panes say
+theirs.

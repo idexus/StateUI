@@ -15,7 +15,7 @@ enum AppKitVerticalTextAlignment: Int32, Equatable {
 /// A native read-only text surface with StateUI-owned padding and vertical
 /// placement. AppKit still owns glyph shaping, wrapping and drawing.
 @MainActor
-final class AppKitTextView: AppKitHitTestView, AppKitWidthConstrainedMeasuring, AppKitBaselineMeasuring,
+final class AppKitTextView: AppKitPanelView, AppKitWidthConstrainedMeasuring, AppKitBaselineMeasuring,
     AppKitMeasurementCaching {
     private let textField: NSTextField = AppKitLabel(labelWithString: "")
     let measurements = MeasurementCache(holdsWhenWider: true)
@@ -161,14 +161,36 @@ final class AppKitTextView: AppKitHitTestView, AppKitWidthConstrainedMeasuring, 
             width: contentWidth ?? .greatestFiniteMagnitude,
             height: .greatestFiniteMagnitude)
         nativeMeasurementCountForTesting += 1
-        let measured = textField.cell?.cellSize(forBounds: bounds)
-            ?? attributedStringValue.boundingRect(
-                with: bounds.size,
-                options: [.usesLineFragmentOrigin, .usesFontLeading]).size
+        let measured = wordsSize(in: bounds)
         let naturalWidth = ceil(measured.width) + horizontalInsets
         return NSSize(
             width: width.map { min(max(0, $0), naturalWidth) } ?? naturalWidth,
             height: ceil(measured.height) + verticalInsets)
+    }
+
+    /// The words' size in `bounds` as the native cell says it: of several paragraphs, their sizes one under another.
+    /// Design: docs/design/platforms/appkit/views.md#a-long-text
+    private func wordsSize(in bounds: NSRect) -> NSSize {
+        guard let cell = textField.cell else { return .zero }
+        let text = attributedStringValue
+        let words = text.string as NSString
+        guard maximumNumberOfLines == 0, words.rangeOfCharacter(from: .newlines).location != NSNotFound,
+              let one = cell.copy() as? NSCell
+        else { return cell.cellSize(forBounds: bounds) }
+
+        var size = NSSize.zero
+        var (start, end, contentsEnd) = (0, 0, 0)
+        repeat {
+            start = end
+            words.getParagraphStart(nil, end: &end, contentsEnd: &contentsEnd, for: NSRange(location: start, length: 0))
+            // An empty line stands as tall as its break's font.
+            one.attributedStringValue = contentsEnd > start
+                ? text.attributedSubstring(from: NSRange(location: start, length: contentsEnd - start))
+                : NSAttributedString(string: " ", attributes: text.attributes(at: min(start, text.length - 1), effectiveRange: nil))
+            let paragraph = one.cellSize(forBounds: bounds)
+            size = NSSize(width: max(size.width, paragraph.width), height: size.height + paragraph.height)
+        } while end > contentsEnd
+        return size
     }
 
     /// Its label's first baseline, below the padding.
@@ -176,14 +198,25 @@ final class AppKitTextView: AppKitHitTestView, AppKitWidthConstrainedMeasuring, 
         padding.top + textField.firstBaselineOffsetFromTop
     }
 
+    /// The frame its words stand in while its box travels, in its own coordinates - laid out at that frame's size,
+    /// cut to the box; nil standing. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: NSRect? {
+        didSet {
+            guard wordsFrame != oldValue else { return }
+            clipsToBounds = wordsFrame != nil
+            needsLayout = true
+        }
+    }
+
     override func layout() {
         super.layout()
+        let box = wordsFrame ?? bounds
         let content = NSRect(
-            x: bounds.minX + padding.left,
-            y: bounds.minY + padding.top,
-            width: max(0, bounds.width - padding.left - padding.right),
-            height: max(0, bounds.height - padding.top - padding.bottom))
-        let measured = fittingContentSize(width: bounds.width)
+            x: box.minX + padding.left,
+            y: box.minY + padding.top,
+            width: max(0, box.width - padding.left - padding.right),
+            height: max(0, box.height - padding.top - padding.bottom))
+        let measured = fittingContentSize(width: box.width)
         let naturalHeight = max(0, measured.height - padding.top - padding.bottom)
         let height = min(content.height, naturalHeight)
         let y: CGFloat = switch verticalTextAlignment {

@@ -20,6 +20,8 @@ is in invalidation.md.
   texts      how many identities the renders named with a text: a walked
              part, a statement, a conversion, a layout slot, an author's
              identity described, an ItemsView's entry
+  visited    how many kept elements the renders entered to look for what a
+             write changed (identity-and-diffing.md)
 ```
 
 `empty` is how a write that should have asked for nothing is found; `refused`
@@ -34,7 +36,7 @@ through `HostBoundary.tally` - a Swift runtime writes it with its own totals
 under `STATEUI_TALLY=1` (host/patches.md): this side has no environment to
 read.
 
-`built`, `walks` and `texts` are the renders' work rather than what stands:
+`built`, `walks`, `texts` and `visited` are the renders' work rather than what stands:
 the host layer's benchmarks count each gesture's share of them
 (host/benchmarks.md), and a tally line leaves them out.
 
@@ -88,9 +90,30 @@ output where no host has started. An application that wants them
 elsewhere - its own log, a crash reporter - routes them (`Complaints.route`),
 and each comes to it on the thread that complained, outside every handler's
 run: a route posting what it heard to a state is not refused with a run that a
-refusal complained of. Every one said is kept in order (`Said`), and an open
+refusal complained of. Every one said is kept in order (`SaidOnce`), and an open
 inspector is told of each and lists them. What was said is held to a thousand
 different things, so complaints naming ever new values cannot grow without
 end: past it, that is said once, and nothing after it. So a complaint is a
 development aid and may never be the only thing between an application and
 working.
+
+## A complaint's code
+
+A route hears a `Complaint`: its words and the code naming it. The words are
+for a reader and are mended freely; the code is what a test, a log's reader
+and the handbook hold on to, written one way everywhere - `REPEATED_IDENTITY`
+in a log's line, the handbook's table and the tool's answers, under the member
+of the same name, `Complaint.Code.repeatedIdentity`. `Complaint.Code` is a
+value with static members rather than an enumeration, and `Complaint` has no
+public initializer: the library names more codes and gives a complaint more to
+say with no application's code breaking, and nobody switches over what grows.
+
+A complaint is given its code where it is said, `complain(_:code:)`; a site
+not yet named says nil - no catch-all stands in, since a published code is a
+promise. Saying once a process stays keyed by the words: one code is said with
+many values - each list's missing element - and each is heard. Written out,
+a complaint is its code in brackets before its words, and its words alone
+with no code: what a route interpolating it prints, and the line the host's
+log writes (`HostLog.hearComplaints`). `ComplaintsTests` holds every code to
+its own spelling, to its member's name and to the handbook's table, which
+lists the declared codes and no other.

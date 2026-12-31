@@ -104,7 +104,7 @@ final class UIKitBackdropView: UIVisualEffectView {
     /// Lays `fill` over the backdrop across `bounds` and `stroke`'s outline `width` wide over both, along `outline`
     /// - nothing where they paint nothing.
     func lay(
-        _ fill: UIKitBrush, stroke: UIKitBrush, width: Double, over bounds: CGRect, along outline: ContainerShape
+        _ fill: UIKitBrush, stroke: UIKitBrush, width: Double, over bounds: CGRect, along outline: BoxShape
     ) {
         if width > 0, let color = stroke.lineColor {
             let drawn = line ?? CAShapeLayer()

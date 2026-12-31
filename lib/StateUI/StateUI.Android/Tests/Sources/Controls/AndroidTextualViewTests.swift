@@ -16,7 +16,7 @@ final class AndroidTextualViewTests: XCTestCase {
     }
 
     override func setUp() {
-        onMainActor { _ = AndroidRenderer.running { VStack {} } }
+        onMainActor { _ = AndroidRuntime.running { VStack {} } }
     }
 
     /// Words cross as UTF-16: modified UTF-8 cannot hold a character outside the basic plane.
@@ -46,7 +46,7 @@ final class AndroidTextualViewTests: XCTestCase {
     /// A color behind a button takes the padding its own background brought; the tree's padding stays.
     func testPaddingIsTheRoomAroundTheWordsWhateverTheBackground() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Button("Styled").background(Color(hex: 0x512BD4)).padding(horizontal: 16, vertical: 11)
                 }

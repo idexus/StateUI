@@ -5,10 +5,15 @@ import PackageDescription
 // Views, WinUI, GTK, Web - stands on. A dynamic library, as the core is, so a process holds one copy of its types;
 // StateUIHostStatic for WebAssembly, which links one module, as StateUI's own two products are taken.
 
+// Apple and Windows link StateUIFoundation through StateUI alone.
+// Design: docs/design/foundation/c-library.md#one-copy-in-a-process
+let sharingModules: [Platform] = [.linux, .android, .wasi]
+
 // The platforms that link a library dynamically: every one but WebAssembly.
 let dynamicLinking: [Platform] = [.macOS, .macCatalyst, .iOS, .linux, .windows, .android]
 
 let stateUI: [Target.Dependency] = [
+    .product(name: "StateUIFoundation", package: "StateUIRoot", condition: .when(platforms: sharingModules)),
     .product(name: "StateUI", package: "StateUIRoot", condition: .when(platforms: dynamicLinking)),
     .product(name: "StateUIStatic", package: "StateUIRoot", condition: .when(platforms: [.wasi])),
 ]
@@ -38,7 +43,7 @@ let package = Package(
         ),
         .testTarget(
             name: "StateUIHostTests",
-            dependencies: ["StateUIHost", .product(name: "StateUI", package: "StateUIRoot")],
+            dependencies: ["StateUIHost", .product(name: "StateUIFoundation", package: "StateUIRoot", condition: .when(platforms: sharingModules)), .product(name: "StateUI", package: "StateUIRoot")],
             path: "Tests",
             swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]
         ),
@@ -46,7 +51,7 @@ let package = Package(
         // run, the times a trend read from a release build (docs/design/host/benchmarks.md).
         .testTarget(
             name: "StateUIHostBenchmarks",
-            dependencies: ["StateUIHost", .product(name: "StateUI", package: "StateUIRoot")],
+            dependencies: ["StateUIHost", .product(name: "StateUIFoundation", package: "StateUIRoot", condition: .when(platforms: sharingModules)), .product(name: "StateUI", package: "StateUIRoot")],
             path: "Benchmarks",
             swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]
         ),

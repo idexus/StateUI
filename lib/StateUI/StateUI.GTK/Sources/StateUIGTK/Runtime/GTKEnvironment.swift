@@ -29,14 +29,24 @@ enum GTKEnvironment {
     /// locale, the power, the network and the accessibility settings.
     static func reportChanging(to core: CoreLink) {
         let style = adw_style_manager_get_default()
-        core.setColorScheme(adw_style_manager_get_dark(style) != 0 ? .dark : .light)
+        let theme: Theme = adw_style_manager_get_dark(style) != 0 ? .dark : .light
+        core.setTheme(theme)
         core.setAccentColor(accent)
-        core.setLocaleInfo(locale)
+        core.setTextColor(words, for: theme)
+        core.setUserLocale(locale)
         core.setBatteryInfo(battery)
         core.setConnectivityInfo(connectivity)
         core.setAccessibilityInfo(HostAccessibilityInfo(
             reducesMotion: reducesMotion, prefersHigherContrast: adw_style_manager_get_high_contrast(style) != 0,
             isScreenReaderOn: isScreenReaderOn, textScale: textScale))
+    }
+
+    /// The device's clock: how many seconds its zone stands from UTC at a second since 1970, by GLib's database.
+    static let clock = HostLocalClock { second in
+        let zone = localZone()
+        defer { g_time_zone_unref(zone) }
+        let interval = g_time_zone_find_interval(zone, G_TIME_TYPE_UNIVERSAL, gint64(second))
+        return interval < 0 ? nil : Int(g_time_zone_get_offset(zone, interval))
     }
 
     /// Calls `changed` whenever the desktop's style turns dark or light or its contrast changes, its accent changes
@@ -127,6 +137,16 @@ enum GTKEnvironment {
         gtk_widget_get_color(probe, &rgba)
         return Color(fractions: (Double(rgba.red), Double(rgba.green), Double(rgba.blue), Double(rgba.alpha)))
     }
+
+    /// The color the desktop writes words in, as a window colors the words standing in it (`Color.text`): a window
+    /// never shown, made for each reading, as the accent's label is.
+    static var words: Color {
+        let probe = gtk_window_new()!
+        defer { gtk_window_destroy(probe.of(GtkWindow.self)) }
+        var rgba = GdkRGBA()
+        gtk_widget_get_color(probe, &rgba)
+        return Color(fractions: (Double(rgba.red), Double(rgba.green), Double(rgba.blue), Double(rgba.alpha)))
+    }
     private static var onChange: (@MainActor () -> Void)?
 
     /// Tells `core` the screen `window` stands on: its size in pixels, its scale, its refresh rate.
@@ -173,18 +193,36 @@ enum GTKEnvironment {
     /// The size of the desktop's own font before its text scale, in StateUI's points - what words stand at where the
     /// tree gives none: GNOME's 11 typographic points where the desktop names no font.
     static var fontSize: Double {
+        desktopFont { font in
+            guard pango_font_description_get_size(font) > 0 else { return nil }
+            let size = Double(pango_font_description_get_size(font)) / Double(PANGO_SCALE)
+            return pango_font_description_get_size_is_absolute(font) != 0 ? size : size * 96 / 72
+        } ?? 11 * 96 / 72
+    }
+
+    /// The family `look` says by the name Pango takes: a name the tree gives, fontconfig's `monospace` for the
+    /// platform's family of letters one width, and the desktop's own font's family for its own font said - GNOME's
+    /// `sans-serif` where the desktop names none; nil where it says none.
+    /// Design: docs/design/platforms/gtk/controls.md#a-fonts-family
+    static func familyName(_ look: TextLook) -> String? {
+        look.familyName(
+            monospaced: "monospace",
+            system: desktopFont { pango_font_description_get_family($0).map { String(cString: $0) } } ?? "sans-serif")
+    }
+
+    /// What `read` reads of the font the desktop draws its words in (`gtk-font-name`); nil where it names none.
+    private static func desktopFont<Read>(_ read: (OpaquePointer) -> Read?) -> Read? {
         var value = GValue()
         g_value_init(&value, g_type_from_name("gchararray"))
         defer { g_value_unset(&value) }
         if let settings = gtk_settings_get_default() {
             g_object_get_property(UnsafeMutablePointer<GObject>(settings), "gtk-font-name", &value)
         }
-        guard let name = g_value_get_string(&value), let font = pango_font_description_from_string(name),
-              pango_font_description_get_size(font) > 0
-        else { return 11 * 96 / 72 }
+        guard let name = g_value_get_string(&value), let font = pango_font_description_from_string(name) else {
+            return nil
+        }
         defer { pango_font_description_free(font) }
-        let size = Double(pango_font_description_get_size(font)) / Double(PANGO_SCALE)
-        return pango_font_description_get_size_is_absolute(font) != 0 ? size : size * 96 / 72
+        return read(font)
     }
 
     /// A line of the system's own, read from a file of the kernel's; empty where it has none.

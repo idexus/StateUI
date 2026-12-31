@@ -45,41 +45,52 @@ extension Device {
     /// writing the member changes nothing, so a view may leave out what asks for it; the platform contract says why.
     ///
     ///     if device.honors(MapContract.showsTraffic) {
-    ///         Switch("Traffic", isOn: $traffic)
+    ///         Toggle("Traffic", isOn: $traffic)
     ///     }
-    public func honors<Owner: Contract, Value>(_ member: ElementProperty<Owner, Value>) -> Bool {
-        HostRealizations.honors(member.token.key, of: member.owner)
+    public func honors<Owner: Contract, Value>(
+        _ member: ElementProperty<Owner, Value>
+    ) -> Bool {
+        WornMembers.declares(member) && HostRealizations.honors(member.token.key, of: member.owner)
     }
 
     /// Whether the platform the application runs on raises `event` - its host realizes it.
     public func honors<Owner: Contract, Payload>(_ event: ElementEvent<Owner, Payload>) -> Bool {
-        HostRealizations.honors(event.token.key, of: event.owner)
+        WornMembers.declares(event) && HostRealizations.honors(event.token.key, of: event.owner)
     }
 
     /// Whether the platform the application runs on honors a tier's `member` on `element` - its host realizes it
     /// there; another element wearing the tier may differ.
     ///
     ///     if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
-    ///         Button("Open the list").onClicked { showing = true }
+    ///         Button("Open the list") { showing = true }
     ///     }
     public func honors<Owner: Tier, Value, Element: ElementContract>(
         _ member: ElementProperty<Owner, Value>, on element: Element.Type
     ) -> Bool {
-        HostRealizations.honors(member.name, of: Owner.name, on: Element.name)
+        WornMembers.declares(member, on: element) && HostRealizations.honors(member.name, of: Owner.name, on: Element.name)
+    }
+
+    /// Whether a closed vocabulary's specific case is supported on this element.
+    /// Partial support without explicit case evidence answers false.
+    public func honors<Owner: Tier, Value: RawRepresentable, Element: ElementContract>(
+        _ member: ElementProperty<Owner, Value>, on element: Element.Type, value: Value
+    ) -> Bool where Value.RawValue == Int32 {
+        guard WornMembers.declares(member, on: element) else { return false }
+        return HostRealizations.register?.honors(value.rawValue, of: member.name, on: Element.name, from: Owner.name) ?? false
     }
 
     /// Whether the platform the application runs on raises a tier's `event` on `element`.
     public func honors<Owner: Tier, Payload, Element: ElementContract>(
         _ event: ElementEvent<Owner, Payload>, on element: Element.Type
     ) -> Bool {
-        HostRealizations.honors(event.name, of: Owner.name, on: Element.name)
+        WornMembers.declares(event, on: element) && HostRealizations.honors(event.name, of: Owner.name, on: Element.name)
     }
 
     /// Whether the platform the application runs on performs `act` - its host realizes it.
     ///
-    ///     if device.honors(MapContract.moveToRegion) { Button("Old Town").onClicked { … } }
+    ///     if device.honors(MapContract.moveToRegion) { Button("Old Town") { … } }
     public func honors<Owner: Contract, Arguments, Answer>(_ act: ElementAct<Owner, Arguments, Answer>) -> Bool {
-        HostRealizations.honors(act.token.key, of: act.owner)
+        WornMembers.declares(act) && HostRealizations.honors(act.token.key, of: act.owner)
     }
 }
 

@@ -9,7 +9,7 @@ import AppKit
 /// A surface a view's box draws behind what it holds - no child of it, kept beneath its children - and the
 /// background it lays over itself.
 @MainActor
-protocol AppKitBoxSurface: NSView {
+protocol AppKitBackdrop: NSView {
     /// The background laid over the surface.
     var wash: AppKitBoxWash { get }
 }
@@ -51,7 +51,7 @@ final class AppKitBoxWash: NSView {
 /// pages, where it lets the desktop through.
 /// Design: docs/design/platforms/appkit/views.md#a-layouts-own-box
 @MainActor
-final class AppKitMaterialView: NSVisualEffectView, AppKitBoxSurface {
+final class AppKitMaterialView: NSVisualEffectView, AppKitBackdrop {
     let wash = AppKitBoxWash()
 
     /// The material AppKit draws for a blur's thickness: the role whose translucency stands in that place, measured,
@@ -86,6 +86,27 @@ final class AppKitMaterialView: NSVisualEffectView, AppKitBoxSurface {
         wash.frame = bounds
     }
 
+    /// Whether it stands under a page's edge, and the hue it takes there; nil for its window's.
+    private var tintsAnEdge = false
+    private var edgeHue: MemberValue?
+
+    /// Tints the blur under a page's edge in `hue`, else in `window`'s own color, in `InsetGround.tint`'s share.
+    func tint(with hue: MemberValue?, in window: NSWindow?) {
+        (tintsAnEdge, edgeHue) = (true, hue)
+        let color = hue.flatMap(paintedColor) ?? window?.backgroundColor
+        wash.wantsLayer = true
+        // A layer keeps one appearance's color: its window's now.
+        (window?.effectiveAppearance ?? effectiveAppearance).performAsCurrentDrawingAppearance {
+            wash.layer?.backgroundColor = color.map { $0.withAlphaComponent($0.alphaComponent * InsetGround.tint) }?.cgColor
+        }
+        wash.isHidden = color == nil
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        if tintsAnEdge { tint(with: edgeHue, in: window) }
+    }
+
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("AppKitMaterialView is made in code")
@@ -98,7 +119,7 @@ final class AppKitMaterialView: NSVisualEffectView, AppKitBoxSurface {
 /// The platform's glass behind what a view holds - no child of it, kept beneath its children.
 /// Design: docs/design/platforms/appkit/views.md#a-layouts-own-box
 @MainActor
-final class AppKitGlassView: NSGlassEffectView, AppKitBoxSurface {
+final class AppKitGlassView: NSGlassEffectView, AppKitBackdrop {
     let wash = AppKitBoxWash()
     private var isInteractive = false
     var isInteractiveForTesting: Bool { isInteractive }

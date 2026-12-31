@@ -10,46 +10,66 @@ extension AndroidRegistrations {
     /// changed it, which keeps the user's typing and caret their own.
     static func fields(_ registry: Registry<AndroidView>) {
         registry.add(TextFieldContract.self, create: { reports in
-            let field = AndroidTextFieldView(.field)
+            let field = AndroidTextInputView(.field)
             field.onTextChanged = { typed in
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
             field.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            field.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return field
         }, members: { field in
             field.applies(inputMembers, TextFieldContract.isPassword) { view, values in applyField(view, values) }
             field.property(SubmitElementContract.submitLabel) { view, key in view.setReturnKey(key) }
             field.applies(outlineMembers) { view, values in applyOutline(view, values) }
             field.declares(TextInputContract.textChanged)
+            field.declares(TextInputContract.selectionChanged)
             field.declares(SubmitElementContract.submitted)
         })
 
         registry.add(SearchFieldContract.self, create: { reports in
-            let search = AndroidTextFieldView(.search)
+            let search = AndroidTextInputView(.search)
             search.onTextChanged = { typed in
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            search.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return search
         }, members: { search in
             search.applies(inputMembers) { view, values in applyField(view, values) }
             search.property(SubmitElementContract.submitLabel) { view, key in view.setReturnKey(key) }
             search.applies(outlineMembers) { view, values in applyOutline(view, values) }
             search.declares(TextInputContract.textChanged)
+            search.declares(TextInputContract.selectionChanged)
+            search.declares(SubmitElementContract.submitted)
+        })
+
+        // The page's search on its bar: the same field, the bar's search action's view; what is typed lands on its
+        // state, heard by no event.
+        registry.add(ToolbarSearchFieldContract.self, create: { reports in
+            let search = AndroidTextInputView(.search)
+            search.onTextChanged = { typed in reports.report(TextElementContract.text, typed) }
+            search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            return search
+        }, members: { search in
+            search.applies(TextElementContract.text, PlaceholderElementContract.placeholder,
+                           EnabledElementContract.isEnabled) { view, values in applyField(view, values) }
+            search.property(SubmitElementContract.submitLabel) { view, key in view.setReturnKey(key) }
             search.declares(SubmitElementContract.submitted)
         })
 
         registry.add(TextEditorContract.self, create: { reports in
-            let editor = AndroidTextFieldView(.editor)
+            let editor = AndroidTextInputView(.editor)
             editor.onTextChanged = { typed in
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
+            editor.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return editor
         }, members: { editor in
             editor.applies(inputMembers) { view, values in applyField(view, values) }
             editor.property(TextEditorContract.growsWithText) { view, grows in view.setGrows(grows ?? false) }
             editor.applies(outlineMembers) { view, values in applyOutline(view, values) }
             editor.declares(TextInputContract.textChanged)
+            editor.declares(TextInputContract.selectionChanged)
         })
     }
 
@@ -58,11 +78,11 @@ extension AndroidRegistrations {
         BorderElementContract.stroke, BorderElementContract.lineWidth, BorderElementContract.shape)
 
     private static func applyOutline<Realized: ElementContract>(
-        _ view: AndroidTextFieldView, _ values: ElementValues<Realized>
+        _ view: AndroidTextInputView, _ values: ElementValues<Realized>
     ) {
         view.setOutline(
-            stroke: values[BorderElementContract.stroke]?.propValue, width: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue)
+            stroke: values[BorderElementContract.stroke]?.memberValue, width: values[BorderElementContract.lineWidth],
+            shape: values[BorderElementContract.shape]?.memberValue)
     }
 
     /// What every field takes whole.
@@ -72,11 +92,10 @@ extension AndroidRegistrations {
             PlaceholderElementContract.placeholder, TextInputContract.placeholderColor,
             TextAlignmentElementContract.horizontalTextAlignment, TextInputContract.inputPurpose,
             TextInputContract.isTextPredictionEnabled, TextInputContract.maximumLength,
-            TextInputContract.cursorPosition, TextInputContract.selectionLength, TextInputContract.isReadOnly,
-            EnabledElementContract.isEnabled)
+            TextInputContract.selection, TextInputContract.isReadOnly, EnabledElementContract.isEnabled)
 
     private static func applyField<Realized: ElementContract>(
-        _ view: AndroidTextFieldView, _ values: ElementValues<Realized>
+        _ view: AndroidTextInputView, _ values: ElementValues<Realized>
     ) {
         if values.changed(TextFieldContract.isPassword) {
             view.setPassword(values[TextFieldContract.isPassword] ?? false)
@@ -91,7 +110,7 @@ extension AndroidRegistrations {
             view.setPlaceholder(values[PlaceholderElementContract.placeholder])
         }
         if values.changed(TextInputContract.placeholderColor) {
-            view.setPlaceholderColor(values[TextInputContract.placeholderColor]?.propValue)
+            view.setPlaceholderColor(values[TextInputContract.placeholderColor]?.memberValue)
         }
         if values.changed(TextInputContract.inputPurpose) || values.changed(TextInputContract.isTextPredictionEnabled) {
             view.setTraits(InputTraits(
@@ -107,10 +126,8 @@ extension AndroidRegistrations {
         if values.changed(TextInputContract.isReadOnly) { view.setReadOnly(values[TextInputContract.isReadOnly] ?? false) }
         view.maximumLength = values[TextInputContract.maximumLength].map { max(0, $0) }
 
-        if values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength) {
-            view.select(
-                from: values[TextInputContract.cursorPosition] ?? 0,
-                length: values[TextInputContract.selectionLength] ?? 0)
+        if values.changed(TextInputContract.selection), let asked = values[TextInputContract.selection] {
+            view.select(from: asked.start, length: asked.count)
         }
     }
 

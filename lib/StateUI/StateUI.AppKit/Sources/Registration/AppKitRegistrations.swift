@@ -18,16 +18,16 @@ enum AppKitRegistrations {
         let registry = Registry<NSView>()
 
         indicators(registry)
+        toolbars(registry)
         items(registry)
         MapKitView.register(in: registry) { AppKitMapView() }
-        WebKitView.register(in: registry)
+        WebKitView.register(in: registry) { AppKitWebView() }
         toggles(registry)
         values(registry)
         pickers(registry)
         fields(registry)
         shapes(registry)
         buttons(registry)
-        links(registry)
         pictures(registry)
         drawing(registry)
         layouts(registry)
@@ -46,7 +46,7 @@ enum AppKitRegistrations {
             && $0.member == BackgroundElementContract.background.token.key }
         .map(\.element))
 
-    /// The acts this host performs, whichever element each is aimed at: every host's (`HostActs.performed`), the files
+    /// The acts this host performs, whichever element each is on: every host's (`HostActs.performed`), the files
     /// (`HostActs.files`), the requests (`HostActs.network`) and its own elements' acts. The host layer's performer
     /// (`HostActPerformer`) answers exactly these and the application's own; every other act it refuses by name.
     static let acts: [any ContractMember] =
@@ -58,7 +58,7 @@ enum AppKitRegistrations {
     static func transform<Realized: ElementContract>(
         _ values: ElementValues<Realized>
     ) -> [Double]? {
-        guard let components = values[ShapeContract.geometryTransform]?.propValue.values,
+        guard let components = values[ShapeContract.geometryTransform]?.memberValue.values,
               components.count == 6
         else { return nil }
 

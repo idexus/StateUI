@@ -6,7 +6,7 @@ import GalleryUI
 import StateUI
 import StateUIAndroid
 
-/// A map of Google's, the gallery's own on Android, where the platform has none: com.stateui.gallery.GoogleMapView
+/// A map of Google's, the gallery's own on Android, where the platform has none: dev.stateui.gallery.GoogleMapView
 /// over the Maps SDK for Android, its markers the map's children.
 ///
 /// The key the SDK asks for is the application's, never the repository's: google-maps-key.properties beside
@@ -19,11 +19,11 @@ final class GoogleMapView: AndroidControl {
     private let number: Int64
 
     /// Each marker shown, by the number the view knows it by.
-    private var markers: [Int64: ControlChild<MarkerContract>] = [:]
-    private var numbers: [ControlChild<MarkerContract>: Int64] = [:]
+    private var markers: [Int64: ControlChild<MapMarkerContract>] = [:]
+    private var numbers: [ControlChild<MapMarkerContract>: Int64] = [:]
     private var nextNumber: Int64 = 1
 
-    private static let viewClass = Java.findClass("com/stateui/gallery/GoogleMapView")
+    private static let viewClass = Java.findClass("dev/stateui/gallery/GoogleMapView")
     private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
     private static let showing = Java.method(viewClass, "show", "(DDDZ)V")
     private static let typing = Java.method(viewClass, "showType", "(I)V")
@@ -58,13 +58,13 @@ final class GoogleMapView: AndroidControl {
     }
 
     /// How the world is drawn.
-    func show(_ type: MapKind?) {
-        let kind: Int32 = switch type ?? .standard {
+    func show(_ imagery: MapImagery?) {
+        let type: Int32 = switch imagery ?? .standard {
         case .standard: 0
         case .satellite: 1
         case .hybrid: 2
         }
-        Java.call(view.reference, Self.typing, .int(kind))
+        Java.call(view.reference, Self.typing, .int(type))
     }
 
     func showTraffic(_ on: Bool) {
@@ -82,25 +82,25 @@ final class GoogleMapView: AndroidControl {
         Java.call(view.reference, Self.allowing, .bool(self.zooms), .bool(self.scrolls))
     }
 
-    /// Shows `children` as the map's markers, a line each - its number, where it stands, its kind, its label and
-    /// what is under the label - so the view keeps a marker the same for as long as its child lives.
-    func show(_ children: [ControlChild<MarkerContract>]) {
-        var kept: [ControlChild<MarkerContract>: Int64] = [:]
+    /// Shows `children` as the map's markers, a line each - its number, where it stands, its role, its words and
+    /// what is under them - so the view keeps a marker the same for as long as its child lives.
+    func show(_ children: [ControlChild<MapMarkerContract>]) {
+        var kept: [ControlChild<MapMarkerContract>: Int64] = [:]
         markers = [:]
         let lines = children.compactMap { child -> String? in
-            guard let location = child.value(MarkerContract.location) else { return nil }
+            guard let location = child.value(MapMarkerContract.location) else { return nil }
             let number = numbers[child] ?? nextNumber
             if number == nextNumber { nextNumber += 1 }
             kept[child] = number
             markers[number] = child
-            let kind = switch child.value(MarkerContract.kind) ?? .generic {
+            let role = switch child.value(MapMarkerContract.role) ?? .generic {
             case .generic: "generic"
             case .place: "place"
             case .saved: "saved"
             case .searchResult: "searchResult"
             }
-            return [String(number), String(location.latitude), String(location.longitude), kind,
-                    Self.line(child.value(MarkerContract.title)), Self.line(child.value(MarkerContract.subtitle))]
+            return [String(number), String(location.latitude), String(location.longitude), role,
+                    Self.line(child.value(TextElementContract.text)), Self.line(child.value(MapMarkerContract.subtitle))]
                 .joined(separator: "\t")
         }
         numbers = kept
@@ -109,17 +109,17 @@ final class GoogleMapView: AndroidControl {
 
     /// The view says its user tapped the map at a place.
     func tapped(latitude: Double, longitude: Double) {
-        reports.raise(MapContract.locationTapped, Location(latitude: latitude, longitude: longitude))
+        reports.raise(MapContract.locationClicked, MapLocation(latitude: latitude, longitude: longitude))
     }
 
-    /// The view says its user chose the marker of `number`.
+    /// The view says its user selected the marker of `number`.
     func selected(_ number: Int64) {
-        markers[number]?.reports.raise(MarkerContract.selected)
+        markers[number]?.reports.raise(MapMarkerContract.selected)
     }
 
     /// The view says its user asked for the details of the marker of `number`.
     func detailed(_ number: Int64) {
-        markers[number]?.reports.raise(MarkerContract.detailsClicked)
+        markers[number]?.reports.raise(MapMarkerContract.detailsClicked)
     }
 
     /// `words` on one line of a marker's, no tab or line break in them.
@@ -136,16 +136,17 @@ extension GoogleMapView {
         // listing: android.md.children
         StateUIControls.add(MapContract.self, create: { reports in GoogleMapView(reports) }) { map in
             map.property(MapContract.region) { control, region in control.show(region) }
-            map.property(MapContract.kind) { control, type in control.show(type) }
+            map.property(MapContract.imagery) { control, imagery in control.show(imagery) }
             map.property(MapContract.showsTraffic) { control, on in control.showTraffic(on ?? false) }
             map.property(MapContract.showsUserLocation) { control, on in control.showUserLocation(on ?? false) }
             map.property(MapContract.isZoomEnabled) { control, on in control.allow(zooms: on ?? true) }
             map.property(MapContract.isScrollEnabled) { control, on in control.allow(scrolls: on ?? true) }
-            map.declares(MapContract.locationTapped)
+            map.declares(MapContract.locationClicked)
             map.children(
-                MarkerContract.self,
-                properties: MarkerContract.title, MarkerContract.subtitle, MarkerContract.location, MarkerContract.kind,
-                events: MarkerContract.selected, MarkerContract.detailsClicked
+                MapMarkerContract.self,
+                properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,
+                MapMarkerContract.role,
+                events: MapMarkerContract.selected, MapMarkerContract.detailsClicked
             ) { control, markers in
                 control.show(markers)
             }

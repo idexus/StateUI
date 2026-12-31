@@ -135,14 +135,14 @@ final class ClosedVocabularyTests: XCTestCase {
                 + "by its raw type, so `: Int` is invisible to all of them")
     }
 
-    /// No `propValue` hands a raw value straight to `.string`.
+    /// No `memberValue` hands a raw value straight to `.string`.
     ///
     /// This is the shape the drift takes: a vocabulary declares its spelling
     /// as its raw value and then writes that spelling, which reads perfectly
     /// well one type at a time and is thirty types deep before anyone counts.
     /// A raw value belongs in `.enumeration`; what goes in `.string` is what
     /// an author typed.
-    func testNoPropValueWritesARawValueAsText() throws {
+    func testNoMemberValueWritesARawValueAsText() throws {
         var offenders: [String] = []
 
         for source in try SourceTree.allSources() {

@@ -24,7 +24,7 @@ extension WebViewProperties {
 /// The web content scrolls itself, so give it room of its own - a Grid row, or
 /// a page without a scroller - rather than a place inside a ScrollView.
 ///
-/// What the view is told to do is an act called through its aim -
+/// What the view is told to do is an act called through its handle -
 /// `browser.goBack()`, `browser.reload()`,
 /// `browser.evaluateJavaScript("…")`; what it reports arrives in a binding,
 /// `.canGoBack(into: $hasBack)`.
@@ -97,33 +97,19 @@ public struct WebView: ElementView, WebViewProperties, FocusElement {
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigating(gate: Gate, _ handler: @escaping ValueEventHandler<WebNavigation>) -> Modified {
-        onEvent(WebViewContract.navigating, gate: gate) { kind, address in
-            try await handler(WebNavigation(kind: kind, address: address))
-        }
-    }
-
     /// Fires when a navigation finished, with how it ended - the place to
     /// clear a spinner, or to say a page could not be fetched.
-    public func onNavigated(_ handler: @escaping @MainActor (WebNavigated) throws -> Void) -> Modified {
+    public func onNavigated(_ handler: @escaping @MainActor (WebNavigationEnd) throws -> Void) -> Modified {
         onEvent(WebViewContract.navigated) { result, kind, address in
-            try handler(WebNavigated(result: result, kind: kind, address: address))
+            try handler(WebNavigationEnd(result: result, kind: kind, address: address))
         }
     }
 
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
-    public func onNavigated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<WebNavigated>) -> Modified {
+    public func onNavigated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<WebNavigationEnd>) -> Modified {
         onEvent(WebViewContract.navigated, policy: policy) { result, kind, address in
-            try await handler(WebNavigated(result: result, kind: kind, address: address))
-        }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigated(gate: Gate, _ handler: @escaping ValueEventHandler<WebNavigated>) -> Modified {
-        onEvent(WebViewContract.navigated, gate: gate) { result, kind, address in
-            try await handler(WebNavigated(result: result, kind: kind, address: address))
+            try await handler(WebNavigationEnd(result: result, kind: kind, address: address))
         }
     }
 
@@ -137,11 +123,6 @@ public struct WebView: ElementView, WebViewProperties, FocusElement {
     /// again while a run is under way.
     public func onProcessTerminated(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         onEvent(WebViewContract.processTerminated, policy: policy, handler)
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onProcessTerminated(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(WebViewContract.processTerminated, gate: gate, handler)
     }
 }
 
@@ -168,9 +149,9 @@ public enum WebNavigationKind: Int32, Sendable, HostRepresentable {
 
     /// The member a number names, `.unknown` for one this side has no case for,
     /// and nil for anything that is not a member.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .enumeration(let member) = propValue else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .enumeration(let member) = memberValue else { return nil }
         self = WebNavigationKind(rawValue: member) ?? .unknown
     }
 }
@@ -195,9 +176,9 @@ public enum WebNavigationResult: Int32, Sendable, HostRepresentable {
 
     /// The member a number names, `.unknown` for one this side has no case for,
     /// and nil for anything that is not a member.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .enumeration(let member) = propValue else { return nil }
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .enumeration(let member) = memberValue else { return nil }
         self = WebNavigationResult(rawValue: member) ?? .unknown
     }
 }
@@ -212,7 +193,7 @@ public struct WebNavigation: Equatable, Sendable {
 }
 
 /// One navigation, as it ends.
-public struct WebNavigated: Equatable, Sendable {
+public struct WebNavigationEnd: Equatable, Sendable {
     /// How it ended - `.success` is a page on screen, anything else is not.
     public var result: WebNavigationResult
 
@@ -245,22 +226,22 @@ public enum WebViewSource: Equatable, Sendable, HostRepresentable {
     }
 
     /// The kind, then what it is made of.
-    public var propValue: PropValue {
+    public var memberValue: MemberValue {
         switch self {
         case .address(let address):
             .values([.enumeration(Kind.address.rawValue), .string(address)])
         case .html(let document, let baseAddress):
             .values([
                 .enumeration(Kind.html.rawValue), .string(document),
-                baseAddress.map { PropValue.string($0) } ?? .nothing,
+                baseAddress.map { MemberValue.string($0) } ?? .nothing,
             ])
         }
     }
 
     /// The source a kind and its parts name - nil for anything else.
-    /// - Parameter propValue: what the host sent.
-    public init?(propValue: PropValue) {
-        guard case .values(let parts) = propValue, case .enumeration(let number)? = parts.first,
+    /// - Parameter memberValue: what the host sent.
+    public init?(memberValue: MemberValue) {
+        guard case .values(let parts) = memberValue, case .enumeration(let number)? = parts.first,
               let kind = Kind(rawValue: number)
         else { return nil }
 
@@ -284,53 +265,51 @@ public enum WebViewSource: Equatable, Sendable, HostRepresentable {
 
 // MARK: - The acts
 
-extension Aim where Target == WebView {
-    /// Goes back a page, when there is one - `.canGoBack` says whether. On a
-    /// view with nothing behind it this does nothing.
+extension Control where Target == WebView {
+    /// Goes back a page, when there is one - `.canGoBack` says whether. On a view with nothing behind it this does
+    /// nothing.
     ///
-    ///     @Aim(WebView.self) private var browser
+    ///     @State private var browser = Control<WebView>()
     ///     @State private var hasBack = false
     ///
     ///     WebView("https://example.com")
-    ///         .aim(browser)
+    ///         .control(browser)
     ///         .canGoBack(into: $hasBack)
     ///
-    ///     Button("Back")
+    ///     Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
     ///         .isEnabled(hasBack)
-    ///         .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
     ///
-    /// - Throws: `StateUIError` when the aim is on no view or on two, or its
-    ///   view is no longer shown.
+    /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews` before anything is sent, and
+    ///   `.notPerformed` where its view left before the host performed it.
     public func goBack() async throws {
         try await call(WebViewContract.goBack)
     }
 
     /// Goes forward again, after going back.
     ///
-    /// - Throws: `StateUIError` when the aim is on no view or on two, or its
-    ///   view is no longer shown.
+    /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews` before anything is sent, and
+    ///   `.notPerformed` where its view left before the host performed it.
     public func goForward() async throws {
         try await call(WebViewContract.goForward)
     }
 
-    /// Fetches the current page again - and puts a view back on its feet after
-    /// `onProcessTerminated`.
+    /// Fetches the current page again - and puts a view back on its feet after `onProcessTerminated`.
     ///
-    /// - Throws: `StateUIError` when the aim is on no view or on two, or its
-    ///   view is no longer shown.
+    /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews` before anything is sent, and
+    ///   `.notPerformed` where its view left before the host performed it.
     public func reload() async throws {
         try await call(WebViewContract.reload)
     }
 
-    /// Runs JavaScript in the page and answers what it evaluated to, as text.
+    /// Runs JavaScript in the page and answers what it evaluated to, as text. Each call is its own: two calls
+    /// answer twice, in the order the page ran them.
     ///
     ///     let title = try await browser.evaluateJavaScript("document.title")
     ///
-    /// - Returns: What the script's last expression evaluated to, written as
-    ///   text by the platform - a number arrives as `"42"`, an object as its
-    ///   JSON. Empty when the page answered nothing.
-    /// - Throws: `StateUIError` when the aim is on no view or on two, or its
-    ///   view is no longer shown.
+    /// - Returns: What the script's last expression evaluated to, written as text by the platform - a number
+    ///   arrives as `"42"`, an object as its JSON. Empty when the page answered nothing.
+    /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews` before anything is sent, and
+    ///   `.notPerformed` where its view left before the host performed it or the script failed.
     public func evaluateJavaScript(_ script: String) async throws -> String {
         let answer: String? = try await call(WebViewContract.evaluateJavaScript, script)
         return answer ?? ""

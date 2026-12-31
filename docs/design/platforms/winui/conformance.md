@@ -9,7 +9,7 @@ of cases, or each part of the largest, in `WinUIConformanceTests`.
 A user's act goes through UI Automation where WinUI offers a pattern for it -
 Invoke for a button, a menu's item and a search box's query, Toggle,
 ExpandCollapse for a picker's list, a
-range's value. A picker's choice, a tab, a day, a time and a stepper's words
+range's value. A picker's selection, a tab, a day, a time and a stepper's words
 are written straight into the control's own selection or value, outside a
 program's write. Any other act goes through the relay's callback that WinUI's
 own input takes into the host: a button held, a view's taps, pans, pinches and
@@ -21,9 +21,10 @@ a field is walked on HelloWorld's field instead.
 
 UI Automation's value on a text box, asked in the process that holds WinUI,
 ends that process a moment later, so the driver never types through it. It
-writes the words outside a program's write, which WinUI reports through the
-same `TextChanging` as the keyboard's, and a box WinUI holds read only takes
-none, as its keyboard takes none. The real paths - the keyboard, and UI
+types as the user does: all the words selected and the new ones put in their
+place (`SelectedText`), outside a program's write - WinUI reports it through
+the same `TextChanging` as the keyboard's, and the box's undo takes it back as
+a step. A box WinUI holds read only takes none, as its keyboard takes none. The real paths - the keyboard, and UI
 Automation from another process - are walked on the Gallery.
 
 ## A question

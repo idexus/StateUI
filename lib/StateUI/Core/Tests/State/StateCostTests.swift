@@ -6,7 +6,7 @@ import XCTest
 
 /// What declaring a piece of state costs.
 ///
-/// A view is a value rebuilt on every render, so the expression beside every
+/// A view is a value made anew each time the body writing it runs, so the expression beside every
 /// `@State` declaration is written where a render passes through it. These
 /// hold the rule that makes that safe: the expression is run when the value is
 /// first WANTED, which for a box that adopts its predecessor's storage - every
@@ -152,27 +152,27 @@ final class StateCostTests: XCTestCase {
             _ items: Items,
             _ name: KeyPath<Items.Element, String>
         ) -> Int {
-            stateParts(in: MotionLayout(items, id: name, parameters: State(wrappedValue: 0.0).projectedValue) { item in
+            stateParts(in: Layout(items, id: name, parameters: State(wrappedValue: 0.0).projectedValue) { item in
                 Text(item[keyPath: name])
             } placements: { _, _ in [] }).boxes.count
         }
 
         XCTAssertEqual(
             placed(carrying, \Carrying.name), placed(plain, \Plain.name),
-            "MotionLayout holds its items behind a reference")
+            "Layout holds its items behind a reference")
 
         func run<Items: RandomAccessCollection>(
             _ items: Items,
             _ name: KeyPath<Items.Element, String>
         ) -> Int {
-            stateParts(in: GalleryView(items, id: name) { item in
+            stateParts(in: CarouselView(items, id: name) { item in
                 Text(item[keyPath: name])
             }).boxes.count
         }
 
         XCTAssertEqual(
             run(carrying, \Carrying.name), run(plain, \Plain.name),
-            "GalleryView holds its items behind a reference")
+            "CarouselView holds its items behind a reference")
     }
 
     /// A binding reads through to the same storage, so borrowing state is one

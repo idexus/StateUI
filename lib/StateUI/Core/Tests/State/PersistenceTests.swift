@@ -70,10 +70,10 @@ private final class Settings {
 /// What the host's store holds, and what the core asked it, each key's name and kind in turn.
 @MainActor
 private final class Store {
-    var values: [String: PropValue]
+    var values: [String: MemberValue]
     var asked: [String] = []
 
-    init(_ values: [String: PropValue]) {
+    init(_ values: [String: MemberValue]) {
         self.values = values
     }
 
@@ -102,7 +102,113 @@ final class PersistenceTests: XCTestCase {
         _ = drainedActs()
     }
 
+    func testTheIntegerRepresentationKeepsEveryBitIncludingRawValues() {
+        enum Limit: Int, PersistentValue { case high = 2147483647 }
+        XCTAssertEqual(Limit(persistentValue: Limit.high.persistentValue), .high)
+        #if !arch(wasm32) && !arch(i386) && !arch(arm)
+        enum Large: Int, PersistentValue { case id = 9_007_199_254_740_993 }
+        XCTAssertEqual(Large(persistentValue: Large.id.persistentValue), .id)
+        #endif
+        XCTAssertEqual(Int(persistentValue: Int.max.persistentValue), .max)
+        XCTAssertEqual(Int(persistentValue: Int.min.persistentValue), .min)
+        XCTAssertNil(Int(persistentValue: .number(1.75)))
+        XCTAssertNil(Int(persistentValue: .number(-0.25)))
+        if let edge = Int(exactly: Int64(9_007_199_254_740_992)) {
+            XCTAssertNotEqual(edge.persistentValue, (edge + 1).persistentValue)
+            let value = State(wrappedValue: 0, persistentKey: .count)
+            value.wrappedValue = edge + 1
+            XCTAssertEqual(PersistentStore.shared.takeWaiting().map(\.value), [(edge + 1).persistentValue])
+        }
+    }
+
+    func testBadStoredValueDoesNotRewriteItselfAndReportsOncePerKey() {
+        let heard = WindowDiagnostics()
+        let first = State(wrappedValue: 4, persistentKey: .count)
+        heard.observing {
+            Store(["test.count": .nothing]).read()
+            _ = State(wrappedValue: 0, persistentKey: .count)
+            _ = State(wrappedValue: "", persistentKey: .name)
+        }
+        XCTAssertEqual(heard.complaints.map(\.code), [.unreadableState])
+        XCTAssertEqual(first.wrappedValue, 4)
+        XCTAssertTrue(PersistentStore.shared.takeWaiting().isEmpty)
+        first.wrappedValue = 8
+        XCTAssertEqual(PersistentStore.shared.takeWaiting().map(\.value), [8.persistentValue])
+    }
+
     // MARK: - Coming back
+
+    func testAKeyWithASecondTypeCannotOverwriteTheFirst() {
+        let scene = OpenScene(id: "review", declaration: 1)
+        let first = State(wrappedValue: 1, sceneKey: SceneKey<Int>("draft"))
+        let second = State(wrappedValue: "initial", sceneKey: SceneKey<String>("draft"))
+        first.claimScene(scene)
+        second.claimScene(scene)
+        first.wrappedValue = 7
+        second.wrappedValue = "archive"
+        let writes = scene.takeWaiting()
+        XCTAssertEqual(writes.count, 1)
+        XCTAssertEqual(writes.first?.name, "draft")
+        XCTAssertEqual(writes.first?.value, .string("7"), "The first type owns the name in this scene")
+    }
+
+    func testACompatibleSceneKeySharesItsValueAndAnotherSceneStaysIndependent() {
+        let a = OpenScene(id: "review-a", declaration: 1)
+        let b = OpenScene(id: "review-b", declaration: 2)
+        let key = SceneKey<Int>("draft")
+        let writer = State(wrappedValue: 1, sceneKey: key)
+        let reader = State(wrappedValue: 2, sceneKey: key)
+        let separate = State(wrappedValue: 3, sceneKey: key)
+        writer.claimScene(a)
+        reader.claimScene(a)
+        separate.claimScene(b)
+        writer.wrappedValue = 7
+        XCTAssertEqual(reader.wrappedValue, 7)
+        XCTAssertEqual(separate.wrappedValue, 3)
+        XCTAssertEqual(a.takeWaiting().first?.value, .string("7"))
+        XCTAssertTrue(b.takeWaiting().isEmpty)
+    }
+
+    func testAConflictingSceneKeyCannotWriteEvenBeforeTheFirstOwnerDoes() {
+        let scene = OpenScene(id: "draft", declaration: 1)
+        let first = State(wrappedValue: "current", sceneKey: SceneKey<String>("draft"))
+        let second = State(wrappedValue: 1, sceneKey: SceneKey<Int>("draft"))
+        let heard = WindowDiagnostics()
+        first.claimScene(scene)
+        heard.observing { second.claimScene(scene) }
+        second.wrappedValue = 22
+        XCTAssertTrue(scene.takeWaiting().isEmpty)
+        XCTAssertEqual(first.wrappedValue, "current")
+        XCTAssertEqual(second.wrappedValue, 22)
+        XCTAssertEqual(heard.complaints.map(\.code), [.conflictingStateKey])
+        XCTAssertFalse(heard.complaints.contains { $0.message.contains("current") })
+    }
+
+    func testAConflictingPersistentKeyStaysLocal() {
+        let first = State(wrappedValue: 1, persistentKey: .count)
+        let heard = WindowDiagnostics()
+        let second = heard.observing {
+            State(wrappedValue: "private", persistentKey: PersistentKey<String>("test.count"))
+        }
+        first.wrappedValue = 7
+        second.wrappedValue = "archive"
+        XCTAssertEqual(first.wrappedValue, 7)
+        XCTAssertEqual(second.wrappedValue, "archive")
+        XCTAssertEqual(PersistentStore.shared.takeWaiting().map(\.value), [7.persistentValue])
+        XCTAssertEqual(heard.complaints.map(\.code), [.conflictingStateKey])
+    }
+
+    func testUnreadableSceneDataIsDiagnosedWithoutWritingTheDefault() {
+        let scene = OpenScene(id: "draft", declaration: 1)
+        scene.restore(["draft": .string("private")])
+        let first = State(wrappedValue: 1, sceneKey: SceneKey<Int>("draft"))
+        let heard = WindowDiagnostics()
+        heard.observing { first.claimScene(scene) }
+        XCTAssertEqual(first.wrappedValue, 1)
+        XCTAssertTrue(scene.takeWaiting().isEmpty)
+        XCTAssertEqual(heard.complaints.map(\.code), [.unreadableState])
+        XCTAssertFalse(heard.complaints.contains { $0.message.contains("private") })
+    }
 
     /// A state under a key reads the host's store as it is first made, by the key's name and the kind of its
     /// value - an enum's raw value's - once: a second state under the key shares the first's.
@@ -255,7 +361,7 @@ final class PersistenceTests: XCTestCase {
     func testAKeptStateTheHostReportsIsSentToTheStore() throws {
         let preferences = Preferences()
         let patch = Renders().render(TextField(preferences.$name).node)
-        guard case .replace(let driven)? = patch.driven else { return XCTFail("expected the field's state") }
+        guard case .replace(let driven, _)? = patch.driven else { return XCTFail("expected the field's state") }
         _ = drainedActs()
 
         XCTAssertTrue(HostBoundary.report(.string("Grace"), through: try XCTUnwrap(driven[.text])))

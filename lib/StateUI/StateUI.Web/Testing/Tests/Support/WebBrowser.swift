@@ -33,6 +33,20 @@ enum WebBrowser {
         try evaluate(script, on: element).flatMap(Double.init)
     }
 
+    /// How far inside `edge` of a scroller its document stands: the author's padding and the track kept clear there.
+    /// Design: docs/design/platforms/web/layout.md#a-scrollers-own-size
+    static func clear(_ edge: SafeAreaEdge, of scroller: Int32) throws -> Double? {
+        let (axis, track, side) = switch edge {
+        case .top: ("Rows", "tracks[0]", "BlockStart")
+        case .bottom: ("Rows", "tracks[tracks.length - 1]", "BlockEnd")
+        case .start: ("Columns", "tracks[0]", "InlineStart")
+        case .end: ("Columns", "tracks[tracks.length - 1]", "InlineEnd")
+        }
+        return try number(
+            "(() => { const style = getComputedStyle(e), tracks = style.gridTemplate\(axis).split(' ');"
+                + " return parseFloat(style.padding\(side)) + parseFloat(\(track)); })()", on: scroller)
+    }
+
     /// `script`'s value on `element` as true or false.
     static func truth(_ script: String, on element: Int32) throws -> Bool {
         try evaluate(script, on: element) == "true"
@@ -43,9 +57,13 @@ enum WebBrowser {
         _ = try evaluate("(() => { \(script); })()", on: element)
     }
 
+    /// How many pictures of the window the controller was asked to take.
+    private(set) static var pictures = 0
+
     /// Asks the controller `message` - its fields written as JSON - and answers its words; nil for none.
     @discardableResult
     static func ask(_ message: [(String, Asked)]) -> String? {
+        if message.contains(where: { $0.0 == "pixel" }) { pictures += 1 }
         let json = "{" + message.map { "\(quoted($0.0)):\($0.1.json)" }.joined(separator: ",") + "}"
         let length = withUTF8(json) { stateui_web_testing_ask($0, $1) }
         return length < 0 ? nil : copyRead(length: length)

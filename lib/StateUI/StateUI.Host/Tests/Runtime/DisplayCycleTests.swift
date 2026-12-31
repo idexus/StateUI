@@ -13,34 +13,34 @@ final class DisplayCycleTests: XCTestCase {
     func testAFramePresentsEverythingItMovedInOneWalk() {
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        let described = DescribedMotion(animator: animator)
+        let described = DescribedMotions(animator: animator)
         let cycle = DisplayCycle(
             core: CoreLink(),
             clock: HandClock(),
             animator: animator,
             stateChannels: channels,
-            describedMotion: described,
-            layoutMotion: LayoutMotion(animator: animator, now: { 0 }, reducesMotion: { false }),
-            sidebarSlide: SidebarSlide(animator: animator, now: { 0 }, reducesMotion: { false }),
+            describedMotions: described,
+            travelingLayouts: TravelingLayouts(animator: animator, now: { 0 }, reducesMotion: { false }),
+            sidebarSlides: SidebarSlides(animator: animator, now: { 0 }, reducesMotion: { false }),
             reducesMotion: { false })
         let presenter = CountingPresenter()
         cycle.presenter = presenter
 
-        let traveling = HostJourney(
-            value: [0], destination: [100], velocity: [0], motion: .eased(.milliseconds(400)), completion: nil, stopped: 0)
-        _ = channels.presentedValue(
-            for: HostStateBinding(state: 9, mode: .out, kind: .property, laneKind: .number),
+        let traveling = HostChannelLanes(
+            value: [0], destination: [100], velocity: [0], law: .eased(.milliseconds(400)), completion: nil, stopped: 0)
+        _ = channels.standingValue(
+            for: HostStateAttachment(state: 9, direction: .out, door: .animated, laneKind: .number),
             from: HostBoundary.value(of: traveling),
             now: 0,
             reducesMotion: false)
         described.receive(
-            key: DescribedKey(mount: 1, property: .opacity),
+            key: DescribedMotionKey(mount: 1, property: .opacity),
             standing: .number(0),
             target: .number(1),
-            motion: .eased(.milliseconds(400)),
+            law: .eased(.milliseconds(400)),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         cycle.frame(now: 100)
 
@@ -55,7 +55,7 @@ final class DisplayCycleTests: XCTestCase {
         let presenter = CountingPresenter()
         runtime.displayCycle.presenter = presenter
         runtime.tree.receiveProperty(
-            mount: 1, property: .opacity, standing: .number(0), target: .number(1), motion: .eased(.milliseconds(200), curve: .linear))
+            mount: 1, property: .opacity, standing: .number(0), target: .number(1), law: .eased(.milliseconds(200), curve: .linear))
         XCTAssertTrue(runtime.clock.held)
 
         runtime.displayCycle.advanceAnimations(now: 300, reducesMotion: false)
@@ -75,7 +75,7 @@ final class DisplayCycleTests: XCTestCase {
         XCTAssertFalse(runtime.clock.held, "nothing moves")
 
         runtime.tree.receiveProperty(
-            mount: 1, property: .opacity, standing: .number(0), target: .number(1), motion: .eased(.milliseconds(200), curve: .linear))
+            mount: 1, property: .opacity, standing: .number(0), target: .number(1), law: .eased(.milliseconds(200), curve: .linear))
         XCTAssertTrue(runtime.clock.held, "a property's animation holds it as it starts")
         runtime.displayCycle.frame(now: 100)
         XCTAssertTrue(runtime.clock.held, "and while it runs")
@@ -83,14 +83,14 @@ final class DisplayCycleTests: XCTestCase {
         XCTAssertFalse(runtime.clock.held, "and lets go on the frame it lands")
 
         let child = Placed()
-        let travels = Arrangement(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-        runtime.layoutMotion.place(
-            child, mount: 2, at: Rect(x: 0, y: 0, width: 10, height: 10), stated: [], words: .none, natural: { .zero },
-            fadeIn: nil, in: travels)
+        let travels = ArrangementMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        runtime.travelingLayouts.place(
+            child, mount: 2, at: Rect(x: 0, y: 0, width: 10, height: 10), stated: [], words: .none, natural: { _ in .zero },
+            enter: nil, in: travels, room: nil)
         XCTAssertFalse(runtime.clock.held, "a child standing at its place does not move")
-        runtime.layoutMotion.place(
-            child, mount: 2, at: Rect(x: 0, y: 50, width: 10, height: 10), stated: [], words: .none, natural: { .zero },
-            fadeIn: nil, in: travels)
+        runtime.travelingLayouts.place(
+            child, mount: 2, at: Rect(x: 0, y: 50, width: 10, height: 10), stated: [], words: .none, natural: { _ in .zero },
+            enter: nil, in: travels, room: nil)
         XCTAssertTrue(runtime.clock.held, "a child on its way to its place holds it")
         runtime.displayCycle.frame(now: 400)
         XCTAssertFalse(runtime.clock.held)
@@ -109,7 +109,7 @@ final class DisplayCycleTests: XCTestCase {
     func testTheCyclesTimeNeverRunsBack() {
         let runtime = HostRuntime.still()
         var seen: [Double] = []
-        runtime.sidebarSlide.slide(1, from: 0, shown: true) { shown, _ in seen.append(shown) }
+        runtime.sidebarSlides.slide(1, from: 0, shown: true) { shown, _ in seen.append(shown) }
         runtime.displayCycle.frame(now: 100)
         runtime.displayCycle.drain(now: 130)
         runtime.displayCycle.frame(now: 116)
@@ -127,9 +127,9 @@ final class DisplayCycleTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
-        let slider = try XCTUnwrap(runtime.tree.root?.first(id: .manual("slider")))
-        let up = try XCTUnwrap(runtime.tree.root?.first(id: .manual("up"))?.handler(.clicked))
-        let read = try XCTUnwrap(runtime.tree.root?.first(id: .manual("read")))
+        let slider = try XCTUnwrap(runtime.tree.root?.first(id: .named("slider")))
+        let up = try XCTUnwrap(runtime.tree.root?.first(id: .named("up"))?.handler(.clicked))
+        let read = try XCTUnwrap(runtime.tree.root?.first(id: .named("read")))
         let view = LaidOut(read, in: runtime)
         runtime.frames.follow(view, of: read, reads: true)
 
@@ -139,6 +139,10 @@ final class DisplayCycleTests: XCTestCase {
         XCTAssertEqual(slider.number(.value) ?? .nan, 0.5, accuracy: 1e-9, "half way up")
 
         clock.time = 150
+        XCTAssertEqual(runtime.displayCycle.presentationTime(), 150)
+        runtime.displayCycle.inLayoutPass {
+            XCTAssertEqual(runtime.displayCycle.presentationTime(), 100, "reading the clock did not present a frame")
+        }
         view.width = 300
         runtime.frames.laidOut()
         XCTAssertTrue(runtime.frames.reportLaidOut(), "the layout pass said where the view stands")
@@ -150,7 +154,7 @@ final class DisplayCycleTests: XCTestCase {
     }
 
     /// A STATE AN ELEMENT WEARS HAS ITS CHANNEL from the moment it is worn, whatever its view reads: the host layer
-    /// walks it and tells the core every frame - a motion layout's phase, which no view draws, included.
+    /// animates it and tells the core every frame - a custom layout's phase, which no view draws, included.
     @MainActor
     func testAWornStateOpensItsChannelThoughNoViewReadsIt() throws {
         WornApplication.register()
@@ -160,8 +164,8 @@ final class DisplayCycleTests: XCTestCase {
 
         var worn: Set<Int32> = []
         func walk(_ element: MountedElement) {
-            for binding in element.driven.values where binding.kind == .property && binding.mode != .in {
-                worn.insert(binding.state)
+            for attachment in element.driven.values where attachment.door == .animated && attachment.direction != .in {
+                worn.insert(attachment.state)
             }
             element.children.forEach(walk)
         }
@@ -180,9 +184,9 @@ final class DisplayCycleTests: XCTestCase {
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.connectWindow()
         runtime.pump.turn()
-        let slider = try XCTUnwrap(runtime.tree.root?.first(id: .manual("slider")))
-        let up = try XCTUnwrap(runtime.tree.root?.first(id: .manual("up"))?.handler(.clicked))
-        let down = try XCTUnwrap(runtime.tree.root?.first(id: .manual("down"))?.handler(.clicked))
+        let slider = try XCTUnwrap(runtime.tree.root?.first(id: .named("slider")))
+        let up = try XCTUnwrap(runtime.tree.root?.first(id: .named("up"))?.handler(.clicked))
+        let down = try XCTUnwrap(runtime.tree.root?.first(id: .named("down"))?.handler(.clicked))
 
         runtime.pump.dispatch(up)
         clock.time = 100
@@ -197,13 +201,36 @@ final class DisplayCycleTests: XCTestCase {
         runtime.displayCycle.frame(now: 500)
         XCTAssertEqual(slider.number(.value) ?? .nan, 0.25, accuracy: 1e-9, "where the handler sent it")
     }
+
+    /// A toolkit's layout pass inside another keeps the outer pass's frame time until both return; then the
+    /// animations go on.
+    func testANestedLayoutPassKeepsTheOuterFramesTime() {
+        let runtime = HostRuntime.still()
+        var shown = 0.0
+        runtime.sidebarSlides.slide(1, from: 0, shown: true, following: .eased(.milliseconds(400), curve: .linear)) {
+            position, _ in shown = position
+        }
+        let cycle = runtime.displayCycle
+        cycle.advanceAnimations(now: 100, reducesMotion: false)
+        XCTAssertEqual(shown, 0.25, accuracy: 1e-9)
+        cycle.inLayoutPass {
+            cycle.inLayoutPass {
+                cycle.advanceAnimations(now: 150, reducesMotion: false)
+                XCTAssertEqual(shown, 0.25, accuracy: 1e-9)
+            }
+            cycle.advanceAnimations(now: 200, reducesMotion: false)
+            XCTAssertEqual(shown, 0.25, accuracy: 1e-9)
+        }
+        cycle.advanceAnimations(now: 300, reducesMotion: false)
+        XCTAssertEqual(shown, 0.75, accuracy: 1e-9)
+    }
 }
 
-/// A motion layout, whose element wears its phase and whose view draws none of it.
+/// A custom layout, whose element wears its phase and whose view draws none of it.
 private struct WornApplication: Application {
     var body: some Scene {
         WindowGroup {
-            MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+            Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                 Rectangle()
                     .fill(.red)
             } placements: { _, _ in [] }
@@ -219,14 +246,15 @@ private struct TravelApplication: Application {
 }
 
 private struct TravelPage: View {
-    @State(motion: .eased(.milliseconds(200), curve: .linear)) private var level = 0.0
+    @State private var level = 0.0
 
     var body: some View {
         VStack {
             Slider($level).id("slider")
-            Button("Up").onClicked { level = 1 }.id("up")
-            Button("Down").onClicked { level = 0.25 }.id("down")
+            Button("Up") { level = 1 }.id("up")
+            Button("Down") { level = 0.25 }.id("down")
         }
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $level)
     }
 }
 
@@ -238,24 +266,25 @@ private struct ReadTravelApplication: Application {
 }
 
 private struct ReadTravelPage: View {
-    @State(motion: .eased(.milliseconds(200), curve: .linear)) private var level = 0.0
-    @State private var room = Rect(0, 0, 0, 0)
+    @State private var level = 0.0
+    @State private var room = Rect(x: 0, y: 0, width: 0, height: 0)
 
     var body: some View {
         VStack {
             VStack {
                 Slider($level).id("slider")
-                Button("Up").onClicked { level = 1 }.id("up")
+                Button("Up") { level = 1 }.id("up")
             }
-            .frame(into: $room)
+            .samples(\.layoutFrame, into: $room)
             .id("read")
         }
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $level)
     }
 }
 
 /// An element's view a test lays out by hand, saying where it stands.
 @MainActor
-private final class LaidOut: FrameReporter {
+private final class LaidOut: ViewFrameReporter {
     let element: MountedElement
     unowned let runtime: HostRuntime
     var width = 100.0
@@ -295,9 +324,15 @@ private final class CountingPresenter: FramePresenter {
 
     func commitUserReports(now: Double) {}
 
-    func present(states: [Int32: HostStateValue], properties: [UInt64: Set<Prop>]) {
+    func present(states: [Int32: CarriedForm], properties: [UInt64: Set<PropertyKey>]) {
         walks += 1
     }
 
     func renderIfNeeded() {}
+
+    func mount(ofLayout slot: UInt64) -> UInt64? { nil }
+
+    func stepLayoutBodies() -> [UInt64] { [] }
+
+    var layoutBodiesMove: Bool { false }
 }

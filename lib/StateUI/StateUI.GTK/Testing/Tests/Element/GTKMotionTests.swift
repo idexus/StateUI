@@ -10,33 +10,33 @@ import XCTest
 
 @MainActor
 final class GTKMotionTests: XCTestCase {
-    func testTheTransitionSurfaceIsClosedAroundWhatTheHostPresents() {
+    func testTheTravelingPropertiesAreClosedAroundWhatTheHostPresents() {
         onUIThread {
-            XCTAssertTrue(GTKTransitionSurface.presents(.opacity, on: .text))
-            XCTAssertTrue(GTKTransitionSurface.presents(.translationX, on: .button))
-            XCTAssertTrue(GTKTransitionSurface.presents(.value, on: .slider))
-            XCTAssertTrue(GTKTransitionSurface.presents(StackContract.spacing.token, on: .vStack))
-            XCTAssertFalse(GTKTransitionSurface.presents(.value, on: .text))
-            XCTAssertTrue(GTKTransitionSurface.presents(.opacity, on: .switch), "every registered view")
-            XCTAssertFalse(GTKTransitionSurface.presents(.opacity, on: .map))
-            XCTAssertFalse(GTKTransitionSurface.presents(Prop("custom"), on: .text))
+            XCTAssertTrue(GTKTravelingProperties.presents(.opacity, on: .text))
+            XCTAssertTrue(GTKTravelingProperties.presents(.translationX, on: .button))
+            XCTAssertTrue(GTKTravelingProperties.presents(.value, on: .slider))
+            XCTAssertTrue(GTKTravelingProperties.presents(StackElementContract.spacing.token, on: .stack))
+            XCTAssertFalse(GTKTravelingProperties.presents(.value, on: .text))
+            XCTAssertTrue(GTKTravelingProperties.presents(.opacity, on: .toggle), "every registered view")
+            XCTAssertFalse(GTKTravelingProperties.presents(.opacity, on: .map))
+            XCTAssertFalse(GTKTravelingProperties.presents(PropertyKey("custom"), on: .text))
         }
     }
 
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onUIThread {
-            let clock = TestClock()
-            let host = GTKRenderer.bare(clock: clock)
-            var initial = HostPatch(id: .manual("label"), type: .text)
+            let clock = DriverClock()
+            let host = GTKRuntime.bare(clock: clock)
+            var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
 
-            var changed = HostPatch(id: .manual("label"), type: .text)
+            var changed = HostPatch(id: .named("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
-            let label = try XCTUnwrap(host.view(id: .manual("label")))
+            let label = try XCTUnwrap(host.view(id: .named("label")))
             XCTAssertEqual(label.drawnOpacity, 0.25, accuracy: GTKView.opacityStep)
 
             clock.now = 100
@@ -46,7 +46,7 @@ final class GTKMotionTests: XCTestCase {
             clock.now = 200
             host.frame()
             XCTAssertEqual(label.drawnOpacity, 0.75, accuracy: GTKView.opacityStep)
-            XCTAssertFalse(host.runtime.describedMotion.isActive)
+            XCTAssertFalse(host.runtime.describedMotions.isActive)
         }
     }
 
@@ -54,16 +54,16 @@ final class GTKMotionTests: XCTestCase {
     /// arrives at once: on its way it would write the sheet a rule a frame, and parse it whole each time.
     func testAControlsBackgroundArrivesAtOnceAddingNoRuleAFrame() {
         onUIThread {
-            let clock = TestClock()
-            let host = GTKRenderer.bare(clock: clock)
-            var initial = HostPatch(id: .manual("picture"), type: .image)
-            initial.properties[.background] = Color(red: 255, green: 0, blue: 0).propValue
+            let clock = DriverClock()
+            let host = GTKRuntime.bare(clock: clock)
+            var initial = HostPatch(id: .named("picture"), type: .image)
+            initial.properties[.background] = Color(red: 255, green: 0, blue: 0).memberValue
             host.apply(initial)
             let rules = GTKStyleSheet.ruleCount
 
-            var changed = HostPatch(id: .manual("picture"), type: .image)
-            changed.properties[.background] = Color(red: 0, green: 0, blue: 255).propValue
-            changed.transitions[.background] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+            var changed = HostPatch(id: .named("picture"), type: .image)
+            changed.properties[.background] = Color(red: 0, green: 0, blue: 255).memberValue
+            changed.describedMotions[.background] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
             for now in stride(from: 16.0, through: 240, by: 16) {
                 clock.now = now
@@ -71,28 +71,28 @@ final class GTKMotionTests: XCTestCase {
             }
 
             XCTAssertLessThanOrEqual(GTKStyleSheet.ruleCount, rules + 1, "a rule for each color on its way")
-            XCTAssertFalse(GTKTransitionSurface.presents(.background, on: .image))
-            XCTAssertFalse(GTKTransitionSurface.presents(.tint, on: .checkBox))
-            XCTAssertTrue(GTKTransitionSurface.presents(.background, on: .vStack), "a layout draws its own box")
+            XCTAssertFalse(GTKTravelingProperties.presents(.background, on: .image))
+            XCTAssertFalse(GTKTravelingProperties.presents(.tint, on: .toggle))
+            XCTAssertTrue(GTKTravelingProperties.presents(.background, on: .stack), "a layout draws its own box")
         }
     }
 
-    /// A state carried on a journey to a control's background, room or words' size writes the host's style sheet no
+    /// A state animated on a control's background, room or words' size writes the host's style sheet no
     /// rule a frame: a class on its way would be a rule a frame, the sheet parsed whole each time.
-    func testAJourneyToAControlsBoxAddsNoRuleAFrame() throws {
+    func testAMovementToAControlsBoxAddsNoRuleAFrame() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let fill = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
             let room = State(wrappedValue: Insets(0))
             let size = State(wrappedValue: 12.0)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
-                    Text("moving").background(fill.projectedValue).padding(room.projectedValue).fontSize(size.projectedValue)
-                    Button("Go").onClicked {
-                        let motion = Motion.eased(.milliseconds(200), curve: .linear)
-                        _ = fill.projectedValue.journey.move(to: Color(red: 0, green: 0, blue: 255), motion)
-                        _ = room.projectedValue.journey.move(to: Insets(24), motion)
-                        _ = size.projectedValue.journey.move(to: 24, motion)
+                    Text("moving").background(fill.projectedValue).padding(room.projectedValue).font(size: size.projectedValue)
+                    Button("Go") {
+                        let motion = MotionLaw.eased(.milliseconds(200), curve: .linear)
+                        _ = try XCTUnwrap(fill.projectedValue.motionChannel).move(to: Color(red: 0, green: 0, blue: 255), motion)
+                        _ = try XCTUnwrap(room.projectedValue.motionChannel).move(to: Insets(24), motion)
+                        _ = try XCTUnwrap(size.projectedValue.motionChannel).move(to: 24, motion)
                     }
                 }
             }
@@ -108,19 +108,18 @@ final class GTKMotionTests: XCTestCase {
         }
     }
 
-    /// A state carried on a journey to a bar's color writes the host's style sheet no rule a frame.
-    func testAJourneyToABarsColorAddsNoRuleAFrame() throws {
+    /// A state animated on a bar's color writes the host's style sheet no rule a frame.
+    func testAMovementToABarsColorAddsNoRuleAFrame() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let bar = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                    Button("Go")
-                        .onClicked {
-                            _ = bar.projectedValue.journey.move(
-                                to: Color(red: 0, green: 0, blue: 255), .eased(.milliseconds(200), curve: .linear))
-                        }
-                        .pageTitle("Notes")
+                    Button("Go") {
+                        _ = try XCTUnwrap(bar.projectedValue.motionChannel).move(
+                            to: Color(red: 0, green: 0, blue: 255), .eased(.milliseconds(200), curve: .linear))
+                    }
+                    .pageTitle("Notes")
                 } destination: { _ in
                     Text("Note")
                 }
@@ -140,35 +139,35 @@ final class GTKMotionTests: XCTestCase {
 
     func testLessMotionPutsThePropertyAtItsValueAtOnce() throws {
         try onUIThread {
-            let host = GTKRenderer.bare(clock: TestClock(), reducesMotion: true)
-            var initial = HostPatch(id: .manual("label"), type: .text)
+            let host = GTKRuntime.bare(clock: DriverClock(), reducesMotion: true)
+            var initial = HostPatch(id: .named("label"), type: .text)
             initial.properties[.opacity] = .number(0.25)
             host.apply(initial)
 
-            var changed = HostPatch(id: .manual("label"), type: .text)
+            var changed = HostPatch(id: .named("label"), type: .text)
             changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
+            changed.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
             host.apply(changed)
 
-            XCTAssertEqual(try XCTUnwrap(host.view(id: .manual("label"))).drawnOpacity, 0.75, accuracy: GTKView.opacityStep)
+            XCTAssertEqual(try XCTUnwrap(host.view(id: .named("label"))).drawnOpacity, 0.75, accuracy: GTKView.opacityStep)
             XCTAssertFalse(host.runtime.animator.isMoving)
         }
     }
 
     /// One state, one channel: both sliders stand at the same value on every frame, and the waiter hears the arrival.
-    func testAJourneyMovesEveryBoundControlOnTheSameFrames() throws {
+    func testAChannelMovesEveryBoundControlOnTheSameFrames() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let level = State(wrappedValue: 0.0)
             let arrived = State(wrappedValue: false)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     Text(arrived.wrappedValue ? "arrived" : "away")
                     Slider(level.projectedValue)
                     Slider(level.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await level.projectedValue.journey.move(to: 1, .eased(.milliseconds(200), curve: .linear)).arrived()
-                        arrived.wrappedValue = true
+                    Button("Go", policy: .ignoreWhileRunning) {
+                        let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
+                        arrived.wrappedValue = result == .reached
                     }
                 }
             }
@@ -190,18 +189,18 @@ final class GTKMotionTests: XCTestCase {
     }
 
     /// A stepper bound to a state on its way shows its steps on the way, frame by frame with the slider the state
-    /// moves too: only what GTK paints at rest waits for the journey to land.
-    func testAStepperOnAStatesJourneyShowsItsStepsOnTheWay() throws {
+    /// moves too: only what GTK paints at rest waits for the movement to land.
+    func testAStepperOnAStatesChannelShowsItsStepsOnTheWay() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let count = State(wrappedValue: 2.0)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     Stepper(count.projectedValue).minimum(0).maximum(10).step(2)
                     Slider(count.projectedValue).minimum(0).maximum(10)
-                    Button("Far").onClicked(policy: .ignoreWhileRunning) {
-                        try await count.projectedValue.journey.move(to: 9.2, .eased(.milliseconds(400), curve: .linear))
-                            .arrived()
+                    Button("Far", policy: .ignoreWhileRunning) {
+                        try await XCTUnwrap(count.projectedValue.motionChannel).move(to: 9.2, .eased(.milliseconds(400), curve: .linear))
+                            .result()
                     }
                 }
             }
@@ -226,7 +225,7 @@ final class GTKMotionTests: XCTestCase {
     /// and a step down the height twice as long.
     func testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("turned")
                         .width(100)
@@ -254,15 +253,15 @@ final class GTKMotionTests: XCTestCase {
         }
     }
 
-    func testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames() throws {
+    func testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let offset = State(wrappedValue: 0.0)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await offset.projectedValue.journey.move(to: 100, .eased(.milliseconds(200), curve: .linear)).arrived()
+                    Button("Go", policy: .ignoreWhileRunning) {
+                        try await XCTUnwrap(offset.projectedValue.motionChannel).move(to: 100, .eased(.milliseconds(200), curve: .linear)).result()
                     }
                 }
             }
@@ -284,28 +283,26 @@ final class GTKMotionTests: XCTestCase {
     /// draws a transform of no known kind as hot pink.
     func testAMovedViewDrawsItsOwnColor() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ZStack {
                         Rectangle()
                             .fill(.red)
                             .width(20)
                             .height(20)
-                            .horizontalAlignment(.start)
-                            .verticalAlignment(.start)
+                            .alignment(horizontal: .start, vertical: .top)
                             .translationX(30).translationY(30)
                         Rectangle()
                             .fill(.blue)
                             .width(20)
                             .height(20)
-                            .horizontalAlignment(.start)
-                            .verticalAlignment(.start)
+                            .alignment(horizontal: .start, vertical: .top)
                             .translationX(60).rotation(45)
                     }.width(100).height(100).id("room")
-                }.horizontalAlignment(.start).verticalAlignment(.start)
+                }.alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
-            let room = try XCTUnwrap(host.view(id: .manual("room")))
+            let room = try XCTUnwrap(host.view(id: .named("room")))
 
             XCTAssertEqual(room.pixels(at: [(40, 40)]), [0xFFFF_0000], "moved")
             XCTAssertEqual(room.pixels(at: [(70, 10)]), [0xFF00_00FF], "moved and turned")

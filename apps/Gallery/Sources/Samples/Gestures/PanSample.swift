@@ -12,7 +12,7 @@ struct PanSample: SampleContent, ExampleContent {
     @State private var snaps = true
 
     /// What the box does as it is let go: stays, springs home, or glides on
-    /// - the last two at the hand's speed.
+    /// from the hand's speed.
     @State private var letting = "Stays"
     static let lettings = ["Stays", "Springs home", "Glides on"]
 
@@ -24,6 +24,10 @@ struct PanSample: SampleContent, ExampleContent {
     /// Where the hand holds the box, in the box's own points - driven words, so
     /// a report writes them without a render.
     @State private var held = "Hold the box"
+
+    /// How far the box has got, in words an engine sampling both states
+    /// writes on the host's frames.
+    @State private var moved = "Moved 0, 0"
     // listing: end
 
     static let id = "pan"
@@ -39,8 +43,8 @@ struct PanSample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             // The box is moved by DRIVEN states, so a drag builds nothing: the
-            // reading below is a CONVERSION of the same two, and the switch is
-            // handed its state - this stands at one build.
+            // reading below is written by an engine sampling the same two,
+            // and the switch is handed its state - this stands at one build.
             DebugInfoLabel()
 
             // A fixed box for it to move inside, so the layout does not follow
@@ -51,8 +55,7 @@ struct PanSample: SampleContent, ExampleContent {
                     .cornerRadius(10)
                     .width(64)
                     .height(64)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
+                    .alignment(horizontal: .center, vertical: .center)
                     // DRIVEN, both of them: the host reads the translation off
                     // the state every frame, and no report renders anything.
                     .translationX($liveX)
@@ -63,30 +66,29 @@ struct PanSample: SampleContent, ExampleContent {
                         held = "Held at \(Int(update.at.x)), \(Int(update.at.y)) of the box"
                         switch update.phase {
                         case .changed:
-                            follow(panX + update.total.x, panY + update.total.y)
+                            try follow(panX + update.total.x, panY + update.total.y)
                         case .ended where letting == "Springs home":
-                            // The hand's speed is the box's as it lets go: it
-                            // goes on that way, and the spring brings it home.
+                            // Let go, a spring brings it home from where the
+                            // hand left it.
                             (panX, panY) = (0, 0)
-                            $liveX.journey.velocity = update.velocity.x
-                            $liveY.journey.velocity = update.velocity.y
-                            $liveX.journey.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
-                            $liveY.journey.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
+                            try $liveX.motionChannel?.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
+                            try $liveY.motionChannel?.move(to: 0, .spring(response: .milliseconds(600), damping: 0.5))
                         case .ended where letting == "Glides on":
-                            // It glides on from the hand's speed to where that
-                            // throw carries it, kept inside the box.
-                            let glide = Motion.glide(longest: .milliseconds(900))
-                            $liveX.journey.velocity = update.velocity.x
-                            $liveY.journey.velocity = update.velocity.y
-                            panX = min(max($liveX.journey.reach(glide), -140), 140)
-                            panY = min(max($liveY.journey.reach(glide), -60), 60)
-                            $liveX.journey.move(to: panX, glide)
-                            $liveY.journey.move(to: panY, glide)
+                            // It goes on from the hand's speed. A cubic-out
+                            // movement sets out three times as fast as it
+                            // averages, so one a third of the speed's way long
+                            // leaves at the hand's speed and slows to rest -
+                            // kept inside the box.
+                            let seconds = 0.9
+                            panX = min(max(panX + update.total.x + update.velocity.x * seconds / 3, -140), 140)
+                            panY = min(max(panY + update.total.y + update.velocity.y * seconds / 3, -60), 60)
+                            try $liveX.motionChannel?.move(to: panX, .eased(.seconds(seconds)))
+                            try $liveY.motionChannel?.move(to: panY, .eased(.seconds(seconds)))
                         case .ended:
-                            panX = $liveX.journey.value
-                            panY = $liveY.journey.value
+                            panX += update.total.x
+                            panY += update.total.y
                         case .cancelled:
-                            follow(panX, panY)
+                            try follow(panX, panY)
                         case .began:
                             break
                         }
@@ -98,56 +100,58 @@ struct PanSample: SampleContent, ExampleContent {
             .shape(.roundedRectangle(10))
             .height(200)
 
-            // Two states into one conversion: the host works the words out
-            // from where the box HAS GOT TO, on its own frames.
-            Text(.multi($liveX.journey, $liveY.journey).convert { x, y in
-                    "Moved \(Int(x.value)), \(Int(y.value))"
-                })
-                .fontSize(15)
-                .horizontalTextAlignment(.center)
+            // Two states sampled by one engine: before each frame is shown
+            // it is handed where the box HAS GOT TO - both samples of that
+            // one frame - and writes the words.
+            Text($moved)
+                .font(.size(15))
+                .textAlignment(horizontal: .center)
+                .engine(sampling: $liveX, $liveY) { _, x, y in
+                    moved = "Moved \(Int(x.value)), \(Int(y.value))"
+                    return .wait
+                }
 
             Text($held)
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .accessibilityIdentifier("pan.held")
 
             SwitchRow("The drag snaps", $snaps)
             // What the box does as the hand lets it go.
             Picker(Self.lettings, selection: $letting) { $0 }
                 .accessibilityLabel("Let go")
-                .presentation(.segmented)
+                .kind(.segmented)
 
-            Button("Put it back")
-                .horizontalAlignment(.center)
-                // A SETPOINT, so the box TRAVELS home from wherever it was
-                // left - the same two states, written the other way.
-                .onClicked {
-                    panX = 0
-                    panY = 0
-                    liveX = 0
-                    liveY = 0
-                }
+            Button("Put it back", action: putItBack)
+                .alignment(horizontal: .center)
+            // A SETPOINT, so the box TRAVELS home from wherever it was
+            // left - the same two states, written the other way.
         }
         .spacing(12)
 
     }
 
+    private func putItBack() {
+        panX = 0
+        panY = 0
+        liveX = 0
+        liveY = 0
+    }
+
     /// The box under the finger.
     ///
-    /// A READING WRITTEN ON EVERY REPORT IS A SNAP, and the snap is
-    /// `$liveX.journey.snap(to:)` - here, going nowhere, standing still.
-    /// Writing `$liveX.journey.value` alone would move the box and leave the
-    /// destination where it was, so `Put it back` would have nothing to
-    /// change. The state itself is where it is GOING, so writing THAT on every
-    /// report starts a fresh little journey the next report interrupts, which
-    /// is the lag the switch is here to show.
-    private func follow(_ x: Double, _ y: Double) {
+    /// A READING WRITTEN ON EVERY REPORT IS PUT THERE AT ONCE, through the
+    /// channel with `.none` - here, going nowhere, standing still. The state
+    /// itself is where it is GOING, so writing THAT on every report starts a
+    /// fresh little movement the next report interrupts, which is the lag the
+    /// switch is here to show.
+    private func follow(_ x: Double, _ y: Double) throws {
         if snaps {
-            // HERE, GOING NOWHERE, STANDING STILL - all three, so that
-            // `Put it back` has a destination to change.
-            $liveX.journey.snap(to: x)
-            $liveY.journey.snap(to: y)
+            // HERE, GOING NOWHERE, STANDING STILL - so that `Put it back` has
+            // a destination to change.
+            try $liveX.motionChannel?.move(to: x, .none)
+            try $liveY.motionChannel?.move(to: y, .none)
         } else {
             liveX = x
             liveY = y
@@ -161,30 +165,30 @@ struct PanSample: SampleContent, ExampleContent {
                 + "the last report - which is why the changed case adds them to "
                 + "where the view was, and the ended case is what commits "
                 + "the move.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Each report says how fast the hand goes, `velocity`, "
-                + "a second - at the end, as fast as it lifted. `Springs home` and `Glides "
-                + "on` hand that to the box's journey as it lets go: a spring brings it "
-                + "back, or a glide carries it to where `journey.reach(_:)` says the throw "
-                + "would land.")
-                .fontSize(12)
+                + "a second - at the end, as fast as it lifted. `Springs home` sends the "
+                + "box back on a spring. `Glides on` sends it a third of that speed's way "
+                + "on, on a cubic-out movement, which sets out at the hand's speed and "
+                + "slows to rest.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("`The drag snaps` is the whole lesson, and on a walked state it is "
-                + "the choice of which part to write. `$liveX.journey.snap(to:)` puts "
+            Text("`The drag snaps` is the whole lesson, and on an animated state it is "
+                + "the choice of how to write. `$liveX.motionChannel?.move(to: x, .none)` puts "
                 + "the box under the finger, going nowhere, standing still. The state "
                 + "itself is where it is GOING, so writing that on every report starts "
-                + "a journey the next report interrupts - turn the switch off and the "
+                + "a movement the next report interrupts - turn the switch off and the "
                 + "box trails the hand.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`Put it back` writes the states instead, which is the same two "
                 + "states written the other way: the box travels home rather than "
                 + "jumping there.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("Nothing on this page is described while the box moves. The "
@@ -192,7 +196,7 @@ struct PanSample: SampleContent, ExampleContent {
                 + "converted text over the same two states - so a drag of a hundred "
                 + "reports costs "
                 + "a hundred pieces of arithmetic and no renders.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

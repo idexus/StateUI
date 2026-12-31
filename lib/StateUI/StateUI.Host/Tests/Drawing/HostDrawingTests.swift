@@ -24,7 +24,7 @@ final class HostDrawingTests: XCTestCase {
             Draw.text("one", x: 0, y: 0, width: 50, height: 20, horizontalAlignment: .center),
             Draw.saveGraphics(),
             Draw.translate(3, 4),
-            Draw.text("two", x: 5, y: 6, width: 7, height: 8, verticalAlignment: .end),
+            Draw.text("two", x: 5, y: 6, width: 7, height: 8, verticalAlignment: .bottom),
             Draw.restoreGraphics(),
         ], wordsSize: 14)
 
@@ -35,10 +35,10 @@ final class HostDrawingTests: XCTestCase {
             13,
             11, Int32(outline.count),
             16, Int32(wedge.count),
-            17, TextEdge.center.rawValue, TextAlignment.start.rawValue, 0,
+            17, TextSide.center.rawValue, TextAlignment.start.rawValue, 0,
             21,
             18,
-            17, TextEdge.left.rawValue, TextAlignment.end.rawValue, 1,
+            17, TextSide.left.rawValue, TextAlignment.end.rawValue, 1,
             22,
         ])
         XCTAssertEqual(drawing.numbers, [
@@ -56,8 +56,8 @@ final class HostDrawingTests: XCTestCase {
     /// An instruction whose values do not read whole - too few, not finite, not the kind asked - is left out, and
     /// the rest keep their places.
     func testAnInstructionThatDoesNotReadWholeIsLeftOut() throws {
-        let short = try XCTUnwrap(DrawCommand(propValue: .values([.enumeration(12), .number(1), .number(2)])))
-        let untold = try XCTUnwrap(DrawCommand(propValue: .values([.enumeration(0), .number(1)])))
+        let short = try XCTUnwrap(DrawCommand(memberValue: .values([.enumeration(12), .number(1), .number(2)])))
+        let untold = try XCTUnwrap(DrawCommand(memberValue: .values([.enumeration(0), .number(1)])))
         let drawing = HostDrawing([
             short,
             Draw.fillRectangle(x: .infinity, y: 0, width: 1, height: 1),
@@ -70,12 +70,17 @@ final class HostDrawingTests: XCTestCase {
         XCTAssertEqual(drawing.strings, [])
     }
 
-    /// A path crosses as the count of its curves, and each curve as its kind and points - an arc as cubics; words
-    /// that are no path are left out, as every record that does not read whole.
     func testAPathCrossesAsItsCurves() throws {
-        let data = "M 0 0 L 10 0 A 10 10 0 0 1 20 10 Z"
-        let curves = try XCTUnwrap(HostPath(svg: data)).arcsAsCubics
-        let drawing = HostDrawing([Draw.fillPath(data), Draw.strokePath("not a path")], wordsSize: nil)
+        let data = PathGeometry(from: .zero) { path in
+            path.line(to: Point(x: 10, y: 0))
+            path.arc(to: Point(x: 20, y: 10), radii: Size(width: 10, height: 10), size: .small, sweep: .clockwise)
+            path.close()
+        }
+        let curves = data.arcsAsCubics
+        let malformed = try XCTUnwrap(DrawCommand(memberValue: .values([.enumeration(11), .values([])])))
+        let drawing = HostDrawing([Draw.fillPath(data), malformed], wordsSize: nil)
+        XCTAssertTrue(drawing.strings.isEmpty)
+        XCTAssertNil(CanvasInstruction(.values([.enumeration(11), data.memberValue, .nothing])))
 
         XCTAssertEqual(drawing.ints, [16, Int32(curves.count)])
         XCTAssertEqual(Array(drawing.numbers.prefix(6)), [0, 0, 0, 1, 10, 0])

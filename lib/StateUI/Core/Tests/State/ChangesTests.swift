@@ -14,7 +14,7 @@ private struct Watcher: View {
 
     var body: some View {
         VStack {
-            Button("Bump").onClicked { count += 1 }
+            Button("Bump") { count += 1 }
         }
         .onChanged(count) { log.lines.append("moved") }
     }
@@ -123,7 +123,7 @@ final class ChangesTests: XCTestCase {
         // A different node type at the same position replaces the control -
         // and a replaced element has nothing to have changed FROM.
         renders.render(
-            HStack { Text("x") }.onChanged(2) { log.lines.append("fired") }.node)
+            Grid { Text("x") }.onChanged(2) { log.lines.append("fired") }.node)
 
         XCTAssertTrue(log.lines.isEmpty, "a replaced element fired as though it continued")
     }
@@ -211,14 +211,14 @@ final class ChangesTests: XCTestCase {
         XCTAssertEqual(log.lines, ["user 7", "user 0"], "the value moved twice, once as the branch changed")
     }
 
-    /// A watch written on a group stands on its anchor, holding whichever branch of the `if/else` it holds shows.
-    func testAWatchOnAGroupKeepsWatchingAcrossItsBranches() {
+    /// A watch written on a view scope stands on its anchor, holding whichever branch of the `if/else` it holds shows.
+    func testAWatchOnAViewScopeKeepsWatchingAcrossItsBranches() {
         let renders = Renders()
         let log = Log()
 
         func tree(_ signedIn: Bool, _ user: Int?) -> Node {
             VStack {
-                Group {
+                ViewScope {
                     if signedIn { HStack { Text("reader") } } else { VStack { Text("sign in") } }
                 }
                 .onChanged(user) { log.lines.append("user \(user ?? 0)") }
@@ -230,8 +230,8 @@ final class ChangesTests: XCTestCase {
         renders.render(tree(true, 7))
         renders.render(tree(false, nil))
 
-        XCTAssertEqual(first.children.map(\.type), [.anchor], "the group stands as its anchor")
-        XCTAssertEqual(first.children.first?.children.map(\.type), [.vStack], "holding the branch shown")
+        XCTAssertEqual(first.children.map(\.type), [.anchor], "the scope stands as its anchor")
+        XCTAssertEqual(first.children.first?.children.map(\.type), [.stack], "holding the branch shown")
         XCTAssertEqual(log.lines, ["user 7", "user 0"], "the value moved twice, once as the branch changed")
     }
 
@@ -300,7 +300,7 @@ final class ChangesTests: XCTestCase {
         XCTAssertFalse(Renderer.shared.pendingChanges.isEmpty, """
             the handler's state write was swallowed by the render that fired it \
             - it must land AFTER the render's bookkeeping clears, so it asks for \
-            the next one. See Changes.swift.
+            the next one. See ModifiableElement+Changes.swift.
             """)
 
         Renderer.shared.clearInvalidation()
@@ -400,7 +400,7 @@ final class ChangesTests: XCTestCase {
 
         // What the host writes when a scroll - a gliding one included - moves
         // the offset. Nothing fires yet: no render has compared anything.
-        slid(offset.number, to: Point(0, 250))
+        slid(offset.number, to: Point(x: 0, y: 250))
         XCTAssertEqual(offset.wrappedValue.y, 250)
         XCTAssertTrue(log.lines.isEmpty, "the watch fired before any render compared")
 
@@ -423,7 +423,7 @@ final class ChangesTests: XCTestCase {
         renders.render(VStack { ScrollView { Text("long") }.scrollOffset(offset.projectedValue) }.node)
 
         Renderer.shared.clearInvalidation()
-        slid(offset.number, to: Point(0, 250))
+        slid(offset.number, to: Point(x: 0, y: 250))
 
         XCTAssertEqual(offset.wrappedValue.y, 250)
         XCTAssertTrue(Renderer.shared.needsRender, "the body that reads the offset is asked")
@@ -439,7 +439,7 @@ final class ChangesTests: XCTestCase {
         let offset = State(Point.zero)
 
         renders.render(VStack { ScrollView { Text("wide") }.scrollOffset(offset.projectedValue) }.node)
-        slid(offset.number, to: Point(120, 40))
+        slid(offset.number, to: Point(x: 120, y: 40))
 
         XCTAssertEqual(offset.wrappedValue.x, 120, "the horizontal half did not reach its state")
         XCTAssertEqual(offset.wrappedValue.y, 40, "the vertical half did not reach its state")
@@ -456,11 +456,11 @@ final class ChangesTests: XCTestCase {
     @MainActor
     func testAChangeHandlerMayAwaitAnAct() async throws {
         let renders = Renders()
-        let card = Aim(TextField.self)
+        let card = Control<TextField>()
         let finished = State(false)
 
         func tree(_ value: Int) -> Node {
-            VStack { TextField("\(value)").id("card").aim(card) }
+            VStack { TextField("\(value)").id("card").control(card) }
                 .onChanged(value, policy: .cancelPrevious) { finished.wrappedValue = try await card.focus() }
                 .node
         }

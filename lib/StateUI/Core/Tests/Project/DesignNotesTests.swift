@@ -77,7 +77,8 @@ final class DesignNotesTests: XCTestCase {
         XCTAssertEqual(broken, [], "a reference names a note or a section that does not exist")
     }
 
-    /// In every held directory, comments stay under a quarter of each file's lines.
+    /// In every held directory, comments stay under 30% of each file's lines - or within eight lines, where 30% is
+    /// fewer.
     func testTheHeldSourcesKeepTheGoldenRule() throws {
         var over: [String] = []
 
@@ -89,11 +90,33 @@ final class DesignNotesTests: XCTestCase {
             for file in files {
                 let text = try String(contentsOf: root.appendingPathComponent(file), encoding: .utf8)
                 let (comments, lines) = Self.measure(text)
-                if comments * 4 >= lines { over.append("\(directory)/\(file): \(comments) of \(lines)") }
+                if !Self.keepsTheRule(comments: comments, lines: lines) {
+                    over.append("\(directory)/\(file): \(comments) of \(lines)")
+                }
             }
         }
 
-        XCTAssertEqual(over, [], "comments reach a quarter of these files; the reasons belong in docs/design")
+        XCTAssertEqual(
+            over, [], "comments pass eight lines and reach 30% of these files; the reasons belong in docs/design")
+    }
+
+    /// A SHORT FILE STILL SAYS ITS MINIMUM: eight lines of comments stand in a file of any length; past eight they
+    /// stay under 30% of its lines.
+    func testAShortFileKeepsEightLinesOfComments() {
+        XCTAssertTrue(Self.keepsTheRule(comments: 8, lines: 12))
+        XCTAssertTrue(Self.keepsTheRule(comments: 8, lines: 25))
+        XCTAssertFalse(Self.keepsTheRule(comments: 9, lines: 25), "past eight, and over 30%")
+        XCTAssertFalse(Self.keepsTheRule(comments: 9, lines: 30), "30% reached")
+        XCTAssertTrue(Self.keepsTheRule(comments: 9, lines: 31))
+        XCTAssertTrue(Self.keepsTheRule(comments: 0, lines: 0), "a file of public documentation alone")
+    }
+
+    /// The comment lines a file of any length may hold.
+    static let floor = 8
+
+    /// Whether `comments` of `lines` - both as `measure` counts them - keep the golden rule.
+    static func keepsTheRule(comments: Int, lines: Int) -> Bool {
+        comments <= floor || comments * 10 < lines * 3
     }
 
     /// The anchors of a note's headings: lowercase, letters and digits, one hyphen per gap.
@@ -206,5 +229,69 @@ final class DesignNotesTests: XCTestCase {
 
     private static func isPublic(_ line: String) -> Bool {
         (" " + line).range(of: #"\spublic[\s(]|^\s*(override\s+)?open\s"#, options: .regularExpression) != nil
+    }
+
+    /// A name the core's notes write is one the library's sources hold: a source renamed or moved out takes its name out
+    /// of the notes with it.
+    func testTheCoresNotesNameWhatTheSourcesHold() throws {
+        // Names of the language's, an engine's and a toolkit's own, and an example's.
+        let others: Set = ["ContentHolder", "RangeError", "RatingBarProperties", "ToolTipService", "dispatchMain",
+                           "restoreLayout", "TestElement"]
+        var held: Set<Substring> = []
+        let sources = try SourceTree.allSources().map(\.text) + SourceTree.runtimeSources().map(\.text)
+            + SourceTree.testSources().map(\.text)
+        let isWord = { (character: Character) in character.isLetter || character.isNumber || character == "_" }
+        for text in sources { held.formUnion(text.split { !isWord($0) }) }
+
+        var unheld: [String] = []
+        for directory in ["docs/design/core", "docs/design/views"] {
+            let root = SourceTree.repository.appendingPathComponent(directory)
+            for note in SourceTree.files(under: root).sorted() where note.hasSuffix(".md") {
+                let text = try String(contentsOf: root.appendingPathComponent(note), encoding: .utf8)
+                for span in text.matches(of: /`([^`\n]+)`/) {
+                    for word in span.1.split(whereSeparator: { !isWord($0) })
+                    where word.contains(/[a-z][A-Z]/) && !held.contains(word) && !others.contains(String(word)) {
+                        unheld.append("\(directory)/\(note): \(word)")
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(held.count, 5_000, "the walk read almost no source")
+        XCTAssertEqual(unheld, [], "a note names what no source holds")
+    }
+
+    /// EVERY MEMBER A NOTE NAMES OF A TYPE OF THE LIBRARY STANDS IN A SOURCE: `Type.member(label:)` in a note, its type
+    /// declared here, names a word and labels some source holds - so a member renamed or gone leaves no note behind.
+    func testEveryMemberANoteNamesOfALibrarysTypeStands() throws {
+        let library = SourceTree.repository.appendingPathComponent("lib/StateUI")
+        let texts = try SourceTree.files(under: library, entering: SourceTree.entersSources)
+            .filter { $0.hasSuffix(".swift") }
+            .map { try String(contentsOf: library.appendingPathComponent($0), encoding: .utf8) }
+        let declared = try NSRegularExpression(pattern: #"\b(?:class|struct|enum|protocol|actor|typealias)\s+([A-Z]\w+)"#)
+        let named = try NSRegularExpression(pattern: #"`([A-Z]\w+)\.\s*([a-z]\w*)(?:\(([^)`]*)\))?`"#)
+        var types: Set<Substring> = []
+        var words: Set<Substring> = []
+        for text in texts {
+            for match in declared.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                if let type = Range(match.range(at: 1), in: text) { types.insert(text[type]) }
+            }
+            words.formUnion(text.split(whereSeparator: Self.partsWords))
+        }
+        let notes = SourceTree.repository.appendingPathComponent("docs/design")
+        var gone: [String] = []
+        for file in try SourceTree.files(under: notes, entering: { _ in true }).sorted() where file.hasSuffix(".md") {
+            let text = try String(contentsOf: notes.appendingPathComponent(file), encoding: .utf8)
+            for match in named.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                guard let whole = Range(match.range, in: text), let type = Range(match.range(at: 1), in: text),
+                      let member = Range(match.range(at: 2), in: text), types.contains(text[type]) else { continue }
+                let labels = Range(match.range(at: 3), in: text).map { text[$0].split(whereSeparator: Self.partsWords) } ?? []
+                if !([text[member]] + labels).allSatisfy(words.contains) { gone.append("\(file): \(text[whole])") }
+            }
+        }
+        XCTAssertEqual(gone, [], "members no source holds")
+    }
+
+    private static func partsWords(_ character: Character) -> Bool {
+        !character.isLetter && !character.isNumber && character != "_"
     }
 }

@@ -307,6 +307,16 @@ final class StateUIEnvironment {
         return timeZone.getOffset(noon.getTimeInMillis()) / 60000;
     }
 
+    /** How many seconds the device's zone is from UTC at `second` since 1970. */
+    static int utcOffsetAt(long second) {
+        return TimeZone.getDefault().getOffset(second * 1000) / 1000;
+    }
+
+    /** The theme's primary words color, as ARGB: what words no color is given for stand in. */
+    static int words(Context context) {
+        return StateUIViews.primaryWords(context).getDefaultColor();
+    }
+
     /** The theme's accent, as ARGB: from Android 12 the color the system draws from the wallpaper. */
     static int accent(Context context) {
         TypedValue value = new TypedValue();

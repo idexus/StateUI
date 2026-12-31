@@ -2,7 +2,7 @@
 
 `ItemsView` shows items with the platform's own collection. StateUI says which
 items there are and builds the one the platform asks for; the platform
-scrolls them, holds each in a cell it reuses, lets the user choose and open
+scrolls them, holds each in a cell it reuses, lets the user select and open
 one, and tells assistive technology about them. Nothing of StateUI's own
 virtualization stands inside the platform's.
 
@@ -32,8 +32,10 @@ Sections reserve their previous names just as items do.
 
 The same authored value twice is invalid data and is reported. The book
 keeps the token of each occurrence in writing order so that collision handling
-is stable as other names leave. This does not distinguish equal authored
-values semantically: selection and scrolling still name the first occurrence.
+is stable as other names leave. Only a unique occurrence can be selected,
+activated, reported as visible or scrolled to. A selection report containing
+an ambiguous row is refused as a whole. Unknown tokens are skipped so
+the remaining valid selection still lands.
 A new occurrence uses the first occurrence's token with a group separator and
 an unused suffix. Two unequal values with equal descriptions remain distinct.
 
@@ -53,7 +55,7 @@ converting an authored ID to text cannot reconstruct one.
 ## Built when a cell asks
 
 The element's children are the entries within reach of the host's cells, and
-no others. The host says which in an event, `realizedChanged`, whose identities
+no others. The host says which in an event, `itemsReachChanged`, whose identities
 the ItemsView - a composed view - writes into a `@State` of its own; the
 next render reconciles the children to them. The host layer sends the event
 and renders at once, so the platform's synchronous call for a cell finds the

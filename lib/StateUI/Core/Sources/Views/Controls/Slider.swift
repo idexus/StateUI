@@ -35,8 +35,9 @@ public struct Slider: ElementView, TintElement, FocusElement, PressElement, Rang
     ///     Slider($volume)
     ///
     /// An assignment (`volume = 1`) animates the thumb there under the
-    /// element's motion; `$volume.journey` reads where the thumb is, and
-    /// `try await $volume.journey.move(to: 1).arrived()` waits for the arrival.
+    /// state's law; `.samples(\.value) { … }` reads where the thumb is, and
+    /// `try await $volume.motionChannel?.move(to: 1).result()` waits for the
+    /// arrival.
     public init(_ state: Binding<Double>) {
         self = Slider().value(state)
     }
@@ -46,9 +47,9 @@ public struct Slider: ElementView, TintElement, FocusElement, PressElement, Rang
         setValue(RangeElementContract.value, value)
     }
 
-    /// The thumb's value from a state, carried by the host as a journey.
+    /// The thumb's value from a state the host animates on its channel.
     func value(_ state: Binding<Double>) -> Modified {
-        journey(RangeElementContract.value.token, by: state)
+        animated(RangeElementContract.value.token, by: state)
     }
 }
 

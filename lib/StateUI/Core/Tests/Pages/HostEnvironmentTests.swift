@@ -75,12 +75,12 @@ final class HostEnvironmentTests: XCTestCase {
     /// that reads as a fact - and so does a charge where no battery stands.
     func testWhatTheHostHasNotSaidIsNone() {
         XCTAssertNil(Battery().chargeLevel)
-        XCTAssertNil(LocaleInfo().language)
+        XCTAssertNil(UserLocale().language)
         let display = DeviceDisplay()
         XCTAssertEqual([display.width, display.height, display.density, display.refreshRate], [nil, nil, nil, nil])
 
         HostBoundary.setBatteryInfo(HostBatteryInfo(
-            chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaverStatus: .off))
+            chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaver: .off))
         XCTAssertNil(StandardEnvironment.device.battery.chargeLevel)
     }
 
@@ -91,9 +91,9 @@ final class HostEnvironmentTests: XCTestCase {
         StandardEnvironment.device.battery.chargeLevel = nil
         StandardEnvironment.device.battery.state = .unknown
         StandardEnvironment.device.battery.powerSource = .unknown
-        StandardEnvironment.device.battery.energySaverStatus = .unknown
+        StandardEnvironment.device.battery.energySaver = .unknown
         StandardEnvironment.device.connectivity.networkAccess = .unknown
-        StandardEnvironment.device.connectivity.connectionProfiles = []
+        StandardEnvironment.device.connectivity.transports = []
         StandardEnvironment.device.info.formFactor = .unknown
         StandardEnvironment.device.info.platform = ""
         StandardEnvironment.device.info.model = ""
@@ -105,7 +105,7 @@ final class HostEnvironmentTests: XCTestCase {
         StandardEnvironment.application.info.packageName = ""
         StandardEnvironment.application.info.version = ""
         StandardEnvironment.application.info.build = ""
-        StandardEnvironment.application.info.colorScheme = .light
+        StandardEnvironment.application.info.theme = .light
         StandardEnvironment.application.phase = .active
 
         // Display providers are process-wide. Restore every field so a later
@@ -136,7 +136,7 @@ final class HostEnvironmentTests: XCTestCase {
         let patch = renders.render(stack([BatteryLabel().node], id: "root"))
 
         XCTAssertEqual(
-            patch.child(.auto(1))?.props["text"], .string("no charge unknown"),
+            patch.child(.numbered(1))?.properties["text"], .string("no charge unknown"),
             "the headless defaults - nothing was provided anywhere")
     }
 
@@ -151,12 +151,12 @@ final class HostEnvironmentTests: XCTestCase {
         XCTAssertEqual(builds.count, 1)
 
         HostBoundary.setBatteryInfo(HostBatteryInfo(
-            chargeLevel: 0.87, state: .charging, powerSource: .ac, energySaverStatus: .on))
+            chargeLevel: 0.87, state: .charging, powerSource: .ac, energySaver: .on))
 
         let patch = renders.revisit(changed: changed)
 
         XCTAssertEqual(
-            patch.child(.auto(1))?.props["text"], .string("87% charging"))
+            patch.child(.numbered(1))?.properties["text"], .string("87% charging"))
         XCTAssertEqual(builds.count, 1, "a view that reads no battery is left alone")
     }
 
@@ -165,20 +165,20 @@ final class HostEnvironmentTests: XCTestCase {
     func testAReportThatChangesNothingAsksForNoRender() {
         let renders = Renders()
         renders.render(stack([BatteryLabel().node], id: "root"))
-        let battery = HostBatteryInfo(chargeLevel: 0.5, state: .charging, powerSource: .usb, energySaverStatus: .off)
-        let network = HostConnectivityInfo(networkAccess: .internet, connectionProfiles: [.wifi])
-        let locale = HostLocaleInfo(
+        let battery = HostBatteryInfo(chargeLevel: 0.5, state: .charging, powerSource: .usb, energySaver: .off)
+        let network = HostConnectivityInfo(networkAccess: .internet, transports: [.wifi])
+        let locale = HostUserLocale(
             language: "ar-EG", timeZone: "Africa/Cairo", uses24HourClock: false,
             firstDayOfWeek: .saturday, isMetric: true, writingDirection: .rightToLeft)
         HostBoundary.setBatteryInfo(battery)
         HostBoundary.setConnectivityInfo(network)
-        HostBoundary.setLocaleInfo(locale)
+        HostBoundary.setUserLocale(locale)
         renders.revisit(changed: changed)
         Renderer.shared.clearInvalidation()
 
         HostBoundary.setBatteryInfo(battery)
         HostBoundary.setConnectivityInfo(network)
-        HostBoundary.setLocaleInfo(locale)
+        HostBoundary.setUserLocale(locale)
 
         XCTAssertTrue(changed.isEmpty, "\(changed.count) states written with what they held")
         XCTAssertFalse(HostBoundary.needsRender)
@@ -193,12 +193,12 @@ final class HostEnvironmentTests: XCTestCase {
         let first = renders.render(stack([Heading().node], id: "root"))
 
         XCTAssertEqual(
-            first.child(.auto(1))?.props["text"], .string("fits"),
+            first.child(.numbered(1))?.properties["text"], .string("fits"),
             "the headless default is not landscape")
 
         HostBoundary.setDisplayInfo(HostDisplayInfo(
             width: 2400, height: 1080, density: 3,
-            orientation: .landscape, rotation: .rotation90, refreshRate: 60))
+            orientation: .landscape, rotation: .quarter, refreshRate: 60))
 
         XCTAssertEqual(
             StandardEnvironment.device.display.orientation, .landscape,
@@ -207,7 +207,7 @@ final class HostEnvironmentTests: XCTestCase {
         let patch = renders.revisit(changed: changed)
 
         XCTAssertEqual(
-            patch.child(.auto(1))?.props["text"], .string("too wide"),
+            patch.child(.numbered(1))?.properties["text"], .string("too wide"),
             "the heading learned it no longer fits")
     }
 
@@ -222,14 +222,14 @@ final class HostEnvironmentTests: XCTestCase {
             stack([BatteryLabel().environment(fake).node], id: "root"))
 
         XCTAssertEqual(
-            patch.child(.auto(1))?.props["text"], .string("7% discharging"),
+            patch.child(.numbered(1))?.properties["text"], .string("7% discharging"),
             "an app's own .environment() is nearer than the seed and wins")
     }
 
     func testTheStructuralBuiltResolvesTheStandardProviders() {
         let tree = stack([BatteryLabel().node], id: "root").built
 
-        XCTAssertEqual(tree.children[0].props[.text], .string("no charge unknown"))
+        XCTAssertEqual(tree.children[0].properties[.text], .string("no charge unknown"))
     }
 
     func testAnUnfilledSlotOfAStandardTypeAnswersTheProvider() {
@@ -277,7 +277,7 @@ final class HostEnvironmentTests: XCTestCase {
     func testSamplingTheThemeCreatesNoReader() {
         let (theme, reads) = ReadScope.collect { ThemeInForce.current }
         XCTAssertTrue(reads.isEmpty)
-        XCTAssertEqual(theme.scheme, StandardEnvironment.application.info.colorScheme)
+        XCTAssertEqual(theme.theme, StandardEnvironment.application.info.theme)
         XCTAssertEqual(theme.accent, StandardEnvironment.application.info.accentColor)
     }
 
@@ -289,11 +289,11 @@ final class HostEnvironmentTests: XCTestCase {
     /// platform API.
     func testEveryReportLandsOnItsProvidersProperties() {
         HostBoundary.setBatteryInfo(HostBatteryInfo(
-            chargeLevel: 0.42, state: .discharging, powerSource: .battery, energySaverStatus: .off))
+            chargeLevel: 0.42, state: .discharging, powerSource: .battery, energySaver: .off))
         XCTAssertEqual(StandardEnvironment.device.battery.chargeLevel, 0.42)
         XCTAssertEqual(StandardEnvironment.device.battery.state, .discharging)
         XCTAssertEqual(StandardEnvironment.device.battery.powerSource, .battery)
-        XCTAssertEqual(StandardEnvironment.device.battery.energySaverStatus, .off)
+        XCTAssertEqual(StandardEnvironment.device.battery.energySaver, .off)
 
         HostBoundary.setAccessibilityInfo(HostAccessibilityInfo(
             reducesMotion: true, prefersHigherContrast: true, isScreenReaderOn: true, textScale: 1.3))
@@ -305,28 +305,28 @@ final class HostEnvironmentTests: XCTestCase {
             reducesMotion: false, prefersHigherContrast: false, isScreenReaderOn: false, textScale: 1))
 
         HostBoundary.setConnectivityInfo(HostConnectivityInfo(
-            networkAccess: .constrainedInternet, connectionProfiles: [.wifi, .ethernet]))
+            networkAccess: .constrainedInternet, transports: [.wifi, .ethernet]))
         XCTAssertEqual(StandardEnvironment.device.connectivity.networkAccess, .constrainedInternet)
-        XCTAssertEqual(StandardEnvironment.device.connectivity.connectionProfiles, [.wifi, .ethernet])
+        XCTAssertEqual(StandardEnvironment.device.connectivity.transports, [.wifi, .ethernet])
 
         HostBoundary.setDisplayInfo(HostDisplayInfo(
             width: 2_400, height: 1_080, density: 2,
-            orientation: .landscape, rotation: .rotation180, refreshRate: 120))
+            orientation: .landscape, rotation: .half, refreshRate: 120))
         XCTAssertEqual(StandardEnvironment.device.display.width, 2_400)
         XCTAssertEqual(StandardEnvironment.device.display.height, 1_080)
         XCTAssertEqual(StandardEnvironment.device.display.density, 2)
         XCTAssertEqual(StandardEnvironment.device.display.orientation, .landscape)
-        XCTAssertEqual(StandardEnvironment.device.display.rotation, .rotation180)
+        XCTAssertEqual(StandardEnvironment.device.display.rotation, .half)
         XCTAssertEqual(StandardEnvironment.device.display.refreshRate, 120)
 
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: "Europe/Warsaw",
             uses24HourClock: true, firstDayOfWeek: .monday, isMetric: true, writingDirection: .rightToLeft))
         XCTAssertEqual(StandardEnvironment.locale.language, "pl-PL")
         XCTAssertEqual(StandardEnvironment.locale.language?.region, "PL")
         XCTAssertEqual(StandardEnvironment.locale.timeZone, "Europe/Warsaw")
 
-        HostBoundary.setLocaleInfo(HostLocaleInfo(
+        HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: nil,
             uses24HourClock: true, firstDayOfWeek: .monday, isMetric: true, writingDirection: .rightToLeft))
         XCTAssertNil(StandardEnvironment.locale.timeZone, "a zone the host has not said is none, never an empty name")
@@ -348,15 +348,46 @@ final class HostEnvironmentTests: XCTestCase {
 
         HostBoundary.setApplicationInfo(HostApplicationInfo(
             name: "Gallery", packageName: "com.example.gallery", version: "1.2", build: "34"))
-        HostBoundary.setColorScheme(.dark)
+        HostBoundary.setTheme(.dark)
         XCTAssertEqual(StandardEnvironment.application.info.name, "Gallery")
         XCTAssertEqual(StandardEnvironment.application.info.packageName, "com.example.gallery")
         XCTAssertEqual(StandardEnvironment.application.info.version, "1.2")
         XCTAssertEqual(StandardEnvironment.application.info.build, "34")
-        XCTAssertEqual(StandardEnvironment.application.info.colorScheme, .dark)
+        XCTAssertEqual(StandardEnvironment.application.info.theme, .dark)
 
         HostBoundary.setApplicationPhase(.inactive)
         XCTAssertEqual(StandardEnvironment.application.phase, .inactive)
+    }
+
+    func testSupportIsForTheDeclaredTypeKindAndReceiver() {
+        let device = Device()
+        HostBoundary.setRealization(HostRealization(
+            elements: ["Text", "Slider", "Button"],
+            members: [
+                HostRealizedMember(element: "Text", owner: "Text", member: "maximumLines"),
+                HostRealizedMember(element: "Text", owner: "TextElement", member: "text"),
+            ]))
+        defer {
+            HostBoundary.setRegister(nil)
+            HostBoundary.setRealization(HostRealization())
+        }
+        let heard = WindowDiagnostics()
+        heard.observing {
+            XCTAssertTrue(device.honors(TextContract.maximumLines))
+            XCTAssertTrue(device.honors(TextElementContract.text, on: TextContract.self))
+            XCTAssertFalse(device.honors(TextElementContract.text, on: ButtonContract.self))
+            XCTAssertFalse(device.honors(TextElementContract.text, on: SliderContract.self))
+            XCTAssertFalse(device.honors(ElementProperty<TextContract, String>("maximumLines")))
+            XCTAssertFalse(device.honors(ElementEvent<TextContract, Void>("maximumLines")))
+            XCTAssertFalse(device.honors(ElementAct<TextContract, Void, Void>("maximumLines")))
+            HostBoundary.setRegister(HostRegister(records: [
+                .complete(TextElementContract.text, on: TextContract.self),
+            ]))
+            XCTAssertTrue(device.honors(TextElementContract.text, on: TextContract.self))
+            XCTAssertFalse(device.honors(ElementProperty<TextElementContract, Int>("text"), on: TextContract.self))
+            XCTAssertFalse(device.honors(ElementEvent<TextElementContract, String>("text"), on: TextContract.self))
+        }
+        XCTAssertTrue(heard.complaints.isEmpty)
     }
 
     /// The device says whether the platform honors a member - a property, an event, an act: what its host
@@ -376,6 +407,25 @@ final class HostEnvironmentTests: XCTestCase {
         XCTAssertFalse(device.honors(PopupElementContract.opened), "an event its host raises not")
         XCTAssertTrue(device.honors(MapContract.moveToRegion), "an act its host performs")
         XCTAssertFalse(device.honors(WebViewContract.goBack), "and one it does not")
+    }
+
+    /// A member one form of an element never has is honored on the element - its other form has it - and by the
+    /// tier: a form's record says nothing of the element as a whole.
+    func testTheDeviceHonorsAMemberOneFormHasNot() {
+        HostBoundary.setRealization(HostRealization(
+            elements: ["Toggle"],
+            members: [HostRealizedMember(element: "Toggle", owner: "TintElement", member: "tint")]))
+        HostBoundary.setRegister(HostRegister(records: [
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "The accent."),
+        ]).and([.complete(TintElementContract.tint, on: ToggleContract.self)]))
+        defer {
+            HostBoundary.setRegister(nil)
+            HostBoundary.setRealization(HostRealization())
+        }
+        let device = Device()
+
+        XCTAssertTrue(device.honors(TintElementContract.tint, on: ToggleContract.self), "the check box takes it")
+        XCTAssertTrue(device.honors(TintElementContract.tint), "honored by the tier")
     }
 
     /// A tier's member is honored element by element: one wearer realizes it, another's family never has it.
@@ -419,18 +469,42 @@ final class HostEnvironmentTests: XCTestCase {
         XCTAssertFalse(device.honors(PlaceholderElementContract.placeholder), "said nowhere")
     }
 
+    /// An element the host leaves to the application is honored as the application registers it: the members its own
+    /// control takes, and none where it registers nothing.
+    func testTheDeviceHonorsWhatTheApplicationRegistersItself() {
+        HostBoundary.setRegister(HostRegister(records: [.complete(TextElementContract.text)], byApplication: [MapContract.self]))
+        defer {
+            HostBoundary.setRegister(nil)
+            HostBoundary.setRealization(HostRealization())
+        }
+        let device = Device()
+
+        HostBoundary.setRealization(HostRealization(elements: ["Text"], members: []))
+        XCTAssertFalse(device.honors(MapContract.region), "the application registers no map")
+
+        HostBoundary.setRealization(HostRealization(
+            elements: ["Text", "Map"],
+            members: [
+                HostRealizedMember(element: "Map", owner: "Map", member: "region"),
+                HostRealizedMember(element: "Map", owner: "VisualElement", member: "tooltip"),
+            ]))
+        XCTAssertTrue(device.honors(MapContract.region), "its own map takes a region")
+        XCTAssertFalse(device.honors(MapContract.showsTraffic), "and leaves the traffic out")
+        XCTAssertTrue(device.honors(VisualElementContract.tooltip, on: MapContract.self), "a tier's member on it")
+    }
+
     /// A tier's member the register records element by element - realized on one wearer, never on another - is
     /// honored in part: the device answers as it did before the register came.
     func testTheDeviceHonorsATierMemberSomeElementsRealize() {
         HostBoundary.setRealization(HostRealization(
-            elements: ["Slider", "Switch"],
+            elements: ["Slider", "Toggle"],
             members: [HostRealizedMember(element: "Slider", owner: "TintElement", member: "tint")]))
         let device = Device()
         XCTAssertTrue(device.honors(TintElementContract.tint), "before the register")
 
         HostBoundary.setRegister(HostRegister(records: [
             .complete(TintElementContract.tint, on: SliderContract.self),
-            .notPlanned(TintElementContract.tint, on: SwitchContract.self, reason: "no tint"),
+            .notPlanned(TintElementContract.tint, on: ToggleContract.self, reason: "no tint"),
         ]))
         defer {
             HostBoundary.setRegister(nil)

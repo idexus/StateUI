@@ -20,11 +20,39 @@ final class UIKitElement: NativeElement {
     /// How the view is moved, turned and scaled over its place, and how opaque it is drawn.
     private(set) var drawing: UIKitViewDrawing?
 
-    weak var host: UIKitRenderer?
+    weak var host: UIKitRuntime?
 
     /// What the view listens for of the user's input, while it listens for anything.
     var listening: UIKitListening?
     var dragAndDrop: UIKitDragAndDrop?
+
+    /// What a scroller's edges hang on the insets over them, once it has shown one.
+    var scrollEdges: UIKitScrollEdges?
+
+    /// The field keeps its holder. Only the same page or inline toolbar can reuse its item.
+    /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
+    func holder(of bar: UIKitBarSearchView, on owner: UIResponder) -> UIKitBarSearchHolder {
+        let holder = bar.holder ?? UIKitBarSearchHolder(bar)
+        if searchOwner === owner, searchItem?.customView === holder { return holder }
+        searchItem?.customView = nil
+        let item = UIBarButtonItem(customView: holder)
+        (searchOwner, searchItem, bar.holder, holder.item) = (owner, item, holder, item)
+        return holder
+    }
+    private weak var searchOwner: UIResponder?
+    private var searchItem: UIBarButtonItem?
+
+    /// The search controller standing `bar`, this search's, on a page's bar: made as one first asks for it and kept here,
+    /// as UIKit's controller keeps the bar.
+    /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
+    func searchController(of bar: UIKitBarSearchView) -> UIKitBarSearchController {
+        if let searchController { return searchController }
+        let made = UIKitBarSearchController(bar: bar)
+        made.delegate = bar
+        (searchController, bar.controller) = (made, made)
+        return made
+    }
+    private var searchController: UIKitBarSearchController?
 
     /// What UIKit asks for the view's context menu, while it has one.
     var contextMenu: UIKitContextMenu?
@@ -32,8 +60,8 @@ final class UIKitElement: NativeElement {
     /// The popover this element is, while it has been shown.
     var shownPopover: UIKitPopover?
 
-    /// Whether VoiceOver meets the view of itself, read before the tree says anything of it.
-    var accessibilityStanding: Bool?
+    /// Whether the tree has said whether VoiceOver meets the view, which UIKit answers until it does.
+    var accessibilityPresenceSaid = false
     /// The view's own kind among its traits, read before the element first says one.
     var accessibilityOwnKind: UIAccessibilityTraits?
     /// Whether the element said a kind, which then stands in place of its view's own.
@@ -44,10 +72,10 @@ final class UIKitElement: NativeElement {
     var accessibilityActionsSaid = false
 
     /// What the buttons on a page's bar say, which the bar keeps them for.
-    var barButtonsSaid: [[UIKitBarAction.Said]]?
+    var barButtonsSaid: [[UIKitToolbarAction.Said]]?
 
     /// What the items on the bar at a page's foot say, which the bar keeps them for.
-    var toolbarItemsSaid: [[UIKitBarAction.Said]]?
+    var toolbarItemsSaid: [[UIKitToolbarAction.Said]]?
 
     /// A bar's words as UIKit was last handed them (`ToolbarLabel`).
     weak var barLabel: UIKitBarLabel?
@@ -62,13 +90,22 @@ final class UIKitElement: NativeElement {
     /// beside.
     var menuCommand: UIKeyCommand?
 
+    /// A menu one level down, as UIKit was last handed it.
+    var menuSubmenu: UIMenu?
+
+    /// The section a menu's heading titles, as UIKit was last handed it.
+    var menuSection: UIMenu?
+
+    /// A picker's rows in a menu, an action each, as UIKit was last handed them.
+    var menuOptionActions: [UIAction] = []
+
     /// What every action made for this element is identified by: UIKit keeps it in the copies it makes of an action.
     var actionIdentifier: UIAction.Identifier { UIAction.Identifier("stateui.action.\(element.mount)") }
 
     /// What the menu a bar's button made for this element opens is identified by.
     var menuIdentifier: UIMenu.Identifier { UIMenu.Identifier("stateui.menu.\(element.mount)") }
 
-    init(_ element: MountedElement, host: UIKitRenderer) {
+    init(_ element: MountedElement, host: UIKitRuntime) {
         self.element = element
         self.host = host
         controller = makeController()
@@ -94,24 +131,52 @@ final class UIKitElement: NativeElement {
     var children: [UIKitElement] { element.children.map(\.uiKit) }
     /// The children it places, an anchor's in the anchor's place.
     var arranged: [UIKitElement] { element.arrangedChildren.map(\.uiKit) }
-    func value(_ property: Prop) -> HostValue? { element.value(property) }
+    func value(_ property: PropertyKey) -> MemberValue? { element.value(property) }
 
     // MARK: - The native half's part in a patch
 
+    var insetScroller: (any InsetScroller)? { view as? any UIKitPageScroller }
+
     var presentsView: Bool { view != nil }
 
-    func standingValue(_ property: Prop) -> HostValue? {
+    /// The controller standing for a page or an arrangement where a window, a sheet or another arrangement holds it: its
+    /// own, or for an arrangement holding insets the container they stand in around it, made once and kept.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    var standingController: UIViewController? {
+        guard let controller, element.standsInAFrame else { return controller }
+        let standing = container ?? UIKitArrangementController(around: controller, of: element)
+        container = standing
+        standing.stand()
+        return standing
+    }
+
+    /// The container around an arrangement holding insets; nil until it holds any.
+    private(set) var container: UIKitArrangementController?
+
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
         switch property {
         case .opacity: drawing.map { .number($0.opacity) }
+        case .scrollOffset: (view as? UIKitScrollView).map { $0.toolkitStanding.memberValue }
+        case .value:
+            (view as? UIKitSliderView).map { .number($0.standing) }
+                ?? (view as? UIKitStepperView).map { .number($0.value) }
         default: nil
         }
     }
 
-    func animates(_ property: Prop) -> Bool {
-        TransitionSurface.presents(property, on: type)
+    func animates(_ property: PropertyKey) -> Bool {
+        TravelingProperties.presents(property, on: type)
     }
 
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? {
+        guard let view, let responder = UIKitFocus.find() as? UIView, responder.isDescendant(of: view) else { return nil }
+        return { [weak responder] available in
+            guard available, let responder, responder.window != nil, !responder.isFirstResponder else { return }
+            _ = responder.becomeFirstResponder()
+        }
+    }
+
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
         applyProperties(changed: changed)
         if let view, let host { element.applyDrawnChildren(to: view, through: UIKitRegistrations.registry, in: host.runtime) }
@@ -120,24 +185,26 @@ final class UIKitElement: NativeElement {
         speakLanguage(changed: changed)
         configureContextMenu()
         configureButtonMenu()
-        configureLayoutMotion()
+        element.configureLayoutMotion()
         arrangeChildren()
         arrangePages(changed: changed)
         configurePopover()
-        host?.runtime.frames.follow(self, of: element, reads: readsFrame)
+        viewFrameReadersChanged()
     }
 
-    func presentFrame(_ changed: Set<Prop>) {
+    func presentFrame(_ changed: Set<PropertyKey>) {
         applyProperties(changed: changed)
+        // Words a state carries name a control holding content anew, as described ones do.
+        if element.changesAccessibility(changed) { applyAccessibility() }
         if changed.contains(.isPresented) { configurePopover() }
         if changed.contains(.showsSidebarToggle) { offerSidebarToggle() }
-        if !changed.isDisjoint(with: MountedElement.sidebarMaterials), let split = controller as? UIKitSplitViewController {
+        if !changed.isDisjoint(with: MountedElement.sidebarMaterials), let split = controller as? UIKitSidebarViewController {
             split.paintsSidebar = element.paintsSidebar
             split.showPageBackgrounds()
         }
     }
 
-    func leave() {
+    func deactivate() {
         listening?.detach()
         listening = nil
         dragAndDrop?.detach()
@@ -170,10 +237,12 @@ extension UIKitElement: PlacedView {
         }
     }
 
-    var heldWords: LayoutSize? {
-        get { (view as? UIKitButtonView)?.heldWords }
-        set { (view as? UIKitButtonView)?.heldWords = newValue }
+    var wordsFrame: Rect? {
+        get { (view as? UIKitWordsFraming)?.wordsFrame.map { Rect(x: $0.minX, y: $0.minY, width: $0.width, height: $0.height) } }
+        set { (view as? UIKitWordsFraming)?.wordsFrame = newValue.map { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height) } }
     }
+
+    var takesWordsFrame: Bool { view is UIKitWordsFraming }
 
     func travels(to destination: Rect?) {
         (view as? UIKitLayoutView)?.arrangementRoom = destination.map { CGSize(width: $0.width, height: $0.height) }
@@ -183,4 +252,14 @@ extension UIKitElement: PlacedView {
 extension MountedElement {
     var uiKit: UIKitElement { native as! UIKitElement }
 }
+
+/// A view laying out words that stands them in the frame the host layer gives it while its box travels.
+/// Design: docs/design/host/motion.md#words-on-the-way
+@MainActor
+protocol UIKitWordsFraming: AnyObject {
+    /// The frame its words stand in, in its own coordinates; nil standing.
+    var wordsFrame: CGRect? { get set }
+}
+
+extension UIKitTextView: UIKitWordsFraming {}
 #endif

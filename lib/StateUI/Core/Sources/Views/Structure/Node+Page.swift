@@ -11,7 +11,7 @@ extension Node {
         if content.isArrangement == true { return content }
 
         let shown = content.type == .anchor ? content.children[0] : content
-        var kind = PathNumber().appending(shown.stateful?.viewType.number ?? shown.type.key.number)
+        var kind = PathNumber().appending(shown.composed?.viewType.number ?? shown.type.key.number)
         if let identity = content.identity { kind = kind.appending(UInt64(bitPattern: Int64(identity.number))) }
         if let key = content.key { kind = kind.appending(key.number) }
 
@@ -24,7 +24,7 @@ extension Node {
 
     /// What a page's placeholder is to the differ and the inspector: one kind for every page, each telling what it
     /// shows as its branch.
-    private static let pageType = KeyName("StateUI.Page")
+    private static let pageType = InternedName("StateUI.Page")
 }
 
 /// The view a page shows, held as a node so the view is compared on its own.

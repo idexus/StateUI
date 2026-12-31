@@ -12,7 +12,7 @@ final class GTKPixelBoundsTests: XCTestCase {
     /// A size GTK cannot hold - finite, but past its 32-bit pixels - stands empty, and the tree goes on past it.
     func testAViewWiderThanGTKHoldsStandsEmptyAndTheTreeGoesOn() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Text("wide").width(3e9)
                     Text("after")
@@ -35,11 +35,11 @@ final class GTKPixelBoundsTests: XCTestCase {
         XCTAssertEqual(GTKPixels.margin(Double(Int16.max) + 1), 0, "GTK refuses a margin past 16 bits")
     }
 
-    /// Numbers past what GTK counts - its 32-bit pixels, Pango's 1024ths of a point, a label's lines - stop nothing:
+    /// Numbers past what GTK counts - its 32-bit pixels, Pango's 1024ths of a point, a text's lines - stop nothing:
     /// each stands as none, or at what GTK holds.
     func testNumbersPastWhatGTKCountsStopNothing() throws {
         onUIThread {
-            let host = GTKRenderer.running { PastCountsPage() }
+            let host = GTKRuntime.running { PastCountsPage() }
             host.settle { host.views(GTKTextView.self).count == 3 }
 
             XCTAssertEqual(host.views(GTKTextView.self).map(\.text).sorted(), ["Lines", "Padded", "Spaced"])
@@ -57,11 +57,11 @@ private struct PastCountsPage: View {
     var body: some View {
         let window = self.window
         return VStack {
-            Text("Spaced").tracking(1e300).fontSize(1e300)
+            Text("Spaced").letterSpacing(1e300).font(.size(1e300))
             Text("Padded").padding(Insets(1e300))
             Text("Lines").maximumLines(3_000_000_000)
-            Button("Share").icon(.icon(.share)).iconSpacing(1e300)
-            Image(.icon(.add)).width(1e300).height(1e300)
+            Button(label: { Label("Share", icon: .share).iconSpacing(1e300) })
+            Image(.add).width(1e300).height(1e300)
         }
         .onCreated {
             window.width = 1e300

@@ -21,7 +21,7 @@
 //   testEveryControlHasACase        a new control with no case fails HERE
 //   testTheSharedTierIsCoveredOnce  the protocol tiers, on one tree
 //
-// The tier modifiers - padding, margin, fontSize, horizontalAlignment - are
+// The tier modifiers - padding, margin, font, horizontalAlignment - are
 // deliberately NOT repeated per control. They live on protocols and are applied
 // by one shared host path, so covering them once per control would prove one
 // rule two dozen times. That is what the protocol tiers are for; the `Elements`
@@ -31,7 +31,7 @@ import Foundation
 import XCTest
 @_spi(Host) @testable import StateUI
 
-extension StyleKey where Target == VStack {
+extension StyleKey where Target == Stack {
     fileprivate static let card = StyleKey("Card")
 }
 
@@ -88,68 +88,67 @@ final class ControlTests: XCTestCase {
 
         // A binding needs somewhere to live; a State is a reference, so this is
         // the same thing an application holds.
-        let followed = State(wrappedValue: 0.0)
         let offset = State(wrappedValue: Point.zero)
         let refreshing = State(false)
         let hasBack = State(false)
         let hasForward = State(false)
-        let chosen = State<String?>(wrappedValue: "two")
+        let placed = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
+        let drawn = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
+        let selected = State<String?>(wrappedValue: "two")
         let turn = State(wrappedValue: 0.0)
         let dial = State(wrappedValue: ControlDial())
-
+        let carry = LocalDrag<Int>()
         return [
             ControlCase("Text", source: "Text.swift",
                 Text("Total")
                     .lineBreak(.tailTruncation)
                     .lineHeight(1.5)
                     .maximumLines(2)
-                    .verticalTextAlignment(.end)
+                    .textAlignment(horizontal: .center, vertical: .bottom)
                     .isSelectable(true)
-                    .textDecorations([.underline, .strikethrough])
-                    // The runs go here rather than in a case of their own: a
-                    // TextSpan is not a view, so it has no case, and Text.swift
-                    // is the file that declares it.
-                    .spans {
-                        TextSpan("let ")
-                            .textColor(.purple)
-                            .background(.whiteSmoke)
-                            .fontSize(13)
-                            .fontFamily("Menlo")
-                            .fontWeight(.bold)
-                            .isFontAutoScalingEnabled(false)
-                            .tracking(0.5)
-                            .textDecorations(.underline)
+                    .textDecorations([.underline, .strikethrough])),
 
-                        TextSpan("counter").textColor(.steelBlue)
-                    }),
+            // A text of runs: a TextSpan is not a view, so it has no case of
+            // its own, and Text.swift is the file that declares it.
+            ControlCase("Text", source: "Text.swift",
+                Text {
+                    TextSpan("let ")
+                        .textColor(.purple)
+                        .background(.whiteSmoke)
+                        .font(.family("Menlo").size(13).weight(.bold))
+                        .isFontAutoScalingEnabled(false)
+                        .letterSpacing(0.5)
+                        .textDecorations(.underline)
+
+                    TextSpan("counter").textColor(.steelBlue)
+                }),
+
+            // A menu on a page is the button opening it: its own members are said here.
+            ControlCase("Menu", source: "Menu.swift",
+                Menu { Button("By name") } label: { Label("Sort", icon: "sort.png").iconSide(.end).iconSize(18).iconSpacing(6) }
+                    .showsMenuArrow(false)
+                    .style(StyleKey<Button>("panelMenu"))),
 
             ControlCase("Button", source: "Button.swift",
-                Button("Increment")
+                Button {} label: { Label("Increment", icon: "tab_list.png").iconSide(.start).iconSpacing(8) }
                     .stroke(.gray)
                     .lineWidth(1)
                     .shape(.roundedRectangle(8))
                     .lineBreak(.noWrap)
-                    .icon("tab_list.png")
-                    .iconPosition(.start)
-                    .iconSpacing(8)
                     .keyboardShortcut("i", modifiers: [.primary, .shift])
                     .role(.primary)
-                    .onClicked {}
                     .onPressed {}
                     .onReleased {}),
 
             ControlCase("MenuButton", source: "Button.swift",
-                Button("Save")
-                    .onClicked {}
-                    .menu(.held) { MenuItem("Save as") }
+                Button("Save") {}
+                    .contextMenu { Button("Save as") }
                     .showsMenuArrow(false)),
 
             ControlCase("IconButton", source: "Button.swift",
-                Button("List")
-                    .icon("tab_list.png")
-                    .showsText(false)
-                    .contentMode(.fit)
-                    .onClicked {}),
+                Button {} label: { Label("List", icon: "tab_list.png").iconSize(14) }
+                    .shows(.iconOnly)
+                    .contentMode(.fit)),
 
             ControlCase("TextField", source: "TextField.swift",
                 TextField("Ada")
@@ -157,13 +156,15 @@ final class ControlTests: XCTestCase {
                     .submitLabel(.done)
                     .showsClearButton(true)
                     .onTextChanged { _ in }
+                    .onSelectionChanged { _ in }
                     .onSubmitted {}
                     .onKeyPressed([.upArrow]) { _ in }),
 
             ControlCase("TextEditor", source: "TextEditor.swift",
                 TextEditor("Notes")
                     .growsWithText(true)
-                    .onTextChanged { _ in }),
+                    .onTextChanged { _ in }
+                    .onSelectionChanged { _ in }),
 
             ControlCase("Image", source: "Image.swift",
                 Image("tab_list.png")
@@ -172,19 +173,21 @@ final class ControlTests: XCTestCase {
 
 
             ControlCase("Picker", source: "Picker.swift",
-                Picker(["Small", "Medium", "Large"], selection: State(wrappedValue: "Medium").projectedValue)
+                Picker(["Small", "Medium", "Large"], selection: State(wrappedValue: "Medium").projectedValue) {
+                    Label($0, icon: .home).iconSide(.end)
+                }
                     .placeholder("Size")
-                    .presentation(.segmented)
+                    .kind(.segmented)
                     .tint(.gray)
                     .isOpen(false)
                     .onOpened {}
                     .onClosed {}),
 
             ControlCase("DatePicker", source: "DatePicker.swift",
-                DatePicker(CalendarDate(year: 2026, month: 8, day: 2))
-                    .date(CalendarDate(year: 2026, month: 8, day: 9))
-                    .minimum(CalendarDate(year: 2026, month: 1, day: 1))
-                    .maximum(CalendarDate(year: 2026, month: 12, day: 31))
+                DatePicker(LocalDate(year: 2026, month: 8, day: 2))
+                    .date(LocalDate(year: 2026, month: 8, day: 9))
+                    .minimum(LocalDate(year: 2026, month: 1, day: 1))
+                    .maximum(LocalDate(year: 2026, month: 12, day: 31))
                     .format(.long)
                     .isOpen(false)
                     .onDateChanged { _ in }
@@ -192,28 +195,22 @@ final class ControlTests: XCTestCase {
                     .onClosed {}),
 
             ControlCase("TimePicker", source: "TimePicker.swift",
-                TimePicker(ClockTime(hour: 9, minute: 30))
-                    .time(ClockTime(hour: 21, minute: 5, second: 30))
+                TimePicker(LocalTime(hour: 9, minute: 30))
+                    .time(LocalTime(hour: 21, minute: 5, second: 30))
                     .format(.short)
                     .isOpen(false)
                     .onTimeChanged { _ in }
                     .onOpened {}
                     .onClosed {}),
 
-            ControlCase("Switch", source: "Switch.swift",
-                Switch(true)
-                    .isOn(true)
-                    .text("Sound")
-                    .tint(.green)
-                    .onToggled { _ in }),
 
-            ControlCase("CheckBox", source: "CheckBox.swift",
-                CheckBox(true)
-                    .isOn(true)
-                    .text("Agree")
+            ControlCase("Toggle", source: "Toggle.swift",
+                Toggle(isOn: true) { Label("Agree", icon: "ruler.png") }
+                    .kind(.checkbox)
                     .textCase(.uppercase)
                     .tint(.firebrick)
                     .onToggled { _ in }),
+
 
             ControlCase("ColorPicker", source: "ColorPicker.swift",
                 ColorPicker(.steelBlue)
@@ -249,6 +246,7 @@ final class ControlTests: XCTestCase {
                 SearchField("al")
                     .submitLabel(.search)
                     .onTextChanged { _ in }
+                    .onSelectionChanged { _ in }
                     .onSubmitted {}),
 
             ControlCase("Spinner", source: "Spinner.swift",
@@ -260,21 +258,41 @@ final class ControlTests: XCTestCase {
                     .progress(0.4)
                     .tint(.cornflowerBlue)),
 
-            // A space: room that pushes, at least 8 long, here drawn as a blur in a capsule.
-            ControlCase("Space", source: "Space.swift",
-                Space()
+            // A spacer: room that pushes, at least 8 long, here drawn as a blur in a capsule.
+            ControlCase("Spacer", source: "Spacer.swift",
+                Spacer()
+                    .preferredWidth(24)
+                    .preferredHeight(12)
                     .minimumWidth(8)
                     .background(.blur(.thin))
                     .shape(.capsule)),
 
-            // A fill: the room it is offered made of its material, here a blur, in its box's shape and outlined.
-            ControlCase("Fill", source: "Fill.swift",
-                Fill(.blur(.regular))
+            // A surface: the room it is offered made of its material, here a blur, in its box's shape and outlined.
+            ControlCase("Surface", source: "Surface.swift",
+                Surface(.blur(.regular))
                     .shape(.capsule)
                     .stroke(.white)
                     .lineWidth(1)),
 
             ControlCase("Separator", source: "Separator.swift", Separator()),
+            ControlCase("Toolbar", source: "Toolbar.swift",
+                Toolbar {
+                    Button("Bold") {}.placement(at: .start)
+                    Toggle("Lock", isOn: State(false).projectedValue)
+                    Button("Clear") {}.placement(at: .overflow)
+                }
+                .barBackground(.color(.navy))
+                .barForegroundColor(.white)
+                .barItemLook(.plain)
+                .barGroupSpacing(12)),
+            ControlCase("SplitView", source: "SplitView.swift",
+                SplitView(.horizontal) { Text("One").splitLength(.automatic); Text("Two") }
+                    .dividerThickness(8)
+                    .setValue(SplitViewContract.adjustments, [SplitAdjustment(orientation: .horizontal, sizes: [], slackWeight: 1)])
+                    .divider { _ in Capsule().fill(Color.gray) }),
+            ControlCase("SplitDivider", source: "SplitDivider.swift",
+                SplitDivider(after: .named("one"), direction: .vertical, thickness: 8,
+                             drivenThickness: nil, appearance: nil).body),
 
             ControlCase("Grid", source: "Grid.swift",
                 Grid {
@@ -289,46 +307,45 @@ final class ControlTests: XCTestCase {
                 .rowSpacing(12)
                 .columnSpacing(8)),
 
-            ControlCase("VStack", source: "StackLayouts.swift",
-                VStack {
-                    Text("One")
-                }
-                .spacing(12)),
-
-            ControlCase("HStack", sources: ["StackLayouts.swift", "HStackProperties.swift"],
-                HStack {
+            ControlCase("Stack", source: "Stack.swift",
+                Stack(.horizontal) {
                     Text("One")
                 }
                 .spacing(6)
                 .wraps(true)
-                .rowSpacing(4)
+                .lineSpacing(4)
                 .lineAlignment(.center)),
 
             ControlCase("ZStack", source: "ZStack.swift",
                 ZStack {
                     Rectangle()
                         .fill(.cornflowerBlue)
-                        .area(.proportional(Rect(0, 0, 1, 0.5)))
+                        .dragValue(1, in: carry)
+                        .area(.proportional(Rect(x: 0, y: 0, width: 1, height: 0.5)))
 
                     Text("Bottom right")
-                        .horizontalAlignment(.end)
-                        .verticalAlignment(.end)
+                        .alignment(horizontal: .end, vertical: .bottom)
+                }
+                .onLocalDrop(in: carry, proposing: { _ in 1 }, preview: State<Int?>(wrappedValue: nil).projectedValue) {
+                    _ in
                 }
                 .stroke(.lightGray)
                 .lineWidth(1)
                 .shape(.roundedRectangle(12))
-                .clipsContent(true)
-                .bottomBar(scrollEdge: .hard) { Text("At the foot") }),
+                .clipsContent(true)),
+
+            ControlCase("SafeAreaInset", source: "View+SafeAreaInset.swift",
+                Text("Messages").safeAreaInset(edge: .bottom) { Text("At the foot") }),
 
             ControlCase("ScrollView", source: "ScrollView.swift",
                 ScrollView {
                     Text("content")
                 }
-                .axes(.all)
-                .verticalScrollIndicator(.never)
-                .horizontalScrollIndicator(.visible)
+                .scrollEdge(.hard, at: .top)
+                .orientations(.all)
+                .scrollIndicator(horizontal: .visible, vertical: .never)
                 // The offset is ONE POINT - both axes on one state - written
-                // by the host on its own frames and walked by it on a write.
+                // by the host on its own frames and animated by it on a write.
                 .scrollOffset(offset.projectedValue)
                 .onScrollStopped {}
                 // The pull: offered, its spinner on a state the pull writes into.
@@ -337,13 +354,13 @@ final class ControlTests: XCTestCase {
                 .onRefreshRequested {}),
 
             // The collection as its view writes it: every entry's identity, the
-            // layout, the choice, and what choosing, opening and scrolling to the
-            // end raise. A composed view, so the case is its body built.
+            // layout, the selection, and what selecting, opening and scrolling to
+            // the end raise. A composed view, so the case is its body built.
             ControlCase("ItemsView", source: "ItemsView.swift",
                 ItemsView(["one", "two"]) { Text($0) }
                     .header { Text("Words") }
-                    .itemsLayout(.grid(minimumItemWidth: 120, spacing: 8))
-                    .selection(chosen.projectedValue)
+                    .layout(.grid(minimumItemWidth: 120, spacing: 8))
+                    .selection(selected.projectedValue)
                     .onItemActivated { _ in }
                     .onEndReached(within: 5) {}
                     .isRefreshEnabled(true)
@@ -351,65 +368,68 @@ final class ControlTests: XCTestCase {
                     .onRefreshRequested {}
                     .node.built),
 
-            // The motion layout as its view writes it: the views, the arithmetic, the
+            // The custom layout as its view writes it: the views, the arithmetic, the
             // phase and the hand over them. A composed view, so the case is its body built.
-            ControlCase("MotionLayout", sources: ["PlacedStack.swift", "MotionLayout.swift"],
-                MotionLayout(["one", "two"], parameters: turn.projectedValue) {
+            ControlCase("Layout", sources: ["PlacedStack.swift", "Layout.swift"],
+                Layout(["one", "two"], parameters: turn.projectedValue) {
                     Text($0)
                         .layoutBody(.followsLayout(response: .milliseconds(420), damping: 0.6))
-                } placements: { room, phase in
-                    [Placement(Rect(phase, 0, room.width / 2, room.height)), Placement(Rect(room.width / 2, 0, 10, 10))]
+                } placements: { context, phase in
+                    [Placement(Rect(x: phase, y: 0, width: context.bounds.width / 2, height: context.bounds.height)), Placement(Rect(x: context.bounds.width / 2, y: 0, width: 10, height: 10))]
                 }
-                .axis(\.self, input: .scroll(.horizontal, lengthPerUnit: 90), range: 0...1, snaps: .every(1))
-                .following(chosen.projectedValue)
+                .interaction(
+                    .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.every(1))
+                        .release(.projected(.eased(.milliseconds(400)))))
+                .following(selected.projectedValue)
                 .shade {
                     Rectangle()
                         .fill(.black)
                 }
-                .parameterMotion(.spring(response: .milliseconds(240)))
-                .dynamics(.standard)
+                .layoutBodies(.onChange())
                 .mirrorsRightToLeft(true)
                 .onItemActivated { _ in }
-                .itemDrag(begins: .longPress)
-                .onItemDragged { _ in }
-                .onItemDismissed(directions: .up, threshold: 80) { _ in }
+                .onItemDragUpdated { _ in }
+                .onItemDismissed { _ in }
+                .motionLaw(.spring(response: .milliseconds(240)), for: turn.projectedValue)
                 .node.built),
 
-            // A pan and two fingers over the motion layout: a rotation and a magnification, each driving its axis.
-            ControlCase("MotionLayout", sources: ["PlacedStack.swift", "MotionLayout.swift"],
-                MotionLayout(["one", "two"], parameters: dial.projectedValue) { Text($0) } placements: { room, dial in
-                    [Placement(Rect(dial.turn, 0, room.width / 2 * dial.size, room.height)), Placement(.zero)]
+            // A pan and two fingers over the custom layout: a rotation and a magnification, each driving its axis.
+            ControlCase("Layout", sources: ["PlacedStack.swift", "Layout.swift"],
+                Layout(["one", "two"], parameters: dial.projectedValue) { Text($0) } placements: { context, dial in
+                    [Placement(Rect(x: dial.turn, y: 0, width: context.bounds.width / 2 * dial.size, height: context.bounds.height)), Placement(.zero)]
                 }
-                .axis(\.turn, input: .rotation(degreesPerUnit: 90), range: 0...1, snaps: .endpoints)
-                .axis(\.size, input: .magnification, range: 1...2, snaps: .endpoints)
-                .axis(\.x, input: .scroll(.horizontal, lengthPerUnit: 90), range: 0...1, snaps: .endpoints)
-                .axis(\.y, input: .scroll(.vertical, lengthPerUnit: 90), range: 0...1, snaps: .endpoints)
+                .interaction(
+                    .simultaneous([
+                        Interaction.value(dial.projectedValue.turn, gesture: .rotation(degreesPerUnit: 90)).range(0...1).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.size, gesture: .magnification).range(1...2).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.x, gesture: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
+                        Interaction.value(dial.projectedValue.y, gesture: .translation(.vertical, unit: .points(90))).reversed(true).range(0...1).snaps(.endpoints),
+                    ])
+                        .release(.projected(.eased(.milliseconds(400)))))
                 .node.built),
 
             // Both halves of a map: the control, and the markers on it. A Marker is
             // not a control of its own - it is a marker on the map - so this
             // case is where its modifiers are exercised as well. Where the
             // map LOOKS is an act (moveToRegion), checked with the other acts
-            // in ActCallShapeTests rather than here.
+            // in HostActCallShapeTests rather than here.
             ControlCase("Map", source: "Map.swift",
-                Map(region: MapRegion(center: Location(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
-                    .kind(.hybrid)
+                Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
+                    .imagery(.hybrid)
                     .isScrollEnabled(true)
                     .isZoomEnabled(true)
                     .showsTraffic(false)
                     .showsUserLocation(false)
                     .markers {
-                        Marker(at: Location(latitude: 52.2479, longitude: 21.0155))
-                            .title("Royal Castle")
+                        MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
                             .subtitle("Plac Zamkowy 4")
-                            .kind(.place)
+                            .role(.place)
                             .onSelected {}
                             .onDetailsClicked {}
 
-                        Marker(at: Location(latitude: 52.2151, longitude: 21.0355))
-                            .title("Lazienki Park")
+                        MapMarker("Lazienki Park", at: MapLocation(latitude: 52.2151, longitude: 21.0355))
                     }
-                    .onLocationTapped { _ in }),
+                    .onLocationClicked { _ in }),
 
             // The case's source is the URL form; HTML written in place
             // travels as a list under the same name - the brush rule, one
@@ -428,35 +448,37 @@ final class ControlTests: XCTestCase {
             // Elements case below; each of these carries only its own.
             ControlCase("Rectangle", source: "Rectangle.swift",
                 Rectangle()
-                    .cornerRadius(topLeft: 16, topRight: 16, bottomLeft: 0, bottomRight: 0)),
+                    .cornerRadius(topStart: 16, topEnd: 16, bottomStart: 0, bottomEnd: 0)),
 
             ControlCase("Ellipse", source: "Ellipse.swift", Ellipse()),
 
             ControlCase("Capsule", source: "Capsule.swift", Capsule()),
 
             ControlCase("Line", source: "Line.swift",
-                Line(from: Point(0, 0), to: Point(240, 40))),
+                Line(from: Point(x: 0, y: 0), to: Point(x: 240, y: 40))),
 
             ControlCase("Path", source: "Path.swift",
-                Path("M 0,40 L 20,0 L 40,40 Z")
-                    .data("M 0,40 L 20,0 L 40,40 Z")
+                Path(PathGeometry(from: .zero))
+                    .geometry(PathGeometry(from: .zero) { $0.line(to: Point(x: 20, y: 40)) })
                     // The one transform, sent as its whole matrix: a matrix
                     // with a lean in it exercises the part only a geometry
                     // can draw.
                     .geometryTransform(Self.leaned)),
 
             ControlCase("Polygon", source: "Polygon.swift",
-                Polygon([Point(20, 0), Point(40, 40), Point(0, 40)])
-                    .points([Point(20, 0), Point(40, 40), Point(0, 40)])
+                Polygon([Point(x: 20, y: 0), Point(x: 40, y: 40), Point(x: 0, y: 40)])
+                    .points([Point(x: 20, y: 0), Point(x: 40, y: 40), Point(x: 0, y: 40)])
                     .fillRule(.nonzero)),
 
             ControlCase("Polyline", source: "Polyline.swift",
-                Polyline([Point(0, 30), Point(20, 5), Point(40, 25)])
-                    .points([Point(0, 30), Point(20, 5), Point(40, 25)])
+                Polyline([Point(x: 0, y: 30), Point(x: 20, y: 5), Point(x: 40, y: 25)])
+                    .points([Point(x: 0, y: 30), Point(x: 20, y: 5), Point(x: 40, y: 25)])
                     .fillRule(.evenOdd)),
 
             // A canvas, and the instructions it draws - every one of them, since
             // the format they travel in is read in one place by a host.
+            ControlCase("Canvas", source: "Canvas+Drawing.swift",
+                Canvas(value: 2.0) { _, value in Draw.lineWidth(value) }),
             ControlCase("Canvas", source: "Canvas.swift",
                 Canvas {
                     Draw.fillColor(.cornflowerBlue)
@@ -473,7 +495,7 @@ final class ControlTests: XCTestCase {
                     Draw.strokeArc(
                         x: 0, y: 0, width: 20, height: 20,
                         startAngle: 0, endAngle: 90, clockwise: true, closed: false)
-                    Draw.strokePath("M 0,0 L 10,10 Z")
+                    Draw.strokePath(PathGeometry(from: .zero) { $0.line(to: Point(x: 10, y: 10)) })
 
                     Draw.fillRectangle(x: 0, y: 0, width: 20, height: 10)
                     Draw.fillRoundedRectangle(x: 0, y: 0, width: 20, height: 10, cornerRadius: 4)
@@ -481,13 +503,13 @@ final class ControlTests: XCTestCase {
                     Draw.fillArc(
                         x: 0, y: 0, width: 20, height: 20,
                         startAngle: 0, endAngle: 90, clockwise: true)
-                    Draw.fillPath("M 0,0 L 10,10 Z")
+                    Draw.fillPath(PathGeometry(from: .zero) { $0.line(to: Point(x: 10, y: 10)) })
 
                     // A comma in the text: the string carries its own length,
                     // so it is text and never a separator.
                     Draw.text(
                         "Hello, world", x: 10, y: 20, width: 80, height: 16,
-                        horizontalAlignment: .center, verticalAlignment: .end)
+                        horizontalAlignment: .center, verticalAlignment: .bottom)
 
                     Draw.saveGraphics()
                     Draw.translate(4, 4)
@@ -510,11 +532,11 @@ final class ControlTests: XCTestCase {
                         .fill(.radialGradient([
                             GradientStop(.white, 0),
                             GradientStop(.steelBlue, 1),
-                        ], center: Point(0.3, 0.3), radius: 0.8))
+                        ], center: Point(x: 0.3, y: 0.3), radius: 0.8))
                         .stroke(.linearGradient([
                             GradientStop(.gold, 0),
                             GradientStop(.tomato, 1),
-                        ], from: Point(0, 0), to: Point(1, 1)))
+                        ], from: Point(x: 0, y: 0), to: Point(x: 1, y: 1)))
                         .lineWidth(2)
                         .dash([4, 2])
                         .dashPhase(1)
@@ -525,20 +547,21 @@ final class ControlTests: XCTestCase {
                         // The one transform, on the geometry: a matrix with a
                         // lean in it exercises the part only a geometry draws.
                         .geometryTransform(Self.leaned)
+                        // An id written by hand: who it is - and a transition id,
+                        // what its presentation is shared by on its page.
+                        .id("sample")
+                        .transitionID("sample")
                         // A gradient behind a view, which is what a Brush is for
                         // everywhere else.
                         .background(Color(light: .whiteSmoke, dark: .black))
 
                     Text("Tiers")
                         .textColor(.firebrick)
-                        .tracking(1.5)
+                        .letterSpacing(1.5)
                         .textCase(.uppercase)
-                        .textStyle(.subtitle)
-                        .fontSize(20)
-                        .fontFamily("OpenSansRegular")
-                        .fontWeight(.bold)
+                        .font(.subtitle.family("OpenSansRegular").size(20).weight(.bold))
                         .isFontAutoScalingEnabled(false)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                         // What the view says about itself: a handle for a
                         // driver, and what a screen reader says and does.
                         .accessibilityIdentifier("tiers")
@@ -556,11 +579,7 @@ final class ControlTests: XCTestCase {
                         // The other layout that asks a child where it goes.
                         // Harmless on a view in none: an area means something
                         // only to the layout that asks for it.
-                        .area(.absolute(Rect(0, 0, 120, 40)))
-                        // A drag written into states rather than reported -
-                        // the path that describes nothing.
-                        .panX(followed.projectedValue)
-                        .panY(followed.projectedValue)
+                        .area(.absolute(Rect(x: 0, y: 0, width: 120, height: 40)))
                         .padding(horizontal: 8, vertical: 4)
 
                     // The input tier, which TextField, TextEditor and SearchField all
@@ -574,20 +593,23 @@ final class ControlTests: XCTestCase {
                         .maximumLength(40)
                         .isSpellCheckEnabled(false)
                         .isTextPredictionEnabled(false)
-                        .cursorPosition(1)
-                        .selectionLength(2)
+                        .selection(TextSelection(start: 1, count: 2))
                 }
                 .spacing(12)
+                .wraps(true)
+                .lineSpacing(4)
+                .lineAlignment(.center)
                 // The safe area is one of the LAYOUT tier's own properties;
                 // a set of edges spells its bits in the patch.
                 .ignoresSafeArea([.start, .top])
                 .clipsContent(true)
                 .letsInputThrough(true)
+                // How its children come onto their places is the layout tier's too.
+                .layoutBodies(.onChange(response: .milliseconds(320), damping: 0.8))
                 .style(.card)
                 .padding(start: 24, top: 16, end: 24, bottom: 16)
                 .margin(start: 4, top: 8, end: 4, bottom: 8)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.fill)
+                .alignment(horizontal: .center, vertical: .fill)
                 .isVisible(true)
                 .isEnabled(false)
                 .ignoresInput(false)
@@ -611,11 +633,15 @@ final class ControlTests: XCTestCase {
                 .pivotX(0.25)
                 .pivotY(0.75)
                 .zIndex(3)
+                // Where the layout puts the view and where it is drawn: a reading by key each.
+                .samples(\.layoutFrame, into: placed.projectedValue)
+                .samples(\.presentationFrame, into: drawn.projectedValue)
                 // Every gesture StateUI has, on one view - which is legal, and the
                 // only way to check that each recognizer is asked for on its
                 // own terms.
                 .onTapped(count: 2) {}
-                .onHeld(minimum: .milliseconds(800)) {}
+                .takesOneTapPerRun()
+                .onLongPressed(minimum: .milliseconds(800)) {}
                 .onSwiped(directions: [.left, .up], threshold: 60) { _ in }
                 .onPanUpdated(touchCount: 1) { _ in }
                 .onPinchUpdated { _ in }
@@ -645,17 +671,62 @@ final class ControlTests: XCTestCase {
     /// guess at.
     /// A menu written again stands in for the last, all of it: a button's kind of menu, and a view's context menu.
     func testAMenuWrittenAgainStandsInForTheLast() {
-        let button = Button("Share").menu(.held) { MenuItem("Mail") }.menu { MenuItem("Message") }.node
-        XCTAssertNil(button.props[ButtonMenuElementContract.menuKind.token], "the second menu says no kind, so none stands")
+        let button = Button("Share").contextMenu { Button("Mail") }.menu { Button("Message") }.node
+        XCTAssertNil(button.properties[ButtonMenuElementContract.menuOpening.token],
+                     "the second menu says no opening, so none stands")
 
-        let text = Text("Row").contextMenu { MenuItem("Copy") }.contextMenu { MenuItem("Paste") }.node
+        let text = Text("Row").contextMenu { Button("Copy") }.contextMenu { Button("Paste") }.node
         XCTAssertEqual(text.children.filter { $0.type == ContextMenuContract.nodeType }.count, 1)
+    }
+
+    /// The later `isOpen` wins whole, a state's or a value's: the state before it is no longer written, and what hears
+    /// the control open hears it wherever it was written.
+    func testOnlyTheLastIsOpenIsWritten() throws {
+        let first = State(wrappedValue: false)
+        let last = State(wrappedValue: false)
+        var heard = 0
+        let picker = Picker(["Small", "Large"], selection: State(wrappedValue: "Small").projectedValue)
+            .onOpened { heard += 1 }
+            .isOpen(first.projectedValue)
+
+        for (node, wins) in [(picker.isOpen(last.projectedValue).node, true), (picker.isOpen(false).node, false)] {
+            last.wrappedValue = false
+            let renders = Renders()
+            let patch = renders.settled(node)
+            XCTAssertTrue(renders.fire(try XCTUnwrap(patch.events?["opened"])))
+
+            XCTAssertFalse(first.wrappedValue, "the superseded state was written")
+            XCTAssertEqual(last.wrappedValue, wins)
+        }
+        XCTAssertEqual(heard, 2)
+    }
+
+    /// A picker of a moment given a day or a time of its own later no longer asks the moment: one that takes no choice
+    /// refuses none of the later state's.
+    func testAMomentWrittenOverRefusesNoChoice() throws {
+        let beyond = State(wrappedValue: Date(timeIntervalSince1970: 1e18))
+        let day = State(wrappedValue: LocalDate(year: 2026, month: 10, day: 18))
+        let time = State(wrappedValue: LocalTime(hour: 9, minute: 30))
+        var heard: [String] = []
+
+        let date = DatePicker(beyond.projectedValue).date(day.projectedValue).onDateChanged { _ in heard.append("date") }
+        let clock = TimePicker(beyond.projectedValue).time(time.projectedValue).onTimeChanged { _ in heard.append("time") }
+        for (node, event, chosen) in [
+            (date.node, EventKey.dateChanged, LocalDate(year: 2026, month: 10, day: 19).memberValue),
+            (clock.node, .timeChanged, LocalTime(hour: 10, minute: 0).memberValue),
+        ] {
+            let renders = Renders()
+            let patch = renders.settled(node)
+            XCTAssertTrue(renders.fire(try XCTUnwrap(patch.events?[event]), with: [chosen]))
+        }
+
+        XCTAssertEqual(heard, ["date", "time"])
     }
 
     /// A picker opened by a state is closed by the user into that state: `isOpen($x)` goes both ways.
     func testAPickerClosedByTheUserWritesItsState() {
         let showing = State(wrappedValue: true)
-        let day = State(wrappedValue: CalendarDate(year: 2026, month: 10, day: 18))
+        let day = State(wrappedValue: LocalDate(year: 2026, month: 10, day: 18))
         let renders = Renders()
 
         let patch = renders.render(DatePicker(day.projectedValue).isOpen(showing.projectedValue).node)
@@ -672,14 +743,15 @@ final class ControlTests: XCTestCase {
         let first = renders.render(Button("Save").role(.primary).id("save").node)
         let then = renders.render(Button("Save").role(.normal).id("save").node)
 
-        XCTAssertEqual(first.props["Button.role"], ButtonRole.primary.propValue)
-        XCTAssertEqual(then.props["Button.role"], ButtonRole.normal.propValue, "the same button, its role changed")
+        XCTAssertEqual(first.properties["Button.role"], ButtonRole.primary.memberValue)
+        XCTAssertEqual(
+            then.properties["Button.role"], ButtonRole.normal.memberValue, "the same button, its role changed")
         XCTAssertFalse(then.replace, "no new button")
     }
 
-    /// Runs written on a text replace the runs it had and nothing else: a menu written on it first stays.
-    func testRunsWrittenAfterAMenuLeaveTheMenu() {
-        let node = Text().contextMenu { MenuItem("Copy") }.spans { TextSpan("let ") }.node
+    /// A text of runs keeps a menu written on it beside its runs.
+    func testATextOfRunsKeepsAMenuWrittenOnIt() {
+        let node = Text { TextSpan("let ") }.contextMenu { Button("Copy") }.node
 
         XCTAssertEqual(node.children.map(\.type), [TextSpansContract.nodeType, ContextMenuContract.nodeType])
     }
@@ -696,10 +768,10 @@ final class ControlTests: XCTestCase {
                     continue
                 }
 
-                let carried = Set(element.props.keys.map(\.name))
+                let carried = Set(element.properties.keys.map(\.name))
                     .union(element.cleared.map(\.name))
-                    .union(element.driven?.bindings.keys.map(\.name) ?? [])
-                    .union(element.transitions.keys.map(\.name))
+                    .union(element.driven?.attachments.keys.map(\.name) ?? [])
+                    .union(element.describedMotions.keys.map(\.name))
                     .union(element.eventNames.map(\.name))
 
                 XCTAssertEqual(
@@ -728,7 +800,7 @@ final class ControlTests: XCTestCase {
 
         for control in Self.cases {
             for source in control.sources {
-                covered[source, default: []].formUnion(Self.propNames(in: control.node))
+                covered[source, default: []].formUnion(Self.propertyKeys(in: control.node))
             }
         }
 
@@ -780,7 +852,7 @@ final class ControlTests: XCTestCase {
             read += declared.count
 
             // A test writes `.lineWidth(`, or reads what a message carried,
-            // `props["side"]`; the anchors keep `text` from being answered by
+            // `properties["side"]`; the anchors keep `text` from being answered by
             // `textColor`.
             for key in declared.sorted()
             where !rendered.contains(key) && !tests.contains(".\(key)(") && !tests.contains("[\"\(key)\"]") {
@@ -803,8 +875,8 @@ final class ControlTests: XCTestCase {
     }
 
     /// EVERY PROPERTY CAN BE HANDED A BINDING: for every value modifier -
-    /// `fontSize(_ value: Double)`, `isVisible(_ value: Bool)`,
-    /// `horizontalAlignment(_ value: Alignment)` - there is a twin taking
+    /// `opacity(_ value: Double)`, `isVisible(_ value: Bool)`,
+    /// `alignment(horizontal: HorizontalAlignment)` - there is a twin taking
     /// `Binding<T>`, so a property whose value is decided somewhere else is
     /// never a reason to build the view again. Each twin stands beside its
     /// value form, and this is what keeps the two together: a value modifier
@@ -813,25 +885,31 @@ final class ControlTests: XCTestCase {
     /// WHAT IS ALLOWED OUT is named one by one, and each for a reason the host
     /// gives: a value it cannot be handed whole (a brush, a picture, a
     /// shape, a transform, a law, a run of numbers), a NAME rather than a
-    /// value (a style key, a font family, a radio group), a rectangle - four
+    /// value (a style key, a radio group), a rectangle - four
     /// lanes where a plain value is one - the tiers no view wears: a bar's
     /// item, a run of text, a map's marker - a button's role, said where it
     /// is written - and a value that makes its element anew, which a state
-    /// the host carries past the tree cannot.
+    /// the host carries past the tree cannot. A BUNDLE of members - a font - is handed whole only as a value: its
+    /// twins are the labeled forms beside it, one for each member a state drives.
     func testEveryValueModifierHasABindingTwin() throws {
-        let remaking = Set(LibraryContracts.remaking.map { $0.memberName })
-        let allowed: Set<String> = remaking.union([
+        // A key is its owner's, as the modifier's file is: `Picker.kind` remakes a picker and spares no other `kind`.
+        let remaking = Set(LibraryContracts.remaking.map(\.name))
+        let allowed: Set<String> = Set([
             // A button's purpose in its window, said where it is written.
             "role",
             // Named rather than valued.
-            "style", "fontFamily", "source", "userAgent", "data", "content",
+            "style", "source", "userAgent", "content",
             // A value the host cannot be handed whole - a gradient among them.
             "icon", "pageIcon", "dash", "points", "options", "columns", "rows",
-            "shape", "geometryTransform", "transform", "motion", "parameterMotion", "throwMotion", "layoutBody",
+            "shape", "geometry", "geometryTransform", "transform", "motionLaw", "release", "interaction", "layoutBody",
+            "layoutBodies", "transition",
             "id", "assign", "area",
             // Tiers no view wears: a bar's item, a run of text, a map's marker - and an entry's automation name,
             // whose twin a view's tier carries.
             "title", "ignoresSafeArea", "accessibilityIdentifier",
+            // A request the host reads with the list's frames, as it reads `onVisibleItemsChanged`: no member it
+            // carries, so no state reaches it.
+            "preservesScrollPosition",
         ])
         var values: Set<String> = []
         var twins: Set<String> = []
@@ -876,33 +954,48 @@ final class ControlTests: XCTestCase {
         // declaration's: no view wears them. The driven text goes per control, its direction differing (bindings.md,
         // driven text): the tier holds the value form.
         let tiersNoViewWears = [
-            "Views/Mixins/MenuItemElement.swift", "Views/Mixins/BarItemElement.swift", "Views/Menus/ToolbarButton.swift",
+            "Views/Mixins/ItemElement.swift", "Views/Mixins/BarItemElement.swift", "Views/Menus/ToolbarButton.swift",
             "Views/Menus/ToolbarGroup.swift", "Views/Menus/ToolbarLabel.swift", "Views/Menus/ToolbarToggle.swift",
+            "Views/Menus/SearchFieldOnBars.swift",
+            // A style's own: a control says its picture's place by its label, whose modifiers take a state each.
+            "Views/Styles/Styling+Pictures.swift",
             "Views/Menus/Menu.swift", "Views/Structure/Window.swift", "Views/Structure/WindowGroup.swift",
         ]
         // A map's markers are rebuilt with the map, a text's runs with the text; a composed view's configuration
         // changes what it builds, which a state carried past the tree cannot - a gallery's shape, fading and its
-        // cards' body, a list's layout, a layout's drag, its mirror and its world.
+        // cards' body, a list's layout, a layout's drag, its mirror and its world, and the look the differ draws
+        // inside a split's dividers.
         let perControl = [
             "Views/Mixins/TextualElement.swift|text:String", "Views/Text/Text.swift|text:String",
             "Views/Text/Text.swift|background:Color", "Views/Text/Text.swift|background:Material",
             "Views/Controls/Map.swift|label:String", "Views/Controls/Map.swift|subtitle:String",
-            "Views/Controls/Map.swift|kind:MarkerKind",
-            "Views/Collections/GalleryView.swift|arrangement:GalleryArrangement",
-            "Views/Collections/GalleryView.swift|fade:Double", "Views/Collections/GalleryView.swift|isSwipeEnabled:Bool",
-            "Views/Collections/GalleryView.swift|itemBody:LayoutBody",
-            "Views/Collections/GalleryView.swift|throwMotion:Motion", "Views/Collections/ItemsView.swift|itemsLayout:ItemsLayout",
-            "Views/Layouts/MotionLayout.swift|itemDrag:ItemDragStart",
-            "Views/Layouts/MotionLayout.swift|mirrorsRightToLeft:Bool",
-            "Views/Layouts/MotionLayout.swift|dynamics:LayoutDynamics",
+            "Views/Controls/Map.swift|role:MapMarkerRole",
+            "Views/Collections/CarouselView.swift|layout:CarouselLayout",
+            "Views/Collections/CarouselView.swift|fade:Double", "Views/Collections/CarouselView.swift|isSwipeEnabled:Bool",
+            "Views/Collections/CarouselView.swift|layoutBodies:LayoutBody",
+            "Views/Collections/CarouselView.swift|release:InteractionRelease", "Views/Collections/ItemsView.swift|layout:ItemsLayout",
+            "Views/Layouts/Layout.swift|mirrorsRightToLeft:Bool",
+            "Views/Mixins/DividedElement.swift|dividerLook:SplitDividerLook",
         ]
+        // A bundle of members is handed whole only as a value, and a member of it follows a state by its label:
+        // its twins are the labeled forms beside it, one for each member a state drives (bindings.md, binding twins).
+        let bundles = ["font:Font": ["font:Double", "font:FontWeight", "font:TextRole", "font:FontAttributes"]]
+        let bundled = { (value: String) -> Bool in
+            let parts = value.split(separator: "|", maxSplits: 1).map(String.init)
+            guard let members = bundles[parts[1]] else { return false }
+            return members.allSatisfy { twins.contains(parts[0] + "|" + $0) }
+        }
         let missing = values
             .filter { value in
                 let parts = value.split(separator: "|")
                 let name = parts[1].split(separator: ":")[0]
+                let file = parts[0].split(separator: "/").last.map { $0.split(separator: ".")[0].split(separator: "+")[0] }
+                // A link is a view over the button's node: what remakes a button remakes it.
+                let owner = file.map { $0 == "Link" ? "Button" : String($0) }
                 // A brush is handed whole only as a value: its stops are no lane a state rides.
                 return !twins.contains(value) && !allowed.contains(String(name)) && !value.hasSuffix(":Brush")
-                    && !tiersNoViewWears.contains(String(parts[0])) && !perControl.contains(value)
+                    && !remaking.contains("\(owner ?? "").\(name)")
+                    && !tiersNoViewWears.contains(String(parts[0])) && !perControl.contains(value) && !bundled(value)
             }
             .sorted()
 
@@ -918,12 +1011,15 @@ final class ControlTests: XCTestCase {
     /// A member that makes its element anew takes no binding twin: a state the host carries past the tree never
     /// reaches the patch the element is made from, so later writes would change nothing on screen.
     func testNoRemakingMemberHasABindingTwin() throws {
-        let remaking = Set(LibraryContracts.remaking.map { $0.memberName })
+        // A key is its owner's: `Picker.kind` remakes a picker, and `Map.kind` is another key.
+        let remaking = Set(LibraryContracts.remaking.map(\.name))
+        let owners = Dictionary(uniqueKeysWithValues: LibraryContracts.all.map { (String(describing: $0), $0.name) })
         var twinned: [String] = []
 
         for (path, text) in try SourceTree.allSources() where path.contains("Views") {
-            for match in text.matches(of: /twin\(\w+Contract\.(\w+), by:/) where remaking.contains(String(match.1)) {
-                twinned.append("\(path): \(match.1)")
+            for match in text.matches(of: /twin\((\w+Contract)\.(\w+), by:/) {
+                let owner = try XCTUnwrap(owners[String(match.1)], "\(match.1) is no library contract")
+                if remaking.contains("\(owner).\(match.2)") { twinned.append("\(path): \(match.1).\(match.2)") }
             }
         }
 
@@ -1004,14 +1100,14 @@ final class ControlTests: XCTestCase {
         // Worth stating rather than implying: this is a real number of
         // properties, and it is covered once.
         XCTAssertGreaterThan(declared.count, 30)
-        XCTAssertEqual(Self.propNames(in: tiers.node).intersection(declared), declared)
+        XCTAssertEqual(Self.propertyKeys(in: tiers.node).intersection(declared), declared)
     }
 
     /// EVERY PROPERTY OF EVERY CONTRACT IS CARRIED, read from the contracts
     /// rather than from the sources. An element with cases carries each
     /// property of its own in them, and every property of every contract, a
     /// tier's and a structure element's included, is carried by some case,
-    /// described or driven, or built by a test that reads it off the node.
+    /// described, driven or read by its key, or built by a test that reads it off the node.
     func testEveryPropertyOfEveryContractIsCarried() throws {
         let rendered = Self.cases.reduce(into: Set<String>()) { $0.formUnion(Self.carriedNames(in: $1.node)) }
         let tests = try SourceTree.testSources().map(\.text).joined(separator: "\n")
@@ -1048,18 +1144,19 @@ final class ControlTests: XCTestCase {
     /// Whether a test builds a property or reads it off a patch: the modifier,
     /// the subscript by token or by name, or the key of the values it expects.
     private static func reads(_ name: String, in tests: String) -> Bool {
-        tests.contains(".\(name)(") || tests.contains("props[.\(name)]")
-            || tests.contains("props[\"\(name)\"]") || tests.contains("\"\(name)\": ")
+        tests.contains(".\(name)(") || tests.contains("properties[.\(name)]")
+            || tests.contains("properties[\"\(name)\"]") || tests.contains("\"\(name)\": ")
     }
 
-    /// Every property a tree describes and every one it drives, the root's
-    /// and its children's. Materialized first, as `propNames` is.
+    /// Every property a tree describes, every one it drives and every one it reads by key, the root's
+    /// and its children's. Materialized first, as `propertyKeys` is.
     private static func carriedNames(in node: Node) -> Set<String> {
         var node = node
         node.materialize()
         node.readAsDescribed()
 
-        let own = Set(node.props.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
+        let own = Set(node.properties.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
+            .union(node.shownReadings.map { $0.property.memberName })
 
         return node.children.reduce(into: own) { names, child in
             names.formUnion(carriedNames(in: child))
@@ -1074,23 +1171,23 @@ final class ControlTests: XCTestCase {
         let text = State("")
         let toggled = State(false)
         let volume = State(0.0)
-        let due = State(CalendarDate(year: 2026, month: 1, day: 1))
+        let due = State(LocalDate(year: 2026, month: 1, day: 1))
         let ticked = State(false)
         let servings = State(0.0)
         let query = State("")
-        let alarm = State(ClockTime(hour: 0, minute: 0))
+        let alarm = State(LocalTime(hour: 0, minute: 0))
 
         let renders = Renders()
 
         // Rendered for the numbers the states are issued, which is what the
         // host's writes below are addressed by.
-        _ = renders.render(Node(type: "VStack", children: [
+        _ = renders.render(Node(type: "Stack", children: [
             TextField(text.projectedValue).node,
             TextEditor(text.projectedValue).id("editor").node,
-            Switch(toggled.projectedValue).node,
+            Toggle(toggled.projectedValue).kind(.switch).node,
             Slider(volume.projectedValue).node,
             DatePicker(due.projectedValue).node,
-            CheckBox(ticked.projectedValue).id("checkBox").node,
+            Toggle(ticked.projectedValue).kind(.checkbox).id("checkBox").node,
             Stepper(servings.projectedValue).id("stepper").node,
             SearchField(query.projectedValue).id("search").node,
             TimePicker(alarm.projectedValue).id("time").node,
@@ -1105,41 +1202,41 @@ final class ControlTests: XCTestCase {
         // plain ties, not events.
         moved(toggled.number, to: 1)
         // A slider's and a stepper's report is the HOST's own write onto the
-        // journey it walks, not an event.
+        // channel it walks, not an event.
         dragged(volume.number, to: 12.5)
-        // A chosen day and a chosen time are three lanes each, landed the same way.
+        // A chosen day is three lanes and a chosen time four, landed the same way.
         moved(due.number, to: [2026, 8, 2], mask: 0b111)
         moved(ticked.number, to: 1)
         dragged(servings.number, to: 4)
         typed(query.number, "al")
-        moved(alarm.number, to: [9, 30, 0], mask: 0b111)
+        moved(alarm.number, to: [9, 30, 0, 0], mask: 0b1111)
 
         XCTAssertEqual(text.wrappedValue, "Notes")
         XCTAssertTrue(toggled.wrappedValue)
         XCTAssertEqual(volume.wrappedValue, 12.5)
-        XCTAssertEqual(due.wrappedValue, CalendarDate(year: 2026, month: 8, day: 2))
+        XCTAssertEqual(due.wrappedValue, LocalDate(year: 2026, month: 8, day: 2))
         XCTAssertTrue(ticked.wrappedValue)
         XCTAssertEqual(servings.wrappedValue, 4)
         XCTAssertEqual(query.wrappedValue, "al")
-        XCTAssertEqual(alarm.wrappedValue, ClockTime(hour: 9, minute: 30))
+        XCTAssertEqual(alarm.wrappedValue, LocalTime(hour: 9, minute: 30))
     }
 
     /// A day READS AND WRITES its text form - year, month and day, hyphen-separated,
     /// the year at least four digits and a minus before one before the first -
     /// and what it writes it reads back.
     func testADayIsReadAndWrittenAsYearMonthDay() {
-        XCTAssertEqual(CalendarDate(year: 2026, month: 8, day: 2).text, "2026-08-02")
-        XCTAssertEqual(CalendarDate("2026-8-2"), CalendarDate(year: 2026, month: 8, day: 2), "leading zeros or not")
-        XCTAssertEqual(CalendarDate(year: 987, month: 1, day: 5).text, "0987-01-05")
-        XCTAssertEqual(CalendarDate(year: -5, month: 3, day: 1).text, "-0005-03-01", "a minus before the digits")
-        XCTAssertEqual(CalendarDate("-2026-08-02")?.year, -2026)
+        XCTAssertEqual(LocalDate(year: 2026, month: 8, day: 2).text, "2026-08-02")
+        XCTAssertEqual(LocalDate("2026-8-2"), LocalDate(year: 2026, month: 8, day: 2), "leading zeros or not")
+        XCTAssertEqual(LocalDate(year: 987, month: 1, day: 5).text, "0987-01-05")
+        XCTAssertEqual(LocalDate(year: -5, month: 3, day: 1).text, "-0005-03-01", "a minus before the digits")
+        XCTAssertEqual(LocalDate("-2026-08-02")?.year, -2026)
 
         for day in [
-            CalendarDate(year: -5, month: 3, day: 1), CalendarDate(year: 0, month: 12, day: 31),
-            CalendarDate(year: 2026, month: 8, day: 2), CalendarDate(year: 12345, month: 6, day: 7),
-            CalendarDate(year: Int.min, month: 3, day: 1), CalendarDate(year: Int.max, month: 2, day: 29),
+            LocalDate(year: -5, month: 3, day: 1), LocalDate(year: 0, month: 12, day: 31),
+            LocalDate(year: 2026, month: 8, day: 2), LocalDate(year: 12345, month: 6, day: 7),
+            LocalDate(year: Int.min, month: 3, day: 1), LocalDate(year: Int.max, month: 2, day: 29),
         ] {
-            XCTAssertEqual(CalendarDate(day.text), day, "\(day.text) reads back as the day it was written from")
+            XCTAssertEqual(LocalDate(day.text), day, "\(day.text) reads back as the day it was written from")
         }
     }
 
@@ -1150,7 +1247,7 @@ final class ControlTests: XCTestCase {
             "2026--08-02", "2026-08-02-", "+2026-08-02", "2026-+8-02", "--2026-08-02", "2026-08", "2026/08/02",
             "2026-08-0x", "", "-", " 2026-08-02",
         ] {
-            XCTAssertNil(CalendarDate(text), text)
+            XCTAssertNil(LocalDate(text), text)
         }
     }
 
@@ -1160,40 +1257,40 @@ final class ControlTests: XCTestCase {
     /// `testATwoWayInputWritesBackWhatArrives`, which lands a time as three
     /// numbers, and the TimePicker case.
     func testATimeOfDayReadsAndWritesItsTextForm() {
-        XCTAssertEqual(ClockTime(hour: 9, minute: 5).text, "09:05:00")
-        XCTAssertEqual(ClockTime(hour: 21, minute: 5, second: 30).text, "21:05:30")
+        XCTAssertEqual(LocalTime(hour: 9, minute: 5).text, "09:05:00")
+        XCTAssertEqual(LocalTime(hour: 21, minute: 5, second: 30).text, "21:05:30")
 
         // Read back in the full form, and in the shorter one a hand would
         // write.
-        XCTAssertEqual(ClockTime("21:05:30"), ClockTime(hour: 21, minute: 5, second: 30))
-        XCTAssertEqual(ClockTime("09:30"), ClockTime(hour: 9, minute: 30))
+        XCTAssertEqual(LocalTime("21:05:30"), LocalTime(hour: 21, minute: 5, second: 30))
+        XCTAssertEqual(LocalTime("09:30"), LocalTime(hour: 9, minute: 30))
 
         // Nil rather than midnight, so a value that did not survive the trip is
         // visible.
-        XCTAssertNil(ClockTime("half past nine"))
-        XCTAssertNil(ClockTime("9"))
+        XCTAssertNil(LocalTime("half past nine"))
+        XCTAssertNil(LocalTime("9"))
 
-        XCTAssertLessThan(ClockTime(hour: 9, minute: 30), ClockTime(hour: 9, minute: 31))
+        XCTAssertLessThan(LocalTime(hour: 9, minute: 30), LocalTime(hour: 9, minute: 31))
 
         // Exactly three digits of millisecond, for text an author hands in.
         // now() answers as four numbers, not as this, and the text form drops
         // the milliseconds again on the way out.
         XCTAssertEqual(
-            ClockTime("21:05:30.125"),
-            ClockTime(hour: 21, minute: 5, second: 30, millisecond: 125))
-        XCTAssertEqual(ClockTime(hour: 9, minute: 5, second: 1, millisecond: 500).text, "09:05:01")
-        XCTAssertNil(ClockTime("21:05:30.12"), "two digits is a truncated value, not 120ms")
-        XCTAssertNil(ClockTime("21:05:30.abc"))
+            LocalTime("21:05:30.125"),
+            LocalTime(hour: 21, minute: 5, second: 30, millisecond: 125))
+        XCTAssertEqual(LocalTime(hour: 9, minute: 5, second: 1, millisecond: 500).text, "09:05:01")
+        XCTAssertNil(LocalTime("21:05:30.12"), "two digits is a truncated value, not 120ms")
+        XCTAssertNil(LocalTime("21:05:30.abc"))
 
         // Only digits, in every part, as a day reads: a sign, an empty part or
         // a separator at an end is no time.
         for text in ["+9:30", "09:-30", "09::30", "09:30:", ":09:30", "09:30:05.", "09:30:05.+12", "09:30:+5"] {
-            XCTAssertNil(ClockTime(text), text)
+            XCTAssertNil(LocalTime(text), text)
         }
 
         XCTAssertLessThan(
-            ClockTime(hour: 9, minute: 30, second: 1, millisecond: 100),
-            ClockTime(hour: 9, minute: 30, second: 1, millisecond: 200))
+            LocalTime(hour: 9, minute: 30, second: 1, millisecond: 100),
+            LocalTime(hour: 9, minute: 30, second: 1, millisecond: 200))
     }
 
     /// The rule that makes the two forms mix: a typed handler written after a
@@ -1233,7 +1330,7 @@ final class ControlTests: XCTestCase {
 
         let renders = Renders()
         let patch = renders.render(
-            CheckBox()
+            Toggle().kind(.checkbox)
                 .onToggled {
                     seen.append($0)
                     stateAsTheHandlerRan.append(chosen.wrappedValue)
@@ -1252,7 +1349,7 @@ final class ControlTests: XCTestCase {
         XCTAssertEqual(stateAsTheHandlerRan, [true])
     }
 
-    /// A second handler for the same event runs beside the first - on a Button
+    /// A second handler for the same event runs beside the first - on a Link
     /// too, where the replacing primitive would run only the last one
     /// written.
     func testASecondHandlerRunsBesideTheFirst() {
@@ -1260,7 +1357,7 @@ final class ControlTests: XCTestCase {
 
         let renders = Renders()
         let patch = renders.render(
-            Button("Save")
+            Link("Terms", address: "https://www.swift.org/legal")
                 .onClicked { seen.append("first") }
                 .onClicked { seen.append("second") }
                 .node)
@@ -1292,8 +1389,7 @@ final class ControlTests: XCTestCase {
 
         seen = []
         let pin = renders.render(
-            Marker(at: Location(latitude: 52.23, longitude: 21.01))
-                .title("Office")
+            MapMarker("Office", at: MapLocation(latitude: 52.23, longitude: 21.01))
                 .onSelected { seen.append("first") }
                 .onSelected { seen.append("second") }
                 .node)
@@ -1307,7 +1403,7 @@ final class ControlTests: XCTestCase {
     /// gesture follows, now on the typed value events too. Nothing is parsed
     /// anywhere: the value arrives under its tag and the typed accessor
     /// answers nil for every other arm.
-    func testAPayloadOfTheWrongKindLeavesTheChoiceAlone() {
+    func testAPayloadOfTheWrongKindLeavesTheSelectionAlone() {
         let size = State("M")
 
         let renders = Renders()
@@ -1333,7 +1429,7 @@ final class ControlTests: XCTestCase {
             .scrollOffset(scrolled.projectedValue)
             .node)
 
-        slid(scrolled.number, to: Point(0, 120))
+        slid(scrolled.number, to: Point(x: 0, y: 120))
 
         XCTAssertEqual(scrolled.wrappedValue.y, 120)
     }
@@ -1370,7 +1466,7 @@ final class ControlTests: XCTestCase {
     /// only a second navigation ever reporting. An unknown member degrades; a
     /// wrong SHAPE still refuses, which is the test below.
     func testANavigationWithNoReasonStillReports() {
-        var seen: [WebNavigated] = []
+        var seen: [WebNavigationEnd] = []
 
         let renders = Renders()
         let patch = renders.render(
@@ -1425,23 +1521,24 @@ final class ControlTests: XCTestCase {
 
     // MARK: - Support
 
-    private func handler(_ patch: HostPatch?, _ event: Event) -> Int {
+    private func handler(_ patch: HostPatch?, _ event: EventKey) -> Int {
         patch?.events?[event] ?? -1
     }
 
     /// Every property name in a tree, the case's own and its children's.
     /// The node is materialized first: a container keeps its content in a
     /// closure until it is described, and this walk reads raw trees.
-    private static func propNames(in node: Node) -> Set<String> {
+    private static func propertyKeys(in node: Node) -> Set<String> {
         var node = node
         node.materialize()
         node.readAsDescribed()
 
-        // A property driven from a state is carried as much as one stated.
-        let carried = Set(node.props.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
+        // A property driven from a state is carried as much as one stated, and so is one read by its key.
+        let carried = Set(node.properties.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
+            .union(node.shownReadings.map { $0.property.memberName })
 
         return node.children.reduce(into: carried) { names, child in
-            names.formUnion(propNames(in: child))
+            names.formUnion(propertyKeys(in: child))
         }
     }
 }

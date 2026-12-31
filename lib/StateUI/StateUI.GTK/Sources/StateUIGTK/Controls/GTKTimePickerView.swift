@@ -13,7 +13,7 @@ import Glibc
 @MainActor
 final class GTKTimePickerView: GTKPopoverPickerView {
     /// What the picker does as the user sets a time.
-    var onChosen: ((ClockTime) -> Void)?
+    var onSelectionChanged: ((LocalTime) -> Void)?
 
     /// The hour and the minute.
     let hours: GTKWidget
@@ -56,15 +56,15 @@ final class GTKTimePickerView: GTKPopoverPickerView {
     }
 
     /// The time the clock holds.
-    var time: ClockTime {
+    var time: LocalTime {
         let hour = Int(gtk_spin_button_get_value_as_int(hours.opaque))
         let minute = Int(gtk_spin_button_get_value_as_int(minutes.opaque))
-        guard half != nil else { return ClockTime(hour: hour, minute: minute) }
-        return ClockTime(hour: hour % 12 + (afternoon ? 12 : 0), minute: minute)
+        guard half != nil else { return LocalTime(hour: hour, minute: minute) }
+        return LocalTime(hour: hour % 12 + (afternoon ? 12 : 0), minute: minute)
     }
 
     /// The time shown, added up from midnight around the day (`CalendarArithmetic`); none leaves the time shown.
-    func setTime(_ time: ClockTime?) {
+    func setTime(_ time: LocalTime?) {
         guard let time else { return }
         let clock = CalendarArithmetic.clock(time)
         afternoon = clock.hour >= 12
@@ -77,7 +77,7 @@ final class GTKTimePickerView: GTKPopoverPickerView {
     /// The user set the hour or the minute.
     private func set() {
         write()
-        onChosen?(time)
+        onSelectionChanged?(time)
     }
 
     private func turnTheHalf() {
@@ -91,7 +91,7 @@ final class GTKTimePickerView: GTKPopoverPickerView {
         if let half {
             gtk_button_set_label(half.of(GtkButton.self), Self.halves[afternoon ? 1 : 0])
         }
-        guard let day = g_date_time_new_local(2001, 1, 1, Int32(clock.hour), Int32(clock.minute), 0) else { return }
+        guard let day = g_date_time_new_utc(2001, 1, 1, Int32(clock.hour), Int32(clock.minute), 0) else { return }
         defer { g_date_time_unref(day) }
         guard let words = g_date_time_format(day, half == nil ? "%H:%M" : "%-l:%M %p") else { return }
         defer { g_free(words) }
@@ -120,6 +120,6 @@ final class GTKTimePickerView: GTKPopoverPickerView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

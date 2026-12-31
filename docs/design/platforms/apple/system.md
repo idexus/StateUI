@@ -25,6 +25,6 @@ UIKit from a scene's traits.
 The wall clock is read on the civil calendar - the Gregorian, in the user's
 zone - whatever calendar the user reads days in, as every host answers
 `currentTime`: Foundation's current calendar may be the Japanese or the
-Buddhist one, whose year is another number (`SystemFacts.localTime`). A
+Buddhist one, whose year is another number (`SystemFacts.localDateTime`). A
 zone's distance from UTC is read at noon on the day asked, on the same
 calendar (`SystemFacts.utcOffset`).

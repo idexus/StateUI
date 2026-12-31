@@ -7,11 +7,11 @@
 /// A Grid: the host layer's grid arithmetic over a panel.
 @MainActor
 final class GTKGridView: GTKTravelingLayout {
-    var rows: [GridLength] = [] {
+    var rows: Thresholds<[GridLength]> = Thresholds([]) {
         didSet { if rows != oldValue { invalidateMeasurements() } }
     }
 
-    var columns: [GridLength] = [] {
+    var columns: Thresholds<[GridLength]> = Thresholds([]) {
         didSet { if columns != oldValue { invalidateMeasurements() } }
     }
 
@@ -33,17 +33,17 @@ final class GTKGridView: GTKTravelingLayout {
     /// Design: docs/design/platforms/gtk/drawing.md#a-placed-child
     func setShadeOpacity(_ opacity: Double) {
         guard items.count > 1 else { return }
-        items[1].view.setOpacity(ValueArithmetic.clamped(opacity, lower: 0, upper: 1))
+        items[1].view.setOpacity(RangeArithmetic.clamped(opacity, lower: 0, upper: 1))
     }
 
-    override func contentSize(width: Double?) -> LayoutSize {
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
         GridArithmetic.size(
             of: items, rows: rows, columns: columns,
-            rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width)
+            rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {
-        beginArrangement(width: bounds.width)
+        beginArrangement(width: bounds.width, height: bounds.height)
         let places = GridArithmetic.places(
             of: items, rows: rows, columns: columns,
             rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, in: bounds, direction: direction)

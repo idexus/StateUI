@@ -17,7 +17,7 @@ extension UIKitElement {
 
     private func makeOwnView() -> UIView? {
         if type == .itemsView, let host {
-            return UIKitItemsView(cells: ItemsCells(element, in: host.runtime), reducesMotion: { [weak host] in
+            return UIKitItemsView(holders: ItemHolders(element, in: host.runtime), reducesMotion: { [weak host] in
                 host?.runtime.reducesMotion() ?? false
             })
         }
@@ -38,11 +38,13 @@ extension UIKitElement {
         return single
     }
 
-    func applyProperties(changed: Set<Prop>) {
+    func applyProperties(changed: Set<PropertyKey>) {
         // An arrangement's background is its pages': each that says none stands on it.
-        for page in element.pagesGroundedAnew(by: changed) {
-            (page.native as? UIKitElement)?.applyProperties(changed: [.background])
+        let grounded = element.pagesGroundedAnew(by: changed) { arrangement in
+            // The insets around it stand on their pages' ground. Design: docs/design/host/pages.md#a-pages-ground
+            if let frame = arrangement.uiKit.container, frame.isViewLoaded { frame.showGround() }
         }
+        for page in grounded { (page.native as? UIKitElement)?.applyProperties(changed: [.background]) }
         guard let view else {
             if !changed.isDisjoint(with: MountedElement.arrangedProperties) { parent?.invalidateMeasurements() }
             return
@@ -58,25 +60,37 @@ extension UIKitElement {
                 case .isVisible: view.isHidden = !element.standsShown
                 // A view that is no control tells VoiceOver whether it answers; its hand is the host layer's.
                 case .isEnabled:
-                    let traits = view.accessibilityTraits
-                    view.accessibilityTraits = element.presented(.isEnabled)?.bool == false
+                    let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view
+                    let traits = target.accessibilityTraits
+                    target.accessibilityTraits = element.presented(.isEnabled)?.bool == false
                         ? traits.union(.notEnabled) : traits.subtracting(.notEnabled)
                 // Ignored, the view and all in it are passed over: a touch goes to what is under it.
                 case .ignoresInput: view.isUserInteractionEnabled = !element.ignoresInput
                 case .background:
                     view.backgroundColor = HostMaterial(element.drawnBackground).painted.flatMap(UIColor.init(stateUI:))
                     (controller as? UIKitPageController)?.showBackground()
-                case .ignoresSafeArea:
-                    // A page's content standing against the safe area otherwise: its page stands again.
-                    (parent?.controller as? UIKitPageController)?.view.setNeedsLayout()
                 default: break
                 }
             }
             if !own.isDisjoint(with: MountedElement.transformProperties) { drawing?.own = element.drawingTransform }
-            if let layers = view as? UIKitZStackView { layers.placement = element.placement }
+            if let sized = view as? any UIKitSizedByItself, sized.onSized == nil {
+                sized.onSized = { [weak self] in self?.invalidateMeasurements() }
+            }
+            if let layers = view as? UIKitZStackView {
+                if element.type == .zStack || element.type == .safeAreaInset { layers.chainElement = element }
+                layers.placements = element.placements
+                layers.programSize = element.programSize
+                if layers.onLaidOut == nil, element.type == .layout {
+                    layers.placementInRoom = element.placementInRoom
+                    layers.onLaidOut = { [weak self] in
+                        guard let self, let host else { return }
+                        element.viewsSizedAnew(in: host.runtime)
+                    }
+                }
+            }
         }
 
-        if !changed.subtracting(element.ownPlacementRun).isSubset(of: MountedElement.unmeasuredProperties) {
+        if !changed.subtracting(element.ownPlacementProperties).isSubset(of: MountedElement.unmeasuredProperties) {
             invalidateMeasurements()
         }
     }
@@ -88,16 +102,14 @@ extension UIKitElement {
         let walk = element.measuredUpward()
         for each in walk.layouts {
             (each.uiKit.view as? UIKitLayoutView)?.forgetMeasurements()
+            (each.uiKit.view as? UIKitLabelButton)?.forgetContentMeasurements()
             each.uiKit.view?.setNeedsLayout()
+            // An arrangement's insets stand in its container, no element's view: it allocates their bands again.
+            each.uiKit.container?.viewIfLoaded?.setNeedsLayout()
         }
         if let entry = walk.entry {
             (entry.parent?.uiKit.view as? UIKitItemsView)?.remeasure(entry)
             return
-        }
-        // A bottom bar's size is its page's to place: the page under the arrangement around the bar lays out again.
-        if let slot = walk.layouts.firstIndex(where: { $0.type == .bottomBar }),
-           let around = walk.layouts[slot...].first(where: { NodeType.pageTypes.contains($0.type) }) {
-            around.visiblePage?.uiKit.controller?.view.setNeedsLayout()
         }
         view?.window?.rootViewController?.view.setNeedsLayout()
     }
@@ -108,14 +120,14 @@ extension UIKitElement {
     func applyAccessibility() {
         guard let view else { return }
         let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view
-        if accessibilityStanding == nil { accessibilityStanding = target.isAccessibilityElement }
-        let words = element.accessibilityWords
-        target.accessibility(words, holdingNoChildren: element.children.isEmpty, standing: accessibilityStanding ?? false)
+        let words = element.accessibilityDescription
+        target.accessibility(words, holdingNoChildren: !element.holdsShownElements, wasSaid: accessibilityPresenceSaid)
+        accessibilityPresenceSaid = words.presence != nil
         (view as? UIKitSwitchView)?.authoredLabel = words.label
         // A kind said stands in place of the view's own kind, and a value said over its own: unsaid again, the view's
         // own come back.
-        if accessibilityOwnKind == nil { accessibilityOwnKind = target.accessibilityTraits.intersection(Self.kinds) }
         if let role = words.role {
+            if !accessibilityKindSaid { accessibilityOwnKind = target.accessibilityTraits.intersection(Self.kinds) }
             target.accessibilityTraits = target.accessibilityTraits.subtracting(Self.kinds)
                 .union(Self.accessibilityTrait(role))
         } else if accessibilityKindSaid {
@@ -135,18 +147,18 @@ extension UIKitElement {
     /// The actions VoiceOver offers on the view, and its steps of a view StateUI draws that says it is adjustable -
     /// each heard by the host layer's rule.
     /// Design: docs/design/platforms/uikit/controls.md#accessibility
-    private func applyReaderActions(_ words: AccessibilityWords, to target: UIView) {
+    private func applyReaderActions(_ description: AccessibilityDescription, to target: UIView) {
         let heard: (HeardInput) -> Bool = { [weak self] heard in
             guard let self, let host else { return false }
             return element.hear(heard, in: host.runtime)
         }
-        if !words.actions.isEmpty || accessibilityActionsSaid {
-            target.accessibilityCustomActions = words.actions.isEmpty ? nil : words.actions.map { name in
+        if !description.actions.isEmpty || accessibilityActionsSaid {
+            target.accessibilityCustomActions = description.actions.isEmpty ? nil : description.actions.map { name in
                 UIAccessibilityCustomAction(name: name) { _ in heard(.accessibilityAction(name)) }
             }
         }
-        accessibilityActionsSaid = !words.actions.isEmpty
-        (target as? UIKitSteppable)?.stepAction = words.role == .adjustable
+        accessibilityActionsSaid = !description.actions.isEmpty
+        (target as? UIKitSteppable)?.stepAction = description.role == .adjustable
             ? { step in _ = heard(.accessibilityAdjustment(step)) }
             : nil
     }
@@ -168,32 +180,61 @@ extension UIKitElement {
 }
 
 extension UIView {
-    /// The element's words for assistive technology, as VoiceOver reads a view's: what the tree no longer says
-    /// falls back to the view's own - whether it is met, as it `standing`. A view `holdingNoChildren` of the tree's -
+    /// The element's words for assistive technology, as VoiceOver reads a view's: what the tree no longer says falls back to
+    /// the view's own. Whether it is met is UIKit's to answer while the tree says nothing of it, and `wasSaid` once it says
+    /// nothing again as UIKit has its kind (`isMetByItsKind`). A view `holdingNoChildren` of the tree's -
     /// a picker, a spinner - is one thing to the user, so hidden it hides the parts UIKit offers VoiceOver inside it.
     /// Design: docs/design/platforms/uikit/controls.md#accessibility
-    func accessibility(_ words: AccessibilityWords, holdingNoChildren: Bool, standing: Bool) {
-        accessibilityIdentifier = words.identifier
-        accessibilityLabel = words.label
-        accessibilityHint = words.hint
-        if words.headingLevel > 0 { accessibilityTraits.insert(.header) } else { accessibilityTraits.remove(.header) }
-        let hidesItsElements = words.presence == .hiddenWithContents || (words.presence == .hidden && holdingNoChildren)
-        let isElement = words.isElement(standing: standing)
-        accessibilityElementsHidden = hidesItsElements
-        isAccessibilityElement = isElement
-        if let authoring = self as? UIKitAccessibilityAuthoring {
-            authoring.authored.label = words.label
-            authoring.authored.hint = words.hint
-            authoring.authored.isHeading = words.headingLevel > 0
-            authoring.authored.isElement = isElement
-            authoring.authored.hidesItsElements = hidesItsElements
+    func accessibility(_ description: AccessibilityDescription, holdingNoChildren: Bool, wasSaid: Bool) {
+        accessibilityIdentifier = description.identifier
+        accessibilityLabel = description.label
+        accessibilityHint = description.hint
+        if isNamedAsAGroup { accessibilityContainerType = description.label == nil ? .none : .semanticGroup }
+        // Written only where it turns: what is written stands over the traits UIKit works out as the control changes.
+        if description.headingLevel > 0 {
+            accessibilityTraits.insert(.header)
+        } else if accessibilityTraits.contains(.header) {
+            accessibilityTraits.remove(.header)
         }
+        let hidesItsElements = description.presence == .hiddenWithContents
+            || (description.presence == .hidden && holdingNoChildren)
+        accessibilityElementsHidden = hidesItsElements
+        // A view answering with what the tree says keeps UIKit's own answer untouched beneath it.
+        guard let authoring = self as? UIKitAccessibilityAuthoring else {
+            if !isMetByItsParts, description.presence != nil || wasSaid {
+                isAccessibilityElement = description.isElement(standing: isMetByItsKind)
+            }
+            return
+        }
+        authoring.authored.label = description.label
+        authoring.authored.hint = description.hint
+        authoring.authored.isHeading = description.headingLevel > 0
+        authoring.authored.isElement = description.presence.map { $0 == .element }
+        authoring.authored.hidesItsElements = hidesItsElements
     }
+
+    /// Whether VoiceOver meets this control by its parts, one by one - a stepper's two buttons, a row of choices, a date and
+    /// its time, a split button's words and arrow: a word said of it names it, and would hide them made it one element.
+    /// Design: docs/design/platforms/uikit/controls.md#accessibility
+    var isMetByItsParts: Bool {
+        self is UIDatePicker || self is UIStepper || self is UIKitChoosing && !(self is UIButton)
+            || (self as? UIKitButtonView)?.isSplit == true
+    }
+
+    /// Whether VoiceOver meets a view of this kind as UIKit has it: a control, a text view and what shows work; no other view.
+    var isMetByItsKind: Bool {
+        !isMetByItsParts
+            && (self is UIControl || self is UITextView || self is UIProgressView || self is UIActivityIndicatorView)
+    }
+
+    /// Whether VoiceOver speaks this control's name as it comes to its parts, which do not say it: a row of choices, a date
+    /// and its time. A stepper's buttons and a split button's words carry it.
+    private var isNamedAsAGroup: Bool { self is UIDatePicker || self is UIKitChoosing && !(self is UIButton) }
 }
 
 extension UIColor {
     /// A StateUI color: four sRGB channels, drawn in sRGB exactly; nil for a value that is no color.
-    convenience init?(stateUI value: HostValue) {
+    convenience init?(stateUI value: MemberValue) {
         guard let color = value.fractions else { return nil }
         self.init(red: color.red, green: color.green, blue: color.blue, alpha: color.alpha)
     }

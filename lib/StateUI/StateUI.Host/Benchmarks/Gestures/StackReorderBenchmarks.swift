@@ -13,7 +13,7 @@ final class StackReorderBenchmarks: XCTestCase {
     /// stack once.
     func testTwoHundredRowsTurnedOver() throws {
         let bench = Bench(StackApplication())
-        let turn = try XCTUnwrap(bench.runtime.tree.root?.first(id: .manual("turn"))?.handler(.clicked))
+        let turn = try XCTUnwrap(bench.runtime.tree.root?.first(id: .named("turn"))?.handler(.clicked))
 
         let work = bench.measure("stack, two hundred rows turned one over", steps: 20) { _ in
             bench.runtime.dispatch(turn)
@@ -21,8 +21,8 @@ final class StackReorderBenchmarks: XCTestCase {
         }
 
         XCTAssertEqual(work, Work(
-            renders: 20, built: 40, walks: 0, texts: 0, made: 0, applied: 100, arranged: 0, presented: 0,
-            placed: 0, left: 0))
+            renders: 20, built: 20, walks: 0, texts: 0, visited: 100, made: 0, applied: 100, arranged: 0,
+            presented: 0, placed: 0, left: 0))
     }
 }
 
@@ -38,8 +38,8 @@ private struct RowsPage: View {
 
     var body: some View {
         VStack {
-            Button("Turn").onClicked { rows.append(rows.removeFirst()) }.id("turn")
-            ForEach(rows, id: \.self) { number in
+            Button("Turn") { rows.append(rows.removeFirst()) }.id("turn")
+            ForEach(rows) { number in
                 Row(number: number)
             }
         }
@@ -53,7 +53,7 @@ private struct Row: View {
     var body: some View {
         HStack {
             Text("Row \(number)")
-            Space()
+            Spacer()
             Text("\(number * 3)")
         }
     }

@@ -10,6 +10,17 @@ import StateUIToolingProtocol
 struct GuestDoctor: Sendable {
     let guests: ParallelsGuests
 
+    /// Whether `guest` keeps its share of the processor while this Mac works beside it.
+    /// Design: docs/design/tooling/guests.md#a-guest-beside-the-macs-own-work
+    static func processor(of guest: ParallelsGuests.Guest, host: HostFamily) -> ToolFinding {
+        ToolFinding(
+            component: "the processor beside this Mac's work", neededBy: "a long run while this Mac builds", hosts: [host],
+            found: guest.adaptiveHypervisor ? nil : "kept: the adaptive hypervisor is off", tooOld: nil,
+            advice: "Turn it off: `prlctl set \"\(guest.name)\" --adaptive-hypervisor off`. With Parallels' adaptive hypervisor "
+                + "on, \(guest.name) stands still while this Mac builds, and a run in it ends as a guest that stopped responding.",
+            machine: guest.name)
+    }
+
     /// The findings of `device`, a guest a head of `host` is built in, for the Mac's `folders` - the StateUI checkouts
     /// its tool is laid from - it is to reach.
     func check(host: HostFamily, device: String, folders: [URL]) async -> ToolchainReport {
@@ -45,11 +56,12 @@ struct GuestDoctor: Sendable {
         findings.append(finding(
             "Parallels Tools", "prlctl exec and the shared folders", guest.hasTools ? "installed" : nil,
             "Install Parallels Tools in \(device) (Actions ▸ Install Parallels Tools).", device))
+        findings.append(Self.processor(of: guest, host: host))
         for folder in folders {
             let share = guest.share(of: folder)
             findings.append(finding(
                 "\(folder.lastPathComponent) shared", "laying the guest's stateui", share.map { "\(folder.path), through \($0)" },
-                "Share \(folder.path) with \(device) - its Configuration ▸ Options ▸ Sharing - or every disk.", device))
+                "Share \(folder.path) with \(device) - its Configuration ▸ Options ▸ Sharing - or the home folder holding it, or every disk.", device))
         }
         guard guest.state == "running" else {
             findings.append(ToolFinding(

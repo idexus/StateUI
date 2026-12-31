@@ -251,10 +251,13 @@ export interface BuildRequest {
     /** The machine paired with the project whose device `device` names, which works the head. */
     machine?: string;
     outputUri?: string;
+    /** The traits of the application's head the build enables, beside the one naming its host. */
+    traits?: string[];
 }
 export const BuildRequest = object<BuildRequest>({
     projectUri: optional(string), application: optional(string), host: optional(HostFamily), configuration: optional(BuildConfiguration),
     architecture: optional(Architecture), device: optional(string), machine: optional(string), outputUri: optional(string),
+    traits: optional(array(string)),
 });
 
 export interface BuildResult {
@@ -275,9 +278,12 @@ export const BuildResult = object<BuildResult>({
     symbolsUri: optional(string),
 });
 
-export interface RunRequest { build: BuildRequest; debugger: boolean; gdb?: boolean; port?: number; lan?: boolean }
+export interface RunRequest {
+    build: BuildRequest; debugger: boolean; gdb?: boolean; port?: number; lan?: boolean; environment?: Record<string, string>;
+}
 export const RunRequest = object<RunRequest>({
     build: BuildRequest, debugger: boolean, gdb: optional(boolean), port: optional(number), lan: optional(boolean),
+    environment: optional(dictionary(string)),
 });
 
 export type DebugKind = "lldb" | "browser";
@@ -434,8 +440,8 @@ export const IndexLease = object<IndexLease>({ host: optional(HostFamily), rootU
 export interface IndexCleaning { removedUris: string[]; conflicts?: IndexConflict[] }
 export const IndexCleaning = object<IndexCleaning>({ removedUris: array(string), conflicts: optional(array(IndexConflict)) });
 
-export interface TestDiscoveryQuery { host?: HostFamily; folderUri?: string }
-export const TestDiscoveryQuery = object<TestDiscoveryQuery>({ host: optional(HostFamily), folderUri: optional(string) });
+export interface TestDiscoveryQuery { host?: HostFamily; folderUri?: string; suite?: string }
+export const TestDiscoveryQuery = object<TestDiscoveryQuery>({ host: optional(HostFamily), folderUri: optional(string), suite: optional(string) });
 
 export type TestSuiteKind = "package" | "host";
 export interface TestSuiteDescription {
@@ -451,18 +457,22 @@ export const TestSuiteDescription = object<TestSuiteDescription>({
     onDevice: boolean,
 });
 
-export interface TestSuiteList { host?: HostFamily; suites: TestSuiteDescription[] }
-export const TestSuiteList = object<TestSuiteList>({ host: optional(HostFamily), suites: array(TestSuiteDescription) });
+export interface TestEntry { id: string; name: string; selectors: string[] }
+export const TestEntry = object<TestEntry>({ id: string, name: string, selectors: array(string) });
+export interface TestSuiteList { host?: HostFamily; suites: TestSuiteDescription[]; tests?: TestEntry[] }
+export const TestSuiteList = object<TestSuiteList>({ host: optional(HostFamily), suites: array(TestSuiteDescription), tests: optional(array(TestEntry)) });
 
-export interface TestRunRequest { suite: string; host?: HostFamily; device?: string; folderUri?: string; filter?: string }
+export interface TestRunRequest { suite: string; host?: HostFamily; device?: string; folderUri?: string; filter?: string; selectors?: string[]; ids?: string[] }
 export const TestRunRequest = object<TestRunRequest>({
-    suite: string, host: optional(HostFamily), device: optional(string), folderUri: optional(string), filter: optional(string),
+    suite: string, host: optional(HostFamily), device: optional(string), folderUri: optional(string), filter: optional(string), selectors: optional(array(string)), ids: optional(array(string)),
 });
 
-export interface SuitePhase { name: string; passed: boolean }
-export interface SuiteResult { suite: string; phases: SuitePhase[]; artifactUri?: string }
+export type SuiteStatus = "passed" | "failed" | "skipped";
+export interface SuitePhase { name: string; status: SuiteStatus }
+export interface SuiteResult { suite: string; phases: SuitePhase[]; artifactUri?: string; schemaVersion?: number; selected?: string[]; selectors?: string[] }
 export const SuiteResult = object<SuiteResult>({
-    suite: string, phases: array(object<SuitePhase>({ name: string, passed: boolean })), artifactUri: optional(string),
+    suite: string, phases: array(object<SuitePhase>({ name: string, status: oneOf<SuiteStatus>("passed", "failed", "skipped") })), artifactUri: optional(string),
+    schemaVersion: optional(number), selected: optional(array(string)), selectors: optional(array(string)),
 });
 
 /** Which families a conformance run takes, whole: the stale ones, the ones named, or every one. */
@@ -483,9 +493,12 @@ export const ConformanceSelection: Decoder<ConformanceSelection> = (value, path)
 
 export interface ConformanceRequest {
     host: HostFamily; selection: ConformanceSelection; record: boolean; device?: string; folderUri?: string;
+    /** Whether the documents are held or rendered after the families: they are where it is absent. */
+    documents?: boolean;
 }
 export const ConformanceRequest = object<ConformanceRequest>({
     host: HostFamily, selection: ConformanceSelection, record: boolean, device: optional(string), folderUri: optional(string),
+    documents: optional(boolean),
 });
 
 export type PlanKind = "portable" | "native";
@@ -550,4 +563,4 @@ export type ParamsOf<K extends keyof Methods> = Methods[K] extends Query<infer P
 export type ResultOf<K extends keyof Methods> = Methods[K] extends Query<unknown, infer R> | Mutation<unknown, infer R> ? R : never;
 
 /** The API versions the extension speaks. */
-export const apiVersions: APIVersionRange[] = [{ major: 1, minMinor: 0, maxMinor: 0 }];
+export const apiVersions: APIVersionRange[] = [{ major: 2, minMinor: 0, maxMinor: 0 }];

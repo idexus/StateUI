@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 @_spi(Host) @testable import StateUI
+@_spi(Host) import StateUIApple
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIAppKit
 import StateUIConformance
@@ -11,12 +12,44 @@ import XCTest
 
 @MainActor
 final class AppKitPickerViewTests: XCTestCase {
+    func testNativeSegmentActionsUpdateTheOtherPresentationsOfTheSameValue() throws {
+        let size = State<String?>(wrappedValue: "Medium")
+        let options = ["Small", "Medium", "Large"]
+        let host = AppKitRuntime.running {
+            VStack {
+                Picker(options, selection: size.projectedValue)
+                Picker(options, selection: size.projectedValue).kind(.segmented)
+                Picker(options, selection: size.projectedValue) { Label($0, icon: .star) }.kind(.segmented)
+                Picker(options, selection: size.projectedValue).kind(.radio)
+            }
+        }
+        defer { host.finish() }
+        let controls = host.nativeViews(AppKitSegmentedPickerView.self)
+        XCTAssertEqual(controls.count, 2)
+        let menu = try XCTUnwrap(host.nativeViews(AppKitPickerView.self).first)
+        let radio = try XCTUnwrap(host.nativeViews(AppKitRadioPickerView.self).first)
+        for segments in controls {
+            XCTAssertNotNil(segments.action)
+            XCTAssertTrue(segments.target === segments)
+            for index in [2, 0, 1] {
+                segments.selectedSegment = index
+                XCTAssertTrue(segments.sendAction(segments.action, to: segments.target))
+                host.runtime.pump.turn()
+                host.displayFrameForTesting()
+                XCTAssertEqual(size.wrappedValue, options[index])
+                XCTAssertEqual(menu.indexOfSelectedItem, index)
+                XCTAssertEqual(radio.indexOfSelectedItem, index)
+                XCTAssertEqual(controls.map(\.selectedSegment), [index, index])
+            }
+        }
+    }
+
     @MainActor
     func testItemsPlaceholderAndSelectionFormOneNativeSnapshot() {
         let picker = AppKitPickerView()
 
         picker.apply(
-            items: ["Small", "Medium", "Large"],
+            items: ["Small", "Medium", "Large"].map { ShownChoice($0, picture: nil) },
             selectedIndex: 1,
             writeSelection: true,
             title: "Size",
@@ -41,7 +74,7 @@ final class AppKitPickerViewTests: XCTestCase {
         let picker = AppKitPickerView()
 
         picker.apply(
-            items: ["One", "Two"],
+            items: ["One", "Two"].map { ShownChoice($0, picture: nil) },
             selectedIndex: -1,
             writeSelection: true,
             title: "Choose",
@@ -58,14 +91,43 @@ final class AppKitPickerViewTests: XCTestCase {
         XCTAssertEqual(picker.title, "Choose")
     }
 
+    /// A field is one line tall: a picture asked over its words, or under them, stands before them and inside it, and one
+    /// asked after them there.
+    func testAFieldsPictureStaysInItsLine() {
+        let picker = AppKitPickerView()
+        picker.picture = { _ in NSImage(size: NSSize(width: 16, height: 16)) }
+        let positions: [(IconSide, NSControl.ImagePosition)] = [
+            (.automatic, .imageLeading), (.start, .imageLeading), (.end, .imageTrailing),
+            (.top, .imageLeading), (.bottom, .imageLeading),
+        ]
+        for (side, position) in positions {
+            picker.apply(
+                items: [ShownChoice("Home", picture: HostPicture(ImageSource.home, dark: false), side: side)], selectedIndex: 0, writeSelection: true, title: "",
+                font: .systemFont(ofSize: 13), textColor: .labelColor, tint: nil, alignment: .start, enabled: true,
+                open: false, writeOpen: false)
+            XCTAssertEqual((picker.presentedControl as? NSPopUpButton)?.imagePosition, position, "\(side)")
+            XCTAssertEqual((picker.presentedControl as? NSPopUpButton)?.imageHugsTitle, true, "beside its words, not across the field")
+        }
+    }
+
+    /// Over a radio button's words, or under them, its picture stands in their middle.
+    func testARadioButtonsPictureStandsInTheMiddleOfItsWords() {
+        let glyph = NSAttributedString(attachment: NSTextAttachment())
+        for side in IconSide.allCases {
+            let face = ShownChoice("Home", picture: HostPicture(ImageSource.home, dark: false), side: side).face(glyph)
+            let style = face.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+            XCTAssertEqual(style?.alignment == .center, side == .top || side == .bottom, "\(side)")
+        }
+    }
+
     @MainActor
-    func testProgramWritesAreSilentAndUserChoiceReportsOnce() {
+    func testProgramWritesAreSilentAndUserSelectionReportsOnce() {
         let picker = AppKitPickerView()
         var selections: [Int] = []
         picker.onSelectionChanged = { selections.append($0) }
 
         picker.apply(
-            items: ["One", "Two", "Three"],
+            items: ["One", "Two", "Three"].map { ShownChoice($0, picture: nil) },
             selectedIndex: 0,
             writeSelection: true,
             title: nil,
@@ -86,7 +148,7 @@ final class AppKitPickerViewTests: XCTestCase {
     func testReplacingItemsClampsAnInvalidSelectionToNone() {
         let picker = AppKitPickerView()
         picker.apply(
-            items: ["One", "Two", "Three"],
+            items: ["One", "Two", "Three"].map { ShownChoice($0, picture: nil) },
             selectedIndex: 2,
             writeSelection: true,
             title: nil,
@@ -99,7 +161,7 @@ final class AppKitPickerViewTests: XCTestCase {
             writeOpen: false)
 
         picker.apply(
-            items: ["Only"],
+            items: ["Only"].map { ShownChoice($0, picture: nil) },
             selectedIndex: 2,
             writeSelection: false,
             title: "Choose",
@@ -134,35 +196,35 @@ final class AppKitPickerViewTests: XCTestCase {
     @MainActor
     func testEachPresentationMakesItsOwnControl() throws {
         let size = State<String?>(wrappedValue: nil)
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
-                Picker(["One", "Two"], selection: size.projectedValue).presentation(.segmented)
-                Picker(["A", "B", "C"], selection: size.projectedValue).presentation(.radio)
+                Picker(["One", "Two"], selection: size.projectedValue).kind(.segmented)
+                Picker(["A", "B", "C"], selection: size.projectedValue).kind(.radio)
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        XCTAssertEqual(renderer.nativeViews(AppKitPickerView.self).map(\.itemTitles), [["Small", "Medium", "Large"]])
-        XCTAssertEqual(renderer.nativeViews(AppKitSegmentedPickerView.self).map(\.itemTitles), [["One", "Two"]])
-        XCTAssertEqual(renderer.nativeViews(AppKitRadioPickerView.self).map(\.itemTitles), [["A", "B", "C"]])
+        XCTAssertEqual(host.nativeViews(AppKitPickerView.self).map(\.itemTitles), [["Small", "Medium", "Large"]])
+        XCTAssertEqual(host.nativeViews(AppKitSegmentedPickerView.self).map(\.itemTitles), [["One", "Two"]])
+        XCTAssertEqual(host.nativeViews(AppKitRadioPickerView.self).map(\.itemTitles), [["A", "B", "C"]])
     }
 
-    /// The item a user chooses lands on the state as the value at its place, in every presentation.
+    /// The item a user selects lands on the state as the value at its place, in every presentation.
     @MainActor
-    func testTheUsersChoiceLandsAsItsValue() throws {
+    func testTheUsersSelectionLandsAsItsValue() throws {
         let size = State<String?>(wrappedValue: nil)
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
-                Picker(["Small", "Medium", "Large"], selection: size.projectedValue).presentation(.radio)
+                Picker(["Small", "Medium", "Large"], selection: size.projectedValue).kind(.radio)
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        try XCTUnwrap(renderer.nativeViews(AppKitPickerView.self).first).chooseForTesting(index: 2)
+        try XCTUnwrap(host.nativeViews(AppKitPickerView.self).first).chooseForTesting(index: 2)
         XCTAssertEqual(size.wrappedValue, "Large")
-        try XCTUnwrap(renderer.nativeViews(AppKitRadioPickerView.self).first).chooseForTesting(index: 0)
+        try XCTUnwrap(host.nativeViews(AppKitRadioPickerView.self).first).chooseForTesting(index: 0)
         XCTAssertEqual(size.wrappedValue, "Small")
     }
 
@@ -175,11 +237,11 @@ final class AppKitPickerViewTests: XCTestCase {
         AppKitPickerView.opensMenuForTesting = { opened.append($0) }
         defer { AppKitPickerView.opensMenuForTesting = nil }
 
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             Picker(["Small", "Medium", "Large"], selection: State<String?>(wrappedValue: nil).projectedValue).isOpen(true)
         }
-        defer { renderer.finish() }
-        let picker = try XCTUnwrap(renderer.nativeViews(AppKitPickerView.self).first)
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.nativeViews(AppKitPickerView.self).first)
 
         // The menu opens on a later turn of the main queue: turns of the run loop, not the time a busy machine takes.
         for _ in 0..<300 {
@@ -199,11 +261,11 @@ final class AppKitPickerViewTests: XCTestCase {
         AppKitPickerView.opensMenuForTesting = { opened.append($0) }
         defer { AppKitPickerView.opensMenuForTesting = nil }
 
-        let renderer = AppKitRenderer.running {
+        let host = AppKitRuntime.running {
             Picker(["Small", "Medium", "Large"], selection: State<String?>(wrappedValue: nil).projectedValue).isOpen(true)
         }
-        defer { renderer.finish() }
-        let picker = try XCTUnwrap(renderer.nativeViews(AppKitPickerView.self).first)
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.nativeViews(AppKitPickerView.self).first)
         for _ in 0..<300 {
             guard opened.isEmpty else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
@@ -223,16 +285,16 @@ final class AppKitPickerViewTests: XCTestCase {
     /// of its items.
     @MainActor
     func testAPickersTextAlignmentComesThroughTheHost() throws {
-        let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        var picker = HostPatch(id: .manual("picker"), type: .picker)
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        var picker = HostPatch(id: .named("picker"), type: .picker)
         picker.properties = [
             .options: .strings(["One", "Two"]),
             .horizontalTextAlignment: .enumeration(TextAlignment.center.rawValue),
         ]
-        renderer.applyForTesting(tree(picker))
+        host.applyForTesting(tree(picker))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .manual("picker")))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("picker")))
         let button = try XCTUnwrap(native.subviews.compactMap { $0 as? NSPopUpButton }.first)
         XCTAssertEqual(button.alignment, .center)
         XCTAssertEqual(

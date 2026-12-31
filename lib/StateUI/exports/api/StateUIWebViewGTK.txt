@@ -1,3 +1,3 @@
-swift.conformance WebViewGTK: Swift.Sendable
-swift.enum WebViewGTK: @MainActor enum WebViewGTK
-swift.type.method WebViewGTK.register(): @MainActor static func register()
+swift.conformance GTKWebViewBackend: Swift.Sendable
+swift.enum GTKWebViewBackend: @MainActor enum GTKWebViewBackend
+swift.type.method GTKWebViewBackend.register(): @MainActor static func register()

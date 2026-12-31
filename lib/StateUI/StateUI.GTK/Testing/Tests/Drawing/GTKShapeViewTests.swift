@@ -52,12 +52,20 @@ final class GTKShapeViewTests: XCTestCase {
     /// room.
     func testAPathIsPlacedByItsAspect() throws {
         let fitted = try drawn(width: 40, height: 40, at: [(35, 5), (5, 35)]) {
-            Path("M 0 0 L 10 0 L 10 10 Z").fill(Color(hex: 0xFF0000)).width(40).height(40)
+            Path(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 10, y: 0))
+                path.line(to: Point(x: 10, y: 10))
+                path.close()
+            }).fill(Color(hex: 0xFF0000)).width(40).height(40)
         }
         XCTAssertEqual(fitted, [Self.red, 0])
 
         let stretched = try drawn(width: 80, height: 40, at: [(75, 5), (70, 20), (5, 35)]) {
-            Path("M 0 0 L 10 0 L 10 10 Z").fill(Color(hex: 0xFF0000)).contentMode(.stretch).width(80).height(40)
+            Path(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                path.line(to: Point(x: 10, y: 0))
+                path.line(to: Point(x: 10, y: 10))
+                path.close()
+            }).fill(Color(hex: 0xFF0000)).contentMode(.stretch).width(80).height(40)
         }
         XCTAssertEqual(stretched, [Self.red, Self.red, 0])
     }
@@ -65,13 +73,13 @@ final class GTKShapeViewTests: XCTestCase {
     /// A polygon is filled inside its points, and a line outlined from end to end, in the middle of its room.
     func testAPolygonAndALineAreDrawnFromTheirPoints() throws {
         let polygon = try drawn(width: 20, height: 20, at: [(10, 10)]) {
-            Polygon([Point(0, 0), Point(10, 0), Point(10, 10), Point(0, 10)])
+            Polygon([Point(x: 0, y: 0), Point(x: 10, y: 0), Point(x: 10, y: 10), Point(x: 0, y: 10)])
                 .fill(Color(hex: 0x0000FF)).width(20).height(20)
         }
         XCTAssertEqual(polygon, [Self.blue])
 
         let line = try drawn(width: 40, height: 10, at: [(20, 5), (20, 0.5)]) {
-            Line(from: Point(0, 0), to: Point(40, 0)).stroke(Color(hex: 0xFF0000)).lineWidth(4).width(40).height(10)
+            Line(from: Point(x: 0, y: 0), to: Point(x: 40, y: 0)).stroke(Color(hex: 0xFF0000)).lineWidth(4).width(40).height(10)
         }
         XCTAssertEqual(line, [Self.red, 0])
     }
@@ -82,7 +90,7 @@ final class GTKShapeViewTests: XCTestCase {
             Rectangle()
                 .fill(.linearGradient(
                     [GradientStop(Color(hex: 0xFF0000), 0), GradientStop(Color(hex: 0x0000FF), 1)],
-                    from: Point(0, 0), to: Point(1, 0)))
+                    from: Point(x: 0, y: 0), to: Point(x: 1, y: 0)))
                 .width(100)
                 .height(20)
         }
@@ -97,7 +105,7 @@ final class GTKShapeViewTests: XCTestCase {
             Rectangle()
                 .fill(.linearGradient(
                     [GradientStop(Color(hex: 0x0000FF), 1), GradientStop(Color(hex: 0xFF0000), 0)],
-                    from: Point(0, 0), to: Point(1, 0)))
+                    from: Point(x: 0, y: 0), to: Point(x: 1, y: 0)))
                 .width(100)
                 .height(20)
         }
@@ -109,7 +117,11 @@ final class GTKShapeViewTests: XCTestCase {
     /// drawn.
     func testAGeometryAtItsOwnSizeIsDrawn() throws {
         let colors = try drawn(width: 56, height: 56, at: [(28, 40), (5, 5)]) {
-            Path("M 28,0 L 56,56 L 0,56 Z").fill(Color(hex: 0xFF0000)).width(56).height(56)
+            Path(PathGeometry(from: Point(x: 28, y: 0)) { path in
+                path.line(to: Point(x: 56, y: 56))
+                path.line(to: Point(x: 0, y: 56))
+                path.close()
+            }).fill(Color(hex: 0xFF0000)).width(56).height(56)
         }
         XCTAssertEqual(colors, [Self.red, 0])
     }
@@ -117,13 +129,13 @@ final class GTKShapeViewTests: XCTestCase {
     /// Dashes and gaps are outline widths, and an offset of half the pattern puts dashes where the gaps were.
     func testDashesAreOutlineWidths() throws {
         let plain = try drawn(width: 200, height: 8, at: [(6, 4), (16, 4), (26, 4)]) {
-            Line(from: Point(0, 4), to: Point(200, 4)).stroke(Color(hex: 0xFF0000)).lineWidth(4)
+            Line(from: Point(x: 0, y: 4), to: Point(x: 200, y: 4)).stroke(Color(hex: 0xFF0000)).lineWidth(4)
                 .dash([3, 2]).width(200).height(8)
         }
         XCTAssertEqual(plain, [Self.red, 0, Self.red], "a dash of 12, a gap of 8")
 
         let shifted = try drawn(width: 200, height: 8, at: [(6, 4), (16, 4)]) {
-            Line(from: Point(0, 4), to: Point(200, 4)).stroke(Color(hex: 0xFF0000)).lineWidth(4)
+            Line(from: Point(x: 0, y: 4), to: Point(x: 200, y: 4)).stroke(Color(hex: 0xFF0000)).lineWidth(4)
                 .dash([3, 2]).dashPhase(2.5).width(200).height(8)
         }
         XCTAssertEqual(shifted, [0, Self.red], "half a pattern on")
@@ -134,10 +146,9 @@ final class GTKShapeViewTests: XCTestCase {
         width: Double, height: Double, at points: [(Double, Double)], _ shape: @escaping @MainActor () -> any View
     ) throws -> [UInt32] {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack { AnyView(shape()) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(GTKStackView.self).first)
             XCTAssertEqual(host.views(GTKShapeView.self).count, 1, "one shape, a panel of its own")

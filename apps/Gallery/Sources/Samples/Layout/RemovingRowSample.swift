@@ -27,32 +27,32 @@ struct RemovingRowSample: SampleContent, ExampleContent {
                 // delete never rebuilds.
                 DebugInfoLabel()
 
-                ForEach(Self.rows, id: \.self) { row in
+                ForEach(Self.rows) { row in
                     Grid {
                         Text(row)
-                            .fontSize(15)
-                            .verticalAlignment(.center)
+                            .font(.size(15))
+                            .alignment(vertical: .center)
                             .gridColumn(0)
 
-                        Button("Delete")
+                        Button("Delete") { remove(row) }
+                            .accessibilityIdentifier("delete." + row)
                             .gridColumn(1)
-                            .onClicked { remove(row) }
                     }
                     .columns(.fill, .automatic)
                     .padding(horizontal: 14, vertical: 6)
                     .background(Palette.raised)
-                    .height(46)
+                    .minimumHeight(46)
                     .isVisible(!gone.contains(row) && !atOnce.contains(row))
                     // The other half of the sample: a row told to travel at no
                     // motion goes at once, and the stack still closes over it.
-                    .motion(atOnce.contains(row) ? .none : .inherited)
+                    .motionLaw(atOnce.contains(row) ? .none : .inherited)
                 }
             }
             .spacing(6)
 
             SwitchRow("The row fades first", $slow)
 
-            Button("Bring them back").onClicked {
+            Button("Bring them back") {
                 gone.removeAll()
                 atOnce.removeAll()
             }
@@ -76,20 +76,20 @@ struct RemovingRowSample: SampleContent, ExampleContent {
                 + "then close over the gap - a plain `VStack`, and not a line in "
                 + "the example ASKING for animation: the row is hidden, and the "
                 + "ones below it are given new places.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`The row fades first` chooses how the row itself leaves. "
-                + "Turned off, the row is told `.motion(.none)` and goes at "
+                + "Turned off, the row is told `.motionLaw(.none)` and goes at "
                 + "once - the stack still closes over it, because where a "
                 + "child sits is always somewhere it travels to.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("`Bring them back` is the same thing the other way round: the "
                 + "rows appear at nothing and come up while everything below "
                 + "them moves down to make room.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)

@@ -214,8 +214,8 @@ final class ProtocolExamplesTests: XCTestCase {
                 ("response", try response("17", OperationHandle(operationId: operation, state: .queued))),
                 ("result", try JSONValue(encoding: InstallResult(
                     artifactUri: demo + "/apps/Notes/.build/stateui/artifacts/gtk-arm64-1b2c3d4e5f60-debug",
-                    writtenUris: ["file:///home/example/.local/share/applications/com.stateui.notes.desktop",
-                                  "file:///home/example/.local/share/icons/hicolor/scalable/apps/com.stateui.notes.svg"]))),
+                    writtenUris: ["file:///home/example/.local/share/applications/dev.stateui.notes.desktop",
+                                  "file:///home/example/.local/share/icons/hicolor/scalable/apps/dev.stateui.notes.svg"]))),
             ], answeredAsWritten: false),
             Example(name: "name-check", messages: [
                 ("request", try request("12", "name/check", NameCheck(kind: .application, name: "My-App", parentUri: demo + "/apps"))),
@@ -236,8 +236,8 @@ final class ProtocolExamplesTests: XCTestCase {
             Example(name: "tests-discover", messages: [
                 ("request", try request("18", "tests/discover", TestDiscoveryQuery(host: .appkit))),
                 ("response", try response("18", TestSuiteList(host: .appkit, suites: [
-                    TestSuiteDescription(id: "Demo", detail: "swift test", kind: .package, packageUri: demo),
-                    TestSuiteDescription(id: "apps/Notes", detail: "swift test as an AppKit build, on .build/appkit", kind: .package,
+                    TestSuiteDescription(id: "Demo", detail: "SwiftPM package", kind: .package, packageUri: demo),
+                    TestSuiteDescription(id: "apps/Notes", detail: "AppKit build in .build/appkit", kind: .package,
                                          packageUri: demo + "/apps/Notes", host: .appkit),
                 ]))),
             ], answeredAsWritten: false),
@@ -254,7 +254,9 @@ final class ProtocolExamplesTests: XCTestCase {
                     request: ConformanceRequest(host: .android, selection: .changed, record: true, device: "emulator-5554")))),
                 ("response", try response("20", OperationHandle(operationId: operation, state: .queued))),
                 ("result", try JSONValue(encoding: SuiteResult(suite: "conformance:android", phases: [
-                    SuiteResult.Phase(name: "tests", passed: true), SuiteResult.Phase(name: "documents", passed: true),
+                    SuiteResult.Phase(name: "host:android tests", passed: true),
+                    SuiteResult.Phase(name: "host:android marks android recorded", passed: true),
+                    SuiteResult.Phase(name: "documents rendered", passed: true),
                 ]))),
             ], answeredAsWritten: false),
             Example(name: "repository-plan", messages: [
@@ -305,7 +307,7 @@ final class ProtocolExamplesTests: XCTestCase {
             Example(name: "workspace-create", messages: [
                 ("request", try request("10", "workspace/create", Mutation(
                     requestToken: "0b6f2c8e-3d1a-4f5b-8c7e-9a2d4b6c8e10",
-                    request: WorkspaceRequest(name: "Demo", parentUri: "file:///Users/example/Projects", release: "0.8.5",
+                    request: WorkspaceRequest(name: "Demo", parentUri: "file:///Users/example/Projects", release: "0.9.0",
                                               application: "Notes")))),
                 ("response", try response("10", OperationHandle(operationId: operation, state: .queued))),
                 ("result", try JSONValue(encoding: made)),

@@ -6,27 +6,31 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A Picker: UIKit's own pop-up button - its menu the choices, the chosen one ticked and its caption on the button,
-/// the picker's title there while none is chosen. The user's choice is reported; the program's is only shown.
+/// A Picker: UIKit's own pop-up button - its menu the options, each its words after its picture, the selected one ticked and
+/// shown on the button, the picker's title there while none is selected. The user's selection is reported; the program's is
+/// only shown.
 @MainActor
 final class UIKitPickerView: UIButton {
-    /// What the picker does when the user chose, handed the choice's place.
-    var onChosen: ((Int) -> Void)?
+    /// What the picker does when the user selected an option, handed its place.
+    var onSelectionChanged: ((Int) -> Void)?
 
     /// What the picker does when its menu opens, and when it closes.
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// How tall the selected option's picture stands on the button.
+    static let pictureHeight = 20.0
 
-    /// The choice shown, as the tree wrote it or the user made it; nil for none.
-    private(set) var chosen: Int?
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
-    /// What the button says while nothing is chosen.
+    /// The selected option, as the tree wrote it or the user made it; nil for none.
+    private(set) var selectedIndex: Int?
+
+    /// What the button says while nothing is selected.
     private(set) var title: String?
 
-    var choices: [String] { written.choices }
+    var options: [ShownChoice] { written.options }
 
     init() {
         super.init(frame: .zero)
@@ -36,29 +40,38 @@ final class UIKitPickerView: UIButton {
         followTextSize()
         showsMenuAsPrimaryAction = true
         contentHorizontalAlignment = .leading
+        addAction(UIAction { [weak self] _ in self.map { _ = $0.tapMenu.tapped($0) } }, for: .primaryActionTriggered)
     }
+
+    /// Whether the picker is dragged: its tap then opens its options as it ends, leaving its long press to the drag.
+    var isDragged = false {
+        didSet { if isDragged != oldValue { showMenu() } }
+    }
+
+    /// The options its tap opens (`UIKitTapMenu`).
+    private(set) var tapMenu = UIKitTapMenu()
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("UIKitPickerView is made in code")
     }
 
-    /// The choices, the tree's choice - written only where the tree changed it or the choices - and the title.
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String?) {
-        let write = written.write(choices, chosen: chosen, choiceChanged: writeChosen)
-        if write.writesChoice { self.chosen = write.chosen }
+    /// The options, the tree's selection - written only where the tree changed it or the options - and the title.
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String?) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+        if write.writesSelection { self.selectedIndex = write.selectedIndex }
         self.title = title
-        if write.choices != nil || write.writesChoice { showMenu() }
+        if write.options != nil || write.writesSelection { showMenu() }
         showCaption()
     }
 
-    /// The user chose the choice at `place` in the menu.
-    func userChose(_ place: Int) {
-        guard written.choices.indices.contains(place) else { return }
-        chosen = place
+    /// The user selected the option at `place` in the menu.
+    func userSelected(_ place: Int) {
+        guard isEnabled, written.options.indices.contains(place) else { return }
+        selectedIndex = place
         showMenu()
         showCaption()
-        onChosen?(place)
+        onSelectionChanged?(place)
     }
 
     /// The words' look - the button's own where it says nothing - and where they stand across it.
@@ -77,13 +90,24 @@ final class UIKitPickerView: UIButton {
     }
 
     private func showMenu() {
-        menu = UIMenu(children: written.choices.enumerated().map { place, caption in
-            UIAction(title: caption, state: place == chosen ? .on : .off) { [weak self] _ in self?.userChose(place) }
-        })
+        // A list is read: its rows say their words whatever the button shows.
+        tapMenu.offer(UIMenu(children: options.enumerated().map { place, option in
+            UIAction(
+                title: option.words, image: option.picture.flatMap(UIKitRuntime.image), state: place == selectedIndex ? .on : .off
+            ) { [weak self] _ in
+                // UIKit keeps an open menu as it was opened: a row chooses the value it was made for, where that stands now.
+                if let self, let place = options.firstIndex(where: { $0.number == option.number }) { userSelected(place) }
+            }
+        }), on: self, dragged: isDragged)
     }
 
     private func showCaption() {
-        configuration?.title = chosen.map { written.choices[$0] } ?? title ?? ""
+        let selected = selectedIndex.map { written.options[$0] }
+        let picture = selected?.image(height: Self.pictureHeight)
+        configuration?.title = selected?.words(beside: picture != nil) ?? title ?? ""
+        configuration?.image = picture
+        configuration?.imagePlacement = UIKitButtonView.placement(of: selected?.side() ?? .start)
+        configuration?.imagePadding = 6
     }
 
     override func contextMenuInteraction(
@@ -99,6 +123,7 @@ final class UIKitPickerView: UIButton {
         animator: (any UIContextMenuInteractionAnimating)?
     ) {
         super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        tapMenu.closed(self, animator: animator)
         onClosed?()
     }
 }

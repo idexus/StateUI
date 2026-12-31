@@ -9,9 +9,10 @@ struct MemberFacts: Equatable {
         case property
         case event
         case act
+        case program
     }
 
-    /// Which of the three it is: a property, an event or an act.
+    /// Which of the four it is: a property, an event, an act or a program.
     let kind: Kind
 
     /// Which layer realizes it; nil for a member no contract declares.
@@ -30,7 +31,7 @@ struct MemberFacts: Equatable {
     var remakes = false
 
     /// The value the library writes itself where an author says nothing; nil where it writes none.
-    var unsaid: PropValue?
+    var unsaid: MemberValue?
 
     /// Whether StateUI alone writes it: no value of it is the application's description.
     var writtenByStateUI = false

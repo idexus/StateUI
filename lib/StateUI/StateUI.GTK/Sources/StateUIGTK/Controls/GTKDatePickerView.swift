@@ -11,13 +11,13 @@ import CStateUIGTK
 @MainActor
 final class GTKDatePickerView: GTKPopoverPickerView {
     /// What the picker does as the user picks a day.
-    var onChosen: ((CalendarDate) -> Void)?
+    var onSelectionChanged: ((LocalDate) -> Void)?
 
     /// The calendar.
     let calendar: GTKWidget
 
-    /// The earliest and the latest day the picker holds, in order; nil for none.
-    private(set) var range: (earliest: CalendarDate?, latest: CalendarDate?) = (nil, nil)
+    /// The day the picker holds and its range.
+    private(set) var held = HeldDay()
 
     /// Whether the day is written in its long form.
     private var isLong = false
@@ -25,34 +25,41 @@ final class GTKDatePickerView: GTKPopoverPickerView {
     init() {
         calendar = gtk_calendar_new()!
         super.init(face: calendar)
-        connectSignal(UnsafeMutableRawPointer(calendar), "day-selected", number: number) {
-            (_: UnsafeMutableRawPointer?, data: gpointer?) in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKDatePickerView)?.picked() }
+        // An arrow of the month or the year takes the calendar's own day with it, and a click on that day then says nothing.
+        // Design: docs/design/platforms/gtk/controls.md#a-day-and-a-time
+        for moved in ["day-selected", "next-month", "prev-month", "next-year", "prev-year"] {
+            connectSignal(UnsafeMutableRawPointer(calendar), moved, number: number) {
+                (_: UnsafeMutableRawPointer?, data: gpointer?) in
+                MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKDatePickerView)?.picked() }
+            }
         }
+        held = HeldDay(date)
         write()
     }
 
     /// The day the calendar holds.
-    var date: CalendarDate {
+    var date: LocalDate {
         let day = gtk_calendar_get_date(calendar.opaque)!
         defer { g_date_time_unref(day) }
-        return CalendarDate(
+        return LocalDate(
             year: Int(g_date_time_get_year(day)), month: Int(g_date_time_get_month(day)),
             day: Int(g_date_time_get_day_of_month(day)))
     }
 
     /// The day shown, held within the range; one not in the calendar, or none, leaves the day shown.
-    func setDate(_ date: CalendarDate?) {
-        guard let date, let held = CalendarArithmetic.held(date, earliest: range.earliest, latest: range.latest) else {
-            return
-        }
-        select(held)
+    func setDate(_ date: LocalDate?) {
+        held.ask(date)
+        show()
+    }
+
+    private func show() {
+        if let day = held.shown { ProgramWrite.perform { select(day) } }
     }
 
     /// The earliest and the latest day the picker holds; the day shown moves within them.
-    func setRange(earliest: CalendarDate?, latest: CalendarDate?) {
-        range = CalendarArithmetic.range(earliest, latest)
-        setDate(date)
+    func setRange(earliest: LocalDate?, latest: LocalDate?) {
+        held.bound(earliest: earliest, latest: latest)
+        show()
     }
 
     /// How much of the day is written out: the long form, else the short.
@@ -61,8 +68,8 @@ final class GTKDatePickerView: GTKPopoverPickerView {
         write()
     }
 
-    private func select(_ day: CalendarDate) {
-        guard day != date, let native = g_date_time_new_local(Int32(day.year), Int32(day.month), Int32(day.day), 12, 0, 0)
+    private func select(_ day: LocalDate) {
+        guard day != date, let native = g_date_time_new_utc(Int32(day.year), Int32(day.month), Int32(day.day), 12, 0, 0)
         else { return }
         defer { g_date_time_unref(native) }
         gtk_calendar_set_date(calendar.opaque, native)
@@ -71,11 +78,12 @@ final class GTKDatePickerView: GTKPopoverPickerView {
 
     /// The day the user picked: held within the range, then told.
     private func picked() {
+        guard !ProgramWrite.isWriting else { return }
         let picked = date
-        let held = CalendarArithmetic.held(picked, earliest: range.earliest, latest: range.latest) ?? picked
-        if held != picked { ProgramWrite.perform { select(held) } }
+        let day = held.pick(picked)
+        if day != picked { ProgramWrite.perform { select(day) } }
         write()
-        onChosen?(held)
+        onSelectionChanged?(day)
     }
 
     /// Writes the day on the button.
@@ -89,6 +97,6 @@ final class GTKDatePickerView: GTKPopoverPickerView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

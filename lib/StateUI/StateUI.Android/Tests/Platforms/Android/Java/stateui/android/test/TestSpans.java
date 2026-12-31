@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.text.Spanned;
 import android.text.style.AbsoluteSizeSpan;
 import android.text.style.BackgroundColorSpan;
+import android.text.style.CharacterStyle;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StrikethroughSpan;
 import android.text.style.StyleSpan;
@@ -88,6 +89,12 @@ public final class TestSpans {
     public static int background(TextView view, int at) {
         BackgroundColorSpan background = span(view, at, BackgroundColorSpan.class);
         return background != null ? background.getBackgroundColor() : 0;
+    }
+
+    /** How many spans give the words a look, each drawn and measured by. */
+    public static int count(TextView view) {
+        CharSequence text = view.getText();
+        return text instanceof Spanned ? ((Spanned) text).getSpans(0, text.length(), CharacterStyle.class).length : 0;
     }
 
     /** The last span of `kind` over the letter at `at`; null where none is. */

@@ -12,12 +12,12 @@ final class WinUIGridViewTests: XCTestCase {
     /// as without it, and the pass settles.
     func testWordsWithAMarginStandOnOneLineInTheirCell() {
         onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Grid { Text("Waiting for the first render of this scene") }
                     Grid { Text("Waiting for the first render of this scene").margin(horizontal: 8, vertical: 4) }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let labels = host.views(WinUITextView.self)
             XCTAssertEqual(labels.count, 2)
@@ -30,7 +30,7 @@ final class WinUIGridViewTests: XCTestCase {
     /// width wraps them, and so it does as its window narrows from wide, step by step.
     func testWordsWrapInOneOfTwoProportionalColumns() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("One line")
                     VStack {
@@ -54,7 +54,7 @@ final class WinUIGridViewTests: XCTestCase {
 
             let window = try XCTUnwrap(host.window)
             for width in stride(from: 1400.0, through: 480, by: -23) {
-                window.request(WindowFrame(width: width, height: 440))
+                window.request(WindowFrameRequest(width: width, height: 440))
                 host.step()
                 host.layOut()
             }
@@ -67,7 +67,7 @@ final class WinUIGridViewTests: XCTestCase {
     /// at another width marks the layout for another pass, which WinUI ends the process over.
     func testARowWhoseWordsYieldSettlesAtEveryWidth() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     HStack {
                         Text("Words far longer than the row they stand in has room for, wrapping to what is left")
@@ -81,7 +81,7 @@ final class WinUIGridViewTests: XCTestCase {
             let words = try XCTUnwrap(host.views(WinUITextView.self).first)
             let window = try XCTUnwrap(host.window)
             for width in stride(from: 1400.0, through: 300, by: -23) {
-                window.request(WindowFrame(width: width, height: 440))
+                window.request(WindowFrameRequest(width: width, height: 440))
                 host.step()
                 host.layOut()
             }

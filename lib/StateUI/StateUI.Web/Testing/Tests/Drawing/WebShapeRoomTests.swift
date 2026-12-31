@@ -16,7 +16,7 @@ final class WebShapeRoomTests: XCTestCase {
     }
 
     func testAShapeInAStackTakesNoRoomAlongIt() throws {
-        let host = WebRenderer.running { VStack { Ellipse(); Button("Fade") } }
+        let host = WebRuntime.running { VStack { Ellipse(); Button("Fade") } }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
         let button = try XCTUnwrap(host.views(WebButtonView.self).first)
@@ -33,11 +33,17 @@ final class WebShapeRoomTests: XCTestCase {
     /// placed over a room a hundred wide is red at its left edge and blue at its right.
     func testAShapesGradientLiesOverItsRoom() throws {
         let across = Brush.linearGradient(
-            [GradientStop(.red, 0), GradientStop(.blue, 1)], from: Point(0, 0.5), to: Point(1, 0.5))
-        let host = WebRenderer.running {
-            VStack { Path("M0 0 H10 V10 H0 Z").fill(across).contentMode(.fill).width(100).height(100) }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+            [GradientStop(.red, 0), GradientStop(.blue, 1)], from: Point(x: 0, y: 0.5), to: Point(x: 1, y: 0.5))
+        let host = WebRuntime.running {
+            VStack {
+                Path(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                    path.line(to: Point(x: 10, y: 0))
+                    path.line(to: Point(x: 10, y: 10))
+                    path.line(to: Point(x: 0, y: 10))
+                    path.close()
+                }).fill(across).contentMode(.fill).width(100).height(100)
+            }
+            .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
@@ -54,11 +60,10 @@ final class WebShapeRoomTests: XCTestCase {
     /// last, it is red at its left edge and blue at its right.
     func testAGradientsStopsStandInTheOrderOfTheirOffsets() throws {
         let across = Brush.linearGradient(
-            [GradientStop(.blue, 1), GradientStop(.red, 0)], from: Point(0, 0.5), to: Point(1, 0.5))
-        let host = WebRenderer.running {
+            [GradientStop(.blue, 1), GradientStop(.red, 0)], from: Point(x: 0, y: 0.5), to: Point(x: 1, y: 0.5))
+        let host = WebRuntime.running {
             VStack { Rectangle().fill(across).width(100).height(100) }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
@@ -75,20 +80,18 @@ final class WebShapeRoomTests: XCTestCase {
     /// A figure made of a blur is cut to the figure, the filter's blur with it: over a page of one color, the corner of
     /// an oval's box - outside the oval - shows that color unchanged.
     func testAFigureMadeOfABlurIsCutToItsFigure() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             ZStack {
-                Fill(.steelBlue)
+                Surface(.steelBlue)
                 Ellipse()
                     .fill(.blur(.thin))
                     .width(80)
                     .height(80)
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             .width(200)
             .height(120)
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
@@ -109,7 +112,7 @@ final class WebShapeRoomTests: XCTestCase {
     /// A LATER CHILD DRAWS OVER A SHAPE BEFORE IT: in a grid's one cell the view after the shape stands over it, as a
     /// layout draws its children in their order - the shape's own drawing standing over its box notwithstanding.
     func testALaterChildDrawsOverAShapeBeforeIt() throws {
-        let host = WebRenderer.running {
+        let host = WebRuntime.running {
             Grid {
                 Rectangle()
                     .fill(.red)
@@ -120,8 +123,7 @@ final class WebShapeRoomTests: XCTestCase {
                     .width(100)
                     .height(100)
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         host.step()
         let shape = try XCTUnwrap(host.views(WebShapeView.self).first)
@@ -134,7 +136,7 @@ final class WebShapeRoomTests: XCTestCase {
     }
 
     func testAShapeFillsTheRoomItsLayoutGivesIt() throws {
-        let host = WebRenderer.running { VStack {
+        let host = WebRuntime.running { VStack {
             Rectangle()
                 .fill(.red)
                 .height(40)

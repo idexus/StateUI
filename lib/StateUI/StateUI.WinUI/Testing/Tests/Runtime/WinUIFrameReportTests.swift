@@ -16,16 +16,15 @@ final class WinUIFrameReportTests: XCTestCase {
     func testAViewSaysNothingBeforeItIsLaidOut() {
         onUIThread {
             let heard = Received<[Double]>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.steelBlue)
                         .width(120)
                         .height(60)
-                        .onEvent(ViewContract.frameChanged) { heard.values.append($0) }
+                        .hearsLayoutFrame { heard.values.append($0) }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             host.settle { !heard.values.isEmpty }
 
@@ -39,7 +38,7 @@ final class WinUIFrameReportTests: XCTestCase {
         onUIThread {
             let heard = Received<[Double]>()
             let shown = State(wrappedValue: false)
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("above").height(20)
                     if shown.wrappedValue {
@@ -47,11 +46,10 @@ final class WinUIFrameReportTests: XCTestCase {
                             .fill(.steelBlue)
                             .width(120)
                             .height(60)
-                            .onEvent(ViewContract.frameChanged) { heard.values.append($0) }
+                            .hearsLayoutFrame { heard.values.append($0) }
                     }
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             shown.wrappedValue = true
             host.settle { heard.values.count >= 2 || heard.values.first?[2] == 120 }
@@ -60,26 +58,26 @@ final class WinUIFrameReportTests: XCTestCase {
         }
     }
 
-    /// A room WinUI alone narrowed - a split view's pane widened, as its slide widens it - places its layout in the
+    /// A room WinUI alone narrowed - a sidebar view's pane widened, as its slide widens it - places its layout in the
     /// pass that measured it: what reads a frame says where it stands as the layout ends, and what that moves is laid
     /// out again before it is drawn.
     func testARoomWinUINarrowedPlacesItsLayoutBeforeItIsDrawn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+            let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
+                SidebarView {
                     Text("Menu").pageTitle("Menu")
                 } detail: {
-                    MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
+                    Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                         Rectangle()
                             .fill(.red)
-                    } placements: { room, _ in
-                        [Placement(Rect(room.width / 2 - 10, 0, 20, 20))]
+                    } placements: { context, _ in
+                        [Placement(Rect(x: context.bounds.width / 2 - 10, y: 0, width: 20, height: 20))]
                     }
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
             let window = try XCTUnwrap(host.window)
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             let width = { host.views(WinUIZStackView.self).first?.frame.2 ?? 0 }
             let middle = { host.views(WinUIGridView.self).first.map { $0.frame.0 + $0.frame.2 / 2 } ?? 0 }
             for _ in 0..<60 { host.step() }
@@ -99,29 +97,28 @@ final class WinUIFrameReportTests: XCTestCase {
     func testAViewInAListSaysWhereItStandsOnceTheListMoved() throws {
         try onUIThread {
             let heard = Received<[Double]>()
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     ItemsView(0..<100) { item in
                         Rectangle()
                             .fill(item == 2 ? .red : .blue)
                             .width(120)
                             .height(60)
-                            .onEvent(ViewContract.frameChanged) { if item == 2 { heard.values.append($0) } }
+                            .hearsLayoutFrame { if item == 2 { heard.values.append($0) } }
                     }
                     .width(200).height(300)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
             host.settle { !heard.values.isEmpty }
             let before = try XCTUnwrap(heard.values.last)
-            let target = try XCTUnwrap(list.cells.entries.sections.flatMap(\.items).dropFirst(5).first)
+            let target = try XCTUnwrap(list.holders.entries.sections.flatMap(\.items).dropFirst(5).first)
 
             // A list asked to move before its first frames are composed stays: asked until it starts moving.
             host.settle {
                 if list.standing.offset.y > 0 { return true }
-                list.scroll(to: target, anchor: .nearest)
+                list.scroll(to: target, alignment: .nearest, answering: nil)
                 return false
             }
             host.settle { list.standing.offset.y == 60 && heard.values.last?[5] == before[5] - 60 }

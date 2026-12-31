@@ -44,7 +44,7 @@ extension ProgressBar {
         setValue(ProgressBarContract.progress, value)
     }
 
-    /// How far along, from a state carried by the host as a journey.
+    /// How far along, from a state the host animates on its channel.
     func progress(_ state: Binding<Double>) -> Modified {
         twin(ProgressBarContract.progress, by: state)
     }

@@ -41,7 +41,7 @@ host in the other's scratch folder. A connection therefore holds the
 packages it indexes as one host, its life long (`IndexLeases`,
 `index/acquire`): a lock the system keeps on a file of the package and the
 host under `index-leases` in the user's state folder - the build permit's
-folder ([Builds](builds.md#one-application-build-at-a-time)) - let go of when
+folder ([Builds](builds.md#builds-side-by-side)) - let go of when
 the connection's process ends, however it ends. Connections share a package
 as one host; another host - plain Swift is one - is answered with the
 package and the host that holds it (`conflict`), and the connection keeps

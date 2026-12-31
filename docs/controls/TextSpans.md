@@ -1,14 +1,13 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # TextSpans
 
-The runs a label is made of, in order.
+The runs a text is made of, in order.
 
 ```swift
-Text()
-    .spans {
+Text {
         TextSpan("let ").textColor(.purple)
-        TextSpan("count").fontWeight(.bold)
+        TextSpan("count").font(.weight(.bold))
         TextSpan(" = 0")
     }
 ```

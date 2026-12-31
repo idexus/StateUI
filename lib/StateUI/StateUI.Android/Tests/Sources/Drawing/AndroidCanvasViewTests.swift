@@ -24,7 +24,7 @@ final class AndroidCanvasViewTests: XCTestCase {
     /// half is red, the right half blue, and a later instruction paints over an earlier one.
     func testTheInstructionsDrawInPointsAndInOrder() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Canvas {
                     Draw.fillColor(.red)
                     Draw.fillRectangle(x: 0, y: 0, width: 15, height: 10)
@@ -32,7 +32,7 @@ final class AndroidCanvasViewTests: XCTestCase {
                     Draw.fillColor(.blue)
                     Draw.fillRectangle(x: 0, y: 0, width: 10, height: 10)
                 }
-                .width(20).height(10).horizontalAlignment(.start)
+                .width(20).height(10).alignment(horizontal: .start)
             }
             host.layOut()
             let canvas = try XCTUnwrap(host.views(AndroidCanvasView.self).first)
@@ -45,8 +45,8 @@ final class AndroidCanvasViewTests: XCTestCase {
     /// no exception leaves the relay.
     func testADrawingRunningPastItsListsStopsThere() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
-                Canvas { Draw.fillColor(.blue) }.width(20).height(10).horizontalAlignment(.start)
+            let host = AndroidRuntime.running {
+                Canvas { Draw.fillColor(.blue) }.width(20).height(10).alignment(horizontal: .start)
             }
             host.layOut()
             let canvas = try XCTUnwrap(host.views(AndroidCanvasView.self).first)
@@ -68,12 +68,12 @@ final class AndroidCanvasViewTests: XCTestCase {
     /// and right of the middle is filled, the one above is not.
     func testAFilledArcIsAWedge() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Canvas {
                     Draw.fillColor(.red)
                     Draw.fillArc(x: 0, y: 0, width: 20, height: 20, startAngle: 0, endAngle: 90, clockwise: true)
                 }
-                .width(20).height(20).horizontalAlignment(.start)
+                .width(20).height(20).alignment(horizontal: .start)
             }
             host.layOut()
             let canvas = try XCTUnwrap(host.views(AndroidCanvasView.self).first)
@@ -86,12 +86,12 @@ final class AndroidCanvasViewTests: XCTestCase {
     /// coordinates.
     func testWordsAtABoxsStartStandAtItsLeft() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 Canvas {
                     Draw.textColor(.red)
                     Draw.text("ممممم", x: 0, y: 0, width: 200, height: 20)
                 }
-                .width(200).height(20).horizontalAlignment(.start)
+                .width(200).height(20).alignment(horizontal: .start)
             }
             host.layOut()
             let canvas = try XCTUnwrap(host.views(AndroidCanvasView.self).first)

@@ -11,7 +11,7 @@ them.
 A frame is a header, a blank line and a JSON body:
 
 ```text
-Content-Length: 41\r\n
+Content-Length: 39\r\n
 \r\n
 {"jsonrpc":"2.0","id":"1","method":"x"}
 ```
@@ -59,6 +59,12 @@ again. Until `initialized` comes, every other request is refused as not
 initialized (`-32002`). After `shutdown`, every request is refused as
 shutting down (`-32003`); `exit` ends the connection. A method sent as a
 notification does not run: a method is called with an id, and is answered.
+
+A major is one shape of every message: a field that changes what it means or
+how it is spelled takes the next major, and a client of another major is
+refused at `initialize`, told to install the `stateui` of its release. The
+service speaks API 2.0, whose suite phases say their `status` - passed,
+skipped or failed - alone; the editor of the same release speaks it too.
 
 Reading never waits on a method. A frame's lifecycle messages and refusals
 are answered at once, in the order the frames came; a method's answer is

@@ -33,10 +33,10 @@ struct LayeredBoxes: View {
             }
             .width(40)
             .height(40)
-            .horizontalAlignment(.start)
+            .alignment(horizontal: .start)
 
-            Button("Blue").onClicked { blueInFront = true }
-            Button("Green").onClicked { green = 5 }
+            Button("Blue") { blueInFront = true }
+            Button("Green") { green = 5 }
         }
     }
 }
@@ -50,14 +50,14 @@ final class GTKZStackViewTests: XCTestCase {
     /// An area in logical pixels, and one in fractions of the room: its bottom right quarter.
     func testAZStackStandsEachChildInItsArea() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ZStack {
                     Rectangle()
                         .fill(.red)
-                        .area(.absolute(Rect(10, 20, 30, 40)))
+                        .area(.absolute(Rect(x: 10, y: 20, width: 30, height: 40)))
                     Rectangle()
                         .fill(.blue)
-                        .area(.proportional(Rect(0.5, 0.5, 0.5, 0.5)))
+                        .area(.proportional(Rect(x: 0.5, y: 0.5, width: 0.5, height: 0.5)))
                 }
             }
             let room = try XCTUnwrap(host.views(GTKZStackView.self).first).frame
@@ -72,27 +72,27 @@ final class GTKZStackViewTests: XCTestCase {
         }
     }
 
-    /// A motion layout's run, its phase landing where it is written: each view's holder at its rectangle, as opaque as
+    /// A custom layout's run, its phase landing where it is written: each view's holder at its rectangle, as opaque as
     /// it says, the higher rank drawn over the lower.
     func testAPlacementRunStandsAndDrawsEachChildAsItSays() throws {
         try onUIThread {
-            let clock = TestClock()
+            let clock = DriverClock()
             let placed = State(wrappedValue: 0.0)
-            let host = GTKRenderer.running(clock: clock) {
+            let host = GTKRuntime.running(clock: clock) {
                 VStack {
-                    MotionLayout(["back", "front"], parameters: placed.projectedValue) { name in
+                    Layout(["back", "front"], parameters: placed.projectedValue) { name in
                         Rectangle()
                             .fill(name == "back" ? .red : .blue)
-                    } placements: { room, phase in
+                    } placements: { context, phase in
                         phase < 1
-                            ? [Placement(room), Placement(room)]
-                            : [Placement(Rect(10, 20, 30, 40), zIndex: 1), Placement(Rect(0, 0, 50, 50), opacity: 0.5)]
+                            ? [Placement(context.bounds), Placement(context.bounds)]
+                            : [Placement(Rect(x: 10, y: 20, width: 30, height: 40), zIndex: 1), Placement(Rect(x: 0, y: 0, width: 50, height: 50), opacity: 0.5)]
                     }
-                    .parameterMotion(.none)
                     .height(200)
 
-                    Button("Place").onClicked { placed.wrappedValue = 1 }
+                    Button("Place") { placed.wrappedValue = 1 }
                 }
+                .motionLaw(.none, for: placed.projectedValue)
             }
             let layout = try XCTUnwrap(host.views(GTKZStackView.self).first)
             let holders = host.views(GTKGridView.self)
@@ -115,8 +115,8 @@ final class GTKZStackViewTests: XCTestCase {
     /// the frame: the middle of the three shows the one in front.
     func testAZStackDrawsItsChildrenInTheirOrder() throws {
         try onUIThread {
-            let clock = TestClock()
-            let host = GTKRenderer.running(clock: clock) { LayeredBoxes() }
+            let clock = DriverClock()
+            let host = GTKRuntime.running(clock: clock) { LayeredBoxes() }
             let layout = try XCTUnwrap(host.views(GTKZStackView.self).first)
             let middle = [(20.0, 20.0)]
             XCTAssertEqual(layout.pixels(at: middle), [red], "red in front")
@@ -136,13 +136,13 @@ final class GTKZStackViewTests: XCTestCase {
     /// inside it.
     func testAZStacksPaddingNarrowsItsRoom() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 ZStack {
                     Rectangle()
                         .fill(.red)
                     Rectangle()
                         .fill(.blue)
-                        .area(.absolute(Rect(10, 20, 30, 40)))
+                        .area(.absolute(Rect(x: 10, y: 20, width: 30, height: 40)))
                 }
                 .padding(start: 10, top: 5, end: 20, bottom: 15)
             }
@@ -159,14 +159,14 @@ final class GTKZStackViewTests: XCTestCase {
     /// included: GTK draws its far corner where the matrix sends it.
     func testATurnInDepthIsDrawnThroughTheCoresMatrix() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Rectangle()
                         .fill(.red)
                         .width(100)
                         .height(40)
                         .rotationY(60)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
             let box = try XCTUnwrap(host.views(GTKShapeView.self).first)
@@ -187,7 +187,7 @@ final class GTKZStackViewTests: XCTestCase {
     /// it holds to that shape where it clips, and not where it does not.
     func testALayoutPaintsItsBoxAndCutsWhatItHoldsWhereItClips() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ZStack {
                         Rectangle()
@@ -201,7 +201,7 @@ final class GTKZStackViewTests: XCTestCase {
                         .clipsContent(true)
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     ZStack {
                         Rectangle()
                             .fill(.red)
@@ -209,7 +209,7 @@ final class GTKZStackViewTests: XCTestCase {
                         .shape(.roundedRectangle(20))
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                     ZStack {
                         Rectangle()
                             .fill(.red)
@@ -218,7 +218,7 @@ final class GTKZStackViewTests: XCTestCase {
                         .clipsContent(true)
                         .width(100)
                         .height(80)
-                        .horizontalAlignment(.start)
+                        .alignment(horizontal: .start)
                 }
             }
 
@@ -234,6 +234,51 @@ final class GTKZStackViewTests: XCTestCase {
             XCTAssertEqual(layouts[1].pixels(at: [(0.5, 0.5)]), [red], "a layout that does not clip cuts nothing")
             XCTAssertEqual(
                 layouts[2].pixels(at: [(0.5, 0.5), (50, 40)]), [0, red], "one that clips cuts its child's corner")
+        }
+    }
+
+    /// A VARIANT ONLY MEASURED KEEPS ITS SIZE, SO THE CHOICE STANDS: the program asked again in the room it was asked in
+    /// answers as it did and rests - while the variant left out is drawn nowhere, takes no focus and is read by nobody.
+    func testAVariantOnlyMeasuredKeepsItsSize() {
+        onUIThread {
+            let chosen = Received<Int>()
+            let host = GTKRuntime.running {
+                Layout([0, 1]) { index in
+                    Button(index == 0 ? "Wide" : "Narrow") {}.width(index == 0 ? 150 : 60).height(30).id(index == 0 ? "wide" : "narrow")
+                } placements: { context in
+                    let best = context.subviews[0].sizeThatFits().width <= context.bounds.width ? 0 : 1
+                    chosen.values.append(best)
+                    return context.subviews.indices.map { index in
+                        index == best ? Placement(Rect(x: 0, y: 0, width: 60, height: 30)) : .measureOnly
+                    }
+                }
+                .width(120).height(40)
+            }
+            defer { host.finish() }
+            let mapped = { (id: String) in host.view(id: .named(id)).map { gtk_widget_get_mapped($0.widget) != 0 } }
+            host.settle { mapped("narrow") == true && mapped("wide") == false }
+            chosen.values = []
+            for _ in 0..<20 { host.frame() }
+            XCTAssertFalse(chosen.values.contains(0), "the narrow one all along: \(chosen.values)")
+            XCTAssertEqual(mapped("narrow"), true)
+            XCTAssertEqual(mapped("wide"), false, "drawn nowhere")
+        }
+    }
+
+    /// A VIEW ONLY MEASURED STAYS UNMAPPED IN ANOTHER PANEL: GTK maps again whatever leaves its parent.
+    func testAViewOnlyMeasuredStaysUnmappedAsItMoves() throws {
+        try onUIThread {
+            let host = GTKRuntime.running { VStack { Rectangle().id("moved") } }
+            defer { host.finish() }
+            let moved = try XCTUnwrap(host.view(id: .named("moved")))
+            let other = GTKZStackView()
+            moved.setMeasuredOnly(true)
+            XCTAssertEqual(gtk_widget_get_child_visible(moved.widget), 0)
+            other.setChildren([moved])
+            XCTAssertEqual(gtk_widget_get_child_visible(moved.widget), 0, "put in another panel")
+            moved.setMeasuredOnly(false)
+            XCTAssertNotEqual(gtk_widget_get_child_visible(moved.widget), 0, "shown again")
+            other.setChildren([])
         }
     }
 }

@@ -1,16 +1,17 @@
-# revision 1.1
+# revision 10.1
 Button.text: ✅
-CheckBox.text: ✅
-Link.text: ✅
+MapMarker.text: 🧩
 Menu.text: ✅
+MenuHeading.text: – Its toolkit's menus head no section: a heading stands as the line parting its section, its words left out.
 MenuItem.text: ✅
 MenuToggle.text: ✅
 SearchField.text: ✅
-Switch.text: ✅
 Text.text: ✅
 TextEditor.text: ✅
 TextField.text: ✅
 TextSpan.text: ✅
+Toggle.text: ✅
 ToolbarButton.text: ✅
 ToolbarLabel.text: ✅
+ToolbarSearchField.text: ✅
 ToolbarToggle.text: ✅

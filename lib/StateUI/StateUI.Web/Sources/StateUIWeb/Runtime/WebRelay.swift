@@ -17,7 +17,7 @@ enum WebRelay {
     /// What a display frame runs, at its time.
     static var onFrame: ((Double) -> Void)?
 
-    /// What runs once every call from the page has run its listener: the turn the browser's event loop asks for.
+    /// What runs as every outermost call from the page ends: the turn the browser's event loop asks for.
     static var afterEntry: () -> Void = {}
 
     /// Hands the page the two functions it calls Swift through.
@@ -28,7 +28,7 @@ enum WebRelay {
 
     /// Tells the relay the page's name of each key writing no character, by its number: Swift's names alone.
     private static func nameKeys() {
-        let named = WebKeys.names.sorted { $0.key.rawValue < $1.key.rawValue }
+        let named = WebShortcuts.names.sorted { $0.key.rawValue < $1.key.rawValue }
         let numbers = named.map { Double($0.key.rawValue) }
         utf8(named.map(\.value).joined(separator: "\u{0}")) { text, length in
             numbers.withUnsafeBufferPointer { stateui_web_name_keys($0.baseAddress, Int32(numbers.count), text, length) }
@@ -42,14 +42,26 @@ enum WebRelay {
             { time in MainActor.assumeIsolated { WebRelay.frame(at: time) } })
     }
 
+    /// How many calls from the page stand open.
+    private static var open = 0
+
+    /// Runs `body` as a call from the page, and what runs after every call as the outermost ends. A call the
+    /// browser makes inside another - a frame's document loading as its element is put in the page - is a part
+    /// of the outer one, and so is one made while that ends.
+    /// Design: docs/design/platforms/web/runtime.md#the-relay
+    static func entry(_ body: () -> Void) {
+        open += 1
+        defer { open -= 1 }
+        body()
+        if open == 1 { afterEntry() }
+    }
+
     private static func heard(_ listener: Int32) {
-        listeners[listener]?()
-        afterEntry()
+        entry { listeners[listener]?() }
     }
 
     private static func frame(at time: Double) {
-        onFrame?(time)
-        afterEntry()
+        entry { onFrame?(time) }
     }
 
     /// A listener for `action`, under a number the page calls it by until `forget`.
@@ -97,6 +109,9 @@ enum WebRelay {
         return Rect(x: read[0], y: read[1], width: read[2], height: read[3])
     }
 
+    static func beginMove(_ element: Int32) -> Bool { stateui_web_begin_move(element) != 0 }
+    static func finishMove(_ element: Int32, available: Bool) { stateui_web_finish_move(element, available ? 1 : 0) }
+
     static func release(_ element: Int32) {
         stateui_web_release(element)
     }
@@ -107,6 +122,11 @@ enum WebRelay {
 
     static func detach(_ element: Int32) {
         stateui_web_detach(element)
+    }
+
+    /// Stands the element out of its layout's flow where it is drawn, deaf and met by no assistive technology.
+    static func standOut(_ element: Int32) {
+        stateui_web_stand_out(element)
     }
 
     static func setText(_ element: Int32, _ text: String) {
@@ -130,6 +150,11 @@ enum WebRelay {
 
     static func setValue(_ element: Int32, _ text: String) {
         utf8(text) { stateui_web_set_value(element, $0, $1) }
+    }
+
+    /// The words of a field the user types in, as words the user did not type: its undo steps go with the words.
+    static func setWords(_ element: Int32, _ text: String) {
+        utf8(text) { stateui_web_set_words(element, $0, $1) }
     }
 
     static func setFlag(_ element: Int32, _ name: String, _ on: Bool) {
@@ -162,23 +187,24 @@ enum WebRelay {
     }
 
     /// Calls `listener` whenever the relay hears `kind` on the element.
-    static func hear(_ element: Int32, _ kind: WebHearing, _ listener: Int32) {
+    static func hear(_ element: Int32, _ kind: WebListenerKind, _ listener: Int32) {
         stateui_web_hear(element, kind.rawValue, listener)
     }
 
     /// Calls `listener` as the user asks for the element's menu: a right click, or a finger held still.
     static func listenForMenu(_ element: Int32, _ listener: Int32) {
-        stateui_web_listen_menu(element, HandReading.hold, WebPress.finger, listener)
+        stateui_web_listen_menu(element, HandReading.longPress, WebPress.finger, listener)
     }
 
-    /// Calls `listener` as the user holds the element down `hold` milliseconds, no farther than a drag's distance.
-    static func listenForHold(_ element: Int32, _ hold: Double, _ listener: Int32) {
-        stateui_web_listen_hold(element, hold, WebPress.finger, WebPress.pointer, listener)
+    /// Calls `listener` as the user long-presses the element - `time` milliseconds, no farther than a drag's
+    /// distance.
+    static func listenForLongPress(_ element: Int32, _ time: Double, _ listener: Int32) {
+        stateui_web_listen_long_press(element, time, WebPress.finger, WebPress.pointer, listener)
     }
 
-    /// Makes the element's hold wait `hold` milliseconds.
-    static func waitForHold(_ element: Int32, _ hold: Double) {
-        stateui_web_hold_time(element, hold)
+    /// Makes the element's long press wait `time` milliseconds.
+    static func waitForLongPress(_ element: Int32, _ time: Double) {
+        stateui_web_long_press_time(element, time)
     }
 
     /// The number at `index` of the event being heard - what a listener of its kind is told.
@@ -189,10 +215,10 @@ enum WebRelay {
 
     /// The press being heard: its phase, where it stands from the element's top left corner, the element's size, and
     /// whether a finger presses.
-    static var eventPress: (phase: GesturePhase, at: Point, size: LayoutSize, byFinger: Bool) {
+    static var eventPress: (phase: GesturePhase, at: Point, size: Size, byFinger: Bool) {
         (GesturePhase(rawValue: Int32(stateui_web_event_number(0))) ?? .cancelled,
          Point(x: stateui_web_event_number(1), y: stateui_web_event_number(2)),
-         LayoutSize(width: stateui_web_event_number(3), height: stateui_web_event_number(4)),
+         Size(width: stateui_web_event_number(3), height: stateui_web_event_number(4)),
          stateui_web_event_number(5) != 0)
     }
 
@@ -222,9 +248,15 @@ enum WebRelay {
     /// Whether an input method was composing the words as the event being heard happened.
     static var eventComposing: Bool { stateui_web_event_number(21) != 0 }
 
+    /// Whether the event being heard happened to the listening element itself, not to one inside it.
+    static var eventIsOwn: Bool { stateui_web_event_number(22) != 0 }
+
+    /// Whether another element than the listening one holds the pointer of the event being heard now.
+    static var eventPointerHeldElsewhere: Bool { stateui_web_event_number(23) != 0 }
+
     /// The size of the element hearing the event.
-    static var eventSize: LayoutSize {
-        LayoutSize(width: stateui_web_event_number(11), height: stateui_web_event_number(12))
+    static var eventSize: Size {
+        Size(width: stateui_web_event_number(11), height: stateui_web_event_number(12))
     }
 
     /// Whether the click being heard fell on a label beside its control, which the browser clicks next.
@@ -287,6 +319,11 @@ enum WebRelay {
         stateui_web_listen_links(listener)
     }
 
+    /// Calls `listener` each time the focus comes into an element of the page.
+    static func listenToFocus(_ listener: Int32) {
+        stateui_web_listen_focus(listener)
+    }
+
     /// The page's address where it carries a fragment - a link into the application; empty otherwise.
     /// The application's `stateui.json` beside the page; empty where none stands there.
     static var applicationFile: [UInt8] {
@@ -332,51 +369,51 @@ enum WebRelay {
     /// The `<iframe>` `element` shows `source`: the address made for a document written in place; nil for an
     /// address shown.
     @discardableResult
-    static func showInFrame(_ element: Int32, _ source: WebViewSource) -> String? {
+    static func showInIFrame(_ element: Int32, _ source: WebViewSource) -> String? {
         switch source {
         case .address(let address):
-            utf8(address) { _ = stateui_web_frame_show(element, FrameSource.address.rawValue, $0, $1) }
+            utf8(address) { _ = stateui_web_iframe_show(element, IFrameSource.address.rawValue, $0, $1) }
             return nil
         case .html(let words, let base):
-            let length = utf8(WebDocument.document(words, base: base)) {
-                stateui_web_frame_show(element, FrameSource.document.rawValue, $0, $1)
+            let length = utf8(WebDocumentAddress.document(words, base: base)) {
+                stateui_web_iframe_show(element, IFrameSource.document.rawValue, $0, $1)
             }
             return copyRead(length: length)
         }
     }
 
     /// What the page can know of the frame's document: whether it is of the page's own site, and its history.
-    static func frameState(_ element: Int32) -> (reachable: Bool, back: Bool, forward: Bool) {
-        let state = stateui_web_frame_state(element)
+    static func iFrameState(_ element: Int32) -> (reachable: Bool, back: Bool, forward: Bool) {
+        let state = stateui_web_iframe_state(element)
         return (state & 1 != 0, state & 2 != 0, state & 4 != 0)
     }
 
     /// The frame's document's address where it is of the page's own site; "" where not.
-    static func frameAddress(_ element: Int32) -> String {
-        copyRead(length: stateui_web_frame_address(element))
+    static func iFrameAddress(_ element: Int32) -> String {
+        copyRead(length: stateui_web_iframe_address(element))
     }
 
     /// A step of the frame's own; whether it could take it.
-    static func frameStep(_ element: Int32, _ step: FrameStep) -> Bool {
-        stateui_web_frame_step(element, step.rawValue) != 0
+    static func iFrameStep(_ element: Int32, _ step: IFrameStep) -> Bool {
+        stateui_web_iframe_step(element, step.rawValue) != 0
     }
 
     /// What a frame is given to show: an address, or a document written in place.
-    enum FrameSource: Int32 {
+    enum IFrameSource: Int32 {
         case address = 0
         case document
     }
 
     /// A step of a frame's own: back, forward, or the page again.
-    enum FrameStep: Int32 {
+    enum IFrameStep: Int32 {
         case back = 0
         case forward
         case reload
     }
 
     /// The JSON a script run in the frame's document answers; nil where it could not run.
-    static func evaluateInFrame(_ element: Int32, _ script: String) -> String? {
-        let length = utf8(script) { stateui_web_frame_evaluate(element, $0, $1) }
+    static func evaluateInIFrame(_ element: Int32, _ script: String) -> String? {
+        let length = utf8(script) { stateui_web_iframe_evaluate(element, $0, $1) }
         return length < 0 ? nil : copyRead(length: length)
     }
 
@@ -400,9 +437,9 @@ enum WebRelay {
         stateui_web_close_modal(element)
     }
 
-    /// Scrolls `element` into view, standing as `anchor` (`ScrollAnchor`'s number) says.
-    static func scrollIntoView(_ element: Int32, anchor: Int32) {
-        stateui_web_scroll_into_view(element, anchor)
+    /// Scrolls `element` into view, standing as `alignment` (`ScrollAlignment`'s number) says.
+    static func scrollIntoView(_ element: Int32, alignment: Int32) {
+        stateui_web_scroll_into_view(element, alignment)
     }
 
     /// The pointer of the event being heard goes on telling `element` until it lets go.
@@ -410,8 +447,27 @@ enum WebRelay {
         stateui_web_capture_pointer(element)
     }
 
+    /// The pointer of the press being heard goes on telling `element` until it lets go, unless the press went down
+    /// on a control inside it, whose press it is.
+    static func capturePress(_ element: Int32) {
+        stateui_web_capture_press(element)
+    }
+
     /// Whether the page stands on one of Apple's platforms, whose shortcuts Command takes.
     static var onApple: Bool { stateui_web_apple() != 0 }
+
+    /// Whether the page is as narrow as a phone's, where a sheet stands from the bottom and a stack slides.
+    static var narrowPage: Bool { stateui_web_narrow_page() != 0 }
+
+    /// Whether what the event being heard happened on, up to `element`, scrolls up and down.
+    static func eventScrollsUnder(_ element: Int32) -> Bool { stateui_web_scrolls_under(element) != 0 }
+
+    /// Calls `done` once `element`'s animations have run - soon, where nothing moves it.
+    static func afterMotion(_ element: Int32, _ done: @escaping () -> Void) -> Int32 {
+        let listener = once(done)
+        stateui_web_after_motion(element, listener)
+        return listener
+    }
 
     /// The event being heard no longer does what the page would do with it.
     static func takeEvent() {
@@ -425,6 +481,22 @@ enum WebRelay {
     /// Whether the browser lays `element` out: it stands in the page, and in no element shown as nothing.
     static func isLaidOut(_ element: Int32) -> Bool {
         stateui_web_is_laid_out(element) != 0
+    }
+
+    /// Whether the popover `element` stands in the page closed.
+    static func isClosedPopover(_ element: Int32) -> Bool {
+        stateui_web_is_closed_popover(element) != 0
+    }
+
+    /// Whether the press under way took down the popover `element`, or the one standing by it.
+    /// Design: docs/design/platforms/web/pages.md#pressed-again
+    static func pressClosed(_ element: Int32) -> Bool {
+        stateui_web_press_closed(element) != 0
+    }
+
+    /// Has the page tell once more, a task later, that the popover `element` closed.
+    static func tellClosed(_ element: Int32) {
+        stateui_web_tell_closed(element)
     }
 
     /// Whether the style sheet stands `element` over its siblings, out of its parent's flow.
@@ -449,15 +521,16 @@ enum WebRelay {
     }
 
     /// The element's size in its layout, before any transform.
-    static func size(of element: Int32) -> LayoutSize {
+    static func size(of element: Int32) -> Size {
         let read = numbers(2) { stateui_web_read_size(element, $0) }
-        return LayoutSize(width: read[0], height: read[1])
+        return Size(width: read[0], height: read[1])
     }
 
-    /// The room the element's words take as they stand: their lines' extent, with its padding and border.
-    static func natural(of element: Int32) -> LayoutSize {
-        let read = numbers(2) { stateui_web_read_natural(element, $0) }
-        return LayoutSize(width: read[0], height: read[1])
+    /// The element's own size offered `width` and `height`, each nil for all its content takes: what a layout's
+    /// program asks of a view, and an inset of a band standing along a side.
+    static func fitting(_ element: Int32, width: Double?, height: Double? = nil) -> Size {
+        let read = numbers(2) { stateui_web_read_fitting(element, width ?? .nan, height ?? .nan, $0) }
+        return Size(width: read[0], height: read[1])
     }
 
     /// Where each child stands in its layout, before any transform, by `(layout, child)` pairs; nil for a child laid
@@ -522,6 +595,9 @@ enum WebRelay {
     /// The accent the page draws its controls in, as ARGB.
     static var accentColor: UInt32 { UInt32(bitPattern: stateui_web_accent_color()) }
 
+    /// The color the page writes words in where none is given, as ARGB (`Color.text`).
+    static var wordsColor: UInt32 { UInt32(bitPattern: stateui_web_words_color()) }
+
     /// Draws the page's controls in `argb`, the host's own accent again where nil.
     static func useAccentColor(_ argb: UInt32?) {
         stateui_web_use_accent_color(Int32(bitPattern: argb ?? 0), argb == nil ? 0 : 1)
@@ -529,12 +605,12 @@ enum WebRelay {
 
     /// Shows the page in `theme`: the root's color scheme, which the browser's controls and the host's colors
     /// follow; none for the system's.
-    static func useColorScheme(_ theme: ColorScheme?) {
+    static func useTheme(_ theme: Theme?) {
         // The relay takes the theme's number, 0 for the system's.
-        stateui_web_use_color_scheme(theme?.rawValue ?? 0)
+        stateui_web_use_theme(theme?.rawValue ?? 0)
     }
 
-    /// Draws a canvas's `numbers` and `words` (WebCanvasStroke) on the `<canvas>` element.
+    /// Draws a canvas's `numbers` and `words` (WebCanvasDrawing) on the `<canvas>` element.
     static func drawCanvas(_ element: Int32, _ numbers: [Double], words: [String]) {
         utf8(words.joined(separator: "\u{0}")) { text, length in
             numbers.withUnsafeBufferPointer {
@@ -544,16 +620,23 @@ enum WebRelay {
     }
 
     /// The local day and time of day.
-    static var localTime: LocalTime {
-        let read = numbers(7) { stateui_web_local_time($0) }.map { Int($0) }
-        return LocalTime(
-            year: read[0], month: read[1], day: read[2], hour: read[3], minute: read[4], second: read[5],
-            millisecond: read[6])
+    static var localDateTime: LocalDateTime {
+        let read = numbers(7) { stateui_web_local_date_time($0) }.map { Int($0) }
+        return LocalDateTime(
+            date: LocalDate(year: read[0], month: read[1], day: read[2]),
+            time: LocalTime(hour: read[3], minute: read[4], second: read[5], millisecond: read[6]))
+    }
+
+    /// The device's clock: how many seconds its zone stands from UTC at a second since 1970. The browser's time field
+    /// sets the second where its time has one.
+    static let clock = HostLocalClock(setsSeconds: true) { second in
+        let offset = stateui_web_utc_offset_at(Double(second))
+        return offset.isFinite ? Int(offset) : nil
     }
 
     /// How far `zone` - the local one where nil - is from UTC at noon on `day` - now where nil - in minutes; nil
     /// for a zone the browser does not know.
-    static func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? {
+    static func utcOffset(of zone: String?, on day: LocalDate?) -> Int? {
         let minutes = utf8(zone ?? "") {
             stateui_web_utc_offset($0, $1, Int32(day?.year ?? 0), Int32(day?.month ?? 0), Int32(day?.day ?? 0))
         }
@@ -576,8 +659,8 @@ enum WebRelay {
     }
 
     /// Puts `words` on the browser's clipboard, where the page may write it.
-    static func writeClipboard(_ words: String) {
-        utf8(words) { stateui_web_clipboard_write($0, $1) }
+    static func writeClipboard(_ words: String, _ listener: Int32) {
+        utf8(words) { stateui_web_clipboard_write($0, $1, listener) }
     }
 
     /// Reads the browser's clipboard, `listener` told once it answers: event 1 and its words, or 0 and why not, both
@@ -610,6 +693,15 @@ enum WebRelay {
         copyRead(length: utf8(key) { stateui_web_stored($0, $1) })
     }
 
+    /// The files the page says the application's `Images` hold; nil where the page says none - one the `stateui`
+    /// tool did not write.
+    /// Design: docs/design/platforms/web/controls.md#pictures
+    static let pictures: Set<String>? = {
+        let length = stateui_web_pictures()
+        guard length >= 0 else { return nil }
+        return Set(copyRead(length: length).split(separator: "\n").map(String.init))
+    }()
+
     /// Keeps `words` under `key` for the page's site; whether the browser could.
     static func store(_ words: String, under key: String) -> Bool {
         utf8(key) { key, keyLength in utf8(words) { stateui_web_store(key, keyLength, $0, $1) != 0 } }
@@ -619,7 +711,7 @@ enum WebRelay {
     static var touchScreen: Double { stateui_web_touch_screen() }
 
     /// The visible part of the page against the page's own viewport: the viewport's height, the visible part's top in
-    /// it, its height and its scale (`WebScreenKeyboard`).
+    /// it, its height and its scale (`WebKeyboardPlace`).
     static var viewport: (layout: Double, top: Double, visible: Double, scale: Double) {
         (stateui_web_viewport_part(0), stateui_web_viewport_part(1), stateui_web_viewport_part(2),
          stateui_web_viewport_part(3))
@@ -644,6 +736,11 @@ enum WebRelay {
     /// Calls `listener` whenever less motion or more contrast is asked for, or no longer.
     static func listenToAccessibility(_ listener: Int32) {
         stateui_web_listen_accessibility(listener)
+    }
+
+    /// Calls `listener` whenever the browser's font size changes.
+    static func listenToTextSize(_ listener: Int32) {
+        stateui_web_listen_text_size(listener)
     }
 
     static func listenToAppearance(_ listener: Int32) {

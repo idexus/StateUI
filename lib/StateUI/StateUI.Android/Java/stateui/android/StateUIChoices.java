@@ -5,6 +5,7 @@ package stateui.android;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.View;
@@ -13,8 +14,8 @@ import android.widget.RadioGroup;
 
 /**
  * A Picker offered as radio buttons: Android's RadioGroup, a column of them - or, offered as segments, which
- * Android has no control for, the same group in a row. A check is told as a choice; the program's own, which Swift
- * writes, Swift drops.
+ * Android has no control for, the same group in a row while it fits, which Swift decides. A check is told as a
+ * selection; the program's own, which Swift writes, Swift drops.
  */
 final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioGroup.OnCheckedChangeListener {
     private final long view;
@@ -44,7 +45,9 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
     }
 
     @Override
-    public void setChoices(String[] options, String title, int chosen, boolean writesChoice) {
+    public void setOptions(
+            String[] options, String[] shown, Bitmap[] pictures, int[] sides, String title, int selectedIndex,
+            boolean writesSelection) {
         if (options != null) {
             removeAllViews();
             ids = new int[options.length];
@@ -52,16 +55,16 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
                 RadioButton button = new RadioButton(getContext());
                 ids[index] = View.generateViewId();
                 button.setId(ids[index]);
-                // StateUI holds the choice: Android restores none of its own.
+                // StateUI holds the selection: Android restores none of its own.
                 button.setSaveEnabled(false);
-                button.setText(options[index]);
+                StateUIViews.show(button, options[index], shown[index], pictures[index], sides[index]);
                 button.setEnabled(isEnabled());
                 style(button);
                 addView(button);
             }
         }
-        if (!writesChoice) return;
-        if (chosen >= 0 && chosen < ids.length) check(ids[chosen]);
+        if (!writesSelection) return;
+        if (selectedIndex >= 0 && selectedIndex < ids.length) check(ids[selectedIndex]);
         else clearCheck();
     }
 
@@ -91,6 +94,24 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
     public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);
         for (int index = 0; index < getChildCount(); index++) getChildAt(index).setEnabled(enabled);
+    }
+
+    /** Each option's width standing on its own, in pixels: what a row of them asks. */
+    int[] segmentWidths() {
+        int[] widths = new int[getChildCount()];
+        int unbounded = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        for (int index = 0; index < widths.length; index++) {
+            View option = getChildAt(index);
+            option.measure(unbounded, unbounded);
+            widths[index] = option.getMeasuredWidth();
+        }
+        return widths;
+    }
+
+    /** Stands the options in a row, or one above another. */
+    void standInARow(boolean row) {
+        int orientation = row ? HORIZONTAL : VERTICAL;
+        if (getOrientation() != orientation) setOrientation(orientation);
     }
 
     /** The place of the option checked; -1 for none. */

@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-extension [Prop: PropValue] {
+extension [PropertyKey: MemberValue] {
     /// Writes one member's value into this map - a node's properties, or what
     /// a session keeps for the node it describes.
     mutating func write<Owner: WornContract, Held: HostRepresentable>(
         _ property: ElementProperty<Owner, Held>,
         _ value: Held
     ) {
-        self[property.token] = value.propValue
+        self[property.token] = value.memberValue
     }
 
     /// Writes one member's value into this map, or leaves the member
@@ -18,7 +18,7 @@ extension [Prop: PropValue] {
         _ property: ElementProperty<Owner, Held>,
         _ value: Held?
     ) {
-        self[property.token] = value?.propValue
+        self[property.token] = value?.memberValue
     }
 }
 
@@ -36,8 +36,8 @@ extension Node {
         _ property: ElementProperty<Owner, Value>,
         _ value: Value
     ) {
-        Wearing.takes(declaration, property)
-        props.write(property, value)
+        guard WornMembers.takes(writtenContract, property) else { return }
+        properties.write(property, value)
     }
 
     /// Writes one member's value into this node, or leaves the member
@@ -47,6 +47,23 @@ extension Node {
         _ property: ElementProperty<Owner, Value>,
         _ value: Value?
     ) {
-        props.describe(property, value)
+        properties.describe(property, value)
+    }
+}
+
+extension Node {
+    /// Writes the definition of a program the element runs, or - nil - takes it away: the one road a program has
+    /// onto an element. A member the element's contract does not take is said once and written nowhere.
+    /// Design: docs/design/core/contracts.md#a-program
+    mutating func setProgram<Owner: WornContract, Definition>(
+        _ member: ElementProgram<Owner, Definition>, definition: Definition?
+    ) {
+        guard WornMembers.takes(writtenContract, member) else { return }
+        programs[member.key] = definition
+    }
+
+    /// The definition of `member` the element was given; nil where it runs none.
+    func program<Owner: WornContract, Definition>(_ member: ElementProgram<Owner, Definition>) -> Definition? {
+        programs[member.key] as? Definition
     }
 }

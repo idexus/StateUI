@@ -6,10 +6,12 @@ avoids and the rule it keeps are here, in the present tense.
 
 ## The golden rule
 
-Comments stay under a quarter of every source file's lines; everything else
-is a design note. The `///` documentation of a public declaration - what an
-editor shows the developer on `.` - is not counted: it gives enough to choose
-and use the declaration, and leaves how it works inside to these notes.
+Comments stay under 30% of every source file's lines - or within eight
+lines, where 30% is fewer, so a very short file still says its
+minimum; everything else is a design note. Neither count takes the `///`
+documentation of a public declaration - what an editor shows the developer
+on `.`, which gives enough to choose and use the declaration and leaves how
+it works inside to these notes - or the license header.
 
 Where the code wants its reason, one line points here:
 
@@ -51,8 +53,8 @@ any number, the first trailing closure by any label.
 
 ## The notes
 
-- [Architecture](architecture.md): the packages, one change end to end, and
-  the threads, drawn.
+- [Architecture](architecture.md): the packages, the threads and the public
+  surface, drawn.
 - [Glossary](glossary.md): StateUI's words and the common term for each.
 - [`core/`](core/README.md): the core drawn - a state write to a patch, the
   display cycle, the UI thread and the typed boundary - and the reasons of each part.
@@ -68,7 +70,8 @@ any number, the first trailing closure by any label.
   [doctor](tooling/doctor.md).
 - `host/`: the runtime every host shares - [the runtime](host/runtime.md),
   [the mounted tree](host/tree.md), [pages](host/pages.md), [layout](host/layout.md),
-  [motion](host/motion.md), [patches](host/patches.md), [items](host/items.md),
+  [motion](host/motion.md), [the hand over a value](host/interaction.md),
+  [patches](host/patches.md), [items](host/items.md),
   [maps](host/maps.md), [the web view](host/web.md), and
   [conformance](host/conformance.md), the suite every host runs.
 - `platforms/`: each platform's half of its runtime, one folder a platform.

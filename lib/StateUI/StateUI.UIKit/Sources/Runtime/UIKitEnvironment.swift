@@ -45,12 +45,14 @@ final class UIKitEnvironment {
         reportChange {
             self.reportTheme(scene.traitCollection.userInterfaceStyle)
             self.reportAccent(scene.traitCollection)
+            self.reportWords(scene.traitCollection)
         }
         themeWatch = scene.registerForTraitChanges([UITraitUserInterfaceStyle.self]) {
             [weak self] (scene: UIWindowScene, _: UITraitCollection) in
             self?.changed {
                 $0.reportTheme(scene.traitCollection.userInterfaceStyle)
                 $0.reportAccent(scene.traitCollection)
+                $0.reportWords(scene.traitCollection)
             }
         }
     }
@@ -102,14 +104,24 @@ final class UIKitEnvironment {
         core.setAccentColor(Color(fractions: (Double(red), Double(green), Double(blue), Double(alpha))))
     }
 
+    /// The color UIKit writes words in, `.label`, in either theme of `traits` (`Color.text`).
+    func reportWords(_ traits: UITraitCollection) {
+        for (style, theme) in [(UIUserInterfaceStyle.light, Theme.light), (.dark, .dark)] {
+            var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            let themed = traits.modifyingTraits { $0.userInterfaceStyle = style }
+            UIColor.label.resolvedColor(with: themed).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            core.setTextColor(Color(fractions: (Double(red), Double(green), Double(blue), Double(alpha))), for: theme)
+        }
+    }
+
     /// The theme a scene stands in: dark, else light.
     func reportTheme(_ style: UIUserInterfaceStyle) {
-        core.setColorScheme(style == .dark ? .dark : .light)
+        core.setTheme(style == .dark ? .dark : .light)
     }
 
     /// The user's locale as it stands.
     func reportLocale() {
-        core.setLocaleInfo(SystemFacts.locale)
+        core.setUserLocale(SystemFacts.locale)
     }
 
     /// The user's accessibility settings: less motion, darker colors for more contrast, VoiceOver, and the scale of

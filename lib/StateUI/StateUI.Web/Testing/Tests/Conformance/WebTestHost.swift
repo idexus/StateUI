@@ -25,12 +25,12 @@ enum WebTestLoop {
     }()
 }
 
-extension WebRenderer {
+extension WebRuntime {
     /// A host showing `page` in the browser's window, on `clock` where one is given: a first launch, which finds
     /// nothing an earlier host kept.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
-    ) -> WebRenderer {
+        clock: DriverClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
+    ) -> WebRuntime {
         let application = OneWindowApplication(page: page)
         return running(clock: clock, reducesMotion: reducesMotion, application: { application })
     }
@@ -38,19 +38,19 @@ extension WebRenderer {
     /// A host running `application`, on `clock` where one is given: a first launch, which finds nothing an earlier
     /// host kept - or, `keeping`, a launch after the last, which finds what it kept.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
         application: @escaping @MainActor () -> any Application
-    ) -> WebRenderer {
+    ) -> WebRuntime {
         shared?.finish()
         if !keeping { forgetWhatIsKept() }
         Renderer.shared.setApplication(application())
-        let renderer = WebRenderer(
+        let host = WebRuntime(
             application: HostApplicationInfo(name: "Conformance", packageName: "", version: "", build: ""),
             clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
-        renderer.run()
-        renderer.step()
-        return renderer
+        host.run()
+        host.step()
+        return host
     }
 
     /// Forgets what the page's store keeps, as an application's first launch finds it.
@@ -62,7 +62,7 @@ extension WebRenderer {
     /// page's listeners are let go of.
     func finish() {
         runtime.tree.root?.leave()
-        runtime.presenter = nil
+        runtime.toolkit = nil
         frameClock.held = false
         if Self.shared === self { Self.shared = nil }
         for controller in roster.controllers { controller.close() }
@@ -73,14 +73,12 @@ extension WebRenderer {
     /// then the jobs, a turn, and a display frame while something asks for one.
     func step() {
         WebBrowser.pause()
-        _ = runtime.core.runJobs()
-        entryEnded()
+        WebRelay.entry { _ = runtime.core.runJobs() }
         if frameClock.held { frame() }
     }
 
     /// One display frame at the clock's time, and what it placed.
     func frame() {
-        runtime.displayCycle.frame(now: frameClock.now())
-        entryEnded()
+        WebRelay.entry { runtime.displayCycle.frame(now: frameClock.now()) }
     }
 }

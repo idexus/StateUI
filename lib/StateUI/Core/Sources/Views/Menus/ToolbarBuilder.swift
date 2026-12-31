@@ -1,19 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a `.toolbar { }` declares: its groups, a lone item standing in one of its own.
+/// The groups of a toolbar in declaration order. A lone item forms its own group.
 public struct ToolbarContent {
-    /// The groups, in the order declared.
     let groups: [Node]
 }
 
 /// Collects a toolbar's items and groups written as consecutive statements.
 ///
 ///     .toolbar {
-///         ToolbarButton("Add").onClicked { add() }
+///         Button("Add") { add() }
 ///
 ///         if canShare {
-///             ToolbarButton("Share").onClicked { share() }
+///             Button("Share") { share() }
 ///         }
 ///     }
 ///
@@ -22,24 +21,45 @@ public struct ToolbarContent {
 /// an item beside an `if` wants an id.
 @resultBuilder @MainActor
 public enum ToolbarBuilder {
-    /// An item standing alone.
+    /// Inserts a fragment written with `@ToolbarBuilder` without changing its grouping.
+    public static func buildExpression(_ expression: ToolbarContent) -> ToolbarContent {
+        expression
+    }
+
+    /// An item standing alone, what a bar cannot honor keeping it off, said by name.
     public static func buildExpression(_ expression: some ToolbarItem) -> ToolbarContent {
-        ToolbarContent(groups: [expression.standingAlone])
+        ToolbarContent(groups: expression.onBar.standingAlone)
     }
 
     /// Items, each standing alone.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarContent {
-        ToolbarContent(groups: expression.map(\.standingAlone))
+        ToolbarContent(groups: expression.flatMap { $0.onBar.standingAlone })
+    }
+
+    /// A search field: the bar's search, its text the state's as in content.
+    public static func buildExpression(_ expression: SearchField) -> ToolbarContent {
+        ToolbarContent(groups: BarItem(expression.barProjection()).standingAlone)
+    }
+
+    /// Room on the bar, in a group of its own: the bar's flexible space, or given a `.width`, its fixed space of
+    /// that width; it keeps the spacer's `.id()` and nothing else written on it.
+    public static func buildExpression(_ expression: Spacer) -> ToolbarContent {
+        ToolbarContent(groups: expression.barSpace)
+    }
+
+    /// Rooms, each in a group of its own.
+    public static func buildExpression(_ expression: [Spacer]) -> ToolbarContent {
+        ToolbarContent(groups: expression.flatMap { written in written.barSpace })
     }
 
     /// A group.
     public static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent {
-        ToolbarContent(groups: [expression.node])
+        ToolbarContent(groups: expression.node.children.isEmpty ? [] : [expression.node])
     }
 
     /// Groups, in order.
     public static func buildExpression(_ expression: [ToolbarGroup]) -> ToolbarContent {
-        ToolbarContent(groups: expression.map(\.node))
+        ToolbarContent(groups: expression.flatMap { group in group.node.children.isEmpty ? [] : [group.node] })
     }
 
     /// The statements of the closure, in the order they are written.
@@ -63,7 +83,7 @@ public enum ToolbarBuilder {
     }
 }
 
-/// What a `ToolbarGroup` holds: its items, in reading order.
+/// The items of a toolbar group in reading order.
 public struct ToolbarGroupContent {
     /// The items' nodes.
     let items: [Node]
@@ -72,14 +92,19 @@ public struct ToolbarGroupContent {
 /// Collects a `ToolbarGroup`'s items: items only, so a group holds no group.
 @resultBuilder @MainActor
 public enum ToolbarGroupBuilder {
-    /// A single item written as a statement.
+    /// Inserts a fragment written with `@ToolbarGroupBuilder` without changing its grouping.
+    public static func buildExpression(_ expression: ToolbarGroupContent) -> ToolbarGroupContent {
+        expression
+    }
+
+    /// An item in the group, standing where the group does: a place of its own is left out, said once.
     public static func buildExpression(_ expression: some ToolbarItem) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: [expression.held])
+        ToolbarGroupContent(items: expression.onBar.held)
     }
 
     /// Several, from something that already produced a list.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.map(\.held))
+        ToolbarGroupContent(items: expression.flatMap(\.onBar.held))
     }
 
     /// The statements of the closure, in the order they are written.

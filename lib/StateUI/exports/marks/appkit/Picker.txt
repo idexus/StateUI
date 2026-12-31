@@ -1,6 +1,4 @@
-# revision 8.1
+# revision 18.2
 Picker: ✅
-Picker.options: ✅
-Picker.presentation: ✅
-Picker.selectedIndex: ✅
-Picker.selectedIndexChanged: ✓ choose on Picker: the host's action called, not the pop-up's
+Picker.iconSides: ☑️ Over a field's words and under them: AppKit's pop-up button is one line tall. AppKit's segmented control stands a segment's picture before its words.
+Picker.kind: ✅

@@ -30,9 +30,9 @@ final class WinUIWindow {
     /// Whether the menu bar stands beneath the chrome: while the visible page has menus.
     private(set) var menuBarStands = false
 
-    /// Where the row of tabs stands: across the window beneath its chrome, or across a split view's detail.
+    /// Where the row of tabs stands: across the window beneath its chrome, or across a sidebar view's detail.
     private(set) var tabsStandInWindow = false
-    private(set) weak var tabsSplit: WinUISplitView?
+    private(set) weak var tabsSplit: WinUISidebarView?
 
     private var activated = false
 
@@ -64,15 +64,15 @@ final class WinUIWindow {
     /// Moves and sizes the window as `frame` asks, each request alone: a place from the corner of the screen's work
     /// area, a size the content's, in DIPs - one Windows' 32-bit pixels cannot hold not asked.
     /// Design: docs/design/platforms/winui/runtime.md#a-windows-frame
-    func request(_ frame: WindowFrame) {
+    func request(_ frame: WindowFrameRequest) {
         let requests = [frame.x, frame.y, frame.width, frame.height].map(pixels)
         stateui_winui_window_set_frame(handle, requests.map { $0 != nil }, requests.map { $0 ?? 0 })
     }
 
-    /// Bounds the content's size as `bounds` says; one it leaves unsaid, or Windows' pixels cannot hold, is WinUI's
+    /// Bounds the content's size as `limits` says; one it leaves unsaid, or Windows' pixels cannot hold, is WinUI's
     /// own.
-    func bound(_ bounds: WindowBounds) {
-        let limits = [bounds.minimumWidth, bounds.minimumHeight, bounds.maximumWidth, bounds.maximumHeight]
+    func bound(_ limits: WindowSizeLimits) {
+        let limits = [limits.minimumWidth, limits.minimumHeight, limits.maximumWidth, limits.maximumHeight]
         stateui_winui_window_set_limits(handle, limits.map { $0.flatMap(pixels) ?? 0 })
     }
 
@@ -111,7 +111,7 @@ final class WinUIWindow {
     }
 
     /// Shows the window in `theme`, the system's for nil.
-    func useTheme(_ theme: ColorScheme?) {
+    func useTheme(_ theme: Theme?) {
         // The relay takes the theme's number, 0 for the system's.
         stateui_winui_window_set_theme(handle, theme?.rawValue ?? 0)
     }
@@ -143,7 +143,7 @@ final class WinUIWindow {
         stateui_winui_window_activate(handle)
     }
 
-    /// Shows `chrome`, its menus beneath it, and `tabs` - across the split view's detail they stand in, or across the
+    /// Shows `chrome`, its menus beneath it, and `tabs` - across the sidebar view's detail they stand in, or across the
     /// window.
     func apply(_ chrome: WinUIWindowChrome, tabs: WinUIWindowTabs?) {
         setTitle(chrome.title)
@@ -155,8 +155,8 @@ final class WinUIWindow {
             standChrome()
         }
         if let tabs {
-            tabRow.onChosen = tabs.select
-            tabRow.show(tabs.tabs, chosen: tabs.selected)
+            tabRow.onSelectionChanged = tabs.select
+            tabRow.show(tabs.tabs, selected: tabs.selected)
         }
 
         let inWindow = tabs != nil && tabs?.split == nil

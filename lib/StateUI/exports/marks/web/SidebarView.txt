@@ -1,0 +1,8 @@
+# revision 10.1
+SidebarView: ✅
+SidebarView.showsSidebar: ✅
+SidebarView.showsSidebarChanged: ✅
+SidebarView.showsSidebarToggle: ✅
+SidebarView.sidebarBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
+SidebarView.sidebarOverlayBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
+SidebarView.sidebarOverlays: ✅

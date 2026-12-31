@@ -30,31 +30,29 @@ struct HostTimeSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("Here: \(locale.timeZone?.identifier ?? "…") \(today)")
-                .fontSize(17)
-                .fontWeight(.bold)
+                .font(.size(17).weight(.bold))
 
             Text(season)
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
 
             ForEach(clocks, id: \.0) { clock in
                 HStack {
                     Text(clock.0)
-                        .fontSize(14)
-                        .horizontalAlignment(.start)
+                        .font(.size(14))
+                        .alignment(horizontal: .start)
 
                     Text(clock.1)
-                        .fontSize(14)
+                        .font(.size(14))
                         .textColor(Palette.accent)
-                        .horizontalAlignment(.end)
-                        .horizontalTextAlignment(.end)
+                        .alignment(horizontal: .end)
+                        .textAlignment(horizontal: .end)
                 }
                 .spacing(12)
             }
 
-            Button("Read again")
-                .horizontalAlignment(.center)
-                .onClicked(policy: .ignoreWhileRunning) { try await read() }
+            Button("Read again", policy: .ignoreWhileRunning) { try await read() }
+                .alignment(horizontal: .center)
         }
         .spacing(10)
         .onCreated { try await read() }
@@ -65,15 +63,15 @@ struct HostTimeSample: SampleContent, ExampleContent {
         VStack {
             Text("The zone is the locale's - `locale.timeZone` - and every time and offset above is "
                 + "the platform's clock answering - `application.clock.now()`, `.today()`, "
-                + "`.utcOffset(of:on:)` - as a `ClockTime`, a `CalendarDate` and a `Duration`, "
+                + "`.utcOffset(of:on:)` - as a `LocalTime`, a `LocalDate` and a `Duration`, "
                 + "the same way on every platform.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("An offset crosses as a whole number of minutes, so +05:30 is not a special case, "
                 + "and it is asked for a DAY - which is how the same zone answers "
                 + "differently in January than it does in August.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(10)
@@ -88,12 +86,12 @@ struct HostTimeSample: SampleContent, ExampleContent {
         let now = try await clock.now()
         let here = try await clock.utcOffset()
         let winter = try await clock.utcOffset(
-            on: CalendarDate(year: 2026, month: 1, day: 15))
+            on: LocalDate(year: 2026, month: 1, day: 15))
 
         // A day long before the zones: Warsaw's own mean time, as the zone
         // database keeps it for any year - the year 50 is the year 50.
         let ancient = try await clock.utcOffset(
-            of: TimeZoneName("Europe/Warsaw"), on: CalendarDate(year: 50, month: 7, day: 1))
+            of: "Europe/Warsaw", on: LocalDate(year: 50, month: 7, day: 1))
 
         season = "Offset now \(offsetText(here)), on 15 January \(offsetText(winter)), "
             + "in Warsaw on 1 July 50 \(offsetText(ancient))"
@@ -112,12 +110,12 @@ struct HostTimeSample: SampleContent, ExampleContent {
 // listing: HostTimeSample
 /// The same time of day, seen from another zone: seconds since midnight plus
 /// the difference between the two offsets, wrapped into the day.
-private func shifted(_ time: ClockTime, by difference: Duration) -> ClockTime {
+private func shifted(_ time: LocalTime, by difference: Duration) -> LocalTime {
     let midnight = time.hour * 3600 + time.minute * 60 + time.second
     let moved = midnight + Int(difference.components.seconds)
     let day = (moved % 86400 + 86400) % 86400
 
-    return ClockTime(hour: day / 3600, minute: (day % 3600) / 60, second: day % 60)
+    return LocalTime(hour: day / 3600, minute: (day % 3600) / 60, second: day % 60)
 }
 // listing: end
 

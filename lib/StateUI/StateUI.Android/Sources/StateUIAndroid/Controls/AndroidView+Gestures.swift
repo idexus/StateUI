@@ -33,7 +33,8 @@ extension AndroidView {
         if countsTaps, hearing.contains(.taps) { taps = Self.doubleTap(density: density) }
         Java.call(
             listener.reference, JavaAPI.setGestures, .object(reference), .float(Float(density)),
-            .bool(countsTaps && hearing.contains(.taps)), .bool(hearing.contains(.taps)),
+            // A press is told for a tap's sake, or for the view's own press, which no click comes of.
+            .bool(countsTaps && hearing.contains(.taps)), .bool(!hearing.isDisjoint(with: [.taps, .presses])),
             .bool(hearing.contains(.taps) && !ownsClick), .bool(hearing.contains(.drags)),
             .bool(hearing.contains(.pinches)), .bool(hearing.contains(.pointer)), .bool(hearing.contains(.hand)),
             .bool(hearing.contains(.rotations)))
@@ -41,25 +42,25 @@ extension AndroidView {
 
     /// What the listener says the view heard, by the kind `StateUIGestures` numbers: a tap where it landed on the
     /// screen and when, in `phase`'s milliseconds - its place in its run counted by the host layer (`TapRun`) - a
-    /// pinch's step and where it is centered in points, the pointer.
+    /// pinch's step and where it is centered in points, the pointer and whether a finger is it.
     func heard(kind: Int32, phase: Int32, x: Double, y: Double, z: Double) {
         let point = Point(x: x, y: y)
         let input: HeardInput? = switch AndroidGestureKind(rawValue: kind) {
         case .tapped: .tap(run: taps.tapped(at: point, time: .milliseconds(Int(phase))))
         case .buttonPress: GesturePhase(rawValue: phase).map { phase in
             let size = standingFrame
-            return .press(phase, at: point, size: LayoutSize(width: size.width, height: size.height), byFinger: z != 0)
+            return .press(phase, at: point, size: Size(width: size.width, height: size.height), byFinger: z != 0)
         }
         case .pinched: GesturePhase(rawValue: phase).map { phase in
             let size = standingFrame
-            let at = PinchStep.share(of: Point(x: y, y: z), width: size.width, height: size.height)
+            let at = PinchSteps.share(of: Point(x: y, y: z), width: size.width, height: size.height)
             return .pinch(phase, scale: x, at: at)
         }
         case .entered: .pointer(.pointerEntered, point)
         case .exited: .pointer(.pointerExited, point)
-        case .moved: .pointer(.pointerMoved, point)
-        case .pressed: .pointer(.pointerPressed, point)
-        case .released: .pointer(.pointerReleased, point)
+        case .moved: .pointer(.pointerMoved, point, byFinger: z != 0)
+        case .pressed: .pointer(.pointerPressed, point, byFinger: z != 0)
+        case .released: .pointer(.pointerReleased, point, byFinger: z != 0)
         case nil: nil
         }
         if let input { _ = onHeard?(input) }
@@ -69,7 +70,7 @@ extension AndroidView {
     /// by its number, where it stands on the screen and in the view, in points, the last lifting at the platform's
     /// speed: read as one hand by the host layer's rule (`HandRecognition`). Whether the layout has the hand now.
     /// Design: docs/design/platforms/android/controls.md#the-hand-over-a-layout
-    func heardFinger(phase: Int32, finger: Int, at point: Point, inView: Point, speed: Point) -> Bool {
+    func heardFinger(phase: Int32, finger: Int, at point: Point, inView: Point, velocity: Point) -> Bool {
         guard let phase = AndroidPressPhase(rawValue: phase) else { return false }
 
         let step = switch phase {
@@ -78,12 +79,12 @@ extension AndroidView {
         case .letGo, .taken: handRecognition.up(finger, letGo: phase == .letGo)
         }
         switch step {
-        case .began(let at): _ = onHeard?(.hand(.began, moved: .zero, speed: nil, point: at))
+        case .began(let at): _ = onHeard?(.hand(.began, moved: .zero, velocity: nil, point: at))
         case .asks(let travel):
-            handRecognition.answered(taken: onHeard?(.hand(.changed, moved: travel, speed: nil)) ?? false)
-        case .moved(let moved): _ = onHeard?(.hand(.changed, moved: moved, speed: nil))
+            handRecognition.answered(taken: onHeard?(.hand(.changed, moved: travel, velocity: nil)) ?? false)
+        case .moved(let moved): _ = onHeard?(.hand(.changed, moved: moved, velocity: nil))
         case .ended(let letGo):
-            _ = onHeard?(.hand(letGo ? .ended : .cancelled, moved: .zero, speed: letGo ? speed : nil))
+            _ = onHeard?(.hand(letGo ? .ended : .cancelled, moved: .zero, velocity: letGo ? velocity : nil))
         case .nothing: break
         }
         return handRecognition.isTaken
@@ -114,22 +115,51 @@ extension AndroidView {
         onHeard?(.notch(notches)) ?? false
     }
 
-    /// Tells the view's drag listener what a drag of it carries and whether it takes drops, `heard` hearing them.
+    /// Keeps what a drag of the view carries and tells its drag listener what drops it takes, `heard` hearing both.
     /// Design: docs/design/platforms/android/controls.md#a-drag-between-views
-    func offer(_ offered: DragAndDrop, _ heard: @escaping (HeardInput) -> Void) {
-        onDragHeard = offered == .none ? nil : heard
-        guard offered != self.offered else { return }
+    func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false, _ heard: @escaping (HeardInput) -> Void) {
+        onDragHeard = offered == .none && !carriesPart ? nil : heard
+        guard offered != self.offered || carriesPart != self.carriesPart else { return }
+        // Where the finger went down is where a value is lifted: its touches are watched though nothing hears them.
+        if carriesPart, !self.carriesPart, listening == .nothing { watchTouches([]) }
         self.offered = offered
-        Java.frame {
-            Java.callStatic(
-                JavaAPI.drags, JavaAPI.offerDrag, .object(reference), .long(number),
-                .object(offered.words.flatMap(Java.string)), .bool(offered.takesWords), .bool(offered.takesFiles))
-        }
+        self.carriesPart = carriesPart
+        updateDrops()
         longPressChanged()
     }
 
+    func takeLocalValues(_ take: Bool) {
+        guard take != takesLocalValues else { return }
+        takesLocalValues = take
+        updateDrops()
+    }
+
+    private func updateDrops() {
+        Java.callStatic(
+            JavaAPI.drags, JavaAPI.takeDrops, .object(reference), .long(number),
+            .bool(offered.takesWords), .bool(offered.takesFiles), .bool(takesLocalValues))
+    }
+
+    /// What the relay says of a part's drag, by `StateUIDrags`' phase, at (x, y) pixels of the window - no numbers for an
+    /// end no surface took, which ends where it stood last.
+    func heardPart(_ phase: Int32, x: Double, y: Double) {
+        let said: GesturePhase = switch AndroidPartDrag(rawValue: phase) {
+        case .began: .began
+        case .moved: .changed
+        case .ended: .ended
+        case .cancelled, nil: .cancelled
+        }
+        onDragHeard?(.valueDragged(said, at: x.isFinite && y.isFinite ? Point(x: x / density, y: y / density) : nil))
+    }
+
     /// Starts the view's drag, where it can be dragged: whether it started.
-    func startDrag() -> Bool {
+    func startDrag(heldBy pressed: AndroidView? = nil) -> Bool {
+        if carriesPart {
+            let contact = (pressed ?? self).listener
+            return Java.callStaticBool(
+                JavaAPI.drags, JavaAPI.startPart, .object(reference), .long(number),
+                .float(Java.callFloat(contact.reference, JavaAPI.heldX)), .float(Java.callFloat(contact.reference, JavaAPI.heldY)))
+        }
         guard let words = offered.words else { return false }
         let started = Java.frame {
             Java.callStaticBool(JavaAPI.drags, JavaAPI.startDrag, .object(reference), .long(number), .object(Java.string(words)))
@@ -145,7 +175,7 @@ extension AndroidView {
         case .ended: .dragEnded
         case .over: .dragOver
         case .left: .dragLeft
-        case .dropped: .dropped(words ?? "")
+        case .dropped: .textDropped(words ?? "")
         case nil: nil
         }
         if let input { onDragHeard?(input) }
@@ -161,7 +191,8 @@ extension AndroidView {
     /// Design: docs/design/platforms/android/controls.md#gestures
     func heardPress(phase: Int32, at point: Point, inView: Point) -> Bool {
         switch AndroidPressPhase(rawValue: phase) {
-        case .down: press.pressed(at: point, inView: inView)
+        case .down:
+            press.pressed(at: point, inView: inView)
         case .move: press.moved(to: point).forEach { _ = onHeard?($0) }
         case .letGo, .taken, nil:
             if let end = press.ended(letGo: phase == AndroidPressPhase.letGo.rawValue) { _ = onHeard?(end) }
@@ -174,7 +205,7 @@ extension AndroidView {
         let timeout = Java.callStaticInt(JavaAPI.viewConfiguration, JavaAPI.doubleTapTimeout)
         let slop = Java.frame {
             guard let configuration = Java.callStaticObject(
-                JavaAPI.viewConfiguration, JavaAPI.viewConfigurationOf, .object(AndroidRenderer.context))
+                JavaAPI.viewConfiguration, JavaAPI.viewConfigurationOf, .object(AndroidRuntime.context))
             else { return 100.0 }
             return Double(Java.callInt(configuration, JavaAPI.scaledDoubleTapSlop)) / density
         }
@@ -185,7 +216,7 @@ extension AndroidView {
     private static func touchSlop(density: Double) -> Double {
         Java.frame {
             guard let configuration = Java.callStaticObject(
-                JavaAPI.viewConfiguration, JavaAPI.viewConfigurationOf, .object(AndroidRenderer.context))
+                JavaAPI.viewConfiguration, JavaAPI.viewConfigurationOf, .object(AndroidRuntime.context))
             else { return 8 }
             return Double(Java.callInt(configuration, JavaAPI.scaledTouchSlop)) / density
         }

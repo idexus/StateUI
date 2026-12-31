@@ -8,11 +8,11 @@
     /// The values, in order.
     /// - Parameter value: the values, as their Swift types.
     /// - Returns: what crosses.
-    public static func encode<each Value: HostRepresentable>(_ value: repeat each Value) -> [PropValue] {
-        var values: [PropValue] = []
+    public static func encode<each Value: HostRepresentable>(_ value: repeat each Value) -> [MemberValue] {
+        var values: [MemberValue] = []
 
         for item in repeat each value {
-            values.append(item.propValue)
+            values.append(item.memberValue)
         }
 
         return values
@@ -27,7 +27,7 @@
     ///   - type: the declared types, in order.
     /// - Returns: the values, or nil.
     public static func decode<each Value: HostRepresentable>(
-        _ payload: [PropValue],
+        _ payload: [MemberValue],
         as type: repeat (each Value).Type
     ) -> (repeat each Value)? {
         guard payload.count <= count(repeat (each Value).self) else { return nil }
@@ -56,7 +56,7 @@
     }
 
     /// How what crossed reads, kind by kind: `(number, bool)`.
-    static func describe(_ payload: [PropValue]) -> String {
+    static func describe(_ payload: [MemberValue]) -> String {
         "(" + payload.map(\.kindName).joined(separator: ", ") + ")"
     }
 
@@ -64,7 +64,7 @@
     /// said once, where it carried anything else: a handler never runs on a
     /// guess.
     static func carried<each Value: HostRepresentable>(
-        _ payload: [PropValue],
+        _ payload: [MemberValue],
         by event: String,
         as type: repeat (each Value).Type
     ) -> (repeat each Value)? {
@@ -79,7 +79,7 @@
 
     /// An act's answer as the declared types, or the failure a caller throws.
     static func answer<each Value: HostRepresentable>(
-        _ reply: [PropValue],
+        _ reply: [MemberValue],
         of act: String,
         as type: repeat (each Value).Type
     ) throws -> (repeat each Value) {
@@ -106,7 +106,7 @@
     /// end of the payload only an optional value is read, as nil.
     private static func take<Value: HostRepresentable>(
         _ type: Value.Type,
-        from payload: [PropValue],
+        from payload: [MemberValue],
         at index: inout Int
     ) throws -> Value {
         defer { index += 1 }
@@ -119,7 +119,7 @@
             return omitted
         }
 
-        guard let value = Value(propValue: payload[index]) else { throw Refused() }
+        guard let value = Value(memberValue: payload[index]) else { throw Refused() }
 
         return value
     }
@@ -140,7 +140,7 @@ extension Optional: OmissibleValue {
     static var omitted: Self { nil }
 }
 
-extension PropValue {
+extension MemberValue {
     /// Which kind of value this is, for a report that names what arrived.
     fileprivate var kindName: String {
         switch self {

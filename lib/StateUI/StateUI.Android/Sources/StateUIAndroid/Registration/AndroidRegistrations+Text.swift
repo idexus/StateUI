@@ -6,7 +6,7 @@
 
 extension AndroidRegistrations {
     /// A Text: a `TextView` - its words, how they break and stand, and the space between the letters.
-    /// Runs of words in a label's spans are its element's to lay down, as its children.
+    /// Runs of words in a text's spans are its element's to lay down, as its children.
     static func text(_ registry: Registry<AndroidView>) {
         registry.add(TextContract.self, create: { _ in AndroidTextView() }) { label in
             label.applies(TextMembers.members) { view, values in applyText(view, values) }
@@ -20,13 +20,13 @@ extension AndroidRegistrations {
                 TextContract.verticalTextAlignment) { view, values in
                 view.setAlignment(
                     horizontal: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start,
-                    vertical: values[TextContract.verticalTextAlignment] ?? .start)
+                    vertical: values[TextContract.verticalTextAlignment] ?? .top)
             }
-            label.property(TrackingElementContract.tracking) { view, spacing in
+            label.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
                 view.setLetterSpacing(spacing ?? 0)
             }
             label.property(LineHeightElementContract.lineHeight) { view, height in view.setLineHeight(height) }
-            label.property(DecorableTextElementContract.textDecorations) { view, decorations in
+            label.property(TextDecorationsElementContract.textDecorations) { view, decorations in
                 view.setDecorations(decorations)
             }
             label.property(TextContract.isSelectable) { view, selectable in view.isSelectable = selectable ?? false }

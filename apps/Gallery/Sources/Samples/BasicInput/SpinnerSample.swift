@@ -21,10 +21,10 @@ struct SpinnerSample: SampleContent, ExampleContent {
                 .tint(Palette.accent)
                 .height(48)
 
-            Switch("Working", isOn: $loading)
+            Toggle("Working", isOn: $loading).kind(.switch)
                 .accessibilityIdentifier("spinner.loading")
                 .tint(Palette.accent)
-                .horizontalAlignment(.center)
+                .alignment(horizontal: .center)
 
         }
         .spacing(12)
@@ -33,20 +33,20 @@ struct SpinnerSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("A still spinner is also an INVISIBLE one on most platforms, which is why "
+            Text("A still spinner shows nothing and keeps its room, which is why "
                 + "`Spinner($loading)` is usually the whole of it - there is "
                 + "nothing to hide by hand.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A spinner says \"wait\"; a `ProgressBar` says \"how much longer\". Use the "
                 + "bar wherever the work can be counted.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("No two-way binding, unlike the inputs: nothing about a spinner is the "
                 + "user's to change, so `Spinner($loading)` carries the state one way.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

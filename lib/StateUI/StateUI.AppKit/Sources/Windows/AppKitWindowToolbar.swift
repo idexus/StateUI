@@ -16,12 +16,43 @@ struct AppKitToolbarAction {
     let perform: () -> Void
     /// A setting's state, on or off; nil for an action.
     var isOn: Bool? = nil
-    /// Whether the item stands out on the bar: a setting on that shows no picture of its own for it.
+    /// Whether the item stands out on the bar: a setting that is on.
     var standsOut = false
     /// The menu it opens; nil for an action holding none.
     var menu: AppKitToolbarMenu? = nil
     /// Whether it is words nobody chooses (`ToolbarLabel`).
     var isLabel = false
+    /// Whether its picture stands on the bar (`MountedElement.showsActionPicture`); behind the overflow, an entry of
+    /// its menu, it shows its picture as every entry there.
+    var showsPicture = true
+
+    /// The picture its button on the bar shows: none where it shows its words alone.
+    var barImage: NSImage? { showsPicture ? image : nil }
+
+    /// The bar's room, `width` long where fixed: AppKit's toolbar's own flexible or fixed space.
+    static func room(width: Double?) -> AppKitToolbarAction {
+        var room = AppKitToolbarAction(
+            identifier: width == nil ? .flexibleSpace : .space, title: "", image: nil, isEnabled: true, perform: {})
+        room.roomWidth = width
+        return room
+    }
+
+    /// The width of fixed room; nil for flexible room or another action.
+    var roomWidth: Double?
+
+    /// The bar's search on a strip - its field, and whether it always collapses; nil for another action.
+    var search: (field: AppKitSearchFieldView, collapses: Bool)?
+
+    /// Whether it is the bar's room, which AppKit's toolbar keeps itself.
+    var isRoom: Bool { identifier == .flexibleSpace || identifier == .space }
+
+    /// The search a strip holds among its parts, typed into `field`.
+    static func search(_ field: AppKitSearchFieldView, collapses: Bool) -> AppKitToolbarAction {
+        var search = AppKitToolbarAction(
+            identifier: AppKitWindowToolbar.search, title: "", image: nil, isEnabled: field.takesInput, perform: {})
+        search.search = (field, collapses)
+        return search
+    }
 
     /// Whether two actions draw the same toolbar item. What an action
     /// performs is taken again on every composition.
@@ -34,6 +65,10 @@ struct AppKitToolbarAction {
             && standsOut == other.standsOut
             && menu?.said == other.menu?.said
             && isLabel == other.isLabel
+            && showsPicture == other.showsPicture
+            && roomWidth == other.roomWidth
+            && search?.field === other.search?.field
+            && search?.collapses == other.search?.collapses
     }
 }
 
@@ -41,13 +76,15 @@ struct AppKitToolbarAction {
 /// the toolbar's overflow (`ButtonMenu`).
 @MainActor
 struct AppKitToolbarMenu {
-    let opening: ButtonMenuOpening
+    let opening: MenuOpening
     let showsArrow: Bool
     let entries: [MenuEntry]
-    let inOverflow: [MenuEntry]
+    let inOverflow: [MenuEntry]?
 
-    /// The submenu an action opening this menu holds behind a bar's More, titled `title`: the entries it shows there.
-    func overflowSubmenu(titled title: String) -> NSMenu {
+    /// The submenu an action opening this menu holds behind a bar's More, titled `title`: the entries it shows there;
+    /// nil where the action stands there as its own item (`ButtonMenu.inOverflow`).
+    func overflowSubmenu(titled title: String) -> NSMenu? {
+        guard let inOverflow else { return nil }
         let submenu = NSMenu(title: title)
         submenu.autoenablesItems = false
         for item in AppKitMenus.items(inOverflow) {
@@ -59,15 +96,15 @@ struct AppKitToolbarMenu {
 
     /// Everything the menu shows: a toolbar keeps its item while it says the same.
     struct Said: Equatable {
-        let opening: ButtonMenuOpening
+        let opening: MenuOpening
         let showsArrow: Bool
         let entries: [MenuEntry.Said]
-        let inOverflow: [MenuEntry.Said]
+        let inOverflow: [MenuEntry.Said]?
     }
 
     var said: Said {
         Said(
-            opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow.map(\.said))
+            opening: opening, showsArrow: showsArrow, entries: entries.map(\.said), inOverflow: inOverflow?.map(\.said))
     }
 }
 
@@ -77,7 +114,7 @@ struct AppKitToolbarMenu {
 /// toolbar lays it out in one order: the sidebar's part - its toggle, its
 /// groups, its overflow - and the separator that tracks the sidebar, the way
 /// back, the page's title where a painted band hides the system's, the
-/// leading groups of actions, the center, the trailing groups, native overflow
+/// leading and trailing groups of actions, search, native overflow
 /// and the button closing a sheet. A space stands between two groups, and
 /// before the overflow, so each keeps a background of its own.
 @MainActor
@@ -90,15 +127,24 @@ struct AppKitWindowChrome {
     var sidebarActions: [[AppKitToolbarAction]] = []
     var sidebarOverflow: [[AppKitToolbarAction]] = []
 
-    /// How many groups stand in the sidebar's part.
-    var sidebarGroups: Int { sidebarLeadingActions.count + sidebarActions.count }
+    /// How many groups of actions stand in the sidebar's part, its room counting none.
+    var sidebarGroups: Int { Self.actionGroups(sidebarLeadingActions) + Self.actionGroups(sidebarActions) }
+
+    /// How many of `groups` hold actions, room counting none.
+    static func actionGroups(_ groups: [[AppKitToolbarAction]]) -> Int { groups.filter(holdsActions).count }
+
+    /// Whether `group` holds actions, not the bar's room.
+    static func holdsActions(_ group: [AppKitToolbarAction]) -> Bool { !group.allSatisfy(\.isRoom) }
     var back: AppKitToolbarAction?
     var title: NSView?
     var leadingActions: [[AppKitToolbarAction]] = []
-    var center: NSView?
     var actions: [[AppKitToolbarAction]] = []
     /// The groups behind the overflow, each a section of its menu.
     var overflow: [[AppKitToolbarAction]] = []
+    /// The page's search, the toolbar's search item at its end.
+    var search: NSView?
+    /// Whether the search always stands as its magnifier until it is opened.
+    var searchCollapses = false
     /// The button closing the sheet a stack's bar stands in, at the trailing edge.
     var close: AppKitToolbarAction?
 
@@ -109,14 +155,13 @@ struct AppKitWindowChrome {
 /// The one native toolbar of a StateUI window.
 ///
 /// AppKit owns placement, overflow, the toolbar's material and window
-/// dragging. StateUI owns what the items are: an action becomes a native
-/// toolbar item, and a title view is attached as it is, so its identity and
-/// state stay StateUI's.
+/// dragging. A search field becomes the field of a native search item.
 @MainActor
-final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
+final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
     static let back = NSToolbarItem.Identifier("StateUI.back")
     static let title = NSToolbarItem.Identifier("StateUI.title")
-    static let center = NSToolbarItem.Identifier("StateUI.center")
+    static let search = NSToolbarItem.Identifier("StateUI.search")
+    static let searchButton = NSToolbarItem.Identifier("StateUI.searchButton")
     static let overflow = NSToolbarItem.Identifier("StateUI.overflow")
     static let sidebarOverflow = NSToolbarItem.Identifier("StateUI.sidebarOverflow")
     static let close = NSToolbarItem.Identifier("StateUI.close")
@@ -149,15 +194,22 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     private var menus: [NSToolbarItem.Identifier: NSMenu] = [:]
     private var words: ChromeWords?
 
-    /// The chrome last shown, shown again as a slot comes to hold something or nothing.
+    /// How a search that always collapses stands: AppKit's search item folds as the bar narrows and never by its
+    /// application's word, so a magnifier of the bar's own stands until it is opened.
+    /// Design: docs/design/platforms/appkit/runtime.md#the-toolbar
+    private var searchFold = BarSearchFold()
+
+    /// The last chrome is reused when the toolbar changes width.
     private var shown: AppKitWindowChrome?
 
-    /// The slots the layouts standing in the toolbar are held in, by the layout.
-    private var slots: [ObjectIdentifier: AppKitToolbarSlot] = [:]
+    /// How many bars were made: each is named for its place among them, no two alike.
+    private static var made = 0
 
-    init(windowIdentifier: String) {
-        toolbar = NSToolbar(identifier: NSToolbar.Identifier(
-            "StateUI.Window.\(windowIdentifier)"))
+    /// A bar of its own name: AppKit repeats what is done to one bar on every other of the same name.
+    /// Design: docs/design/platforms/appkit/runtime.md#the-toolbar
+    override init() {
+        Self.made += 1
+        toolbar = NSToolbar(identifier: NSToolbar.Identifier("StateUI.Bar.\(Self.made)"))
         super.init()
 
         toolbar.delegate = self
@@ -172,13 +224,63 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     /// The sidebar's part fits itself too: AppKit hides what it has no room for there, with no overflow of its own.
     /// Design: docs/design/platforms/appkit/runtime.md#sheets
     func apply(_ chrome: AppKitWindowChrome) {
+        follow(chrome)
         shown = chrome
         guard chrome.close != nil else { return layFittingTheSidebar(chrome) }
-        let standing = BarFit.standing(groups: chrome.leadingActions.count + chrome.actions.count) { trial in
+        let standing = BarFit.standing(
+            groups: AppKitWindowChrome.actionGroups(chrome.leadingActions) + AppKitWindowChrome.actionGroups(chrome.actions)
+        ) { trial in
             lay(chrome, keeping: trial.groups)
             return fitsItsWindow
         }
         lay(chrome, keeping: standing.groups)
+    }
+
+    /// Follows the search of `chrome` where it always collapses: it folds again as it lets the keyboard go empty.
+    private func follow(_ chrome: AppKitWindowChrome) {
+        if chrome.search !== shown?.search {
+            let before = shown?.search as? AppKitSearchFieldView
+            before?.leaves(self)
+            before?.onStandingChanged = nil
+            searchFold = BarSearchFold()
+            (chrome.search as? AppKitSearchFieldView)?.stands(on: self)
+        }
+        guard let field = chrome.search as? AppKitSearchFieldView else { return }
+        field.onStandingChanged = !chrome.searchCollapses ? nil : { [weak self, weak field] _ in
+            guard let self, let field, let shown else { return }
+            if !field.isEdited { searchFold.letKeyboardGo(holding: field.stringValue) }
+            apply(shown)
+        }
+    }
+
+    /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
+    /// Design: docs/design/host/pages.md#a-bars-search
+    func letGoOfSearch() {
+        (shown?.search as? AppKitSearchFieldView)?.onStandingChanged = nil
+        shown?.search = nil
+        searchFold = BarSearchFold()
+    }
+
+    /// Whether the search of `chrome` stands as its magnifier.
+    private func foldsSearch(of chrome: AppKitWindowChrome) -> Bool {
+        guard let field = chrome.search as? AppKitSearchFieldView else { return false }
+        return searchFold.standing(
+            room: 0, least: 0, holdingWords: !field.stringValue.isEmpty, isEdited: field.isEdited,
+            collapses: chrome.searchCollapses) == .folded
+    }
+
+    /// The button a collapsed search stands as: it stands the toolbar's own search item in its place, opened.
+    private func magnifier(of chrome: AppKitWindowChrome) -> AppKitToolbarAction {
+        AppKitToolbarAction(
+            identifier: Self.searchButton, title: chrome.words.search,
+            image: NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: chrome.words.search),
+            isEnabled: (chrome.search as? AppKitSearchFieldView)?.takesInput != false,
+            perform: { [weak self] in
+                guard let self, let shown else { return }
+                searchFold.open()
+                apply(shown)
+                toolbar.items.lazy.compactMap { $0 as? NSSearchToolbarItem }.first?.beginSearchInteraction()
+            })
     }
 
     /// Fits the bar to its window again, as the window or its sidebar resizes.
@@ -190,10 +292,12 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     /// `chrome` with its first `count` groups in reading order on the bar, the others behind More.
     private func lay(_ chrome: AppKitWindowChrome, keeping count: Int) {
         var kept = chrome
-        kept.leadingActions = Array(chrome.leadingActions.prefix(count))
-        kept.actions = Array(chrome.actions.prefix(max(0, count - chrome.leadingActions.count)))
-        let left = Array((chrome.leadingActions + chrome.actions).dropFirst(count))
-        lay(kept, behindMore: BarFit.groupsBehind(left: left, placed: chrome.overflow))
+        let leading = BarPart.fitting(chrome.leadingActions, groups: count, isGroup: AppKitWindowChrome.holdsActions)
+        let ending = BarPart.fitting(
+            chrome.actions, groups: max(0, count - AppKitWindowChrome.actionGroups(chrome.leadingActions)),
+            isGroup: AppKitWindowChrome.holdsActions)
+        (kept.leadingActions, kept.actions) = (leading.kept, ending.kept)
+        lay(kept, behindMore: BarFit.groupsBehind(left: leading.left + ending.left, placed: chrome.overflow))
     }
 
     /// `chrome` with as many of the sidebar's part's groups on the bar as fit before the separator tracking the
@@ -213,10 +317,13 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     /// `chrome` with the first `count` groups of the sidebar's part on the bar, the others behind its More.
     private func lay(_ chrome: AppKitWindowChrome, keepingInTheSidebar count: Int) {
         var kept = chrome
-        kept.sidebarLeadingActions = Array(chrome.sidebarLeadingActions.prefix(count))
-        kept.sidebarActions = Array(chrome.sidebarActions.prefix(max(0, count - chrome.sidebarLeadingActions.count)))
-        let left = Array((chrome.sidebarLeadingActions + chrome.sidebarActions).dropFirst(count))
-        lay(kept, behindMore: chrome.overflow, sidebarBehind: BarFit.groupsBehind(left: left, placed: chrome.sidebarOverflow))
+        let leading = BarPart.fitting(chrome.sidebarLeadingActions, groups: count, isGroup: AppKitWindowChrome.holdsActions)
+        let ending = BarPart.fitting(
+            chrome.sidebarActions, groups: max(0, count - AppKitWindowChrome.actionGroups(chrome.sidebarLeadingActions)),
+            isGroup: AppKitWindowChrome.holdsActions)
+        (kept.sidebarLeadingActions, kept.sidebarActions) = (leading.kept, ending.kept)
+        lay(kept, behindMore: chrome.overflow,
+            sidebarBehind: BarFit.groupsBehind(left: leading.left + ending.left, placed: chrome.sidebarOverflow))
     }
 
     /// Whether every item of the sidebar's part stands in sight; true where the bar stands in no window.
@@ -248,31 +355,18 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     ) {
         let behind = behindMore.filter { !$0.isEmpty }
         let sidebarBehind = sidebarBehind.filter { !$0.isEmpty }
-        var nextSlots: [ObjectIdentifier: AppKitToolbarSlot] = [:]
-        /// A layout stands in the toolbar in its slot, and not at all while it holds nothing.
-        func standing(_ view: NSView?) -> NSView? {
-            guard let view, view is AppKitTravelingLayout else { return view }
-            let slot = slots[ObjectIdentifier(view)] ?? AppKitToolbarSlot(holding: view)
-            slot.onEmptied = { [weak self] in
-                guard let self, let shown = self.shown else { return }
-                self.apply(shown)
-            }
-            nextSlots[ObjectIdentifier(view)] = slot
-            return slot.holdsNothing ? nil : slot
-        }
-        let center = standing(chrome.center)
-        slots = nextSlots
-
         var nextIdentifiers: [NSToolbarItem.Identifier] = []
         var nextViews: [NSToolbarItem.Identifier: NSView] = [:]
         var nextActions: [NSToolbarItem.Identifier: AppKitToolbarAction] = [:]
 
+        // Two groups stand a space apart; room written between them is the bar's own, and needs none beside it.
         let place = { (groups: [[AppKitToolbarAction]]) in
             for (index, group) in groups.enumerated() {
-                if index > 0 { nextIdentifiers.append(.space) }
+                let isRoom = group.allSatisfy(\.isRoom)
+                if index > 0, !isRoom, !groups[index - 1].allSatisfy(\.isRoom) { nextIdentifiers.append(.space) }
                 for action in group {
                     nextIdentifiers.append(action.identifier)
-                    nextActions[action.identifier] = action
+                    if !action.isRoom { nextActions[action.identifier] = action }
                 }
             }
         }
@@ -299,14 +393,19 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         }
         place(chrome.leadingActions)
         nextIdentifiers.append(.flexibleSpace)
-        if let center {
-            nextIdentifiers += [Self.center, .flexibleSpace]
-            nextViews[Self.center] = center
-        }
         place(chrome.actions)
         if !behind.isEmpty {
             if !chrome.actions.isEmpty { nextIdentifiers.append(.space) }
             nextIdentifiers.append(Self.overflow)
+        }
+        if let search = chrome.search {
+            if foldsSearch(of: chrome) {
+                nextIdentifiers.append(Self.searchButton)
+                nextActions[Self.searchButton] = magnifier(of: chrome)
+            } else {
+                nextIdentifiers.append(Self.search)
+                nextViews[Self.search] = search
+            }
         }
         if let close = chrome.close {
             nextIdentifiers.append(Self.close)
@@ -328,6 +427,12 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             && zip(sidebarBehind.flatMap { $0 }, sidebarOverflowActions).allSatisfy { $0.draws(like: $1) }
             && chrome.words == words
 
+        // An item standing for another kind of item, another view or another sidebar now is made again.
+        let isMadeAgain = { [actions, views, sidebar] (identifier: NSToolbarItem.Identifier) in
+            [.toggleSidebar, .sidebarTrackingSeparator].contains(identifier) && chrome.sidebar !== sidebar
+                || (actions[identifier]?.menu == nil) != (nextActions[identifier]?.menu == nil)
+                || views[identifier] !== nextViews[identifier]
+        }
         identifiers = nextIdentifiers
         menus = menus.filter { nextActions[$0.key]?.menu != nil }
         sidebar = chrome.sidebar
@@ -336,19 +441,23 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         overflowGroups = behind
         sidebarOverflowGroups = sidebarBehind
         words = chrome.words
-        toolbar.centeredItemIdentifiers = center == nil ? [] : [Self.center]
 
         if sameItems {
             if !drawsAlike { toolbar.items.forEach(configure) }
             return
         }
 
-        while !toolbar.items.isEmpty {
-            toolbar.removeItem(at: toolbar.items.count - 1)
+        // The others stay in their window: a search made again would lose the keyboard with it.
+        for index in toolbar.items.indices.reversed() where isMadeAgain(toolbar.items[index].itemIdentifier) {
+            toolbar.removeItem(at: index)
         }
-        for (index, identifier) in nextIdentifiers.enumerated() {
-            toolbar.insertItem(withItemIdentifier: identifier, at: index)
+        for change in nextIdentifiers.difference(from: toolbar.items.map(\.itemIdentifier)) {
+            switch change {
+            case .remove(let index, _, _): toolbar.removeItem(at: index)
+            case .insert(let index, let identifier, _): toolbar.insertItem(withItemIdentifier: identifier, at: index)
+            }
         }
+        toolbar.items.forEach(configure)
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -359,7 +468,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         identifiers + [.flexibleSpace, .space, .toggleSidebar, .sidebarTrackingSeparator]
     }
 
-    /// The system's sidebar toggle toggles this window's split view, whoever
+    /// The system's sidebar toggle toggles this window's sidebar view, whoever
     /// holds the keyboard focus.
     func toolbarWillAddItem(_ notification: Notification) {
         guard let item = notification.userInfo?["item"] as? NSToolbarItem,
@@ -404,7 +513,11 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
 
         if let view = views[identifier] {
             if let search = item as? NSSearchToolbarItem, let field = view as? NSSearchField {
-                if search.searchField !== field { search.searchField = field }
+                if search.searchField !== field {
+                    // AppKit's search item enables the field it is given: whether it takes input is its element's.
+                    search.searchField = field
+                    if let ours = field as? AppKitSearchFieldView { ours.isEnabled = ours.takesInput }
+                }
             } else {
                 item.view = view
             }
@@ -416,8 +529,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             menuItem.label = words?.more ?? ""
             menuItem.showsIndicator = false
             menuItem.menu = identifier == Self.overflow
-                ? overflowMenu(overflowGroups, numberedFrom: sidebarOverflowActions.count)
-                : overflowMenu(sidebarOverflowGroups, numberedFrom: 0)
+                ? overflowMenu(overflowGroups) : overflowMenu(sidebarOverflowGroups)
             return
         }
 
@@ -432,8 +544,8 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         item.label = action.title
         item.paletteLabel = action.title
         item.toolTip = action.title
-        item.image = action.image
-        item.title = action.image == nil ? action.title : ""
+        item.image = action.barImage
+        item.title = action.barImage == nil ? action.title : ""
         item.isBordered = true
         item.isNavigational = identifier == Self.back
         item.target = self
@@ -468,7 +580,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             item.action = nil
             item.showsIndicator = menu.showsArrow
         case .arrow, .none: item.showsIndicator = true
-        case .hold: item.showsIndicator = false
+        case .longPress: item.showsIndicator = false
         }
     }
 
@@ -482,9 +594,9 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         }
     }
 
-    /// An overflow's menu of `groups`: each action an item - numbered on from `first` among every overflow's - an
-    /// action opening a menu a submenu under its words.
-    private func overflowMenu(_ groups: [[AppKitToolbarAction]], numberedFrom first: Int) -> NSMenu {
+    /// An overflow's menu of `groups`: each action an item holding its identifier - a menu open as the bar changes still
+    /// runs what it shows - an action opening a menu a submenu under its words.
+    private func overflowMenu(_ groups: [[AppKitToolbarAction]]) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         // A line between two groups: before the first action of each group after the first.
@@ -501,14 +613,14 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
                 action: #selector(performOverflow(_:)),
                 keyEquivalent: "")
             item.target = self
-            item.tag = first + index
+            item.representedObject = action.identifier
             item.image = action.image
             item.isEnabled = action.isEnabled && !action.isLabel
             item.state = action.isOn == true ? .on : .off
-            if let opened = action.menu {
+            if let submenu = action.menu?.overflowSubmenu(titled: action.title) {
                 item.target = nil
                 item.action = nil
-                item.submenu = opened.overflowSubmenu(titled: action.title)
+                item.submenu = submenu
             }
             menu.addItem(item)
         }
@@ -524,9 +636,8 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     }
 
     @objc private func performOverflow(_ sender: NSMenuItem) {
-        let every = sidebarOverflowActions + overflowActions
-        guard every.indices.contains(sender.tag) else { return }
-        every[sender.tag].perform()
+        guard let chosen = sender.representedObject as? NSToolbarItem.Identifier else { return }
+        (actions[chosen] ?? (sidebarOverflowActions + overflowActions).first { $0.identifier == chosen })?.perform()
     }
 
     var identifiersForTesting: [NSToolbarItem.Identifier] { identifiers }
@@ -554,21 +665,22 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
 
     /// The overflow's menu item standing for the action `identifier`; nil where no overflow lists it.
     func overflowItemForTesting(_ identifier: NSToolbarItem.Identifier) -> NSMenuItem? {
-        guard let place = (sidebarOverflowActions + overflowActions).firstIndex(where: { $0.identifier == identifier })
-        else { return nil }
         let menus = [Self.overflow, Self.sidebarOverflow].compactMap { (itemForTesting($0) as? NSMenuToolbarItem)?.menu }
-        return menus.lazy.flatMap(\.items).first { $0.tag == place && !$0.isSeparatorItem }
+        return menus.lazy.flatMap(\.items).first { $0.representedObject as? NSToolbarItem.Identifier == identifier }
     }
 
     func itemForTesting(titled title: String) -> NSToolbarItem? {
         toolbar.items.first { $0.label == title && views[$0.itemIdentifier] == nil }
     }
 
-    /// Chooses the action `identifier` as the user does - on the bar or in its overflow - where it can be chosen.
+    /// Chooses the action `identifier` as the user does - on the bar, or its item in the overflow, where one opening a
+    /// submenu runs nothing - where it can be chosen.
     func performForTesting(_ identifier: NSToolbarItem.Identifier) {
-        guard let action = actions[identifier] ?? overflowActions.first(where: { $0.identifier == identifier }),
-              action.isEnabled, !action.isLabel
-        else { return }
+        if actions[identifier] == nil, let item = overflowItemForTesting(identifier) {
+            guard item.isEnabled, item.submenu == nil, let menu = item.menu else { return }
+            return menu.performActionForItem(at: menu.index(of: item))
+        }
+        guard let action = actions[identifier], action.isEnabled, !action.isLabel else { return }
         action.perform()
     }
 }

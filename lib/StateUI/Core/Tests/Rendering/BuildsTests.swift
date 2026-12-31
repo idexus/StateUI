@@ -7,7 +7,7 @@
 // for the ride - which is what points at the view that actually reads too
 // much.
 //
-// The mechanism is in Builds.swift; the facts it reads are the differ's
+// The mechanism is in BuildScope.swift; the facts it reads are the differ's
 // own - the reads recorded against an element, the changes a render carries,
 // and the count kept on the element.
 
@@ -30,6 +30,18 @@ private struct Watched: View {
         said.last = debugInfo()
         said.count += 1
         return AnyView(node: label("count \(count)"))
+    }
+}
+
+/// A view showing a state and reading where the host shows it: its channel's sample.
+private struct Animated: View {
+    let said: Said
+    @State var fade = 1.0
+
+    var body: some View {
+        said.last = debugInfo()
+        _ = $fade.channelSample
+        return Text("animated").opacity($fade)
     }
 }
 
@@ -95,9 +107,9 @@ private struct Rows: View {
 
     var body: some View {
         VStack {
-            ForEach([0, 25], id: \.self) { row in
+            ForEach([0, 25]) { row in
                 HStack {
-                    ForEach(Array(row..<row + 25), id: \.self) { index in
+                    ForEach(row..<row + 25) { index in
                         let _ = leaves.built += 1
                         Rectangle().width(7).id(index)
                     }

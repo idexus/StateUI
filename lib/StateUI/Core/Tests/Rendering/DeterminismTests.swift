@@ -39,7 +39,7 @@ private enum Route: Hashable { case detail(String) }
 private struct Counter: View {
     @Binding var count: Int
 
-    var body: some View { Text("Count: \(count)").fontSize(20) }
+    var body: some View { Text("Count: \(count)").font(.size(20)) }
 }
 
 /// The stack's root. Every page's view names its page, in the message that
@@ -52,12 +52,12 @@ private struct HomePage: View {
     var body: some View {
         VStack {
             Counter(count: count)
-            Button("Open").onClicked {}
+            Button("Open") {}
             Text("themed").textColor(Color(light: .black, dark: .white))
         }
         .spacing(12)
         .pageTitle("Home")
-        .pageIcon(ImageSource("home.png"))
+        .pageIcon("home.png")
     }
 }
 
@@ -70,11 +70,11 @@ private struct DetailPage: View {
 private struct SettingsPage: View {
     var body: some View {
         VStack {
-            Text("Settings").fontWeight(.bold)
-            Switch(true).onToggled { _ in }
+            Text("Settings").font(.weight(.bold))
+            Toggle(true).kind(.switch).onToggled { _ in }
         }
         .pageTitle("Settings")
-        .pageIcon(ImageSource("settings.png"))
+        .pageIcon("settings.png")
     }
 }
 
@@ -142,7 +142,7 @@ final class DeterminismTests: XCTestCase {
         let session = WindowSession()
 
         let styles = StyleSheet {
-            Style<Text>().fontSize(14).textColor(Color(light: .black, dark: .white))
+            Style<Text>().font(.size(14)).textColor(Color(light: .black, dark: .white))
             Style<Button>().background(Color(hex: 0x512BD4)).textColor(.white)
         }
 
@@ -151,10 +151,10 @@ final class DeterminismTests: XCTestCase {
         // most applications have one.
         func tree() -> Node {
             var launched = window()
-            launched.id = OwnKey.window(kind: nil, serial: 1)
+            launched.id = StructuralKey.window(kind: nil, serial: 1)
 
             var scene = Node(type: .scene, children: [launched])
-            scene.id = OwnKey.scene("1")
+            scene.id = StructuralKey.scene("1")
 
             return Node(type: .application, children: [scene])
         }
@@ -249,11 +249,11 @@ final class DeterminismTests: XCTestCase {
     /// backwards, and the patches have to match: it is what says the differ
     /// numbers the handlers in name order rather than being lucky.
     func testTheOrderAnAuthorWroteReachesNoHost() {
-        let props: [(Prop, PropValue)] = [
+        let properties: [(PropertyKey, MemberValue)] = [
             (.text, .string("hello")),
             (.fontSize, .number(20)),
-            (.textColor, Color(hex: 0x512BD4).propValue),
-            (.background, Color.white.propValue),
+            (.textColor, Color(hex: 0x512BD4).memberValue),
+            (.background, Color.white.memberValue),
             (.opacity, .number(0.5)),
             (.margin, .numbers([1, 2, 3, 4])),
             (.padding, .numbers([4, 3, 2, 1])),
@@ -264,16 +264,16 @@ final class DeterminismTests: XCTestCase {
             (.zIndex, .number(2)),
         ]
 
-        let events: [Event] = [
-            .tapped, .isFocusedChanged, .clicked, .pointerEntered, .frameChanged,
+        let events: [EventKey] = [
+            .tapped, .isFocusedChanged, .clicked, .pointerEntered, .longPressed,
         ]
 
         // A button wears every one of them: a member its contract does not wear would be left out unordered.
-        func written(_ order: [(Prop, PropValue)], _ handlers: [Event]) -> String {
+        func written(_ order: [(PropertyKey, MemberValue)], _ handlers: [EventKey]) -> String {
             var node = Node(type: .button)
 
             for (key, value) in order {
-                node.props[key] = value
+                node.properties[key] = value
             }
 
             for event in handlers {
@@ -284,8 +284,8 @@ final class DeterminismTests: XCTestCase {
         }
 
         XCTAssertEqual(
-            written(props, events),
-            written(props.reversed(), events.reversed()),
+            written(properties, events),
+            written(properties.reversed(), events.reversed()),
             """
             One node, written twice with its properties and handlers inserted \
             in opposite orders, came out as two different patches.

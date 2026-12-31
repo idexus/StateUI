@@ -13,7 +13,7 @@
     }
 
     /// The requests for `/held` the suite's server took, and those stopped.
-    public func held() throws -> (taken: Int, stopped: Int) {
+    public func heldRequests() throws -> (taken: Int, stopped: Int) {
         guard LoopbackServer.shared != nil else { throw DriverCannot("count the requests held") }
         return (
             LoopbackServer.heldStarted.load(ordering: .sequentiallyConsistent),

@@ -9,6 +9,72 @@ import XCTest
 /// A layout stands its children's elements on the page in the tree's order.
 @MainActor
 final class WebLayoutViewTests: XCTestCase {
+    private final class CountingGrid: WebLayoutView {
+        var placed = 0
+        var tracks = 0
+
+        override func place(_ view: WebDOMView, _ values: LayoutValues) {
+            placed += 1
+            super.place(view, values)
+        }
+
+        override func style(_ name: String, _ value: String?) {
+            if name == "grid-template-columns" { tracks += 1 }
+            super.style(name, value)
+        }
+    }
+
+    func testAResizeUpdatesOnlyTheGridWhoseChoiceChanges() {
+        let grid = CountingGrid(arrangement: .grid)
+        let field = WebTextView()
+        defer { grid.release(); field.release() }
+        func resize(_ width: Double) {
+            WebPage.layOut(grid.node, at: Rect(x: 0, y: 0, width: width, height: 50))
+            grid.setPadding(Insets(10))
+        }
+        resize(340)
+        grid.setTracks(rows: Thresholds([]), columns: Thresholds([.fill]).from(400, [.fill]).from(480, [.fill, .fill]))
+        grid.setItems([(field, { LayoutValues() })])
+        grid.placed = 0
+        grid.tracks = 0
+        for width in 341...499 { resize(Double(width)) }
+        XCTAssertEqual(grid.placed, 0)
+        XCTAssertEqual(grid.tracks, 0)
+        resize(500)
+        resize(590)
+        XCTAssertEqual(grid.tracks, 1)
+        XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr) minmax(0, 1fr)")
+        resize(499)
+        XCTAssertEqual(grid.tracks, 2)
+        XCTAssertEqual(grid.placed, 0, "a change of tracks does not restyle a fixed cell")
+        XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr)")
+        resize(470)
+        XCTAssertEqual(grid.tracks, 2)
+        grid.setTracks(rows: Thresholds([]), columns: Thresholds([.fill]).from(460, [.fill, .fill]))
+        XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr)")
+        resize(480)
+        XCTAssertEqual(WebPage.style(of: grid.node, "grid-template-columns"), "minmax(0, 1fr) minmax(0, 1fr)")
+        grid.setTracks(rows: Thresholds([]), columns: Thresholds([]))
+        XCTAssertEqual(grid.sizeFollowerCount, 0)
+    }
+
+    func testTurningAStackMovesBothGapsAndKeepsItsChildren() {
+        let layout = WebLayoutView(arrangement: .stack(.horizontal))
+        let child = WebTextView()
+        defer { layout.release(); child.release() }
+        layout.setItems([(child, { LayoutValues() })])
+
+        layout.setStack(orientation: .horizontal, spacing: 8, lines: .wrapped())
+        XCTAssertEqual(WebPage.style(of: layout.node, "row-gap"), "8px")
+        XCTAssertEqual(WebPage.style(of: layout.node, "column-gap"), "8px")
+
+        layout.setStack(orientation: .vertical, spacing: 8, lines: .wrapped(spacing: 16))
+        XCTAssertEqual(WebPage.style(of: layout.node, "flex-direction"), "column")
+        XCTAssertEqual(WebPage.style(of: layout.node, "row-gap"), "8px")
+        XCTAssertEqual(WebPage.style(of: layout.node, "column-gap"), "16px")
+        XCTAssertEqual(WebPage.children(of: layout.node), [child.node])
+    }
+
     /// Reordered, the children stand in their new order: each takes its place in turn, whatever stood there before.
     func testAReorderedLayoutStandsItsChildrenInTheirNewOrder() {
         let layout = WebLayoutView(arrangement: .stack(.vertical))
@@ -37,7 +103,7 @@ final class WebLayoutViewTests: XCTestCase {
         var beforeCell = LayoutValues()
         beforeCell.column = -3
 
-        grid.setTracks(rows: [], columns: [.proportional(.infinity), .fixed(.nan)])
+        grid.setTracks(rows: Thresholds([]), columns: Thresholds([.proportional(.infinity), .fixed(.nan)]))
         grid.setItems([(far, { farCell }), (before, { beforeCell })])
 
         XCTAssertEqual(WebPage.style(of: far.node, "grid-row"), "1000 / span 1")
@@ -94,20 +160,25 @@ final class WebLayoutViewTests: XCTestCase {
         layout.setItems([(light, { LayoutValues() })])
         XCTAssertEqual(WebPage.style(of: light.node, "opacity"), "0", "its own opacity, placed again")
     }
-}
 
-/// A child let go of before its layout arranges again - a page popped off a stack - is left alone.
-@MainActor
-final class WebLayoutViewLeavingTests: XCTestCase {
-    func testAChildLetGoOfFirstLeavesItsLayoutAlone() {
-        let layout = WebLayoutView(arrangement: .single)
-        let (kept, gone) = (WebTextView(), WebTextView())
-        defer { for view in [layout, kept] { view.release() } }
-
-        layout.setItems([kept, gone].map { ($0, { LayoutValues() }) })
-        gone.release()
-        layout.setItems([(kept, { LayoutValues() })])
-
-        XCTAssertEqual(WebPage.children(of: layout.node), [kept.node])
+    /// A DOCUMENT THAT OUTLIVES ITS SCROLLER IS FOLLOWED BY IT NO MORE: a view moved from scroller to scroller is followed by
+    /// the one it stands in alone, however many went.
+    func testAScrollerLeavingStopsFollowingItsMovedDocument() {
+        let child = WebDOMView(tag: "div")
+        let next = WebLayoutView(arrangement: .single)
+        defer {
+            next.release()
+            child.release()
+        }
+        let before = child.sizeFollowerCount
+        for _ in 0..<8 {
+            let scroller = WebScrollView()
+            scroller.setItems([(child, { LayoutValues() })])
+            XCTAssertEqual(child.sizeFollowerCount, before + 1)
+            next.setItems([(child, { LayoutValues() })])
+            scroller.release()
+            XCTAssertEqual(child.sizeFollowerCount, before, "a former scroller follows the document still")
+            next.setItems([])
+        }
     }
 }

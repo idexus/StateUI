@@ -30,8 +30,7 @@
 ///         @Binding var path: [Route]
 ///
 ///         var body: some View {
-///             Button("Open the first")
-///                 .onClicked { path.append(.details("first")) }
+///             Button("Open the first") { path.append(.details("first")) }
 ///                 .pageTitle("Home")
 ///         }
 ///     }
@@ -62,7 +61,7 @@
 /// `.onChanged(path)` observes every committed arrival and departure. The
 /// title on the bar belongs to the top page; `.pageTitle` and `.pageIcon` on the
 /// stack name the whole stack where another container presents it.
-public struct NavigationStack: ElementView, Arrangement, BarElement, AutomationElement {
+public struct NavigationStack: ElementView, BuiltInArrangement, BottomBarElement, AutomationElement {
     /// The node this page describes.
     public var node: Node
 
@@ -82,7 +81,7 @@ public struct NavigationStack: ElementView, Arrangement, BarElement, AutomationE
 
         // The pages after the root and before the stack's bar, made as the stack is described.
         // Design: docs/design/core/invalidation.md#an-element-reads-what-it-was-handed
-        node.readsWhenDescribed { node in
+        node.readsWhenDescribed(writing: nil) { node in
             let pages = path.wrappedValue.enumerated().map { depth, route in
                 Self.identified(Node.page(destination(route)), as: Self.identity(depth: depth, route: route))
             }

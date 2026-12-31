@@ -11,19 +11,19 @@
 /// Design: docs/design/platforms/web/runtime.md#acts
 @MainActor
 final class WebActToolkit: ActToolkit {
-    private unowned let renderer: WebRenderer
+    private unowned let runtime: WebRuntime
 
-    init(renderer: WebRenderer) {
-        self.renderer = renderer
+    init(runtime: WebRuntime) {
+        self.runtime = runtime
     }
 
     let host = "Web"
 
-    func localTime() -> LocalTime {
-        WebRelay.localTime
+    func localDateTime() -> LocalDateTime {
+        WebRelay.localDateTime
     }
 
-    func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? {
+    func utcOffset(of zone: String?, on day: LocalDate?) -> Int? {
         WebRelay.utcOffset(of: zone, on: day)
     }
 
@@ -35,7 +35,7 @@ final class WebActToolkit: ActToolkit {
         _ question: HostQuestion, over window: MountedElement?,
         answered: @escaping (Result<HostQuestion.Given, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window) else { return nil }
+        guard let window = runtime.window(asked: window) else { return nil }
         let shown = WebQuestion(question) { [weak self] given in
             self?.asking = nil
             answered(.success(given))
@@ -59,19 +59,22 @@ final class WebActToolkit: ActToolkit {
     /// The browser's share sheet where it has one: shared where the user sends it on, cancelled where they take it
     /// away; a browser with none fails the act with that reason.
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window) else { return nil }
+        guard let window = runtime.window(asked: window) else { return nil }
         let listener = WebRelay.once {
             let words = WebRelay.fileWords
-            answered(WebRelay.fileKept ? .success(words == "1") : .failure(ActFailure(words)))
+            answered(WebRelay.fileKept ? .success(words == "1" ? .completed : .cancelled) : .failure(ActFailure(words)))
         }
         WebRelay.share(text: shared.text, address: shared.address, listener)
         return window
     }
 
-    func writeClipboard(_ words: String) {
-        WebRelay.writeClipboard(words)
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
+        let listener = WebRelay.once {
+            answered(WebRelay.fileKept ? .success(()) : .failure(ActFailure(WebRelay.fileWords)))
+        }
+        WebRelay.writeClipboard(words, listener)
     }
 
     /// The browser asks the user before a page reads the clipboard; refused, the read fails with its reason.
@@ -83,21 +86,22 @@ final class WebActToolkit: ActToolkit {
         WebRelay.readClipboard(listener)
     }
 
-    func useColorScheme(_ theme: ColorScheme?) {
-        WebRelay.useColorScheme(theme)
+    func useTheme(_ theme: Theme?) {
+        WebRelay.useTheme(theme)
+        WebEnvironment.reportWords(to: CoreLink(), in: theme ?? (WebRelay.prefersDark ? .dark : .light))
     }
 
     /// Draws the page's controls in `accent`, the host's own again where nil: a browser lets the user choose no
     /// accent for a page, so the application's stands. The accent the page draws in is reported again.
     func useAccentColor(_ accent: Color?) -> Bool {
-        WebRelay.useAccentColor(accent?.propValue.argb)
+        WebRelay.useAccentColor(accent?.memberValue.argb)
         CoreLink().setAccentColor(Color(argb: WebRelay.accentColor))
         return true
     }
 
     /// Takes the focus off the field holding it in the window the browser shows, the one asked.
     func hideOnScreenKeyboard(in window: MountedElement?) -> Bool {
-        renderer.window(asked: window) != nil && WebRelay.blurField()
+        runtime.window(asked: window) != nil && WebRelay.blurField()
     }
 
     func focus(_ element: MountedElement) -> Bool? {
@@ -114,11 +118,11 @@ final class WebActToolkit: ActToolkit {
     func keep(_ call: HostActCall) -> Bool {
         switch call.act {
         case .persistValue:
-            WebKeptValues.keep(call, application: renderer.keptUnder)
+            WebKeptValues.keep(call, application: runtime.keptUnder)
         case .persistSceneValue:
-            let scenes = renderer.scenes
-            if scenes.keep(call.arguments), let text = scenes.changed(root: renderer.runtime.tree.root) {
-                WebKeptValues.writeScenes(text, application: renderer.keptUnder)
+            let scenes = runtime.scenes
+            if scenes.keep(call.arguments), let text = scenes.changed(root: runtime.runtime.tree.root) {
+                WebKeptValues.writeScenes(text, application: runtime.keptUnder)
             }
         default:
             return false
@@ -129,34 +133,36 @@ final class WebActToolkit: ActToolkit {
     /// An ItemsView's scroll to an item, and a web view's steps and scripts - which a document of another site takes
     /// none of.
     func performOwn(_ call: HostActCall) -> Bool {
-        let owners: [Act: String] = [
+        let owners: [ActKey: String] = [
             .scrollTo: "an ItemsView",
             .goBack: "a web view", .goForward: "a web view", .reload: "a web view", .evaluateJavaScript: "a web view",
         ]
         guard let owner = owners[call.act] else { return false }
-        let core = renderer.runtime.core
+        let core = runtime.runtime.core
         let elsewhere = "the page cannot reach into a document of another site"
         do {
-            let element = try renderer.runtime.tree.aimed(call)
+            let element = try runtime.runtime.tree.element(for: call)
             switch (call.act, (element.native as? WebElement)?.view) {
             case (.scrollTo, let items as WebItemsView):
                 items.scroll(
                     to: call.arguments.value(1)?.string ?? "",
-                    anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(propValue:)) ?? .nearest)
-            case (.goBack, let frame as WebFrameView), (.goForward, let frame as WebFrameView),
-                 (.reload, let frame as WebFrameView):
+                    alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest,
+                    answering: call)
+                return true
+            case (.goBack, let frame as WebIFrameView), (.goForward, let frame as WebIFrameView),
+                 (.reload, let frame as WebIFrameView):
                 let step: WebNavigationKind = call.act == .goBack ? .back : call.act == .goForward ? .forward : .reload
                 guard frame.step(step) else {
                     core.fail(call, elsewhere, log: log)
                     return true
                 }
-            case (.evaluateJavaScript, let frame as WebFrameView):
+            case (.evaluateJavaScript, let frame as WebIFrameView):
                 let ran = frame.evaluate(call.arguments.value(1)?.string ?? "")
                 guard ran.ran else {
                     core.fail(call, elsewhere, log: log)
                     return true
                 }
-                core.reply(call, [ran.answer.propValue])
+                core.reply(call, [ran.answer.memberValue])
                 return true
             default:
                 core.fail(call, "\(call.act.name) is an act of \(owner)", log: log)
@@ -171,11 +177,11 @@ final class WebActToolkit: ActToolkit {
 
     func performRegistered(_ call: HostActCall) -> Bool {
         WebInterop.acts.perform(
-            call, in: renderer.runtime.tree, core: renderer.runtime.core, view: { ($0.native as? WebElement)?.view },
+            call, in: runtime.runtime.tree, core: runtime.runtime.core, view: { ($0.native as? WebElement)?.view },
             log: log)
     }
 
     func log(_ message: String) {
-        WebRenderer.log.error(message)
+        WebRuntime.log.error(message)
     }
 }

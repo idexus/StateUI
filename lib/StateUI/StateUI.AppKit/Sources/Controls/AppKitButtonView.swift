@@ -26,7 +26,12 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     var picture: ((HostPicture) -> NSImage?)?
 
     /// How the button opens its menu, which it is made for; none for a button holding no menu.
-    let opening: ButtonMenuOpening
+    let opening: MenuOpening
+
+    /// The form it is made in: AppKit's button, or a link - AppKit has no control of its own for one, so the button
+    /// with no bezel, its words underlined in the system's link color under the pointing hand, a link to VoiceOver.
+    /// Design: docs/design/platforms/appkit/views.md#a-link
+    let kind: ButtonKind
 
     /// The menu the button offers, its entries as they stand.
     private let offered = NSMenu()
@@ -41,38 +46,58 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         didSet { arrow?.enable(isEnabled) }
     }
 
-    /// The words the tree gives, those shown before them, and those shown now.
+    /// The words the tree gives, and those shown now.
     private var words = NSAttributedString()
-    private var formerWords: NSAttributedString?
     private var shownWords: NSAttributedString?
 
     /// Whether the tree says the caption wraps, which stands it on as many lines as the width offered takes.
     /// Design: docs/design/platforms/appkit/views.md#a-buttons-wrapped-caption
     private(set) var captionWraps = false
 
-    /// The size of new words the button holds back while its box grows to hold them, its former ones shown; nil
-    /// shows the tree's and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
-        didSet {
-            if heldWords == nil { formerWords = nil }
-            showWords()
+    /// The frame its words stand in while its box travels, in its own coordinates - laid out for the box it is
+    /// bound for, drawn there, cut to its inside; nil standing. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: NSRect? {
+        get { (cell as? AppKitButtonCell)?.wordsFrame }
+        set {
+            guard let cell = cell as? AppKitButtonCell, cell.wordsFrame != newValue else { return }
+            cell.wordsFrame = newValue
+            needsDisplay = true
         }
     }
 
     private func showWords() {
-        let shown = heldWords == nil ? words : formerWords ?? words
+        let shown = words
         guard shown !== shownWords else { return }
         shownWords = shown
+        // A button holding content shows it in place of its words, which name it to assistive technology still.
+        guard contentLayout == nil else { return standNoWords() }
         title = shown.string
         attributedTitle = shown
     }
 
-    /// A button opening its menu as `opening` says, showing the arrow after its words where its click opens it and
-    /// `showsArrow`.
-    init(menu opening: ButtonMenuOpening = .none, showsArrow: Bool = false) {
+    /// The layout its content stands in, in place of its words and picture; nil for a button made for its words.
+    /// Design: docs/design/host/tree.md#a-controls-content
+    let contentLayout: AppKitSingleChildView?
+
+    /// A button in the form `kind` says, opening its menu as `opening` says, showing the arrow after its words where
+    /// its click opens it and `showsArrow`; `holdsContent` makes it for the views it stands in place of its words.
+    init(
+        kind: ButtonKind = .button, menu opening: MenuOpening = .none, showsArrow: Bool = false,
+        holdsContent: Bool = false
+    ) {
+        self.kind = kind
         self.opening = opening
+        contentLayout = holdsContent ? AppKitSingleChildView() : nil
         super.init(frame: .zero)
+        if let contentLayout { addSubview(contentLayout) }
+        box.button = self
+        box.bare = kind == .link
         bezelStyle = .push
+        if kind == .link {
+            isBordered = false
+            // Its own role, which the tree's stands over: said on the cell, where a button's accessibility is.
+            cell?.setAccessibilityRole(.link)
+        }
         // The icon keeps beside the words, the two in the middle together, however wide the button stands.
         imageHugsTitle = true
         target = self
@@ -117,11 +142,11 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         imageScaling: NSImageScaling,
         font: NSFont,
         textColor: NSColor,
-        tracking: Double,
+        letterSpacing: Double,
         backgroundColor: NSColor?,
         strokeColor: NSColor?,
         lineWidth: Double,
-        shape: ContainerShape,
+        shape: BoxShape,
         lineBreakMode: NSLineBreakMode,
         wraps: Bool,
         enabled: Bool
@@ -134,37 +159,31 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
             captionWraps = wraps
             invalidateMeasurements()
         }
-        let former = words
-        words = NSAttributedString(
-            string: text, attributes: [.font: font, .foregroundColor: textColor, .kern: tracking])
-        // New words while some are held back show at once.
-        if text != former.string, heldWords != nil {
-            heldWords = nil
-        } else {
-            if text != former.string { formerWords = former }
-            shownWords = nil
-            showWords()
-        }
+        var look: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: textColor, .kern: letterSpacing]
+        if kind == .link { look[.underlineStyle] = NSUnderlineStyle.single.rawValue }
+        words = NSAttributedString(string: text, attributes: look)
+        shownWords = nil
+        showWords()
         arrow?.tint(textColor)
         self.imagePosition = image == nil ? .noImage : imagePosition
         self.imageScaling = imageScaling
 
-        outlineShape = shape
-        fill = backgroundColor
-        outline = strokeColor.map { ($0, CGFloat(lineWidth)) }
-        wantsLayer = backgroundColor != nil || strokeColor != nil || shape != .rectangle
-        isBordered = backgroundColor == nil && strokeColor == nil
-        paintBox()
+        box.set(fill: backgroundColor, outline: strokeColor.map { ($0, CGFloat(lineWidth)) }, shape: shape)
     }
 
     /// AppKit's own key equivalent - the shortcut given - and the role's look: the accent for the main action,
     /// AppKit's mark for a destructive one.
     func applyKeys(_ shortcut: KeyboardShortcut?, role: ButtonRole?) {
-        let spelled = shortcut.map(AppKitKeys.equivalent(of:)) ?? (key: "", modifiers: [])
+        let spelled = shortcut.map(AppKitShortcuts.equivalent(of:)) ?? (key: "", modifiers: [])
         keyEquivalent = spelled.key
         keyEquivalentModifierMask = spelled.modifiers
         bezelColor = role == .primary ? .controlAccentColor : nil
         hasDestructiveAction = role == .destructive
+    }
+
+    /// A link stands under the pointing hand.
+    override func resetCursorRects() {
+        if kind == .link { addCursorRect(bounds, cursor: .pointingHand) } else { super.resetCursorRects() }
     }
 
     /// The height of AppKit's push button, above which a button stands in the flexible push button's bezel.
@@ -182,62 +201,24 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         if bezelStyle != style { bezelStyle = style }
     }
 
-    /// The shape the box follows: a layer's corners round a rectangle, the button draws an oval itself.
-    private var outlineShape = ContainerShape.rectangle
-
-    /// The button's own fill, where it is given one, which the user's reach makes fainter.
-    private var fill: NSColor?
-
-    /// The button's own outline, its color and width, where it is given one.
-    private var outline: (color: NSColor, width: CGFloat)?
-
-    /// The share of its opacity the fill keeps: all of it, less under the pointer, less still pressed.
-    /// Design: docs/design/host/layout.md#a-box
-    private var reach = 1.0 {
-        didSet { if reach != oldValue { paintBox() } }
-    }
-
-    private var reachedFill: NSColor? {
-        fill.map { $0.withAlphaComponent($0.alphaComponent * reach) }
-    }
-
-    /// Paints the box on the layer - its fill, outline and corners - or, for an oval, which a layer's corners cannot
-    /// draw, asks for the button to draw it.
-    private func paintBox() {
-        guard let layer else { return }
-        let oval = outlineShape == .ellipse
-        layer.backgroundColor = oval ? nil : reachedFill?.cgColor
-        layer.borderColor = oval ? nil : outline?.color.cgColor
-        layer.borderWidth = oval ? 0 : outline?.width ?? 0
-        layer.cornerRadius = oval ? 0 : outlineShape.cornerRadius(in: bounds)
-        if oval { needsDisplay = true }
-    }
+    /// Its own box, painted as the tree writes it.
+    private let box = AppKitButtonBox()
 
     /// The whole of the view under a transform, which AppKit leaves out of what it takes for visible.
     override var visibleRect: NSRect { drawnRect(visible: super.visibleRect) }
 
     override func draw(_ dirtyRect: NSRect) {
-        if outlineShape == .ellipse {
-            let inset = (outline?.width ?? 0) / 2
-            let oval = NSBezierPath(ovalIn: bounds.insetBy(dx: inset, dy: inset))
-            reachedFill?.setFill()
-            if reachedFill != nil { oval.fill() }
-            if let outline {
-                outline.color.setStroke()
-                oval.lineWidth = outline.width
-                oval.stroke()
-            }
-        }
+        box.drawOval(in: bounds)
         super.draw(dirtyRect)
     }
 
     /// AppKit offers a key to the window's key equivalents before the view holding the keyboard: one giving way to
-    /// typing is passed over while a field is being typed into, so the key types (`KeyboardShortcuts`).
+    /// what that field does is passed over - the key types, or the input method composing words takes it
+    /// (`KeyboardShortcuts.givesWay`).
     /// Design: docs/design/types/keyboard.md#a-key-typed
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if window?.firstResponder is NSText,
-           let shortcut = AppKitKeys.shortcut(key: keyEquivalent, modifiers: keyEquivalentModifierMask),
-           KeyboardShortcuts.givesWayToTyping(shortcut) {
+        if let shortcut = AppKitShortcuts.shortcut(key: keyEquivalent, modifiers: keyEquivalentModifierMask),
+           KeyboardShortcuts.givesWay(shortcut, to: AppKitShortcuts.typing(window?.firstResponder)) {
             return false
         }
         return super.performKeyEquivalent(with: event)
@@ -246,8 +227,14 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     override func layout() {
         super.layout()
         standBezel()
-        paintBox()
+        box.paint()
+        placeContent()
         guard let arrow, let cell else { return }
+        // Content stands in place of the words: the mark after it, in the room the content keeps clear.
+        if let contentLayout {
+            return arrow.place(
+                in: bounds, after: contentLayout.frame, rightToLeft: userInterfaceLayoutDirection == .rightToLeft)
+        }
         let words = cell.titleRect(forBounds: bounds)
         let wordsWidth = title.isEmpty ? 0 : attributedTitle.size().width
         var content = NSRect(x: words.midX - wordsWidth / 2, y: words.minY, width: wordsWidth, height: words.height)
@@ -260,7 +247,9 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
 
     /// The button's own size and the room it keeps for its arrow.
     override var intrinsicContentSize: NSSize {
+        if let content = contentSize(width: nil) { return content }
         var size = super.intrinsicContentSize
+        if let cell = cell as? AppKitButtonCell { size = cell.labelSize(size) }
         size.width += arrow?.room ?? 0
         return size
     }
@@ -285,6 +274,21 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         Self.showsMenu(offered, NSPoint(x: 0, y: isFlipped ? bounds.maxY + 2 : bounds.minY - 2), self)
     }
 
+    /// Opens the button's context menu under it, as a held press opens it - none where it holds none; whether it did.
+    func showContextMenu() -> Bool {
+        guard let menu else { return false }
+        Self.showsMenu(menu, NSPoint(x: 0, y: isFlipped ? bounds.maxY + 2 : bounds.minY - 2), self)
+        return true
+    }
+
+    /// A screen reader asked for the split's menu by its arrow's action: shown as the arrow shows it, none while the
+    /// button takes no press; whether it was.
+    func arrowAsked() -> Bool {
+        guard opening == .arrow, isEnabled else { return false }
+        showMenu()
+        return true
+    }
+
     /// How a button's menu is shown: AppKit's own pop-up, which a test replaces to count what opens.
     static var showsMenu: @MainActor (NSMenu, NSPoint, NSView) -> Void = { menu, point, view in
         menu.popUp(positioning: nil, at: point, in: view)
@@ -299,29 +303,30 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
 
     override func mouseEntered(with event: NSEvent) {
         super.mouseEntered(with: event)
-        guard isEnabled else { return }
-        reach = PressedFill.underPointer
+        box.pointerEntered(enabled: isEnabled)
     }
 
     override func mouseExited(with event: NSEvent) {
         super.mouseExited(with: event)
-        reach = 1
+        box.pointerLeft()
     }
 
     override func mouseDown(with event: NSEvent) {
         // A disabled button hears nothing: AppKit's own check, which this override would otherwise step past.
         guard isEnabled else { return super.mouseDown(with: event) }
         onPressed?()
-        reach = PressedFill.pressed
+        box.reach = PressedFillArithmetic.pressed
         switch opening {
         // The menu opens as the button is pressed, and stays pressed while it is open.
         case .click: pressed(showMenu)
-        case .hold: held()
-        // AppKit tracks the press inside this call, until the button is let go.
-        case .none, .arrow: super.mouseDown(with: event)
+        case .longPress: longPressed()
+        case .none, .arrow:
+            // Held, its context menu opens - as the other mouse button opens it (AppKit's own `menu`); else AppKit
+            // tracks the press inside this call, until the button is let go.
+            if opensContextMenuHeld() { heldForContextMenu() } else { super.mouseDown(with: event) }
         }
         let inside = window.flatMap { drawnPoint(fromWindow: $0.mouseLocationOutsideOfEventStream) }.map(bounds.contains) ?? false
-        reach = inside ? PressedFill.underPointer : 1
+        box.reach = inside ? PressedFillArithmetic.underPointer : 1
         onReleased?()
     }
 
@@ -332,12 +337,28 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         highlight(false)
     }
 
-    /// A held button: let go before the hold's delay, its click; held past it, its menu opens (`AppKitHeldPress`).
-    private func held() {
+    /// A long-press button: let go before the long press's delay, its click; held past it, its menu opens
+    /// (`AppKitMenuPress`).
+    private func longPressed() {
         pressed {
-            switch AppKitHeldPress.follow(on: self) {
+            switch AppKitMenuPress.follow(self) {
             case .click: onClicked?()
-            case .held: showMenu()
+            case .longPressed: showMenu()
+            case .away: break
+            }
+        }
+    }
+
+    /// Whether a held press opens the button's context menu (`ButtonMenu.opensContextMenuHeld`), asked as it comes.
+    var opensContextMenuHeld: () -> Bool = { false }
+
+    /// A button whose context menu a held press opens: let go before the long press's delay, its click; held past it,
+    /// its context menu opens under it (`AppKitMenuPress`).
+    private func heldForContextMenu() {
+        pressed {
+            switch AppKitMenuPress.follow(self) {
+            case .click: onClicked?()
+            case .longPressed: _ = showContextMenu()
             case .away: break
             }
         }
@@ -350,7 +371,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     }
 
     /// The share of its opacity the fill keeps now.
-    var reachForTesting: Double { reach }
+    var reachForTesting: Double { box.reach }
 
     func clickForTesting() {
         onPressed?()

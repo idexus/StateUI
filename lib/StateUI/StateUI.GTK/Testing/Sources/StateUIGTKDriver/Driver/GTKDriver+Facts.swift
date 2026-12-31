@@ -13,36 +13,38 @@ import Glibc
 /// its desktop would tell it.
 /// Design: docs/design/host/conformance.md#the-driver
 extension GTKDriver {
-    func start(clock: TestClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
+    func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
-        let renderer = GTKRenderer.running(clock: clock, keeping: true, application: application)
-        self.renderer = renderer
-        Self.holdFiles(of: renderer)
-        return renderer.runtime.tree
+        beginCase()
+        let runtime = GTKRuntime.running(clock: clock, keeping: true, application: application)
+        self.runtime = runtime
+        Self.holdFiles(of: runtime)
+        awaitActivity()
+        return runtime.runtime.tree
     }
 
     /// The folder the files a test opens and saves stand in, the process's own.
     static let files = String(cString: g_get_tmp_dir()) + "/stateui-conformance-files-\(getpid())"
 
-    /// Empties the files folder, so no case reads a file another saved, and holds `renderer`'s dialogs and launches
+    /// Empties the files folder, so no case reads a file another saved, and holds `runtime`'s dialogs and launches
     /// back.
-    static func holdFiles(of renderer: GTKRenderer) {
+    static func holdFiles(of runtime: GTKRuntime) {
         g_mkdir_with_parents(files, 0o700)
         if let folder = g_dir_open(files, 0, nil) {
             while let name = g_dir_read_name(folder) { unlink(files + "/" + String(cString: name)) }
             g_dir_close(folder)
         }
-        renderer.fileToolkit.holdsForTesting = true
+        runtime.fileToolkit.holdsForTesting = true
     }
 
     /// The file dialog the host holds: one that opens or one that saves.
-    func fileDialog(over element: MountedElement) throws -> FileDialog? {
-        renderer?.fileToolkit.held.map { $0.dialog.kind == .save ? .save : .open }
+    func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
+        runtime?.fileToolkit.held.map { $0.dialog.kind == .save ? .save : .open }
     }
 
     /// What the host handed the desktop to launch, in order: an address as written, a file by its name.
     func launched() throws -> [String] {
-        (renderer?.fileToolkit.launchedForTesting ?? []).map { target in
+        (runtime?.fileToolkit.launchedForTesting ?? []).map { target in
             target.contains("://") ? target : String(target.split(separator: "/").last ?? Substring(target))
         }
     }
@@ -64,7 +66,12 @@ extension GTKDriver {
             throw DriverCannot("read where \(element.type.name) stands")
         }
         guard let root = gtk_widget_get_root(view.widget) else { throw NotPlaced(element) }
-        renderer?.layOut()
+        runtime?.layOut()
+        // A cell a list keeps past what it shows holds the place it last had, and stands nowhere.
+        if gtk_widget_get_mapped(view.widget) == 0,
+           let list = (element.enclosing(type: .itemsView)?.native as? GTKElement)?.view, gtk_widget_get_mapped(list.widget) != 0 {
+            throw NotPlaced(element)
+        }
         var bounds = graphene_rect_t()
         let window = UnsafeMutableRawPointer(root).assumingMemoryBound(to: GtkWidget.self)
         guard gtk_widget_compute_bounds(view.widget, window, &bounds) != 0 else {
@@ -75,9 +82,26 @@ extension GTKDriver {
             height: Double(bounds.size.height))
     }
 
-    func question(over element: MountedElement) throws -> Question? {
+    /// GTK's bounds of the view in its window carry the transform its allocation draws it with, and those above it.
+    func drawnRect(of element: MountedElement) throws -> Rect {
+        guard let view = (element.native as? GTKElement)?.view else {
+            throw DriverCannot("read where \(element.type.name) is drawn")
+        }
+        guard let root = gtk_widget_get_root(view.widget) else { throw NotPlaced(element) }
+        runtime?.layOut()
+        var bounds = graphene_rect_t()
+        let window = UnsafeMutableRawPointer(root).assumingMemoryBound(to: GtkWidget.self)
+        guard gtk_widget_compute_bounds(view.widget, window, &bounds) != 0 else {
+            throw DriverCannot("read where \(element.type.name) is drawn")
+        }
+        return Rect(
+            x: Double(bounds.origin.x), y: Double(bounds.origin.y), width: Double(bounds.size.width),
+            height: Double(bounds.size.height))
+    }
+
+    func question(over element: MountedElement) throws -> ShownQuestion? {
         let window = try? self.window(of: element)
-        guard let dialog = renderer?.visibleDialog(over: window),
+        guard let dialog = runtime?.visibleDialog(over: window),
               GTKTestHost.holds(dialog, adw_alert_dialog_get_type())
         else { return nil }
         let alert = dialog.of(AdwAlertDialog.self)
@@ -86,7 +110,7 @@ extension GTKDriver {
             .compactMap { gtk_button_get_label($0.of(GtkButton.self)).map { String(cString: $0) } }
         let field = widgets.first { GTKTestHost.holds($0, gtk_entry_get_type()) }
             .map { String(cString: gtk_editable_get_text($0.opaque)) }
-        return Question(
+        return ShownQuestion(
             title: adw_alert_dialog_get_heading(alert).map { String(cString: $0) } ?? "",
             message: adw_alert_dialog_get_body(alert).map { String(cString: $0) } ?? "",
             buttons: buttons, field: field)
@@ -104,7 +128,7 @@ extension GTKDriver {
     }
 
     /// Whether libadwaita shows the application dark now.
-    func theme() throws -> ColorScheme {
+    func theme() throws -> Theme {
         adw_style_manager_get_dark(adw_style_manager_get_default()) != 0 ? .dark : .light
     }
 
@@ -123,22 +147,22 @@ extension GTKDriver {
 
     /// Performs a window's act: its question answered, or its life as the desktop would tell it - the driver tells
     /// what GTK's notices would, since a desktop moves no window a test shows; false for an act it is not.
-    func windowAct(_ act: UserAct, on element: MountedElement) throws -> Bool {
+    func windowAct(_ act: DriverAction, on element: MountedElement) throws -> Bool {
         // The driver stands for the desktop: what GTK itself tells of the windows the driver moves is let go of, so
         // a test window's own focus says nothing over it.
-        for controller in renderer?.windows ?? [] { Self.quiet(controller.window) }
+        for controller in runtime?.windows ?? [] { Self.quiet(controller.window) }
         let tell = { (window: MountedElement, minimized: Bool, activated: Bool) in
-            self.renderer?.runtime.windowStateChanged(window, minimized: minimized, activated: activated)
+            self.runtime?.runtime.windowStateChanged(window, inBackground: minimized, activated: activated)
         }
         switch act {
         case .answer(let button, let words):
-            try renderer?.answer(button, typing: words, over: try? window(of: element))
+            try runtime?.answer(button, typing: words, over: try? window(of: element))
         case .switchAway:
-            for window in renderer?.windows.compactMap(\.element) ?? [] { tell(window, false, false) }
+            for window in runtime?.windows.compactMap(\.element) ?? [] { tell(window, false, false) }
         case .switchBack, .restore: tell(element, false, true)
         case .minimize: tell(element, true, false)
         case .bringToFront:
-            for window in renderer?.windows.compactMap(\.element) ?? [] where window !== element { tell(window, false, false) }
+            for window in runtime?.windows.compactMap(\.element) ?? [] where window !== element { tell(window, false, false) }
             tell(element, false, true)
         default: return false
         }
@@ -168,15 +192,15 @@ final class GTKLogLines: @unchecked Sendable {
     /// Listens to the host's log from now on.
     @MainActor func listen() {
         lines = []
-        GTKRenderer.log = HostLog(host: "GTK") { [self] line in
+        GTKRuntime.log = HostLog(host: "GTK") { [self] line in
             lines.append(line)
             print(line, terminator: "")
         }
     }
 }
 
-extension GTKSplitView {
-    /// The overlay split view GTK shows the panes in.
+extension GTKSidebarView {
+    /// The overlay sidebar view GTK shows the panes in.
     private var overlay: GTKWidget? {
         GTKTestHost.descendants(of: widget).first { GTKTestHost.holds($0, adw_overlay_split_view_get_type()) }
     }
@@ -194,9 +218,12 @@ extension GTKSplitView {
 }
 
 extension GTKTabView {
-    /// Shows the tab at `place` as its switcher does: the stack's visible child.
+    /// Chooses the tab at `place` on its bar, as the user does.
     func choose(_ place: Int, on element: MountedElement) throws {
-        guard element.children.indices.contains(place) else { throw DriverCannot(.choose(place), on: element) }
-        selectByUser(place)
+        // A switcher no window shows is one no user reaches.
+        guard element.children.indices.contains(place), gtk_widget_get_root(switcher.widget) != nil else {
+            throw DriverCannot(.choose(place), on: element)
+        }
+        switcher.choose(place)
     }
 }

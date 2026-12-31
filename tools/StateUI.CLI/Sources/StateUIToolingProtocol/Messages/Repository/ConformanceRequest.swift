@@ -48,13 +48,21 @@ public struct ConformanceRequest: Codable, Equatable, Sendable {
     public var device: String?
     /// A folder of the checkout whose families run; the connection's workspace where none is named.
     public var folderUri: String?
+    /// Whether the documents are held to the marks, or rendered, after the families: they are where it is absent.
+    /// A machine that asks another for a host's families keeps the documents itself, and says `false`.
+    public var documents: Bool?
 
-    /// `host`'s families `selection` takes, recorded where `record`, on `device`, of the checkout holding `folderUri`.
-    public init(host: HostFamily, selection: ConformanceSelection, record: Bool, device: String? = nil, folderUri: String? = nil) {
+    /// `host`'s families `selection` takes, recorded where `record`, on `device`, of the checkout holding `folderUri`;
+    /// the documents after them unless `documents` is `false`.
+    public init(
+        host: HostFamily, selection: ConformanceSelection, record: Bool, device: String? = nil, folderUri: String? = nil,
+        documents: Bool? = nil
+    ) {
         self.host = host
         self.selection = selection
         self.record = record
         self.device = device
         self.folderUri = folderUri
+        self.documents = documents
     }
 }

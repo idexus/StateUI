@@ -94,9 +94,6 @@ struct AppKitButtonArrow {
             isBordered = false
             image = chevron
             imagePosition = .imageOnly
-            // AppKit presents a button through its cell.
-            cell?.setAccessibilityRole(.menuButton)
-            cell?.setAccessibilityLabel(CoreLink().chromeWords.more)
             target = self
             action = #selector(pressed(_:))
         }

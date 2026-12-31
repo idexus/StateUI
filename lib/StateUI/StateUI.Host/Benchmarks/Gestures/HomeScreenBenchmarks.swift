@@ -13,22 +13,23 @@ final class HomeScreenBenchmarks: XCTestCase {
     /// new places on the frames.
     func testAHeldIconMovedAcrossTheBoard() throws {
         let bench = Bench(HomeApplication())
-        let board = try bench.element(.motionLayout)
-        let cell = Point((bench.room.width - 16) / 4, (bench.room.height - 16) / 5)
+        // The hand takes the first icon, which says its own drag in its body: its holder stays carried.
+        let icon = try XCTUnwrap(bench.element(.layout).children.first?.children.first)
+        let cell = Point(x: (bench.room.width - 16) / 4, y: (bench.room.height - 16) / 5)
 
-        bench.hand(.began, on: board, at: Point(8 + cell.x / 2, 8 + cell.y / 2))
+        bench.hand(.began, on: icon, at: Point(x: cell.x / 2, y: cell.y / 2))
         bench.frames(for: 600)
         let work = bench.measure("home screen, a held icon moved a cell", steps: 12) { step in
             let across = step % 4 == 3
-            bench.hand(.changed, on: board, moved: across ? Point(-cell.x * 3, cell.y) : Point(cell.x, 0))
+            bench.hand(.changed, on: icon, moved: across ? Point(x: -cell.x * 3, y: cell.y) : Point(x: cell.x, y: 0))
             bench.frames(for: 100)
         }
-        bench.hand(.ended, on: board, speed: Point(0, 0))
+        bench.hand(.ended, on: icon, velocity: Point(x: 0, y: 0))
         bench.frames(for: 1_000)
 
         XCTAssertEqual(work, Work(
-            renders: 12, built: 36, walks: 12, texts: 0, made: 0, applied: 60, arranged: 0, presented: 92,
-            placed: 4_416, left: 0))
+            renders: 12, built: 24, walks: 12, texts: 0, visited: 60, made: 0, applied: 60, arranged: 0,
+            presented: 80, placed: 3_840, left: 0))
     }
 }
 
@@ -38,29 +39,27 @@ private struct HomeApplication: Application {
     }
 }
 
-/// The icons, a board of twenty in four columns a board, the held one lifted.
+/// The icons, a board of twenty in four columns a board, the held one lifted by its own state.
 private struct HomeBoard: View {
     @State private var icons = (0..<48).map { "Icon \($0)" }
     @State private var board = 0.0
-    @State private var lifted: String?
 
     var body: some View {
         let count = icons.count
-        return MotionLayout(icons, id: \.self, parameters: $board) { icon in
-            HomeTile(name: icon, lifted: lifted == icon)
-        } placements: { room, board in
-            (0..<count).map { Self.place($0, board, room) }
+        return Layout(icons, parameters: $board) { icon in
+            HomeTile(name: icon)
+        } placements: { context, board in
+            (0..<count).map { Self.place($0, board, context.bounds) }
         }
-        .axis(\.self, input: .pages(.horizontal), range: 0...2, keyframes: .every(1), snaps: .every(1))
-        .itemDrag(begins: .longPress)
-        .onItemDragged { drag in
-            switch drag.phase {
-            case .began: lifted = drag.id
-            case .ended, .cancelled: lifted = nil
-            default: move(drag.id, to: Self.slot(at: drag.at, in: drag.room, board: board))
-            }
+        .axis(range: 0...2, keyframes: .every(1))
+        .interaction(
+            .value($board, gesture: .swipe(.horizontal, unit: .containerLength)).reversed(true).range(0...2).snaps(.every(1))
+                .release(.projected(.eased(.milliseconds(400)))))
+        .onItemDragUpdated { drag in
+            guard drag.phase == .changed else { return }
+            move(drag.id, to: Self.slot(at: drag.at, in: drag.bounds, board: board))
         }
-        .parameterMotion(.spring(response: .milliseconds(380), damping: 0.86))
+        .motionLaw(.spring(response: .milliseconds(380), damping: 0.86), for: $board)
     }
 
     private func move(_ icon: String, to slot: Int) {
@@ -83,14 +82,13 @@ private struct HomeBoard: View {
         let x = (Double(page) - board) * room.width + 8 + Double(cell % 4) * width
         let y = 8 + Double(cell / 4) * height
         return Placement(
-            Rect(x + (width - 84) / 2, y + (height - 96) / 2, 84, 96), transform: .scale(min(width / 84, height / 96)))
+            Rect(x: x + (width - 84) / 2, y: y + (height - 96) / 2, width: 84, height: 96), transform: .scale(min(width / 84, height / 96)))
     }
 }
 
 /// One icon: a glyph on a disc on a rounded square, and its name; larger while held.
 private struct HomeTile: View {
     let name: String
-    let lifted: Bool
 
     var body: some View {
         VStack {
@@ -104,17 +102,19 @@ private struct HomeTile: View {
                     .opacity(0.3)
                     .width(42)
                     .height(42)
-                Image(.icon(.star))
+                Image(.star)
                     .width(26)
                     .height(26)
             }
             .width(60)
             .height(60)
             Text(name)
-                .fontSize(12)
+                .font(.size(12))
         }
         .spacing(6)
-        .scale(lifted ? 1.18 : 1)
-        .motion(.spring(response: .milliseconds(260), damping: 0.55), .transform)
+        .controlState(.dragging) { $0.scale(1.18) }
+        .motionLaw(.spring(response: .milliseconds(260), damping: 0.55), .transform)
+        // Said in the tile's own body, so the board's holders are carried whole across its descriptions.
+        .interaction(.drag(.all, begins: .longPress))
     }
 }

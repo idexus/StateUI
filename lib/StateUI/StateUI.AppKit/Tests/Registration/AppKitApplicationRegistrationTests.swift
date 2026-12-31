@@ -20,7 +20,7 @@ private enum LampContract: ElementContract {
     /// The lamp was pulled, with how many times it has been.
     static let pulled = ElementEvent<Self, Int>("pulled")
 
-    /// Flashes the lamp this aim is on.
+    /// Flashes the lamp this handle is pinned on.
     static let flash = ElementAct<Self, Void, Void>("flash")
 
     static let members: [any ContractMember] = [lit, pulled, flash]
@@ -61,8 +61,8 @@ private struct Lamp: ElementView {
     }
 }
 
-extension Aim where Target == Lamp {
-    /// Flashes the lamp this aim is on.
+extension Control where Target == Lamp {
+    /// Flashes the lamp this handle is pinned on.
     func flash() async throws {
         try await call(LampContract.flash)
     }
@@ -72,24 +72,23 @@ extension Aim where Target == Lamp {
 private struct Pulling: View {
     @State private var said = "-"
     @State private var on = true
-    @Aim(Lamp.self) private var lamp
+    @State private var lamp = Control<Lamp>()
 
     var body: some View {
         VStack {
             Lamp()
                 .lit(on)
                 .onPulled { pulls in said = "pulled \(pulls)" }
-                .aim(lamp)
+                .control(lamp)
 
-            Button("Flash")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        try await lamp.flash()
-                        said = "flashed"
-                    } catch {
-                        said = "thrown: \(error)"
-                    }
+            Button("Flash", policy: .ignoreWhileRunning) {
+                do {
+                    try await lamp.flash()
+                    said = "flashed"
+                } catch {
+                    said = "thrown: \(error)"
                 }
+            }
 
             Text(said)
         }
@@ -98,15 +97,19 @@ private struct Pulling: View {
 
 /// An element of the APPLICATION'S OWN, realized on this host by a view of the
 /// application's own: made by its registration, taking the members its
-/// contract declares, raising its events, and answering an act aimed at it.
+/// contract declares, raising its events, and answering an act on it.
 @MainActor
 final class AppKitApplicationRegistrationTests: XCTestCase {
     /// Registers the lamp - a registry keeps what it is told, so each test's
     /// registration only replaces the same entry.
     @MainActor
-    private func registerLamp() {
+    private func registerLamp(ground: NSColor? = nil) {
         StateUIControls.add(LampContract.self, create: { reports -> LampView in
             let lamp = LampView()
+            if let ground {
+                lamp.wantsLayer = true
+                lamp.layer?.backgroundColor = ground.cgColor
+            }
             lamp.onPulled = { pulls in reports.raise(LampContract.pulled, pulls) }
             return lamp
         }) { lamp in
@@ -121,20 +124,47 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
         }
     }
 
+    func testTheRegisteredViewsOwnBackgroundSurvivesItsUpdates() throws {
+        registerLamp(ground: .purple)
+        let lit = State(wrappedValue: false)
+        let painted = State(wrappedValue: false)
+        func control() -> Lamp {
+            let lamp = Lamp().lit(lit.wrappedValue)
+            return painted.wrappedValue ? lamp.background(.blue) : lamp
+        }
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            VStack { control() }
+        }
+        defer { host.finish() }
+        let lamp = try XCTUnwrap(host.nativeViews(LampView.self).first)
+        XCTAssertEqual(lamp.layer?.backgroundColor, NSColor.purple.cgColor)
+        lit.wrappedValue = true
+        host.runtime.pump.turn()
+        XCTAssertTrue(lamp.lit)
+        XCTAssertEqual(lamp.layer?.backgroundColor, NSColor.purple.cgColor)
+        painted.wrappedValue = true
+        host.runtime.pump.turn()
+        XCTAssertNotNil(lamp.layer?.backgroundColor)
+        XCTAssertNotEqual(lamp.layer?.backgroundColor, NSColor.purple.cgColor)
+        painted.wrappedValue = false
+        host.runtime.pump.turn()
+        XCTAssertEqual(lamp.layer?.backgroundColor, NSColor.purple.cgColor)
+    }
+
     /// Pumps until `done` holds.
     @MainActor
-    private func settle(_ renderer: AppKitRenderer, until done: () -> Bool) {
+    private func settle(_ host: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
+            host.runtime.pump.turn()
         }
     }
 
     /// The last thing the page said.
     @MainActor
-    private func said(_ renderer: AppKitRenderer) -> String? {
-        renderer.nativeViews(AppKitTextView.self).last?.textForTesting.string
+    private func said(_ host: AppKitRuntime) -> String? {
+        host.nativeViews(AppKitTextView.self).last?.textForTesting.string
     }
 
     /// The application's own element is made by its registration and takes the
@@ -143,10 +173,10 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     func testTheApplicationsOwnElementIsMadeAndTakesItsProperty() throws {
         registerLamp()
 
-        let renderer = AppKitRenderer.running { Pulling() }
-        defer { renderer.finish() }
+        let host = AppKitRuntime.running { Pulling() }
+        defer { host.finish() }
 
-        let lamp = try XCTUnwrap(renderer.nativeViews(LampView.self).first)
+        let lamp = try XCTUnwrap(host.nativeViews(LampView.self).first)
         XCTAssertTrue(lamp.lit, "the registration put the described value on the view")
     }
 
@@ -156,33 +186,33 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     func testAnEventTheApplicationsViewRaisesReachesItsHandler() throws {
         registerLamp()
 
-        let renderer = AppKitRenderer.running { Pulling() }
-        defer { renderer.finish() }
-        let lamp = try XCTUnwrap(renderer.nativeViews(LampView.self).first)
+        let host = AppKitRuntime.running { Pulling() }
+        defer { host.finish() }
+        let lamp = try XCTUnwrap(host.nativeViews(LampView.self).first)
 
         lamp.pull()
-        settle(renderer) { said(renderer) != "-" }
+        settle(host) { said(host) != "-" }
 
-        XCTAssertEqual(said(renderer), "pulled 1")
+        XCTAssertEqual(said(host), "pulled 1")
     }
 
-    /// An act AIMED at the application's own element is handed that element's
-    /// view - the identity the aim sent, turned back into what is on screen.
+    /// An act ON the application's own element is handed that element's
+    /// view - the place its handle sent, turned back into what is on screen.
     @MainActor
-    func testAnAimedActIsHandedTheApplicationsOwnView() throws {
+    func testAnActOnAControlIsHandedTheApplicationsOwnView() throws {
         registerLamp()
 
-        let renderer = AppKitRenderer.running { Pulling() }
-        defer { renderer.finish() }
-        let lamp = try XCTUnwrap(renderer.nativeViews(LampView.self).first)
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
+        let host = AppKitRuntime.running { Pulling() }
+        defer { host.finish() }
+        let lamp = try XCTUnwrap(host.nativeViews(LampView.self).first)
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         XCTAssertEqual(lamp.flashes, 0)
 
         button.clickForTesting()
-        settle(renderer) { said(renderer) != "-" }
+        settle(host) { said(host) != "-" }
 
-        XCTAssertEqual(said(renderer), "flashed")
-        XCTAssertEqual(lamp.flashes, 1, "the performer was handed the aimed view itself")
+        XCTAssertEqual(said(host), "flashed")
+        XCTAssertEqual(lamp.flashes, 1, "the performer was handed the view itself")
     }
 
     /// The application's own element is NOT part of what this host declares:

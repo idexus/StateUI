@@ -11,22 +11,21 @@ struct AboutPage: View {
     var body: some View {
         VStack {
             Text("StateUI Gallery")
-                .fontSize(22)
-                .horizontalTextAlignment(.center)
+                .font(.size(22))
+                .textAlignment(horizontal: .center)
 
             Text("One window for the whole application: opening it again finds it open.")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("Scenes open: \(application.scenes.count)")
-                .fontSize(13)
-                .horizontalTextAlignment(.center)
+                .font(.size(13))
+                .textAlignment(horizontal: .center)
 
-            Button("Close")
-                .horizontalAlignment(.center)
+            Button("Close", policy: .ignoreWhileRunning) { try await window.close() }
+                .alignment(horizontal: .center)
                 .accessibilityIdentifier("about.close")
-                .onClicked(policy: .ignoreWhileRunning) { try await window.close() }
         }
         .spacing(12)
         .padding(20)

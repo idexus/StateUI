@@ -59,6 +59,9 @@ struct LibraryWords: LocalizedResources {
 
     /// The menu at a bar's end holding the page's menus, where a desktop shows no menu bar.
     public let mainMenu: String
+
+    /// The button standing for the page's search on its bar, where the platform folds the search into one.
+    public let search: String
 }
 
 /// What an Edit menu says of the entries a host keeps in it where its platform keeps no Edit menu of its own: the
@@ -124,6 +127,9 @@ struct LibraryWords: LocalizedResources {
 /// What a control a host composes itself, where its platform has none, says of its own parts to a screen reader - a
 /// stepper's step down and step up, a map pin's button to its details - in the system's language.
 @_spi(Host) public struct ControlWords: Equatable, Sendable {
+    /// A divider the user moves between neighboring panels.
+    public let divider: String
+
     /// A step down.
     public let decrease: String
 
@@ -142,12 +148,12 @@ struct LibraryWords: LocalizedResources {
 }
 
 /// The languages StateUI says its own words in, each by its tag.
-enum LibraryLanguage: LocaleTag, CaseIterable {
+enum LibraryLanguage: LanguageTag, CaseIterable {
     case english = "en"
     case polish = "pl"
 }
 
 /// StateUI's own languages, and the one it falls back to.
-enum LibraryCatalog: LocalizationCatalog {
+enum LibraryCatalog: LanguageCatalog {
     static let defaultLanguage = LibraryLanguage.english
 }

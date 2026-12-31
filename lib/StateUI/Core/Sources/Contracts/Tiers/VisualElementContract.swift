@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What every drawn element has: its size and its bounds, how it is shown and
-/// turned, whether it answers input and holds the keyboard focus, the visual
-/// states it enters, and what a screen reader says about it.
+/// turned, whether it answers input, the control states it enters, and what a
+/// screen reader says about it. The keyboard's focus is a control's that wears
+/// `FocusElementContract`.
 public enum VisualElementContract: Tier {
     /// The tier's name.
     public static let name = "VisualElement"
@@ -49,9 +50,6 @@ public enum VisualElementContract: Tier {
     /// Whether a screen reader meets the element, and what is inside it.
     public static let accessibilityPresence = ElementProperty<Self, AccessibilityPresence>(
         "accessibilityPresence", layer: .native)
-
-    /// The frame the element settled on, fed by the host into a state.
-    public static let frame = ElementProperty<Self, Rect>("frame", layer: .structure)
 
     /// The height the element asks for.
     public static let height = ElementProperty<Self, Double>(
@@ -138,5 +136,5 @@ public enum VisualElementContract: Tier {
     public static let zIndex = ElementProperty<Self, Int>("zIndex", layer: .native, travels: false)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [accessibilityActionPerformed, accessibilityActions, accessibilityAdjusted, accessibilityHeading, accessibilityHint, accessibilityLabel, accessibilityPresence, accessibilityRole, accessibilityValue, frame, height, ignoresInput, isVisible, layoutDirection, maximumHeight, maximumWidth, minimumHeight, minimumWidth, opacity, pivotX, pivotY, rotation, rotationX, rotationY, scale, scaleX, scaleY, tooltip, translationX, translationY, width, zIndex]
+    public static let members: [any ContractMember] = [accessibilityActionPerformed, accessibilityActions, accessibilityAdjusted, accessibilityHeading, accessibilityHint, accessibilityLabel, accessibilityPresence, accessibilityRole, accessibilityValue, height, ignoresInput, isVisible, layoutDirection, maximumHeight, maximumWidth, minimumHeight, minimumWidth, opacity, pivotX, pivotY, rotation, rotationX, rotationY, scale, scaleX, scaleY, tooltip, translationX, translationY, width, zIndex]
 }

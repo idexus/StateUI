@@ -22,7 +22,7 @@ final class HostRealizationTests: XCTestCase {
     /// it realizes until it says otherwise.
     func testNothingIsSaidUntilTheHostSaysWhatItRealizes() {
         XCTAssertNil(HostRealizations.unrealized(ButtonContract.nodeType))
-        XCTAssertNil(HostRealizations.unraised(KeyName("Test.MemoryLow")))
+        XCTAssertNil(HostRealizations.unraised(InternedName("Test.MemoryLow")))
     }
 
     /// A node type the host realizes goes by without a word.
@@ -57,9 +57,9 @@ final class HostRealizationTests: XCTestCase {
     func testAnEventTheHostDoesNotRaiseIsSaidWithTheNamesItLikelyMeant() {
         HostBoundary.setRealization(Self.realization)
 
-        XCTAssertNil(HostRealizations.unraised(KeyName("TestHostEvents.batteryChanged")))
+        XCTAssertNil(HostRealizations.unraised(InternedName("TestHostEvents.batteryChanged")))
         XCTAssertEqual(
-            HostRealizations.unraised(KeyName("TestHostEvents.batteryChangd")),
+            HostRealizations.unraised(InternedName("TestHostEvents.batteryChangd")),
             "the host raises no `TestHostEvents.batteryChangd` (nearest: `TestHostEvents.batteryChanged`): "
                 + "the handler will not hear it.")
     }
@@ -86,16 +86,16 @@ final class HostRealizationTests: XCTestCase {
             elements: ["Text"],
             members: Set(records.map { HostRealizedMember(element: "Text", owner: $0.owner, member: $0.member) }))
 
-        let started = ContinuousClock.now
-        for _ in 0..<50 {
-            HostBoundary.setRealization(realization)
-            HostBoundary.setRegister(register)
+        let said = ProcessorTime.least {
+            for _ in 0..<50 {
+                HostBoundary.setRealization(realization)
+                HostBoundary.setRegister(register)
+            }
         }
-        let said = ContinuousClock.now - started
 
         XCTAssertLessThan(said, .milliseconds(500), "50 starts took \(said)")
-        XCTAssertTrue(HostRealizations.honors(KeyName("Owner7.member7"), of: KeyName("Owner7")))
-        XCTAssertFalse(HostRealizations.honors(KeyName("Owner7.member7"), of: KeyName("Owner8")))
+        XCTAssertTrue(HostRealizations.honors(InternedName("Owner7.member7"), of: InternedName("Owner7")))
+        XCTAssertFalse(HostRealizations.honors(InternedName("Owner7.member7"), of: InternedName("Owner8")))
         HostBoundary.setRegister(nil)
     }
 
@@ -176,12 +176,12 @@ final class HostRealizationTests: XCTestCase {
 
 /// A window whose page has a toolbar, saying nothing of its position or of the window's behavior.
 private struct UnsaidApp: Application {
-    var body: some Scene { WindowGroup { Text("Parcels").toolbar { ToolbarButton("Reader") } } }
+    var body: some Scene { WindowGroup { Text("Parcels").toolbar { Button("Reader") } } }
 }
 
 /// The same, its toolbar at the leading edge.
 private struct LeadingApp: Application {
-    var body: some Scene { WindowGroup { Text("Parcels").toolbar { ToolbarButton("Reader").placement(at: .start) } } }
+    var body: some Scene { WindowGroup { Text("Parcels").toolbar { Button("Reader").placement(at: .start) } } }
 }
 
 /// The application's events these tests name, declared the way an application

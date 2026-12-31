@@ -31,14 +31,24 @@ enum JavaAPI {
     static let setBackgroundColor = Java.method(view, "setBackgroundColor", "(I)V")
     static let getBackground = Java.method(view, "getBackground", "()Landroid/graphics/drawable/Drawable;")
     static let setBackground = Java.method(view, "setBackground", "(Landroid/graphics/drawable/Drawable;)V")
+    static let findFocus = Java.method(view, "findFocus", "()Landroid/view/View;")
+    static let requestFocus = Java.method(view, "requestFocus", "()Z")
     static let hasFocus = Java.method(view, "hasFocus", "()Z")
+    static let isAttachedToWindow = Java.method(view, "isAttachedToWindow", "()Z")
+    static let setClipBounds = Java.method(view, "setClipBounds", "(Landroid/graphics/Rect;)V")
+    static let graphicsRect = Java.findClass("android/graphics/Rect")
+    static let newGraphicsRect = Java.method(graphicsRect, "<init>", "(IIII)V")
     static let colorDrawable = Java.findClass("android/graphics/drawable/ColorDrawable")
     static let newColorDrawable = Java.method(colorDrawable, "<init>", "(I)V")
     static let setPadding = Java.method(view, "setPadding", "(IIII)V")
     static let setClipToPadding = Java.method(viewGroup, "setClipToPadding", "(Z)V")
     static let getPaddingLeft = Java.method(view, "getPaddingLeft", "()I")
+    static let getLayoutDirection = Java.method(view, "getLayoutDirection", "()I")
     static let getPaddingTop = Java.method(view, "getPaddingTop", "()I")
     static let getPaddingRight = Java.method(view, "getPaddingRight", "()I")
+    static let setTranslationZ = Java.method(view, "setTranslationZ", "(F)V")
+    static let setOutlineAmbientShadowColor = Java.method(view, "setOutlineAmbientShadowColor", "(I)V")
+    static let setOutlineSpotShadowColor = Java.method(view, "setOutlineSpotShadowColor", "(I)V")
     static let getPaddingBottom = Java.method(view, "getPaddingBottom", "()I")
     static let setForeground = Java.method(view, "setForeground", "(Landroid/graphics/drawable/Drawable;)V")
     static let setLayoutDirection = Java.method(view, "setLayoutDirection", "(I)V")
@@ -94,18 +104,16 @@ enum JavaAPI {
     static let setVisibilityMode = Java.method(slide, "setMode", "(I)V")
     static let setTransitionsInterpolator = Java.method(
         transitionSet, "setInterpolator", "(Landroid/animation/TimeInterpolator;)Landroid/transition/TransitionSet;")
-    static let setTransitionsDuration = Java.method(
-        transitionSet, "setDuration", "(J)Landroid/transition/TransitionSet;")
-    static let changeBounds = Java.findClass("android/transition/ChangeBounds")
-    static let newChangeBounds = Java.method(changeBounds, "<init>", "()V")
-    static let addTransitionTarget = Java.method(
-        transitionSet, "addTarget", "(Landroid/view/View;)Landroid/transition/TransitionSet;")
     static let pathInterpolator = Java.findClass("android/view/animation/PathInterpolator")
     static let newPathInterpolator = Java.method(pathInterpolator, "<init>", "(FFFF)V")
     static let addOnGlobalLayoutListener = Java.method(
         viewTreeObserver, "addOnGlobalLayoutListener", "(Landroid/view/ViewTreeObserver$OnGlobalLayoutListener;)V")
     static let addOnScrollChangedListener = Java.method(
         viewTreeObserver, "addOnScrollChangedListener", "(Landroid/view/ViewTreeObserver$OnScrollChangedListener;)V")
+    static let addOnGlobalFocusChangeListener = Java.method(
+        viewTreeObserver, "addOnGlobalFocusChangeListener", "(Landroid/view/ViewTreeObserver$OnGlobalFocusChangeListener;)V")
+    static let removeOnGlobalFocusChangeListener = Java.method(
+        viewTreeObserver, "removeOnGlobalFocusChangeListener", "(Landroid/view/ViewTreeObserver$OnGlobalFocusChangeListener;)V")
 
     // MARK: - android.widget
 
@@ -181,8 +189,12 @@ enum JavaAPI {
     static let newButton = Java.method(button, "<init>", "(Landroid/content/Context;)V")
 
     static let editText = Java.findClass("android/widget/EditText")
-    static let newEditText = Java.method(editText, "<init>", "(Landroid/content/Context;)V")
+    static let textInput = Java.findClass("stateui/android/StateUITextInput")
+    static let newTextInput = Java.method(textInput, "<init>", "(Landroid/content/Context;J)V")
     static let setSelection = Java.method(editText, "setSelection", "(II)V")
+    static let getTextLayout = Java.method(textView, "getLayout", "()Landroid/text/Layout;")
+    static let textLayout = Java.findClass("android/text/Layout")
+    static let textLayoutHeight = Java.method(textLayout, "getHeight", "()I")
 
     static let compoundButton = Java.findClass("android/widget/CompoundButton")
     static let setChecked = Java.method(compoundButton, "setChecked", "(Z)V")
@@ -197,9 +209,9 @@ enum JavaAPI {
     static let dialogs = Java.findClass("stateui/android/StateUIDialogs")
     static let clipboard = Java.findClass("stateui/android/StateUIClipboard")
     static let share = Java.findClass("stateui/android/StateUIShare")
-    static let shareOffer = Java.staticMethod(share, "offer", "(Landroid/app/Activity;Ljava/lang/String;)V")
+    static let shareOffer = Java.staticMethod(share, "offer", "(Landroid/app/Activity;Ljava/lang/String;)Z")
     static let shareTaken = Java.staticMethod(share, "takeChosen", "(Landroid/app/Activity;)Z")
-    static let clipboardWrite = Java.staticMethod(clipboard, "write", "(Landroid/content/Context;Ljava/lang/String;)V")
+    static let clipboardWrite = Java.staticMethod(clipboard, "write", "(Landroid/content/Context;Ljava/lang/String;)Z")
     static let clipboardRead = Java.staticMethod(clipboard, "read", "(Landroid/content/Context;)Ljava/lang/String;")
     static let clipboardReadable = Java.staticMethod(clipboard, "readable", "(Landroid/content/Context;)Z")
     static let alert = Java.staticMethod(
@@ -214,13 +226,15 @@ enum JavaAPI {
         "(Landroid/content/Context;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IILjava/lang/String;)V")
 
     static let drags = Java.findClass("stateui/android/StateUIDrags")
-    static let offerDrag = Java.staticMethod(drags, "offer", "(Landroid/view/View;JLjava/lang/String;ZZ)V")
+    static let takeDrops = Java.staticMethod(drags, "take", "(Landroid/view/View;JZZZ)V")
+    static let startPart = Java.staticMethod(drags, "startPart", "(Landroid/view/View;JFF)Z")
     static let startDrag = Java.staticMethod(drags, "start", "(Landroid/view/View;JLjava/lang/String;)Z")
 
     static let files = Java.findClass("stateui/android/StateUIFiles")
     static let openFiles = Java.staticMethod(files, "open", "(Landroid/content/Context;J[Ljava/lang/String;Z)V")
     static let saveFile = Java.staticMethod(
         files, "save", "(Landroid/content/Context;JLjava/lang/String;Ljava/lang/String;[B)V")
+    static let replaceFile = Java.staticMethod(files, "replaceContents", "(Landroid/content/Context;JLjava/lang/String;[B)V")
     static let readFile = Java.staticMethod(files, "read", "(Landroid/content/Context;JLjava/lang/String;J)V")
     static let launch = Java.staticMethod(files, "launch", "(Landroid/content/Context;JLjava/lang/String;Z)V")
 
@@ -229,16 +243,18 @@ enum JavaAPI {
         requests, "send", "(JLjava/lang/String;Ljava/lang/String;[Ljava/lang/String;[B)V")
     static let cancelRequest = Java.staticMethod(requests, "cancel", "(J)V")
 
-    static let store = Java.findClass("stateui/android/StateUIStore")
-    static let readStore = Java.staticMethod(
-        store, "read", "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;")
-    static let writeStore = Java.staticMethod(
-        store, "write", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V")
+    static let keptValues = Java.findClass("stateui/android/StateUIKeptValues")
+    static let readKeptValues = Java.staticMethod(
+        keptValues, "read", "(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;")
+    static let writeKeptValues = Java.staticMethod(
+        keptValues, "write", "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V")
 
     static let focus = Java.staticMethod(views, "focus", "(Landroid/view/View;Z)Z")
+    static let endEditing = Java.staticMethod(views, "endEditing", "(Landroid/view/View;Landroid/view/View;)V")
     static let groundSidebar = Java.staticMethod(views, "groundSidebar", "(Landroid/view/View;ZZI)V")
     static let divideView = Java.staticMethod(views, "divide", "(Landroid/view/View;)I")
     static let groundPage = Java.staticMethod(views, "groundPage", "(Landroid/view/View;)V")
+    static let groundInset = Java.staticMethod(views, "groundInset", "(Landroid/view/View;ZI)V")
     static let sheet = Java.staticMethod(
         views, "sheet", "(Landroid/content/Context;Landroid/view/View;II)Landroid/widget/FrameLayout;")
     static let sizeSheet = Java.staticMethod(views, "sizeSheet", "(Landroid/view/View;II)Z")
@@ -252,7 +268,7 @@ enum JavaAPI {
     static let dateField = Java.findClass("stateui/android/StateUIDateField")
     static let newDateField = Java.method(dateField, "<init>", "(Landroid/content/Context;JZ)V")
     static let setFieldDate = Java.method(dateField, "setDate", "(III)V")
-    static let setFieldTime = Java.method(dateField, "setTime", "(II)V")
+    static let setFieldTime = Java.method(dateField, "setTime", "(III)V")
     static let setFieldRange = Java.method(dateField, "setRange", "([I[I)V")
     static let setFieldFormat = Java.method(dateField, "setFormat", "(Ljava/lang/String;)V")
     static let setFieldOpen = Java.method(dateField, "setOpen", "(Z)V")
@@ -287,8 +303,12 @@ enum JavaAPI {
     static let newPicker = Java.method(picker, "<init>", "(Landroid/content/Context;J)V")
     static let choices = Java.findClass("stateui/android/StateUIChoices")
     static let newChoices = Java.method(choices, "<init>", "(Landroid/content/Context;JZ)V")
+    static let segmentWidths = Java.method(choices, "segmentWidths", "()[I")
+    static let standInARow = Java.method(choices, "standInARow", "(Z)V")
     static let choosing = Java.findClass("stateui/android/StateUIChoosing")
-    static let setChoices = Java.method(choosing, "setChoices", "([Ljava/lang/String;Ljava/lang/String;IZ)V")
+    static let setOptions = Java.method(
+        choosing, "setOptions",
+        "([Ljava/lang/String;[Ljava/lang/String;[Landroid/graphics/Bitmap;[ILjava/lang/String;IZ)V")
     static let setPickerLook = Java.method(
         choosing, "setLook", "(FIILandroid/graphics/Typeface;Ljava/lang/String;I)V")
     static let openList = Java.method(picker, "openList", "()V")
@@ -300,8 +320,14 @@ enum JavaAPI {
     static let checkBox = Java.findClass("android/widget/CheckBox")
     static let newCheckBox = Java.method(checkBox, "<init>", "(Landroid/content/Context;)V")
 
+    static let toggleButton = Java.findClass("android/widget/ToggleButton")
+    static let newToggleButton = Java.method(toggleButton, "<init>", "(Landroid/content/Context;)V")
+    static let setTextOn = Java.method(toggleButton, "setTextOn", "(Ljava/lang/CharSequence;)V")
+    static let setTextOff = Java.method(toggleButton, "setTextOff", "(Ljava/lang/CharSequence;)V")
+
     static let switchView = Java.findClass("android/widget/Switch")
     static let newSwitch = Java.method(switchView, "<init>", "(Landroid/content/Context;)V")
+    static let getSwitchPadding = Java.method(switchView, "getSwitchPadding", "()I")
 
     static let progressBar = Java.findClass("android/widget/ProgressBar")
     static let newProgressBar = Java.method(progressBar, "<init>", "(Landroid/content/Context;)V")
@@ -343,6 +369,7 @@ enum JavaAPI {
     static let setImageDrawable = Java.method(imageView, "setImageDrawable", "(Landroid/graphics/drawable/Drawable;)V")
     static let bitmapDrawable = Java.findClass("android/graphics/drawable/BitmapDrawable")
     static let setTargetDensity = Java.method(bitmapDrawable, "setTargetDensity", "(I)V")
+    static let setBitmapTintList = Java.method(bitmapDrawable, "setTintList", "(Landroid/content/res/ColorStateList;)V")
     static let setScaleType = Java.method(imageView, "setScaleType", "(Landroid/widget/ImageView$ScaleType;)V")
     static let setCropToPadding = Java.method(imageView, "setCropToPadding", "(Z)V")
     static let scaleType = Java.findClass("android/widget/ImageView$ScaleType")
@@ -353,27 +380,27 @@ enum JavaAPI {
     static let bitmapWidth = Java.method(bitmap, "getWidth", "()I")
     static let bitmapHeight = Java.method(bitmap, "getHeight", "()I")
     static let setBitmapDensity = Java.method(bitmap, "setDensity", "(I)V")
-    static let bitmapFactory = Java.findClass("android/graphics/BitmapFactory")
-    static let decodeStream = Java.staticMethod(
-        bitmapFactory, "decodeStream",
-        "(Ljava/io/InputStream;Landroid/graphics/Rect;Landroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;")
-    static let decodeByteArray = Java.staticMethod(
-        bitmapFactory, "decodeByteArray", "([BIILandroid/graphics/BitmapFactory$Options;)Landroid/graphics/Bitmap;")
-    static let bitmapOptions = Java.findClass("android/graphics/BitmapFactory$Options")
-    static let newBitmapOptions = Java.method(bitmapOptions, "<init>", "()V")
-    static let inDensity = Java.field(bitmapOptions, "inDensity", "I")
-    static let inTargetDensity = Java.field(bitmapOptions, "inTargetDensity", "I")
-    static let inScaled = Java.field(bitmapOptions, "inScaled", "Z")
-    static let inSampleSize = Java.field(bitmapOptions, "inSampleSize", "I")
-    static let inJustDecodeBounds = Java.field(bitmapOptions, "inJustDecodeBounds", "Z")
-    static let outWidth = Java.field(bitmapOptions, "outWidth", "I")
-    static let outHeight = Java.field(bitmapOptions, "outHeight", "I")
+    static let pictures = Java.findClass("stateui/android/StateUIPictures")
+    static let pictureSize = Java.staticMethod(
+        pictures, "size", "(Landroid/content/res/AssetManager;Ljava/lang/String;[B)[I")
+    static let readPicture = Java.staticMethod(
+        pictures, "read", "(Landroid/content/res/AssetManager;Ljava/lang/String;[BIII)Landroid/graphics/Bitmap;")
+    static let readPictureLater = Java.staticMethod(
+        pictures, "readLater", "(JLandroid/content/res/AssetManager;Ljava/lang/String;[BIII)V")
+    static let animatedPicture = Java.staticMethod(
+        pictures, "animated",
+        "(Landroid/content/res/AssetManager;Ljava/lang/String;)Landroid/graphics/drawable/AnimatedImageDrawable;")
+    static let animatedDrawable = Java.findClass("android/graphics/drawable/AnimatedImageDrawable")
+    static let startFrames = Java.method(animatedDrawable, "start", "()V")
+    static let stopFrames = Java.method(animatedDrawable, "stop", "()V")
+    static let framesRunning = Java.method(animatedDrawable, "isRunning", "()Z")
 
     static let linearLayout = Java.findClass("android/widget/LinearLayout")
     static let newLinearLayout = Java.method(linearLayout, "<init>", "(Landroid/content/Context;)V")
     static let stepper = Java.findClass("stateui/android/StateUIStepper")
     static let newStepper = Java.method(stepper, "<init>", "(Landroid/content/Context;)V")
     static let watchStepper = Java.method(stepper, "watch", "(Lstateui/android/StateUIListener;)V")
+    static let watchBar = Java.method(bar, "watch", "(Lstateui/android/StateUIListener;)V")
     static let setMinWidth = Java.method(textView, "setMinWidth", "(I)V")
     static let setMinimumWidth = Java.method(view, "setMinimumWidth", "(I)V")
     static let setMinHeight = Java.method(textView, "setMinHeight", "(I)V")
@@ -388,11 +415,9 @@ enum JavaAPI {
 
     // MARK: - android.text
 
-    static let spannableBuilder = Java.findClass("android/text/SpannableStringBuilder")
-    static let newSpannableBuilder = Java.method(spannableBuilder, "<init>", "()V")
-    static let append = Java.method(
-        spannableBuilder, "append", "(Ljava/lang/CharSequence;)Landroid/text/SpannableStringBuilder;")
-    static let setSpan = Java.method(spannableBuilder, "setSpan", "(Ljava/lang/Object;III)V")
+    static let spannableString = Java.findClass("android/text/SpannableString")
+    static let newSpannableString = Java.method(spannableString, "<init>", "(Ljava/lang/CharSequence;)V")
+    static let setSpan = Java.method(spannableString, "setSpan", "(Ljava/lang/Object;III)V")
     static let foregroundSpan = Java.findClass("android/text/style/ForegroundColorSpan")
     static let newForegroundSpan = Java.method(foregroundSpan, "<init>", "(I)V")
     static let backgroundSpan = Java.findClass("android/text/style/BackgroundColorSpan")
@@ -423,10 +448,7 @@ enum JavaAPI {
     static let applyDimension = Java.staticMethod(typedValue, "applyDimension", "(IFLandroid/util/DisplayMetrics;)F")
     static let getAssets = Java.method(contextClass, "getAssets", "()Landroid/content/res/AssetManager;")
     static let assetManager = Java.findClass("android/content/res/AssetManager")
-    static let openAsset = Java.method(assetManager, "open", "(Ljava/lang/String;)Ljava/io/InputStream;")
     static let listAssets = Java.method(assetManager, "list", "(Ljava/lang/String;)[Ljava/lang/String;")
-    static let inputStream = Java.findClass("java/io/InputStream")
-    static let close = Java.method(inputStream, "close", "()V")
 
     // MARK: - android.animation
 
@@ -456,6 +478,9 @@ enum JavaAPI {
     // MARK: - The host's own classes
 
     static let viewGroupHost = Java.findClass("stateui/android/StateUIViewGroup")
+    static let splitDivider = Java.findClass("stateui/android/StateUISplitDivider")
+    static let newSplitDivider = Java.method(splitDivider, "<init>", "(Landroid/content/Context;J)V")
+    static let setDividerRange = Java.method(splitDivider, "setRange", "(ZZZDDD)V")
     static let newViewGroupHost = Java.method(
         viewGroupHost, "<init>", "(Landroid/content/Context;J)V")
     static let setChildren = Java.method(viewGroupHost, "setChildren", "([Landroid/view/View;)V")
@@ -482,13 +507,17 @@ enum JavaAPI {
     static let newItemsView = Java.method(itemsView, "<init>", "(Landroid/content/Context;J)V")
     static let setItemsEntries = Java.method(itemsView, "setEntries", "([Ljava/lang/String;[I[I[I[I[IZ)V")
     static let setItemsPlacement = Java.method(itemsView, "setPlacement", "(II[I[I)V")
-    static let setItemsChoice = Java.method(itemsView, "setChoice", "([Ljava/lang/String;IZ)V")
+    static let setItemsSelection = Java.method(itemsView, "setSelection", "([Ljava/lang/String;IZ)V")
     static let scrollToItem = Java.method(itemsView, "scrollToItem", "(Ljava/lang/String;IZ)V")
+    static let standItem = Java.method(itemsView, "standItem", "(Ljava/lang/String;I)V")
+    static let standItemAgain = Java.method(itemsView, "standAgain", "(Ljava/lang/String;I)V")
+    static let standItemsStill = Java.method(itemsView, "standStill", "()V")
     static let releaseItems = Java.method(itemsView, "release", "()V")
     static let scrollItemsAlong = Java.method(itemsView, "scrollAlong", "(I)V")
     static let itemsScrolled = Java.method(itemsView, "scrolled", "()I")
     static let itemsReach = Java.method(itemsView, "reach", "()I")
-    static let itemsChosen = Java.method(itemsView, "chosen", "()[Ljava/lang/String;")
+    static let itemsPad = Java.method(itemsView, "pad", "(IIII)V")
+    static let itemsSelected = Java.method(itemsView, "selected", "()[Ljava/lang/String;")
     static let itemsMode = Java.method(itemsView, "mode", "()I")
 
     static let frameCallback = Java.findClass("stateui/android/StateUIFrameCallback")
@@ -500,6 +529,8 @@ enum JavaAPI {
     static let listener = Java.findClass("stateui/android/StateUIListener")
     static let newListener = Java.method(listener, "<init>", "(J)V")
     static let takeDownX = Java.method(listener, "takeDownX", "()F")
+    static let heldX = Java.method(listener, "heldX", "()F")
+    static let heldY = Java.method(listener, "heldY", "()F")
     static let setGestures = Java.method(listener, "setGestures", "(Landroid/view/View;FZZZZZZZZ)V")
 
     static let viewConfiguration = Java.findClass("android/view/ViewConfiguration")
@@ -512,9 +543,11 @@ enum JavaAPI {
     static let environment = Java.findClass("stateui/android/StateUIEnvironment")
     static let clock = Java.staticMethod(environment, "clock", "()[I")
     static let utcOffset = Java.staticMethod(environment, "utcOffset", "(Ljava/lang/String;III)I")
+    static let utcOffsetAt = Java.staticMethod(environment, "utcOffsetAt", "(J)I")
     static let hideKeyboard = Java.staticMethod(environment, "hideKeyboard", "(Landroid/view/View;)Z")
     static let useNightMode = Java.staticMethod(environment, "useNightMode", "(Landroid/content/Context;I)V")
     static let accent = Java.staticMethod(environment, "accent", "(Landroid/content/Context;)I")
+    static let words = Java.staticMethod(environment, "words", "(Landroid/content/Context;)I")
     static let setWindowBackground = Java.staticMethod(
         environment, "windowBackground", "(Landroid/content/Context;IZ)V")
     static let setWindowTitle = Java.staticMethod(
@@ -533,17 +566,19 @@ enum JavaAPI {
     static let newBar = Java.method(bar, "<init>", "(Landroid/content/Context;JI)V")
     static let showBar = Java.method(bar, "show", "(Ljava/lang/String;I)V")
     static let setBarNavigation = Java.method(bar, "setNavigation", "(IILjava/lang/String;)V")
-    static let setBarTitleView = Java.method(bar, "setTitleView", "(Landroid/view/View;)V")
+    static let collapseSearch = Java.method(bar, "collapseActionView", "()V")
+    static let revealSearch = Java.method(bar, "revealSearch", "()Z")
+    static let setBarSearch = Java.method(bar, "setSearch", "(Landroid/view/View;Ljava/lang/String;)V")
     static let setBarMark = Java.method(bar, "setMark", "(Landroid/graphics/Bitmap;)V")
     static let setBarAfterNavigation = Java.method(bar, "setAfterNavigation", "(IILjava/lang/String;)V")
     static let setBarEndToggle = Java.method(bar, "setEndToggle", "(ILjava/lang/String;)V")
     static let setBarActions = Java.method(
-        bar, "setActions", "([I[Ljava/lang/String;[Landroid/graphics/Bitmap;)V")
+        bar, "setActions", "([I[Ljava/lang/String;[Landroid/graphics/Bitmap;[I)V")
 
     static let menus = Java.findClass("stateui/android/StateUIMenus")
     static let fillMenu = Java.staticMethod(
         menus, "fill",
-        "(Landroid/content/Context;Landroid/view/Menu;J[I[Ljava/lang/String;[Landroid/graphics/Bitmap;I)V")
+        "(Landroid/content/Context;Landroid/view/Menu;J[I[Ljava/lang/String;[Landroid/graphics/Bitmap;I[I)V")
     static let popUpMenu = Java.staticMethod(menus, "popUp", "(Landroid/view/View;)Landroid/widget/PopupMenu;")
     static let popupMenu = Java.findClass("android/widget/PopupMenu")
     static let popupMenuItems = Java.method(popupMenu, "getMenu", "()Landroid/view/Menu;")
@@ -553,6 +588,7 @@ enum JavaAPI {
     static let closeContextMenu = Java.method(androidActivity, "closeContextMenu", "()V")
     static let activity = Java.findClass("stateui/android/StateUIActivity")
     static let setHandlesBack = Java.method(activity, "setHandlesBack", "(Z)V")
+    static let finish = Java.method(activity, "finish", "()V")
 
     static let views = Java.findClass("stateui/android/StateUIViews")
     static let statusWords = Java.staticMethod(views, "statusWords", "(Landroid/content/Context;I)V")
@@ -564,7 +600,7 @@ enum JavaAPI {
     static let setAccessibility = Java.staticMethod(
         views, "setAccessibility",
         "(Landroid/view/View;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
-            + "[Ljava/lang/String;ZZI)V")
+            + "[Ljava/lang/String;Ljava/lang/String;ZZI)V")
     static let textColors = Java.staticMethod(
         views, "textColors", "(Landroid/content/Context;I)Landroid/content/res/ColorStateList;")
     static let coloredBackground = Java.staticMethod(
@@ -576,19 +612,20 @@ enum JavaAPI {
     static let primaryWords = Java.staticMethod(
         views, "primaryWords", "(Landroid/content/Context;)Landroid/content/res/ColorStateList;")
     static let setIcon = Java.staticMethod(
-        views, "setIcon", "(Landroid/widget/TextView;Landroid/graphics/Bitmap;IIIIILjava/lang/String;ZIIII)V")
+        views, "setIcon", "(Landroid/widget/TextView;Landroid/graphics/Bitmap;IIIIIILjava/lang/String;ZIIII)V")
     static let iconMask = Java.staticMethod(
         views, "icon", "(Landroid/content/Context;Ljava/lang/String;I)Landroid/graphics/Bitmap;")
     static let pictureDrawable = Java.staticMethod(
         views, "picture", "(Landroid/content/Context;Landroid/graphics/Bitmap;)Landroid/graphics/drawable/BitmapDrawable;")
+    static let outsetDrawable = Java.staticMethod(
+        views, "outset", "(Landroid/graphics/drawable/Drawable;I)Landroid/graphics/drawable/Drawable;")
     static let transformView = Java.staticMethod(views, "transform", "(Landroid/view/View;FFFFFFFFF)V")
     static let slideView = Java.staticMethod(views, "slide", "(Landroid/view/View;FFJI)V")
-    static let slideViewAcross = Java.staticMethod(views, "slideAcross", "(Landroid/view/View;FFJI)V")
 
     static let tabs = Java.findClass("stateui/android/StateUITabs")
-    static let newTabs = Java.method(tabs, "<init>", "(Landroid/content/Context;J)V")
-    static let setTabs = Java.method(
-        tabs, "setTabs", "([Ljava/lang/String;[Landroid/graphics/Bitmap;IIII)V")
+    static let newTabs = Java.method(tabs, "<init>", "(Landroid/content/Context;JZ)V")
+    static let setTabColors = Java.method(tabs, "setColors", "(III)V")
+    static let setSelectedTabColor = Java.method(tabs, "setSelectedColor", "(I)V")
     static let setDrawingOrder = Java.method(viewGroupHost, "setDrawingOrder", "([I)V")
 
     static let shapeDrawable = Java.findClass("stateui/android/StateUIShapeDrawable")
@@ -599,7 +636,7 @@ enum JavaAPI {
 }
 
 /// The constants of Android's views the host passes.
-enum ViewConstants {
+enum AndroidViewConstants {
     /// `View.VISIBLE`.
     static let visible: Int32 = 0
 
@@ -667,11 +704,11 @@ enum ViewConstants {
     static let acrossGravity: Int32 = 0x0080_0007
 
     /// `Gravity`'s bits down - `TOP`, `CENTER_VERTICAL`, `BOTTOM`.
-    static func gravity(down alignment: TextAlignment) -> Int32 {
+    static func gravity(down alignment: VerticalTextAlignment) -> Int32 {
         switch alignment {
-        case .start: 0x30
+        case .top: 0x30
         case .center: 0x10
-        case .end: 0x50
+        case .bottom: 0x50
         }
     }
 }

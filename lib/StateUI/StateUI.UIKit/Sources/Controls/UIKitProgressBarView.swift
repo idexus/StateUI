@@ -9,8 +9,11 @@ import UIKit
 /// A ProgressBar: UIKit's own bar, as far along as the work went, in the tint the tree gives - standing across the
 /// middle of the room its layout gives it, as UIKit's bar keeps its own height.
 @MainActor
-final class UIKitProgressBarView: UIView {
+final class UIKitProgressBarView: UIView, UIKitAccessibilityPresenting {
     let bar = UIProgressView(progressViewStyle: .default)
+
+    /// VoiceOver meets UIKit's bar, which says how far it went, whatever it is named.
+    var presentedControl: UIView { bar }
 
     init() {
         super.init(frame: .zero)

@@ -12,6 +12,8 @@ struct WinUIProjection {
     /// The StateUI checkout.
     var library: URL
     var packages: WinUIPackages
+    /// What holds the projection's folder while it is made: every build of the checkout shares it.
+    var permit: BuildPermit
 
     static let interop = "microsoft.ui.xaml.media.dxinterop.h"
 
@@ -24,9 +26,19 @@ struct WinUIProjection {
             && FileManager.default.fileExists(atPath: folder.appendingPathComponent(Self.interop).path)
     }
 
-    /// Makes the projection where it does not stand for the pins.
-    func ready(reporter: BuildReporter) async throws {
+    /// Makes the projection where it does not stand for the pins - by `making` where given, what a test makes it
+    /// with - its folder held meanwhile: a build finding another making it waits, then finds it standing.
+    /// Design: docs/design/tooling/builds.md#builds-side-by-side
+    func ready(reporter: BuildReporter, making make: (@Sendable () async throws -> Void)? = nil) async throws {
         if isCurrent { return }
+        let lease = try await permit.hold(.folder(folder), for: "the WinUI projection", reporter: reporter)
+        defer { lease.release() }
+        if isCurrent { return }
+        if let make { try await make() } else { try await generate(reporter: reporter) }
+    }
+
+    /// Generates the projection from the pinned packages.
+    private func generate(reporter: BuildReporter) async throws {
         let cppwinrt = try await packages.folder("microsoft.windows.cppwinrt", reporter: reporter).appendingPathComponent("bin/cppwinrt.exe")
         let winUI = try await packages.folder("microsoft.windowsappsdk.winui", reporter: reporter)
         let foundation = try await packages.folder("microsoft.windowsappsdk.foundation", reporter: reporter)

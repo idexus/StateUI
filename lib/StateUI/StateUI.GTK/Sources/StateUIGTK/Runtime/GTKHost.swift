@@ -35,7 +35,7 @@ public enum GTKHost {
             gtk_window_set_default_icon_name(carried.packageName)
         }
         connectSignal(UnsafeMutableRawPointer(application), "activate", number: 0) { application, _ in
-            GTKRenderer.activated(application!.assumingMemoryBound(to: GtkApplication.self))
+            GTKRuntime.activated(application!.assumingMemoryBound(to: GtkApplication.self))
         }
         // Links of a scheme the head's desktop entry takes: the application starts, or comes forward, with them.
         connectSignal(UnsafeMutableRawPointer(application), "open", number: 0) { application, files, count, _, _ in
@@ -44,8 +44,8 @@ public enum GTKHost {
                 defer { g_free(uri) }
                 return String(cString: uri)
             }
-            GTKRenderer.activated(application!.assumingMemoryBound(to: GtkApplication.self))
-            MainActor.assumeIsolated { GTKRenderer.shared?.openLinks(addresses) }
+            GTKRuntime.activated(application!.assumingMemoryBound(to: GtkApplication.self))
+            MainActor.assumeIsolated { GTKRuntime.shared?.openLinks(addresses) }
         }
         let status = g_application_run(application.of(GApplication.self), CommandLine.argc, CommandLine.unsafeArgv)
         g_object_unref(UnsafeMutableRawPointer(application))

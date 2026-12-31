@@ -13,24 +13,23 @@ final class AndroidMotionTests: XCTestCase {
             ("testAPropertyTransitionBeginsWhereItStandsAndLandsExactly", testAPropertyTransitionBeginsWhereItStandsAndLandsExactly),
             ("testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt", testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt),
             ("testPositiveTurnsSendTheTopAndTheRightEdgeAway", testPositiveTurnsSendTheTopAndTheRightEdgeAway),
-            ("testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames", testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames),
+            ("testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames", testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames),
         ]
     }
 
     func testAPropertyTransitionBeginsWhereItStandsAndLandsExactly() throws {
         try onMainActor {
-            let clock = TestClock()
-            let host = AndroidRenderer.bare(clock: clock)
-            var initial = HostPatch(id: .manual("label"), type: .text)
-            initial.properties[.opacity] = .number(0.25)
-            host.apply(initial)
-
-            var changed = HostPatch(id: .manual("label"), type: .text)
-            changed.properties[.opacity] = .number(0.75)
-            changed.transitions[.opacity] = HostTransition(motion: .eased(.milliseconds(200), curve: .linear))
-            host.apply(changed)
-
-            let label = try XCTUnwrap(host.view(id: .manual("label")))
+            let clock = DriverClock()
+            let opacity = State(wrappedValue: 0.25)
+            let host = AndroidRuntime.running(clock: clock) {
+                Text("Label").opacity(opacity.wrappedValue)
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear), .opacity)
+                    .id("label")
+            }
+            defer { host.finish() }
+            opacity.wrappedValue = 0.75
+            host.runtime.pump.turn()
+            let label = try XCTUnwrap(host.view(id: .named("label")))
             XCTAssertEqual(label.opacity, 0.25, accuracy: 1e-6)
 
             clock.now = 100
@@ -40,13 +39,13 @@ final class AndroidMotionTests: XCTestCase {
             clock.now = 200
             host.frame()
             XCTAssertEqual(label.opacity, 0.75, accuracy: 1e-6)
-            XCTAssertFalse(host.runtime.describedMotion.isActive)
+            XCTAssertFalse(host.runtime.describedMotions.isActive)
         }
     }
 
     func testTheViewIsMovedTurnedAndScaledWhereItsLayoutPutIt() throws {
         try onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("turned")
                         .translationX(10)
@@ -71,7 +70,7 @@ final class AndroidMotionTests: XCTestCase {
     /// StateUI's turns: a positive `rotationX` sends the top away, a positive `rotationY` the right edge.
     func testPositiveTurnsSendTheTopAndTheRightEdgeAway() {
         onMainActor {
-            let host = AndroidRenderer.running {
+            let host = AndroidRuntime.running {
                 VStack {
                     Text("tipped").width(100).height(100).rotationX(30)
                     Text("turned").width(100).height(100).rotationY(30)
@@ -88,15 +87,15 @@ final class AndroidMotionTests: XCTestCase {
         }
     }
 
-    func testAMoveCarriedByAJourneyTravelsOnTheDisplaysFrames() throws {
+    func testAMoveCarriedByAChannelTravelsOnTheDisplaysFrames() throws {
         try onMainActor {
-            let clock = TestClock()
+            let clock = DriverClock()
             let offset = State(wrappedValue: 0.0)
-            let host = AndroidRenderer.running(clock: clock) {
+            let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
-                        try await offset.projectedValue.journey.move(to: 100, .eased(.milliseconds(200), curve: .linear)).arrived()
+                    Button("Go", policy: .ignoreWhileRunning) {
+                        try await XCTUnwrap(offset.projectedValue.motionChannel).move(to: 100, .eased(.milliseconds(200), curve: .linear)).result()
                     }
                 }
             }

@@ -14,8 +14,8 @@ import XCTest
 @MainActor
 final class AppKitPatchIntakeTests: XCTestCase {
     private func stack(_ children: [String]) -> HostPatch {
-        var stack = HostPatch(id: .manual("stack"), type: .vStack)
-        stack.children = .arranged(children.map { HostPatch(id: .manual($0), type: .rectangle) })
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.children = .arranged(children.map { HostPatch(id: .named($0), type: .rectangle) })
         return stack
     }
 
@@ -24,20 +24,20 @@ final class AppKitPatchIntakeTests: XCTestCase {
     /// sparse patch alone would have made it.
     @MainActor
     func testADriftedMessageIsRecoveredWithACompleteRender() throws {
-        let renderer = AppKitRenderer.running { Counter() }
-        defer { renderer.finish() }
-        let label = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
+        let host = AppKitRuntime.running { Counter() }
+        defer { host.finish() }
+        let label = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
         XCTAssertEqual(label.textForTesting.string, "0")
 
-        renderer.forgetForTesting(label)
-        try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first).clickForTesting()
+        host.forgetForTesting(label)
+        try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first).clickForTesting()
 
-        let recovered = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
+        let recovered = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
         let font = recovered.textForTesting.attribute(.font, at: 0, effectiveRange: nil) as? NSFont
         XCTAssertEqual(recovered.textForTesting.string, "1")
         XCTAssertEqual(font?.pointSize, 24, "described whole, not from the sparse patch")
-        XCTAssertNotNil(renderer.driftForTesting)
-        XCTAssertGreaterThan(renderer.baselineForTesting, 0, "the complete render is claimed")
+        XCTAssertNotNil(host.driftForTesting)
+        XCTAssertGreaterThan(host.baselineForTesting, 0, "the complete render is claimed")
     }
 }
 
@@ -47,8 +47,8 @@ private struct Counter: View {
 
     var body: some View {
         VStack {
-            Text("\(count)").fontSize(24)
-            Button("Add").onClicked { count += 1 }
+            Text("\(count)").font(.size(24))
+            Button("Add") { count += 1 }
         }
     }
 }

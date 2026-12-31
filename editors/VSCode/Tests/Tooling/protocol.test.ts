@@ -11,6 +11,7 @@ import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
 import { test } from "node:test";
+import { allSkipped, failedPhases } from "../../Sources/Tooling/suiteResult";
 import { Decoder, decode } from "../../Sources/Tooling/decoding";
 import { encodeFrame, FrameReader } from "../../Sources/Tooling/frames";
 import { pathToFileUri, ToolingClient, ToolRequestError } from "../../Sources/Tooling/client";
@@ -107,10 +108,10 @@ test("the extension's client speaks to the tool: queries, an operation's events 
     }
     const client = await ToolingClient.start({ executable, folder: repository, clientVersion: "test" });
     try {
-        assert.strictEqual(client.initialized.apiVersion, "1.0");
+        assert.strictEqual(client.initialized.apiVersion, "2.0");
         assert.strictEqual((await client.request("server/info", {})).server.name, "stateui");
         const project = await client.request("project/describe", {});
-        assert.deepStrictEqual(project.applications.map((each) => each.name), ["Gallery", "HelloWorld"]);
+        assert.deepStrictEqual(project.applications.map((each) => each.name), ["Aura", "Gallery", "HelloWorld", "Notes", "PackLight", "Studio"]);
 
         const parent = fs.mkdtempSync(path.join(os.tmpdir(), "stateui-vscode-"));
         const events: string[] = [];
@@ -125,5 +126,55 @@ test("the extension's client speaks to the tool: queries, an operation's events 
             error instanceof ToolRequestError && error.code === -32010 && error.tooling?.code === "PROJECT_NOT_FOUND");
     } finally {
         await client.dispose();
+    }
+});
+
+test("the same tool discovers new tests and runs exactly the requested IDs", async (context) => {
+    const executable = builtTool();
+    if (!executable) {
+        context.skip("no Swift to build the tool");
+        return;
+    }
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "stateui-case-"));
+    const tests = path.join(folder, "Tests");
+    fs.mkdirSync(tests);
+    fs.writeFileSync(path.join(folder, "Package.swift"), `// swift-tools-version:6.4
+import PackageDescription
+let package = Package(name: "Desk", platforms: [.macOS("26.4")],
+    targets: [.testTarget(name: "DeskTests", path: "Tests")])
+`);
+    const source = path.join(tests, "Draft.swift");
+    const client = await ToolingClient.start({ executable, folder, clientVersion: "test" });
+    try {
+        fs.writeFileSync(source, "import XCTest\nfinal class DraftTests: XCTestCase { func testEmpty() {} }\n");
+        const suite = (await client.request("tests/discover", {})).suites[0].id;
+        const cases = async () => (await client.request("tests/discover", { suite })).tests ?? [];
+        assert.strictEqual((await cases()).length, 1);
+        fs.appendFileSync(source, "final class ExtraTests: XCTestCase { func testNew() {} }\n");
+        const entries = await cases();
+        assert.strictEqual(entries.length, 2);
+        const id = entries.find(entry => entry.selectors.includes("ExtraTests/testNew"))!.id;
+        const result = await client.run("tests/run", { suite, ids: [id] }, {});
+        assert.deepStrictEqual(result.selected, [id]);
+        assert.deepStrictEqual(result.phases, [{ name: id, status: "passed" }]);
+        fs.appendFileSync(source, `final class OmittedTests: XCTestCase {
+            func testSkipped() throws { throw XCTSkip("unavailable") }
+        }
+        import Testing
+        struct OptionalTests { @Test(.disabled("unavailable")) func omitted() {} }
+        `);
+        const skipped = (await cases()).filter(entry => /OmittedTests|OptionalTests/.test(entry.id)).map(entry => entry.id);
+        assert.strictEqual(skipped.length, 2);
+        const only = await client.run("tests/run", { suite, ids: skipped }, {});
+        assert.deepStrictEqual(only.phases, skipped.map(name => ({ name, status: "skipped" })));
+        assert.ok(allSkipped(only));
+        const mixed = await client.run("tests/run", { suite, ids: [id, ...skipped] }, {});
+        assert.deepStrictEqual(failedPhases(mixed), []);
+        assert.ok(!allSkipped(mixed));
+        assert.deepStrictEqual(mixed.phases.filter(phase => phase.status === "skipped"), only.phases);
+        await assert.rejects(client.run("tests/run", { suite, selectors: ["ExtraTests", "MissingTests"] }, {}));
+    } finally {
+        await client.dispose();
+        fs.rmSync(folder, { recursive: true, force: true });
     }
 });

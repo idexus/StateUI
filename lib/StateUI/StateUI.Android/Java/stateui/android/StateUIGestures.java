@@ -59,11 +59,11 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
 
     /**
      * Whether the element is a layout a hand moves - each finger on it told to the Swift host, which reads them as
-     * one hand and says whether the layout has it - and a wheel; whether it has it, and the hand's speed.
+     * one hand and says whether the layout has it - and a wheel; whether it has it, and the hand's velocity.
      */
     private boolean hand;
     private boolean handTaking;
-    private VelocityTracker handSpeed;
+    private VelocityTracker handVelocityTracker;
 
     /** Where the touch went down, on the screen: a moving view moves where its own touches are. */
     private float downX;
@@ -81,9 +81,9 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
     private boolean cancelling;
 
     /** Whether the view took a long press in the touch under way: its lift is no tap. */
-    private boolean held;
+    private boolean longPressed;
 
-    /** Whether the press as a button was called off in the touch under way - a second finger, a pinch, a hold. */
+    /** Whether the press as a button was called off in the touch under way - a second finger, a pinch, a long press. */
     private boolean pressCalledOff;
 
     /** Where the pinch under way was last centered, in points of the view: where it ends. */
@@ -122,7 +122,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
         cancelling = event.getActionMasked() == MotionEvent.ACTION_CANCEL;
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
             pinched = false;
-            held = false;
+            longPressed = false;
         }
         boolean wasPinched = pinched;
         if (pinch) scale.onTouchEvent(event);
@@ -136,7 +136,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
                 downX = event.getRawX();
                 downY = event.getRawY();
                 moved = false;
-                if (pointer) report(PRESSED, 0, event.getX() / density, event.getY() / density, 0);
+                if (pointer) pointed(PRESSED, event);
                 ViewParent parent = host.getParent();
                 if (parent != null && (drags || pinch)) parent.requestDisallowInterceptTouchEvent(true);
                 if (drags) {
@@ -147,7 +147,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
                 break;
             case MotionEvent.ACTION_MOVE:
                 if (Math.hypot(event.getRawX() - downX, event.getRawY() - downY) > slop) moved = true;
-                if (pointer) report(MOVED, 0, event.getX() / density, event.getY() / density, 0);
+                if (pointer) pointed(MOVED, event);
                 if (pressing && !pinching && event.getPointerCount() == 1 && press(MOVE, event) && !dragging) {
                     dragging = true;
                     cancelOwn(event);
@@ -155,10 +155,10 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
                 if (hand) handReport(event);
                 break;
             case MotionEvent.ACTION_UP:
-                if (pointer) report(RELEASED, 0, event.getX() / density, event.getY() / density, 0);
+                if (pointer) pointed(RELEASED, event);
                 if (pressing) press(LET_GO, event);
                 if (hand) handReport(event);
-                if (!moved && !pinched && !held && countsTaps) tap(event);
+                if (!moved && !pinched && !longPressed && countsTaps) tap(event);
                 pressing = false;
                 dragging = false;
                 break;
@@ -186,8 +186,8 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) pressCalledOff = false;
         if (pressCalledOff) return false;
-        // A second finger, a pinch or a hold calls the press off: no tap, however still the touch ends.
-        if (action == MotionEvent.ACTION_POINTER_DOWN || pinched || held) {
+        // A second finger, a pinch or a long press calls the press off: no tap, however still the touch ends.
+        if (action == MotionEvent.ACTION_POINTER_DOWN || pinched || longPressed) {
             pressCalledOff = true;
             report(BUTTON_PRESS, CANCELLED, event.getX() / density, event.getY() / density, 1);
             return false;
@@ -207,9 +207,20 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
         return true;
     }
 
+    /**
+     * The pointer pressed to the view, moved over it or let go, at its point of the view in points, and whether a finger
+     * is it - no mouse, no pen: the host layer hears a finger hover over nothing.
+     */
+    private void pointed(int kind, MotionEvent event) {
+        int tool = event.getToolType(0);
+        boolean finger = tool != MotionEvent.TOOL_TYPE_MOUSE && tool != MotionEvent.TOOL_TYPE_STYLUS
+            && tool != MotionEvent.TOOL_TYPE_ERASER;
+        report(kind, 0, event.getX() / density, event.getY() / density, finger ? 1 : 0);
+    }
+
     /** The view took a long press in the touch under way. */
-    void held() {
-        held = true;
+    void longPressed() {
+        longPressed = true;
     }
 
     /** Whether the element listens for any of the user's input. */
@@ -261,17 +272,23 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
 
     /**
      * Each finger on a layout a hand moves, told as it goes down, moves and lifts - where it stands on the screen and
-     * in the view, in points - the last as it lets go with the hand's speed: the Swift host reads them as one hand and
-     * says whether the layout has it, which then takes the rest of the touch - the parent may intercept it no more,
-     * and the view's own press is called off.
+     * in the view, in points - the last as it lets go with the hand's velocity: the Swift host reads them as one hand
+     * and says whether the layout has it, which then takes the rest of the touch - the parent may intercept it no
+     * more, and the view's own press is called off.
      */
     private void handReport(MotionEvent event) {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
-            if (handSpeed != null) handSpeed.recycle();
-            handSpeed = VelocityTracker.obtain();
+            if (handVelocityTracker != null) handVelocityTracker.recycle();
+            handVelocityTracker = VelocityTracker.obtain();
         }
-        if (handSpeed != null) handSpeed.addMovement(event);
+        if (handVelocityTracker != null) {
+            // The velocity is read where the finger stands on the screen: a view the hand moves moves under it.
+            MotionEvent onScreen = MotionEvent.obtain(event);
+            onScreen.offsetLocation(event.getRawX() - event.getX(), event.getRawY() - event.getY());
+            handVelocityTracker.addMovement(onScreen);
+            onScreen.recycle();
+        }
         boolean had = handTaking;
         switch (action) {
             case MotionEvent.ACTION_DOWN:
@@ -288,17 +305,17 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
-                float speedX = 0, speedY = 0;
-                if (handSpeed != null) {
-                    handSpeed.computeCurrentVelocity(1000);
-                    speedX = handSpeed.getXVelocity() / density;
-                    speedY = handSpeed.getYVelocity() / density;
-                    handSpeed.recycle();
-                    handSpeed = null;
+                float velocityX = 0, velocityY = 0;
+                if (handVelocityTracker != null) {
+                    handVelocityTracker.computeCurrentVelocity(1000);
+                    velocityX = handVelocityTracker.getXVelocity() / density;
+                    velocityY = handVelocityTracker.getYVelocity() / density;
+                    handVelocityTracker.recycle();
+                    handVelocityTracker = null;
                 }
                 int phase = action == MotionEvent.ACTION_UP ? LET_GO : TAKEN;
                 for (int index = 0; index < event.getPointerCount(); index++) {
-                    handTaking = finger(event, index, phase, speedX, speedY);
+                    handTaking = finger(event, index, phase, velocityX, velocityY);
                 }
                 break;
             default:
@@ -311,13 +328,13 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
         }
     }
 
-    /** The finger of `event` at `index`, at `phase`, lifting at a speed: whether the layout has the hand now. */
-    private boolean finger(MotionEvent event, int index, int phase, float speedX, float speedY) {
+    /** The finger of `event` at `index`, at `phase`, lifting at a velocity: whether the layout has the hand now. */
+    private boolean finger(MotionEvent event, int index, int phase, float velocityX, float velocityY) {
         float offsetX = event.getRawX() - event.getX(), offsetY = event.getRawY() - event.getY();
         return StateUIHost.finger(
             view, phase, event.getPointerId(index), (event.getX(index) + offsetX) / density,
-            (event.getY(index) + offsetY) / density, event.getX(index) / density, event.getY(index) / density, speedX,
-            speedY);
+            (event.getY(index) + offsetY) / density, event.getX(index) / density, event.getY(index) / density, velocityX,
+            velocityY);
     }
 
     /** Follows the pointer hovering over the view - a mouse's, a stylus's; it takes nothing. */

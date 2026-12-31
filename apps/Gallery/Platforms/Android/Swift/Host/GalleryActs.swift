@@ -8,7 +8,7 @@ import StateUIAndroid
 
 // listing: InteropActsSample.Android.swift
 /// The acts the gallery performs on this head: its log and its battery, asked of the device through the gallery's
-/// own Java, com.stateui.gallery.GalleryDevice.
+/// own Java, dev.stateui.gallery.GalleryDevice.
 enum GalleryActs {
     /// Registers each act with the host. Said once, as the library loads.
     @MainActor
@@ -38,7 +38,7 @@ enum GalleryActs {
         return (reading[0], reading[1] != 0)
     }
 
-    @MainActor private static let device = Java.findClass("com/stateui/gallery/GalleryDevice")
+    @MainActor private static let device = Java.findClass("dev/stateui/gallery/GalleryDevice")
     @MainActor private static let log = Java.staticMethod(device, "log", "(Ljava/lang/String;)V")
     @MainActor private static let batteryNow = Java.staticMethod(device, "battery", "(Landroid/content/Context;)[D")
 }

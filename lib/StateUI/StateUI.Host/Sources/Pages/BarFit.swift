@@ -4,9 +4,9 @@
 @_spi(Host) import StateUI
 
 /// Which of a bar's groups of actions stand on it, where the host measures its bar itself - the same on every such
-/// host: all of them around the title in the bar's middle; else around a title taking the room they leave; else the
-/// first in reading order while they fit, the rest behind the bar's More, ahead of what stands there anyway - as the
-/// platforms' own bars keep their first items.
+/// host: all of them around the title in the bar's middle, unless it stands at the bar's start; else around a title
+/// taking the room they leave; else the first in reading order while they fit, the rest behind the bar's More, ahead
+/// of what stands there anyway - as the platforms' own bars keep their first items.
 /// Design: docs/design/host/pages.md#a-bar-with-no-room
 @_spi(Host) public enum BarFit {
     /// How the title stands among the actions.
@@ -34,10 +34,12 @@
 
     /// The first standing of a bar of `groups` that `fits` - the host trying each on its bar - in the rule's order:
     /// every group around the title centered, then around the title between, one group fewer each time; none of
-    /// them where nothing fits.
-    public static func standing(groups: Int, fits: (Standing) -> Bool) -> Standing {
+    /// them where nothing fits. A title at the bar's start (`position`) is never centered.
+    public static func standing(
+        groups: Int, title position: TitlePosition = .automatic, fits: (Standing) -> Bool
+    ) -> Standing {
         let all = Standing(groups: groups, title: .centered)
-        if fits(all) { return all }
+        if position == .automatic, fits(all) { return all }
         for count in stride(from: groups, to: 0, by: -1) {
             let between = Standing(groups: count, title: .between)
             if fits(between) { return between }

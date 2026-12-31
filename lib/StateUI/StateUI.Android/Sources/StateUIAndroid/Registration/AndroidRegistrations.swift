@@ -14,7 +14,6 @@ enum AndroidRegistrations {
 
         text(registry)
         buttons(registry)
-        links(registry)
         toggles(registry)
         pickers(registry)
         dates(registry)
@@ -25,6 +24,7 @@ enum AndroidRegistrations {
         shapes(registry)
         drawing(registry)
         indicators(registry)
+        toolbars(registry)
         web(registry)
         items(registry)
         shared(registry)
@@ -32,7 +32,7 @@ enum AndroidRegistrations {
         return registry
     }()
 
-    /// The acts this host performs, whichever element each is aimed at: every host's (`HostActs.performed`), the
+    /// The acts this host performs, whichever element each is on: every host's (`HostActs.performed`), the
     /// files (`HostActs.files`) and its own elements' acts; the host layer's performer (`HostActPerformer`) answers
     /// exactly these, and refuses every other by name.
     static let acts: [any ContractMember] = HostActs.performed + HostActs.files + HostActs.network + [
@@ -51,6 +51,7 @@ enum AndroidRegistrations {
         registry.everyElementTakesDroppedFiles()
         registry.everyElementTakesItsPlace()
         registry.everyElementIsDrawnOverItsPlace()
+        registry.everyElementEntersByItsTransition()
         registry.everyElementRealizes(VisualElementContract.opacity)
         registry.everyElementRealizes(VisualElementContract.isVisible)
         registry.everyElementRealizes(EnabledElementContract.isEnabled)

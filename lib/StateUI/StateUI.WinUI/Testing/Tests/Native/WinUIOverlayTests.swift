@@ -18,16 +18,15 @@ private struct OverlaidPage: View {
     var body: some View {
         let (menus, windows, window) = (self.menus, self.windows, self.window)
         return Button("Beneath")
-            .horizontalAlignment(.fill)
-            .verticalAlignment(.fill)
+            .alignment(horizontal: .fill, vertical: .fill)
             .menuBar {
-                if menus.wrappedValue { Menu("File") { MenuItem("New") } }
+                if menus.wrappedValue { Menu("File") { Button("New") } }
             }
             .onCreated { windows.values.append(window) }
     }
 }
 
-/// The overlaid page presenting a sheet of a label while `shows`.
+/// The overlaid page presenting a sheet of a text while `shows`.
 @MainActor
 private func sheetsOver(_ shows: State<Bool>, menus: State<Bool>, windows: Received<WindowSession>) -> some View {
     OverlaidPage(menus: menus, windows: windows)
@@ -40,7 +39,7 @@ final class WinUIOverlayTests: XCTestCase {
     func testTheWindowsOverlayStandsOverItsPageLettingAClickBesideItThrough() throws {
         try onUIThread {
             let (sheets, menus, windows) = (State(wrappedValue: false), State(wrappedValue: false), Received<WindowSession>())
-            let host = WinUIRenderer.running { sheetsOver(sheets, menus: menus, windows: windows) }
+            let host = WinUIRuntime.running { sheetsOver(sheets, menus: menus, windows: windows) }
             let window = try XCTUnwrap(host.window)
             let session = try XCTUnwrap(windows.values.last)
             defer { session.debugInspector = nil }
@@ -78,7 +77,7 @@ final class WinUIOverlayTests: XCTestCase {
     func testTheChromeStandingAgainLeavesTheSheetsAndTheOverlay() throws {
         try onUIThread {
             let (sheets, menus, windows) = (State(wrappedValue: true), State(wrappedValue: false), Received<WindowSession>())
-            let host = WinUIRenderer.running { sheetsOver(sheets, menus: menus, windows: windows) }
+            let host = WinUIRuntime.running { sheetsOver(sheets, menus: menus, windows: windows) }
             let window = try XCTUnwrap(host.window)
             let session = try XCTUnwrap(windows.values.last)
             defer { session.debugInspector = nil }

@@ -3,7 +3,8 @@
 
 #if canImport(AppKit)
 import Foundation
-import StateUITooling
+@testable import StateUITooling
+import StateUIToolingProtocol
 import XCTest
 
 final class UIKitBundleTests: XCTestCase {
@@ -34,6 +35,87 @@ final class UIKitBundleTests: XCTestCase {
             application: application, name: "Notes", product: "NotesUIKit", binaries: binaries,
             identity: ApplicationFile(identifier: "pl.example.notes", version: "2.1", build: 9, name: "My Notes"),
             minimumSystem: "26.4", platform: platform, work: root.appendingPathComponent("work"))
+    }
+
+    /// A large executable can be checked even when no external inspector is on the search path.
+    func testALargeImageNeedsNoExternalLibraryInspector() throws {
+        let bundle = try bundle()
+        let program = bundle.binaries.appendingPathComponent(bundle.product)
+        let file = try FileHandle(forWritingTo: program)
+        try file.truncate(atOffset: 512 * 1024 * 1024)
+        try file.close()
+        let path = ProcessInfo.processInfo.environment["PATH"]
+        TestEnvironment.set("PATH", bundle.binaries.path)
+        defer { TestEnvironment.set("PATH", path) }
+        try UIKitLibraries.verify(program, in: bundle.binaries, platform: nil)
+    }
+
+    /// A truncated command table or an invalid string offset cannot hide a dependency.
+    func testAMalformedImageStopsAssembly() throws {
+        let bundle = try bundle()
+        let program = bundle.binaries.appendingPathComponent(bundle.product)
+        for size: UInt32 in [0, 8, 16, 32] {
+            let words: [UInt32] = [0xfeedfacf, 0x0100000c, 0, 2, 1, 16, 0, 0, 0x8000001c, size, 16, 0]
+            try words.withUnsafeBytes { try Data($0).write(to: program) }
+            XCTAssertThrowsError(try UIKitLibraries.verify(program, in: bundle.binaries, platform: nil)) { error in
+                XCTAssertEqual((error as? ToolingError)?.code, .toolFailed)
+            }
+        }
+    }
+
+    /// Two assemblies from one build each carry a loadable chain of libraries. A missing link stops assembly.
+    func testAReusedBuildSuppliesEveryLinkedLibraryAtAssembly() async throws {
+        var bundle = try bundle()
+        bundle.application = bundle.binaries
+        bundle.product = "StateUIUIKitTests"
+        let source = bundle.binaries.appendingPathComponent("source.c")
+        func compile(_ code: String, to product: String, linking: [String] = [], flags: [String] = []) async throws {
+            try code.write(to: source, atomically: true, encoding: .utf8)
+            let library = product.hasSuffix(".dylib") ? ["-dynamiclib", "-install_name", "@rpath/" + product] : []
+            try await ToolStep.run(.name("xcrun"), ["clang", source.path, "-o", bundle.binaries.appendingPathComponent(product).path]
+                + library + flags + linking.map { bundle.binaries.appendingPathComponent($0).path })
+        }
+        let core = "libStateUI.dylib", host = "libStateUIUIKit.dylib"
+        try await compile("int value(void) { return 0; }", to: core)
+        try await compile("int value(void); int show(void) { return value(); }", to: host, linking: [core])
+        let main = "int show(void); int main(void) { return show(); }"
+        try await compile(main, to: bundle.product, linking: [host])
+        do {
+            _ = try await bundle.assemble(in: bundle.work.appendingPathComponent("no-path"), signing: .none)
+            XCTFail("Accepted a product linked without the bundle's search path")
+        } catch let error as ToolingError {
+            XCTAssertEqual(error.code, .toolFailed)
+            XCTAssertTrue(error.message.contains("@executable_path/Frameworks"), error.message)
+        }
+        let platform = bundle.work.appendingPathComponent("Platform")
+        try FileManager.default.createDirectory(at: platform, withIntermediateDirectories: true)
+        let support = "libTestSupport.dylib"
+        try await compile("int support(void) { return 0; }", to: support)
+        let flags = UIKitLibraries.linkerArguments + ["-Xlinker", "-rpath", "-Xlinker", platform.path]
+        try await compile("int support(void); int show(void); int main(void) { return show() + support(); }",
+                          to: bundle.product, linking: [host, support], flags: flags)
+        try FileManager.default.moveItem(at: bundle.binaries.appendingPathComponent(support), to: platform.appendingPathComponent(support))
+        bundle.platformLibraries = platform
+
+        for staging in ["phone", "tablet"] {
+            let folder = try await bundle.assemble(in: bundle.work.appendingPathComponent(staging), signing: .adHoc)
+            let program = folder.appendingPathComponent(bundle.product)
+            XCTAssertTrue(try MachOLibraries(program).paths.contains("@executable_path/Frameworks"), staging)
+            for name in [core, host] {
+                XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("Frameworks/" + name).path), name)
+            }
+            try await ToolStep.run(.path(program.path), [])
+        }
+        for name in [core, host] {
+            try FileManager.default.removeItem(at: bundle.binaries.appendingPathComponent(name))
+            do {
+                _ = try await bundle.assemble(in: bundle.work.appendingPathComponent("missing-" + name), signing: .none)
+                XCTFail("Assembled a bundle without " + name)
+            } catch let error as ToolingError {
+                XCTAssertEqual(error.code, .toolFailed)
+                XCTAssertTrue(error.message.contains(name), error.message)
+            }
+        }
     }
 
     /// The bundle holds the head, its libraries in `Frameworks`, the pictures drawn three times over, the icon

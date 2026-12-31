@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A BINDING CONVERTED ON ITS WAY TO A CONTROL: a second state the host
-// carries, worked out from the first by an engine the differ writes, and - with
-// a way back - worked back from a report. Held here end to end: the derived
-// image, the engines each way, the one object across renders, and the read at
-// build that makes a body a reader of the sources.
+// carries, its destination worked out from the first's by the board's graph of
+// conversions, and - with a way back - worked back from a write into it. Held
+// here end to end: the derived image, the way out and the way back, the one
+// object across renders, and the read at build that makes a body a reader of
+// the sources.
 
 import XCTest
 @_spi(Host) @testable import StateUI
@@ -254,19 +255,19 @@ final class ConversionTests: XCTestCase {
         XCTAssertEqual(seen.storages, before, "each parent kept its derived state as the parents changed places")
     }
 
-    /// The journey a converted slider walks, read off its image.
+    /// The channel lanes a converted slider walks, read off its image.
     private func destination(of number: Int32) -> Double? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
         let board = Renderer.shared.board
 
-        return JourneyLanes<Double>(carried: board.read(image, lanes: JourneyLanes<Double>.lanes))?.destination
+        return ChannelLanes<Double>(carried: board.read(image, lanes: ChannelLanes<Double>.lanes))?.destination
     }
 
     /// A converted binding is a second state the host carries: the control is
-    /// tied to the DERIVED image, the forward engine settles it from the
-    /// source, a report on it comes back through the way back, and a write to
-    /// the source goes forward again.
+    /// tied to the DERIVED image, its destination worked out from the source's,
+    /// a report on it comes back through the way back, and a write to the
+    /// source is worked out forward again.
     func testAConvertedBindingIsASecondStateTheHostCarries() throws {
         let volume = State(wrappedValue: 0.2)
         let renders = Renders()
@@ -390,13 +391,13 @@ final class ConversionTests: XCTestCase {
         let renders = Renders()
 
         let first = renders.render(Chained(volume: volume, builds: builds).node)
-        XCTAssertEqual(first.props[.text], .string("20%"))
+        XCTAssertEqual(first.properties[.text], .string("20%"))
 
         volume.wrappedValue = 0.75
         let patch = renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(builds.count, 2, "the body read the first source through the chain")
-        XCTAssertEqual(patch.props[.text], .string("75%"), "and read the chain afresh")
+        XCTAssertEqual(patch.properties[.text], .string("75%"), "and read the chain afresh")
     }
 
     /// A report on the last of a chain comes back through every link to the first source.
@@ -454,22 +455,17 @@ final class ConversionTests: XCTestCase {
     /// derived state, and nothing the derived state keeps holds the source.
     func testAConversionNobodyReadLetsItsSourceGo() {
         weak var held: AnyObject?
-        weak var heldByJourney: AnyObject?
         do {
             let source = State(wrappedValue: 0.2)
             held = source.storage
             _ = source.projectedValue.convert { $0 * 100 }
-
-            let moving = State(wrappedValue: 0.2)
-            heldByJourney = moving.storage
-            _ = moving.projectedValue.journey.convert { $0.value * 100 }
         }
         XCTAssertNil(held, "a conversion nobody read kept its source")
-        XCTAssertNil(heldByJourney, "a journey's conversion nobody read kept its source")
     }
 
     /// `.multi` reads several states as one, in the order they are named -
-    /// the same engine, written at the call site the way a control reads.
+    /// one conversion of several sources, written at the call site the way a
+    /// control reads.
     func testMultiReadsSeveralStatesAsOne() throws {
         let info = State(wrappedValue: "width")
         let value = State(wrappedValue: 3.0)
@@ -501,8 +497,23 @@ final class ConversionTests: XCTestCase {
         XCTAssertEqual(words(), "height = 8", "including the first one")
     }
 
-    /// Ten is the last arity `.multi` is written out for, and it reads like
-    /// the two-state one: the arguments arrive in the order they were named.
+    /// SOURCES OF THEIR OWN TYPES, AS MANY AS NAMED: the closure's arguments arrive in the types the states were
+    /// declared with, in the order named, and the result's type is the one the control takes.
+    func testMultiTakesSourcesOfTheirOwnTypes() throws {
+        let (name, width) = (State(wrappedValue: "Panel"), State(wrappedValue: 120.0))
+        let (place, shown) = (State(wrappedValue: Point(x: 1, y: 2)), State(wrappedValue: true))
+
+        let patch = Renders().render(
+            Text(Binding.multi(name.projectedValue, width.projectedValue, place.projectedValue, shown.projectedValue)
+                .convert { name, width, place, shown in "\(name) \(Int(width)) \(Int(place.x)),\(Int(place.y)) \(shown)" })
+                .node)
+
+        let number = try XCTUnwrap(patch.driven?[.text]?.state)
+        let image = try XCTUnwrap(Renderer.shared.storage(of: number))
+        XCTAssertEqual(String(carried: Renderer.shared.board.read(image, lanes: 0)), "Panel 120 1,2 true")
+    }
+
+    /// Ten states read like two: the arguments arrive in the order they were named.
     func testMultiReadsAsManyAsTenStates() throws {
         let first = State(wrappedValue: 1.0)
         let rest = (0 ..< 9).map { _ in State(wrappedValue: 1.0) }
@@ -553,9 +564,9 @@ final class ConversionTests: XCTestCase {
         XCTAssertFalse(value.storage.readAtBuild, "and so is the second")
     }
 
-    /// The way back is the host's reports alone: what the application writes goes forward and stays as written,
-    /// however the conversion rounds it on the way - only a report comes back.
-    func testTheApplicationsWriteIsNotWorkedBack() throws {
+    /// The way back runs for a write into the result alone: what the application writes to the source is worked
+    /// out forward and stays as written, however the conversion rounds it on the way - a report comes back.
+    func testAWriteToTheSourceIsNotWorkedBack() throws {
         let volume = State(wrappedValue: 0.2)
         let renders = Renders()
 
@@ -690,8 +701,8 @@ final class ConversionTests: XCTestCase {
     /// conversions of them.
     func testAReportTwoSourcesRefuseTogetherLandsOnNeither() throws {
         for converted in [false, true] {
-            let record = SceneRecord(id: converted ? "converted" : "direct", declaration: 0)
-            let kind = KeyName("conversion.document")
+            let record = OpenScene(id: converted ? "converted" : "direct", declaration: 0)
+            let kind = InternedName("conversion.document")
             record.open(kind, value: AnyHashable(1.0), text: "1")
             record.open(kind, value: AnyHashable(2.0), text: "2")
             let (a, b) = (record.windowValue(record.windows[0], as: Double.self), record.windowValue(record.windows[1], as: Double.self))
@@ -719,11 +730,11 @@ final class ConversionTests: XCTestCase {
         }
     }
 
-    /// A report that does not land leaves a source it never wrote as it stands - a journey on its way keeps its law
-    /// and its way - and puts a source it wrote back whole, the journey it was on included.
-    func testAReportNotLandingLeavesEachJourneyAsItStood() throws {
-        let record = SceneRecord(id: "journeys", declaration: 0)
-        let kind = KeyName("conversion.journey")
+    /// A report that does not land leaves a source it never wrote as it stands - a movement on its way keeps its law
+    /// and its way - and puts a source it wrote back whole, the movement it was on included.
+    func testAReportNotLandingLeavesEachChannelAsItStood() throws {
+        let record = OpenScene(id: "channels", declaration: 0)
+        let kind = InternedName("conversion.channel")
         record.open(kind, value: AnyHashable(1.0), text: "1")
         record.open(kind, value: AnyHashable(2.0), text: "2")
         let (a, b) = (record.windowValue(record.windows[0], as: Double.self), record.windowValue(record.windows[1], as: Double.self))
@@ -737,20 +748,20 @@ final class ConversionTests: XCTestCase {
         let number = try XCTUnwrap(patch.children.last?.driven?[.value]?.state)
         let board = Renderer.shared.board
         board.cycle(now: 0, reducesMotion: false)
-        a.projectedValue.journey.snap(to: 5)
-        _ = a.projectedValue.journey.move(to: 1, .eased(.seconds(1), curve: .linear))
-        b.projectedValue.journey.snap(to: 0)
-        _ = b.projectedValue.journey.move(to: 2, .eased(.seconds(2), curve: .linear))
-        let before = try (XCTUnwrap(a.storage.journeyLanes), XCTUnwrap(b.storage.journeyLanes))
+        a.projectedValue.land(5)
+        _ = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
+        b.projectedValue.land(0)
+        _ = try XCTUnwrap(b.projectedValue.motionChannel).move(to: 2, .eased(.seconds(2), curve: .linear))
+        let before = try (XCTUnwrap(a.storage.channelLanes), XCTUnwrap(b.storage.channelLanes))
 
         dragged(number, to: 33)
         board.cycle(now: 16, reducesMotion: false)
 
-        let after = try (XCTUnwrap(a.storage.journeyLanes), XCTUnwrap(b.storage.journeyLanes))
+        let after = try (XCTUnwrap(a.storage.channelLanes), XCTUnwrap(b.storage.channelLanes))
         XCTAssertEqual(record.windows.compactMap { $0.value?.base as? Double }, [1, 2], "neither window moved")
         for (name, was, now) in [("written", before.0, after.0), ("never written", before.1, after.1)] {
             XCTAssertEqual(now.destination, was.destination, name)
-            XCTAssertEqual(now.motion, was.motion, "\(name): the law it travelled under")
+            XCTAssertEqual(now.law, was.law, "\(name): the law it travelled under")
             XCTAssertEqual(now.value, was.value, name)
             XCTAssertEqual(now.velocity, was.velocity, name)
         }
@@ -761,8 +772,8 @@ final class ConversionTests: XCTestCase {
     func testARefusedReportLeavesWhatWaitedBeforeItToBePublished() throws {
         var published: [UInt64?] = []
         for refused in [false, true] {
-            let record = SceneRecord(id: "waiting \(refused)", declaration: 0)
-            let kind = KeyName("conversion.waiting")
+            let record = OpenScene(id: "waiting \(refused)", declaration: 0)
+            let kind = InternedName("conversion.waiting")
             record.open(kind, value: AnyHashable(1.0), text: "1")
             record.open(kind, value: AnyHashable(2.0), text: "2")
             let (a, b) = (record.windowValue(record.windows[0], as: Double.self), record.windowValue(record.windows[1], as: Double.self))
@@ -777,12 +788,13 @@ final class ConversionTests: XCTestCase {
             let board = Renderer.shared.board
             board.cycle(now: 0, reducesMotion: false)
             _ = board.dirty()
-            let number = try XCTUnwrap(a.storage.carryAsJourney()?.number)
+            let number = try XCTUnwrap(a.storage.channelImage()?.number)
 
-            _ = a.projectedValue.journey.move(to: 1, .eased(.seconds(1), curve: .linear))
+            _ = try XCTUnwrap(a.projectedValue.motionChannel).move(to: 1, .eased(.seconds(1), curve: .linear))
             if refused {
-                sum.storage.settle(6, asking: false)
-                XCTAssertEqual(conversion.back?(), false, "two windows of a kind asked for one value")
+                guard case .refused = conversion.writeBack(6.0, origin: .user) else {
+                    return XCTFail("two windows of a kind asked for one value")
+                }
             }
             board.cycle(now: 16, reducesMotion: false)
             published.append(board.dirty().first { $0.number == number }?.mask)
@@ -830,13 +842,102 @@ final class ConversionTests: XCTestCase {
 
         let first = renders.render(Percent(volume: volume, builds: builds).node)
 
-        XCTAssertEqual(first.props[.text], .string("20%"))
+        XCTAssertEqual(first.properties[.text], .string("20%"))
         XCTAssertEqual(builds.count, 1)
 
         volume.wrappedValue = 0.75
         let patch = renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(builds.count, 2, "the body read the source through the conversion")
-        XCTAssertEqual(patch.props[.text], .string("75%"), "and read the converted value afresh")
+        XCTAssertEqual(patch.properties[.text], .string("75%"), "and read the converted value afresh")
+    }
+
+    /// Overlapping fields accept one compatible proposal, and an incompatible pair commits nothing to any owner.
+    func testOverlappingFieldsCommitTogetherOrLeaveEveryOwnerUntouched() {
+        let record = State(AliasedRecord())
+        let other = State(1.0)
+        let pair = Binding<Double>.multi(record.projectedValue.amount, record.projectedValue.alias)
+            .convert({ _, alias in alias }, back: { amount in (amount < 0 ? amount + 1 : amount, amount) })
+        let value = Binding<Double>.multi(pair, other.projectedValue)
+            .convert({ $0 + $1 }, back: { ($0 / 2, $0 / 2) })
+        var kept: [Double] = []
+        var otherWrites: [Double] = []
+        record.storage.keep = { kept.append($0.amount) }
+        other.storage.keep = { otherWrites.append($0) }
+
+        value.wrappedValue = 12
+        XCTAssertEqual(kept, [6])
+        XCTAssertEqual(otherWrites, [6])
+
+        value.wrappedValue = -8
+        XCTAssertEqual(kept, [6])
+        XCTAssertEqual(otherWrites, [6])
+        XCTAssertEqual(record.wrappedValue.amount, 6)
+        XCTAssertEqual(other.wrappedValue, 6)
+        XCTAssertEqual(value.wrappedValue, 12)
+    }
+
+    /// A read-only branch makes the combined channel refuse a movement before the writable branch takes a value.
+    func testAReadOnlyBranchRefusesTheWholeMovement() throws {
+        let left = State(2.0)
+        let right = State(3.0)
+        let readOnly = right.projectedValue.convert { $0 * 2 }
+        let sum = Binding<Double>.multi(left.projectedValue, readOnly)
+            .convert({ $0 + $1 }, back: { ($0 / 2, $0 / 2) })
+        let renders = Renders()
+        renders.render(Rectangle().width(sum).node)
+
+        let channel = try XCTUnwrap(sum.motionChannel)
+        let run = try channel.move(to: 20, .eased(.seconds(1)))
+        XCTAssertEqual(run.resultSoFar, .notStarted(.readOnlyConversion))
+        XCTAssertEqual(left.wrappedValue, 2)
+        XCTAssertEqual(right.wrappedValue, 3)
+        XCTAssertEqual(sum.wrappedValue, 8)
+        withExtendedLifetime(renders) {}
+    }
+
+    /// Writing a field of a converted result preserves the current sibling without registering the writer as a reader.
+    func testWritingAConvertedFieldCreatesNoReadDependency() {
+        let point = State(Point(x: 3, y: 7))
+        let converted = point.projectedValue.convert({ $0 }, back: { $0 })
+        point.wrappedValue.y = 9
+
+        let (_, reads) = ReadScope.collect { converted.x.wrappedValue = 5 }
+
+        XCTAssertEqual(point.wrappedValue, Point(x: 5, y: 9))
+        XCTAssertTrue(reads.isEmpty, "the field write subscribed its caller to the conversion or its source")
+    }
+
+    /// A command on a detached result invokes no inverse even after a new consumer attaches to the conversion.
+    func testAStaleConvertedChannelDoesNotInvokeTheWayBack() throws {
+        let source = State(2.0)
+        var proposed: [Double] = []
+        let result = source.projectedValue.convert({ $0 * 2 }, back: {
+            proposed.append($0)
+            return $0 / 2
+        })
+        let renders = Renders()
+        let shown = { stack([Rectangle().width(result).node], id: "root") }
+        renders.render(shown())
+        let previous = try XCTUnwrap(result.motionChannel)
+        renders.render(stack([], id: "root"))
+        XCTAssertNil(result.motionChannel)
+        renders.render(shown())
+
+        XCTAssertEqual(try previous.move(to: 10).resultSoFar, .notStarted(.noConsumer))
+        XCTAssertTrue(proposed.isEmpty)
+        XCTAssertEqual(source.wrappedValue, 2)
+
+        try XCTUnwrap(result.motionChannel).move(to: 12)
+        XCTAssertEqual(proposed, [12])
+        XCTAssertEqual(source.wrappedValue, 6)
+    }
+}
+
+private struct AliasedRecord {
+    var amount = 1.0
+    var alias: Double {
+        get { amount }
+        set { amount = newValue }
     }
 }

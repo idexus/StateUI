@@ -14,9 +14,9 @@
     /// on its page, in the order the page is written - a page inside it read by none but itself - in sight and
     /// enabled; nil where its return says no Next, and past the last.
     public static func after(_ field: MountedElement) -> MountedElement? {
-        guard field.value(.submitLabel).flatMap(SubmitLabel.init(propValue:)) == .next else { return nil }
+        guard field.value(.submitLabel).flatMap(SubmitLabel.init(memberValue:)) == .next else { return nil }
         var page = field
-        while page.type != .page, let parent = page.parent { page = parent }
+        while page.type != .page, !page.isArrangement, let parent = page.parent { page = parent }
         var passed = false
         return first(under: page) { each in
             if each === field {
@@ -31,7 +31,7 @@
     private static func first(under element: MountedElement, meeting meets: (MountedElement) -> Bool)
         -> MountedElement?
     {
-        for child in element.children where child.type != .page {
+        for child in element.held where child.type != .page && !child.isArrangement {
             if meets(child) { return child }
             if let found = first(under: child, meeting: meets) { return found }
         }

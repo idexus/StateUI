@@ -14,6 +14,6 @@ final class WebVocabularyTests: XCTestCase {
     /// Every case of every closed vocabulary, written to each element wearing it, is taken: the page stands and the
     /// log says nothing.
     func testEveryCaseOfEveryClosedVocabularyIsTaken() throws {
-        XCTAssertEqual(try ClosedVocabularies.untaken(on: WebDriver()), [])
+        XCTAssertEqual(try ClosedVocabularyWalk.untaken(on: WebDriver()), [])
     }
 }

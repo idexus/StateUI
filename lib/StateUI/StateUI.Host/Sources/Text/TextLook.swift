@@ -8,7 +8,7 @@
 /// Design: docs/design/host/tree.md#runs-of-words
 @_spi(Host) public struct TextLook: Equatable, Sendable {
     /// The step of the platform's type ramp the words are set in.
-    public var style: TextStyle?
+    public var role: TextRole?
 
     /// The font's size in points.
     public var size: Double?
@@ -23,14 +23,14 @@
     /// upright then; given nothing, the theme's own stands.
     public var attributesGiven = false
 
-    /// The font's family.
-    public var family: String?
+    /// The font's family: one by name, the platform's own said, or its family of letters one width.
+    public var family: FontFamily?
 
     /// The words' color, as the tree gives it.
-    public var color: HostValue?
+    public var color: MemberValue?
 
     /// What stands behind the words: the run's background as a host that blurs nothing paints it.
-    public var background: HostValue?
+    public var background: MemberValue?
 
     /// The space between the letters, in points.
     public var letterSpacing = 0.0
@@ -54,6 +54,25 @@
     /// A look saying nothing: the host's own throughout.
     public init() {}
 
+    /// Whether it says any part of the words' font - a style, a size, a weight, a slant or digits, a family, words
+    /// that hold still; where it says none, the words stand in the platform's own font.
+    public var saysFont: Bool {
+        role != nil || size != nil || weight != nil || attributesGiven || family != nil || !scales
+    }
+
+    /// The family's name where a toolkit takes a family by its name: the name the tree gives; `monospaced` and
+    /// `system` - the toolkit's own names for them - for the platform's family of letters one width and for its own
+    /// font said, which stands so over a family a run's label names; nil where the look says no family.
+    /// Design: docs/design/host/tree.md#a-fonts-family
+    public func familyName(monospaced: String, system: String) -> String? {
+        switch family?.design {
+        case .named(let name): name
+        case .monospaced: monospaced
+        case .system: system
+        case nil: nil
+        }
+    }
+
     /// The space between the letters as a share of a font `size` points tall - what a toolkit spacing letters in
     /// ems takes; nothing for a size that is none.
     public func letterSpacing(inEmsOf size: Double) -> Double {
@@ -63,8 +82,8 @@
     /// Takes `other`'s font, its scaling and its color - what `TextMembers.look` reads - keeping this look's own
     /// spacing, lines and decorations.
     public mutating func adopt(fontAndColorOf other: TextLook) {
-        (style, size, weight, attributes, attributesGiven, family, color, scales) = (
-            other.style, other.size, other.weight, other.attributes, other.attributesGiven, other.family, other.color,
+        (role, size, weight, attributes, attributesGiven, family, color, scales) = (
+            other.role, other.size, other.weight, other.attributes, other.attributesGiven, other.family, other.color,
             other.scales
         )
     }
@@ -72,7 +91,7 @@
     /// This look where it says something, `other` where it says nothing: a run of words over its label's look.
     public func over(_ other: TextLook) -> TextLook {
         var look = self
-        look.style = style ?? other.style
+        look.role = role ?? other.role
         look.size = size ?? other.size
         look.weight = weight ?? other.weight
         look.attributes = attributes.isEmpty && !attributesGiven ? other.attributes : attributes
@@ -90,7 +109,7 @@
     }
 }
 
-/// One run of a label's words: the words in their case, and their own look.
+/// One run of a text's words: the words in their case, and their own look.
 @_spi(Host) public struct TextRun: Equatable, Sendable {
     /// The words.
     public let text: String
@@ -110,15 +129,15 @@ extension MountedElement {
     /// lines' height and its decorations - each nil or empty where it says nothing.
     public var textLook: TextLook {
         var look = TextLook()
-        look.style = value(.textStyle)?.enumeration.flatMap(TextStyle.init(rawValue:))
+        look.role = value(.textRole)?.enumeration.flatMap(TextRole.init(rawValue:))
         look.size = number(.fontSize)
         look.weight = value(.fontWeight)?.enumeration.flatMap(FontWeight.init(rawValue:))
         look.attributes = value(.fontAttributes)?.enumeration.map { FontAttributes(rawValue: $0) } ?? []
         look.attributesGiven = value(.fontAttributes) != nil
-        look.family = value(.fontFamily)?.name
+        look.family = value(.fontFamily).flatMap(FontFamily.init(memberValue:))
         look.color = value(.textColor)
-        look.letterSpacing = number(.tracking) ?? 0
-        look.letterSpacingGiven = value(.tracking) != nil
+        look.letterSpacing = number(.letterSpacing) ?? 0
+        look.letterSpacingGiven = value(.letterSpacing) != nil
         look.lineHeight = number(.lineHeight)
         look.decorations = value(.textDecorations)?.enumeration.map { TextDecorations(rawValue: $0) } ?? []
         look.decorationsGiven = value(.textDecorations) != nil
@@ -126,7 +145,7 @@ extension MountedElement {
         return look
     }
 
-    /// A label's spans as runs of its words, each in its case - its own, else the label's - and its look; nil
+    /// A text's spans as runs of its words, each in its case - its own, else the label's - and its look; nil
     /// where the label holds no spans.
     public var textRuns: [TextRun]? {
         guard let spans = children.first(where: { $0.type == .textSpans }) else { return nil }

@@ -15,6 +15,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
     @State private var rows = [0, 1, 2]
     @State private var next = 3
     @State private var wide = false
+    @State private var springy = false
 
     static let names = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel", "India"]
 
@@ -35,24 +36,24 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("A stack")
-                .fontSize(11)
-                .tracking(1)
+                .font(.size(11))
+                .letterSpacing(1)
                 .textColor(Palette.subtle)
 
-            VStack {
+            let stack = VStack {
                 // INSIDE these braces, because that is where `rows` is read:
                 // Add, Remove and Shuffle build this closure, and the views
                 // left standing keep their controls.
                 DebugInfoLabel()
 
-                ForEach(rows, id: \.self) { number in
+                ForEach(rows) { number in
                     ZStack {
                         Text(Self.name(of: number))
-                            .fontSize(15)
-                            .verticalAlignment(.center)
+                            .font(.size(15))
+                            .alignment(vertical: .center)
                     }
                     .style(.card)
-                    .padding(Insets(start: 12, top: 8, end: 12, bottom: 8))
+                    .padding(horizontal: 12, vertical: 8)
                     .background(Palette.raised)
                     .lineWidth(0)
                     .height(40)
@@ -60,26 +61,30 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
             }
             .spacing(6)
 
+            // A BODY FOR EVERY ROW, where asked: each comes onto its new
+            // place on a spring of its own - past it, and back - in place of
+            // the layout's motion.
+            springy ? stack.layoutBodies(.onChange(response: .milliseconds(420), damping: 0.55)) : stack
+
+            SwitchRow("Springy rows", $springy)
+                .accessibilityIdentifier("living.springy")
+
             HStack {
-                Button("Add").onClicked {
-                    rows.insert(next, at: 0)
-                    next += 1
-                }
-                .accessibilityIdentifier("living.add")
+                Button("Add", action: add)
+                    .accessibilityIdentifier("living.add")
 
-                Button("Remove").onClicked {
-                    if !rows.isEmpty { rows.removeLast() }
-                }
-                .accessibilityIdentifier("living.remove")
+                Button("Remove") { if !rows.isEmpty { rows.removeLast() } }
+                    .accessibilityIdentifier("living.remove")
 
-                Button("Shuffle").onClicked { rows.shuffle() }
+                Button("Shuffle") { rows.shuffle() }
                     .accessibilityIdentifier("living.shuffle")
             }
             .spacing(8)
+            .wraps(true)
 
             Text("A grid, its columns changing width")
-                .fontSize(11)
-                .tracking(1)
+                .font(.size(11))
+                .letterSpacing(1)
                 .textColor(Palette.subtle)
 
             // A grid whose column widths change: every child travels to its
@@ -97,25 +102,31 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
             .columnSpacing(8)
             .height(52)
 
-            Button("Widen the other end").onClicked { wide.toggle() }
+            Button("Widen the other end") { wide.toggle() }
         }
         .spacing(10)
+    }
+
+    private func add() {
+        rows.insert(next, at: 0)
+        next += 1
     }
 
     private func cell(
         _ text: String, _ color: Color, at column: Int, faded: Bool = false
     ) -> some View {
+        // A frame in its color alone: a place, not a button to press.
         ZStack {
             Text(text)
-                .fontSize(13)
-                .textColor(Palette.onBrand)
-                .horizontalAlignment(.center)
-                .verticalAlignment(.center)
+                .font(.size(13))
+                .textColor(color)
+                .alignment(horizontal: .center, vertical: .center)
         }
         .style(.card)
-        .background(color)
+        .background(.transparent)
+        .stroke(color)
+        .lineWidth(2)
         .opacity(faded ? 0.55 : 1)
-        .lineWidth(0)
         .gridColumn(column)
     }
     // listing: end
@@ -127,7 +138,12 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
                 + "example says nothing about animation: it writes "
                 + "`rows.insert(…)`, and the layout works out where everything "
                 + "belongs the same way it would if nothing moved.")
-                .fontSize(12)
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Text("Springy rows gives every row of the stack a body: it comes onto its new place on a spring, a "
+                + "little past it and back, where the rows otherwise slide under the layout's own motion.")
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("The grid is the same thing one level up. Its columns change "
@@ -135,43 +151,62 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
                 + "is given is somewhere it travels to. A view that ARRIVES "
                 + "fades in; one that leaves goes at once and the gap closes "
                 + "behind it.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A layout's own SIZE changing is different, and deliberately: "
                 + "drag the window and the children track it exactly, because a "
                 + "resize is something a user is doing rather than something "
                 + "the interface decided.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
     }
 }
 
-/// A button whose words lengthen: its box grows, and the longer words show
-/// once it holds them.
+/// Words that change while their box travels: they show at once, laid out
+/// where the box is going, the box growing its own size around them.
 private struct GrowingWords: ExampleContent {
     // listing: GrowingWords
     @State private var long = false
+    @State private var bold = false
+    @State private var wide = false
 
     var body: some View {
         VStack {
-            // The box travels to the width the new words take; they show as
-            // it arrives, never broken on the way. Shorter words show at once.
-            Button(long ? "Show every detail" : "Details")
-                .horizontalAlignment(.center)
+            // The longer words show at once, laid out where the box is
+            // going; the box grows around them and cuts them on the way.
+            Button(long ? "Show every detail" : "Details") { long.toggle() }
+                .alignment(horizontal: .center)
+
+            // Made bold, the words need more room: they stand on one line
+            // the whole way while their box grows to it.
+            Text("A caption made bold")
+                .font(.size(15).weight(bold ? .bold : .regular))
+                .alignment(horizontal: .center)
+
+            // Its column takes more of the row, so the words' box widens
+            // across it while the words move to its middle.
+            Grid {
+                Text("Words that move to the middle")
+                    .textAlignment(horizontal: wide ? .center : .start)
+                    .background(Palette.raised)
+                    .gridColumn(0)
+            }
+            .columns(.proportional(wide ? 9 : 2), .proportional(1))
 
             SwitchRow("Longer words", $long)
-                .horizontalAlignment(.center)
+            SwitchRow("Bold caption", $bold)
+            SwitchRow("Wider, words in the middle", $wide)
         }
         .spacing(12)
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Turn the switch on: the button grows, and its longer words show once its box holds them.")
-            .fontSize(12)
+        Text("Turn a switch on or off: the new words show at once, laid out where their box is going.")
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

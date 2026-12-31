@@ -4,8 +4,8 @@
 // A closed vocabulary, numbered by StateUI: append a case, never insert one.
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-/// When the scroll indicators are drawn - what `.verticalScrollIndicator` and
-/// `.horizontalScrollIndicator` take.
+/// When the scroll indicators are drawn - what `.scrollIndicator(horizontal:vertical:)` takes for each
+/// axis.
 public enum ScrollIndicatorVisibility: Int32, Sendable {
     /// As the platform sees fit.
     case automatic = 0

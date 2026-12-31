@@ -7,11 +7,11 @@ import AppKit
 @_spi(Host) import StateUIHost
 
 extension AppKitRegistrations {
-    /// A picture from the application's resources.
+    /// A picture: a named one from the application's resources, a platform icon, or bytes in memory.
     ///
-    /// What crosses is the FILE'S NAME, so the view is handed the name and
-    /// resolves it through the picture the host gave it - the resources and
-    /// the cache over them are the renderer's, and a registration is made once
+    /// What crosses is the SOURCE - a name, an icon or bytes - so the view is
+    /// handed it and resolves it through the picture the host gave it - the resources and
+    /// the cache over them are the runtime's, and a registration is made once
     /// for the whole process.
     static func pictures(_ registry: Registry<NSView>) {
         registry.add(ImageContract.self, create: { _ in AppKitImageView() }) { image in
@@ -20,8 +20,9 @@ extension AppKitRegistrations {
                 view.apply(
                     source: values[ImageContract.source],
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit,
-                    animationPlaying: values[ImageContract.isAnimating] ?? false)
+                    animationPlaying: HostPicture.runsFrames(values[ImageContract.isAnimating]))
             }
+            image.property(TintElementContract.tint) { view, tint in view.tint = tint.flatMap { nsColor($0.memberValue) } }
         }
     }
 }

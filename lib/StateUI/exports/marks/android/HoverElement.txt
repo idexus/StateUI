@@ -1,36 +1,28 @@
-# revision 2.1
+# revision 14.1
 Button.pointerEntered: ✅
 Button.pointerExited: ✅
 Canvas.pointerEntered: ✅
 Canvas.pointerExited: ✅
 Capsule.pointerEntered: ✅
 Capsule.pointerExited: ✅
-CheckBox.pointerEntered: ✅
-CheckBox.pointerExited: ✅
 ColorPicker.pointerEntered: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.pointerExited: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 DatePicker.pointerEntered: ✅
 DatePicker.pointerExited: ✅
 Ellipse.pointerEntered: ✅
 Ellipse.pointerExited: ✅
-Fill.pointerEntered: ✅
-Fill.pointerExited: ✅
 Grid.pointerEntered: ✅
 Grid.pointerExited: ✅
-HStack.pointerEntered: ✅
-HStack.pointerExited: ✅
 Image.pointerEntered: ✅
 Image.pointerExited: ✅
 ItemsView.pointerEntered: ✅
 ItemsView.pointerExited: ✅
+Layout.pointerEntered: ✅
+Layout.pointerExited: ✅
 Line.pointerEntered: ✅
 Line.pointerExited: ✅
-Link.pointerEntered: ✅
-Link.pointerExited: ✅
 Map.pointerEntered: 🧩
 Map.pointerExited: 🧩
-MotionLayout.pointerEntered: ✅
-MotionLayout.pointerExited: ✅
 Path.pointerEntered: ✅
 Path.pointerExited: ✅
 Picker.pointerEntered: ✅
@@ -43,6 +35,8 @@ ProgressBar.pointerEntered: ✅
 ProgressBar.pointerExited: ✅
 Rectangle.pointerEntered: ✅
 Rectangle.pointerExited: ✅
+SafeAreaInset.pointerEntered: ✅
+SafeAreaInset.pointerExited: ✅
 ScrollView.pointerEntered: ✅
 ScrollView.pointerExited: ✅
 SearchField.pointerEntered: ✅
@@ -51,14 +45,18 @@ Separator.pointerEntered: ✅
 Separator.pointerExited: ✅
 Slider.pointerEntered: ✅
 Slider.pointerExited: ✅
-Space.pointerEntered: ✅
-Space.pointerExited: ✅
+Spacer.pointerEntered: ✅
+Spacer.pointerExited: ✅
 Spinner.pointerEntered: ✅
 Spinner.pointerExited: ✅
+SplitView.pointerEntered: ✅
+SplitView.pointerExited: ✅
+Stack.pointerEntered: ✅
+Stack.pointerExited: ✅
 Stepper.pointerEntered: ✅
 Stepper.pointerExited: ✅
-Switch.pointerEntered: ✅
-Switch.pointerExited: ✅
+Surface.pointerEntered: ✅
+Surface.pointerExited: ✅
 Text.pointerEntered: ✅
 Text.pointerExited: ✅
 TextEditor.pointerEntered: ✅
@@ -67,14 +65,16 @@ TextField.pointerEntered: ✅
 TextField.pointerExited: ✅
 TimePicker.pointerEntered: ✅
 TimePicker.pointerExited: ✅
+Toggle.pointerEntered: ✅
+Toggle.pointerExited: ✅
+Toolbar.pointerEntered: ✅
+Toolbar.pointerExited: ✅
 ToolbarButton.pointerEntered: – A toolbar's actions stand in Android's own look.
 ToolbarButton.pointerExited: – A toolbar's actions stand in Android's own look.
 ToolbarGroup.pointerEntered: – A toolbar's actions stand in Android's own look.
 ToolbarGroup.pointerExited: – A toolbar's actions stand in Android's own look.
 ToolbarToggle.pointerEntered: – A toolbar's actions stand in Android's own look.
 ToolbarToggle.pointerExited: – A toolbar's actions stand in Android's own look.
-VStack.pointerEntered: ✅
-VStack.pointerExited: ✅
 WebView.pointerEntered: ✅
 WebView.pointerExited: ✅
 ZStack.pointerEntered: ✅

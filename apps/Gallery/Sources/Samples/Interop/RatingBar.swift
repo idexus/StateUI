@@ -18,7 +18,7 @@ public enum RatingBarContract: ElementContract {
     public static let tiers: [any Tier.Type] = [ViewContract.self]
 
     /// How many stars are filled. Declared by every host's registration, so
-    /// the host assigns it, walks it and lets a style set it.
+    /// the host assigns it, animates it and lets a style set it.
     public static let rating = ElementProperty<Self, Double>("rating")
 
     /// How many stars the bar has. Every host takes it with the rating, at
@@ -26,11 +26,11 @@ public enum RatingBarContract: ElementContract {
     public static let maximum = ElementProperty<Self, Double>("maximum")
 
     /// A star was tapped. A value this side assigns - described, styled or
-    /// walked - never comes back as this event.
+    /// animated - never comes back as this event.
     public static let ratingChanged = ElementEvent<Self, Double>("ratingChanged")
 
-    /// Draws attention to one bar: the performer the aim reaches fades the
-    /// view it is aimed at.
+    /// Draws attention to one bar: the performer fades the view the handle
+    /// is pinned on.
     public static let flash = ElementAct<Self, Void, Void>("flash")
 
     public static let members: [any ContractMember] = [rating, maximum, ratingChanged, flash]
@@ -69,33 +69,29 @@ public struct RatingBar: ElementView, RatingBarProperties {
     ///
     ///     RatingBar($stars)
     ///
-    /// The state is handed to the host, which walks the property from it, so
-    /// the view writing this line is not a reader of it. A tap reaches Swift
-    /// as `ratingChanged`, and the write-back snaps the state to it: the
-    /// control already shows the tapped star, so nothing travels. An
-    /// assignment - `stars = 0` - travels the stars there.
-    ///
-    /// The write-back is an event handler because a change the control makes
-    /// itself reaches Swift only as its event.
+    /// The state is handed to the host, which animates the property from it, so
+    /// the view writing this line is not a reader of it. A tap is reported
+    /// with the rating it gave, which lands on the state as the user's - the
+    /// control already shows the tapped star, so nothing travels - and then
+    /// raises `ratingChanged`. An assignment - `stars = 0` - travels the stars
+    /// there.
     public init(_ rating: Binding<Double>) {
-        self = RatingBar()
-            .rating(rating)
-            .onRatingChanged { rating.journey.snap(to: $0) }
+        self = RatingBar().rating(rating)
     }
 
 // listing: extending.md.state
-    /// How many stars are filled, walked by the host from a state.
+    /// How many stars are filled, animated by the host from a state.
     ///
-    ///     try await $stars.journey.move(to: 5, .eased(.milliseconds(1200))).arrived()
+    ///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
     ///
-    /// A `.journey`: the host walks it and reports where the walk has got to,
-    /// which is what `$stars.journey.value` reads. A tap does not arrive this
-    /// way; `.onRatingChanged(_:)` hears it.
+    /// `.animated`: the host animates it on the state's channel, and a tap the
+    /// native bar reports lands on the state before `.onRatingChanged(_:)`
+    /// hears it.
     ///
     /// On the control and not on `RatingBarProperties`: a style wears that
     /// protocol, and a style has no state to follow.
     public func rating(_ state: Binding<Double>) -> Modified {
-        setValue(RatingBarContract.rating, on: state, as: .journey)
+        setValue(RatingBarContract.rating, on: state, as: .animated)
     }
 // listing: end
 
@@ -107,13 +103,13 @@ public struct RatingBar: ElementView, RatingBarProperties {
 }
 
 // listing: RatingBar.flash
-/// An act of the bar's contract, aimed at one bar.
+/// An act of the bar's contract, called on one bar through its handle.
 ///
-/// `call` puts the control's identity in argument 0, and the host half turns
+/// `call` puts where the bar stands in argument 0, and the host half turns
 /// it back into the control it made. Two bars on one page each answer to
-/// their own aim.
-extension Aim where Target == RatingBar {
-    /// Flashes the bar this aim is on.
+/// their own handle.
+extension Control where Target == RatingBar {
+    /// Flashes the bar this handle is pinned on.
     public func flash() async throws {
         try await call(RatingBarContract.flash)
     }

@@ -11,13 +11,16 @@ never its Embedded `_wasm-embedded` sibling, which StateUI is not written
 for. The SDK names the build's context (builds.md); `stateui doctor --host
 web` says where to get one that is missing.
 
-A debug module keeps its DWARF, which the browser's debugger reads to stop
-on a line of Swift; a release module is linked without it (`-Xlinker
---strip-debug`, HelloWorld's 14.5 MB rather than 23.7), as it is the page's
-first download. The tool passes that flag to a release build itself: a
-library's linker settings conditioned on a configuration reach a product in
-every configuration under SwiftPM's build system, so the head's manifest
-cannot say it.
+A debug module keeps its DWARF and the code offsets the debugger uses
+to stop on a line of Swift. A release build passes `-Osize` to the Swift
+compiler to reduce the code a browser downloads. The linker strips DWARF with `--strip-debug`
+and uses `--compress-relocations` to remove padding from the code section
+once the linker knows the final addresses. This changes code offsets, so
+the two flags belong together. Function names remain available for traps.
+
+The tool supplies these flags only for release builds. SwiftPM can apply a
+library's configuration-specific linker settings to the product in every
+configuration, including debug.
 
 ## The page
 
@@ -28,9 +31,13 @@ script of the head's `Platforms/Web/Page` - each loaded before the
 application starts - and the application's `Resources/Images` as they are,
 since a browser draws SVG. The template's marks are filled: the name the
 page says as it loads - the head's `application-name`, else its `<title>`,
-else the application's, a quote written as HTML's - the module, and a stamp,
+else the application's, a quote written as HTML's - the module, a stamp,
 the build's second, on every script's and the look's address so a browser
-never shows an older build. The head's `Page/head.html` - a description, the
+never shows an older build, and the files `Images` hold, by their paths in
+it, sorted, as a JSON list (`WebPage.pictures`, `{{pictures}}`): the page
+looks a picture up there and fetches none to find out whether it is there
+(docs/design/platforms/web/controls.md#pictures). A name is written so that
+none closes the script it stands in. The head's `Page/head.html` - a description, the
 address it is found at, what a shared link shows - stands in the page as
 written, after a `<title>` named after the application where it names none.
 `stateui package --host web` lays the page in `artifacts/<Name>/Web`, a

@@ -29,9 +29,9 @@ struct WindowPhaseSample: SampleContent, ExampleContent {
             PhaseRow(name: "this window", value: "\(window.phase)")   // active, inactive or background
 
             Text(verdict)
-                .fontSize(14)
+                .font(.size(14))
                 .textColor(Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(10)
     }
@@ -64,18 +64,17 @@ private struct PhaseRow: View {
     var body: some View {
         HStack {
             Text(name)
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
                 .width(110)
-                .verticalAlignment(.center)
+                .alignment(vertical: .center)
 
             Text(value)
-                .fontSize(24)
-                .fontWeight(.bold)
-                .verticalAlignment(.center)
+                .font(.size(24).weight(.bold))
+                .alignment(vertical: .center)
         }
         .spacing(12)
-        .horizontalAlignment(.center)
+        .alignment(horizontal: .center)
     }
 }
 // listing: end

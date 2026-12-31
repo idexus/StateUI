@@ -10,10 +10,10 @@
 /// background shows through, its two layers cut to the box and to its inside.
 /// Design: docs/design/platforms/web/drawing.md#a-brush-on-a-box
 struct WebBox: Equatable {
-    var fill: HostValue?
-    var stroke: HostValue?
+    var fill: MemberValue?
+    var stroke: MemberValue?
     var lineWidth: Double?
-    var shape: HostValue?
+    var shape: MemberValue?
 
     /// The blur behind the box, where its background is a blur or glass - `fill` its tint; nil for none.
     var material: HostMaterial?
@@ -40,7 +40,7 @@ struct WebBox: Equatable {
     var followsSize: Bool { HostBrush(fill).isGradient || HostBrush(stroke).isGradient }
 
     /// The box's CSS for a box `size` across.
-    func styles(size: LayoutSize) -> [(String, String?)] {
+    func styles(size: Size) -> [(String, String?)] {
         let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
         // A shape the tree states wins over the look's corners - square ones too; one unsaid leaves them.
         let corners = ("border-radius", shape == nil ? nil : WebCSS.corners(BoxArithmetic.outline(shape)) ?? "0")

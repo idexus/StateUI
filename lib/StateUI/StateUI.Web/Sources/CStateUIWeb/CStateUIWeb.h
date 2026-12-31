@@ -38,6 +38,10 @@ STATEUI_WEB(insert) void stateui_web_insert(int32_t parent, int32_t child, int32
 /// Takes the element out of its parent, keeping its number.
 STATEUI_WEB(detach) void stateui_web_detach(int32_t element);
 
+/// Stands the element out of its layout's flow where it is drawn, at the size it is laid out, deaf to input and out
+/// of what assistive technology meets.
+STATEUI_WEB(stand_out) void stateui_web_stand_out(int32_t element);
+
 /// The element's words.
 STATEUI_WEB(set_text) void stateui_web_set_text(int32_t element, const char *text, int32_t length);
 
@@ -52,6 +56,10 @@ STATEUI_WEB(set_style) void stateui_web_set_style(
 
 /// What a field holds - its `value`, which its attribute is not.
 STATEUI_WEB(set_value) void stateui_web_set_value(int32_t element, const char *text, int32_t length);
+
+/// What a field the user types in holds, written as words the user did not type: the field's undo steps go with
+/// the words they were taken on, where the browser can drop them.
+STATEUI_WEB(set_words) void stateui_web_set_words(int32_t element, const char *text, int32_t length);
 
 /// A property of the element that is true or false - a checkbox's `checked` - and one that is a number - a range's
 /// `valueAsNumber`; read back the same way.
@@ -69,27 +77,28 @@ STATEUI_WEB(read_value) int32_t stateui_web_read_value(int32_t element);
 /// Copies what the relay read last into `into`, which holds its length.
 STATEUI_WEB(copy_read) void stateui_web_copy_read(char *into);
 
-/// Takes off whatever the relay hung for listener `listener` - on the page or on an element.
+/// Takes off whatever the relay hung for listener `listener` - on the page, on an element or in a web view's own
+/// document, one it can no longer reach among them - each wait it set for it, and its record of the listener.
 STATEUI_WEB(forget) void stateui_web_forget(int32_t listener);
 
 /// Calls listener `listener` whenever the element hears the DOM event named `event`.
 STATEUI_WEB(listen) void stateui_web_listen(int32_t element, const char *event, int32_t length, int32_t listener);
 
-/// Calls listener `listener` whenever the relay hears `kind` - a `WebHearing` - on the element.
+/// Calls listener `listener` whenever the relay hears `kind` - a `WebListenerKind` - on the element.
 STATEUI_WEB(hear) void stateui_web_hear(int32_t element, int32_t kind, int32_t listener);
 
-/// Calls listener `listener` whenever the user asks for the element's menu: a right click, or a finger held `hold`
+/// Calls listener `listener` whenever the user asks for the element's menu: a right click, or a finger held down `time`
 /// milliseconds no farther than `reach` points from where it pressed.
-STATEUI_WEB(listen_menu) void stateui_web_listen_menu(int32_t element, double hold, double reach, int32_t listener);
+STATEUI_WEB(listen_menu) void stateui_web_listen_menu(int32_t element, double time, double reach, int32_t listener);
 
 /// Calls listener `listener` whenever the user holds the element down - a finger, a pen or the mouse's main button -
-/// `hold` milliseconds no farther than `fingerReach` points from where a finger pressed, `reach` for the others; the
-/// held press's click is taken.
-STATEUI_WEB(listen_hold) void stateui_web_listen_hold(
-    int32_t element, double hold, double fingerReach, double reach, int32_t listener);
+/// `time` milliseconds no farther than `fingerReach` points from where a finger pressed, `reach` for the others; the
+/// long press's click is taken.
+STATEUI_WEB(listen_long_press) void stateui_web_listen_long_press(
+    int32_t element, double time, double fingerReach, double reach, int32_t listener);
 
-/// Makes the element's hold wait `hold` milliseconds.
-STATEUI_WEB(hold_time) void stateui_web_hold_time(int32_t element, double hold);
+/// Makes the element's long press wait `time` milliseconds.
+STATEUI_WEB(long_press_time) void stateui_web_long_press_time(int32_t element, double time);
 
 /// What the event a listener is hearing carries: 0 how many clicks it counts, 1 and 2 where the pointer is from the
 /// listening element's top left corner; 3 the pointer's number, 4 and 5 where it is on the page, 6 its kind - 0 a
@@ -112,21 +121,21 @@ STATEUI_WEB(show_popover) void stateui_web_show_popover(
     int32_t element, int32_t anchor, double x, double y, int32_t side);
 STATEUI_WEB(hide_popover) void stateui_web_hide_popover(int32_t element);
 
-/// The `<iframe>` shows `words` as `kind` - a `WebRelay.FrameSource` - says: an address, or a document at an address
+/// The `<iframe>` shows `words` as `kind` - a `WebRelay.IFrameSource` - says: an address, or a document at an address
 /// of the page's own made for it, read as `read_value` is: its length, then `copy_read`; 0 for an address shown.
-STATEUI_WEB(frame_show) int32_t stateui_web_frame_show(int32_t element, int32_t kind, const char *words, int32_t length);
+STATEUI_WEB(iframe_show) int32_t stateui_web_iframe_show(int32_t element, int32_t kind, const char *words, int32_t length);
 
 /// What the page can know of the frame's document: 1 it is of the page's own site, 2 it can go back, 4 forward.
-STATEUI_WEB(frame_state) int32_t stateui_web_frame_state(int32_t element);
+STATEUI_WEB(iframe_state) int32_t stateui_web_iframe_state(int32_t element);
 
 /// The frame's document's address where it is of the page's site, read in two steps: its length, then `copy_read`.
-STATEUI_WEB(frame_address) int32_t stateui_web_frame_address(int32_t element);
+STATEUI_WEB(iframe_address) int32_t stateui_web_iframe_address(int32_t element);
 
-/// A step of the frame's own - a `WebRelay.FrameStep`; whether it could take it.
-STATEUI_WEB(frame_step) int32_t stateui_web_frame_step(int32_t element, int32_t step);
+/// A step of the frame's own - a `WebRelay.IFrameStep`; whether it could take it.
+STATEUI_WEB(iframe_step) int32_t stateui_web_iframe_step(int32_t element, int32_t step);
 
 /// Runs the script in the frame's document: its value as JSON, read as `copy_read` reads; -1 where it could not.
-STATEUI_WEB(frame_evaluate) int32_t stateui_web_frame_evaluate(int32_t element, const char *script, int32_t length);
+STATEUI_WEB(iframe_evaluate) int32_t stateui_web_iframe_evaluate(int32_t element, const char *script, int32_t length);
 
 /// Puts one entry of the page's own on the browser's history; `back_history` goes back over it where it stands on
 /// it, 1 where it went; `listen_history` calls `listener` whenever the browser's history moves - its way back, or
@@ -145,6 +154,9 @@ STATEUI_WEB(listen_page) void stateui_web_listen_page(int32_t changed, int32_t l
 /// otherwise.
 STATEUI_WEB(listen_links) void stateui_web_listen_links(int32_t listener);
 STATEUI_WEB(page_link) int32_t stateui_web_page_link(void);
+
+/// `listen_focus` calls `listener` each time the focus comes into an element of the page.
+STATEUI_WEB(listen_focus) void stateui_web_listen_focus(int32_t listener);
 /// The application's `stateui.json` beside the page, its length answered and its bytes read by `copy_read`.
 STATEUI_WEB(application_file) int32_t stateui_web_application_file(void);
 
@@ -167,22 +179,35 @@ STATEUI_WEB(close_modal) void stateui_web_close_modal(int32_t element);
 
 /// Scrolls the element into its scrollers' view, standing as `anchor` says: 0 at the start, 1 the middle, 2 the end,
 /// 3 the nearest edge.
-STATEUI_WEB(scroll_into_view) void stateui_web_scroll_into_view(int32_t element, int32_t anchor);
+STATEUI_WEB(scroll_into_view) void stateui_web_scroll_into_view(int32_t element, int32_t alignment);
 
 /// The pointer of the event being heard goes on telling the element, wherever it moves, until it lets go.
 STATEUI_WEB(capture_pointer) void stateui_web_capture_pointer(int32_t element);
+
+/// The pointer of the press being heard goes on telling the element until it lets go, unless the press went down
+/// on a control inside it, whose press it is.
+STATEUI_WEB(capture_press) void stateui_web_capture_press(int32_t element);
 
 /// The event being heard no longer does what the page would do with it: scroll, zoom, select.
 STATEUI_WEB(take_event) void stateui_web_take_event(void);
 
 /// Whether the page stands on one of Apple's platforms, whose shortcuts Command takes.
 STATEUI_WEB(apple) int32_t stateui_web_apple(void);
+STATEUI_WEB(narrow_page) int32_t stateui_web_narrow_page(void);
+STATEUI_WEB(after_motion) void stateui_web_after_motion(int32_t element, int32_t listener);
+STATEUI_WEB(scrolls_under) int32_t stateui_web_scrolls_under(int32_t element);
 
 /// Calls listener `listener` whenever the element's size changes - one listener an element: a second call takes the
 /// first's place.
 STATEUI_WEB(observe_size) void stateui_web_observe_size(int32_t element, int32_t listener);
 /// 1 where the browser lays the element out - it stands in the page, in no element shown as nothing - else 0.
 STATEUI_WEB(is_laid_out) int32_t stateui_web_is_laid_out(int32_t element);
+/// 1 where the popover stands in the page closed, else 0.
+STATEUI_WEB(is_closed_popover) int32_t stateui_web_is_closed_popover(int32_t element);
+/// 1 where the press under way took down the popover, or the one standing by the element, else 0.
+STATEUI_WEB(press_closed) int32_t stateui_web_press_closed(int32_t element);
+/// Tells the popover's listeners once more, a task later, that it closed.
+STATEUI_WEB(tell_closed) void stateui_web_tell_closed(int32_t element);
 /// 1 where the style sheet stands the element out of its parent's flow, over its siblings - absolutely - else 0.
 STATEUI_WEB(stands_over) int32_t stateui_web_stands_over(int32_t element);
 /// 1 where a bar's buttons and title stand over one another or beyond its edges, else 0.
@@ -197,9 +222,9 @@ STATEUI_WEB(read_box) void stateui_web_read_box(int32_t element, double *into);
 /// Writes the element's size in its layout, before any transform, into `into`: width, height.
 STATEUI_WEB(read_size) void stateui_web_read_size(int32_t element, double *into);
 
-/// Writes the room the element's words take as they stand into `into`: their lines' width and height, its padding
-/// and border around them.
-STATEUI_WEB(read_natural) void stateui_web_read_natural(int32_t element, double *into);
+/// Writes the element's own size offered `width` and `height` - each not a number for all its content takes - into
+/// `into`: width, height. The element is laid out so for the read alone.
+STATEUI_WEB(read_fitting) void stateui_web_read_fitting(int32_t element, double width, double height, double *into);
 
 /// Where each child of `count` pairs `(layout, child)` stands in its layout, before any transform: four numbers a
 /// child - from the layout's top left, then its size - and four NaN for one the page lays out nowhere; a pair whose
@@ -235,11 +260,14 @@ STATEUI_WEB(now) double stateui_web_now(void);
 /// Whether the user's system is in its dark appearance; `listen_appearance` calls `listener` when it turns.
 STATEUI_WEB(prefers_dark) int32_t stateui_web_prefers_dark(void);
 
-/// Shows the page in `scheme`, a `ColorScheme`.
-STATEUI_WEB(use_color_scheme) void stateui_web_use_color_scheme(int32_t scheme);
+/// Shows the page in `theme`, a `Theme`.
+STATEUI_WEB(use_theme) void stateui_web_use_theme(int32_t theme);
 STATEUI_WEB(use_accent_color) void stateui_web_use_accent_color(int32_t argb, int32_t has);
 
 STATEUI_WEB(accent_color) int32_t stateui_web_accent_color(void);
+
+/// The color the page writes words in where none is given, as ARGB.
+STATEUI_WEB(words_color) int32_t stateui_web_words_color(void);
 STATEUI_WEB(listen_appearance) void stateui_web_listen_appearance(int32_t listener);
 
 /// The user's locale as the browser has it, its words a zero byte apart (`WebEnvironment.locale`), read in two steps:
@@ -268,8 +296,11 @@ STATEUI_WEB(reduces_motion) int32_t stateui_web_reduces_motion(void);
 STATEUI_WEB(prefers_more_contrast) int32_t stateui_web_prefers_more_contrast(void);
 STATEUI_WEB(listen_accessibility) void stateui_web_listen_accessibility(int32_t listener);
 
+/// Calls `listener` whenever the browser's font size, which words in rems follow, changes.
+STATEUI_WEB(listen_text_size) void stateui_web_listen_text_size(int32_t listener);
+
 /// Draws a canvas's drawing on the `<canvas>` element, sized to its room at the screen's own density: `count`
-/// numbers of operations (WebCanvasStroke.swift), and the words they write, each ended by a zero byte.
+/// numbers of operations (WebCanvasDrawing.swift), and the words they write, each ended by a zero byte.
 STATEUI_WEB(draw_canvas) void stateui_web_draw_canvas(
     int32_t element, const double *numbers, int32_t count, const char *words, int32_t length);
 
@@ -315,19 +346,30 @@ STATEUI_WEB(launch_address) void stateui_web_launch_address(const char *address,
 /// The element's drags: it carries the words as plain text where `draggable`, takes a drag of plain text where `takes`
 /// and of files from the system where `files`; `listener` hears event 0 started, 1 ended, 2 over, 3 left, 4 dropped
 /// words, 5 dropped files - the words, or the files as `file_words` says them, read by `drag_words`, their length,
-/// then `copy_read`.
+/// then `copy_read`. A value of the application's, `part`, carries its kind alone: event 6 began, 7 moved, 8 let go where its
+/// surface took it, 9 cancelled, each with where the pointer stands in the viewport, across and down, as numbers 1 and 2 -
+/// an end where it stood last, as it began or over its surface.
 STATEUI_WEB(offer_drag) void stateui_web_offer_drag(
-    int32_t element, const char *words, int32_t length, int32_t draggable, int32_t takes, int32_t files,
+    int32_t element, const char *words, int32_t length, int32_t draggable, int32_t takes, int32_t files, int32_t part,
     int32_t listener);
+/// The element, a local drop surface, takes a part of its own dragged over it: `offer_drag`'s part, told its way.
+STATEUI_WEB(take_parts) void stateui_web_take_parts(int32_t element, int32_t taking);
+/// The surface owning the part `element` drags, as the host layer says; 0 for none, which no surface takes.
+STATEUI_WEB(part_owner) void stateui_web_part_owner(int32_t element, int32_t owner);
+/// The surface's proposal refuses its part where it is dragged now (`refusing`), or takes it: the drop it shows.
+STATEUI_WEB(refuse_parts) void stateui_web_refuse_parts(int32_t element, int32_t refusing);
 STATEUI_WEB(drag_words) int32_t stateui_web_drag_words(void);
 
 /// The local day and time of day into `into`: year, month, day, hour, minute, second, millisecond.
-STATEUI_WEB(local_time) void stateui_web_local_time(double *into);
+STATEUI_WEB(local_date_time) void stateui_web_local_date_time(double *into);
 
 /// How far the zone named - the local one for none - is from UTC at noon on the day - now for a year of 0 - in
 /// minutes; NaN for a zone the browser does not know.
 STATEUI_WEB(utc_offset) double stateui_web_utc_offset(
     const char *zone, int32_t length, int32_t year, int32_t month, int32_t day);
+
+/// How many seconds the device's zone stands from UTC at `second` since 1970; not a number where the browser cannot say.
+STATEUI_WEB(utc_offset_at) double stateui_web_utc_offset_at(double second);
 
 /// Tells a screen reader the words, through the page's polite live region.
 STATEUI_WEB(announce) void stateui_web_announce(const char *words, int32_t length);
@@ -339,7 +381,7 @@ STATEUI_WEB(share) void stateui_web_share(const char *words, int32_t wordsLength
 
 /// Puts the words on the browser's clipboard; `clipboard_read` tells `listener` once the browser answers: event 1
 /// and the words it holds, or 0 and why not, each read by `file_words`.
-STATEUI_WEB(clipboard_write) void stateui_web_clipboard_write(const char *words, int32_t length);
+STATEUI_WEB(clipboard_write) void stateui_web_clipboard_write(const char *words, int32_t length, int32_t listener);
 STATEUI_WEB(clipboard_read) void stateui_web_clipboard_read(int32_t listener);
 
 /// Takes the focus off the field holding it, whose on-screen keyboard goes with it; whether one held it.
@@ -350,6 +392,9 @@ STATEUI_WEB(blur_field) int32_t stateui_web_blur_field(void);
 STATEUI_WEB(edit) void stateui_web_edit(int32_t command);
 
 /// Puts the focus on the element, or the first in it that takes it; whether the element or one in it holds it.
+STATEUI_WEB(begin_move) int32_t stateui_web_begin_move(int32_t element);
+STATEUI_WEB(finish_move) void stateui_web_finish_move(int32_t element, int32_t available);
+
 STATEUI_WEB(focus) int32_t stateui_web_focus(int32_t element);
 
 /// Takes the focus off the element or the one in it holding it.
@@ -362,3 +407,6 @@ STATEUI_WEB(holds_focus) int32_t stateui_web_holds_focus(int32_t element);
 /// `copy_read`; `store` keeps the words in its place, and answers whether it could.
 STATEUI_WEB(stored) int32_t stateui_web_stored(const char *key, int32_t length);
 STATEUI_WEB(store) int32_t stateui_web_store(const char *key, int32_t keyLength, const char *words, int32_t length);
+/// The files the page says the application's `Images` hold, a name a line, read in two steps: their length in bytes -
+/// -1 where the page says none - then `copy_read`.
+STATEUI_WEB(pictures) int32_t stateui_web_pictures(void);

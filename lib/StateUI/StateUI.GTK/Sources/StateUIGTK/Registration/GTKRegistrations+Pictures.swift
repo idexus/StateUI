@@ -13,6 +13,10 @@ extension GTKRegistrations {
                     picture: HostPicture(values[ImageContract.source], dark: false),
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit)
             }
+            // An icon, the theme's symbolic one, in its tint; nil draws it in the words' color.
+            image.property(TintElementContract.tint) { view, tint in
+                view.wordsColor = tint.flatMap { GTKBrush.rgba($0.memberValue) }
+            }
         }
     }
 }

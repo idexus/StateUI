@@ -37,6 +37,25 @@ namespace {
         return words;
     }
 
+    /// How the items of a bar's two command bars stand in the room the bar's holder gives `head`: the room, then each
+    /// item - "L" or "T" for its edge, its right edge in that room, "o" where it stands behind its bar's own "more".
+    std::string fitIn(ActionEdges const &edges, controls::Grid const &head) {
+        auto holder = xaml::Media::VisualTreeHelper::GetParent(head).try_as<xaml::FrameworkElement>();
+        auto room = holder ? holder : head.as<xaml::FrameworkElement>();
+        std::string said = "room " + number(room.ActualWidth());
+        for (auto const &[side, bar] : {std::pair{"L", edges.leading}, std::pair{"T", edges.trailing}}) {
+            for (auto const &command : bar.PrimaryCommands()) {
+                auto element = command.as<xaml::FrameworkElement>();
+                bool behind = command.as<controls::ICommandBarElement>().IsInOverflow();
+                auto right = behind || element.ActualWidth() <= 0
+                    ? -1.0f
+                    : element.TransformToVisual(room).TransformPoint({static_cast<float>(element.ActualWidth()), 0}).X;
+                said += std::string(" ") + side + ":" + number(right) + (behind ? "o" : "");
+            }
+        }
+        return said;
+    }
+
     std::string flag(bool value) {
         return value ? "1" : "0";
     }
@@ -94,9 +113,38 @@ namespace {
         return words;
     }
 
-    /// How words are written on a text block or a control.
+    /// The block a toggle's template draws its words in - a switch's header, a box's or a button's content - found
+    /// by its words; null for another element, or one not laid out yet.
+    controls::TextBlock toggleWords(IInspectable const &object) {
+        winrt::hstring words;
+        if (auto toggle = object.try_as<controls::ToggleSwitch>()) {
+            words = winrt::unbox_value_or<winrt::hstring>(toggle.Header(), L"");
+        } else if (auto button = object.try_as<controls::Primitives::ToggleButton>()) {
+            words = winrt::unbox_value_or<winrt::hstring>(button.Content(), L"");
+        }
+        if (words.empty()) return nullptr;
+        std::vector<xaml::DependencyObject> pending{object.as<xaml::DependencyObject>()};
+        while (!pending.empty()) {
+            auto each = pending.back();
+            pending.pop_back();
+            if (auto block = each.try_as<controls::TextBlock>(); block && block.Text() == words) return block;
+            for (int32_t at = media::VisualTreeHelper::GetChildrenCount(each) - 1; at >= 0; --at)
+                pending.push_back(media::VisualTreeHelper::GetChild(each, at));
+        }
+        return nullptr;
+    }
+
+    /// How words are written on a text block or a control - a toggle's font where its template draws its words,
+    /// nothing before it does.
     std::optional<std::string> font(IInspectable const &object, std::string_view what) {
         auto text = wordsOf(object);
+        bool toggle = object.try_as<controls::ToggleSwitch>() || object.try_as<controls::Primitives::ToggleButton>();
+        bool fontRead = what == "fontSize" || what == "fontWeight" || what == "italic" || what == "tabularDigits"
+            || what == "fontFamily" || what == "textScales";
+        if (!text && toggle && fontRead) {
+            text = toggleWords(object);
+            if (!text) return std::nullopt;
+        }
         auto control = object.try_as<controls::Control>();
         if (!text && !control) return std::nullopt;
         if (what == "fontSize") return number(text ? text.FontSize() : control.FontSize());
@@ -110,7 +158,7 @@ namespace {
             return flag(alignment == xaml::FontNumeralAlignment::Tabular);
         }
         if (what == "fontFamily") return narrow((text ? text.FontFamily() : control.FontFamily()).Source());
-        if (what == "tracking") return number(text ? text.CharacterSpacing() : control.CharacterSpacing());
+        if (what == "letterSpacing") return number(text ? text.CharacterSpacing() : control.CharacterSpacing());
         if (what == "textScales") {
             return flag(text ? text.IsTextScaleFactorEnabled() : control.IsTextScaleFactorEnabled());
         }
@@ -119,24 +167,74 @@ namespace {
             return color(ownBrush(control.Resources(), L"ToggleSwitchHeaderForeground"));
         if (what == "foreground" && object.try_as<controls::CheckBox>())
             return color(ownBrush(control.Resources(), L"CheckBoxForegroundUnchecked"));
+        if (what == "foreground" && winrt::get_class_name(object) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton")
+            return color(ownBrush(control.Resources(), L"ToggleButtonForeground"));
         if (what == "foreground") return color(text ? text.Foreground() : control.Foreground());
         if (what == "padding") return sides(text ? text.Padding() : control.Padding());
         return std::nullopt;
     }
 
+    /// The box a button's picture stands in, alone or beside its words in its content; null where it shows none.
+    controls::Viewbox pictureBox(IInspectable const &content) {
+        auto box = content.try_as<controls::Viewbox>();
+        if (auto both = content.try_as<controls::StackPanel>())
+            for (auto const &child : both.Children())
+                if (auto found = child.try_as<controls::Viewbox>()) box = found;
+        return box;
+    }
+
+    /// A button's picture, a Button's and a toggle's button's alike: the file it shows, where it stands beside the
+    /// words (StateUI's IconSide), how far from them, its square as WinUI lays it out - its side, the larger - and how
+    /// it fills the room alone (WinUI's Stretch).
+    std::optional<std::string> picture(controls::ContentControl const &shown, std::string_view what) {
+        auto content = shown.Content();
+        auto both = content.try_as<controls::StackPanel>();
+        auto box = pictureBox(content);
+        if (what == "icon") return box && box.Child() ? winrt::to_string(shownName(box.Child())) : "";
+        if (what == "stretch") return box ? number(static_cast<int32_t>(box.Stretch())) : "";
+        if (what == "iconSpacing") return both ? number(both.Spacing()) : "";
+        if (what == "iconSize") return box ? number(std::max(box.ActualWidth(), box.ActualHeight())) : "";
+        if (what == "iconSide") {
+            if (!both) return std::string("0");
+            auto first = both.Children().GetAt(0).try_as<controls::Viewbox>() != nullptr;
+            auto across = both.Orientation() == controls::Orientation::Horizontal;
+            return number(across ? (first ? 0 : 2) : (first ? 1 : 3));
+        }
+        return std::nullopt;
+    }
+
+    /// The picture a toggle's button shows - as a button stands one; none for any other control, a check box among
+    /// them, which is a toggle button too.
+    std::optional<std::string> toggleButton(IInspectable const &object, std::string_view what) {
+        if (winrt::get_class_name(object) != L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton") return std::nullopt;
+        return picture(object.as<controls::ContentControl>(), what);
+    }
+
     /// What a button shows: how its words break, its picture - the file, where it stands beside the words
-    /// (StateUI's IconPosition), how far from them, and how it fills the room alone (WinUI's Stretch) - whether it is
+    /// (StateUI's IconSide), how far from them, and how it fills the room alone (WinUI's Stretch) - whether it is
     /// a DropDownButton, showing the arrow its menu opens by, and whether its click opens a flyout.
     std::optional<std::string> button(IInspectable const &object, std::string_view what) {
-        auto shown = object.try_as<controls::Button>();
-        if (!shown) return std::nullopt;
+        // A Button, or a link's HyperlinkButton, which shows its words and picture as one.
+        auto plain = object.try_as<controls::Button>();
+        if (!plain && !object.try_as<controls::HyperlinkButton>()) return std::nullopt;
+        auto shown = object.as<controls::ContentControl>();
         if (what == "showsMenuArrow") return flag(object.try_as<controls::DropDownButton>() != nullptr);
-        if (what == "opensFlyout") return flag(shown.Flyout() != nullptr);
+        if (what == "opensFlyout") return flag(plain && plain.Flyout() != nullptr);
+        if (what == "captionWidth") {
+            auto caption = captionOf(object);
+            if (!caption) return std::string();
+            return number(caption.ActualWidth());
+        }
         if (what == "captionBottom") {
             auto caption = captionOf(object);
             if (!caption) return std::string();
             auto bottom = caption.TransformToVisual(shown).TransformPoint({0, static_cast<float>(caption.ActualHeight())});
             return number(bottom.Y);
+        }
+        // The color its words draw in, as its template's state leaves them.
+        if (what == "wordsColor") {
+            auto caption = captionOf(object);
+            return caption ? color(caption.Foreground()) : std::string();
         }
         if (what == "wrapping" || what == "trimming") {
             auto caption = captionOf(object);
@@ -144,22 +242,7 @@ namespace {
             return number(what == "wrapping" ? static_cast<int32_t>(caption.TextWrapping())
                                              : static_cast<int32_t>(caption.TextTrimming()));
         }
-        auto content = shown.Content();
-        auto both = content.try_as<controls::StackPanel>();
-        auto box = content.try_as<controls::Viewbox>();
-        if (both)
-            for (auto const &child : both.Children())
-                if (auto found = child.try_as<controls::Viewbox>()) box = found;
-        if (what == "icon") return box && box.Child() ? winrt::to_string(shownName(box.Child())) : "";
-        if (what == "stretch") return box ? number(static_cast<int32_t>(box.Stretch())) : "";
-        if (what == "iconSpacing") return both ? number(both.Spacing()) : "";
-        if (what == "iconPosition") {
-            if (!both) return std::string("0");
-            auto first = both.Children().GetAt(0).try_as<controls::Viewbox>() != nullptr;
-            auto across = both.Orientation() == controls::Orientation::Horizontal;
-            return number(across ? (first ? 0 : 2) : (first ? 1 : 3));
-        }
-        return std::nullopt;
+        return picture(shown, what);
     }
 
     /// What a text block alone holds; its runs' words, each ended by the unit separator but the last.
@@ -199,6 +282,7 @@ namespace {
         if (what == "textAlignment") return number(static_cast<int32_t>(text.TextAlignment()));
         if (what == "wrapping") return number(static_cast<int32_t>(text.TextWrapping()));
         if (what == "trimming") return number(static_cast<int32_t>(text.TextTrimming()));
+        if (what == "trimmed") return flag(text.IsTextTrimmed());
         if (what == "maxLines") return number(text.MaxLines());
         if (what == "verticalAlignment") return number(static_cast<int32_t>(text.VerticalAlignment()));
         return std::nullopt;
@@ -208,6 +292,8 @@ namespace {
     std::optional<std::string> field(IInspectable const &object, std::string_view what) {
         auto box = object.try_as<controls::TextBox>();
         if (auto search = object.try_as<controls::AutoSuggestBox>()) {
+            if (what == "search") return "1";
+            if (what == "password") return "0";
             if (what == "placeholder") return narrow(search.PlaceholderText());
             // Its placeholder's color stands in its resources, under the name its text box's template reads.
             if (what == "placeholderForeground") {
@@ -217,6 +303,7 @@ namespace {
             }
             box = first<controls::TextBox>(search);
         }
+        if (what == "search") return "0";
         if (auto password = object.try_as<controls::PasswordBox>()) {
             if (what == "password") return "1";
             if (what == "placeholder") return narrow(password.PlaceholderText());
@@ -234,7 +321,7 @@ namespace {
 
     /// What a shape - a WinUI Path, or the box a layout paints behind its children - is painted with.
     std::optional<std::string> painted(shapes::Shape const &shape, std::string_view what) {
-        if (what == "fill") return color(shape.Fill());
+        if (what == "fill") return groundText(shape.Fill());
         if (what == "stroke") return color(shape.Stroke());
         if (what == "strokeThickness") return number(shape.StrokeThickness());
         if (what == "dashes") {
@@ -289,6 +376,27 @@ namespace {
                 if (!found && framework && winrt::unbox_value_or<int32_t>(framework.Tag(), -1) == place) found = element;
             });
         return found;
+    }
+
+    /// The capsule the action at `place` stands on among a bar's `edges`, as the bar's commands hold it: of how many
+    /// ("on <count>"), or none, alone in its container ("bare"); nothing for one behind "more".
+    std::optional<std::string> capsuleOf(ActionEdges const &edges, int32_t place) {
+        auto told = [place](IInspectable const &element) {
+            auto framework = element.try_as<xaml::FrameworkElement>();
+            return framework && winrt::unbox_value_or<int32_t>(framework.Tag(), -1) == place;
+        };
+        for (auto const &commands : {edges.leading.PrimaryCommands(), edges.trailing.PrimaryCommands()})
+            for (auto const &command : commands) {
+                auto contained = command.try_as<controls::AppBarElementContainer>();
+                if (!contained) continue;
+                if (auto row = capsuleRow(contained)) {
+                    for (auto const &child : row.Children())
+                        if (told(child)) return "on " + number(static_cast<int32_t>(row.Children().Size()));
+                } else if (told(contained)) {
+                    return std::string("bare");
+                }
+            }
+        return std::nullopt;
     }
 
     /// An action's control on the bar - in its container standing alone (`holder`), or on a capsule, its own
@@ -368,14 +476,14 @@ namespace {
     }
 
     /// How the menu of the action's control `element` opens: by a split button's arrow ("split"), a drop-down
-    /// button's click showing its chevron ("arrow"), a button's click ("click") or held ("held"); empty for none.
+    /// button's click showing its chevron ("arrow"), a button's click ("click") or a long press ("longPress"); empty for none.
     std::string menuOpens(IInspectable const &element) {
         if (element.try_as<controls::SplitButton>()) return "split";
         if (element.try_as<controls::DropDownButton>()) return "arrow";
         auto button = element.try_as<controls::Button>();
         if (!button) return "";
         if (button.Flyout()) return "click";
-        return button.ContextFlyout() ? "held" : "";
+        return button.ContextFlyout() ? "longPress" : "";
     }
 
     /// The actions at the leading edge, "|", those at the trailing edge, "|", those behind "more" - each by `said`,
@@ -399,6 +507,17 @@ namespace {
         };
         return listed(edges.leading.PrimaryCommands()) + "|" + listed(edges.trailing.PrimaryCommands()) + "|"
                + listed(edges.trailing.SecondaryCommands());
+    }
+
+    /// The colors of the words of the actions on a bar's two edges, in reading order, apart by ";".
+    std::string actionWords(ActionEdges const &edges) {
+        std::string colors;
+        for (auto const &actions : {edges.leading, edges.trailing})
+            eachAction(actions.PrimaryCommands(), [&](IInspectable const &element, bool) {
+                if (auto foreground = ofAction(element, [](auto const &button) { return color(button.Foreground()); }))
+                    colors += (colors.empty() ? "" : ";") + *foreground;
+            });
+        return colors;
     }
 
     /// What a window's chrome holds: its title, its way back, its toggle, its colors, its actions by their labels
@@ -428,15 +547,7 @@ namespace {
                     }
             return number(shown);
         }
-        if (what == "actionWords") {
-            std::string colors;
-            for (auto const &actions : {leadingActions(bar), trailingActions(bar)})
-                eachAction(actions.PrimaryCommands(), [&](IInspectable const &element, bool) {
-                    if (auto foreground = ofAction(element, [](auto const &button) { return color(button.Foreground()); }))
-                        colors += (colors.empty() ? "" : ";") + *foreground;
-                });
-            return colors;
-        }
+        if (what == "actionWords") return actionWords(actionEdges(bar));
         if (what.starts_with("action ")) {
             auto rest = what.substr(7);
             auto space = rest.find(' ');
@@ -451,27 +562,26 @@ namespace {
                 return flag(toggle.IsChecked() && toggle.IsChecked().Value());
             }
             if (held == "menuOpens") return menuOpens(own(command));
+            if (held == "capsule") return capsuleOf(actionEdges(bar), std::stoi(std::string(rest.substr(0, space))));
             if (held == "width") return number(own(command).as<xaml::FrameworkElement>().Width());
-            // A control standing for the action on the bar: on a capsule of how many ("on <count>") or alone
-            // ("bare"); the height and the corners of the fill the pointer brings ("hover"); whether it rests with
-            // no fill - its own themes name its rest ground -; how it stands on the bar (its own and its holder's
-            // vertical alignment); its words' size; and how tall its picture is drawn.
-            if (held == "capsule" || held == "hover" || held == "subtle" || held == "standing" || held == "wordsSize"
-                || held == "pictureHeight") {
+            // A control standing for the action on the bar: the height and the corners of the fill the pointer
+            // brings ("hover"); whether it rests with no fill - its own themes name its rest ground -; how it stands
+            // on the bar (its own and its holder's vertical alignment); its words' size; and how tall its picture is
+            // drawn.
+            if (held == "hover" || held == "subtle" || held == "standing" || held == "wordsSize"
+                || held == "pictureHeight" || held == "wordsColor") {
                 auto [control, holding] = composed(command);
                 if (!control) return std::nullopt;
-                if (held == "capsule") {
-                    auto row = control.Parent().try_as<controls::StackPanel>();
-                    return row ? "on " + number(static_cast<int32_t>(row.Children().Size())) : std::string("bare");
-                }
                 if (held == "hover") return number(control.Height()) + "," + number(control.CornerRadius().TopLeft);
                 if (held == "standing")
                     return number(static_cast<int32_t>(control.VerticalAlignment())) + ","
                         + number(static_cast<int32_t>(holding));
-                if (held == "wordsSize" || held == "pictureHeight") {
+                if (held == "wordsSize" || held == "pictureHeight" || held == "wordsColor") {
                     for (auto const &child : control.Content().as<controls::StackPanel>().Children()) {
                         auto words = child.try_as<controls::TextBlock>();
                         if (words && held == "wordsSize") return number(words.FontSize());
+                        // The color its words draw in, as its template's state leaves them.
+                        if (words && held == "wordsColor") return color(words.Foreground());
                         auto picture = child.try_as<controls::IconElement>();
                         if (picture && held == "pictureHeight") return number(picture.ActualHeight());
                     }
@@ -504,7 +614,9 @@ namespace {
     std::optional<std::string> tint(IInspectable const &object) {
         if (auto bar = object.try_as<controls::ProgressBar>()) return color(bar.Foreground());
         if (auto ring = object.try_as<controls::ProgressRing>()) return color(ring.Foreground());
+        auto toggleButton = winrt::get_class_name(object) == L"Microsoft.UI.Xaml.Controls.Primitives.ToggleButton";
         wchar_t const *key = object.try_as<controls::CheckBox>()      ? L"CheckBoxCheckBackgroundFillChecked"
+                             : toggleButton                            ? L"ToggleButtonBackgroundChecked"
                              : object.try_as<controls::ToggleSwitch>() ? L"ToggleSwitchFillOn"
                              : object.try_as<controls::Slider>()       ? L"SliderThumbBackground"
                              : object.try_as<controls::ComboBox>()     ? L"ComboBoxItemPillFillBrush"
@@ -558,6 +670,15 @@ namespace {
     }
 
     std::optional<std::string> read(IInspectable const &object, std::string_view what) {
+        if (what == "popoverBackground") {
+            auto style = object.as<controls::Flyout>().FlyoutPresenterStyle();
+            if (!style) return std::string();
+            controls::FlyoutPresenter presenter;
+            presenter.Style(style);
+            return groundText(presenter.Background());
+        }
+        if (what == "barSearchFocus")
+            return flag(namesThemedBrush(object.as<controls::AutoSuggestBox>(), L"TextControlBackgroundFocused"));
         if (what == "tint") return tint(object);
         if (what == "scope") return scope(object);
         if (auto bar = object.try_as<controls::TitleBar>()) return chrome(bar, what);
@@ -565,17 +686,37 @@ namespace {
             sheet && winrt::unbox_value_or<winrt::hstring>(sheet.Tag(), L"") == L"sheet") {
             return sheetHead(sheet, what);
         }
+        // How the items of a page's bar at its foot stand in the room its page gives it.
+        if (auto foot = object.try_as<controls::Grid>(); foot && what == "fit") return fitIn(footActionEdges(foot), foot);
+        // The look a toolbar standing in content wears: its ground, and the colors its actions' words draw in, read
+        // as a title bar's "actionWords".
+        if (auto foot = object.try_as<controls::Grid>(); foot && what == "toolbarBackground") {
+            return groundText(foot.Background());
+        }
+        if (auto foot = object.try_as<controls::Grid>(); foot && what == "actionWords") {
+            return actionWords(footActionEdges(foot));
+        }
         // A page's bar at its foot, read as a title bar's "bar".
-        if (auto foot = object.try_as<controls::Grid>(); foot && what == "footBar") {
+        if (auto foot = object.try_as<controls::Grid>(); foot && what == "bottomToolbar") {
             return actions(footActionEdges(foot), [](auto const &button) {
                 return std::to_string(winrt::unbox_value<int32_t>(button.Tag()));
             }, " ", ",");
+        }
+        // One action of a page's bar at its foot, read as a title bar's "action <place> capsule".
+        if (auto foot = object.try_as<controls::Grid>();
+            foot && what.size() > 15 && what.starts_with("action ") && what.ends_with(" capsule")) {
+            return capsuleOf(footActionEdges(foot), std::stoi(std::string(what.substr(7, what.size() - 15))));
         }
         // The sidebar's part of the bar on the pane's head, read as a title bar's "bar".
         if (auto split = object.try_as<controls::SplitView>(); split && what == "bar") {
             return actions(paneActionEdges(split), [](auto const &button) {
                 return std::to_string(winrt::unbox_value<int32_t>(button.Tag()));
             }, " ", ",");
+        }
+        // How the items of the sidebar's part of the bar stand in the room the pane gives the head holding them.
+        if (auto split = object.try_as<controls::SplitView>(); split && what == "paneFit") {
+            auto head = split.Pane().as<controls::Grid>().Children().GetAt(0).as<controls::Grid>();
+            return fitIn(paneActionEdges(split), head);
         }
         if (auto split = object.try_as<controls::SplitView>(); split && what == "paneLength") {
             return number(split.OpenPaneLength());
@@ -602,11 +743,12 @@ namespace {
             }
             if (what == "selected") {
                 uint32_t index = 0;
-                auto chosen = tabs.SelectedItem() && tabs.Items().IndexOf(tabs.SelectedItem(), index);
-                return number(chosen ? static_cast<double>(index) : -1);
+                auto selected = tabs.SelectedItem() && tabs.Items().IndexOf(tabs.SelectedItem(), index);
+                return number(selected ? static_cast<double>(index) : -1);
             }
         }
         if (auto found = button(object, what)) return found;
+        if (auto found = toggleButton(object, what)) return found;
         if (auto found = font(object, what)) return found;
         if (auto text = wordsOf(object)) {
             if (auto found = block(text, what)) return found;
@@ -621,22 +763,34 @@ namespace {
             if (!box) return std::string();
             return painted(box, what.substr(4));
         }
-        if (auto frame = object.try_as<controls::Border>(); frame && frame.Child().try_as<controls::Viewbox>()) {
-            if (what == "stretch") return number(static_cast<int32_t>(frame.Child().as<controls::Viewbox>().Stretch()));
-            if (what == "source") return winrt::to_string(shownName(frame.Child().as<controls::Viewbox>().Child()));
+        auto pictured = pictureShown(object);
+        if (pictured && what == "imagesMet") {
+            int32_t met = 0;
+            for (auto const &each : object.as<controls::Border>().Child().as<controls::Grid>().Children())
+                if (xaml::Automation::AutomationProperties::GetAccessibilityView(each)
+                    != xaml::Automation::Peers::AccessibilityView::Raw) ++met;
+            return number(met);
+        }
+        if (auto box = pictured ? pictured.try_as<controls::Viewbox>() : nullptr) {
+            if (what == "stretch") return number(static_cast<int32_t>(box.Stretch()));
+            if (what == "source") return winrt::to_string(shownName(box.Child()));
         }
         auto image = object.try_as<controls::Image>();
-        if (auto frame = object.try_as<controls::Border>(); !image && frame) image = frame.Child().try_as<controls::Image>();
+        if (!image && pictured) image = pictured.try_as<controls::Image>();
         if (image) {
             if (what == "stretch") return number(static_cast<int32_t>(image.Stretch()));
             if (what == "source") return narrow(winrt::unbox_value_or<winrt::hstring>(image.Tag(), L""));
+            if (what == "pixelsAcross") {
+                auto drawing = image.Source().try_as<xaml::Media::Imaging::SvgImageSource>();
+                return drawing ? number(drawing.RasterizePixelWidth()) : std::string();
+            }
         }
         // The brushes the host wrote into a control's own resources, by their names.
         if (auto bar = object.try_as<controls::MenuBar>(); bar && what == "itemForeground") {
             auto own = ownBrush(bar.Resources(), L"MenuBarItemForeground");
             return own ? color(own) : std::string();
         }
-        // The card over a split view's detail - its fill, its edge - as the window's root writes it in the theme
+        // The card over a sidebar view's detail - its fill, its edge - as the window's root writes it in the theme
         // the root shows; empty for WinUI's own. The theme's divider, as the application's theme gives it.
         if (auto window = object.try_as<xaml::Window>(); window && (what == "detailCard" || what == "detailEdge")) {
             auto root = window.Content().try_as<xaml::FrameworkElement>();
@@ -697,8 +851,22 @@ namespace {
             if (what == "borderThickness") return sides(control.BorderThickness());
             if (what == "cornerRadius") return corners(control.CornerRadius());
         }
+        if (auto list = object.try_as<controls::ItemsView>(); list && what == "selectionOutline") {
+            std::string colors;
+            for (auto const &merged : list.Resources().MergedDictionaries()) {
+                for (auto theme : {L"Light", L"Dark"}) {
+                    auto half = merged.ThemeDictionaries().TryLookup(winrt::box_value(theme));
+                    auto dict = half ? half.try_as<xaml::ResourceDictionary>() : nullptr;
+                    if (!dict) continue;
+                    for (auto name : {L"ItemContainerSelectionVisualBackground", L"ItemContainerSelectionVisualPointerOverBackground",
+                                      L"ItemContainerSelectionVisualPressedBackground", L"ItemContainerSelectedInnerBorderBrush"})
+                        colors += color(ownBrush(dict, name));
+                }
+            }
+            return colors;
+        }
         if (auto border = object.try_as<controls::Border>()) {
-            if (what == "background") return color(border.Background());
+            if (what == "background") return groundText(border.Background());
             if (what == "cornerRadius") return corners(border.CornerRadius());
         }
         if (auto held = object.try_as<controls::Grid>(); held && what.rfind("box.", 0) != 0) {
@@ -708,8 +876,12 @@ namespace {
         if (auto panel = object.try_as<controls::Panel>(); panel && what == "background") {
             return color(panel.Background());
         }
+        if (auto panel = object.try_as<controls::Panel>(); panel && what == "takesEmptySpace") {
+            return flag(static_cast<bool>(panel.Background()));
+        }
         if (auto element = object.try_as<xaml::FrameworkElement>()) {
             if (what == "automationName") return narrow(xaml::Automation::AutomationProperties::GetName(metOf(object)));
+            if (what == "class") return narrow(winrt::get_class_name(object));
             if (what == "flowDirection") return number(static_cast<int32_t>(element.FlowDirection()));
             if (what == "language") return narrow(element.Language());
             if (what == "hitTestable") return flag(element.IsHitTestVisible());

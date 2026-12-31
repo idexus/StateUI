@@ -10,7 +10,7 @@ final class SessionBindingTests: XCTestCase {
         _ = drainedActs()
         var session: ApplicationSession? = ApplicationSession()
         weak let released = session
-        let binding = session!.$colorScheme
+        let binding = session!.$theme
         session = nil
         XCTAssertNil(released)
         binding.wrappedValue = .dark
@@ -32,7 +32,7 @@ final class SessionBindingTests: XCTestCase {
 
     func testAnOrdinaryBindingOutlivesItsModel() {
         @MainActor final class Model {
-            @State var value = ColorScheme.light
+            @State var value = Theme.light
         }
         var model: Model? = Model()
         weak let released = model

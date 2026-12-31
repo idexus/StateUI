@@ -14,7 +14,7 @@ private struct Choosing: View {
 
     var body: some View {
         VStack {
-            Button("Share").onClicked(policy: .ignoreWhileRunning) {
+            Button("Share", policy: .ignoreWhileRunning) {
                 answer = try await window.chooseAction("Share via", among: ["Mail", "Message"]) ?? "none"
             }
             Text(answer)
@@ -30,7 +30,7 @@ final class UIKitQuestionTests: XCTestCase {
     @MainActor
     func testAChoiceTappedAwayAnswersNothingChosen() throws {
         guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("a choice stands as a popover on an iPad") }
-        let host = UIKitRenderer.running { Choosing() }
+        let host = UIKitRuntime.running { Choosing() }
         defer { host.finish() }
         host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
         host.settle { host.actToolkit.showing?.alert.viewIfLoaded?.window != nil }
@@ -43,5 +43,27 @@ final class UIKitQuestionTests: XCTestCase {
 
         XCTAssertEqual(host.views(UIKitTextView.self).last?.attributedText?.string, "none")
         XCTAssertNil(host.actToolkit.showing, "the question went")
+    }
+
+    /// A choice whose scene iOS let go of and brought back stands again, and tapped away still answers.
+    @MainActor
+    func testAChoiceBroughtBackWithItsSceneIsHeard() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { throw XCTSkip("a choice stands as a popover on an iPad") }
+        let scene = try XCTUnwrap(TestScene.scene)
+        let host = UIKitRuntime.running { Choosing() }
+        defer { host.finish() }
+        host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
+        host.settle { host.actToolkit.showing?.alert.viewIfLoaded?.window != nil }
+        let alert = try XCTUnwrap(host.actToolkit.showing?.alert)
+
+        host.disconnect(scene)
+        host.connect(scene)
+        host.settle { alert.viewIfLoaded?.window != nil && alert.transitionCoordinator == nil }
+        let popover = try XCTUnwrap(alert.popoverPresentationController)
+        alert.dismiss(animated: false)
+        popover.delegate?.presentationControllerDidDismiss?(popover)
+        host.settle { host.actToolkit.showing == nil }
+
+        XCTAssertNil(host.actToolkit.showing, "nobody heard it go")
     }
 }

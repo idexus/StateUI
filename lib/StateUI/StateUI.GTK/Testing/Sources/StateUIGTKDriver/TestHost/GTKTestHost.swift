@@ -24,7 +24,7 @@ enum GTKTestHost {
         g_object_set_property(
             gtk_settings_get_default().map { UnsafeMutablePointer<GObject>($0) }, "gtk-enable-animations", &animates)
         g_value_unset(&animates)
-        let application = adw_application_new("com.stateui.GTKTests", STATEUI_APPLICATION_NON_UNIQUE)!
+        let application = adw_application_new("dev.stateui.GTKTests", STATEUI_APPLICATION_NON_UNIQUE)!
         precondition(
             g_application_register(application.of(GApplication.self), nil, nil) != 0,
             "the test application could not register")
@@ -128,12 +128,12 @@ extension XCTestCase {
     }
 }
 
-extension GTKRenderer {
+extension GTKRuntime {
     /// A host showing `page` in a window of its own, laid out, on `clock` where one is given: a first launch, which
     /// finds nothing an earlier host kept.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
-    ) -> GTKRenderer {
+        clock: DriverClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
+    ) -> GTKRuntime {
         let application = OneWindowApplication(page: page)
         return running(clock: clock, reducesMotion: reducesMotion, application: { application })
     }
@@ -141,47 +141,47 @@ extension GTKRenderer {
     /// A host running `application`, its windows laid out, on `clock` where one is given: a first launch, which finds
     /// nothing an earlier host kept - or, `keeping`, a launch after the last, which finds what it kept.
     static func running(
-        clock: TestClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
+        clock: DriverClock? = nil, reducesMotion: Bool = false, keeping: Bool = false,
         application: @escaping @MainActor () -> any Application
-    ) -> GTKRenderer {
+    ) -> GTKRuntime {
         Renderer.shared.setApplication(application())
-        let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
+        let host = replacing(clock: clock, reducesMotion: reducesMotion)
         if !keeping {
-            unlink(GTKKeptValues.file(for: renderer.applicationID))
-            unlink(GTKKeptValues.scenesFile(for: renderer.applicationID))
+            unlink(GTKKeptValues.file(for: host.applicationID))
+            unlink(GTKKeptValues.scenesFile(for: host.applicationID))
         }
-        renderer.start()
+        host.start()
         GTKTestHost.pump(0.02)
-        renderer.layOut()
-        return renderer
+        host.layOut()
+        return host
     }
 
     /// A host whose tree takes only what a test applies; its root stands in the test's window. The core's own
     /// render is taken and set aside, so no frame renders the core's tree over the test's.
-    static func bare(clock: TestClock? = nil, reducesMotion: Bool = false) -> GTKRenderer {
-        let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
-        _ = renderer.runtime.core.render(baseline: 0)
-        return renderer
+    static func bare(clock: DriverClock? = nil, reducesMotion: Bool = false) -> GTKRuntime {
+        let host = replacing(clock: clock, reducesMotion: reducesMotion)
+        _ = host.runtime.core.render(baseline: 0)
+        return host
     }
 
     /// A host in place of the one before it, which leaves; its window closes.
-    private static func replacing(clock: TestClock?, reducesMotion: Bool) -> GTKRenderer {
+    private static func replacing(clock: DriverClock?, reducesMotion: Bool) -> GTKRuntime {
         GTKPictures.folder = GTKTestHost.pictures
         GTKKeptValues.folder = GTKTestHost.keptFolder
         shared?.finish()
         GTKTestHost.window.show(nil)
 
-        let renderer = GTKRenderer(
+        let host = GTKRuntime(
             application: GTKTestHost.application, clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
-        shared = renderer
-        return renderer
+        shared = host
+        return host
     }
 
     /// Ends this test host without changing its kept values or another host's windows.
     func finish() {
         runtime.tree.root?.leave()
-        runtime.presenter = nil
+        runtime.toolkit = nil
         frameClock.held = false
         frameClock.widget = nil
         if Self.shared === self { Self.shared = nil }
@@ -206,10 +206,12 @@ extension GTKRenderer {
         (runtime.tree.root?.first(id: id)?.native as? GTKElement)?.view
     }
 
-    /// One display frame at the clock's time, then the layout GTK runs in it.
+    /// One display frame at the clock's time, then the layout GTK runs in it - and again where what a reader of a frame
+    /// said changed it, as the frame clock repeats it (`GTKWindow.reportLaidOut`).
     func frame() {
         runtime.displayCycle.frame(now: frameClock.now())
         layOut()
+        if runtime.frames.reportLaidOut() { layOut() }
     }
 
     /// Runs GTK's layout of the shown window now.
@@ -290,30 +292,48 @@ extension GTKTestHost {
     /// The colors GTK draws `widget` in at `points`, in its own coordinates, as premultiplied ARGB: the widget
     /// drawn afresh from its parent, as a frame's paint draws it, and rendered by its window's renderer.
     static func pixels(of widget: GTKWidget, at points: [(Double, Double)]) -> [UInt32] {
-        // The widget's whole box, its CSS padding and border included, which its width and height leave out.
+        guard let frame = drawing(of: widget, at: points), frame.count == points.count else {
+            XCTFail("GTK could not draw the requested pixels")
+            return []
+        }
+        return frame
+    }
+
+    /// An empty frame waits for layout. A missing frame reports a rendering failure.
+    static func drawing(
+        of widget: GTKWidget, at points: [(Double, Double)], type: NodeType? = nil, scale: Int = 1
+    ) -> [UInt32]? {
+        // The widget's whole box includes CSS padding and border.
         var own = graphene_rect_t()
         _ = gtk_widget_compute_bounds(widget, widget, &own)
-        let width = Int(own.size.width.rounded())
-        let height = Int(own.size.height.rounded())
+        let frame = DrawingFrame(width: Double(own.size.width.rounded()), height: Double(own.size.height.rounded()))
+        let width = Int(own.size.width.rounded()) * scale
+        let height = Int(own.size.height.rounded()) * scale
+        if let type, !frame.covers(points.map { Point(x: $0.0, y: $0.1) }, of: type) { return [] }
         var bounds = graphene_rect_t()
         guard width > 0, height > 0, let parent = gtk_widget_get_parent(widget),
               gtk_widget_compute_bounds(widget, parent, &bounds) != 0,
               let native = gtk_widget_get_native(widget), let renderer = gtk_native_get_renderer(native)
-        else { return points.map { _ in 0 } }
-
+        else { return [] }
+        guard gtk_widget_get_mapped(widget) != 0 else { return [] }
         let snapshot = gtk_snapshot_new()
+        if scale != 1 { gtk_snapshot_scale(snapshot, Float(scale), Float(scale)) }
+        var clear = GdkRGBA()
+        gtk_snapshot_append_color(snapshot, &clear, &bounds)
         gtk_widget_snapshot_child(parent, widget, snapshot)
-        guard let node = gtk_snapshot_free_to_node(snapshot) else { return points.map { _ in 0 } }
+        guard let node = gtk_snapshot_free_to_node(snapshot) else { return nil }
         defer { gsk_render_node_unref(node) }
+        bounds.origin.x *= Float(scale)
+        bounds.origin.y *= Float(scale)
         var viewport = graphene_rect_t(
             origin: bounds.origin, size: graphene_size_t(width: Float(width), height: Float(height)))
-        guard let texture = gsk_renderer_render_texture(renderer, node, &viewport) else { return points.map { _ in 0 } }
+        guard let texture = gsk_renderer_render_texture(renderer, node, &viewport) else { return nil }
         defer { g_object_unref(UnsafeMutableRawPointer(texture)) }
 
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
         gdk_texture_download(texture, &bytes, gsize(width * 4))
         return points.map { point in
-            let (x, y) = (Int(point.0), Int(point.1))
+            let (x, y) = (Int(point.0 * Double(scale)), Int(point.1 * Double(scale)))
             guard x >= 0, y >= 0, x < width, y < height else { return 0 }
             let at = (y * width + x) * 4
             return UInt32(bytes[at + 3]) << 24 | UInt32(bytes[at + 2]) << 16 | UInt32(bytes[at + 1]) << 8
@@ -329,7 +349,7 @@ func near(_ a: UInt32, _ b: UInt32, within tolerance: Int = 2) -> Bool {
     }
 }
 
-extension GTKNavigationView {
+extension GTKNavigationStackView {
     /// The title of the page GTK shows.
     var visiblePageTitle: String? {
         guard let navigation = gtk_widget_get_first_child(widget),

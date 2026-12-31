@@ -8,24 +8,39 @@ extension WebRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, and the box it
     /// paints.
     static func layouts(_ registry: Registry<WebDOMView>) {
-        registry.add(VStackContract.self, create: { _ in WebLayoutView(arrangement: .stack(.vertical)) }) { stack in
-            stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
+        registry.add(SplitViewContract.self, create: { _ in WebSplitView() }) { split in
+            split.applies(LayoutMembers.splitMembers) { view, values in
+                view.setPadding(values[PaddingElementContract.padding])
+                view.arrange()
+            }
+            split.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
+            split.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
+            split.declares(SplitViewContract.resized)
+        }
+        registry.add(SplitDividerContract.self, create: { _ in WebSplitDivider() }) { divider in
+            divider.property(SplitDividerContract.after) { view, _ in (view.placingLayout as? WebSplitView)?.arrange() }
+            divider.declares(SplitDividerContract.contextChanged)
+        }
+        registry.add(StackContract.self, create: { _ in WebLayoutView(arrangement: .stack(.vertical)) }) { stack in
+            stack.applies(LayoutMembers.stackMembers) { view, values in
+                view.setStack(orientation: values[StackContract.orientation] ?? .vertical,
+                    spacing: values[StackElementContract.spacing] ?? 0, lines: StackArithmetic.Lines(values))
+                view.setPadding(values[PaddingElementContract.padding])
+            }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            stack.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            stack.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
 
-        registry.add(HStackContract.self, create: { _ in WebLayoutView(arrangement: .stack(.horizontal)) }) { stack in
-            stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
-            stack.applies(LayoutMembers.rowMembers) { view, values in view.setLines(StackArithmetic.Lines(values)) }
-            stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            stack.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
-        }
-
-        // A space is a box of its own its stack's flexbox grows, drawn as a layout's box; a separator in a stack is the
-        // document's own rule.
-        // Design: docs/design/host/layout.md#a-space
-        registry.add(SpaceContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { space in
+        // A spacer is a box of its own its stack's flexbox grows, drawn as a layout's box; a separator in a stack is
+        // the document's own rule.
+        // Design: docs/design/host/layout.md#a-spacer
+        registry.add(SpacerContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { space in
             space.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
+            space.realizesPreferredLengthsThroughItsStack()
         }
         registry.add(SeparatorContract.self, create: { _ in
             let rule = WebDOMView(tag: "hr")
@@ -37,58 +52,73 @@ extension WebRegistrations {
             grid.applies(
                 GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
                 PaddingElementContract.padding) { view, values in
-                view.setTracks(rows: values[GridContract.rows] ?? [], columns: values[GridContract.columns] ?? [])
+                view.setTracks(rows: values[GridContract.rows] ?? Thresholds([]), columns: values[GridContract.columns] ?? Thresholds([]))
                 view.setGridSpacing(rows: values[GridContract.rowSpacing] ?? 0, columns: values[GridContract.columnSpacing] ?? 0)
                 view.setPadding(values[PaddingElementContract.padding])
             }
             grid.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            grid.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            grid.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
 
+        // An inset stands on the ZStack: its views where its chain's one operation puts them.
+        // Design: docs/design/host/layout.md#an-inset-chain
+        registry.add(SafeAreaInsetContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { _ in }
+
         registry.add(ZStackContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { layers in
+            layers.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
+            layers.declares(ZStackContract.localDropUpdated)
+            layers.property(ZStackContract.localDropRefused) { view, refused in
+                view.refuseLocalValues(LocalDropAnswer.refuses(refused))
+            }
             layers.property(PaddingElementContract.padding) { view, padding in view.setPadding(padding) }
             layers.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            layers.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            layers.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
-        // A fill is a box of its own that holds nothing, drawn as a layout's box.
-        // Design: docs/design/host/layout.md#a-fill
-        registry.add(FillContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { fill in
+        // A surface is a box of its own that holds nothing, drawn as a layout's box.
+        // Design: docs/design/host/layout.md#a-surface
+        registry.add(SurfaceContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { fill in
             fill.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
 
-        // A motion layout stands on the layers: its children where its run of placements puts them. It has no size
+        // A custom layout stands on the layers: its children where its run of placements puts them. It has no size
         // of its own, which CSS's size containment says.
-        // Design: docs/design/host/layout.md#a-motion-layout
-        registry.add(MotionLayoutContract.self, create: { _ in
+        // Design: docs/design/host/layout.md#custom-layout
+        registry.add(LayoutContract.self, create: { _ in
             let layers = WebLayoutView(arrangement: .layers)
             layers.style("contain", "size")
             return layers
         }) { layers in
             layers.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            layers.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            layers.property(LayoutElementContract.letsInputThrough) { view, lets in
+                view.setLetsInputThrough(lets ?? false)
+            }
         }
         // Where the user moves it is reported by the element, on the display's frames.
         // Design: docs/design/platforms/web/layout.md#scrolling
         registry.add(ScrollViewContract.self, create: { _ in WebScrollView() }) { scroll in
             scroll.applies(
-                ScrollViewContract.axes, ScrollViewContract.verticalScrollIndicator,
+                ScrollViewContract.orientations, ScrollViewContract.verticalScrollIndicator,
                 ScrollViewContract.horizontalScrollIndicator, ScrollViewContract.scrollOffset,
                 PaddingElementContract.padding) { view, values in
-                let axes = values[ScrollViewContract.axes] ?? .vertical
-                let bars = axes == .horizontal
+                let orientations = values[ScrollViewContract.orientations] ?? .vertical
+                let bars = orientations == .horizontal
                     ? values[ScrollViewContract.horizontalScrollIndicator] : values[ScrollViewContract.verticalScrollIndicator]
                 view.apply(
-                    axes: axes, bars: bars ?? .automatic,
+                    orientations: orientations, bars: bars ?? .automatic,
                     offset: values.changed(ScrollViewContract.scrollOffset) ? values[ScrollViewContract.scrollOffset] : nil)
                 view.setPadding(values[PaddingElementContract.padding])
             }
             scroll.applies(scrollerBoxMembers) { view, values in
                 // A scroller cuts what it shows by its own overflow, always: its box writes no cut.
                 view.setBox(
-                    background: values[BackgroundElementContract.background]?.propValue,
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    background: values[BackgroundElementContract.background]?.memberValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     lineWidth: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue,
+                    shape: values[BorderElementContract.shape]?.memberValue,
                     clips: false)
             }
             scroll.declares(ScrollViewContract.scrollStopped)
@@ -103,16 +133,11 @@ extension WebRegistrations {
 
     private static func applyBox<Realized: ElementContract>(_ view: WebLayoutView, _ values: ElementValues<Realized>) {
         view.setBox(
-            background: values[BackgroundElementContract.background]?.propValue,
-            stroke: values[BorderElementContract.stroke]?.propValue,
+            background: values[BackgroundElementContract.background]?.memberValue,
+            stroke: values[BorderElementContract.stroke]?.memberValue,
             lineWidth: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue,
-            clips: values[LayoutContract.clipsContent] ?? false)
+            shape: values[BorderElementContract.shape]?.memberValue,
+            clips: values[LayoutElementContract.clipsContent] ?? false)
     }
 
-
-    private static func applyStack<Realized: ElementContract>(_ view: WebLayoutView, _ values: ElementValues<Realized>) {
-        view.setSpacing(values[StackContract.spacing] ?? 0)
-        view.setPadding(values[PaddingElementContract.padding])
-    }
 }

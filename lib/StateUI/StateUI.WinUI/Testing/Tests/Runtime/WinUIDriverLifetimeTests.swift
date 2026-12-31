@@ -19,9 +19,10 @@ final class WinUIDriverLifetimeTests: XCTestCase {
             var answered = false
             let nextWindow = TestWindow(driver: next) { AskingFilePage { _ in answered = true } }
             defer { try? nextWindow.closeNow() }
-            let button = try XCTUnwrap(next.renderer?.views(WinUIButtonView.self).first)
+            let button = try XCTUnwrap(next.runtime?.views(WinUIButtonView.self).first)
             stateui_winui_button_invoke(button.handle)
-            let appearanceDeadline = ContinuousClock.now + .seconds(5)
+            // The shell's first dialog in a process stands late beside other work: the wait ends as it stands.
+            let appearanceDeadline = ContinuousClock.now + .seconds(60)
             while stateui_winui_file_dialog() < 0, ContinuousClock.now < appearanceDeadline { next.step() }
             XCTAssertGreaterThanOrEqual(stateui_winui_file_dialog(), 0, "the successor's native file dialog appeared")
             guard stateui_winui_file_dialog() >= 0 else { return }
@@ -49,7 +50,7 @@ private struct AskingFilePage: View {
     }
 
     var body: some View {
-        Button("Open").onClicked(policy: .ignoreWhileRunning) {
+        Button("Open", policy: .ignoreWhileRunning) {
             answered(try await window.openFile())
         }
     }

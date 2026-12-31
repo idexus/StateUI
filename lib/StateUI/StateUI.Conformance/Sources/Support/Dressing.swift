@@ -23,7 +23,9 @@ extension Worn {
 
 /// One member and its value, written through the element's own `setValue`.
 @MainActor
-public struct Write<Owner: WornContract, Value: HostRepresentable & Sendable>: Worn {
+public struct Write<
+    Owner: WornContract, Value: HostRepresentable & Sendable
+>: Worn {
     /// The member.
     public let member: ElementProperty<Owner, Value>
 
@@ -43,6 +45,35 @@ public struct Write<Owner: WornContract, Value: HostRepresentable & Sendable>: W
     @MainActor
     public func worn<Part: PropertyContainer>(byPart part: Part) -> Part where Part.Modified == Part {
         part.setValue(member, value)
+    }
+}
+
+/// One member carried both ways by a state, through the element's own `setValue(_:on:as:)`: the element shows
+/// what the state holds, and what its user makes of it lands on the state.
+@MainActor
+public struct Carry<
+    Owner: WornContract, Value: HostRepresentable & LaneValue & Sendable
+>: Worn {
+    /// The member.
+    public let member: ElementProperty<Owner, Value>
+
+    /// The state carrying it.
+    public let state: State<Value>
+
+    /// `member` carried by `state`.
+    public init(_ member: ElementProperty<Owner, Value>, _ state: State<Value>) {
+        self.member = member
+        self.state = state
+    }
+
+    public func worn<Element: ModifiableElement>(by element: Element) -> Element where Element.Modified == Element {
+        element.setValue(member, on: state.projectedValue, as: .twoWay)
+    }
+
+    /// A part carries no state: it has no such road.
+    @MainActor
+    public func worn<Part: PropertyContainer>(byPart part: Part) -> Part where Part.Modified == Part {
+        part
     }
 }
 
@@ -148,7 +179,7 @@ where First: HostRepresentable & Sendable, Second: HostRepresentable & Sendable,
 
 /// One event carrying nothing, and what hears it.
 @MainActor
-public struct HearDone<Owner: WornContract>: Worn {
+public struct HearBare<Owner: WornContract>: Worn {
     /// The event.
     public let event: ElementEvent<Owner, Void>
 

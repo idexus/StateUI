@@ -20,7 +20,7 @@
         <meta-data android:name="com.google.android.geo.API_KEY" android:value="${googleMapsKey}" />
         <!-- Single in its task, so a link the Gallery is asked to open reaches the running activity. -->
         <activity
-            android:name="com.stateui.gallery.GalleryActivity"
+            android:name="dev.stateui.gallery.GalleryActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density">

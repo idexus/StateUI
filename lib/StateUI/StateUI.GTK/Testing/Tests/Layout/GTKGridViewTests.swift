@@ -9,14 +9,35 @@ import XCTest
 
 @MainActor
 final class GTKGridViewTests: XCTestCase {
+    func testAHeightOfferedToAGridReachesItsWrappingColumn() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                Grid {
+                    Stack(.vertical) {
+                        Rectangle().width(40).height(20)
+                        Rectangle().width(40).height(30)
+                        Rectangle().width(40).height(12)
+                    }
+                    .wraps(true)
+                    .spacing(8)
+                }
+                .columns(.automatic)
+                .rows(.fill)
+            }
+            let grid = try XCTUnwrap(host.views(GTKGridView.self).first)
+            XCTAssertEqual(grid.measure(width: 88, height: 58), Size(width: 88, height: 58))
+            XCTAssertEqual(grid.measure(width: 88, height: nil), Size(width: 40, height: 78))
+        }
+    }
+
     /// A fixed and a proportional column, two automatic rows, the spacing, the padding and a span, in logical pixels.
     func testAGridStandsEachChildInItsCell() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Grid {
-                    Text("A").width(50).height(20).horizontalAlignment(.start)
+                    Text("A").width(50).height(20).alignment(horizontal: .start)
                     Text("B").height(20).gridColumn(1)
-                    Text("C").width(30).height(40).gridRow(1).gridColumnSpan(2).horizontalAlignment(.end)
+                    Text("C").width(30).height(40).gridRow(1).gridColumnSpan(2).alignment(horizontal: .end)
                 }
                 .columns(.fixed(100), .fill)
                 .rows(.automatic, .automatic)
@@ -38,12 +59,12 @@ final class GTKGridViewTests: XCTestCase {
     /// as without it, and the pass settles.
     func testWordsWithAMarginStandOnOneLineInTheirCell() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     Grid { Text("Waiting for the first render of this scene") }
                     Grid { Text("Waiting for the first render of this scene").margin(horizontal: 8, vertical: 4) }
                 }
-                .horizontalAlignment(.start)
+                .alignment(horizontal: .start)
             }
             let labels = host.views(GTKTextView.self)
             XCTAssertEqual(labels.count, 2)
@@ -55,7 +76,7 @@ final class GTKGridViewTests: XCTestCase {
     /// The gallery's menu: a header and a footer keep their height, and the row between them takes the rest.
     func testAProportionalRowTakesWhatTheOthersLeave() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Grid {
                     Text("head").height(30)
                     Rectangle()
@@ -75,7 +96,7 @@ final class GTKGridViewTests: XCTestCase {
     /// A child spanning two rows stands across both and the spacing between them.
     func testAChildSpanningRowsStandsAcrossThem() throws {
         try onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 Grid {
                     Rectangle()
                         .fill(.red)

@@ -19,7 +19,7 @@ private struct SheetsPage: View {
         let first = self.first
         return VStack {
             Text("beneath")
-            Button("Present").onClicked { first.wrappedValue = true }
+            Button("Present") { first.wrappedValue = true }
         }
         .loggingPhases(log, as: "beneath")
         .sheet(isPresented: first.projectedValue) { SheetPage(presents: second) }
@@ -34,7 +34,7 @@ private struct SheetPage: View {
         let presents = self.presents
         return VStack {
             Text("on first")
-            Button("Another").onClicked { presents.wrappedValue = true }
+            Button("Another") { presents.wrappedValue = true }
         }
         .pageTitle("first")
         .sheet(isPresented: presents.projectedValue) { Text("on second").pageTitle("second") }
@@ -46,18 +46,18 @@ final class WinUISheetTests: XCTestCase {
     /// pages come and go, at a dialog's standard size, held within the window.
     func testACardStandsAsLargeAsItsPageAndAStacksAtTheStandardSize() throws {
         try onUIThread {
-            @MainActor func card(_ host: WinUIRenderer) throws -> [Double] {
+            @MainActor func card(_ host: WinUIRuntime) throws -> [Double] {
                 let sheet = try XCTUnwrap(host.windows.first?.sheetsForTesting.first)
                 return try XCTUnwrap(WinUIStrings.read { stateui_winui_read(sheet.handle, "card", $0, $1) })
                     .split(separator: ",").compactMap { Double($0) }
             }
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) { Text("A note") }
             }
             host.settle { (try? card(host))?.first ?? 0 > 0 }
             XCTAssertEqual(try card(host), [320, 184], "its least")
 
-            let stacked = WinUIRenderer.running {
+            let stacked = WinUIRuntime.running {
                 Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Root") } destination: { _ in Text("Next") }
                 }
@@ -75,7 +75,7 @@ final class WinUISheetTests: XCTestCase {
     func testAStackInASheetBringsItsBarToTheCard() throws {
         try onUIThread {
             let (shows, path) = (State(wrappedValue: true), State(wrappedValue: [Int]()))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 Text("Beneath").sheet(isPresented: shows.projectedValue) {
                     NavigationStack(path.projectedValue) {
                         Text("Root").pageTitle("Root")
@@ -111,7 +111,7 @@ final class WinUISheetTests: XCTestCase {
     func testASheetGivenAnotherPageComesOverTheOthersHoldingItsPage() throws {
         try onUIThread {
             let (note, shows) = (State<Int?>(wrappedValue: 1), State(wrappedValue: false))
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("Notes").sheet(item: note.projectedValue) { number in Text("Sheet \(number)").pageTitle("Sheet \(number)") }
                     Text("More").sheet(isPresented: shows.projectedValue) { Text("Sheet 2").pageTitle("Sheet 2") }
@@ -140,7 +140,7 @@ final class WinUISheetTests: XCTestCase {
     func testEscapeAndTheWayBackTakeTheTopSheetAway() throws {
         try onUIThread {
             let (first, second, log) = (State(wrappedValue: false), State(wrappedValue: false), Received<String>())
-            let host = WinUIRenderer.running { SheetsPage(log: log, first: first, second: second) }
+            let host = WinUIRuntime.running { SheetsPage(log: log, first: first, second: second) }
             let window = try XCTUnwrap(host.window)
             try XCTUnwrap(host.views(WinUIButtonView.self).first).invoke()
             host.settle { stateui_winui_window_sheets(window.handle) == 1 }
@@ -157,6 +157,57 @@ final class WinUISheetTests: XCTestCase {
             XCTAssertEqual(stateui_winui_window_sheets(window.handle), 0, "the way back took the last away")
             XCTAssertFalse(first.wrappedValue)
             XCTAssertEqual(Array(log.values.suffix(2)), ["beneath appearing", "beneath navigatedTo"], "shown again, as a move")
+        }
+    }
+
+    /// A search on the bar a stack in a sheet brings stands on the card's head, as it stands on a window's bar.
+    func testAStacksSearchStandsOnItsSheetsHead() throws {
+        try onUIThread {
+            let (shows, query) = (State(wrappedValue: true), State(wrappedValue: ""))
+            let host = WinUIRuntime.running {
+                Text("Beneath").sheet(isPresented: shows.projectedValue) {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Root").pageTitle("Root").toolbar { SearchField(query.projectedValue).id("search") }
+                    } destination: { _ in Text("Next") }
+                }
+            }
+            let window = try XCTUnwrap(host.window)
+            host.settle { stateui_winui_window_sheets(window.handle) == 1 }
+            let search = try XCTUnwrap(host.view(id: .named("search")))
+            host.settle { stateui_winui_is_loaded(search.handle) }
+            XCTAssertTrue(stateui_winui_is_loaded(search.handle), "the search stands on the sheet")
+            XCTAssertGreaterThan(search.laidOutFrame.width, 100)
+        }
+    }
+
+    /// Columns in a sheet with no stack show no top bar, so an action there takes no shortcut; a stack brings it both.
+    func testColumnsInASheetWithNoStackOfferNoShortcut() throws {
+        try onUIThread {
+            let bare = State(wrappedValue: true)
+            let host = WinUIRuntime.running {
+                Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                    SidebarView {
+                        Text("Folders")
+                    } detail: {
+                        if bare.wrappedValue {
+                            Text("Draft").toolbar { Button("Save") {}.keyboardShortcut("s") }
+                        } else {
+                            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                                Text("Draft").toolbar { Button("Save") {}.keyboardShortcut("s") }
+                            } destination: { _ in
+                                Text("Next")
+                            }
+                        }
+                    }
+                }
+            }
+            let window = try XCTUnwrap(host.runtime.tree.root?.first(type: .window))
+            host.settle { host.runtime.tree.presentedSheets(in: window).count == 1 }
+            XCTAssertNil(KeyboardShortcuts.target(of: KeyboardShortcut("s"), under: window), "no bar shows it")
+
+            bare.wrappedValue = false
+            host.settle { KeyboardShortcuts.target(of: KeyboardShortcut("s"), under: window) != nil }
+            XCTAssertNotNil(KeyboardShortcuts.target(of: KeyboardShortcut("s"), under: window), "a stack brings the bar it stands on")
         }
     }
 }

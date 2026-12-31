@@ -7,7 +7,7 @@
 public protocol TextColorElement: PropertyContainer {}
 
 extension TextColorElement {
-    /// The color of the text; a `Color(light:dark:)` follows the system theme.
+    /// The color of the text; a `Color(light:dark:)` follows the theme in force.
     public func textColor(_ value: Color) -> Modified { setValue(TextColorElementContract.textColor, value) }
 }
 

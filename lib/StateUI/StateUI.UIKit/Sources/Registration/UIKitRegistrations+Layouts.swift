@@ -10,24 +10,36 @@ extension UIKitRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, the box it
     /// paints, and whether a touch beside its children goes on to what is under it.
     static func layouts(_ registry: Registry<UIView>) {
-        registry.add(VStackContract.self, create: { _ in UIKitStackView(axis: .vertical) }) { stack in
-            stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
+        registry.add(SplitViewContract.self, create: { _ in UIKitSplitView() }) { split in
+            split.applies(LayoutMembers.splitMembers) { view, _ in
+                view.forgetMeasurements()
+                view.setNeedsLayout()
+            }
+            split.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
+            split.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            split.declares(SplitViewContract.resized)
+        }
+        registry.add(SplitDividerContract.self, create: { _ in UIKitSplitDivider() }) { handle in
+            handle.property(SplitDividerContract.after) { view, _ in view.setNeedsLayout() }
+            handle.declares(SplitDividerContract.contextChanged)
+        }
+        registry.add(StackContract.self, create: { _ in UIKitStackView(orientation: .vertical) }) { stack in
+            stack.applies(LayoutMembers.stackMembers) { view, values in
+                view.orientation = values[StackContract.orientation] ?? .vertical
+                view.spacing = values[StackElementContract.spacing] ?? 0
+                view.lines = StackArithmetic.Lines(values)
+                view.padding = values[PaddingElementContract.padding] ?? Insets(0)
+            }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            stack.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            stack.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
-        registry.add(HStackContract.self, create: { _ in UIKitStackView(axis: .horizontal) }) { stack in
-            stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
-            stack.applies(LayoutMembers.rowMembers) { view, values in view.lines = StackArithmetic.Lines(values) }
-            stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            stack.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
-        }
-
-        // A space is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
+        // A spacer is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
         // a separator line.
-        // Design: docs/design/host/layout.md#a-space
-        registry.add(SpaceContract.self, create: { _ in UIKitZStackView() }) { space in
+        // Design: docs/design/host/layout.md#a-spacer
+        registry.add(SpacerContract.self, create: { _ in UIKitZStackView() }) { space in
             space.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
+            space.realizesPreferredLengthsThroughItsStack()
         }
         registry.add(SeparatorContract.self, create: { _ in UIKitSeparatorView() })
 
@@ -35,36 +47,45 @@ extension UIKitRegistrations {
             grid.applies(
                 GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
                 PaddingElementContract.padding) { view, values in
-                view.rows = values[GridContract.rows] ?? []
-                view.columns = values[GridContract.columns] ?? []
+                view.rows = values[GridContract.rows] ?? Thresholds([])
+                view.columns = values[GridContract.columns] ?? Thresholds([])
                 view.rowSpacing = values[GridContract.rowSpacing] ?? 0
                 view.columnSpacing = values[GridContract.columnSpacing] ?? 0
                 view.padding = values[PaddingElementContract.padding] ?? Insets(0)
             }
             grid.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            grid.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            grid.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
         registry.add(ZStackContract.self, create: { _ in UIKitZStackView() }) { layout in
+            layout.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
+            layout.declares(ZStackContract.localDropUpdated)
+            layout.property(ZStackContract.localDropRefused) { view, refused in
+                view.refusesLocalValue = LocalDropAnswer.refuses(refused)
+            }
             layout.property(PaddingElementContract.padding) { view, padding in view.padding = padding ?? Insets(0) }
             layout.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            layout.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            layout.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
-        // A fill is a box of its own that holds nothing, drawn as a layout's box.
-        // Design: docs/design/host/layout.md#a-fill
-        registry.add(FillContract.self, create: { _ in UIKitZStackView() }) { fill in
+        // A surface is a box of its own that holds nothing, drawn as a layout's box.
+        // Design: docs/design/host/layout.md#a-surface
+        registry.add(SurfaceContract.self, create: { _ in UIKitZStackView() }) { fill in
             fill.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
 
-        // A motion layout stands on the ZStack: its children where its run of placements puts them.
-        registry.add(MotionLayoutContract.self, create: { _ in
+        // An inset stands on the ZStack: its views where its chain's one operation puts them.
+        // Design: docs/design/host/layout.md#an-inset-chain
+        registry.add(SafeAreaInsetContract.self, create: { _ in UIKitZStackView() }) { _ in }
+
+        // A custom layout stands on the ZStack: its children where its run of placements puts them.
+        registry.add(LayoutContract.self, create: { _ in
             let layout = UIKitZStackView()
-            layout.motionLayout = true
+            layout.isCustomLayout = true
             return layout
         }) { layout in
             layout.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            layout.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            layout.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
     }
 
@@ -74,11 +95,11 @@ extension UIKitRegistrations {
     static func scrolling(_ registry: Registry<UIView>) {
         registry.add(ScrollViewContract.self, create: { _ in UIKitScrollView() }) { scroll in
             scroll.applies(
-                ScrollViewContract.axes, ScrollViewContract.verticalScrollIndicator,
+                ScrollViewContract.orientations, ScrollViewContract.verticalScrollIndicator,
                 ScrollViewContract.horizontalScrollIndicator, ScrollViewContract.scrollOffset,
                 PaddingElementContract.padding) { view, values in
                 view.apply(
-                    axes: values[ScrollViewContract.axes] ?? .vertical,
+                    orientations: values[ScrollViewContract.orientations] ?? .vertical,
                     padding: values[PaddingElementContract.padding] ?? Insets(0),
                     verticalBar: values[ScrollViewContract.verticalScrollIndicator] ?? .automatic,
                     horizontalBar: values[ScrollViewContract.horizontalScrollIndicator] ?? .automatic,
@@ -89,10 +110,10 @@ extension UIKitRegistrations {
                 BorderElementContract.lineWidth) { view, values in
                 // A scroller cuts what it shows to its bounds; a shape cuts it to the shape.
                 view.setBox(
-                    background: values[BackgroundElementContract.background]?.propValue,
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    background: values[BackgroundElementContract.background]?.memberValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     width: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue,
+                    shape: values[BorderElementContract.shape]?.memberValue,
                     clips: true)
             }
             scroll.declares(ScrollViewContract.scrollStopped)
@@ -106,17 +127,12 @@ extension UIKitRegistrations {
 
     private static func applyBox<Realized: ElementContract>(_ view: UIKitLayoutView, _ values: ElementValues<Realized>) {
         view.setBox(
-            background: values[BackgroundElementContract.background]?.propValue,
-            stroke: values[BorderElementContract.stroke]?.propValue,
+            background: values[BackgroundElementContract.background]?.memberValue,
+            stroke: values[BorderElementContract.stroke]?.memberValue,
             width: values[BorderElementContract.lineWidth],
-            shape: values[BorderElementContract.shape]?.propValue,
-            clips: values[LayoutContract.clipsContent] ?? false)
+            shape: values[BorderElementContract.shape]?.memberValue,
+            clips: values[LayoutElementContract.clipsContent] ?? false)
     }
 
-
-    private static func applyStack<Realized: ElementContract>(_ view: UIKitStackView, _ values: ElementValues<Realized>) {
-        view.spacing = values[StackContract.spacing] ?? 0
-        view.padding = values[PaddingElementContract.padding] ?? Insets(0)
-    }
 }
 #endif

@@ -34,12 +34,12 @@ enum DocCommentPrelude {
             case day, week, month
         }
 
-        enum Language: LocaleTag, CaseIterable {
+        enum Language: LanguageTag, CaseIterable {
             case english = "en"
             case polish = "pl"
         }
 
-        enum Catalog: LocalizationCatalog {
+        enum Catalog: LanguageCatalog {
             static let defaultLanguage = Language.english
         }
 

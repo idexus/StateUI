@@ -14,7 +14,15 @@ extension GridProperties {
     /// share of what is left over, and `.fixed` is that many device units. A
     /// grid told nothing has one row and one column.
     public func rows(_ runs: GridTracks...) -> Modified {
-        setValue(GridContract.rows, GridTracks.lengths(runs))
+        setValue(GridContract.rows, Thresholds(GridTracks.lengths(runs)))
+    }
+
+    /// The rows from a list worked out as the program runs, a row for each
+    /// record, say. An empty list says what `.rows()` says.
+    ///
+    ///     .rows(records.map { _ in .automatic })
+    public func rows(_ runs: some Collection<GridTracks>) -> Modified {
+        setValue(GridContract.rows, Thresholds(GridTracks.lengths(Array(runs))))
     }
 
     /// How wide each column is - one length per column, or a run of columns
@@ -24,7 +32,25 @@ extension GridProperties {
     ///
     /// The same kinds of length as `rows`.
     public func columns(_ runs: GridTracks...) -> Modified {
-        setValue(GridContract.columns, GridTracks.lengths(runs))
+        setValue(GridContract.columns, Thresholds(GridTracks.lengths(runs)))
+    }
+
+    /// The columns from a list worked out as the program runs, a width for
+    /// each field of a record, say. An empty list says what `.columns()` says.
+    ///
+    ///     .columns(widths.map { .fixed($0) })
+    public func columns(_ runs: some Collection<GridTracks>) -> Modified {
+        setValue(GridContract.columns, Thresholds(GridTracks.lengths(Array(runs))))
+    }
+
+    /// Selects the rows from the width of this grid inside its padding.
+    public func rows(byWidth rule: Thresholds<[GridTracks]>) -> Modified {
+        setValue(GridContract.rows, rule.map(GridTracks.lengths))
+    }
+
+    /// Selects the columns from the width of this grid inside its padding.
+    public func columns(byWidth rule: Thresholds<[GridTracks]>) -> Modified {
+        setValue(GridContract.columns, rule.map(GridTracks.lengths))
     }
 
     /// The gap between one row and the next, in device units - between the rows
@@ -61,7 +87,7 @@ extension GridProperties {
 ///
 /// A child that says nothing sits in row 0, column 0 - which is how two
 /// children end up on top of one another if that was not intended.
-public struct Grid: Layout, GridProperties {
+public struct Grid: LayoutElement, ElementView, PaddingElement, GridProperties {
     /// The node this control describes.
     public var node: Node
 

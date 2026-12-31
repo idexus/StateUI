@@ -16,7 +16,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { Application, applicationsOf, folderHolding, hasHead, readApplications } from "../Sources/applications";
 import { Configuration, configurations, debugConfiguration, runPlace, StateUIDebugConfigurationProvider } from "../Sources/debug";
-import { chosenApplication, chosenHost, offeredHosts } from "../Sources/choices";
+import { selectedApplication, selectedHost, offeredHosts } from "../Sources/choices";
 import { androidDeviceOf, deviceAmong } from "../Sources/devices";
 import { browserOf } from "../Sources/browsers";
 import { simulatorForSuites, uiKitDeviceOf } from "../Sources/uiKitDevices";
@@ -25,7 +25,8 @@ import { machineOf } from "../Sources/machines";
 import { availableHosts, describe, Host, HostDescription, hosts, placeOf, reconsidered, worksAnew } from "../Sources/hosts";
 import { StateUIApi } from "../Sources/extension";
 import { editorCommandLine, hasExtensionSources } from "../Sources/reinstall";
-import { conformanceRequest, failedPhases } from "../Sources/conformance";
+import { failedPhases } from "../Sources/Tooling/suiteResult";
+import { conformanceRequest } from "../Sources/conformance";
 import { Architecture, packageDestination, toolArchitecture, windowsArchitecture } from "../Sources/packaging";
 import {
     atLeast, checkedPythonIn, debuggerFinding, Finding, lldbDapFailure, report, wasmDebuggingFinding,
@@ -141,10 +142,10 @@ export async function run(): Promise<void> {
         const linuxPlaces: HostPlace[] = [{ host: "gtk", place: "machine" }, { host: "web", place: "browser" }];
         const windowsPlaces: HostPlace[] = [{ host: "winui", place: "machine" }];
 
-        // The applications, found at activation through the stateui tool: this checkout's workspace lists Gallery and HelloWorld.
+        // The applications, found at activation through the stateui tool: this checkout's workspace lists its sample applications.
         const found = api.applications().map((each) => each.name).join(" ");
-        check(`the extension finds this checkout's applications through the stateui tool${found === "Gallery HelloWorld" ? "" : ` - not "${found}"`}`,
-            found === "Gallery HelloWorld");
+        check(`the extension finds this checkout's applications through the stateui tool${found === "Aura Gallery HelloWorld PackLight Studio" ? "" : ` - not "${found}"`}`,
+            found === "Aura Gallery HelloWorld PackLight Studio");
         // The suite starts with no application chosen to start (run.ts sets the workspace's settings aside).
         const startup = (): string | undefined => {
             const file = path.join(root.uri.fsPath, ".stateui", "workspace-settings.json");
@@ -475,12 +476,12 @@ export async function run(): Promise<void> {
             const alone = { name: "Alone", directory: "/a/Alone", hosts: [] as Host[] };
             const starts = new Map([["/w", "Two"]]);
             check("the application a window works on: the one it remembers where its workspace starts it or none - else the workspace's start - else the first listed",
-                chosenApplication([one, two], starts, "One") === two
-                && chosenApplication([one, two], new Map(), "One") === one
-                && chosenApplication([one, two, alone], starts, "Alone") === alone
-                && chosenApplication([one, two], new Map()) === one
-                && chosenApplication([alone], new Map()) === alone
-                && chosenApplication([], new Map()) === undefined);
+                selectedApplication([one, two], starts, "One") === two
+                && selectedApplication([one, two], new Map(), "One") === one
+                && selectedApplication([one, two, alone], starts, "Alone") === alone
+                && selectedApplication([one, two], new Map()) === one
+                && selectedApplication([alone], new Map()) === alone
+                && selectedApplication([], new Map()) === undefined);
             const panel = { name: "Panel", directory: "/d/apps/Panel", hosts: ["web"] as Host[], workspace: "/d" };
             const reader = { name: "Reader", directory: "/d/apps/Reader", hosts: ["android"] as Host[], workspace: "/d" };
             const mac = availableHosts(macPlaces);
@@ -491,10 +492,10 @@ export async function run(): Promise<void> {
                 && ids(offeredHosts(mac, undefined)) === ""
                 && ids(offeredHosts(availableHosts(linuxPlaces), reader)) === "");
             check("a window works as a host it offers: the application's saved, else the window's own, else the first",
-                chosenHost(offeredHosts(mac, panel), "appkit", "appkit") === "web"
-                && chosenHost(offeredHosts(mac, reader), "android", "web") === "android"
-                && chosenHost(offeredHosts(mac, panel), undefined, "web") === "web"
-                && chosenHost(offeredHosts(mac, undefined), undefined, "appkit") === undefined);
+                selectedHost(offeredHosts(mac, panel), "appkit", "appkit") === "web"
+                && selectedHost(offeredHosts(mac, reader), "android", "web") === "android"
+                && selectedHost(offeredHosts(mac, panel), undefined, "web") === "web"
+                && selectedHost(offeredHosts(mac, undefined), undefined, "appkit") === undefined);
         }
 
         const helloWorld = api.applications().find((each) => each.name === "HelloWorld")!;
@@ -524,7 +525,7 @@ export async function run(): Promise<void> {
                                     kind: "lldb" as const, request: "attach" as const, process: 4242, terminateCommands: [],
                                     initCommands: [
                                         "settings set plugin.jit-loader.gdb.enable off", "platform select remote-android",
-                                        `platform connect unix-abstract-connect://${device}/com.stateui.helloworld/stateui-debugger.sock`,
+                                        `platform connect unix-abstract-connect://${device}/dev.stateui.helloworld/stateui-debugger.sock`,
                                         "settings append target.exec-search-paths /build/symbols/arm64-v8a",
                                     ],
                                     attachCommands: [
@@ -535,7 +536,7 @@ export async function run(): Promise<void> {
                                 build: {
                                     application: "HelloWorld", host: "android" as const, configuration: asked as Configuration, architecture: "arm64" as const,
                                     folderUri: "file:///build", programUri: "file:///build/HelloWorld.apk", bundleUri: "file:///build/HelloWorld.apk",
-                                    destination, identifier: "com.stateui.helloworld", symbolsUri: "file:///build/symbols/arm64-v8a",
+                                    destination, identifier: "dev.stateui.helloworld", symbolsUri: "file:///build/symbols/arm64-v8a",
                                 },
                             },
                         };
@@ -593,7 +594,7 @@ export async function run(): Promise<void> {
                 && JSON.stringify(debugged.resolved.initCommands) === JSON.stringify([
                     "settings set plugin.jit-loader.gdb.enable off",
                     "platform select remote-android",
-                    "platform connect unix-abstract-connect://emulator-5554/com.stateui.helloworld/stateui-debugger.sock",
+                    "platform connect unix-abstract-connect://emulator-5554/dev.stateui.helloworld/stateui-debugger.sock",
                     "settings append target.exec-search-paths /build/symbols/arm64-v8a",
                 ])
                 && JSON.stringify(debugged.resolved.attachCommands) === JSON.stringify([
@@ -988,11 +989,11 @@ export async function run(): Promise<void> {
             const manifest = JSON.parse(fs.readFileSync(path.join(root.uri.fsPath, "editors", "VSCode", "package.json"), "utf8"));
             const setting = manifest.contributes.configuration.properties;
             check("the palette has New Project Group; New Application shows where a folder is a workspace; "
-                + "stateui.checkout and stateui.cliPath are this machine's, stateui.minimumRelease 0.8.6",
+                + "stateui.checkout and stateui.cliPath are this machine's, stateui.minimumRelease 0.9.0",
                 commands.includes("stateui.newProjectGroup")
                 && manifest.contributes.commands.some((each: { command: string; enablement?: string }) =>
                     each.command === "stateui.newApplicationInApps" && each.enablement === "stateui.hasWorkspace")
-                && setting["stateui.checkout"].scope === "machine" && setting["stateui.minimumRelease"].default === "0.8.6"
+                && setting["stateui.checkout"].scope === "machine" && setting["stateui.minimumRelease"].default === "0.9.0"
                 && setting["stateui.cliPath"].scope === "machine");
             const helloWorld = api.applications().find((each) => each.name === "HelloWorld");
             check("the tool finds this checkout's applications, each building with the checkout its Package.swift names: this one",
@@ -1194,7 +1195,9 @@ export async function run(): Promise<void> {
                 && JSON.stringify(conformanceRequest("android", "changed", "serial"))
                     === JSON.stringify({ host: "android", selection: { changed: true }, record: true, device: "serial" })
                 && conformanceRequest("uikit", "all") === undefined
-                && failedPhases({ suite: "conformance:web", phases: [{ name: "tests", passed: true }, { name: "documents", passed: false }] })
+                && failedPhases({ suite: "conformance:web", phases: [
+                    { name: "tests", status: "passed" }, { name: "optional", status: "skipped" }, { name: "documents", status: "failed" },
+                ] })
                     .join() === "documents");
             check("the conformance rebuilds and the reinstall show in a StateUI checkout alone",
                 hidden("stateui.conformanceRebuildAll") && hidden("stateui.conformanceRebuildChanged")
@@ -1227,7 +1230,7 @@ export async function run(): Promise<void> {
             // takes starts (Linux, Windows).
             const findings = await vscode.commands.executeCommand<Finding[] | undefined>("stateui.checkToolchain") ?? [];
             report(findings).forEach((line) => say(`     ${line}`));
-            const own: Record<string, string> = { linux: "GTK 4.14 or newer, with its headers", darwin: "Xcode 27 or newer",
+            const own: Record<string, string> = { linux: "GTK 4.20 or newer, with its headers", darwin: "Xcode 27 or newer",
                 win32: "Visual Studio 2026 with the C++ tools for this machine" };
             const missing = findings.filter((each) => each.found === undefined).map((each) => each.component);
             check(`Check Toolchain asks the stateui tool for Swift, this platform's own, lldb-dap and Git, adds the LLDB DAP `
@@ -1266,9 +1269,13 @@ export async function run(): Promise<void> {
             await api.selectHost("appkit");
             await api.selectApplication("HelloWorld");
             check("the chosen application is remembered", api.application() === "HelloWorld");
-            // A breakpoint the first render reaches - the button's caption - and the stop lldb-dap reports.
+            // A breakpoint the first render reaches - the button's caption, its line found in the page as it is
+            // written - and the stop lldb-dap reports.
             const page = vscode.Uri.file(path.join(root.uri.fsPath, "apps", "HelloWorld", "Sources", "MainPage.swift"));
-            const breakpoint = new vscode.SourceBreakpoint(new vscode.Location(page, new vscode.Position(40, 0)));
+            const captionLine = new TextDecoder().decode(await vscode.workspace.fs.readFile(page)).split("\n")
+                .findIndex((line) => line.includes("static func caption(clicks")) + 1;
+            check("the page holds the button's caption", captionLine > 0);
+            const breakpoint = new vscode.SourceBreakpoint(new vscode.Location(page, new vscode.Position(captionLine, 0)));
             const breakpointStop = () => new Promise<number>((resolve) => {
                 const tracking = vscode.debug.registerDebugAdapterTrackerFactory("lldb-dap", {
                     createDebugAdapterTracker: () => ({
@@ -1291,9 +1298,9 @@ export async function run(): Promise<void> {
                     const scopes = await running.customRequest("scopes", { frameId: frame?.id });
                     const locals = (scopes.scopes ?? []).find((each: { name: string }) => /local/i.test(each.name));
                     const variables = locals ? await running.customRequest("variables", { variablesReference: locals.variablesReference }) : {};
-                    check(`it stops in MainPage.caption(clicks:) at line 41, its locals holding count${on} - ${frame?.name} ${frame?.source?.path}:${frame?.line}`,
+                    check(`it stops in MainPage.caption(clicks:) at line ${captionLine + 1}, its locals holding count${on} - ${frame?.name} ${frame?.source?.path}:${frame?.line}`,
                         String(frame?.name ?? "").includes("caption") && String(frame?.source?.path ?? "").endsWith("MainPage.swift")
-                        && frame?.line === 41 && (variables.variables ?? []).some((each: { name: string }) => each.name === "count"));
+                        && frame?.line === captionLine + 1 && (variables.variables ?? []).some((each: { name: string }) => each.name === "count"));
                     vscode.debug.removeBreakpoints([breakpoint]);
                     await running.customRequest("continue", { threadId: thread });
                 } else {
@@ -1373,7 +1380,7 @@ export async function run(): Promise<void> {
             // The simulator's launchd lists it while any process of it stands - a zombie a stopped debugserver holds too.
             const services = execSync(`xcrun simctl spawn ${iPhone!.id} launchctl list`).toString();
             check("Stop ends HelloWorldUIKit on the simulator - the run stops with the session, its launchd lists it no more",
-                !services.includes("com.stateui.helloworld"));
+                !services.includes("dev.stateui.helloworld"));
             const launcher = (() => { try { return execSync("pgrep -f 'simctl launch'").toString().trim(); } catch { return ""; } })();
             check("no simctl launch outlives the session", launcher === "");
 
@@ -1432,7 +1439,7 @@ export async function run(): Promise<void> {
             const android = process.env.STATEUI_ANDROID_DEVICE;
             if (android) {
                 const adb = path.join(os.homedir(), "Library", "Android", "sdk", "platform-tools", "adb");
-                const pidOf = (): string => { try { return execSync(`${adb} -s ${android} shell pidof com.stateui.helloworld`).toString().trim(); } catch { return ""; } };
+                const pidOf = (): string => { try { return execSync(`${adb} -s ${android} shell pidof dev.stateui.helloworld`).toString().trim(); } catch { return ""; } };
                 await api.selectHost("android");
                 await api.selectApplication("HelloWorld");
                 check("the Android device chosen by its serial is named by its name", (await api.selectAndroidDevice(android)) !== undefined);
@@ -1576,7 +1583,7 @@ export async function run(): Promise<void> {
             const program = String(running?.configuration.program ?? "");
             check(`an lldb-dap session starts on HelloWorldGTK as the stateui tool published it - ${program}`,
                 program.includes("/apps/HelloWorld/.build/stateui/artifacts/gtk-") && program.endsWith("-debug/HelloWorldGTK") && fs.existsSync(program));
-            const entry = path.join(os.homedir(), ".local", "share", "applications", "com.stateui.helloworld.desktop");
+            const entry = path.join(os.homedir(), ".local", "share", "applications", "dev.stateui.helloworld.desktop");
             check("the install wrote HelloWorld's desktop entry naming that program",
                 fs.existsSync(entry) && fs.readFileSync(entry, "utf8").includes(`Exec=${program} %u`));
             await new Promise((resume) => setTimeout(resume, 4000));

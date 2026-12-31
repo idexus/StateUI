@@ -32,16 +32,16 @@ final class AppKitStepperView: NSStepper {
 
     /// Applies the range and the step before the value, so AppKit clamps only against the range it has now.
     func apply(value: Double, minimum: Double, maximum: Double, step: Double, enabled: Bool) {
-        (minValue, maxValue) = ValueArithmetic.range(minimum, maximum)
-        increment = ValueArithmetic.step(step)
+        (minValue, maxValue) = RangeArithmetic.range(minimum, maximum)
+        increment = RangeArithmetic.step(step)
         isEnabled = enabled
-        doubleValue = ValueArithmetic.clamped(value, lower: minValue, upper: maxValue)
+        doubleValue = RangeArithmetic.clamped(value, lower: minValue, upper: maxValue)
         shown = doubleValue
     }
 
-    /// A click at an end moves nothing, and nobody hears it; a step lands on its decimals (`ValueArithmetic.landed`).
+    /// A click at an end moves nothing, and nobody hears it; a step lands on its decimals (`RangeArithmetic.landed`).
     @objc private func changed(_ sender: NSStepper) {
-        let landed = ValueArithmetic.landed(sender.doubleValue, from: shown, step: increment)
+        let landed = RangeArithmetic.landed(sender.doubleValue, from: shown, step: increment)
         guard landed != shown else { return }
         sender.doubleValue = landed
         shown = landed

@@ -67,8 +67,33 @@ final class WebPageTests: XCTestCase {
         XCTAssertFalse(plain.contains("{{"), plain)
     }
 
+    /// THE PAGE LISTS THE PICTURES THE APPLICATION HOLDS, by their paths in `Images` - a folder's with `/` on every
+    /// platform - sorted, the same pictures the same page, so a page looks a picture up and fetches none to find out.
+    /// An application with no pictures lists none.
+    func testThePageListsTheApplicationsPictures() throws {
+        let (page, staging) = try assembled(head: nil, scripts: [], pictures: ["logo.png", "icons/edit_dark.svg", ".DS_Store"])
+        XCTAssertTrue(page.contains(#"globalThis.StateUI.pictures = ["icons/edit_dark.svg","logo.png"];"#), page)
+        XCTAssertFalse(page.contains("{{"), page)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: staging.appendingPathComponent("Images/icons/edit_dark.svg").path))
+
+        let (none, _) = try assembled(head: nil, scripts: [])
+        XCTAssertTrue(none.contains("globalThis.StateUI.pictures = [];"), none)
+    }
+
+    /// A PICTURE'S NAME IS WRITTEN AS JSON WRITES IT, AND NONE CLOSES THE SCRIPT IT STANDS IN - the page's writer
+    /// handed the names, which not every file system can hold.
+    func testAPicturesNameClosesNoScript() {
+        let page = WebPage.index(
+            "<script>globalThis.StateUI.pictures = {{pictures}};</script>", head: "", application: "Notes",
+            module: "NotesWeb.wasm", scripts: [], pictures: ["a\"b</script>.png", "back\\slash.png", "tab\there.png"],
+            stamp: 1)
+
+        XCTAssertEqual(
+            page, #"<script>globalThis.StateUI.pictures = ["a\"b\u003c/script>.png","back\\slash.png","tab\u0009here.png"];</script>"#)
+    }
+
     /// The page of an application named Notes, its module an empty file, laid on this checkout's template.
-    private func assembled(head: String?, scripts: [String]) throws -> (page: String, staging: URL) {
+    private func assembled(head: String?, scripts: [String], pictures: [String] = []) throws -> (page: String, staging: URL) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("WebPageTests-\(UUID().uuidString)")
         addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
         let application = folder.appendingPathComponent("Notes")
@@ -84,6 +109,11 @@ final class WebPageTests: XCTestCase {
         }
         for script in scripts {
             try Data("// \(script)\n".utf8).write(to: page.appendingPathComponent(script))
+        }
+        for picture in pictures {
+            let file = application.appendingPathComponent("Resources/Images").appendingPathComponent(picture)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data().write(to: file)
         }
         try WebPage(application: application, name: "Notes", product: "NotesWeb", binaries: binaries,
                     library: ProjectReaderTests.repository, stamp: 7).assemble(in: staging)

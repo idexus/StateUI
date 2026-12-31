@@ -6,11 +6,11 @@
 /// Where a scroller stands when the tree writes its offset, the same on every host.
 /// Design: docs/design/host/layout.md#an-offset-the-tree-writes
 extension ScrollArithmetic {
-    /// What the tree's `offset` asks of a scroller standing at `standing` along `axes`: the origin for one
+    /// What the tree's `offset` asks of a scroller standing at `standing` along `orientations`: the origin for one
     /// that scrolls neither way; nothing for no offset, one that is no number, or one it stands at already - the
     /// user's own scrolling coming back as the state it wrote; else the offset.
-    public static func offsetWritten(_ offset: Point?, standing: Point, axes: ScrollAxes) -> Point? {
-        guard !axes.isEmpty else { return Point(x: 0, y: 0) }
+    public static func offsetWritten(_ offset: Point?, standing: Point, orientations: Orientations) -> Point? {
+        guard !orientations.isEmpty else { return Point(x: 0, y: 0) }
         guard let offset, offset.x.isFinite, offset.y.isFinite, differs(offset, standing) else { return nil }
         return offset
     }
@@ -23,12 +23,20 @@ extension ScrollArithmetic {
     /// Where a scroller standing at `offset` stands once what it reaches moves from `before` to `after` - its content
     /// the same, its room or what it keeps clear moved: at its end still on each axis it stood at its end on, within
     /// half a point, where it reached anything; nil where it stays where it is.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
+    /// Design: docs/design/host/layout.md#a-scrollers-end
     public static func keptAtEnd(_ offset: Point, reach before: Point, now after: Point) -> Point? {
-        let atEnd = (x: before.x > 0 && offset.x >= before.x - 0.5, y: before.y > 0 && offset.y >= before.y - 0.5)
+        let atEnd = (x: ends(offset.x, before.x), y: ends(offset.y, before.y))
         let kept = Point(x: atEnd.x ? after.x : offset.x, y: atEnd.y ? after.y : offset.y)
         return differs(kept, offset) ? kept : nil
     }
+
+    /// Whether a scroller at `offset`, reaching `reach`, stands at its end on either axis, within half a point, where it
+    /// reaches anything.
+    public static func standsAtEnd(_ offset: Point, reach: Point) -> Bool {
+        ends(offset.x, reach.x) || ends(offset.y, reach.y)
+    }
+
+    private static func ends(_ offset: Double, _ reach: Double) -> Bool { reach > 0 && offset >= reach - 0.5 }
 
     /// Whether two offsets stand half a point or more apart on either axis.
     public static func differs(_ one: Point, _ other: Point) -> Bool {

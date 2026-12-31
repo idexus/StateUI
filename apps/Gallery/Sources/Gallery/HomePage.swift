@@ -24,9 +24,6 @@ struct HomePage: View {
     /// The gallery this page is in - its scene.
     @Environment(\.scene) var scene
 
-    /// The application, which launches the repository's address.
-    @Environment(\.application) private var application
-
     let catalog: Catalog
 
     /// Where the gallery is - a card pushes its group.
@@ -49,13 +46,11 @@ struct HomePage: View {
 
     /// How tall the run of cards stands, which the engine below answers.
     ///
-    /// A SIZE WORKED OUT FROM A MEASUREMENT DOES NOT TRAVEL, and here that is
-    /// what the WRITE says rather than a word beside it: the engine writes a
-    /// whole journey already standing at its answer, so every write is an
-    /// arrival. Sent as the plain name - which is a set point, and a journey -
-    /// this size would crawl to its answer under the application's motion -
-    /// 200 ms unless said - with everything under the run riding every step of
-    /// it.
+    /// A SIZE WORKED OUT FROM A MEASUREMENT DOES NOT TRAVEL: the page declares
+    /// `.motionLaw(.none, for: $box)`, so every write the engine makes is an
+    /// arrival. Under the application's motion - 200 ms unless said - this size
+    /// would crawl to its answer, with everything under the run riding every
+    /// step of it.
     @State private var box = HomePage.gallery
 
     /// How far the page has come in.
@@ -74,13 +69,10 @@ struct HomePage: View {
 
     /// The page's own room, as the platform lays it out.
     ///
-    /// DRIVEN, so the host writes it on its own frames and nothing is built
-    /// again for it. Two things read it: the engine below, which is what sizes
+    /// READ BY ITS KEY, so it is written as the page's frame is shown and
+    /// nothing is built again for it. Two things read it: the engine below, which is what sizes
     /// the run, and the entrance, which waits for it to hold still.
-    @State private var room = Rect(0, 0, 0, 0)
-
-    /// The library's home opening: the panel and its button go through it, so a tap both hear opens it once.
-    @State private var opening = Gate(.ignoreWhileRunning)
+    @State private var room = Rect(x: 0, y: 0, width: 0, height: 0)
 
     /// Where StateUI lives.
     private static let repository = "https://github.com/idexus/StateUI"
@@ -97,7 +89,7 @@ struct HomePage: View {
 
     /// The room as the cycle before this one saw it, which is what "held
     /// still" is measured against.
-    @State private var held = Rect(0, 0, 0, 0)
+    @State private var held = Rect(x: 0, y: 0, width: 0, height: 0)
 
     /// How long the room has held still, in seconds - started over by
     /// every cycle that sees it move.
@@ -135,60 +127,63 @@ struct HomePage: View {
         return Grid {
             VStack {
 
-                // The mark, the name and what it is, on the identity gradient -
-                // the one place in the app that says all three at once.
+                // The mark, the name and what it is, on the identity gradient - the one
+                // place in the app that says all three at once - and the library's home:
+                // the whole panel is one link, the panel its content.
                 //
-                // The panel paints its own background and takes away its
-                // edge: the Card style draws a hairline, which would show
-                // around the gradient.
-                ZStack {
-                    VStack {
-                        Image("stateui_mark.png")
-                            .width(84)
-                            .height(84)
-                            .horizontalAlignment(.start)
+                // The panel paints its own background and takes away its edge: the Card
+                // style draws a hairline, which would show around the gradient.
+                Link("StateUI Gallery - native interfaces, written in Swift. Open on GitHub", address: Self.repository) {
+                    ZStack {
+                        VStack {
+                            Image("stateui_mark.png")
+                                .width(84)
+                                .height(84)
+                                .alignment(horizontal: .start)
 
-                        Text("StateUI Gallery")
-                            .fontSize(34)
-                            .fontWeight(.bold)
-                            .tracking(-0.5)
-                            .textColor(Palette.onBrand)
+                            Text("StateUI Gallery")
+                                .font(.size(34).weight(.bold))
+                                .letterSpacing(-0.5)
+                                .textColor(Palette.onBrand)
 
-                        Text("Native interfaces, written in Swift")
-                            .fontSize(15)
-                            .textColor(Palette.onBrand)
-                            .opacity(0.85)
-                    }
-                    .spacing(10)
-                    .padding(22)
+                            Text("Native interfaces, written in Swift")
+                                .font(.size(15))
+                                .textColor(Palette.onBrand)
+                                .opacity(0.85)
+                        }
+                        .spacing(10)
+                        .padding(22)
 
-                    // The library's home, at the panel's top right; the whole panel opens it too.
-                    VStack {
-                        Button("Open on GitHub")
-                            .fontSize(13)
-                            .textColor(Palette.onBrand)
+                        // Where the link leads, at the panel's top right: a part of the link, brighter under
+                        // the pointer.
+                        VStack {
+                            VStack {
+                                Text("Open on GitHub")
+                                    .font(.size(13))
+                                    .textColor(Palette.onBrand)
+                            }
                             .background(Color(hex: 0xFFFFFF, opacity: 0.2))
-                            .stroke(.transparent)
                             .shape(.capsule)
                             .padding(horizontal: 14, vertical: 6)
-                            .onClicked(gate: opening) { try await application.launch(Self.repository) }
+                            .controlState(.hovered, of: Link.self) { $0.background(Color(hex: 0xFFFFFF, opacity: 0.32)) }
+                        }
+                        .padding(14)
+                        .alignment(horizontal: .end, vertical: .top)
                     }
-                    .padding(14)
-                    .horizontalAlignment(.end)
-                    .verticalAlignment(.start)
+                    .style(.card)
+                    .background(Palette.identity)
+                    .stroke(.transparent)
+                    .lineWidth(0)
+                    .shape(.roundedRectangle(18))
                 }
-                .onTapped(gate: opening) { try await application.launch(Self.repository) }
-                .style(.card)
-                .background(Palette.identity)
-                .stroke(.transparent)
-                .lineWidth(0)
-                .shape(.roundedRectangle(18))
+                .padding(0)
+                .alignment(horizontal: .fill)
 
                 SectionTitle("\(catalog.sampleCount(on: device)) SAMPLES "
                     + "IN \(groups.count) GROUPS")
             }
             .spacing(14)
-            .verticalAlignment(.start)
+            .alignment(vertical: .top)
             // A PHONE ON ITS SIDE has no height for a heading: the cards are
             // what the page is for, so they are what it keeps.
             .isVisible(wearing.heads)
@@ -200,14 +195,14 @@ struct HomePage: View {
                 // gallery's arithmetic follows the scroller on the host's own
                 // frames, and the one render is the card CHANGING - which is
                 // what the words below are written from.
-                GalleryView(groups, id: \.route) { group in
+                CarouselView(groups, id: \.route) { group in
                     GroupFace(title: group.title, summary: group.summary, picture: group.card)
                 }
                 .position($chosen)
-                .throwMotion(.spring(response: .milliseconds(500), damping: 0.8))
+                .release(.projected(.spring(response: .milliseconds(500), damping: 0.8)))
                 // EACH CARD A LIGHT BODY: it lags a breath behind the turn
                 // and settles back onto its place.
-                .itemBody(.followsLayout(response: .milliseconds(320), damping: 0.75))
+                .layoutBodies(.followsLayout(response: .milliseconds(320), damping: 0.75))
                 .onItemActivated { route in nav.push(.group(route)) }
                 // THE FAR CARDS DARKEN RATHER THAN FADE. A faded card here
                 // would show the card BEHIND it - the wheel stands them one
@@ -255,11 +250,11 @@ struct HomePage: View {
                 // empty underneath rather than how tall it is.
                 Caption(catalog: catalog, position: $chosen)
                     .height(Self.caption)
-                    .verticalAlignment(.start)
+                    .alignment(vertical: .top)
                     .isVisible(wearing.captions)
             }
             .spacing(Self.gap)
-            .verticalAlignment(.center)
+            .alignment(vertical: .center)
             .gridRow(1)
 
             // WHAT THIS IS, at the FOOT of the page and centered: the cards are
@@ -270,32 +265,31 @@ struct HomePage: View {
             VStack {
                 // ON THE WEB a page anyone may open says whose it is.
                 #if WEB
-                Text()
-                    .spans {
+                Text {
                         TextSpan("Copyright © 2026 Paweł Krzywdziński and Contributors · ")
-                            .fontSize(11).textColor(Palette.subtle)
-                        TextSpan("StateUI").fontWeight(.bold).fontSize(11).textColor(Palette.subtle)
-                        TextSpan(" is a trademark of Paweł Krzywdziński. ").fontSize(11).textColor(Palette.subtle)
-                        TextSpan("Swift").fontWeight(.bold).fontSize(11).textColor(Palette.subtle)
-                        TextSpan(" is a trademark of Apple Inc.").fontSize(11).textColor(Palette.subtle)
+                            .font(.size(11)).textColor(Palette.subtle)
+                        TextSpan("StateUI").font(.weight(.bold).size(11)).textColor(Palette.subtle)
+                        TextSpan(" is a trademark of Paweł Krzywdziński. ").font(.size(11)).textColor(Palette.subtle)
+                        TextSpan("Swift").font(.weight(.bold).size(11)).textColor(Palette.subtle)
+                        TextSpan(" is a trademark of Apple Inc.").font(.size(11)).textColor(Palette.subtle)
                     }
-                    .fontSize(11)
+                    .font(.size(11))
                     .lineBreak(.wordWrap)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
                 #else
                 Text("Every example here is described in Swift and rendered as real "
                     + "native controls.")
-                    .fontSize(15)
+                    .font(.size(15))
                     .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 // The architecture is compiled in; the platform and the formFactor - phone, tablet,
                 // desktop - are the host's answer, which is what lets the
                 // catalog list desktop chrome only where it draws.
                 Text("native: \(device.info.platform) (\(device.info.architecture)) · \(device.info.formFactor)")
-                    .fontSize(11)
+                    .font(.size(11))
                     .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
                 #endif
             }
             .spacing(4)
@@ -307,27 +301,23 @@ struct HomePage: View {
         // The margin is the rows' own to lose: the frame below is this grid's
         // outer one, so the arithmetic takes the margin off explicitly.
         .padding(horizontal: Self.margin, vertical: Self.margin)
-        // THE PAGE'S OWN ROOM, written by the host and read by the arithmetic
-        // that sizes the run. Nothing is built for it, which is the whole
+        // THE PAGE'S OWN ROOM, read by its key into a state the arithmetic
+        // that sizes the run reads. Nothing is built for it, which is the whole
         // difference between this and measuring a page with a `GeometryReader`:
         // the run's height would ride a render per settling pass, and
         // everything under it with it.
-        .frame(into: $room)
+        .samples(\.layoutFrame, into: $room)
         .engine(tracking: $room) { cycle in
             // NOTHING IS DECIDED FROM A ROOM NOBODY HAS MEASURED. Every render
             // arms every engine, so this runs once over the room as DECLARED -
-            // before any layout has happened - and the host writes a frame
-            // only once the platform has really laid the view out. Until then
+            // before any layout has happened - and a frame is read only once
+            // the platform has really laid the view out. Until then
             // the state holds what is written beside it, and there is nothing
             // here to work out.
             if room.height > 0 {
-                // A SIZE WORKED OUT FROM A MEASUREMENT DOES NOT TRAVEL, and
-                // `snap(to:)` is the one write that says so - there, going
-                // nowhere, standing still. Written as the plain name, which is
-                // a set point, this number would crawl to its answer under the
-                // application's motion - 200 ms unless said - with everything
-                // under the run riding every step of it.
-                $box.journey.snap(to: Self.fitted(in: room, at: ceiling, stepping: stepping).run)
+                // A SIZE WORKED OUT FROM A MEASUREMENT DOES NOT TRAVEL: the law
+                // declared for `box` below is `.none`, so this write lands.
+                box = Self.fitted(in: room, at: ceiling, stepping: stepping).run
             }
 
             guard phase == .measuring else { return .wait }
@@ -354,7 +344,7 @@ struct HomePage: View {
             // ever put it still.
             guard settled || waited >= Self.patience else { return .again }
 
-            $shown.journey.motion = .eased(Self.entrance, curve: .cubicOut)
+            // Comes in under the entrance's law, declared for `shown` below.
             shown = 1
             // `phase` is named in no `tracking:`, so writing it wakes
             // nothing and the entrance is over for good - the engine goes on
@@ -370,16 +360,19 @@ struct HomePage: View {
         // hears instead. This one is quiet - it writes only where the
         // answer actually flips, which a user does by turning the device or
         // dragging the window past a threshold.
-        //
-        // A FRAME THE PAGE REPORTS - this watcher's, or the feed's above - is
-        // also what tells the arranger to place its rows at once, rather than
-        // travel them through the very measurement that decides them.
-        .onFrameChanged { frame in
+        .samples(\.layoutFrame) { frame in
             let answer = Self.fitted(in: frame, at: ceiling, stepping: stepping).chrome
             guard answer != chrome else { return }
 
             chrome = answer
         }
+        // THE ROWS STAND WHERE THE ROOM PUTS THEM, AT ONCE: their places are
+        // worked out from the very measurement that decides them, and a row
+        // traveling there would lag the room it was measured in. Reading a
+        // frame says nothing of the kind by itself, so the grid says it.
+        .motionLaw(.none)
+        .motionLaw(.none, for: $box)
+        .motionLaw(.eased(Self.entrance), for: $shown)
         .opacity($shown)
         // No home button: this is it. The inspector stays, as it does on
         // every page - what each render cost is a question about any of them.
@@ -617,14 +610,14 @@ private struct Caption: View {
         // a card's width below reads as two things rather than one.
         return VStack {
             Text("\(group.shown(on: device).count) samples · tap the card to open")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text(group.summary)
-                .fontSize(14)
+                .font(.size(14))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(4)
     }
@@ -649,14 +642,13 @@ private struct Steps: View {
             step("›", to: position + 1)
         }
         .spacing(10)
-        .horizontalAlignment(.center)
+        .alignment(horizontal: .center)
     }
 
     /// One arrow: where it goes, and whether there is anything there.
     private func step(_ caption: String, to: Int) -> some View {
-        Button(caption)
+        Button(caption) { position = to }
             .isEnabled(to >= 0 && to < count)
-            .onClicked { position = to }
     }
 }
 
@@ -680,14 +672,13 @@ private struct GroupFace: View {
 
                 Grid {
                     Text(title)
-                        .fontSize(18)
-                        .fontWeight(.bold)
+                        .font(.size(18).weight(.bold))
                         .textColor(Palette.onBrand)
                         .lineBreak(.tailTruncation)
                         .padding(horizontal: 12, vertical: 10)
                 }
                 .background(Color(hex: 0x000000, opacity: 0.7))
-                .verticalAlignment(.end)
+                .alignment(vertical: .bottom)
             }
             // THE PICTURE IS CUT AT THE CARD'S EDGE: a picture told to FILL
             // the card is painted at its own size all over the layout, so the

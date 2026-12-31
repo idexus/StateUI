@@ -17,26 +17,26 @@ struct GuestCommands: Sendable {
         return (ran.status == 0, ran.output)
     }
 
-    /// What `program`, run with `arguments` in the guest as its user, wrote - each line told to `output` as it comes -
-    /// and the status it ended with, nil where it did not end by itself. A job Parallels lost before running it is
-    /// asked again, up to five times.
+    /// What `program`, run with `arguments` in the guest as its user and reading `input`, wrote - each line told to
+    /// `output` as it comes - and the status it ended with, nil where it did not end by itself. A job Parallels lost
+    /// before running it is asked again (`LostJob`).
     func status(
-        _ program: String, _ arguments: [String], timeout: Duration = .seconds(120),
+        _ program: String, _ arguments: [String], timeout: Duration = .seconds(120), input: String? = nil,
         output: @escaping @Sendable (ProcessOutput) -> Void = { _ in }
     ) async -> (status: Int?, output: String) {
         let program = await located(program)
-        for attempt in 1...5 {
+        for attempt in 1...LostJob.asks {
             let said = Gathered()
-            let outcome = try? await ProcessRunner().run(
+            let result = try? await ProcessRunner().run(
                 ProcessRequest(.path(prlctl.path), arguments: ["exec", guest.id, "--current-user", program] + arguments,
-                               timeout: timeout),
+                               timeout: timeout, input: input),
                 output: { line in said.add(line); output(line) })
             let text = (said.lines(of: .standardOutput) + said.lines(of: .standardError)).joined(separator: "\n")
-            if text.contains("PrlJob_GetResult") || text.contains("PrlJob_GetRetCode"), attempt < 5 {
+            if LostJob.told(by: text), attempt < LostJob.asks {
                 try? await Task.sleep(for: .seconds(3))
                 continue
             }
-            guard let outcome, outcome.stop == nil, case .exited(let code) = outcome.termination else { return (nil, text) }
+            guard let result, result.stop == nil, case .exited(let code) = result.termination else { return (nil, text) }
             return (code, text)
         }
         return (nil, "")
@@ -46,11 +46,11 @@ struct GuestCommands: Sendable {
     /// session and no prompt - wrote, and the status it ended with: what only the machine's owner may change.
     func asSystem(_ program: String, _ arguments: [String]) async -> (status: Int?, output: String) {
         let said = Gathered()
-        let outcome = try? await ProcessRunner().run(
+        let result = try? await ProcessRunner().run(
             ProcessRequest(.path(prlctl.path), arguments: ["exec", guest.id, program] + arguments, timeout: .seconds(120)),
             output: said.add)
         let text = (said.lines(of: .standardOutput) + said.lines(of: .standardError)).joined(separator: "\n")
-        guard let outcome, outcome.stop == nil, case .exited(let code) = outcome.termination else { return (nil, text) }
+        guard let result, result.stop == nil, case .exited(let code) = result.termination else { return (nil, text) }
         return (code, text)
     }
 

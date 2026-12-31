@@ -17,7 +17,7 @@ class AndroidView {
     let number: Int64
 
     /// Pixels per point, the display's density.
-    var density: Double { AndroidRenderer.density }
+    var density: Double { AndroidRuntime.density }
 
     private static let live = LiveViews<AndroidView>()
 
@@ -106,10 +106,14 @@ class AndroidView {
     var fingers = TwoFingers()
 
     /// What the view offers and takes of a drag between views, as last told to its drag listener.
-    var offered = DragAndDrop.none
+    var offered = DragAndDropOffer.none
 
     /// What hears a drag between views the view heard.
     var onDragHeard: ((HeardInput) -> Void)?
+
+    /// Whether the view provides a value for its local drop surface.
+    var carriesPart = false
+    var takesLocalValues = false
 
     /// What the view does when it takes the keyboard's focus or loses it; nil where nothing listens.
     private(set) var onFocusChanged: ((Bool) -> Void)?
@@ -127,7 +131,15 @@ class AndroidView {
     // MARK: - What every view takes
 
     func setShown(_ shown: Bool) {
-        Java.call(outermost, JavaAPI.setVisibility, .int(shown ? ViewConstants.visible : ViewConstants.gone))
+        Java.call(outermost, JavaAPI.setVisibility, .int(shown ? AndroidViewConstants.visible : AndroidViewConstants.gone))
+    }
+
+    /// Draws the view where it stands, or leaves it undrawn there: its room stays its own, so nothing is laid out again -
+    /// an ask made while a pass goes on would be lost.
+    /// Design: docs/design/platforms/android/drawing.md#drawn-over-a-layout
+    func setDrawn(_ drawn: Bool) {
+        Java.call(
+            outermost, JavaAPI.setVisibility, .int(drawn ? AndroidViewConstants.visible : AndroidViewConstants.invisible))
     }
 
     /// Makes the view and everything in it deaf to touches, which go to whatever stands behind it.
@@ -137,7 +149,7 @@ class AndroidView {
 
     /// Whether the view is shown rather than gone.
     var isShown: Bool {
-        Java.callInt(outermost, JavaAPI.getVisibility) == ViewConstants.visible
+        Java.callInt(outermost, JavaAPI.getVisibility) == AndroidViewConstants.visible
     }
 
     /// How opaque the view's own property draws it, with a placing layout's opacity over it; written only where
@@ -225,7 +237,7 @@ class AndroidView {
     }
 
     /// The view's background: a color, or a brush drawn over its bounds; nil puts back the platform's.
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         guard let value else { return showBackground(nil) }
 
         if let argb = Self.argb(value) {
@@ -265,12 +277,27 @@ class AndroidView {
     /// its steps where it is adjustable, told to `heard`, whether it is a heading, and whether it, or it and its
     /// children, are met at all: none, as the view is of itself.
     /// Design: docs/design/platforms/android/controls.md#what-assistive-technology-meets
-    func setAccessibility(_ words: AccessibilityWords, heard: @escaping (HeardInput) -> Bool) {
+    func setAccessibility(_ description: AccessibilityDescription, heard: @escaping (HeardInput) -> Bool) {
         readerHeard = heard
+        accessibility = description
+        writeAccessibility()
+    }
+
+    /// The element's words for assistive technology, as it last said them; nil while it said none.
+    private(set) var accessibility: AccessibilityDescription?
+
+    /// The words of the view's own road for a screen reader to its menu - a split button's arrow; nil for none.
+    var readerArrow: String? { nil }
+
+    /// Puts on the view what assistive technology meets of it: the element's words, as it last said them, and the
+    /// view's own road for a reader.
+    func writeAccessibility() {
+        let description = accessibility
+            ?? AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: nil)
         let own = ownPresence ?? Java.callInt(reference, JavaAPI.getImportantForAccessibility)
         ownPresence = own
         // Android numbers a view's presence: met 1, hidden 2, hidden with everything in it 4.
-        let presence: Int32 = switch words.presence {
+        let presence: Int32 = switch description.presence {
         case .element?: 1
         case .hidden?: 2
         case .hiddenWithContents?: 4
@@ -279,11 +306,12 @@ class AndroidView {
         Java.frame {
             Java.callStatic(
                 JavaAPI.views, JavaAPI.setAccessibility, .object(reference), .long(number),
-                .object(words.identifier.flatMap(Java.string)), .object(words.label.flatMap(Java.string)),
-                .object(words.hint.flatMap(Java.string)),
-                .object(words.role.flatMap(Self.accessibilityClass).flatMap(Java.string)),
-                .object(words.value.flatMap(Java.string)), .object(Java.strings(words.actions)),
-                .bool(words.role == .adjustable), .bool(words.headingLevel > 0), .int(presence))
+                .object(description.identifier.flatMap(Java.string)), .object(description.label.flatMap(Java.string)),
+                .object(description.hint.flatMap(Java.string)),
+                .object(description.role.flatMap(Self.accessibilityClass).flatMap(Java.string)),
+                .object(description.value.flatMap(Java.string)), .object(Java.strings(description.actions)),
+                .object(readerArrow.flatMap(Java.string)),
+                .bool(description.role == .adjustable), .bool(description.headingLevel > 0), .int(presence))
         }
     }
 
@@ -338,18 +366,19 @@ class AndroidView {
     func chose(_ place: Int) {}
 
     /// The user held the view down long - the one place deciding what that does: the view's own (a button's menu),
-    /// else its hold - a press held before it became a drag, by the host layer's rule - and its drag; whether it
+    /// else its long press - a press held before it became a drag, by the host layer's rule - and its drag; whether it
     /// took it - else Android goes on to its context menu.
     /// Design: docs/design/platforms/android/controls.md#a-long-press
     func longClicked() -> Bool {
-        let held = listening.hearing.contains(.holds) && press.held() && onHeard?(.hold) == true
-        return startDrag() || held
+        let tookLongPress =
+            listening.hearing.contains(.longPresses) && press.longPressed() && onHeard?(.longPress) == true
+        return startDrag() || tookLongPress
     }
 
-    /// Whether a long press is the view's to decide: it is held, it can be dragged, or - a button's menu - holds its
+    /// Whether a long press is the view's to decide: it hears one, it can be dragged, or - a button's menu - holds its
     /// own.
     var takesLongPress: Bool {
-        listening.hearing.contains(.holds) || offered.words != nil
+        listening.hearing.contains(.longPresses) || offered.words != nil || carriesPart
     }
 
     /// Hands the view's one long-press listener on, or takes it back, as `takesLongPress` now says - a view that took
@@ -378,7 +407,7 @@ class AndroidView {
     /// Whether the view takes a long press of itself, read before the host first hands it a listener for one.
     private lazy var longClickableOfItself = Java.callBool(reference, JavaAPI.isLongClickable)
 
-    /// Writes whether the view takes a long press: of itself, for its hold or drag, or for its menu.
+    /// Writes whether the view takes a long press: of itself, for its long press or drag, or for its menu.
     private func writeLongClickable() {
         Java.call(reference, JavaAPI.setLongClickable,
             .bool(longClickableOfItself || listensForLongPress || onMenuOpening != nil))
@@ -403,7 +432,7 @@ class AndroidView {
     }
 
     /// The user asks for the view's context menu, to be written into `menu`.
-    func menuOpening(_ menu: jobject) {
+    func opensMenu(_ menu: jobject) {
         Self.menuOpened = self
         onMenuOpening?(menu)
     }
@@ -417,12 +446,12 @@ class AndroidView {
     private func closeItsMenu() {
         guard Self.menuOpened === self else { return }
         Self.menuOpened = nil
-        let context = AndroidRenderer.context
+        let context = AndroidRuntime.context
         guard Java.jni.IsInstanceOf(Java.env, context, JavaAPI.androidActivity) != 0 else { return }
         Java.call(context, JavaAPI.closeContextMenu)
     }
 
-    /// One of the view's menu items was chosen, by its place among them.
+    /// One of the view's menu items was chosen, by its place among them; a bar's own by its number (`AndroidBarView`).
     func menuChose(_ item: Int) {
         onMenuChose?(item)
     }
@@ -450,9 +479,14 @@ class AndroidView {
 
     /// Places the view at `place`, in points of its parent: measured there exactly and laid out, in one call.
     func layout(_ place: Rect) {
+        AndroidDisplacedFocus.working { placed(at: place) }
+    }
+
+    private func placed(at place: Rect) {
         // Each edge outward to a whole pixel: never a pixel short of what the view measured, neighbors meeting.
         // Design: docs/design/platforms/android/layout.md#points-and-pixels
         let frame = AndroidPixels.frame(place, density: density)
+        if frame.right <= frame.left || frame.bottom <= frame.top { AndroidDisplacedFocus.squeezing(self) }
         let resized = laidOut.map { $0.right - $0.left != frame.right - frame.left || $0.bottom - $0.top != frame.bottom - frame.top }
             ?? true
         laidOut = frame
@@ -472,14 +506,17 @@ class AndroidView {
     /// Where the view's place travels (`PlacedView`); nothing of most views' follows it.
     func travels(to destination: Rect?) {}
 
-    /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
-    /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
-        didSet { holdWords(heldWords != nil) }
+    /// The frame its words stand in while its box travels (`PlacedView`), in points in its own coordinates; nil
+    /// standing. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: Rect? {
+        didSet { frameWords() }
     }
 
-    /// Shows the words held back, or the view's own; most views hold none.
-    func holdWords(_ holding: Bool) {}
+    /// Whether it stands its words in the frame the host layer gives it; most views lay out none.
+    var takesWordsFrame: Bool { false }
+
+    /// Stands its words in their frame, or as it stands; most views lay out none.
+    func frameWords() {}
 
     /// The size the view was last placed at, in pixels; nil before its first place.
     var placedSize: (width: Int32, height: Int32)? {
@@ -488,7 +525,7 @@ class AndroidView {
 
     /// Whether a layout has placed the view: StateUI's, or Android's giving it a size.
     var isLaidOut: Bool {
-        let standing = laidOut == nil ? standingFrame : Rect(0, 0, 0, 0)
+        let standing = laidOut == nil ? standingFrame : Rect(x: 0, y: 0, width: 0, height: 0)
         return MountedElement.isLaidOut(placed: laidOut != nil, width: standing.width, height: standing.height)
     }
 
@@ -520,7 +557,7 @@ class AndroidView {
     }
 
     /// A color as Android's packed ARGB, the host layer's number as Java's `int`; nil for a value that is no color.
-    static func argb(_ value: HostValue) -> Int32? {
+    static func argb(_ value: MemberValue) -> Int32? {
         value.argb.map { Int32(bitPattern: $0) }
     }
 }

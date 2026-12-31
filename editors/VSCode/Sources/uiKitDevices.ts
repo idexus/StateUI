@@ -24,7 +24,7 @@ export interface UIKitDevice {
 }
 
 /** A device remembered: the simulator chosen for suites. */
-export type ChosenUIKitDevice = Pick<UIKitDevice, "id" | "name">;
+export type SelectedUIKitDevice = Pick<UIKitDevice, "id" | "name">;
 
 /** The devices paired and the simulators available as the tool lists them, or nothing, said, where it could not. */
 export type UIKitLister = () => Promise<UIKitDevice[] | undefined>;
@@ -74,7 +74,7 @@ const suitesKey = "stateui.uiKitSuiteSimulator";
  * else the simulator chosen for suites, each while it is listed; nothing where one is to be asked for.
  */
 export function simulatorForSuites(
-    listed: UIKitDevice[], chosen?: string, forSuites?: ChosenUIKitDevice,
+    listed: UIKitDevice[], chosen?: string, forSuites?: SelectedUIKitDevice,
 ): string | undefined {
     const simulators = new Set(listed.filter((each) => each.kind === "simulator").map((each) => each.id));
     return [uiKitDeviceAmong(listed, chosen), forSuites].find((each) => each !== undefined && simulators.has(each.id))?.id;
@@ -91,7 +91,7 @@ export async function uiKitSimulatorToTestOn(
     if (!listed) {
         return undefined;
     }
-    const found = simulatorForSuites(listed, store.device("uikit"), state.get<ChosenUIKitDevice>(suitesKey));
+    const found = simulatorForSuites(listed, store.device("uikit"), state.get<SelectedUIKitDevice>(suitesKey));
     if (found) {
         return found;
     }
@@ -106,7 +106,7 @@ export async function uiKitSimulatorToTestOn(
     if (!simulator) {
         return undefined;
     }
-    await state.update(suitesKey, { id: simulator.id, name: simulator.name } satisfies ChosenUIKitDevice);
+    await state.update(suitesKey, { id: simulator.id, name: simulator.name } satisfies SelectedUIKitDevice);
     return simulator.id;
 }
 

@@ -10,7 +10,7 @@ struct InteropActsSample: SampleContent, ExampleContent {
     @State private var line = "Hello from StateUI"
     @State private var status = "nothing asked yet"
     @State private var tenStars = false
-    @Aim(RatingBar.self) private var stars
+    @State private var stars = Control<RatingBar>()
     // listing: end
 
     static let id = InteropHost.key + "Acts"
@@ -42,53 +42,49 @@ struct InteropActsSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             TextField($line)
-                .accessibilityIdentifier(Self.id + ".line")
+                .accessibilityIdentifier("interopActs.line")
                 .accessibilityLabel("A line for the log")
 
-            Button("Write it to the system's log")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    try await application.call(GalleryContract.log, line)
-                    status = "logged"
-                }
+            Button("Write it to the system's log", policy: .ignoreWhileRunning) {
+                try await application.call(GalleryContract.log, line)
+                status = "logged"
+            }
 
-            Button("Ask about the battery")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let (level, charging) = try await application.call(GalleryContract.batteryLevel)
+            Button("Ask about the battery", policy: .ignoreWhileRunning) {
+                let (level, charging) = try await application.call(GalleryContract.batteryLevel)
 
-                    // A desktop without a battery answers 0, so only a level
-                    // above zero counts.
-                    status = level <= 0
-                        ? "this device does not say"
-                        : "battery \(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
-                }
+                // A desktop without a battery answers 0, so only a level
+                // above zero counts.
+                status = level <= 0
+                    ? "this device does not say"
+                    : "battery \(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
+            }
 
-            Button("Call something nobody registered")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        try await application.call(GalleryContract.nobody)
-                        status = "that should have thrown"
-                    } catch {
-                        status = "thrown: \(error)"
-                    }
+            Button("Call something nobody registered", policy: .ignoreWhileRunning) {
+                do {
+                    try await application.call(GalleryContract.nobody)
+                    status = "that should have thrown"
+                } catch {
+                    status = "thrown: \(error)"
                 }
+            }
 
             RatingBar()
                 .maximum(tenStars ? 10 : 5)
                 .rating(4)
-                .horizontalAlignment(.center)
-                .aim(stars)
+                .alignment(horizontal: .center)
+                .control(stars)
 
             SwitchRow("Ten stars", $tenStars)
 
-            Button("Flash the bar")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    try await stars.flash()
-                    status = "flashed \(stars)"
-                }
+            Button("Flash the bar", policy: .ignoreWhileRunning) {
+                try await stars.flash()
+                status = "flashed"
+            }
 
             Text(status)
-                .fontSize(15)
-                .horizontalTextAlignment(.center)
+                .font(.size(15))
+                .textAlignment(horizontal: .center)
         }
         .spacing(8)
     }
@@ -100,27 +96,27 @@ struct InteropActsSample: SampleContent, ExampleContent {
                 + "application's contract declares, with what it takes and answers. "
                 + "`application.call` calls it from any handler: typed arguments in, typed "
                 + "values back, and the compiler refuses a performer of another shape." + InteropHost.awaiting)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A performer that throws, a name nothing registered, and an answer of "
                 + "another shape than the contract's resume the handler by throwing "
                 + "`StateUIError` with the reason. An act crosses under its contract's name "
                 + "and its own - `Gallery.log` - so it never meets the library's.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("A control taking two values together names them in `applies`, and is handed "
                 + "both whenever either changes: the bar takes its stars with its rating, so a "
                 + "rating always stands within its stars.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("An act of a control's own is declared in the control's contract and "
-                + "called through its aim: `call` puts the control's identity in argument "
+                + "called through its handle: `call` puts where the control stands in argument "
                 + "0, and the host turns it back into the \(InteropHost.made) it made - so the performer "
                 + "is handed that \(InteropHost.made) itself.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(12)

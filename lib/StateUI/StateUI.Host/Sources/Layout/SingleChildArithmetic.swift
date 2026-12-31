@@ -8,12 +8,13 @@
 @_spi(Host) public enum SingleChildArithmetic {
     /// The room the child takes for the width offered, with its margin; none without a shown child.
     @MainActor
-    public static func size<Child: LayoutChild>(of item: Child?, width offered: Double?) -> LayoutSize {
-        guard let item, item.isShown else { return LayoutSize(width: 0, height: 0) }
+    public static func size<Child: LayoutChild>(of item: Child?, width offered: Double?, height: Double? = nil) -> Size {
+        guard let item, item.isShown else { return Size(width: 0, height: 0) }
 
         let margin = item.values.margin
-        let size = item.size(offered: offered.map { max(0, $0 - margin.start - margin.end) })
-        return LayoutSize(
+        let size = item.size(offered: offered.map { max(0, $0 - margin.start - margin.end) },
+            height: height.map { max(0, $0 - margin.top - margin.bottom) })
+        return Size(
             width: margin.start + margin.end + size.width, height: margin.top + margin.bottom + size.height)
     }
 
@@ -30,17 +31,19 @@
         let margin = values.margin
         let availableWidth = max(0, content.width - margin.start - margin.end)
         let availableHeight = max(0, content.height - margin.top - margin.bottom)
-        let natural = placesByNaturalSize(values) ? item.size(offered: availableWidth) : .zero
-        let width = Extent.of(
+        let natural = placesByNaturalSize(values) ? item.size(offered: availableWidth, height: availableHeight) : .zero
+        let width = ExtentArithmetic.of(
             option: values.horizontal, stated: values.width, natural: natural.width,
             available: availableWidth, minimum: values.minimumWidth, maximum: values.maximumWidth)
-        let height = Extent.of(
+        let height = ExtentArithmetic.of(
             option: values.vertical, stated: values.height, natural: natural.height,
             available: availableHeight, minimum: values.minimumHeight, maximum: values.maximumHeight)
 
         return Rect(
-            x: Extent.start(option: values.horizontal, extent: width, start: content.x + margin.start, available: availableWidth),
-            y: Extent.start(option: values.vertical, extent: height, start: content.y + margin.top, available: availableHeight),
+            x: ExtentArithmetic.start(option: values.horizontal, extent: width, start: content.x + margin.start,
+                available: availableWidth),
+            y: ExtentArithmetic.start(option: values.vertical, extent: height, start: content.y + margin.top,
+                available: availableHeight),
             width: width,
             height: height)
     }

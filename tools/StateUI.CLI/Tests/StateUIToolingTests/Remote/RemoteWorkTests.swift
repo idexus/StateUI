@@ -4,13 +4,14 @@
 import Foundation
 @testable import StateUITooling
 import StateUIToolingProtocol
+import Synchronization
 import XCTest
 
 final class RemoteWorkTests: XCTestCase {
     private func guest(_ os: String) -> ParallelsGuests.Guest {
         ParallelsGuests.Guest(
             id: "id", name: "Guest", os: os, system: ParallelsGuests.system(of: os), state: "running", architecture: .arm64,
-            shares: [:], sharesAllDisks: true, hasTools: true)
+            shares: [:], macShare: .everyDisk, hasTools: true)
     }
 
     /// A machine's path is named to its stateui as a file URI of its own system, and its work folder - as a guest's
@@ -194,8 +195,10 @@ final class RemoteWorkTests: XCTestCase {
         XCTAssertEqual(office.machineHosts, [own], "its hosts kept as its service said them")
         office.hosts = [HostPlace(host: own, place: .machine)]
 
-        let work = RemoteWork(guests: ParallelsGuests(), remotes: [office])
-        let reached = try await work.reached("office", host: own, checkout: state, reporter: BuildReporter())
+        let work = RemoteWork(guests: ParallelsGuests(), remotes: [office], permit: BuildPermit(folder: state.appendingPathComponent("permit")))
+        let turn = try await work.turn("office", host: own, checkout: state, work: "a look", reporter: BuildReporter())
+        defer { turn.end() }
+        let reached = turn.reached
         XCTAssertEqual(reached.name, "office")
         XCTAssertEqual(reached.destination.kind, .remote)
         XCTAssertEqual(reached.destination.version, Machine.current.system)
@@ -205,12 +208,66 @@ final class RemoteWorkTests: XCTestCase {
         XCTAssertEqual(opening.server.version, Release.version)
 
         do {
-            _ = try await work.reached("nowhere", host: own, checkout: state, reporter: BuildReporter())
+            _ = try await work.turn("nowhere", host: own, checkout: state, work: "a look", reporter: BuildReporter())
             XCTFail("a machine of no name was reached")
         } catch let error as ToolingError {
             XCTAssertEqual(error.code, .invalidConfiguration)
             XCTAssertTrue(error.message.contains("nowhere"), error.message)
         }
+    }
+
+    /// A machine is held by one identity whichever road reaches it: a guest by its own identifier, through its service
+    /// too - a pairing bears the guest's name - and a machine paired alone by the identity its service said.
+    func testAMachineIsHeldByOneIdentityWhicheverRoadReachesIt() {
+        var ubuntu = guest("ubuntu")
+        (ubuntu.id, ubuntu.name) = ("{6584}", "Ubuntu")
+        let pairing = RemoteMachine(
+            name: "Ubuntu", address: "10.211.55.11", port: 7979, client: "c", token: "t", service: "s", identity: "ubuntu-identity")
+        var office = RemoteMachine(
+            name: "office", address: "10.0.0.2", port: 7979, client: "c", token: "t", service: "s", identity: "office-identity")
+        let guests = [ubuntu]
+        XCTAssertEqual(RemoteWork.identity(of: .guest(ubuntu, paired: nil), among: guests), "guest {6584}")
+        XCTAssertEqual(RemoteWork.identity(of: .guest(ubuntu, paired: pairing), among: guests), "guest {6584}")
+        XCTAssertEqual(RemoteWork.identity(of: .paired(pairing), among: guests), "guest {6584}", "the guest on its devices' road")
+        XCTAssertEqual(RemoteWork.identity(of: .paired(office), among: guests), "paired office-identity")
+        office.identity = nil
+        XCTAssertEqual(RemoteWork.identity(of: .paired(office), among: nil), "paired 10.0.0.2:7979")
+    }
+
+    /// A machine works one command at a time: a second command's turn there - so its copy, which only a turn makes -
+    /// waits until the first one's turn ends, saying for whom, and reaches the machine only then.
+    func testAMachineWorksOneCommandAtATime() async throws {
+        let state = FileManager.default.temporaryDirectory.appendingPathComponent("turns-\(UUID().uuidString)")
+        addTeardownBlock { try? FileManager.default.removeItem(at: state) }
+        let pairing = try ServicePairing(file: state.appendingPathComponent("clients.json"), name: "Office")
+        let listener = try ServiceListener.open(on: "127.0.0.1", port: 0, pairing: pairing)
+        let serving = Task { await listener.serve() }
+        defer { serving.cancel() }
+        let own = try XCTUnwrap(HostPlaces.here.first { $0.place == .machine }?.host)
+        var office = try await RemoteMachines(file: state.appendingPathComponent("remotes.json"))
+            .pair(name: "office", address: "127.0.0.1", port: listener.port, code: pairing.code)
+        office.hosts = [HostPlace(host: own, place: .machine)]
+        let work = RemoteWork(guests: ParallelsGuests(), remotes: [office], permit: BuildPermit(folder: state.appendingPathComponent("permit")))
+
+        let first = try await work.turn("office", host: own, checkout: state, work: "the first", reporter: BuildReporter())
+        let said = Mutex<[String]>([])
+        let second = Task {
+            try await work.turn("office", host: own, checkout: state, work: "the second", reporter: BuildReporter(progress: { line in
+                said.withLock { $0.append(line) }
+            }))
+        }
+        for _ in 0..<400 {
+            guard !said.withLock({ $0.contains { $0.hasPrefix("waiting for the first") } }) else { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertTrue(said.withLock { $0.contains { $0.hasPrefix("waiting for the first on office") } }, "\(said.withLock { $0 })")
+        XCTAssertFalse(said.withLock { $0.contains { $0.hasPrefix("working on office") } }, "the second reached the machine in the first's turn")
+
+        first.end()
+        let turn = try await second.value
+        XCTAssertEqual(turn.reached.name, "office")
+        XCTAssertTrue(said.withLock { $0.contains { $0.hasPrefix("working on office") } })
+        turn.end()
     }
 
     /// The doctor of a machine paired says whether its service answers and admits this machine, its stateui's

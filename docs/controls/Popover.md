@@ -1,4 +1,4 @@
-<!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
+<!-- Run stateui repo docs update to render this page from the contracts and the host verdicts in lib/StateUI/exports/marks. -->
 
 # Popover
 
@@ -7,12 +7,65 @@ A view the platform shows in a popover by the view it is declared on, while a st
 ```swift
 @State var filtering = false
 
-Button("Filters")
-    .onClicked { filtering = true }
+Button("Filters") { filtering = true }
     .popover(isPresented: $filtering) {
         Text("Unread only").padding(12)
     }
 ```
+
+## Something small by its button
+
+A popover shows views beside the one it is written on, while its state is true. A press anywhere else takes it away and
+writes false:
+
+```swift
+struct Filters: View {
+    @State private var shown = false
+    @State private var unreadOnly = false
+    @State private var withFiles = false
+
+    var body: some View {
+        Button("Filters") { shown = true }
+            .popover(isPresented: $shown) {
+                VStack {
+                    Toggle("Unread only", isOn: $unreadOnly)
+                    Toggle("With files", isOn: $withFiles)
+                }
+                .spacing(12)
+                .padding(16)
+            }
+    }
+}
+```
+
+Its content sizes it. For one of several explanations hand it a value: nil hides it, another value changes what it shows.
+
+```swift
+struct Terms: View {
+    @State private var explained: String? = nil
+
+    var body: some View {
+        HStack {
+            Button("Sync") { explained = "Keeps your mail the same everywhere." }
+            Button("Backup") { explained = "Saves a copy every night." }
+        }
+        .spacing(8)
+        .popover(item: $explained) { Text($0).padding(16) }
+    }
+}
+```
+
+Keep the view a popover stands by shown while the popover is: `.isVisible(isEditing || shown)` for a button that shows
+only while something else has the keyboard, which the popover may take.
+
+A list of commands is a [Menu](ButtonMenu.md), a word as the pointer rests `.tooltip("…")`, and a whole page a
+[Sheet](Sheet.md).
+
+## Where platforms differ
+
+- On the Web a popover is away while the view it stands by is hidden, and comes back with it.
+
+## On each host
 
 Layer: `native`. Every base host presents it with its native toolkit.
 

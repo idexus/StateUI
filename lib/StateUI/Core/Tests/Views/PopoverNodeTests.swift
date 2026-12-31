@@ -40,7 +40,7 @@ final class PopoverNodeTests: XCTestCase {
 
         XCTAssertEqual(node.children.map(\.type), [.popover], "one popover")
         let popover = try XCTUnwrap(node.children.last)
-        XCTAssertEqual(popover.driven[.isPresented]?.mode, .inOut, "the state carried both ways")
+        XCTAssertEqual(popover.driven[.isPresented]?.direction, .inOut, "the state carried both ways")
         XCTAssertEqual(popover.built.children.map(\.type), [.text])
     }
 
@@ -72,7 +72,7 @@ final class PopoverNodeTests: XCTestCase {
         let none = try popover()
 
         XCTAssertNotEqual(first.children.first?.identity, second.children.first?.identity)
-        XCTAssertEqual(none.props[.isPresented], .bool(false))
+        XCTAssertEqual(none.properties[.isPresented], .bool(false))
         XCTAssertTrue(none.children.isEmpty, "nothing to show")
     }
 

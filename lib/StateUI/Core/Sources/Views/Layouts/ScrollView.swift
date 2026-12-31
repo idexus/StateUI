@@ -11,21 +11,29 @@ extension ScrollViewProperties {
     /// None, `[]`, is for a scroller with nothing to scroll, such as an emptied
     /// list: it goes back to the beginning. To stop the user's hand and leave
     /// the scroller where it stands, write `.ignoresInput(true)` instead.
-    public func axes(_ value: ScrollAxes) -> Modified {
-        setValue(ScrollViewContract.axes, value)
+    public func orientations(_ value: Orientations) -> Modified {
+        setValue(ScrollViewContract.orientations, value)
     }
 
-    /// Whether the bar down the side is drawn.
+    /// Whether the bar along the bottom is drawn. The bar down the side keeps what it holds.
+    public func scrollIndicator(horizontal: ScrollIndicatorVisibility) -> Modified {
+        setValue(ScrollViewContract.horizontalScrollIndicator, horizontal)
+    }
+
+    /// Whether the bar down the side is drawn. The bar along the bottom keeps what it holds.
     ///
     /// `.never` is what a scroller inside a page of cards usually wants - the
     /// bar says the same thing the content already does.
-    public func verticalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Modified {
-        setValue(ScrollViewContract.verticalScrollIndicator, value)
+    public func scrollIndicator(vertical: ScrollIndicatorVisibility) -> Modified {
+        setValue(ScrollViewContract.verticalScrollIndicator, vertical)
     }
 
-    /// The same, along the bottom.
-    public func horizontalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Modified {
-        setValue(ScrollViewContract.horizontalScrollIndicator, value)
+    /// Whether each bar is drawn: each as its own form sets it.
+    public func scrollIndicator(horizontal: ScrollIndicatorVisibility, vertical: ScrollIndicatorVisibility) -> Modified {
+        writing {
+            $0.setValue(ScrollViewContract.horizontalScrollIndicator, horizontal)
+                .setValue(ScrollViewContract.verticalScrollIndicator, vertical)
+        }
     }
 }
 
@@ -34,7 +42,7 @@ extension ScrollViewProperties {
 ///     ScrollView {
 ///         VStack { … }
 ///     }
-///     .verticalScrollIndicator(.never)
+///     .scrollIndicator(vertical: .never)
 ///
 /// `.padding` is inside the scroller and moves with the content; `.margin` is
 /// outside it and stays put. A ScrollView describes every child it holds,
@@ -45,7 +53,7 @@ extension ScrollViewProperties {
 /// scroller. A horizontal code listing can therefore live inside a vertical
 /// page without interrupting the page's movement.
 public struct ScrollView: ElementView, PaddingElement, BorderElement, ScrollViewProperties, FocusElement,
-    RefreshElement {
+    RefreshElement, SafeAreaElement {
     /// The node this control describes.
     public var node: Node
 
@@ -69,19 +77,20 @@ public struct ScrollView: ElementView, PaddingElement, BorderElement, ScrollView
     ///
     ///     ScrollView { VStack { … } }.scrollOffset($offset)
     ///
-    ///     Button("Top").onClicked { offset = .zero }
+    ///     Button("Top") { offset = .zero }
     ///
-    /// `offset` is where it is going and `$offset.journey.value` where it is. A
-    /// write animates under the element's motion, `$offset.journey.snap(to:)`
-    /// jumps, and `$offset.journey.move(to:)` animates under a law of its own.
-    /// Handing `$offset` over reads nothing: a body that reads `offset` renders
-    /// on every report, and `.samples($offset, into: $shown, .every(.milliseconds(100)))`
+    /// `offset` is where it is going, and `.samples(\.scrollOffset) { … }` reads
+    /// where the scroller stands. A write animates under the state's law, and
+    /// `$offset.motionChannel?.move(to:_:)` under a law of its own - `.none`
+    /// jumps. Handing `$offset` over reads nothing: a body that reads `offset`
+    /// renders on every report, and
+    /// `.samples(\.scrollOffset, into: $shown, .every(.milliseconds(100)))`
     /// holds a reading to ten a second.
     ///
     /// - Parameter state: the state the offset is carried on.
     /// - Returns: the scroller, moving with that state and reporting into it.
     public func scrollOffset(_ state: Binding<Point>) -> Modified {
-        journey(.scrollOffset, by: state)
+        animated(.scrollOffset, by: state)
     }
 
     /// Runs once the scroller has come to rest: nothing is moving and no finger
@@ -103,29 +112,54 @@ public struct ScrollView: ElementView, PaddingElement, BorderElement, ScrollView
     public func onScrollStopped(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         onEvent(ScrollViewContract.scrollStopped, policy: policy, handler)
     }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onScrollStopped(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(ScrollViewContract.scrollStopped, gate: gate, handler)
-    }
 }
 
 extension ScrollView {
-    /// `horizontalScrollIndicator` from a state, `$x`: the host sets each
-    /// new value as it stands, and no view is rebuilt for it.
-    public func horizontalScrollIndicator(_ state: Binding<ScrollIndicatorVisibility>) -> Modified {
-        twin(ScrollViewContract.horizontalScrollIndicator, by: state)
-    }
-
-    /// `axes` from a state, `$x`: the host sets each new value as it
+    /// `orientations` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
-    public func axes(_ state: Binding<ScrollAxes>) -> Modified {
-        twin(ScrollViewContract.axes, by: state)
+    public func orientations(_ state: Binding<Orientations>) -> Modified {
+        twin(ScrollViewContract.orientations, by: state)
     }
 
-    /// `verticalScrollIndicator` from a state, `$x`: the host sets each new
-    /// value as it stands, and no view is rebuilt for it.
-    public func verticalScrollIndicator(_ state: Binding<ScrollIndicatorVisibility>) -> Modified {
-        twin(ScrollViewContract.verticalScrollIndicator, by: state)
+    /// `scrollIndicator(horizontal:)` from a state, `$x`: the host sets each new value as it stands, and no view
+    /// is rebuilt for it.
+    public func scrollIndicator(horizontal: Binding<ScrollIndicatorVisibility>) -> Modified {
+        twin(ScrollViewContract.horizontalScrollIndicator, by: horizontal)
+    }
+
+    /// `scrollIndicator(vertical:)` from a state, `$x`: the host sets each new value as it stands, and no view is
+    /// rebuilt for it.
+    public func scrollIndicator(vertical: Binding<ScrollIndicatorVisibility>) -> Modified {
+        twin(ScrollViewContract.verticalScrollIndicator, by: vertical)
+    }
+
+    /// Both bars, the bottom's from a state.
+    public func scrollIndicator(
+        horizontal: Binding<ScrollIndicatorVisibility>, vertical: ScrollIndicatorVisibility
+    ) -> Modified {
+        writing {
+            $0.twin(ScrollViewContract.horizontalScrollIndicator, by: horizontal)
+                .setValue(ScrollViewContract.verticalScrollIndicator, vertical)
+        }
+    }
+
+    /// Both bars, the side's from a state.
+    public func scrollIndicator(
+        horizontal: ScrollIndicatorVisibility, vertical: Binding<ScrollIndicatorVisibility>
+    ) -> Modified {
+        writing {
+            $0.setValue(ScrollViewContract.horizontalScrollIndicator, horizontal)
+                .twin(ScrollViewContract.verticalScrollIndicator, by: vertical)
+        }
+    }
+
+    /// Both bars, each from a state.
+    public func scrollIndicator(
+        horizontal: Binding<ScrollIndicatorVisibility>, vertical: Binding<ScrollIndicatorVisibility>
+    ) -> Modified {
+        writing {
+            $0.twin(ScrollViewContract.horizontalScrollIndicator, by: horizontal)
+                .twin(ScrollViewContract.verticalScrollIndicator, by: vertical)
+        }
     }
 }

@@ -13,18 +13,18 @@ class AndroidLayoutView: AndroidView {
     let measurements = MeasurementCache()
 
     /// The children, in order.
-    private(set) var items: [AndroidLayoutItem] = []
+    private(set) var items: [AndroidLayoutChild] = []
 
     /// What the layout paints its own box with once it has an outline, a shape or a cut; nil while it has none.
     private var box: AndroidShapeDrawable?
-    private var fill: HostValue?
-    private var outline = Outline()
+    private var fill: MemberValue?
+    private var outline = Box()
 
     /// The layout's outline, its shape, and whether it cuts what it holds to that shape.
-    struct Outline: Equatable {
-        var stroke: HostValue?
+    struct Box: Equatable {
+        var stroke: MemberValue?
         var width: Double?
-        var shape: HostValue?
+        var shape: MemberValue?
         var clips = false
     }
 
@@ -36,11 +36,22 @@ class AndroidLayoutView: AndroidView {
     /// The views the group holds, in the order it draws them, back to front.
     private var held: [AndroidView] = []
 
+    /// The views of children kept as they leave: held after the items', and laid out by nobody; whether they
+    /// changed since the group last held its children.
+    /// Design: docs/design/platforms/android/layout.md#a-view-kept-as-it-leaves
+    private(set) var leaving: [AndroidView] = []
+    private var keptChanged = false
+
+    /// The mounts of the views kept as they leave, in their order, and of every view the group presents, in the
+    /// order they stand.
+    private(set) var keptMounts: [UInt64] = []
+    private(set) var presented: [UInt64] = []
+
     init() {
         super.init { number in
             Java.new(
                 JavaAPI.viewGroupHost, JavaAPI.newViewGroupHost,
-                .object(AndroidRenderer.context), .long(number))
+                .object(AndroidRuntime.context), .long(number))
         }
     }
 
@@ -56,18 +67,31 @@ class AndroidLayoutView: AndroidView {
         Java.call(reference, JavaAPI.watchLayout, .object(listener.reference), .bool(hearing.contains(.hand)))
     }
 
+    /// Says the views of children kept as they leave, before the items are set: the group holds them on, after
+    /// its items' views, and lets go of one kept no more.
+    /// Design: docs/design/platforms/android/layout.md#a-view-kept-as-it-leaves
+    func keep(_ leaving: [(mount: UInt64, view: AndroidView)], presented: [UInt64]) {
+        (keptMounts, self.presented) = (leaving.map(\.mount), presented)
+        let views = leaving.map(\.view)
+        guard !Self.same(views, self.leaving) else { return }
+
+        self.leaving = views
+        keptChanged = true
+    }
+
     /// Puts `items` in the group, in order, where they differ from the children it holds; whether they did.
     @discardableResult
-    func setItems(_ items: [AndroidLayoutItem]) -> Bool {
-        guard items.count != self.items.count
+    func setItems(_ items: [AndroidLayoutChild]) -> Bool {
+        let changed = items.count != self.items.count
             || !zip(items, self.items).allSatisfy({ $0.arranges(like: $1) })
-        else { return false }
+        guard changed || keptChanged else { return false }
 
-        let rehold = !Self.same(items.map(\.view), self.items.map(\.view))
-        self.items = items
+        let rehold = keptChanged || !Self.same(items.map(\.view), self.items.map(\.view))
+        keptChanged = false
+        if changed { self.items = items }
         if rehold { holdChildren() }
-        invalidateMeasurements()
-        return true
+        if changed { invalidateMeasurements() }
+        return changed
     }
 
     /// The views the group holds for its items: every item's, unless a layout shows only some.
@@ -75,19 +99,24 @@ class AndroidLayoutView: AndroidView {
         items.map(\.view)
     }
 
-    /// Holds the views `heldViews()` answers, where they differ from those it holds.
+    /// Holds the views `heldViews()` answers and, after them, those kept as they leave, where they differ from
+    /// those it holds.
     func holdChildren() {
-        setChildren(heldViews())
+        let own = heldViews()
+        setChildren(own + leaving.filter { kept in !own.contains { $0 === kept } })
     }
 
     /// Holds `views` in the group in this order, the one it draws them and hands them touches in.
     func setChildren(_ views: [AndroidView]) {
         guard !Self.same(views, held) else { return }
 
+        let leaving = held.filter { kept in !views.contains { $0 === kept } }
+        AndroidDisplacedFocus.moving(leaving + views.filter { coming in !held.contains { $0 === coming } })
         let children = Java.array(of: JavaAPI.view, views.map(\.outermost))
         Java.call(reference, JavaAPI.setChildren, .object(children))
         Java.release(local: children)
         held = views
+        AndroidDisplacedFocus.giveBack()
     }
 
     /// The order the children are drawn and touched in, back to front, by index; nil for their own.
@@ -104,7 +133,7 @@ class AndroidLayoutView: AndroidView {
     }
 
     /// The background, painted on the layout's shape where it has one.
-    override func setBackground(_ value: HostValue?) {
+    override func setBackground(_ value: MemberValue?) {
         fill = value
         paintBox()
     }
@@ -112,7 +141,7 @@ class AndroidLayoutView: AndroidView {
     /// The layout's own box: a plain color where it has no outline, shape or cut, and a drawable on its shape
     /// where it has.
     /// Design: docs/design/platforms/android/drawing.md#a-layouts-own-box
-    func setOutline(_ outline: Outline) {
+    func setOutline(_ outline: Box) {
         guard outline != self.outline else { return }
         self.outline = outline
         paintBox()
@@ -159,10 +188,15 @@ class AndroidLayoutView: AndroidView {
 
     /// Answers Android's measure: the size in pixels for the specs given.
     func measure(widthSpec: Int32, heightSpec: Int32) -> (width: Int32, height: Int32) {
-        let offered = ViewConstants.mode(widthSpec) == ViewConstants.unspecified
+        let offered = AndroidViewConstants.mode(widthSpec) == AndroidViewConstants.unspecified
             ? nil
-            : Double(ViewConstants.size(widthSpec)) / density
-        let natural = measurements.size(offering: offered) { contentSize(width: offered) }
+            : Double(AndroidViewConstants.size(widthSpec)) / density
+        let offeredHeight = AndroidViewConstants.mode(heightSpec) == AndroidViewConstants.unspecified
+            ? nil
+            : Double(AndroidViewConstants.size(heightSpec)) / density
+        let natural = measurements.size(offering: offered, height: offeredHeight) {
+            contentSize(width: offered, height: offeredHeight)
+        }
 
         return (resolve(widthSpec, natural.width), resolve(heightSpec, natural.height))
     }
@@ -170,26 +204,28 @@ class AndroidLayoutView: AndroidView {
     /// Answers Android's layout, which may place the layout itself: its box drawn at `width` by `height` pixels,
     /// then every child placed in it.
     final func laidOut(width: Int32, height: Int32) {
-        box?.fit(width: width, height: height)
-        arrange(width: width, height: height)
+        AndroidDisplacedFocus.working {
+            box?.fit(width: width, height: height)
+            arrange(width: width, height: height)
+        }
     }
 
     /// Places every child in the room the layout is bound for, else in `width` by `height` pixels.
     func arrange(width: Int32, height: Int32) {
-        let room = arrangementRoom ?? LayoutSize(width: Double(width) / density, height: Double(height) / density)
+        let room = arrangementRoom ?? Size(width: Double(width) / density, height: Double(height) / density)
         arrange(in: Rect(x: 0, y: 0, width: room.width, height: room.height))
     }
 
     /// The size the layout is bound for while its place travels: its children stand there meanwhile, as they will
     /// once it lands, its own box traveling around them. Design: docs/design/host/motion.md#a-layout-bound-for-a-size
-    private(set) var arrangementRoom: LayoutSize?
+    private(set) var arrangementRoom: Size?
 
     override func travels(to destination: Rect?) {
-        arrangementRoom = destination.map { LayoutSize(width: $0.width, height: $0.height) }
+        arrangementRoom = destination.map { Size(width: $0.width, height: $0.height) }
     }
 
     /// The room the children take for the width offered, in points.
-    func contentSize(width: Double?) -> LayoutSize {
+    func contentSize(width: Double?, height: Double? = nil) -> Size {
         .zero
     }
 
@@ -217,9 +253,9 @@ class AndroidLayoutView: AndroidView {
 
     /// A measured extent within what `spec` allows.
     private func resolve(_ spec: Int32, _ natural: Double) -> Int32 {
-        switch ViewConstants.mode(spec) {
-        case ViewConstants.exactly: ViewConstants.size(spec)
-        case ViewConstants.atMost: min(AndroidPixels.size(natural, density: density), ViewConstants.size(spec))
+        switch AndroidViewConstants.mode(spec) {
+        case AndroidViewConstants.exactly: AndroidViewConstants.size(spec)
+        case AndroidViewConstants.atMost: min(AndroidPixels.size(natural, density: density), AndroidViewConstants.size(spec))
         default: AndroidPixels.size(natural, density: density)
         }
     }

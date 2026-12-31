@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// What divides its room into panels the user resizes: the room each divider takes.
+///
+///     SplitView(.horizontal) {
+///         Text("Source")
+///         Text("Preview")
+///     }
+///     .dividerThickness(10)
+public protocol DividedElement: PropertyContainer {}
+
+extension DividedElement {
+    /// The room each divider takes between neighboring panels in logical units, a divider whose appearance is clear
+    /// included. The default is 6, or 4 for dots on a desktop.
+    public func dividerThickness(_ value: Double) -> Modified {
+        precondition(value.isFinite && value >= 0, "A divider's thickness must be finite and nonnegative.")
+        return setValue(DividedElementContract.dividerThickness, value)
+    }
+}
+
+extension DividedElement {
+    /// The standard look drawn inside each divider: the platform's line, a capsule or three dots, each in the accent
+    /// under the pointer and while dragged. A drawing given by `divider` stands over it; the platform's line unless set.
+    public func dividerLook(_ value: SplitDividerLook) -> Modified {
+        setValue(DividedElementContract.dividerLook, value)
+    }
+}
+
+extension DividedElement where Self: VisualElement {
+    /// The room each divider takes from a state: the host follows its value as it moves, and no panel is described
+    /// again for it.
+    public func dividerThickness(_ state: Binding<Double>) -> Modified {
+        twin(DividedElementContract.dividerThickness, by: state)
+    }
+}

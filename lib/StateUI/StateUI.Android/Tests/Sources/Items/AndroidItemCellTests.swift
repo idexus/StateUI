@@ -9,17 +9,17 @@ import XCTest
 final class AndroidItemCellTests: XCTestCase {
     static var allTests: [(String, (AndroidItemCellTests) -> () throws -> Void)] {
         [
-            ("testAChosenItemIsDrawnOnTheAccentAtAFifth", testAChosenItemIsDrawnOnTheAccentAtAFifth),
+            ("testASelectedItemIsDrawnOnTheAccentAtAFifth", testASelectedItemIsDrawnOnTheAccentAtAFifth),
         ]
     }
 
-    /// A chosen item stands on a band of the theme's accent at a fifth of its strength; one not chosen on nothing.
-    func testAChosenItemIsDrawnOnTheAccentAtAFifth() {
+    /// A selected item stands on a band of the theme's accent at a fifth of its strength; one not selected on nothing.
+    func testASelectedItemIsDrawnOnTheAccentAtAFifth() {
         onMainActor {
-            _ = AndroidRenderer.running { Text("Cells") }
+            _ = AndroidRuntime.running { Text("Cells") }
             let cell = AndroidItemCell(item: true)
             let accent = UInt32(bitPattern: Java.callStaticInt(
-                JavaAPI.environment, JavaAPI.accent, .object(AndroidRenderer.context)))
+                JavaAPI.environment, JavaAPI.accent, .object(AndroidRuntime.context)))
 
             Java.call(cell.reference, TestJava.setActivated, .bool(true))
             XCTAssertEqual(Self.band(of: cell), accent & 0x00FF_FFFF | 0x3300_0000)

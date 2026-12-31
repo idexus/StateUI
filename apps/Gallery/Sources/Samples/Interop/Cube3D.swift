@@ -39,7 +39,7 @@ public enum Cube3DContract: ElementContract {
     public static let tiers: [any Tier.Type] = [ViewContract.self]
 
     /// How long the cube's edge is, as a share of the room the view is given,
-    /// 0 through 1. A size HAS a half way, so a change travels and a walk of
+    /// 0 through 1. A size HAS a half way, so a change travels and an animation of
     /// it is a cube that grows.
     public static let size = ElementProperty<Self, Double>("size")
 
@@ -73,7 +73,7 @@ public struct Cube3D: ElementView {
         setValue(Cube3DContract.size, value)
     }
 
-    /// The same edge, walked by the host from a state.
+    /// The same edge, animated by the host from a state.
     ///
     ///     @State private var size = 0.6
     ///
@@ -86,11 +86,11 @@ public struct Cube3D: ElementView {
     /// same state grows the cube on the host's own frames, and nothing here is
     /// built again for it.
     ///
-    /// A `.journey`: the host walks it and reports where the walk has got to,
-    /// which is what `$size.journey.value` reads - so `$size.journey.move(to: 1)`
-    /// grows the cube the way it moves any other walked value.
+    /// `.animated`: the host animates it on the state's channel - so
+    /// `$size.motionChannel?.move(to: 1)` grows the cube the way it moves any
+    /// other animated value.
     public func size(_ state: Binding<Double>) -> Modified {
-        setValue(Cube3DContract.size, on: state, as: .journey)
+        setValue(Cube3DContract.size, on: state, as: .animated)
     }
 
     /// Which color the cube is painted.

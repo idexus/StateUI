@@ -39,7 +39,7 @@ for number, both ways complete (`RelayVocabularyTests`), so a member one side
 adds or renumbers fails a test rather than compile and mean something else.
 Where the vocabulary is the library's or the host layer's own - a gesture's
 phase, an anchor, a path's command, a canvas instruction - the mirror is that
-enum; one the Android host alone speaks stands in `JavaVocabularies.swift`.
+enum; one the Android host alone speaks is an `Android…` enum of its own, in its `Java` folder.
 
 ## Finding a class
 
@@ -113,7 +113,7 @@ cell, one listener for what the user does to a view
 ([controls](controls.md)), a drag listener per view (`StateUIDrags`) and the
 touch watcher (`StateUIWatch`) - and where one call does what Android asks
 several for: a view's writes, a menu, a dialog, the document picker and its
-files (`StateUIFiles`), the kept values (`StateUIStore`), the environment's
+files (`StateUIFiles`), the kept values (`StateUIKeptValues`), the environment's
 facts.
 What Android tells it is forwarded to a registered Swift function.
 

@@ -4,7 +4,7 @@ import StateUI
 /// A file the folder holds: data, so it reads the same in every language.
 struct FileItem: Hashable {
     let name: String
-    let modified: CalendarDate
+    let modified: LocalDate
 }
 
 /// The document: every word, plural form and date in it follows the nearest localization.
@@ -13,19 +13,19 @@ struct ReportView: View {
     @Environment private var localization: Localization<ReportCatalog>
     let fileCount: Int
     let recent: [FileItem]
-    let prepared: CalendarDate
+    let prepared: LocalDate
 
     var body: some View {
         VStack {
             Text(res.heading)
-                .fontSize(res.headingStyle.size) // listing: keep
-                .lineHeight(res.headingStyle.lineHeight) // listing: keep
-                .fontWeight(.bold)
+                .font(.size(res.headingMetrics.size))
+                .lineHeight(res.headingMetrics.lineHeight)
+                .font(.weight(.bold))
             Text(localization.text(res.prepared, prepared))
             Text(localization.text(res.fileCount, fileCount))
 
             Text(res.recent)
-                .fontWeight(.bold)
+                .font(.weight(.bold))
             ForEach(recent) { file in
                 VStack {
                     Text(file.name)
@@ -35,7 +35,7 @@ struct ReportView: View {
             }
 
             Text(res.footer)
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(6)

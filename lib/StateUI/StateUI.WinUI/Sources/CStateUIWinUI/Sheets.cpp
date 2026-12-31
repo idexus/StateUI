@@ -58,7 +58,7 @@ namespace {
         auto shows = [&](uint32_t part) { return head.Children().GetAt(part).Visibility() == xaml::Visibility::Visible; };
         auto edges = ActionEdges{head.Children().GetAt(3).as<controls::CommandBar>(),
                                  head.Children().GetAt(4).as<controls::CommandBar>()};
-        bool holds = shows(0) || shows(2) || !head.Children().GetAt(1).as<controls::TextBlock>().Text().empty()
+        bool holds = shows(0) || shows(2) || head.Children().Size() > 5 || !head.Children().GetAt(1).as<controls::TextBlock>().Text().empty()
                      || edges.leading.PrimaryCommands().Size() > 0 || edges.trailing.PrimaryCommands().Size() > 0
                      || edges.trailing.SecondaryCommands().Size() > 0;
         head.Visibility(holds ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
@@ -99,6 +99,12 @@ extern "C" StateUIObjectRef stateui_winui_sheet_make(int64_t view) {
             controls::ColumnDefinition column;
             column.Width(width);
             head.ColumnDefinitions().Append(column);
+        }
+        // The bar's search takes a line of its own under them.
+        for (int line = 0; line < 2; ++line) {
+            controls::RowDefinition row;
+            row.Height(fitting);
+            head.RowDefinitions().Append(row);
         }
         head.Padding({12, 12, 12, 0});
         // A band painted on the head keeps the card's top corners, inside its outline.
@@ -186,14 +192,34 @@ extern "C" void stateui_winui_sheet_set_actions(
     }
 }
 
+extern "C" void stateui_winui_sheet_set_search(StateUIObjectRef handle, StateUIObjectRef view) {
+    try {
+        auto head = headOf(borrow<controls::Grid>(handle));
+        auto children = head.Children();
+        // After its way back, its title, its close button and its command bars.
+        while (children.Size() > 5) children.RemoveAt(5);
+        if (view) {
+            auto search = as<xaml::FrameworkElement>(view);
+            controls::Grid::SetColumn(search, 0);
+            controls::Grid::SetRow(search, 1);
+            controls::Grid::SetColumnSpan(search, 5);
+            search.Margin({12, 4, 12, 8});
+            children.Append(search);
+        }
+        showHead(head);
+    } catch (...) {
+        report("standing a sheet's search");
+    }
+}
+
 extern "C" void stateui_winui_sheet_set_action_menu(
-    StateUIObjectRef handle, int32_t place, bool held, int32_t first, int32_t const *kinds, char const *const *titles,
+    StateUIObjectRef handle, int32_t place, bool longPress, void *snapshot, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         auto sheet = borrow<controls::Grid>(handle);
-        setActionMenu(sheetActionEdges(sheet), winrt::unbox_value<int64_t>(headOf(sheet).Tag()), place, held, first,
+        setActionMenu(sheetActionEdges(sheet), winrt::unbox_value<int64_t>(headOf(sheet).Tag()), place, longPress, snapshot,
                       kinds, titles, enabled, identifiers, icons, destructive, keys, modifiers, givesWay, count);
     } catch (...) {
         report("giving a sheet's action its menu");

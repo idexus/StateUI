@@ -20,12 +20,12 @@ final class WinUIDirectionTests: XCTestCase {
         try onUIThread {
             let direction = State(wrappedValue: LayoutDirection.rightToLeft)
             let typed = State(wrappedValue: "")
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
                     Text("Words")
                     Button("Go")
                     TextField(typed.projectedValue)
-                    CheckBox(false)
+                    Toggle(false).kind(.checkbox)
                     Slider(0.5)
                 }
                 .layoutDirection(direction.wrappedValue)
@@ -72,7 +72,13 @@ final class WinUIDirectionTests: XCTestCase {
         XCTAssertEqual(picture, [Self.red, Self.blue], "the picture's red half still at its left")
 
         let figure = try drawnRightToLeft(at: [(95, 15), (65, 15)]) {
-            HStack { Path("M 0 0 L 10 0 L 10 10 Z").fill(Color(hex: 0xFF0000)).width(40).height(40) }
+            HStack {
+                Path(PathGeometry(from: Point(x: 0, y: 0)) { path in
+                    path.line(to: Point(x: 10, y: 0))
+                    path.line(to: Point(x: 10, y: 10))
+                    path.close()
+                }).fill(Color(hex: 0xFF0000)).width(40).height(40)
+            }
         }
         XCTAssertEqual(figure, [Self.red, 0], "the triangle's corner still at its right")
     }
@@ -84,8 +90,8 @@ final class WinUIDirectionTests: XCTestCase {
             WinUIBackends.registered
             let unmade = Set(WinUIRealization.unmade.map { $0.name })
             for element in Specimens.wearing(VisualElementContract.self) where !unmade.contains(element) {
-                let host = WinUIRenderer.running { Specimens.page(element) }
-                let specimen = host.runtime.tree.root?.first(id: .manual("specimen"))
+                let host = WinUIRuntime.running { Specimens.page(element) }
+                let specimen = host.runtime.tree.root?.first(id: .named("specimen"))
                 let view = try XCTUnwrap((specimen?.native as? WinUIElement)?.view, element)
                 XCTAssertEqual(view.directionHolder != nil, !WinUIDriver.standsLeftToRight.contains(element), element)
             }
@@ -97,10 +103,9 @@ final class WinUIDirectionTests: XCTestCase {
         at points: [(Double, Double)], _ content: @escaping @MainActor () -> any View
     ) throws -> [UInt32] {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack { AnyView(content()).width(100).layoutDirection(.rightToLeft) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let stack = try XCTUnwrap(host.views(WinUIStackView.self).first)
             host.settle { stack.pixels(at: [points[0]]) != [0] }

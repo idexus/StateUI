@@ -27,12 +27,13 @@ typedef struct StateUIObject *StateUIObjectRef;
 /// Design: docs/design/platforms/winui/relay.md#a-shared-vocabulary
 #define STATEUI_CLOSED_ENUM __attribute__((enum_extensibility(closed)))
 
-/// What a brush paints: nothing, one color, a linear gradient, a radial one.
+/// A brush paints a color, a gradient, in-app acrylic or nothing.
 typedef enum STATEUI_CLOSED_ENUM {
     StateUIBrushKindNone,
     StateUIBrushKindSolid,
     StateUIBrushKindLinear,
     StateUIBrushKindRadial,
+    StateUIBrushKindAcrylic,
 } StateUIBrushKind;
 
 /// A brush as the host hands it: its kind, its geometry in fractions of the painted box (a line's two points, or a
@@ -43,6 +44,8 @@ typedef struct {
     int32_t count;
     uint32_t const *colors;
     double const *offsets;
+    float luminosityOpacity;
+    float tintOpacity;
 } StateUIBrush;
 
 /// An outline: 0 a rectangle, 1 one rounded by `radius` DIPs, 2 an ellipse.
@@ -54,7 +57,7 @@ typedef enum STATEUI_CLOSED_ENUM {
 
 /// What of the user's input a view listens for, each a bit: taps; the pointer entering, leaving, moving, and its
 /// button going down and up; a press dragged; two fingers pinching; the hand over a layout; two fingers turning; a
-/// press held. Its bits stand as the host layer's `Hearing` does (`WinUIGesturesTests`).
+/// long press. Its bits stand as the host layer's `Hearing` does (`WinUIGesturesTests`).
 // Swift: none
 typedef enum {
     StateUIHearingTaps = 1,
@@ -63,15 +66,15 @@ typedef enum {
     StateUIHearingPinches = 8,
     StateUIHearingHand = 16,
     StateUIHearingRotations = 32,
-    StateUIHearingHolds = 64,
+    StateUIHearingLongPresses = 64,
 } StateUIHearing;
 
-/// What a view heard: a tap, its place in a quick run of taps from 1, 0 for a press assistive technology made; the
-/// pointer at (x, y) DIPs of the view; a pinch's `StateUIPhase`, its scale since the last, at (x, y) as shares of the
-/// view's size; a rotation's `StateUIPhase` and its degrees clockwise since the last, in the scale's
+/// What a view heard: a tap, at (x, y) DIPs of its window, when in milliseconds from the relay's first, 1 in the
+/// scale's place where a finger tapped - Swift counts the run; the pointer at (x, y) DIPs of the view; a pinch's `StateUIGesturePhase`, its scale since the last, at (x, y) as shares of the
+/// view's size; a rotation's `StateUIGesturePhase` and its degrees clockwise since the last, in the scale's
 /// place; a wheel turned with Control, as Windows tells a trackpad's pinch, its notches in the scale's place - or,
-/// over a layout WinUI's own scroller hears, the scale it scales for it; a press held, at (x, y) DIPs of the view; a
-/// press on a view that hears taps, its `StateUIPhase` at (x, y) DIPs of the view, 1 in the scale's place where a
+/// over a layout WinUI's own scroller hears, the scale it scales for it; a long press, at (x, y) DIPs of the view; a
+/// press on a view that hears taps, its `StateUIGesturePhase` at (x, y) DIPs of the view, 1 in the scale's place where a
 /// finger presses; a tap assistive technology made.
 typedef enum STATEUI_CLOSED_ENUM {
     StateUIHeardTap,
@@ -84,14 +87,14 @@ typedef enum STATEUI_CLOSED_ENUM {
     StateUIHeardRotation,
     StateUIHeardWheelPinch,
     StateUIHeardWheelScale,
-    StateUIHeardHold,
+    StateUIHeardLongPress,
     StateUIHeardButtonPress,
     StateUIHeardInvoked,
 } StateUIHeard;
 
 /// A gesture's phase: begun, moved, ended, taken away.
 // Swift: GesturePhase
-typedef enum { StateUIPhaseBegan, StateUIPhaseChanged, StateUIPhaseEnded, StateUIPhaseCancelled } StateUIPhase;
+typedef enum { StateUIGesturePhaseBegan, StateUIGesturePhaseChanged, StateUIGesturePhaseEnded, StateUIGesturePhaseCancelled } StateUIGesturePhase;
 
 /// A press's phase, the press a drag may become: down, moved, let go, taken away.
 typedef enum STATEUI_CLOSED_ENUM {
@@ -121,13 +124,14 @@ typedef enum {
     StateUITextCaseUppercase = 3,
 } StateUITextCase;
 
-/// How a picker shows its choices: in a menu, as segments, as radio buttons.
-// Swift: PickerPresentation
+/// How a picker shows its choices: in a menu, as segments, as radio buttons, as a bar of tabs.
+// Swift: PickerKind
 typedef enum {
-    StateUIPickerPresentationMenu,
-    StateUIPickerPresentationSegmented,
-    StateUIPickerPresentationRadio,
-} StateUIPickerPresentation;
+    StateUIPickerKindMenu,
+    StateUIPickerKindSegmented,
+    StateUIPickerKindRadio,
+    StateUIPickerKindTabBar,
+} StateUIPickerKind;
 
 /// When a scroller shows its bar: as the platform does, always, never.
 // Swift: ScrollIndicatorVisibility
@@ -174,18 +178,21 @@ typedef enum STATEUI_CLOSED_ENUM {
 } StateUIFileDialogKind;
 
 /// An entry of a menu as the relay takes it, flat: an item, a separator, a submenu opening and closing, an item
-/// standing unchecked or checked.
+/// standing unchecked or checked, and a picker's group opening and closing - the items between it its rows, checked
+/// as one.
 typedef enum STATEUI_CLOSED_ENUM {
     StateUIMenuEntryItem,
     StateUIMenuEntrySeparator,
-    StateUIMenuEntryMenuOpening,
-    StateUIMenuEntryMenuClosing,
+    StateUIMenuEntrySubmenuStart,
+    StateUIMenuEntrySubmenuEnd,
     StateUIMenuEntryItemOff,
     StateUIMenuEntryItemOn,
+    StateUIMenuEntryChoicesStart,
+    StateUIMenuEntryChoicesEnd,
 } StateUIMenuEntry;
 
 /// A path's command, ahead of its points: move, line, cubic, quadratic, close.
-// Swift: HostCurveCommand.Kind
+// Swift: HostArclessCommand.Kind
 typedef enum {
     StateUICurveMove,
     StateUICurveLine,
@@ -227,31 +234,31 @@ typedef enum STATEUI_CLOSED_ENUM {
     StateUIFigureKindAuthored,
 } StateUIFigureKind;
 
-/// A ground - a split view's pane's, a sheet's card's: WinUI's own, a color, the in-app acrylic in a color.
+/// A ground - a sidebar view's pane's, a sheet's card's: WinUI's own, a color, the in-app acrylic in a color.
 typedef enum STATEUI_CLOSED_ENUM { StateUIGroundOwn, StateUIGroundColor, StateUIGroundAcrylic } StateUIGround;
 
 /// Whether assistive technology meets an element: as the control is of itself, met, skipped, or skipped with every
 /// part its template draws.
 typedef enum STATEUI_CLOSED_ENUM {
-    StateUIPresenceOwn,
-    StateUIPresenceMet,
-    StateUIPresenceSkipped,
-    StateUIPresenceSkippedWithParts,
-} StateUIPresence;
+    StateUIAccessibilityPresenceOwn,
+    StateUIAccessibilityPresenceMet,
+    StateUIAccessibilityPresenceSkipped,
+    StateUIAccessibilityPresenceSkippedWithParts,
+} StateUIAccessibilityPresence;
 
 /// An entry of a list: an item, or an edge - a header or a footer.
 typedef enum STATEUI_CLOSED_ENUM { StateUIItemKindItem, StateUIItemKindEdge } StateUIItemKind;
 
 /// How a list's entries stand: down, across, or in columns.
 typedef enum STATEUI_CLOSED_ENUM {
-    StateUIItemsShapeList,
-    StateUIItemsShapeRow,
-    StateUIItemsShapeGrid,
-} StateUIItemsShape;
+    StateUIItemsLayoutKindList,
+    StateUIItemsLayoutKindRow,
+    StateUIItemsLayoutKindGrid,
+} StateUIItemsLayoutKind;
 
 /// A theme an element stands in: light or dark; 0, none, is the system's.
-// Swift: ColorScheme
-typedef enum { StateUIColorSchemeLight = 1, StateUIColorSchemeDark = 2 } StateUIColorScheme;
+// Swift: Theme
+typedef enum { StateUIThemeLight = 1, StateUIThemeDark = 2 } StateUITheme;
 
 /// What a question for the user is.
 typedef enum STATEUI_CLOSED_ENUM {
@@ -335,6 +342,10 @@ typedef struct {
     /// them, told again as it commits them.
     void (*textChanged)(int64_t view, char const *utf8, bool composing);
 
+    /// A text box's selection moved - by the user's hand, by typing or by the program - to `length` UTF-16 units
+    /// from `start`; `composing` while an input method is composing its words.
+    void (*selectionChanged)(int64_t view, int32_t start, int32_t length, bool composing);
+
     /// The words of the prompt asked under `ticket` changed - an input method composing them or not: the host holds
     /// them within the prompt's bound (`stateui_winui_prompt_write`).
     void (*promptTyped)(int64_t ticket, char const *utf8, bool composing);
@@ -355,19 +366,20 @@ typedef struct {
     /// (-2) or Escape (-3); a tab; a picker's choice.
     void (*chosen)(int64_t view, int32_t index);
 
-    /// What a view presents opened or closed of WinUI's accord: a split view's sidebar, a picker's list, a calendar.
+    /// What a view presents opened or closed of WinUI's accord: a sidebar view's sidebar, a picker's list, a calendar.
     void (*presented)(int64_t view, bool open);
 
-    /// Something the environment reports changed: the theme, the power, the network, a screen.
+    /// Something the environment reports changed: the theme, the power, the network, a screen, a window moved onto
+    /// another screen.
     void (*environmentChanged)(void);
 
-    /// What a view heard of the user's input, as `StateUIHeard` says: `phase` a tap's place, a gesture's phase, or
-    /// 1 where a finger is a pointer event's pointer.
+    /// What a view heard of the user's input, as `StateUIHeard` says: `phase` a tap's time in milliseconds, a
+    /// gesture's phase, or 1 where a finger is a pointer event's pointer.
     void (*heard)(int64_t view, StateUIHeard what, int32_t phase, double x, double y, double scale);
 
     /// A press a drag may become, at its `StateUIPressPhase`, at (x, y) DIPs of the window's content - which the view
-    /// a drag moves does not move - and (inX, inY) of the view: the host's rule makes it a drag.
-    void (*pressed)(int64_t view, int32_t phase, double x, double y, double inX, double inY);
+    /// a drag moves does not move - and (inX, inY) of the view. True when the view claims the pointer.
+    bool (*pressed)(int64_t view, int32_t phase, double x, double y, double inX, double inY);
 
     /// The user answered the question asked under `ticket`: whether it was accepted, the words typed, in UTF-8, null
     /// for none, and the place of the action a choice's user chose, -1 for none; or why WinUI could not ask it, in
@@ -396,24 +408,37 @@ typedef struct {
     /// Files dropped on a view from the system: their `count` paths and names, in UTF-8.
     void (*filesDragged)(int64_t view, int32_t count, char const *const *paths, char const *const *names);
 
+    /// A private value dragged: its `StateUIGesturePhase`, where it stands at (x, y) DIPs of the window's
+    /// content - NaN where its end says no place.
+    void (*partDragged)(int64_t view, StateUIGesturePhase phase, double x, double y);
+
     /// The user picked a day - its year, month and day - or a time of day - its hour, minute and 0.
     void (*picked)(int64_t view, int32_t first, int32_t second, int32_t third);
 
     /// The color a color picker holds changed - the user's, or the program's: its channels as one ARGB number.
     void (*colorChosen)(int64_t view, uint32_t argb);
 
-    /// The user chose an item of a view's menu: its place among the menu's items, from 0.
-    void (*menuChosen)(int64_t view, int32_t index);
+    /// Swift owns the actions for one menu. Native items share a single reference until the last one goes.
+    void (*menuRetain)(void *snapshot);
+    void (*menuRelease)(void *snapshot);
+    void (*menuChosen)(int64_t view, void *snapshot, int32_t index);
 
     /// The keyboard came into a view - to it or to what stands in it - or left it.
     void (*focused)(int64_t view, bool focused);
 
-    /// The window `window` names was activated or deactivated, or minimized: whether it stands minimized, and
-    /// whether it is activated.
-    void (*windowStateChanged)(int64_t window, bool minimized, bool activated);
+    /// The keyboard's focus moved somewhere on the UI thread - in any window, a popup's included.
+    void (*focusMoved)(void);
+
+    /// The window `window` names was activated or deactivated, or went to the background or came back - minimized
+    /// or hidden: whether it stands in the background, and whether it is activated.
+    void (*windowStateChanged)(int64_t window, bool inBackground, bool activated);
 
     /// The window `window` names closed - the user's click, or the program's.
     void (*windowClosed)(int64_t window);
+
+    /// The user asks to close the window `window` names - its close button, Alt+F4, the system menu: whether it
+    /// closes now; false keeps it open.
+    bool (*windowCloseRequested)(int64_t window);
 
     /// The window numbered `window` was laid out, before it is drawn: whether what reads a frame said where it stands,
     /// which the window then lays out again.
@@ -429,23 +454,39 @@ typedef struct {
     /// An ItemsView put the cell of the panel `cell` names aside.
     void (*itemLetGo)(int64_t view, int64_t cell);
 
-    /// The user changed an ItemsView's choice: every identity chosen now, each string borrowed until return.
-    void (*itemsChose)(int64_t view, int32_t count, char const *const *identities);
+    /// The user changed an ItemsView's selection: every identity selected now, each string borrowed until return.
+    void (*itemsSelected)(int64_t view, int32_t count, char const *const *identities);
 
     /// The user invoked an ItemsView's item.
     void (*itemInvoked)(int64_t view, char const *identity);
 
+    /// Return pressed alone on an ItemsView's item holding the keyboard, which the list takes.
+    void (*itemsReturn)(int64_t view);
+
+    /// An ItemsView's item tapped, its cell numbered `cell`: `run` 1, or 2 for the second tap of a run.
+    void (*itemTapped)(int64_t view, int64_t cell, int32_t run);
+
+    /// The user took control of the viewport.
+    void (*itemsUserScrolled)(int64_t view);
+
+    /// The scroll an ItemsView took to bring the item the program scrolled to into view ended.
+    void (*itemsBrought)(int64_t view);
+
     /// An ItemsView's view changed: the places of the first and the last entry in it.
     void (*itemsShowing)(int64_t view, int32_t first, int32_t last);
+
+    /// How many columns a grid `width` DIPs wide holds, of items at least `minimum` wide and `spacing` apart, and how wide
+    /// each stands.
+    void (*itemsColumns)(double width, double minimum, double spacing, int32_t *columns, double *column);
 
     /// A key went down in the window whose chrome is `view`, before the element holding the focus has it - its
     /// VirtualKey and VirtualKeyModifiers: whether a view taking it took it.
     bool (*keyTaken)(int64_t view, int32_t key, int32_t modifiers);
 
-    /// The hand over a layout - a press dragged by any pointer, a trackpad's fingers: its `StateUIPhase`, moved by
-    /// (x, y) DIPs since the last, let go at (speedX, speedY) DIPs a second - NaN where untold - `time` its
+    /// The hand over a layout - a press dragged by any pointer, a trackpad's fingers: its `StateUIGesturePhase`, moved by
+    /// (x, y) DIPs since the last, let go at (velocityX, velocityY) DIPs a second - NaN where untold - `time` its
     /// milliseconds on the pointer's clock: whether the layout took it.
-    bool (*hand)(int64_t view, int32_t phase, double x, double y, double time, double speedX, double speedY);
+    bool (*hand)(int64_t view, int32_t phase, double x, double y, double time, double velocityX, double velocityY);
 
     /// A finger over a layout a hand moves - a press of the primary button, a finger, a pen - at its
     /// `StateUIPressPhase`, by its number, at (x, y) DIPs of the window's content and (inX, inY) of the view, `time`
@@ -457,7 +498,7 @@ typedef struct {
     /// DIPs: whether the layout took it.
     bool (*wheel)(int64_t view, double x, double y);
 
-    /// A press dragged with Alt over a view two fingers move - its `StateUIPhase` - at (x, y) of the view, its middle
+    /// A press dragged with Alt over a view two fingers move - its `StateUIGesturePhase` - at (x, y) of the view, its middle
     /// at (middleX, middleY), in DIPs: two fingers, the press and its mirror.
     void (*mirrored)(int64_t view, int32_t phase, double x, double y, double middleX, double middleY);
 
@@ -468,6 +509,10 @@ typedef struct {
     /// WinUI gave up laying a window out - a layout cycle, which would end the process - and the pass ended where it
     /// stood.
     void (*layoutDidNotSettle)(void);
+
+    /// The drawing of an SVG the image `view` asked at `width` by `height` DIPs (`stateui_winui_image_draw`) was
+    /// made - `made` - or cannot be.
+    void (*pictureDrawn)(int64_t view, double width, double height, bool made);
 } StateUIWinUICallbacks;
 
 /// What the environment is, in groups, each read at once.
@@ -483,9 +528,18 @@ typedef enum STATEUI_CLOSED_ENUM {
 } StateUIFacts;
 
 /// Starts the Windows App SDK and WinUI on this thread and runs its loop until the last window closes. Where
-/// `schemes` - UTF-8, one a line - names any, the application registers them as its links and is its one instance:
-/// a second start hands what it was started with to the first, and ends at once with 0.
-int32_t stateui_winui_run(StateUIWinUICallbacks const *callbacks, char const *schemes);
+/// `schemes` - UTF-8, one a line - names any, the application takes away what the copies `stale` names registered,
+/// one a line, registers them as its links under its `name` and is its one instance: a second start hands what it
+/// was started with to the first, and ends at once with 0.
+int32_t stateui_winui_run(StateUIWinUICallbacks const *callbacks, char const *schemes, char const *name,
+    char const *stale);
+
+/// Takes away what the programs `stale` names - UTF-8, one a line - registered of `schemes`, one a line, and registers
+/// each for the user as a link of the program at `path`, shown under `name`: whether it did.
+bool stateui_winui_register_links(char const *schemes, char const *name, char const *stale, char const *path);
+
+/// Takes away the registration of `scheme` for the program at `path`.
+void stateui_winui_unregister_link(char const *scheme, char const *path);
 
 /// Makes this thread hold WinUI elements with no loop of WinUI's running - a test process's thread.
 int32_t stateui_winui_embed(StateUIWinUICallbacks const *callbacks);
@@ -507,7 +561,8 @@ StateUIObjectRef stateui_winui_retain(StateUIObjectRef object);
 /// Lets go of a handle.
 void stateui_winui_release(StateUIObjectRef object);
 
-/// A window, its activation and its minimizing told through `windowStateChanged` under the number `window`.
+/// A window, its activation and its going to the background told through `windowStateChanged` under the number
+/// `window`.
 StateUIObjectRef stateui_winui_window_make(int64_t window);
 void stateui_winui_window_set_title(StateUIObjectRef window, char const *title);
 void stateui_winui_window_set_content(StateUIObjectRef window, StateUIObjectRef content);
@@ -523,6 +578,8 @@ void stateui_winui_window_activate(StateUIObjectRef window);
 /// in front.
 bool stateui_winui_window_bring_forward(StateUIObjectRef window);
 void stateui_winui_window_close(StateUIObjectRef window);
+/// Asks to close the window as its close button does: the system's close command, posted. What a test does.
+void stateui_winui_window_close_as_user(StateUIObjectRef window);
 /// Hides the window, or shows it again without activating it.
 void stateui_winui_window_set_shown(StateUIObjectRef window, bool shown);
 /// Minimizes or restores the window as its buttons do: `ShowWindow` with `command`. What a test does.
@@ -565,10 +622,10 @@ void stateui_winui_window_clear_detail(StateUIObjectRef window, bool clear);
 /// The color the window shows behind its pages, as ARGB; false where it shows WinUI's own.
 bool stateui_winui_window_background(StateUIObjectRef window, uint32_t *argb);
 
-/// Shows the window in a theme, a `StateUIColorScheme`.
-void stateui_winui_window_set_theme(StateUIObjectRef window, int32_t scheme);
+/// Shows the window in a theme, a `StateUITheme`.
+void stateui_winui_window_set_theme(StateUIObjectRef window, int32_t theme);
 
-/// The theme the window shows in now, light or dark, a `StateUIColorScheme`.
+/// The theme the window shows in now, light or dark, a `StateUITheme`.
 int32_t stateui_winui_window_actual_theme(StateUIObjectRef window);
 
 /// What a test reads of a window, into 13 values: x, y, width, height, the four limits in the order they are set,
@@ -600,8 +657,17 @@ void stateui_winui_set_opacity(StateUIObjectRef element, double opacity);
 /// Where `element`'s top left corner stands in its window's content, in DIPs, into `origin` (x, y).
 void stateui_winui_origin(StateUIObjectRef element, double *origin);
 
+/// The rectangle around what `element` draws in its window's content, its transform and those above it in: x, y,
+/// width, height, in DIPs, into `bounds`.
+void stateui_winui_drawn_bounds(StateUIObjectRef element, double *bounds);
+
 /// Where WinUI laid the element out in its parent: x, y, width, height, in DIPs.
 void stateui_winui_frame(StateUIObjectRef element, double *frame);
+/// Where WinUI laid the element's words out in it - a text's block, a button's caption: x, y, width, height, in DIPs;
+/// zeros for an element with no words of its own.
+void stateui_winui_words_frame(StateUIObjectRef element, double *frame);
+void stateui_winui_layout_slot(StateUIObjectRef element, double *slot);
+void stateui_winui_asked_size(StateUIObjectRef element, double *size);
 
 /// A control's IsEnabled; a view that is no control keeps none, and nothing is done.
 void stateui_winui_set_enabled(StateUIObjectRef control, bool enabled);
@@ -638,8 +704,8 @@ bool stateui_winui_projection(StateUIObjectRef element, double *matrix);
 /// Asks WinUI to arrange the element again - a place in the air lands only in a pass.
 void stateui_winui_invalidate_arrange(StateUIObjectRef element);
 
-/// Runs WinUI's layout pass over the element's tree now, as its next frame would.
-void stateui_winui_update_layout(StateUIObjectRef element);
+/// Runs WinUI's layout pass now. Returns zero on success or the HRESULT of the failed pass.
+int32_t stateui_winui_update_layout(StateUIObjectRef element);
 
 /// Moves, turns and scales the element where its layout put it: DIPs and degrees, about the point
 /// (`centerX`, `centerY`) of it, in DIPs.
@@ -691,6 +757,11 @@ void stateui_winui_panel_set_entrance(StateUIObjectRef panel, double offset);
 /// pixel thick both ways.
 StateUIObjectRef stateui_winui_separator_make(void);
 
+/// The ground under an inset content passes under: the theme's in-app acrylic.
+StateUIObjectRef stateui_winui_acrylic_make(void);
+/// Lays an acrylic in `argb` over the theme's, `opacity` thick and `tintOpacity` tinted, where `tinted`; none else.
+void stateui_winui_acrylic_tint(StateUIObjectRef acrylic, bool tinted, uint32_t argb, float opacity, float tintOpacity);
+
 /// How words look on a text block or any control showing them: the font - a size of 0 or less, a weight of 0 and
 /// an empty family are the platform's, a weight 100 to 900, `tabularDigits` every digit as wide as the others - the
 /// color as 0xAARRGGBB and the room around them in DIPs, each with `has` false putting back the platform's.
@@ -698,6 +769,19 @@ void stateui_winui_set_font(
     StateUIObjectRef element, double size, int32_t weight, bool italic, bool tabularDigits, char const *family);
 void stateui_winui_set_foreground(StateUIObjectRef element, bool has, uint32_t argb);
 void stateui_winui_set_padding(StateUIObjectRef element, bool has, double left, double top, double right, double bottom);
+/// Stands an element's words - a text's block, a button's content - in their frame while its box of `width` by
+/// `height` DIPs travels: they reach past the room they stand in by `left`, `top`, `right` and `bottom` DIPs, negative
+/// inside it, beyond the padding `paddingLeft`... folded out of the box, as their margin - on WinUI's pixels, the
+/// reach it stands at into `applied` (left, top, right, bottom) - laid out at the frame's size and cut to that room;
+/// `framed` false stands them as the element does.
+void stateui_winui_frame_words(
+    StateUIObjectRef element, bool framed, double left, double top, double right, double bottom, double paddingLeft,
+    double paddingTop, double paddingRight, double paddingBottom, double width, double height, double *applied);
+/// Folds a control's padding - the tree's (`has` and its four sides) or the theme's - out of its box while its words'
+/// frame stands, as WinUI cuts content at its padding's edge: into `room` (left, top, right, bottom), the padding
+/// then none; `fold` false puts it back.
+void stateui_winui_fold_padding(
+    StateUIObjectRef control, bool fold, bool has, double left, double top, double right, double bottom, double *room);
 
 /// The room between the letters of a text block's or a control's words, in thousandths of an em.
 void stateui_winui_set_character_spacing(StateUIObjectRef element, int32_t thousandths);
@@ -755,7 +839,7 @@ int32_t stateui_winui_text_runs(StateUIObjectRef text, double *values, int32_t c
 /// thousandths of an em, the height of a line in DIPs, 0 for the font's, and the lines under or through its words.
 void stateui_winui_text_set_lines(StateUIObjectRef text, bool wraps, int32_t lines, bool trims);
 void stateui_winui_text_set_alignment(StateUIObjectRef text, int32_t horizontal);
-void stateui_winui_text_set_spacing(StateUIObjectRef text, int32_t tracking, double lineHeight);
+void stateui_winui_text_set_spacing(StateUIObjectRef text, int32_t letterSpacing, double lineHeight);
 void stateui_winui_text_set_decorations(StateUIObjectRef text, bool underline, bool strikethrough);
 
 /// A button of `kind`: WinUI's Button - opening its flyout, or holding its context menu, where it is given one - its
@@ -765,28 +849,36 @@ StateUIObjectRef stateui_winui_button_make(int64_t view, StateUIButtonKind kind)
 
 /// A button's menu, written as a context menu is (`stateui_winui_set_context_menu`): the flyout a Button, a
 /// DropDownButton or a SplitButton opens.
-void stateui_winui_button_set_menu(StateUIObjectRef button, int64_t view, int32_t const *kinds,
+void stateui_winui_button_set_menu(StateUIObjectRef button, int64_t view, void *snapshot, int32_t const *kinds,
                                    char const *const *titles, bool const *enabled, char const *const *identifiers,
                                    char const *const *icons, bool const *destructive, int32_t const *keys,
                                    int32_t const *modifiers, bool const *givesWay, int32_t count);
 
 /// A button's look: what fills it - the platform's for none, kept `underPointer` and `pressed` of its opacity under
-/// the pointer and pressed - its outline `lineWidth` DIPs wide, and its corners' radius, less than 0 for the
-/// platform's; or, `drawsOval`, an oval `width` by `height` DIPs holding its fill and its outline.
+/// the pointer and pressed - its outline `lineWidth` DIPs wide, none at 0 and the platform's below it, and its
+/// corners' radius, less than 0 for the platform's; or, `drawsOval`, an oval `width` by `height` DIPs holding its fill and its outline.
+/// A toggle's button `whileOnToo` wears it while on too, its words the theme's own; else its on look is its tint's.
 void stateui_winui_button_set_look(StateUIObjectRef button, StateUIBrush background, StateUIBrush stroke,
                                    double lineWidth, double cornerRadius, bool drawsOval, double width,
-                                   double height, double underPointer, double pressed);
+                                   double height, double underPointer, double pressed, bool whileOnToo);
 
 /// What a button shows: its words - wrapped onto more lines or cut short with an ellipsis where they do not fit,
 /// else on one line - and the picture the first of the files `icons` names that the pictures hold (each ended by
-/// a line feed, empty for none): beside the words - StateUI's IconPosition, `spacing` DIPs apart, a negative one
-/// WinUI Gallery's gap - at its own size, or alone, filling the room inside the padding as StateUI's ContentMode says.
+/// a line feed, empty for none): beside the words - StateUI's IconSide, `spacing` DIPs apart, a negative one
+/// WinUI Gallery's gap - at its own size, or alone, filling the room inside the padding as StateUI's ContentMode says;
+/// in a square `size` DIPs across, in the middle, where `size` is positive.
 void stateui_winui_button_set_content(StateUIObjectRef button, char const *words, char const *icons,
-                                      int32_t position, double spacing, int32_t aspect, bool wraps, bool trims);
+                                      int32_t position, double spacing, int32_t aspect, double size, bool wraps,
+                                      bool trims);
 /// Bounds the picture beside a button's words to the room a button `height` DIPs tall keeps for it, inside its
 /// padding and outline; no bound for 0. WinUI arranges a button at no less than it measured, and StateUI measures
 /// it with no bound on its height: a button placed lower than its picture would show the words cut.
 void stateui_winui_button_set_room(StateUIObjectRef button, double height);
+/// Stands `content` as all a button shows, in place of its words and picture, the whole of the room inside its
+/// padding and its outline.
+void stateui_winui_button_set_view(StateUIObjectRef button, StateUIObjectRef content);
+/// Stands `content` where a toggle says its words: a switch's header, a box's or a button's content.
+void stateui_winui_toggle_set_view(StateUIObjectRef toggle, StateUIObjectRef content);
 /// Puts other words on a button that shows some, in the place they stand.
 void stateui_winui_button_set_words(StateUIObjectRef button, char const *words);
 
@@ -806,7 +898,7 @@ bool stateui_winui_go_to_state(StateUIObjectRef control, char const *state);
 void stateui_winui_button_invoke(StateUIObjectRef button);
 
 /// A control's one accent color, `argb`, where `tinted`, and the platform's accent otherwise: a check box's tick,
-/// a switch's track while it is on, a slider's thumb and the track behind it, a picker's chosen choice in its list, a
+/// a switch's track while it is on, a slider's thumb and the track behind it, a picker's selected option in its list, a
 /// progress bar and a spinner - kept `underPointer` and `pressed` of its opacity under the pointer and pressed.
 void stateui_winui_set_tint(StateUIObjectRef control, uint32_t argb, bool tinted, double underPointer,
                             double pressed);
@@ -834,14 +926,17 @@ void stateui_winui_sheet_set_actions(StateUIObjectRef sheet, char const *const *
                                      int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                      int32_t const *states, int32_t const *openings,
                                          int32_t const *capsules, int32_t count);
-void stateui_winui_sheet_set_action_menu(StateUIObjectRef sheet, int32_t place, bool held, int32_t first,
+void stateui_winui_sheet_set_action_menu(StateUIObjectRef sheet, int32_t place, bool longPress, void *snapshot,
                                          int32_t const *kinds, char const *const *titles, bool const *enabled,
                                          char const *const *identifiers, char const *const *icons,
                                          bool const *destructive, int32_t const *keys, int32_t const *modifiers,
                                          bool const *givesWay, int32_t count);
+/// Stands `view`, the bar's search, on a line of its own under the sheet's title and actions; null takes it out.
+void stateui_winui_sheet_set_search(StateUIObjectRef sheet, StateUIObjectRef view);
+
 /// Paints the head of a sheet's card as a bar: on its ground - WinUI's own, a color `argb`, or the in-app acrylic in
 /// it - or on `gradient` where it is a line's or a point's, its title, buttons and actions in `foreground` where
-/// `hasForeground`, in the theme `theme` - a `StateUIColorScheme` - its band asks for.
+/// `hasForeground`, in the theme `theme` - a `StateUITheme` - its band asks for.
 void stateui_winui_sheet_set_bar(StateUIObjectRef sheet, StateUIGround ground, uint32_t argb, float opacity,
                                  float tintOpacity, StateUIBrush gradient, bool hasForeground, uint32_t foreground,
                                  int32_t theme);
@@ -870,8 +965,8 @@ int32_t stateui_winui_window_sheets(StateUIObjectRef window);
 /// A view's context menu: `count` entries, each of its `StateUIMenuEntry` kind, with its caption, whether it can be chosen, the identifier automation finds it by (empty for none), the files its
 /// picture may stand in - each ended by a line feed, empty for none - whether choosing it destroys something, and an
 /// item's shortcut, its key 0 for none (`stateui_winui_set_shortcut`), shown beside it; an item's choice told through
-/// `menuChosen` by its place among the items. None takes the menu away.
-void stateui_winui_set_context_menu(StateUIObjectRef element, int64_t view, int32_t const *kinds,
+/// `menuChosen` by its place in this menu's `snapshot`. An empty list removes the menu.
+void stateui_winui_set_context_menu(StateUIObjectRef element, int64_t view, void *snapshot, int32_t const *kinds,
                                     char const *const *titles, bool const *enabled, char const *const *identifiers,
                                     char const *const *icons, bool const *destructive, int32_t const *keys,
                                     int32_t const *modifiers, bool const *givesWay, int32_t count);
@@ -879,13 +974,13 @@ void stateui_winui_set_context_menu(StateUIObjectRef element, int64_t view, int3
 /// A window's menu bar: WinUI's MenuBar, written as a context menu is, each menu at the top one of the bar's own, an
 /// item's shortcut pressing it while the window is in front.
 StateUIObjectRef stateui_winui_menu_bar_make(int64_t view);
-void stateui_winui_menu_bar_set(StateUIObjectRef bar, int64_t view, int32_t const *kinds, char const *const *titles,
+void stateui_winui_menu_bar_set(StateUIObjectRef bar, int64_t view, void *snapshot, int32_t const *kinds, char const *const *titles,
                                 bool const *enabled, char const *const *identifiers, char const *const *icons,
                                 bool const *destructive, int32_t const *keys, int32_t const *modifiers,
                                 bool const *givesWay, int32_t count);
 
 /// Paints a menu bar as one of the window's bars: its background - a color or a gradient - its menus' words, the
-/// theme it stands in - a `StateUIColorScheme` - and the platform's own again where none is given.
+/// theme it stands in - a `StateUITheme` - and the platform's own again where none is given.
 void stateui_winui_menu_bar_set_colors(StateUIObjectRef bar, StateUIBrush background, bool hasForeground,
                                         uint32_t foreground, int32_t theme);
 
@@ -894,8 +989,18 @@ void stateui_winui_menu_bar_set_colors(StateUIObjectRef bar, StateUIBrush backgr
 /// in UTF-8; the length it needs.
 int32_t stateui_winui_menus(StateUIObjectRef element, char *utf8, int32_t capacity);
 
+/// A view's context menu alone - beside a button's flyout - as `stateui_winui_menus` writes one; what a test reads.
+int32_t stateui_winui_context_menu(StateUIObjectRef element, char *utf8, int32_t capacity);
+
 /// Chooses the item at `index` among those menus' items, submenus' included, as assistive technology does.
 void stateui_winui_menus_choose(StateUIObjectRef element, int32_t index);
+
+/// The item at `index` among those menus' items, held - released with `stateui_winui_release` - so a test chooses it
+/// later, whatever the menus have become; null past the last.
+StateUIObjectRef stateui_winui_menus_item(StateUIObjectRef element, int32_t index);
+
+/// Chooses `item`, held by `stateui_winui_menus_item`, as assistive technology does.
+void stateui_winui_menus_choose_item(StateUIObjectRef item);
 
 /// Opens the menu `element` offers - a button's flyout, else its context menu - at the element, as the user asks
 /// for it; whether one opened. What a test does.
@@ -907,16 +1012,19 @@ int32_t stateui_winui_menu_shown(char *utf8, int32_t capacity);
 
 /// What those menus' items, submenus' included, hold of `what` - "identifier" the one automation finds each by, "icon"
 /// the file its picture shows, "destructive" 1 where its words stand in the theme's critical color, "shortcut" its
-/// accelerator's key and modifiers, "," between - in their order, ";" between, in UTF-8: what a test reads; the
-/// length it needs.
+/// accelerator's key and modifiers, "," between - in their order, ";" between, in UTF-8; "submenuIcon" the file each
+/// submenu's own picture shows, the submenus alone: what a test reads; the length it needs.
 int32_t stateui_winui_menus_items(StateUIObjectRef element, char const *what, char *utf8, int32_t capacity);
 
-/// A picker as its `StateUIPickerPresentation` says: WinUI's ComboBox, a SelectorBar of segments or RadioButtons - its
-/// choices, the one chosen (-1 for none, written only where `writeSelected`) told through `chosen`; a ComboBox's
+/// A picker as its `StateUIPickerKind` says: WinUI's ComboBox, a SelectorBar of segments, RadioButtons or a SelectorBar
+/// floating on the theme's acrylic - its choices, each its words, whether they show, the files its picture may stand
+/// in, each ended by a line feed, empty for none, and the side of the words that stands on (StateUI's IconSide, which a
+/// SelectorBar decides itself); the one selected (-1 for none, written only where `writeSelected`) told through `chosen`; a ComboBox's
 /// placeholder while none is, its choices across it (a `StateUITextAlignment`), and its list opening and closing told through
 /// `presented`.
 StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind);
-void stateui_winui_picker_set_options(StateUIObjectRef picker, char const *const *options, int32_t count);
+void stateui_winui_picker_set_options(StateUIObjectRef picker, char const *const *options, bool const *saysWords,
+                                      char const *const *icons, int32_t const *sides, int32_t count);
 void stateui_winui_picker_set(StateUIObjectRef picker, int32_t selected, bool writeSelected, char const *title);
 
 /// Takes every item off a row of segments or tabs - a SelectorBar - as its element leaves: assistive technology still
@@ -927,8 +1035,16 @@ void stateui_winui_picker_set_open(StateUIObjectRef picker, bool open);
 bool stateui_winui_picker_is_open(StateUIObjectRef picker);
 int32_t stateui_winui_picker_selected(StateUIObjectRef picker);
 
-/// The choices the picker holds, in UTF-8, each on a line of its own, as far as `capacity` goes; the length they need.
-int32_t stateui_winui_picker_choices(StateUIObjectRef picker, char *utf8, int32_t capacity);
+/// What a test reads: how many options the picker holds.
+int32_t stateui_winui_picker_option_count(StateUIObjectRef picker);
+
+/// What the option at `index` holds of `what` - "name" what assistive technology reads it by, "words" those it shows,
+/// "icon" the file its picture shows, "side" the side of the words that stands on, empty where the control decides it,
+/// "edge" how far into the picker the two reach, in points, empty while they stand in no window -
+/// written as UTF-8 as far as `capacity` goes, whole, an empty one or one with a
+/// line feed alike; the length it needs.
+int32_t stateui_winui_picker_option_at(
+    StateUIObjectRef picker, int32_t index, char const *what, char *utf8, int32_t capacity);
 
 /// Opens or closes the list as UI Automation does, and chooses as the user does, outside the program's write - what
 /// a test does.
@@ -982,9 +1098,11 @@ StateUIObjectRef stateui_winui_progress_ring_make(void);
 void stateui_winui_progress_ring_set_running(StateUIObjectRef ring, bool running);
 bool stateui_winui_progress_ring_running(StateUIObjectRef ring);
 
-/// The controls that are on or off - a switch and a check box - each telling its turn through `toggled`.
+/// The controls that are on or off - a switch, a check box and a button that stays pressed - each telling its turn
+/// through `toggled`.
 StateUIObjectRef stateui_winui_switch_make(int64_t view);
 StateUIObjectRef stateui_winui_check_box_make(int64_t view);
+StateUIObjectRef stateui_winui_toggle_button_make(int64_t view);
 
 /// The words a switch says over its track or a check box beside its box - none where empty - and their color,
 /// `argb`, where `has`; the platform's where not.
@@ -1041,7 +1159,7 @@ StateUIObjectRef stateui_winui_editor_line_make(void);
 /// The height of one line of `editor` at `width`: `line`, empty and standing as the editor does - its style, font,
 /// padding, border and least height - as WinUI measures it on the editor's window.
 double stateui_winui_editor_line_height(StateUIObjectRef editor, StateUIObjectRef line, double width);
-StateUIObjectRef stateui_winui_search_make(int64_t view);
+StateUIObjectRef stateui_winui_search_make(int64_t view, bool onBar);
 void stateui_winui_field_set_text(StateUIObjectRef field, char const *utf8);
 void stateui_winui_field_set_placeholder(StateUIObjectRef field, char const *utf8);
 
@@ -1066,8 +1184,8 @@ void stateui_winui_search_set_box(StateUIObjectRef search, bool readOnly, int32_
 /// A search box's placeholder in `argb` where `colored`, else the theme's.
 void stateui_winui_search_set_placeholder_color(StateUIObjectRef search, uint32_t argb, bool colored);
 
-/// A field's outline `lineWidth` DIPs wide in every state of its own - the theme's for none - and its corners'
-/// radius, less than 0 for the theme's.
+/// A field's outline `lineWidth` DIPs wide in every state of its own - none at 0, the theme's below it - and its
+/// corners' radius, less than 0 for the theme's.
 void stateui_winui_field_set_outline(StateUIObjectRef field, StateUIBrush stroke, double lineWidth,
                                      double cornerRadius);
 
@@ -1076,15 +1194,19 @@ void stateui_winui_field_set_outline(StateUIObjectRef field, StateUIBrush stroke
 void stateui_winui_field_set_look(StateUIObjectRef field, int32_t alignment, uint32_t placeholderArgb,
                                   bool placeholderColored);
 
-/// Puts the caret `start` characters in and selects `length` from it, both kept inside the words.
+/// Puts the caret `start` UTF-16 units in and selects `length` units from it, both kept inside the words.
 void stateui_winui_field_select(StateUIObjectRef field, int32_t start, int32_t length);
 
 /// Does an Edit menu's own entry to the field - undo 0, redo 1, cut 2, copy 3, paste 4, delete 5, select all 6 - which
 /// takes the focus back; a password box only pastes and selects all.
 void stateui_winui_field_edit(StateUIObjectRef field, int32_t command);
 
+/// Types `utf8` as the whole of a field's or an editor's words, as its user does: all the words selected, then the
+/// new ones put in their place - a step the box's undo takes back; a password box's words written whole.
+void stateui_winui_field_type_as_user(StateUIObjectRef field, char const *utf8);
+
 /// What a test reads of a field, an editor or a search box's text box: read only, spell checked, predicting, its input scope's first name
-/// (-1 for none), its words' alignment, its selection's start and length, whether its placeholder is colored,
+/// (-1 for none), its words' alignment, its selection's start and length in UTF-16 units, whether its placeholder is colored,
 /// whether Enter starts a new line - nine values.
 void stateui_winui_field_facts(StateUIObjectRef field, int32_t *facts);
 
@@ -1094,32 +1216,32 @@ void stateui_winui_search_type(StateUIObjectRef search, char const *utf8);
 /// Submits a search box's query as UI Automation does, its own button's way - what a test does.
 void stateui_winui_search_submit_as_user(StateUIObjectRef search);
 
-/// A shape drawn behind a layout's children: a rectangle, rounded or not, or an ellipse, filled and outlined.
-StateUIObjectRef stateui_winui_shape_make(StateUIOutline outline);
-void stateui_winui_shape_set(StateUIObjectRef shape, double radius, StateUIBrush fill, StateUIBrush stroke,
-                             double lineWidth);
+/// A box drawn behind a layout's children: a rectangle, rounded or not, or an ellipse, filled and outlined.
+StateUIObjectRef stateui_winui_box_make(StateUIOutline outline);
+void stateui_winui_box_set(StateUIObjectRef box, double radius, StateUIBrush fill, StateUIBrush stroke,
+                           double lineWidth);
 
-/// A shape: one WinUI Path, drawn by `stateui_winui_path_draw` and painted by `stateui_winui_path_paint`.
-StateUIObjectRef stateui_winui_path_make(int64_t view);
+/// A shape: one WinUI Path, drawn by `stateui_winui_shape_draw` and painted by `stateui_winui_shape_paint`.
+StateUIObjectRef stateui_winui_shape_make(int64_t view);
 
 /// Paints a shape: its fill and outline, the outline's width, its dashes and their offset in outline widths, its ends
-/// (StateUI's LineCap), its joins (LineJoin) and how far a mitred join may reach.
-void stateui_winui_path_paint(StateUIObjectRef path, StateUIBrush fill, StateUIBrush stroke, double width,
-                              double const *dashes, int32_t dashCount, double dashOffset, int32_t cap, int32_t join,
-                              double miter);
+/// (StateUI's LineCap), its joins (LineJoin) and how far a mitered join may reach.
+void stateui_winui_shape_paint(StateUIObjectRef shape, StateUIBrush fill, StateUIBrush stroke, double width,
+                               double const *dashes, int32_t dashCount, double dashOffset, int32_t cap, int32_t join,
+                               double miter);
 
-/// The bounds of the geometry `commands` draw, as `stateui_winui_path_draw` takes them, as WinUI measures it: its
+/// The bounds of the geometry `commands` draw, as `stateui_winui_shape_draw` takes them, as WinUI measures it: its
 /// x, y, width and height into `bounds`, all 0 for a geometry that draws nothing.
-void stateui_winui_path_bounds(double const *commands, int32_t count, double *bounds);
+void stateui_winui_shape_bounds(double const *commands, int32_t count, double *bounds);
 
 /// Draws a shape's `figure` in a room `width` by `height` DIPs: a rectangle, its corners' `radii` clockwise from the
 /// top left, or an ellipse, both drawn `inset` from the room's edges; or the geometry `commands` draw - flat, each a
 /// `StateUICurve` and its points - filled by `evenOdd`'s rule. Each is
 /// moved by `placement` (a b c d tx ty) where one is given: a figure's places it in the room, a rectangle's and an
 /// ellipse's is their transform.
-void stateui_winui_path_draw(StateUIObjectRef path, StateUIFigureKind figure, double const *radii, double const *commands,
-                             int32_t count, bool evenOdd, double const *placement, double width, double height,
-                             double inset);
+void stateui_winui_shape_draw(StateUIObjectRef shape, StateUIFigureKind figure, double const *radii,
+                              double const *commands, int32_t count, bool evenOdd, double const *placement,
+                              double width, double height, double inset);
 
 /// A canvas: a panel its drawing is replayed on, again for each size and scale it is shown at.
 StateUIObjectRef stateui_winui_canvas_make(int64_t view);
@@ -1140,11 +1262,15 @@ uint32_t stateui_winui_canvas_ground(StateUIObjectRef canvas);
 /// what a test reads of the screen; whether it rendered.
 bool stateui_winui_pixels(StateUIObjectRef element, double const *points, int32_t count, uint32_t *argb);
 
-/// A ScrollView's scroller: a ScrollViewer around `content`, scrolling the ways `axes` says - Swift's `ScrollAxes`
+/// A ScrollView's scroller: a ScrollViewer around `content`, scrolling the ways `orientations` says - Swift's `Orientations`
 /// bits, 1 across and 2 down;
 /// each bar shown as its `StateUIScrollIndicatorVisibility` says.
 StateUIObjectRef stateui_winui_scroller_make(int64_t view);
-void stateui_winui_scroller_set(StateUIObjectRef scroller, StateUIObjectRef content, int32_t axes,
+/// Whether the scroller `handle` is hit where its content leaves it empty - on WinUI's own ground, which a wheel over
+/// it scrolls - or lets a press there through to what stands beneath, `through` true, a wheel there scrolling nothing.
+void stateui_winui_scroller_let_through(StateUIObjectRef handle, bool through);
+
+void stateui_winui_scroller_set(StateUIObjectRef scroller, StateUIObjectRef content, int32_t orientations,
                                 int32_t verticalBar, int32_t horizontalBar);
 
 /// Moves the scroller's view to `x`, `y` DIPs at once; the scroller keeps it within what it can reach, and says where
@@ -1188,7 +1314,7 @@ bool stateui_winui_refresh_refreshing(StateUIObjectRef refresh);
 void stateui_winui_refresh_request(StateUIObjectRef refresh);
 
 /// An ItemsView: WinUI's ItemsView over the identities the host gives it; the cell of each entry is the host's
-/// (`itemCell`, `itemHeld`, `itemLetGo`), and what stands in view, the user's choice and an item invoked are told.
+/// (`itemCell`, `itemHeld`, `itemLetGo`), and what stands in view, the user's selection and an item invoked are told.
 StateUIObjectRef stateui_winui_items_make(int64_t view);
 
 /// How many sets of handlers hang on the list's scroller, which tell what stands in view - what a test counts.
@@ -1201,31 +1327,40 @@ void stateui_winui_items_set_entries(StateUIObjectRef items, char const *const *
                                      int32_t count, int32_t const *removed, int32_t removedCount,
                                      int32_t const *inserted, int32_t insertedCount);
 
-/// How the entries stand - in columns at least `minimumItemWidth` DIPs wide for a grid - `spacing` DIPs apart.
-void stateui_winui_items_set_layout(StateUIObjectRef items, StateUIItemsShape shape, double spacing, double minimumItemWidth);
+/// How the entries stand - in columns at least `minimumItemWidth` DIPs wide for a grid, in rows `estimate` DIPs tall until
+/// an item is measured - `spacing` DIPs apart.
+void stateui_winui_items_set_layout(StateUIObjectRef items, StateUIItemsLayoutKind layoutKind, double spacing, double minimumItemWidth,
+                                    double estimate);
 
-/// How many items the user may choose - none (0), one (1), many (2) - the identities chosen, and whether an item is
-/// invoked.
-void stateui_winui_items_set_choice(StateUIObjectRef items, int32_t mode, char const *const *chosen, int32_t count,
-                                    bool invokable);
+/// The room the entries keep clear inside the scroller, in DIPs: the first and last scroll out from under it.
+void stateui_winui_items_set_padding(StateUIObjectRef items, double left, double top, double right, double bottom);
 
-/// Brings the entry at `index` into view: at the start (0), the center (1), the end (2), or the nearest edge (3).
-void stateui_winui_items_scroll_to(StateUIObjectRef items, int32_t index, int32_t anchor, bool animated);
+/// How many items the user may select - none (0), one (1), many (2) - the identities selected, and whether an item
+/// is invoked.
+void stateui_winui_items_set_selection(StateUIObjectRef items, int32_t mode, char const *const *selected, int32_t count,
+                                       bool invokable);
 
-/// The ItemsView left: nothing waits, and every cell is let go.
+/// Brings the entry at `index` into view: at the start (0), the center (1), the end (2), or the nearest edge (3) -
+/// telling `itemsBrought` once the scroll its scroller took for it ends.
+void stateui_winui_items_scroll_to(StateUIObjectRef items, int32_t index, int32_t alignment, bool animated);
+
+/// The ItemsView left the tree, drawn on or not: nothing waits, it asks for no cell and its glide ends.
+void stateui_winui_items_stand_still(StateUIObjectRef items);
+
+/// The ItemsView is drawn no more: every cell is let go.
 void stateui_winui_items_release(StateUIObjectRef items);
 
-/// What a test reads: how many identities the list holds chosen, including an empty identity.
-int32_t stateui_winui_items_chosen_count(StateUIObjectRef items);
+/// What a test reads: how many identities the list holds selected, including an empty identity.
+int32_t stateui_winui_items_selected_count(StateUIObjectRef items);
 
-/// The chosen identity at `index`, written as UTF-8; the length it needs.
-int32_t stateui_winui_items_chosen_at(StateUIObjectRef items, int32_t index, char *utf8, int32_t capacity);
+/// The selected identity at `index`, written as UTF-8; the length it needs.
+int32_t stateui_winui_items_selected_at(StateUIObjectRef items, int32_t index, char *utf8, int32_t capacity);
 
-/// What a test reads: how many items the user may choose, as `set_choice` numbers it.
+/// What a test reads: how many items the user may select, as `set_selection` numbers it.
 int32_t stateui_winui_items_mode(StateUIObjectRef items);
 
-/// What a test does as the user's click on the entry at `index`: where many may be chosen it takes the item or lets it
-/// go, else it takes it alone; the choice is told as the user's.
+/// What a test does as the user's click on the entry at `index`: where many may be selected it takes the item or lets
+/// it go, else it takes it alone; the selection is told as the user's.
 void stateui_winui_items_choose_as_user(StateUIObjectRef items, int32_t index);
 
 /// What a test does as the user opens the item a cell holds: its container's Invoke, as Narrator's; false where there
@@ -1250,13 +1385,13 @@ void stateui_winui_items_name(StateUIObjectRef items, int64_t cell, char const *
 int32_t stateui_winui_items_row_name(StateUIObjectRef items, int64_t cell, char *utf8, int32_t capacity);
 
 /// A window's chrome: WinUI's TitleBar, its way back and its sidebar's toggle, the title, the page's actions at its
-/// edges or in its overflow, and the title view in its middle. The way back is chosen as -1, the toggle as -2, an
+/// edges or in its overflow, and search in its middle. The way back is chosen as -1, the toggle as -2, an
 /// action by its place.
 StateUIObjectRef stateui_winui_title_bar_make(int64_t view);
 /// The bar stands on its ground - WinUI's own, a color `argb`, or the in-app acrylic in it, its luminosity hiding
 /// `opacity` of what is behind it and its tint `tintOpacity` - or on `gradient` where it is a line's or a point's;
 /// `foreground` is the color of the words on a bar the tree paints, its title's and its actions' alike; the bar
-/// stands in `theme`, a `StateUIColorScheme` - dark for light words on a dark bar - its buttons and commands with it.
+/// stands in `theme`, a `StateUITheme` - dark for light words on a dark bar - its buttons and commands with it.
 void stateui_winui_title_bar_set(StateUIObjectRef bar, char const *title, char const *icon,
                                  bool back, bool paneToggle, StateUIGround ground, uint32_t argb, float opacity,
                                  float tintOpacity, StateUIBrush gradient, bool hasForeground, uint32_t foreground,
@@ -1269,7 +1404,7 @@ void stateui_winui_title_bar_set(StateUIObjectRef bar, char const *title, char c
 /// state - 1 on, 0 off, -1 for an action, -2 for words nobody chooses, which stand on the bar as a label - which
 /// makes its button a two-state one, and how a menu it holds opens:
 /// 0 from WinUI's bar button, 1 by a split button's arrow, its click its own, 2 by a drop-down button's click, its
-/// chevron showing; and its place on a capsule behind the bar's buttons (`StateUIBarCapsule`: 0 none, 1 a whole one, 2
+/// chevron showing; and its place on a capsule behind the bar's buttons (`CapsulePlace`: 0 none, 1 a whole one, 2
 /// its group's start, 3 middle, 4 end). A group stands apart from the one before it; a press tells the action's place.
 void stateui_winui_title_bar_set_actions(StateUIObjectRef bar, char const *const *texts,
                                          char const *const *identifiers, char const *const *icons, bool const *words,
@@ -1279,9 +1414,9 @@ void stateui_winui_title_bar_set_actions(StateUIObjectRef bar, char const *const
                                          int32_t const *capsules, int32_t count);
 
 /// The menu of the title bar's action at `place`, written as a context menu is (`stateui_winui_set_context_menu`), its
-/// items' choices told from `first` on: the flyout its click opens, or - `held` - its context menu, press and hold or
+/// items' choices reported through `snapshot`: the flyout its click opens, or - `longPress` - its context menu, press and hold or
 /// the mouse's other button opening it.
-void stateui_winui_title_bar_set_action_menu(StateUIObjectRef bar, int32_t place, bool held, int32_t first,
+void stateui_winui_title_bar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, void *snapshot,
                                              int32_t const *kinds, char const *const *titles, bool const *enabled,
                                              char const *const *identifiers, char const *const *icons,
                                              bool const *destructive, int32_t const *keys, int32_t const *modifiers,
@@ -1294,7 +1429,7 @@ int32_t stateui_winui_title_bar_action_menu(StateUIObjectRef bar, int32_t place,
 /// Chooses the item at `index` of the menu of the title bar's action at `place`, as assistive technology does.
 void stateui_winui_title_bar_action_menu_choose(StateUIObjectRef bar, int32_t place, int32_t index);
 
-/// What a test reads: the theme a title bar stands in, a `StateUIColorScheme`.
+/// What a test reads: the theme a title bar stands in, a `StateUITheme`.
 int32_t stateui_winui_title_bar_theme(StateUIObjectRef bar);
 
 /// What a test reads: the room a title bar keeps at its trailing edge, and the room the window's own buttons there
@@ -1302,23 +1437,26 @@ int32_t stateui_winui_title_bar_theme(StateUIObjectRef bar);
 /// relay found by name.
 void stateui_winui_title_bar_caption_room(StateUIObjectRef bar, double *kept, double *room, int32_t *columns);
 
-/// Stands `view` in the title bar's middle, in the title's place; null takes it away.
-void stateui_winui_title_bar_set_title_view(StateUIObjectRef bar, StateUIObjectRef view);
+/// Places the page's search in the title bar. Pass null to remove it.
+void stateui_winui_title_bar_set_search(StateUIObjectRef bar, StateUIObjectRef view);
 
-/// A split view: WinUI's SplitView, the sidebar in its pane as wide as WinUI opens it - `beside` the detail, else
+/// Whether the middle holds the search field, or is empty for null.
+bool stateui_winui_title_bar_middle_holds(StateUIObjectRef bar, StateUIObjectRef view);
+
+/// A sidebar view: WinUI's SplitView, the sidebar in its pane as wide as WinUI opens it - `beside` the detail, else
 /// over it and closed by a click beside it - the detail on a card; `row` stands across the top of the detail.
 StateUIObjectRef stateui_winui_split_make(int64_t view);
 void stateui_winui_split_set(StateUIObjectRef split, StateUIObjectRef pane, StateUIObjectRef content,
                              StateUIObjectRef row, bool open, bool beside);
 
-/// The whole width of a split view's pane, in DIPs: the theme's, as WinUI's style opens it.
+/// The whole width of a sidebar view's pane, in DIPs: the theme's, as WinUI's style opens it.
 double stateui_winui_split_pane_width(StateUIObjectRef split);
 
-/// A split view's pane `pane` DIPs wide on its way in or out, its sidebar standing at its whole `width`, its trailing
+/// A sidebar view's pane `pane` DIPs wide on its way in or out, its sidebar standing at its whole `width`, its trailing
 /// edge at the pane's.
 void stateui_winui_split_slide(StateUIObjectRef split, double pane, double width);
 
-/// The actions of the sidebar's part of a split view's bar on the head of its pane - at its leading edge, at its
+/// The actions of the sidebar's part of a sidebar view's bar on the head of its pane - at its leading edge, at its
 /// trailing edge and behind "more" - and an action's menu, as the title bar's are
 /// (`stateui_winui_title_bar_set_actions`, `stateui_winui_title_bar_set_action_menu`), a press chosen on the split
 /// view by its place.
@@ -1328,7 +1466,7 @@ void stateui_winui_split_set_actions(StateUIObjectRef split, char const *const *
                                      int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                      int32_t const *states, int32_t const *openings,
                                          int32_t const *capsules, int32_t count);
-void stateui_winui_split_set_action_menu(StateUIObjectRef split, int32_t place, bool held, int32_t first,
+void stateui_winui_split_set_action_menu(StateUIObjectRef split, int32_t place, bool longPress, void *snapshot,
                                          int32_t const *kinds, char const *const *titles, bool const *enabled,
                                          char const *const *identifiers, char const *const *icons,
                                          bool const *destructive, int32_t const *keys, int32_t const *modifiers,
@@ -1337,29 +1475,45 @@ void stateui_winui_split_set_action_menu(StateUIObjectRef split, int32_t place, 
 /// A page's bar at its foot (`.toolbar(.bottom)`): its actions at its leading edge, at its trailing edge and behind
 /// "more", and an action's menu, as the title bar's are (`stateui_winui_title_bar_set_actions`,
 /// `stateui_winui_title_bar_set_action_menu`), a press chosen on `view` by its place.
-StateUIObjectRef stateui_winui_foot_bar_make(int64_t view);
-void stateui_winui_foot_bar_set_actions(StateUIObjectRef bar, char const *const *texts, char const *const *identifiers,
+StateUIObjectRef stateui_winui_bottom_toolbar_make(int64_t view);
+/// The look a toolbar standing in content wears, as a title bar wears its own (`stateui_winui_title_bar_set`): its
+/// ground - a color, the in-app acrylic or `gradient` over its box - its actions' words in `foreground`, and its own
+/// theme.
+void stateui_winui_bottom_toolbar_set_look(StateUIObjectRef bar, StateUIGround kind, uint32_t argb, float opacity,
+                                           float tintOpacity, StateUIBrush gradient, bool hasForeground,
+                                           uint32_t foreground, int32_t theme);
+void stateui_winui_bottom_toolbar_set_actions(StateUIObjectRef bar, char const *const *texts, char const *const *identifiers,
                                         char const *const *icons, bool const *words, bool const *destructive,
                                         int32_t const *groups, int32_t leadingGroups, bool const *enabled,
                                         int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                         int32_t const *states, int32_t const *openings, int32_t const *capsules,
                                         int32_t count);
-void stateui_winui_foot_bar_set_action_menu(StateUIObjectRef bar, int32_t place, bool held, int32_t first,
+/// Stands `view`, the bar's search, in the room between its leading actions and the rest; null takes it out.
+void stateui_winui_bottom_toolbar_set_search(StateUIObjectRef bar, StateUIObjectRef view);
+
+/// How wide the bar's command bars ask to stand, in DIPs, its search left where it stands.
+double stateui_winui_bottom_toolbar_actions_width(StateUIObjectRef bar);
+void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, void *snapshot,
                                             int32_t const *kinds, char const *const *titles, bool const *enabled,
                                             char const *const *identifiers, char const *const *icons,
                                             bool const *destructive, int32_t const *keys, int32_t const *modifiers,
                                             bool const *givesWay, int32_t count);
 
-/// What a test reads: the menu of the foot bar's action at `place`, as `stateui_winui_title_bar_action_menu` writes
-/// one; the length it needs. And the item at `index` of it chosen, as assistive technology does.
-int32_t stateui_winui_foot_bar_action_menu(StateUIObjectRef bar, int32_t place, char *utf8, int32_t capacity);
-void stateui_winui_foot_bar_action_menu_choose(StateUIObjectRef bar, int32_t place, int32_t index);
+/// What a test reads: the menu of the bottom toolbar's action at `place`, as `stateui_winui_title_bar_action_menu`
+/// writes one; the length it needs. And the item at `index` of it chosen, as assistive technology does.
+int32_t stateui_winui_bottom_toolbar_action_menu(StateUIObjectRef bar, int32_t place, char *utf8, int32_t capacity);
+void stateui_winui_bottom_toolbar_action_menu_choose(StateUIObjectRef bar, int32_t place, int32_t index);
 
-/// Asks WinUI to measure a split view's pane and everything in it again, as its height changes: WinUI applies an
+/// What a test does: the action at `place` of a title bar or a bottom toolbar pressed, as assistive technology presses it;
+/// whether one stands there. And what it reads: whether the setting there stands checked (1, 0), -1 for no setting.
+bool stateui_winui_bar_action_press(StateUIObjectRef bar, int32_t place);
+int32_t stateui_winui_bar_action_checked(StateUIObjectRef bar, int32_t place);
+
+/// Asks WinUI to measure a sidebar view's pane and everything in it again, as its height changes: WinUI applies an
 /// arrange inside the pane only to what it measured in that pass.
 void stateui_winui_split_measure_pane_again(StateUIObjectRef split);
 
-/// Stands a split view's pane on a ground for each place: beside the detail and over it - a color `argb`, or the
+/// Stands a sidebar view's pane on a ground for each place: beside the detail and over it - a color `argb`, or the
 /// in-app acrylic in it, its luminosity hiding `opacity` of what is behind it and its tint `tintOpacity`.
 void stateui_winui_split_set_pane_grounds(StateUIObjectRef split, StateUIGround besideKind, uint32_t besideArgb,
                                           float besideOpacity, float besideTintOpacity, StateUIGround overKind,
@@ -1369,11 +1523,11 @@ void stateui_winui_split_set_pane_grounds(StateUIObjectRef split, StateUIGround 
 /// holds: what a test reads.
 bool stateui_winui_window_shows_keys(StateUIObjectRef window);
 
-/// A tabbed view's row of tabs: a SelectorBar, each tab with its title and the files its picture may stand in -
-/// each ended by a line feed, empty for none - `selected` chosen.
+/// A tabbed view's row of tabs: a SelectorBar, each tab with its title, whether it shows, and the files its picture may
+/// stand in - each ended by a line feed, empty for none - the one at `selected` selected.
 StateUIObjectRef stateui_winui_tabs_make(int64_t view);
-void stateui_winui_tabs_set(StateUIObjectRef tabs, char const *const *titles, char const *const *icons, int32_t count,
-                            int32_t selected);
+void stateui_winui_tabs_set(StateUIObjectRef tabs, char const *const *titles, bool const *saysWords,
+                            char const *const *icons, int32_t count, int32_t selected);
 /// Chooses the tab at `index` as the user's click does - what a test does.
 void stateui_winui_tabs_choose_as_user(StateUIObjectRef tabs, int32_t index);
 
@@ -1389,12 +1543,20 @@ void stateui_winui_watch_environment(void);
 /// stops. A panel that listens is hit where it draws nothing, and one that hears taps assistive technology presses.
 void stateui_winui_hear(StateUIObjectRef element, int64_t view, uint32_t hearing);
 
+/// What a layout says of a press where it draws nothing: it takes it - a layout does, so what stands beneath it is not
+/// reached - or lets it through to what stands beneath, whatever the layout listens for; or nothing, its view let go.
+typedef enum STATEUI_CLOSED_ENUM {
+    StateUIEmptySpaceUnsaid,
+    StateUIEmptySpaceTaken,
+    StateUIEmptySpaceLetThrough,
+} StateUIEmptySpace;
+
+/// What the layout panel `element`, which the view `view` shows, says of a press where it draws nothing.
+void stateui_winui_take_empty_space(StateUIObjectRef element, int64_t view, StateUIEmptySpace space);
+
 /// Hears a trackpad and a wheel over the layout `view` as WinUI's own scroller does, along `axis` - 0 across, 1
 /// down, 2 both, a pan's - or no longer, for -1; where `pinches`, the wheel turned with Control scales.
 void stateui_winui_hear_hand(StateUIObjectRef element, int64_t view, StateUIHandAxis axis, int32_t pinches);
-
-/// The host says the press the view `view` heard is a drag: the view holds the pointer from the move it heard it in.
-void stateui_winui_press_dragged(int64_t view);
 
 /// The system's drag distance, across and down, in DIPs.
 void stateui_winui_drag_distance(double *distance);
@@ -1430,9 +1592,24 @@ void stateui_winui_hear_focus(StateUIObjectRef element, int64_t view, bool heari
 
 /// The element of the view `view` carries `words` in a drag of it - null where it cannot be dragged - and takes words
 /// dropped on it where `takesWords`, files where `takesFiles`; what it hears goes through `dragHeard` and
-/// `filesDragged`. A view offering nothing is forgotten.
+/// `filesDragged`. A private value, `part`, is dragged carrying its kind alone, its way told through
+/// `partDragged`. A view offering nothing is forgotten.
 void stateui_winui_offer_drag(
-    StateUIObjectRef element, int64_t view, char const *words, bool takesWords, bool takesFiles);
+    StateUIObjectRef element, int64_t view, char const *words, bool takesWords, bool takesFiles, bool part);
+
+/// The element, a local drop surface, takes a part of its own dragged over it, telling the part's way.
+void stateui_winui_take_parts(StateUIObjectRef element, bool taking, bool otherDrops);
+
+/// The surface's proposal refuses its part where it is dragged now (`refusing`), or takes it; and whether the surface
+/// answers a part of its own dragged over it with no operation - what WinUI hears from it, read as a test reads it.
+void stateui_winui_refuse_parts(StateUIObjectRef element, bool refusing);
+bool stateui_winui_refuses_parts(StateUIObjectRef element);
+
+/// The surface owning the private part `part`, as the host layer says; NULL for none - no other surface takes it.
+void stateui_winui_part_owner(StateUIObjectRef part, StateUIObjectRef surface);
+
+/// Whether the relay offers to move the private part `source` drags over the surface `target` - what a test reads.
+bool stateui_winui_offers_part_move(StateUIObjectRef source, StateUIObjectRef target);
 
 /// Whether `element` can be dragged and takes drops, as its view's offer set them - what a test reads.
 void stateui_winui_drag_read(StateUIObjectRef element, bool *canDrag, bool *allowsDrop);
@@ -1443,9 +1620,16 @@ int32_t stateui_winui_drag_offers(void);
 /// How many views' drag handlers hang on their elements now - what a test counts to see each hung once.
 int32_t stateui_winui_drag_hangs(void);
 
+/// What a test does: drops `given` on `view` as another application would, handed over on a thread of its own - words,
+/// or the file at the path `given` - and ends the drop as XAML's deferral ends, on the UI thread alone.
+void stateui_winui_drop_from_elsewhere(int64_t view, char const *given, bool file);
+
 
 /// How many views listen for the user's input - what a test counts to see every one stop.
 int32_t stateui_winui_listeners(void);
+
+/// Whether this view has a Windows recognizer configured for holding the primary mouse button.
+bool stateui_winui_hears_mouse_hold(int64_t view);
 
 /// Whether WinUI has loaded `element` into a window - what a test reads.
 bool stateui_winui_is_loaded(StateUIObjectRef element);
@@ -1457,7 +1641,7 @@ int32_t stateui_winui_hung_handlers(void);
 /// What assistive technology meets of the element: its automation id, name and help text - null for the control's
 /// own - its heading level (0 none, 1 to 9), and whether it meets the element at all.
 void stateui_winui_set_accessibility(StateUIObjectRef element, char const *identifier, char const *label,
-                                     char const *hint, int32_t heading, StateUIPresence presence);
+                                     char const *hint, int32_t heading, StateUIAccessibilityPresence presence);
 
 /// Whether assistive technology meets none of what stands in a panel.
 void stateui_winui_panel_hide_children(StateUIObjectRef panel, bool hidden);
@@ -1465,6 +1649,10 @@ void stateui_winui_panel_hide_children(StateUIObjectRef panel, bool hidden);
 /// The `AutomationControlType` a panel's automation peer answers with, -1 for a panel's own, and the value it holds,
 /// null for none.
 void stateui_winui_panel_set_kind(StateUIObjectRef panel, int32_t controlType, char const *value);
+
+/// The pane divider's cursor, keyboard stop and automation range.
+void stateui_winui_panel_set_divider(StateUIObjectRef panel, bool shown, bool verticalLine, bool enabled,
+                                    double low, double high, double value);
 
 /// The `AutomationControlType` assistive technology meets the element as; -1 where it meets none.
 int32_t stateui_winui_automation_control_type(StateUIObjectRef element);
@@ -1487,6 +1675,9 @@ void stateui_winui_clock(int32_t *time);
 /// for now. Answers false for a zone ICU does not know.
 bool stateui_winui_utc_offset(char const *zone, int32_t year, int32_t month, int32_t day, int32_t *minutes);
 
+/// How many seconds the device's zone stands from UTC at `second` since 1970; false where ICU cannot say.
+bool stateui_winui_utc_offset_at(int64_t second, int32_t *seconds);
+
 /// Offers the words and the address - null for one not given - in Windows' share sheet over `window`; `answered` is
 /// called once, on the UI thread, with `context`: 1 where the user shared, 0 where they cancelled, -1 where the sheet
 /// could not be offered.
@@ -1502,6 +1693,9 @@ bool stateui_winui_focus(StateUIObjectRef element, bool focus);
 
 /// Whether `element`, or something inside it, holds the keyboard's focus.
 bool stateui_winui_focused(StateUIObjectRef element);
+
+/// The focusable descendant that holds the keyboard, retained until the caller releases it.
+StateUIObjectRef stateui_winui_focused_descendant(StateUIObjectRef element);
 
 /// What a test reads: moves the focus in `element`'s window to its next stop, as Tab does, and names the class of
 /// what holds it then; empty for nothing.
@@ -1525,6 +1719,8 @@ void stateui_winui_show_file_dialog(StateUIObjectRef window, int64_t ticket, Sta
 
 /// Reads the file at `path`, in UTF-8, beside the UI thread - whole for a `maximum` below nought, else its first
 /// `maximum` bytes, read no further; its bytes come back through `fileRead`, under `ticket`, on the UI thread.
+void stateui_winui_replace_file(int64_t ticket, char const *path, uint8_t const *contents, int64_t count);
+
 void stateui_winui_read_file(int64_t ticket, char const *path, int64_t maximum);
 
 /// Sends a request with Windows' own HTTP client - its address, its method and its headers' names and values in
@@ -1562,6 +1758,10 @@ bool stateui_winui_store(char const *name, char const *utf8);
 /// The folder the application's pictures are read from, in UTF-8; empty for `Images` beside the executable.
 void stateui_winui_set_pictures(char const *folder);
 
+/// Whether a picture stands for `names` - a glyph, bytes, or one of the files listed, each ended by a line feed, that
+/// the pictures hold.
+bool stateui_winui_picture_found(char const *names);
+
 /// An Image showing the first of the `count` files `names` lists that the pictures hold, filling its room as
 /// StateUI's ContentMode says: fit, fill, stretch, center. Answers whether a picture was found, or none was named;
 /// `size` takes the size an SVG declares, in DIPs, and zero for a bitmap, whose size WinUI knows once it has read
@@ -1570,12 +1770,28 @@ StateUIObjectRef stateui_winui_image_make(void);
 bool stateui_winui_image_set(StateUIObjectRef image, char const *const *names, int32_t count, int32_t aspect,
                              double *size);
 
+/// Draws the icon `image` shows in `argb` - 0xAARRGGBB - where `tinted`, else in the words' color it inherits; a
+/// picture of the application's keeps its own colors.
+void stateui_winui_image_tint(StateUIObjectRef image, uint32_t argb, bool tinted);
+
 /// The size of the bitmap `image` shows, in DIPs; zero until it is read, and for an SVG. Once it is read, the
 /// layout holding the image is asked to measure again.
 void stateui_winui_image_size(StateUIObjectRef image, double *size);
 
-/// Draws an SVG `image` shows at `width` by `height` DIPs, at the display's scale; nothing for a bitmap.
-void stateui_winui_image_draw(StateUIObjectRef image, double width, double height);
+/// Runs the frames of the bitmap `image` shows, or stands it on the one it reached: its `AutoPlay`, and `Play` or `Stop`
+/// where it has frames. A still picture holds the word all the same.
+void stateui_winui_image_play(StateUIObjectRef image, bool playing);
+
+/// Whether the bitmap `image` shows runs its frames: its `AutoPlay`; false where it shows none.
+bool stateui_winui_image_playing(StateUIObjectRef image);
+
+/// Draws an SVG `image` shows at `width` by `height` DIPs, at the display's scale; nothing for a bitmap. True where
+/// it is shown at once - drawn already, or no drawing standing to keep - else it is drawn under the one shown, which
+/// stays, and told to `pictureDrawn` with `view`.
+bool stateui_winui_image_draw(StateUIObjectRef image, int64_t view, double width, double height);
+
+/// The drawing made under the one `image` shows takes its place.
+void stateui_winui_image_take(StateUIObjectRef image);
 
 /// How many SVGs the pictures and icons under an element show read by their file's address, and how many not.
 void stateui_winui_svgs_read(StateUIObjectRef element, int32_t *counts);

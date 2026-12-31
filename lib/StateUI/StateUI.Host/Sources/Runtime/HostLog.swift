@@ -34,11 +34,12 @@
         output(line(message))
     }
 
-    /// Hears every complaint the application routes nowhere (`Complaints.route`), each a line of its own.
+    /// Hears every complaint the application routes nowhere (`Complaints.route`), each a line of its own: its
+    /// code, where it has one, before its words.
     /// Design: docs/design/host/runtime.md#the-log
     public func hearComplaints() {
         let log = self
-        Complaints.routeByDefault { words in log.note(words) }
+        Complaints.routeByDefault { complaint in log.note("\(complaint)") }
     }
 
     /// The line `message` is written as.

@@ -12,13 +12,13 @@ final class AndroidSeparatorView: AndroidView {
     init() {
         super.init { _ in
             Java.frame {
-                Java.callStaticObject(JavaAPI.views, JavaAPI.separator, .object(AndroidRenderer.context))
+                Java.callStaticObject(JavaAPI.views, JavaAPI.separator, .object(AndroidRuntime.context))
                     .map(JavaObject.init)
             }!
         }
     }
 
     override func measure(width: Int32, height: Int32) -> (width: Int32, height: Int32) {
-        super.measure(width: ViewConstants.exactOnly(width), height: ViewConstants.exactOnly(height))
+        super.measure(width: AndroidViewConstants.exactOnly(width), height: AndroidViewConstants.exactOnly(height))
     }
 }

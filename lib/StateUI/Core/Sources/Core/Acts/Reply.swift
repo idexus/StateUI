@@ -5,7 +5,7 @@
 enum Reply: Equatable, Sendable {
     /// The act ran; these are the values it returned - empty for a method
     /// that returns nothing.
-    case finished([PropValue])
+    case finished([MemberValue])
 
     /// The act could not be performed, and this is why.
     case failed(String)

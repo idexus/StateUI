@@ -11,7 +11,10 @@ import AppKit
 /// program's writes report nothing.
 /// Design: docs/design/platforms/appkit/views.md#a-switchs-words
 @MainActor
-final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
+final class AppKitSwitchView: NSView, AppKitHidingContents, AppKitAccessibilityPresenting {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     var onToggled: ((Bool) -> Void)?
 
     /// The switch itself, which the user and assistive technology act on.
@@ -30,17 +33,28 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
         didSet { name() }
     }
 
+    /// The content standing in place of its words; nil for a switch made for its words.
+    let content: AppKitToggleContent?
+
     override var isFlipped: Bool { true }
 
-    init() {
+    /// A switch; `holdsContent` makes it for the views it stands in place of its words, a click on them turning it
+    /// as a click on its words does.
+    init(holdsContent: Bool = false) {
+        content = holdsContent ? AppKitToggleContent(form: .switch, gap: Self.gap) : nil
         super.init(frame: .zero)
         control.target = self
         control.action = #selector(changed(_:))
         caption.isHidden = true
-        caption.lineBreakMode = .byTruncatingTail
+        caption.lineBreakMode = .byWordWrapping
+        caption.maximumNumberOfLines = 0
         caption.setAccessibilityElement(false)
         caption.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(captionClicked)))
         addSubview(caption)
+        if let content {
+            content.layout.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(captionClicked)))
+            addSubview(content.layout)
+        }
         addSubview(control)
     }
 
@@ -52,14 +66,16 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
     /// Whether the switch is on.
     var state: NSControl.StateValue { control.state }
 
-    func apply(toggled: Bool, enabled: Bool, text: String, textColor: NSColor?) {
+    /// Whether it is on, whether it can be turned, and its words - beside it where `wordsShown`, naming it either way.
+    func apply(toggled: Bool, enabled: Bool, text: String, textColor: NSColor?, font: NSFont? = nil, wordsShown: Bool = true) {
         ProgramWrite.perform {
             control.state = toggled ? .on : .off
             control.isEnabled = enabled
         }
         caption.stringValue = text
         caption.textColor = enabled ? textColor ?? .labelColor : .disabledControlTextColor
-        caption.isHidden = text.isEmpty
+        caption.font = font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        caption.isHidden = text.isEmpty || !wordsShown || content != nil
         name()
         invalidateIntrinsicContentSize()
         needsLayout = true
@@ -67,6 +83,7 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
 
     override var intrinsicContentSize: NSSize {
         let toggle = control.intrinsicContentSize
+        if let content { return content.size(mark: toggle, width: nil) }
         guard !caption.isHidden else { return toggle }
         let words = wordsSize
         return NSSize(width: words.width + Self.gap + toggle.width, height: max(words.height, toggle.height))
@@ -74,8 +91,12 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
 
     /// The room the words draw in whole: their cell's own size - a label's intrinsic width leaves out the cell's
     /// insets, and words given only that much end cut short.
-    private var wordsSize: NSSize {
-        let size = caption.cell?.cellSize ?? caption.intrinsicContentSize
+    private var wordsSize: NSSize { wordsSize(width: .greatestFiniteMagnitude) }
+
+    /// The same, on as many lines as they take in `width`.
+    private func wordsSize(width: CGFloat) -> NSSize {
+        let room = NSRect(x: 0, y: 0, width: width, height: .greatestFiniteMagnitude)
+        let size = caption.cell?.cellSize(forBounds: room) ?? caption.intrinsicContentSize
         return NSSize(width: size.width.rounded(.up), height: size.height.rounded(.up))
     }
 
@@ -83,9 +104,13 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
     override func layout() {
         super.layout()
         let toggle = control.intrinsicContentSize
-        let words = wordsSize
         let rightToLeft = userInterfaceLayoutDirection == .rightToLeft
+        if let content {
+            control.frame = content.place(in: bounds, mark: toggle, rightToLeft: rightToLeft)
+            return
+        }
         let room = max(0, bounds.width - toggle.width - Self.gap)
+        let words = wordsSize(width: room)
         control.frame = NSRect(
             x: rightToLeft ? 0 : bounds.width - toggle.width, y: (bounds.height - toggle.height) / 2,
             width: toggle.width, height: toggle.height)
@@ -94,9 +119,17 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
             width: room, height: words.height)
     }
 
-    /// The switch named for assistive technology by the author's label, else by its words.
+    /// Stands `item` as its content; nil stands none.
+    func setContent(_ item: AppKitLayoutChild?) {
+        guard let content else { return }
+        content.layout.setItem(item)
+        invalidateIntrinsicContentSize()
+        needsLayout = true
+    }
+
+    /// The switch named for assistive technology by the author's label, else by its words, in sight or not.
     private func name() {
-        control.setAccessibilityLabel(authoredLabel ?? (caption.isHidden ? nil : caption.stringValue))
+        control.setAccessibilityLabel(authoredLabel ?? (caption.stringValue.isEmpty ? nil : caption.stringValue))
     }
 
     @objc private func changed(_ sender: NSSwitch) {
@@ -105,6 +138,11 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
     }
 
     @objc private func captionClicked() {
+        turnAsTheUser()
+    }
+
+    /// Turns it as the user's click does: the switch flips and reports the turn.
+    func turnAsTheUser() {
         guard control.isEnabled else { return }
         control.performClick(nil)
     }
@@ -119,21 +157,76 @@ final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
     }
 }
 
+extension AppKitSwitchView: AppKitWidthConstrainedMeasuring {
+    /// The switch and its words `width` wide: words wider than their room stand on more lines.
+    /// Design: docs/design/platforms/appkit/views.md#a-switchs-words
+    func fittingContentSize(width: CGFloat?) -> NSSize {
+        // The size stated in the tree stands in `fittingSize`; the words' one line in `intrinsicContentSize` alone.
+        let natural = fittingSize
+        guard let width, width.isFinite, width < intrinsicContentSize.width else { return natural }
+        let toggle = control.intrinsicContentSize
+        if let content { return content.size(mark: toggle, width: width) }
+        guard !caption.isHidden else { return natural }
+        let words = wordsSize(width: max(0, width - toggle.width - Self.gap))
+        return NSSize(width: width, height: max(words.height, toggle.height))
+    }
+}
+
 /// A native checkbox and the words it says beside its box, with the same one-report boundary as the switch.
 @MainActor
 final class AppKitCheckBoxView: NSButton {
     var onToggled: ((Bool) -> Void)?
 
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
+    /// The content standing in place of its words, after its box; nil for a box made for its words.
+    let content: AppKitToggleContent?
+
+    /// A check box; `holdsContent` makes it for the views it stands in place of its words, a click on them its own.
+    init(holdsContent: Bool = false) {
+        content = holdsContent ? AppKitToggleContent(form: .checkbox, gap: Self.gap) : nil
+        super.init(frame: .zero)
         setButtonType(.switch)
         title = ""
+        cell?.wraps = true
+        cell?.lineBreakMode = .byWordWrapping
         target = self
         action = #selector(changed(_:))
+        if let content { addSubview(content.layout) }
     }
 
-    convenience init() {
-        self.init(frame: .zero)
+    /// The room between the box and its content.
+    private static let gap: CGFloat = 4
+
+    /// The box alone, as AppKit sizes it with no words.
+    private var box: NSSize {
+        let cell = NSButtonCell()
+        cell.setButtonType(.switch)
+        cell.title = ""
+        cell.controlSize = controlSize
+        return cell.cellSize
+    }
+
+    override var intrinsicContentSize: NSSize {
+        content?.size(mark: box, width: nil) ?? super.intrinsicContentSize
+    }
+
+    override func layout() {
+        super.layout()
+        _ = content?.place(in: bounds, mark: box, rightToLeft: userInterfaceLayoutDirection == .rightToLeft)
+    }
+
+    /// Stands `item` as its content; nil stands none.
+    func setContent(_ item: AppKitLayoutChild?) {
+        guard let content else { return }
+        content.layout.setItem(item)
+        invalidateIntrinsicContentSize()
+        needsLayout = true
+    }
+
+    /// The hand on its content is the box's own click.
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard let hit = super.hitTest(point) else { return nil }
+        guard let content, content.holds(hit) else { return hit }
+        return self
     }
 
     @available(*, unavailable)
@@ -141,20 +234,26 @@ final class AppKitCheckBoxView: NSButton {
         fatalError("AppKitCheckBoxView is created in code")
     }
 
-    /// The box, and the words it says beside it - in the color the tree gives them, else the platform's: a tint
-    /// colors the box alone, where AppKit's content tint would draw the words in it too.
-    func apply(checked: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?) {
+    /// The box, and the words it says beside it - in the color and font the tree gives them, else the platform's: a
+    /// tint colors the box alone, where AppKit's content tint would draw the words in it too. Words out of sight
+    /// leave the box at its start with no title; they name it still (`MountedElement.accessibilityDescription`).
+    func apply(
+        checked: Bool, enabled: Bool, tint: NSColor?, text: String, textColor: NSColor?, font: NSFont? = nil,
+        wordsShown: Bool = true
+    ) {
+        let words = wordsShown && content == nil ? text : ""
         ProgramWrite.perform {
             state = checked ? .on : .off
             isEnabled = enabled
             contentTintColor = tint
-            let plain: NSColor? = tint == nil ? nil : enabled ? .controlTextColor : .disabledControlTextColor
+            self.font = font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize)
+            let plain: NSColor? = tint == nil && font == nil ? nil : enabled ? .controlTextColor : .disabledControlTextColor
             if let textColor = textColor ?? plain {
-                attributedTitle = NSAttributedString(string: text, attributes: [
-                    .font: NSFont.systemFont(ofSize: NSFont.systemFontSize), .foregroundColor: textColor,
+                attributedTitle = NSAttributedString(string: words, attributes: [
+                    .font: font ?? NSFont.systemFont(ofSize: NSFont.systemFontSize), .foregroundColor: textColor,
                 ])
             } else {
-                title = text
+                title = words
             }
         }
     }
@@ -170,4 +269,14 @@ final class AppKitCheckBoxView: NSButton {
     }
 }
 
+extension AppKitCheckBoxView: AppKitWidthConstrainedMeasuring {
+    /// The box and its words `width` wide: words wider than their room stand on more lines.
+    func fittingContentSize(width: CGFloat?) -> NSSize {
+        let natural = fittingSize
+        guard let width, width.isFinite, width < intrinsicContentSize.width else { return natural }
+        if let content { return content.size(mark: box, width: width) }
+        let lines = cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: width, height: .greatestFiniteMagnitude)) ?? natural
+        return NSSize(width: width, height: max(natural.height, lines.height.rounded(.up)))
+    }
+}
 #endif

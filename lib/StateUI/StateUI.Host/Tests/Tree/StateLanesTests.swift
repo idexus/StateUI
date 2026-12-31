@@ -21,23 +21,23 @@ final class StateLanesTests: XCTestCase {
         XCTAssertEqual(lamp.value(LampContract.signal.token), .enumeration(Signal.go.rawValue))
     }
 
-    /// A state one control wears as it stands and another walks - a color picker's color and a swatch's fill - arrives
-    /// at each as its value: the walked state's lanes lay a journey, and the one wearing it as it stands reads where
-    /// that journey stands.
-    func testAStateWalkedBesideReachesTheControlWearingItAsItStands() throws {
+    /// A state one control wears as it stands and another animates - a color picker's color and a swatch's fill -
+    /// arrives at each as its value: the animated state's lanes lay a channel, and the one wearing it as it stands
+    /// reads where that channel stands.
+    func testAStateAnimatedBesideReachesTheControlWearingItAsItStands() throws {
         TintApplication.register()
         let runtime = HostRuntime.still()
         runtime.connectWindow()
         runtime.pump.turn()
 
         let picker = try XCTUnwrap(runtime.tree.root?.first(type: ColorPickerContract.nodeType))
-        XCTAssertEqual(picker.value(.color), Color(hex: 0x4682B4).propValue)
+        XCTAssertEqual(picker.value(.color), Color(hex: 0x4682B4).memberValue)
     }
 
     /// Every member of every library contract whose value lies as lanes arrives from a state as it arrives stated:
     /// the host reads the lanes as their type says and finds the value that type crosses as.
     func testEveryMemberFromAStateArrivesAsItArrivesStated() {
-        var met: Set<HostLaneKind> = []
+        var met: Set<LaneKind> = []
 
         for contract in LibraryContracts.elements.flatMap({ $0.worn }) {
             for case let member as any PropertyMember in contract.members {
@@ -59,7 +59,7 @@ final class StateLanesTests: XCTestCase {
                   case .lanes(let lanes) = value.carried
             else { continue }
 
-            XCTAssertEqual(MountedElement.value(of: lanes, as: Value.laneKind), value.propValue, member)
+            XCTAssertEqual(CarriedForm.lanes(lanes).memberValue(as: Value.laneKind), value.memberValue, member)
             read = true
         }
 

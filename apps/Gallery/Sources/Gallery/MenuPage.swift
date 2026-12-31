@@ -5,10 +5,8 @@ import StateUI
 // listing: MenuPage
 /// The gallery's sidebar - and it is an ordinary page.
 ///
-/// That is the whole point of it. Some rows and a line at the bottom. A row
-/// is a view with a tap on it that writes state. There is no menu vocabulary
-/// to learn: what can go in the pane is whatever can go on a page, and what a
-/// row does is whatever a handler can do.
+/// Each row writes the navigation state when tapped. The version and
+/// device details share a bottom toolbar.
 ///
 /// Its title and picture name the gallery where the platform's chrome names
 /// an application over the sidebar.
@@ -20,7 +18,7 @@ struct MenuPage: View {
         #if WINUI
         ""
         #elseif ANDROID
-        ImageSource(light: "stateui_mark_violet.png", dark: "stateui_mark_violet_dark.png")
+        "stateui_mark_violet.png"
         #else
         "stateui_mark.png"
         #endif
@@ -38,7 +36,7 @@ struct MenuPage: View {
     /// `WindowPhaseLog` this page holds, as the window's phase moves.
     let log: WindowLog
 
-    /// Whether the row that is hidden by default is listed - the Split view sample
+    /// Whether the row that is hidden by default is listed - the Sidebar view sample
     /// writes it, and here it is an `if` around the row.
     let listsHiddenRow: Bool
 
@@ -50,24 +48,23 @@ struct MenuPage: View {
     @Environment(\.application) private var application
 
     var body: some View {
-        // The rows run under the bars, the first and the last stopping clear
-        // of them.
-        Grid {
-            ScrollView {
-                rows
-            }
-        }
-        .ignoresSafeArea(.all)
-        .pageTitle("StateUI")
-        .pageIcon(Self.mark)
-        // The line about what this is stands at the menu's foot, and the rows
-        // scroll under it.
-        .bottomBar {
+        ScrollView {
             ZStack {
-                footer
+                rows
                 WindowPhaseLog(log: log)
             }
         }
+        .ignoresSafeArea(.all)
+        // Both columns use the platform's bottom bar and its safe area.
+        .toolbar(.bottom) {
+            Text("StateUI \(application.info.libraryVersion)")
+                .placement(at: .start)
+                .hidesWithSidebar(true)
+            Text("\(device.info.platform) \(device.info.architecture) · \(device.info.formFactor)")
+                .hidesWithSidebar(true)
+        }
+        .pageTitle("StateUI")
+        .pageIcon(Self.mark)
     }
 
     /// Home, one row per group, the row that is not always listed, and the one
@@ -75,15 +72,15 @@ struct MenuPage: View {
     private var rows: some View {
         VStack {
             MenuRow("Home") { nav.open(.home) }
-                .icon(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
-                .chosen(nav.showing(.home))
+                .icon("nav_home.png")
+                .current(nav.showing(.home))
 
             // One row per group, built from the catalog - so a new group is a
             // line there rather than a change here.
             ForEach(catalog.groups, id: \.route) { group in
                 MenuRow(group.title) { nav.openGroup(group.route) }
                     .icon(group.icon)
-                    .chosen(nav.showingGroup(group.route))
+                    .current(nav.showingGroup(group.route))
             }
 
             // A row the menu lists only when it is told to. The page behind it
@@ -92,36 +89,18 @@ struct MenuPage: View {
             // is an `if`.
             if listsHiddenRow {
                 MenuRow("Not in the list") { nav.open(.hidden) }
-                    .icon(ImageSource(light: "nav_hidden.png", dark: "nav_hidden_dark.png"))
-                    .chosen(nav.showing(.hidden))
+                    .icon("nav_hidden.png")
+                    .current(nav.showing(.hidden))
             }
 
             // A row with no fixed place to go: it pushes a sample chosen at
             // random. It needs no type of its own: the same view, with a
             // different handler.
             MenuRow("Surprise me") { nav.surprise(from: catalog, on: device) }
-                .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
+                .icon("nav_surprise.png")
         }
-        // Clear of the pane's edges, so the chosen row's fill stands inside it.
+        // Clear of the pane's edges, so the current row's fill stands inside it.
         .padding(horizontal: 10, vertical: 8)
-    }
-
-    /// What is underneath: the platform and form factor the host answered before the first render, the
-    /// architecture compiled in, and the StateUI release it is built on.
-    private var footer: some View {
-        Text(
-            "native: \(device.info.platform) (\(device.info.architecture)) · \(device.info.formFactor)"
-                + "\nStateUI \(application.info.libraryVersion)")
-            .fontSize(11)
-            .textColor(Palette.subtle)
-            .horizontalTextAlignment(.center)
-            #if UIKIT
-            // Above the home indicator's strip, which stands under it: none
-            // of its own beneath.
-            .padding(start: 12, top: 8, end: 12, bottom: 0)   // listing: keep
-            #else
-            .padding(horizontal: 12, vertical: 8)   // listing: keep
-            #endif
     }
 }
 // listing: end

@@ -7,16 +7,16 @@
 /// changed.
 @_spi(Host) public struct ElementValues<Realized: ElementContract> {
     /// The element's current value for a key, as the host presents it.
-    private let read: @MainActor (Prop) -> HostValue?
+    private let read: @MainActor (PropertyKey) -> MemberValue?
 
     /// Whether a key's value is carried IN - the host's to write.
-    private let carried: @MainActor (Prop) -> Bool
+    private let carried: @MainActor (PropertyKey) -> Bool
 
-    /// Where a key's value is headed: the destination of the journey a state carries it on.
-    private let heading: @MainActor (Prop) -> HostValue?
+    /// Where a key's value is headed: the destination of the channel a state carries it on.
+    private let heading: @MainActor (PropertyKey) -> MemberValue?
 
     /// The properties that changed.
-    private let changes: Set<Prop>
+    private let changes: Set<PropertyKey>
 
     /// The element's values: those that changed, each current value as `read`
     /// answers it, and whose each value is.
@@ -28,12 +28,12 @@
     ///   - carried: whether a key's value is carried in - written by the host
     ///     and only read back by this side. Nothing carried in by default.
     ///   - heading: where a key's value is headed - the destination of the
-    ///     journey a state carries it on, nil where none does.
+    ///     channel a state carries it on, nil where none does.
     public init(
-        changed: Set<Prop>,
-        reading read: @escaping @MainActor (Prop) -> HostValue?,
-        carriedIn carried: @escaping @MainActor (Prop) -> Bool = { _ in false },
-        heading: @escaping @MainActor (Prop) -> HostValue? = { _ in nil }
+        changed: Set<PropertyKey>,
+        reading read: @escaping @MainActor (PropertyKey) -> MemberValue?,
+        carriedIn carried: @escaping @MainActor (PropertyKey) -> Bool = { _ in false },
+        heading: @escaping @MainActor (PropertyKey) -> MemberValue? = { _ in nil }
     ) {
         self.read = read
         self.carried = carried
@@ -41,7 +41,7 @@
         changes = changed
     }
 
-    /// Where a member's value is headed: the destination of the journey a
+    /// Where a member's value is headed: the destination of the channel a
     /// state carries it on, else its current value - nil where it is not
     /// described, or crossed as another kind.
     ///
@@ -51,7 +51,7 @@
         _ member: ElementProperty<Owner, Value>
     ) -> Value? {
         guard let value = heading(member.token) ?? read(member.token), Self.holdsNumbers(value, member) else { return nil }
-        return Value(propValue: value)
+        return Value(memberValue: value)
     }
 
     /// Whether this member's value is the HOST'S to write - a field fed from
@@ -75,10 +75,12 @@
     ///
     /// - Parameter member: the property, written with its contract.
     @MainActor
-    public subscript<Owner: WornContract, Value: HostRepresentable>(_ member: ElementProperty<Owner, Value>) -> Value? {
+    public subscript<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>
+    ) -> Value? {
         guard let value = read(member.token), Self.holdsNumbers(value, member) else { return nil }
 
-        guard let typed = Value(propValue: value) else {
+        guard let typed = Value(memberValue: value) else {
             complain("`\(member.name)` reached \(Realized.name) as \(MemberValues.describe([value])), "
                 + "and its contract declares \(Value.self): the view read no value for it.")
             return nil
@@ -90,7 +92,9 @@
     /// Whether every number `value` holds is one - NaN or an infinity is none, which is said once.
     /// Design: docs/design/core/contracts.md#a-number-that-is-none
     @MainActor
-    private static func holdsNumbers<Owner: WornContract, Value>(_ value: HostValue, _ member: ElementProperty<Owner, Value>) -> Bool {
+    private static func holdsNumbers<Owner: WornContract, Value>(
+        _ value: MemberValue, _ member: ElementProperty<Owner, Value>
+    ) -> Bool {
         guard value.holdsNonFiniteNumber else { return true }
         complain("`\(member.name)` reached \(Realized.name) as \(MemberValues.describe([value])), which is no number: "
             + "the view read no value for it.")
@@ -102,7 +106,9 @@
     ///
     /// - Parameter member: the property, written with its contract.
     /// - Returns: whether the patch changed it.
-    public func changed<Owner: WornContract, Value: HostRepresentable>(_ member: ElementProperty<Owner, Value>) -> Bool {
+    public func changed<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>
+    ) -> Bool {
         changes.contains(member.token)
     }
 }

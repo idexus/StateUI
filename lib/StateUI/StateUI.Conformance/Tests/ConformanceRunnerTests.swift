@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-@_spi(Host) import StateUI
+@_spi(Host) @testable import StateUI
 @_spi(Host) import StateUIHost
 @_spi(Host) @testable import StateUIConformance
 import XCTest
@@ -20,7 +20,7 @@ private final class RegisterOnly: HostDriver {
     }
 
     func start(
-        clock: TestClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
+        clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> MountedTree {
         preconditionFailure("a host of a register alone shows no page")
     }
@@ -40,12 +40,12 @@ private final class RegisterOnly: HostDriver {
     func close() {}
     func turn() {}
     func frame() {}
-    func perform(_ act: UserAct, on element: MountedElement) throws {}
-    func held(_ property: Prop, on element: MountedElement) throws -> HostValue? { nil }
+    func perform(_ act: DriverAction, on element: MountedElement) throws {}
+    func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { nil }
 
     /// The page's own server, as a host whose page answers requests names it.
     func served() throws -> String { "/the page's own" }
-    func held() throws -> (taken: Int, stopped: Int) { (2, 1) }
+    func heldRequests() throws -> (taken: Int, stopped: Int) { (2, 1) }
 }
 
 /// A family of the cases a test hands it.
@@ -69,10 +69,10 @@ final class ConformanceRunnerTests: XCTestCase {
     /// A case's requests go to the server its driver names, and the requests held are counted there: a host whose
     /// page answers them names its own.
     func testACaseAsksTheDriversOwnServer() throws {
-        let session = Session(driver: RegisterOnly(realizing: []), case: "served", report: { _ in })
-        XCTAssertEqual(try session.served(), "/the page's own")
-        XCTAssertEqual(try session.held().taken, 2)
-        XCTAssertEqual(try session.held().stopped, 1)
+        let harness = CaseHarness(driver: RegisterOnly(realizing: []), case: "served", report: { _ in })
+        XCTAssertEqual(try harness.served(), "/the page's own")
+        XCTAssertEqual(try harness.heldRequests().taken, 2)
+        XCTAssertEqual(try harness.heldRequests().stopped, 1)
     }
 
     /// A case runs only where the host realizes every member it proves and everything it needs; the register says
@@ -83,41 +83,82 @@ final class ConformanceRunnerTests: XCTestCase {
                       .notPlanned(StepperContract.step, reason: "No steps here.")],
             unrealized: [MapContract.self], notPlanned: [(MenuBarContract.self, "No bar here.")])
 
-        XCTAssertTrue(Outcome(proving: [Covered(ToggleElementContract.isOn, on: SwitchContract.self), Covered(ToggleElementContract.toggled, on: SwitchContract.self)], on: register).runs)
-        let never = Outcome(proving: [Covered(StepperContract.step), Covered(ToggleElementContract.isOn, on: SwitchContract.self)], on: register)
+        XCTAssertTrue(CaseJudgment(proving: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self), VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)], on: register).runs)
+        let never = CaseJudgment(proving: [VerdictSubject(StepperContract.step), VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)], on: register)
         XCTAssertFalse(never.runs)
         XCTAssertEqual(never.facts, [
             HostVerdict(element: "Stepper", member: "step", mark: .notPlanned(reason: "No steps here.")),
-            HostVerdict(element: "Switch", member: "isOn", mark: .inapplicable(
+            HostVerdict(element: "Toggle", member: "isOn", mark: .inapplicable(
                 "its case covers Stepper.step too, which this host never has")),
         ])
-        XCTAssertEqual(Outcome(proving: [Covered(RangeElementContract.value, on: StepperContract.self)], on: register).facts, [
+        XCTAssertEqual(CaseJudgment(proving: [VerdictSubject(RangeElementContract.value, on: StepperContract.self)], on: register).facts, [
             HostVerdict(element: "Stepper", member: "value", mark: .notRealized),
         ])
         XCTAssertEqual(
-            Outcome(proving: [Covered(ToggleElementContract.toggled, on: SwitchContract.self), Covered(RangeElementContract.value, on: StepperContract.self), Covered(ToggleElementContract.isOn, on: SwitchContract.self)],
+            CaseJudgment(proving: [VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self), VerdictSubject(RangeElementContract.value, on: StepperContract.self), VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)],
                     on: register).facts,
             [
                 HostVerdict(element: "Stepper", member: "value", mark: .notRealized),
-                HostVerdict(element: "Switch", member: "isOn", mark: .waiting(on: "Stepper.value")),
-                HostVerdict(element: "Switch", member: "toggled", mark: .waiting(on: "Stepper.value")),
+                HostVerdict(element: "Toggle", member: "isOn", mark: .waiting(on: "Stepper.value")),
+                HostVerdict(element: "Toggle", member: "toggled", mark: .waiting(on: "Stepper.value")),
             ], "what the host realizes waits on what it does not")
-        XCTAssertEqual(Outcome(proving: [Covered(MapContract.self)], on: register).facts, [
+        XCTAssertEqual(CaseJudgment(proving: [VerdictSubject(MapContract.self)], on: register).facts, [
             HostVerdict(element: "Map", member: nil, mark: .notRealized),
         ])
         let left = HostRegister(records: [], byApplication: [MapContract.self])
-        let map = Outcome(proving: [Covered(MapContract.region)], on: left)
+        let map = CaseJudgment(proving: [VerdictSubject(MapContract.region)], on: left)
         XCTAssertFalse(map.runs, "a case of what the application realizes does not run")
         XCTAssertEqual(map.facts, [HostVerdict(element: "Map", member: "region", mark: .byApplication)])
-        XCTAssertFalse(Outcome(proving: [Covered(ClickElementContract.clicked, on: ButtonContract.self)], needing: [Covered(MapContract.region)], on: left).runs)
-        XCTAssertEqual(Outcome(proving: [Covered(MenuBarContract.self)], on: register).facts, [
+        XCTAssertFalse(CaseJudgment(proving: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)], needing: [VerdictSubject(MapContract.region)], on: left).runs)
+        XCTAssertEqual(CaseJudgment(proving: [VerdictSubject(MenuBarContract.self)], on: register).facts, [
             HostVerdict(element: "MenuBar", member: nil, mark: .notPlanned(reason: "No bar here.")),
         ])
-        let needing = Outcome(proving: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)], needing: [Covered(RangeElementContract.value, on: StepperContract.self)], on: register)
+        let needing = CaseJudgment(proving: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)], needing: [VerdictSubject(RangeElementContract.value, on: StepperContract.self)], on: register)
         XCTAssertFalse(needing.runs, "a case runs only where what it needs is realized too")
         XCTAssertEqual(needing.facts, [
-            HostVerdict(element: "Switch", member: "isOn", mark: .waiting(on: "Stepper.value")),
+            HostVerdict(element: "Toggle", member: "isOn", mark: .waiting(on: "Stepper.value")),
         ], "what it needs gets no verdict of its own")
+    }
+
+    /// A tier's case stands an element whose kind makes another control in each form: in a form that never has the
+    /// member it does not run, its – outweighed by the element proven in its other form, ☑️ with what that form's
+    /// record says; another member the case covers in that form does not apply there.
+    func testAFormNeverHavingAMemberLeavesItsElementPartial() {
+        let accent = "The switch takes the user's accent color."
+        let driver = RegisterOnly(realizing: [
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: accent),
+            .complete(TintElementContract.tint), .complete(ToggleElementContract.isOn),
+        ])
+        let verdicts = run(["Toggle(switch)", "Toggle(checkbox)"].map { element in
+            ConformanceCase("\(element).tinted", proves: [
+                VerdictSubject(TintElementContract.tint, on: element), VerdictSubject(ToggleElementContract.isOn, on: element),
+            ]) { _ in }
+        }, on: driver)
+
+        XCTAssertEqual(failures, [])
+        XCTAssertEqual(HostVerdict.text(verdicts), """
+            Toggle.isOn: ✅
+            Toggle.tint: ☑️ \(accent)
+
+            """)
+        XCTAssertTrue(lines.contains { $0.contains("Toggle(switch).tinted: not planned - Toggle.tint: \(accent)") }, "\(lines)")
+        XCTAssertEqual(Specimens.wearing(TintElementContract.self).filter { $0.hasPrefix("Toggle") },
+                       ["Toggle(switch)", "Toggle(checkbox)", "Toggle(button)"], "every form the host layer makes")
+    }
+
+    /// A note names a toggle's form only where the driver answers that form with a road of its own: the same road for
+    /// the element and the form, or one keyed by the element alone, is said by the element - and never lost.
+    func testANoteNamesAFormOnlyWhereItsRoadIsItsOwn() {
+        let plain = "read isOn of Toggle", formed = "read isOn of Toggle(checkbox)"
+        func said(_ roads: [String: String]) -> String {
+            CaseHarness.said(plain: plain, formed: formed) { roads[$0] }
+        }
+
+        XCTAssertEqual(said([formed: "the host's own flag"]), formed, "the form's own road")
+        XCTAssertEqual(said([plain: "a copy", formed: "a copy"]), plain, "one road for both")
+        XCTAssertEqual(said([plain: "a copy"]), plain, "keyed by the element alone: still the host's")
+        XCTAssertEqual(said([plain: "a copy", formed: "the box's"]), formed, "the form's road differs")
+        XCTAssertEqual(said([:]), plain, "no road of the host's")
     }
 
     /// A member a passing case reached only through the host's own entry or record is proven by the host's own,
@@ -127,21 +168,21 @@ final class ConformanceRunnerTests: XCTestCase {
         let driver = RegisterOnly(realizing: [
             .complete(ToggleElementContract.isOn), .complete(ToggleElementContract.toggled), .complete(TextElementContract.text, on: TextContract.self),
         ])
-        driver.own = ["read isOn of Switch": "a copy the host keeps", "tap on Text": "handed to the recognizer"]
+        driver.own = ["read isOn of Toggle": "a copy the host keeps", "tap on Text": "handed to the recognizer"]
         let verdicts = run([
-            ConformanceCase("reads", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self), Covered(ToggleElementContract.toggled, on: SwitchContract.self)]) { s in
-                s.note("read isOn of Switch", element: "Switch", member: "isOn")
-                s.note("read toggled of Switch", element: "Switch", member: "toggled")
+            ConformanceCase("reads", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self), VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)]) { s in
+                s.note("read isOn of Toggle", element: "Toggle", member: "isOn")
+                s.note("read toggled of Toggle", element: "Toggle", member: "toggled")
             },
-            ConformanceCase("taps", proves: [Covered(TextContract.self)]) { s in
+            ConformanceCase("taps", proves: [VerdictSubject(TextContract.self)]) { s in
                 s.note("tap on Text", element: "Text")
             },
         ], on: driver)
 
         XCTAssertEqual(HostVerdict.text(verdicts), """
-            Switch.isOn: ✓ read isOn of Switch: a copy the host keeps
-            Switch.toggled: ✅
             Text: ✓ tap on Text: handed to the recognizer
+            Toggle.isOn: ✓ read isOn of Toggle: a copy the host keeps
+            Toggle.toggled: ✅
 
             """)
     }
@@ -150,37 +191,37 @@ final class ConformanceRunnerTests: XCTestCase {
     /// road proves no more than the register admits, and only a member realized in full is ✓ through it.
     func testWhatTheRegisterSaysIsMissingStandsBeforeTheHostsOwnRoad() {
         let partial = HostRegister(records: [.partial(ToggleElementContract.isOn, missing: "what the host keeps of it")])
-        let own = [Session.ByHost(element: "Switch", member: "isOn", why: "a copy the host keeps")]
-        let outcome = Outcome(proving: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)], on: partial)
-        XCTAssertTrue(outcome.runs)
+        let own = [CaseHarness.ByHost(element: "Toggle", member: "isOn", why: "a copy the host keeps")]
+        let judgment = CaseJudgment(proving: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)], on: partial)
+        XCTAssertTrue(judgment.runs)
         XCTAssertEqual(
-            outcome.proofs(byHost: own),
-            [Covered(ToggleElementContract.isOn, on: SwitchContract.self).verdict(.partial(missing: "what the host keeps of it"))])
+            judgment.proofs(byHost: own),
+            [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self).verdict(.partial(missing: "what the host keeps of it"))])
 
         let complete = HostRegister(records: [.complete(ToggleElementContract.isOn)])
         XCTAssertEqual(
-            Outcome(proving: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)], on: complete).proofs(byHost: own),
-            [Covered(ToggleElementContract.isOn, on: SwitchContract.self).verdict(.byHost("a copy the host keeps"))])
+            CaseJudgment(proving: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)], on: complete).proofs(byHost: own),
+            [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self).verdict(.byHost("a copy the host keeps"))])
     }
 
     /// A case says nothing of what it only needs, a failing one fails what it proves with its first failure, and one
     /// that proved its members absent here marks them never had, with why.
     func testACaseJudgesWhatItProvesAlone() {
         let verdicts = run([
-            ConformanceCase("passes", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)], needs: [Covered(ToggleElementContract.toggled, on: SwitchContract.self)]) { _ in },
-            ConformanceCase("fails", proves: [Covered(ToggleElementContract.toggled, on: SwitchContract.self)]) { s in
+            ConformanceCase("passes", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)], needs: [VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)]) { _ in },
+            ConformanceCase("fails", proves: [VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)]) { s in
                 s.fail("true expected, false came")
                 s.fail("a second")
             },
-            ConformanceCase("absent", proves: [Covered(SwitchContract.self)]) { s in
-                throw s.absent("Switch takes no keyboard focus here: it refuses it, and nothing is heard")
+            ConformanceCase("absent", proves: [VerdictSubject(ToggleContract.self)], mayProveAbsence: true) { s in
+                throw s.absent("Toggle takes no keyboard focus here: it refuses it, and nothing is heard")
             },
         ], on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn), .complete(ToggleElementContract.toggled)]))
 
         XCTAssertEqual(HostVerdict.text(verdicts), """
-            Switch: – Switch takes no keyboard focus here: it refuses it, and nothing is heard
-            Switch.isOn: ✅
-            Switch.toggled: ❌ true expected, false came
+            Toggle: – Toggle takes no keyboard focus here: it refuses it, and nothing is heard
+            Toggle.isOn: ✅
+            Toggle.toggled: ❌ true expected, false came
 
             """)
     }
@@ -189,14 +230,14 @@ final class ConformanceRunnerTests: XCTestCase {
     /// records as missing where it realizes it in part; a failing case fails them.
     func testAPassingCaseProvesWhatItCoversAndAFailingOneNothing() {
         let verdicts = run([
-            ConformanceCase("passes", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self), Covered(ToggleElementContract.toggled, on: SwitchContract.self)]) { _ in },
-            ConformanceCase("fails", proves: [Covered(SwitchContract.self)]) { s in s.expect(true, false) },
+            ConformanceCase("passes", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self), VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)]) { _ in },
+            ConformanceCase("fails", proves: [VerdictSubject(ToggleContract.self)]) { s in s.expect(true, false) },
         ], on: RegisterOnly(realizing: [
             .complete(ToggleElementContract.isOn), .partial(ToggleElementContract.toggled, missing: "A sound."),
         ]))
 
-        XCTAssertTrue(HostVerdict.text(verdicts).hasPrefix("Switch: ❌ "), HostVerdict.text(verdicts))
-        XCTAssertTrue(HostVerdict.text(verdicts).hasSuffix("Switch.isOn: ✅\nSwitch.toggled: ☑️ A sound.\n"))
+        XCTAssertTrue(HostVerdict.text(verdicts).hasPrefix("Toggle: ❌ "), HostVerdict.text(verdicts))
+        XCTAssertTrue(HostVerdict.text(verdicts).hasSuffix("Toggle.isOn: ✅\nToggle.toggled: ☑️ A sound.\n"))
         XCTAssertEqual(lines, ["Conformance Nowhere · Handed/passes: passed", "Conformance Nowhere · Handed/fails: failed"])
     }
 
@@ -204,9 +245,12 @@ final class ConformanceRunnerTests: XCTestCase {
     /// never had, empty for one not realized; nothing fails.
     func testACaseTheRegisterStopsSaysWhy() {
         let verdicts = run([
-            ConformanceCase("never", proves: [Covered(StepperContract.step)]) { _ in },
-            ConformanceCase("gap", proves: [Covered(RangeElementContract.value, on: StepperContract.self)]) { _ in },
-        ], on: RegisterOnly(realizing: [.notPlanned(StepperContract.step, reason: "No steps here.")]))
+            ConformanceCase("never", proves: [VerdictSubject(StepperContract.step)]) { _ in },
+            ConformanceCase("gap", proves: [VerdictSubject(RangeElementContract.value, on: StepperContract.self)]) { _ in },
+        ], on: RegisterOnly(realizing: [
+            .notPlanned(StepperContract.step, reason: "No steps here."),
+            .unrealized(RangeElementContract.value, on: StepperContract.self, why: "Not yet."),
+        ]))
 
         XCTAssertEqual(failures, [])
         XCTAssertEqual(HostVerdict.text(verdicts), "Stepper.step: – No steps here.\nStepper.value: not realized\n")
@@ -216,11 +260,29 @@ final class ConformanceRunnerTests: XCTestCase {
         ])
     }
 
+    /// A FAMILY OF GAPS NOBODY WROTE DOWN IS NO PROOF: where no case runs and the register says nothing of what
+    /// stops them, the run fails, naming it - and one case that runs is enough.
+    func testAFamilyOfSilentGapsFails() {
+        let cases = [
+            ConformanceCase("first", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in },
+            ConformanceCase("second", proves: [VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)]) { _ in },
+        ]
+        run(cases, on: RegisterOnly(realizing: []))
+        XCTAssertEqual(failures, [
+            "Conformance Nowhere · Handed: no case runs, and the register says nothing of Toggle.isOn - register it, "
+                + "or write why it is not realized",
+        ])
+
+        failures = []
+        run(cases, on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)]))
+        XCTAssertEqual(failures, [])
+    }
+
     /// A family run in parts runs each case in one part alone, and the parts together run them all.
     func testAFamilysPartsRunEachCaseOnce() {
         let driver = RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)])
         let names = (0..<5).map { "case\($0)" }
-        let cases = names.map { name in ConformanceCase(name, proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { _ in } }
+        let cases = names.map { name in ConformanceCase(name, proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in } }
 
         for number in 1...2 {
             Handed.cases = cases
@@ -236,7 +298,7 @@ final class ConformanceRunnerTests: XCTestCase {
     func testACaseThatCoversNothingFails() {
         run([
             ConformanceCase("nothing", proves: []) { _ in },
-            ConformanceCase("something", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { _ in },
+            ConformanceCase("something", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in },
         ], on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)]))
 
         XCTAssertEqual(failures, ["Conformance Nowhere · Handed/nothing proves no member of the contract"])
@@ -245,7 +307,7 @@ final class ConformanceRunnerTests: XCTestCase {
 
     /// An expectation that fails names the host and the case, and the case is reported failed.
     func testAFailureNamesTheHostAndTheCase() {
-        run([ConformanceCase("sums", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { s in s.expect(1 + 1, 3) }],
+        run([ConformanceCase("sums", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in s.expect(1 + 1, 3) }],
             on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)]))
 
         XCTAssertEqual(failures, ["Nowhere · sums: 3 expected, 2 came"])
@@ -257,11 +319,11 @@ final class ConformanceRunnerTests: XCTestCase {
     func testAWaitThatRunsOutFailsItsCase() {
         var steps = 0
         run([
-            ConformanceCase("comes", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { s in
+            ConformanceCase("comes", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in
                 s.settle { steps += 1; return steps > 3 }
             },
-            ConformanceCase("never", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { s in s.settle { false } },
-            ConformanceCase("forTime", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { s in s.settle(for: 0) { false } },
+            ConformanceCase("never", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in s.settle { false } },
+            ConformanceCase("forTime", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in s.settle(for: 0) { false } },
         ], on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)]))
 
         XCTAssertEqual(lines, [
@@ -274,18 +336,46 @@ final class ConformanceRunnerTests: XCTestCase {
         ])
     }
 
+    /// A WAIT GOES ON WHILE A RESUMED HANDLER HAS YET TO RUN: work on its way is no wait run out - under load a
+    /// handler runs steps later than on a quiet machine - and one that never runs is said, stranded.
+    func testAWaitGoesOnWhileAResumedHandlerHasYetToRun() {
+        let pending = Renderer.shared.resumesPending
+        defer { Renderer.shared.resumesPending = pending }
+        var steps = 0
+        run([
+            ConformanceCase("late", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in
+                Renderer.shared.resumesPending += 1
+                s.settle {
+                    steps += 1
+                    if steps == 400 { Renderer.shared.resumesPending -= 1 }
+                    return steps > 400
+                }
+            },
+            ConformanceCase("stranded", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in
+                Renderer.shared.resumesPending += 1
+                defer { Renderer.shared.resumesPending -= 1 }
+                s.settle { false }
+            },
+        ], on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)]))
+
+        XCTAssertEqual(lines, [
+            "Conformance Nowhere · Handed/late: passed", "Conformance Nowhere · Handed/stranded: failed",
+        ])
+        XCTAssertEqual(failures, ["Nowhere · stranded: what the case waited for never came: a resumed handler never ran again"])
+    }
+
     /// A wait on what the driver cannot read runs out saying so, as the read itself would: the case ends as what the
     /// driver cannot do, though the wait let the read's failure pass.
     func testAWaitOnWhatTheDriverCannotReadSaysSo() {
         let driver = RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)])
         driver.cannot["read what the screen reader said"] = "No path yet."
-        let verdicts = run([ConformanceCase("waits", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { s in
+        let verdicts = run([ConformanceCase("waits", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in
             s.settle { (try? s.announced()) == ["Saved"] }
         }], on: driver)
 
         XCTAssertEqual(failures, [])
         XCTAssertEqual(
-            HostVerdict.text(verdicts), "Switch.isOn: cannot read what the screen reader said - No path yet.\n")
+            HostVerdict.text(verdicts), "Toggle.isOn: cannot read what the screen reader said - No path yet.\n")
     }
 
     /// A read the driver cannot do, which the case lets pass, ends the case as what the driver cannot do: a user's
@@ -293,14 +383,14 @@ final class ConformanceRunnerTests: XCTestCase {
     func testWhatTheDriverCannotDoThoughTheCaseLetItPassSaysSo() {
         let driver = RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)])
         driver.cannot["read what the screen reader said"] = "No path yet."
-        let verdicts = run([ConformanceCase("tries", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { s in
+        let verdicts = run([ConformanceCase("tries", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in
             _ = try? s.announced()
             s.expect(true, true)
         }], on: driver)
 
         XCTAssertEqual(failures, [])
         XCTAssertEqual(
-            HostVerdict.text(verdicts), "Switch.isOn: cannot read what the screen reader said - No path yet.\n")
+            HostVerdict.text(verdicts), "Toggle.isOn: cannot read what the screen reader said - No path yet.\n")
     }
 
     /// A member the host realizes, in a case another member stops for good - never had, or the application's own -
@@ -308,14 +398,14 @@ final class ConformanceRunnerTests: XCTestCase {
     /// as not realized.
     func testARealizedMemberOfACaseStoppedForGoodSaysWhy() {
         let verdicts = run([
-            ConformanceCase("both", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self), Covered(ToggleElementContract.toggled, on: SwitchContract.self)]) { _ in },
+            ConformanceCase("both", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self), VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)]) { _ in },
         ], on: RegisterOnly(realizing: [
             .complete(ToggleElementContract.isOn), .notPlanned(ToggleElementContract.toggled, reason: "No turns here."),
         ]))
 
         XCTAssertEqual(HostVerdict.text(verdicts), """
-            Switch.isOn: does not apply - its case covers Switch.toggled too, which this host never has
-            Switch.toggled: – No turns here.
+            Toggle.isOn: does not apply - its case covers Toggle.toggled too, which this host never has
+            Toggle.toggled: – No turns here.
 
             """)
     }
@@ -328,47 +418,62 @@ final class ConformanceRunnerTests: XCTestCase {
         XCTAssertTrue(ShownColor(Color(red: 251, green: 4, blue: 0, opacity: 251.0 / 255)).shows(red))
         XCTAssertFalse(ShownColor(Color(red: 250, green: 0, blue: 0)).shows(red))
         XCTAssertFalse(ShownColor(Color(red: 255, green: 0, blue: 5)).shows(red))
-        XCTAssertFalse(Session.shows(nil, red))
+        XCTAssertFalse(CaseHarness.shows(nil, red))
 
-        run([ConformanceCase("paints", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { s in
+        run([ConformanceCase("paints", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in
             s.expect(ShownColor(Color(red: 253, green: 0, blue: 0)), shows: red)
             s.expect(nil, shows: red, "on its outline")
         }], on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)]))
         XCTAssertEqual(failures, ["Nowhere · paints: \(red) expected, nothing came - on its outline"])
     }
 
+    /// A place stands within its tolerance only where each of its four numbers is a number within it: one a host
+    /// reads as not a number fails.
+    func testAPlaceWithANumberMissingFails() {
+        var said: [String] = []
+        let harness = CaseHarness(driver: RegisterOnly(realizing: []), case: "placed", report: { said.append($0.message) })
+        let place = Rect(x: 10, y: 20, width: 30, height: 40)
+        harness.expect(Rect(x: 10.5, y: 19.5, width: 30, height: 40.5), place, within: 1)
+        XCTAssertEqual(said, [])
+        for missing in [Rect(x: .nan, y: 20, width: 30, height: 40), Rect(x: 10, y: .nan, width: 30, height: 40),
+                        Rect(x: 10, y: 20, width: .nan, height: 40), Rect(x: 10, y: 20, width: 30, height: .nan)] {
+            harness.expect(missing, place, within: 1)
+        }
+        XCTAssertEqual(said.count, 4)
+    }
+
     /// What a driver cannot do is a failure unless the driver says why it cannot; where it says why, the members stay
     /// empty with its words.
     func testADriverThatCannotSaysWhyOrFails() {
         let driver = RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)])
-        let cannot = ConformanceCase("reads", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { _ in
-            throw DriverCannot("read isOn of Switch")
+        let cannot = ConformanceCase("reads", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in
+            throw DriverCannot("read isOn of Toggle")
         }
 
         run([cannot], on: driver)
-        XCTAssertEqual(failures, ["Nowhere · reads: the driver cannot read isOn of Switch, and says nothing of why"])
+        XCTAssertEqual(failures, ["Nowhere · reads: the driver cannot read isOn of Toggle, and says nothing of why"])
 
         failures = []
         lines = []
-        driver.cannot = ["read isOn of Switch": "The toolkit keeps it."]
+        driver.cannot = ["read isOn of Toggle": "The toolkit keeps it."]
         let verdicts = run([cannot], on: driver)
         XCTAssertEqual(failures, [])
         XCTAssertEqual(lines, [
-            "Conformance Nowhere · Handed/reads: cannot read isOn of Switch - The toolkit keeps it.",
+            "Conformance Nowhere · Handed/reads: cannot read isOn of Toggle - The toolkit keeps it.",
         ])
-        XCTAssertEqual(HostVerdict.text(verdicts), "Switch.isOn: cannot read isOn of Switch - The toolkit keeps it.\n")
+        XCTAssertEqual(HostVerdict.text(verdicts), "Toggle.isOn: cannot read isOn of Toggle - The toolkit keeps it.\n")
     }
 
     /// A driver may say why for what it lists nowhere: the case says it, and each member it covers is empty with it.
     func testADriverSaysWhyForWhatItHasNoPathFor() {
         let driver = RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)])
         driver.otherwise = "No path yet."
-        let verdicts = run([ConformanceCase("reads", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { _ in
-            throw DriverCannot("read isOn of Switch")
+        let verdicts = run([ConformanceCase("reads", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in
+            throw DriverCannot("read isOn of Toggle")
         }], on: driver)
 
         XCTAssertEqual(failures, [])
-        XCTAssertEqual(HostVerdict.text(verdicts), "Switch.isOn: cannot read isOn of Switch - No path yet.\n")
+        XCTAssertEqual(HostVerdict.text(verdicts), "Toggle.isOn: cannot read isOn of Toggle - No path yet.\n")
     }
 
     /// A case needing what the platform holds nothing of does not apply there: another case's verdict on a member
@@ -376,27 +481,47 @@ final class ConformanceRunnerTests: XCTestCase {
     /// read says so.
     func testACaseThePlatformHoldsNothingForDoesNotApply() {
         let driver = RegisterOnly(realizing: [.complete(ToggleElementContract.isOn), .complete(ToggleElementContract.toggled)])
-        driver.platformHasNone = ["read isOn of Switch": "The toolkit keeps no such value; its effect proves it."]
+        driver.platformHasNone = ["read isOn of Toggle": "The toolkit keeps no such value; its effect proves it."]
         let verdicts = run([
-            ConformanceCase("reads", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self), Covered(ToggleElementContract.toggled, on: SwitchContract.self)]) { _ in
-                throw DriverCannot("read isOn of Switch")
+            ConformanceCase("reads", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self), VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)]) { _ in
+                throw DriverCannot("read isOn of Toggle")
             },
-            ConformanceCase("sees", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { _ in },
+            ConformanceCase("sees", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in },
         ], on: driver)
 
         XCTAssertEqual(failures, [])
         XCTAssertEqual(HostVerdict.text(verdicts), """
-            Switch.isOn: ✅
-            Switch.toggled: does not apply - read isOn of Switch - The toolkit keeps no such value; its effect proves it.
+            Toggle.isOn: ✅
+            Toggle.toggled: does not apply - read isOn of Toggle - The toolkit keeps no such value; its effect proves it.
 
             """)
 
         let said = run([
-            ConformanceCase("marks", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { _ in
+            ConformanceCase("marks", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in
                 throw DriverCannot("read a level", because: "The toolkit marks no level.")
             },
-            ConformanceCase("sees", proves: [Covered(ToggleElementContract.isOn, on: SwitchContract.self)]) { _ in },
+            ConformanceCase("sees", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in },
         ], on: driver)
-        XCTAssertEqual(HostVerdict.text(said), "Switch.isOn: ✅\n")
+        XCTAssertEqual(HostVerdict.text(said), "Toggle.isOn: ✅\n")
+    }
+
+    /// A CASE NEEDING WHAT THE HOST NEVER HAS DOES NOT APPLY THERE: it waits for nothing that will come, and gives way to
+    /// any other case of the same member.
+    func testACaseNeedingAMemberNeverHadDoesNotApply() {
+        let toggled = VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)
+        let isOn = VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)
+        let driver = RegisterOnly(realizing: [
+            .complete(ToggleElementContract.isOn), .complete(ToggleElementContract.toggled),
+            .notPlanned(StepperContract.step, reason: "No steps here."),
+        ])
+        let verdicts = run([
+            ConformanceCase("steps", proves: [isOn, toggled], needs: [VerdictSubject(StepperContract.step)]) { _ in },
+            ConformanceCase("reads", proves: [isOn]) { _ in },
+        ], on: driver)
+        XCTAssertEqual(HostVerdict.text(verdicts), """
+            Toggle.isOn: ✅
+            Toggle.toggled: does not apply - its case covers Stepper.step too, which this host never has
+
+            """)
     }
 }

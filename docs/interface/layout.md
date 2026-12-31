@@ -1,1287 +1,581 @@
 # Layout
 
-StateUI describes layout intent and keeps the resulting tree identities. A
-native host measures and arranges native controls. Swift owns the semantic
-rules that must stay identical across hosts; the host owns integration with its
-toolkit's measurement and display cycle.
+Choose the container by how its views relate to one another. Its page has its
+forms and examples; this chapter has what containers share: how a view gets
+its size, what happens when the room runs out, and how one arrangement follows
+a room that changes.
 
-The declared primitive vocabulary is deliberately small: vertical and
-horizontal stacks, `Grid`, `ZStack`, `ScrollView`, and ordinary view
-sizing and alignment. More specialized arrangements are composed
-from these or implemented once as StateUI-authored layout. A primitive is
-usable on a platform only when its row and required members are checked in the
-platform matrix.
-
-## Size, margin, padding, and alignment
-
-Every eligible view can state requested, minimum, and maximum dimensions:
-
-```swift
-Text("Summary")
-    .width(240)
-    .minimumHeight(44)
-    .horizontalAlignment(.center)
-    .verticalAlignment(.start)
-    .margin(horizontal: 16, vertical: 8)
-```
-
-A request is input to measurement, not a promise that the platform has that
-much room. Minimum and maximum values bound the request. The enclosing layout
-still decides the final rectangle.
-
-`margin` is outside a view. `padding` is inside controls and containers that
-own content padding. `Insets` can be supplied as one value, horizontal and
-vertical values, or four edges. `horizontalAlignment` and `verticalAlignment`
-express start, center, end, or fill behavior in the slot assigned by the
-parent.
-
-An explicit size wins over `.fill`: a view with a `width` keeps that width,
-held within its own minimum and maximum and the room its slot has, even in a
-slot that would stretch it. A filling view that stops short of its slot,
-because of an explicit size or a maximum, stands in the middle of the slot.
-Without either, `.fill` takes the whole slot.
-
-Down a row, `.firstBaseline` rests a view's first line of words on one line
-with the row's other views aligned so - a label and a value of other sizes
-read as one line; a view with no words rests its foot there, and a stack its
-first child's line. Anywhere else - across a column, and as a
-`horizontalAlignment` - it is the near edge, as `.start`:
-
-```swift
-HStack {
-    Text("Total")
-        .fontSize(13)
-        .verticalAlignment(.firstBaseline)
-    Text("€120")
-        .fontSize(34)
-        .verticalAlignment(.firstBaseline)
-}
-.spacing(8)
-```
-
-`layoutDirection` lays a view and everything under it out right to left or
-left to right: a row fills from the right, a view aligned to `.start` stands
-at the right, a grid's first column is the rightmost, a `GalleryView`'s cards
-stand in the mirror, and padding and margins swap sides. A view left at
-`.inherited`, the default, takes its parent's direction, and the top of the
-tree the direction the user's language is written in. A transform, a drawing
-and a `MotionLayout` keep the shape they are written in, unless the layout
-says `.mirrorsRightToLeft(true)` ([a motion layout](#a-motion-layout)). `zIndex` orders the overlapping children of a `Grid` or a
-`ZStack` without changing their places: a higher one is drawn over a lower
-one, and children of the same `zIndex` in the order they are written.
-
-## Visual transforms
-
-`ViewTransform` is one ordered value for planar movement, turning, and sizing.
-It is applied about the view's pivot - its center unless `pivotX`/`pivotY`
-say otherwise - after layout has assigned the view's rectangle, so it changes
-the drawing without changing measurement or arrangement:
-
-```swift
-Rectangle()
-    .fill(.cornflowerBlue)
-    .width(80)
-    .height(80)
-    .transform(.rotate(15).scale(1.1).translate(20, 0))
-```
-
-Read a chain from left to right. Every operation acts after everything written
-before it. Consequently, `.rotate(45).translate(100, 0)` turns the view and
-then moves it right in parent coordinates, while
-`.translate(100, 0).rotate(45)` also rotates the earlier displacement.
-
-| Operation | Meaning |
+| You want | Write |
 | --- | --- |
-| `translate(x, y)` | moves in device-independent units |
-| `rotate(degrees)` | turns clockwise in the screen plane |
-| `scale(factor)` | scales both axes about the center |
-| `scaleX(factor)`, `scaleY(factor)` | scales one axis |
-| `turn(degrees)`, `tilt(degrees)` | draws a deterministic flat view of a vertical or horizontal turn - not `.rotationY`/`.rotationX`, the platform's own three-dimensional turn |
-| `skew(x, y)` | adds an ordered shear to the transform matrix |
+| views side by side, or one under another | [`HStack`, `VStack`](../controls/Stack.md) |
+| a row that goes on in the next line | `.wraps(true)` on the [stack](../controls/Stack.md#onto-the-next-line), and `.layoutBodies(.followsLayout())` for its cards to spring to their new lines as the window is resized |
+| labels and fields that line up; a bar, content and a footer | [`Grid`](../controls/Grid.md) |
+| a view over another: a badge, a shade | [`ZStack`](../controls/ZStack.md) |
+| content longer than the screen | [`ScrollView`](../controls/ScrollView.md); [`ItemsView`](../controls/ItemsView.md) for rows of data |
+| cards swiped one by one | [`CarouselView`](../controls/CarouselView.md) |
+| panels the user resizes | [`SplitView`](../controls/SplitView.md), and [Panels](split-views.md) for a whole window of them |
+| a list of places beside the page they open | [`SidebarView`](../controls/SidebarView.md) |
+| a header or a field that stays while the content scrolls | [`.safeAreaInset`](#insets-and-scroll-edges) |
+| room between views; a line; a ground of color or blur | [`Spacer`](../controls/Spacer.md); [`Separator`](../controls/Separator.md); [`Surface`](../controls/Surface.md) |
+| two columns in a wide window and one in a narrow one | [the same views, placed anew](#as-the-room-changes) |
+| a rule none of these has | [`Layout`](custom-layout.md) |
 
-The core composes the matrix before it reaches a host. A native view surface is
-represented by translation, planar rotation, and two scales. That preserves
-all such chains, but an ordered chain that genuinely contains shear—such as a
-one-axis scale after an earlier rotation—keeps its move, rotation, and sizes
-while omitting the slant. `turn` and `tilt` are flat projections rather than
-platform camera transforms, and stop shrinking at a right angle.
+## How a view gets its size
 
-Shapes accept the same value through `geometryTransform`. A shape is redrawn
-from the full matrix in its own coordinate system, so `skew` is preserved
-there. This is distinct from `transform`, which moves the already drawn view
-about its center.
-
-Transforms are visual, not layout. They do not produce frame reports; changing
-an animated layout property such as `width` does because it changes the
-settled rectangle. Host support for transform member groups remains explicit
-in the [platform matrix](../platform-contract.md#shared-view-members).
-
-## Stacks
-
-`VStack` and `HStack` are the two stack layouts:
+A container gives each of its views a slot: a stack its whole breadth, a grid
+the cell, a `ZStack` all of its room. **A view fills its slot unless it says
+otherwise.** So a button in a `VStack` is as wide as the column. Aligned, it
+takes its own size and goes where you say:
 
 ```swift
+@State var count = 0
+
 VStack {
-    Text("Account")
-
-    HStack {
-        Button("Cancel")
-        Button("Save")
-    }
-    .spacing(8)
-}
-.spacing(16)
-.padding(24)
-```
-
-A row with less room than its children need takes it from its words: a
-button, a toggle or a picture keeps its width, and the labels share what the
-others leave in proportion to their natural widths - wrapping to it, or
-ending where the room does when kept to `.maximumLines(1)`. A label that
-states its own width keeps it.
-
-A row told `.wraps(true)` goes on onto a further line instead: each line
-holds as many children as its room takes at their natural widths, at least
-one, and the lines stand `.rowSpacing` apart, the spacing between children
-on a line staying `.spacing`. `.lineAlignment(_:)` says where a line shorter
-than the row stands - at its start unless said, `.center`, or `.end`:
-
-```swift
-struct Tags: View {
-    let tags = ["Swift", "Layout", "State", "Motion", "Journey", "Native"]
-
-    var body: some View {
-        HStack {
-            ForEach(tags, id: \.self) { tag in
-                Text(tag)
-                    .padding(horizontal: 10, vertical: 4)
-                    .background(.lightGray)
-            }
-        }
-        .wraps(true)
-        .lineAlignment(.center)
-        .spacing(8)
-        .rowSpacing(8)
-    }
-}
-```
-
-Each line is a row of its own: a space takes what its line leaves, and
-children aligned `.firstBaseline` rest on their line's baseline. Only a row
-wraps; a column grows as tall as its children need.
-
-The content closure is retained and described when the differ asks for the
-container's children. A state read inside that closure belongs to the
-container's description scope, which can keep invalidation narrower than a
-read in an outer composed view.
-
-### Space, Fill and Separator
-
-A `Space` pushes: it takes the room its stack's other children leave along
-the stack's axis, shared alike when there are several. A `Separator` is the
-platform's own separator line, drawn across its stack:
-
-```swift
-VStack {
-    HStack {
-        Text("Draft")
-        Space()
-        Button("Send")
-    }
-
-    Separator()
-
-    Text("Sent a minute ago")
+    Button("As wide as the column") { count += 1 }
+    Button("As wide as its words") { count += 1 }
+        .alignment(horizontal: .start)
+    Button("Exactly 240 wide") { count += 1 }
+        .width(240)
+        .alignment(horizontal: .start)
+    Text("Pressed \(count) times")
 }
 .spacing(8)
 .padding(16)
 ```
 
-A space asks for no room of its own, so a stack only as long as its children
-leaves it none; a space given a length along the axis - `.width(12)` in an
-`HStack` - is a gap of exactly that length, and `.minimumWidth` or
-`.maximumWidth` bound one that grows. A line between a menu's entries is a
-`MenuSeparator`.
+| Modifier | Says | Unless said |
+| --- | --- | --- |
+| `.alignment(horizontal:)` | across the slot: `.start`, `.center`, `.end`, at the view's own width, or `.fill` | `.fill`; a `Link` is at its words, at the start |
+| `.alignment(vertical:)` | down the slot: `.top`, `.center`, `.bottom`, `.firstBaseline` in a row, or `.fill` | `.fill` |
+| `.width`, `.height` | exactly that much, within the bounds below and the slot | what the content needs, or the slot |
+| `.minimumWidth`, `.maximumWidth`, `.minimumHeight`, `.maximumHeight` | the bounds; where they contradict, the least wins | none |
+| `.margin` | room outside the view, between it and its neighbors | 0 |
+| `.padding` | room inside the view's box, around what it holds: a container, a button, a text | 0; a button's is the platform's |
+| `.spacing` on a stack, `.rowSpacing` and `.columnSpacing` on a grid | room between children | 0 |
 
-A `Fill` takes the room it is offered: in a `ZStack`, a grid's cell or a page
-the whole room, across a stack its breadth - and along a stack only the length
-it states. It is made of what its initializer gives it - a color, a gradient,
-a blur or glass (*Materials*, in *Styles and drawing*) - in its box's shape,
-outlined where it says so. A space is room too, and is drawn alike:
+Three rules decide what the table leaves open:
+
+- **A stated size beats filling.** A view with a `.width` keeps it in a wider
+  slot and is in the middle, unless it says `.alignment(horizontal:)` too.
+- **Along a stack nothing fills but a `Spacer`.** Each child has the length it
+  needs. A row or a column that should take what is left goes in a `.fill`
+  row or column of a [`Grid`](../controls/Grid.md).
+- **Margin or padding.** Padding is inside the background and takes the user's
+  tap; margin is outside both.
 
 ```swift
+@State var opened = 0
+
 VStack {
-    Text("Inbox")
-    Fill(.gray)
-        .height(1)
-    Space()
-        .background(.cornflowerBlue)
-    Text("Archive")
+    Text("Report").font(.headline)
+    Text("Opened \(opened) times")
 }
-.height(200)
-
-ZStack {
-    Text("Behind the glass")
-    Fill(.glass(.clear))
-        .shape(.capsule)
-        .stroke(.white)
-    Text("Over it")
-}
-.height(120)
+.padding(16)          // inside the gray card, and part of what is tapped
+.background(.lightGray)
+.shape(.roundedRectangle(12))
+.margin(16)           // between the card and its neighbors
+.onTapped { opened += 1 }
 ```
 
-`Fill(.gray).height(1)` is a rule; a fill stating no length along a stack
-stands none long there, while the blue space takes the rest. What a fill is
-made of is its background, so a later `.background` replaces it. `Fill()` is
-clear and still takes the user's touch, a region for a gesture. A figure - its
-line dashed or joined, its corners rounded one by one - is a shape: a
-`Rectangle`, a `Capsule`, a `Path`.
+On the Web a view is no shorter than its padding, so a padded view with
+`.height(0)` still shows.
 
-## Grid
+## When it does not look as you meant
 
-A grid owns row and column definitions; each child states its cell and spans:
+| You see | Because | Write |
+| --- | --- | --- |
+| a button or a field as wide as the page | it fills its slot | `.alignment(horizontal: .start)`, or a `.width` |
+| a `ScrollView` that does not scroll | in a `VStack` it is as tall as its content | a `.fill` row of a `Grid`, or a `.height` |
+| a list that is not there, and `[EMPTY_VIEWPORT]` in the log | a list has no height of its own | the same |
+| a `Rectangle` or a `Surface` that is not there | it has no length of its own along a stack | `.height` in a column, `.width` in a row |
+| a `Spacer` that pushes nothing | its row is only as wide as its children, because the row is aligned | leave the row filling, or give it a `.width` |
+| two children of a `Grid` one on the other | a child that names no cell goes in the first | `.gridRow`, `.gridColumn` |
+| a `Grid` whose rows share its height | a row nobody defines is a `.fill` | `.rows(.automatic(count: 2))` |
+| a view with a `.width` in the middle of its column | a stated size stops short of the slot, and is in its middle | `.alignment(horizontal: .start)` |
+| a strip of another color above a header, behind the status bar | content is clear of what covers the page: [the safe area](#a-pages-safe-area) | `.pageBackground`, or `.ignoresSafeArea(.top)` |
+
+To see the slots, give the container and its children a `.background` of
+different colors. In a test, [`frame()`](testing.md#test-a-measured-page)
+answers where a view is in a stack, a `ZStack` or a `Layout`; of a grid's
+child ask the cell, `try field.expect(ViewContract.gridRow, 1)`.
+
+## A row with too little room
+
+A row gives up its room in one order, so you can tell what the user will see:
+
+1. **Spacers** shrink first, each to its `.minimumWidth`.
+2. **Texts** share what is left, in proportion to their widths, and wrap.
+   `.maximumLines(1)` ends a text with an ellipsis instead. A text with a
+   `.width` of its own gives nothing up.
+3. **Buttons, pictures and fields** keep their width. If they alone are wider
+   than the row, they run past its end.
 
 ```swift
-@State var name = ""
+@State var kept = false
 
-Grid {
-    Text("Name")
-
-    TextField($name)
-        .gridColumn(1)
-
-    Button("Save")
-        .gridRow(1)
-        .gridColumnSpan(2)
+HStack {
+    Image(.star).width(24).height(24)
+    Text("A long title that gives way to the button beside it").maximumLines(1)
+    Spacer()
+    Button(kept ? "Kept" : "Keep") { kept.toggle() }
 }
-.rows(.automatic, .fill)
-.columns(.automatic, .fill)
-.rowSpacing(8)
-.columnSpacing(12)
+.spacing(8)
+.width(260)
 ```
 
-`GridLength` has four useful spellings:
+A row that may end in the third case wraps, `.wraps(true)`, or turns into a
+column ([as the room changes](#as-the-room-changes)). A column gives nothing
+up: children taller than its room run past the bottom, so put it in a
+[`ScrollView`](../controls/ScrollView.md).
 
-| Value | Meaning |
+## As the room changes
+
+Choose the smallest part of the view that needs to change. Decide which
+dimensions its parent can give it before the content exists.
+
+| You want | Write | What must come from the parent |
+| --- | --- | --- |
+| Keep the same fields and move them between cells | `Grid` with `.columns(byWidth:)` and cell rules | The grid's inner width |
+| Choose content by width, including in an automatic row | `Adaptive(byWidth: rule)` | Width only |
+| Choose content by height, including in an automatic column | `Adaptive(byHeight: rule)` | Height only |
+| Choose a variant from both dimensions | `Adaptive { size in … } content: { … }` | Width and height |
+| Size a drawing or panel to an exact measurement, or read its position | [`GeometryReader`](frame-readings.md#content-built-from-its-own-size) | The space you read |
+| Select a value in ordinary Swift code | `rule.value(at: input)` | No view required |
+
+A local panel can be narrow in a wide window. Use the space given to the
+view itself. Changing a sidebar or showing the keyboard may change that space
+without any change in device orientation.
+
+### Move the same views in a grid
+
+The parent allocates space to the grid. The grid subtracts its own leading
+and trailing padding. It supplies **that inner width** to each `byWidth:`
+rule during layout. This includes `.rows(byWidth:)` and the cell modifiers.
+You provide the rule. The grid supplies the number, so there is no need to
+measure the window or keep a width in state.
+
+You define both possible answers in `let sideBySide = Thresholds(false).from(480, true)`.
+The constant holds the rule throughout the life of this layout. No event
+ever assigns a Boolean to it.
+
+The closure passed to `map` returns one `Int` each time it runs. It receives
+the base value `false` first and returns 1. Then it receives `true` for the
+threshold at 480 and returns 0. The whole `map` call returns a
+`Thresholds<Int>` containing both answers.
+
+```swift
+let sideBySide: Thresholds<Bool> = Thresholds(false).from(480, true)
+let secondRow: Thresholds<Int> = sideBySide.map { across in
+    across ? 0 : 1
+}
+let sameRule: Thresholds<Int> = Thresholds(1).from(480, 0)
+assert(secondRow == sameRule)
+assert(secondRow.value(at: 479) == 1)
+assert(secondRow.value(at: 480) == 0)
+```
+
+Each call to `value(at:)` returns a single `Int`. In a grid,
+`.gridRow(byWidth: secondRow)` lets the grid perform that lookup at its
+inner width. Resizing reuses the converted values.
+The form below derives all four settings from one decision.
+
+```swift
+struct NameForm: View {
+    @State private var first = ""
+    @State private var last = ""
+
+    var body: some View {
+        let sideBySide = Thresholds(false).from(480, true)
+        Grid {
+            TextField($first).placeholder("First name")
+            TextField($last).placeholder("Last name")
+                .gridRow(byWidth: sideBySide.map { across in across ? 0 : 1 })
+                .gridColumn(byWidth: sideBySide.map { across in across ? 1 : 0 })
+        }
+        .rows(byWidth: sideBySide.map { across in [.automatic(count: across ? 1 : 2)] })
+        .columns(byWidth: sideBySide.map { across in [.fill(count: across ? 2 : 1)] })
+        .rowSpacing(8)
+        .columnSpacing(8)
+        .padding(10)
+    }
+}
+```
+
+Try changing the space you give `NameForm()` from `.width(499)` to
+`.width(500)`. The first field starts at row 0, column 0 in either case.
+
+| Grid width | Inner width | `across` | Second field | Tracks |
+| --- | --- | --- | --- | --- |
+| 499 | 479 | `false` | row 1, column 0 | two rows, one column |
+| 500 | 480 | `true` | row 0, column 1 | one row, two columns |
+
+The 8-point gap separates tracks after the choice. It does not change
+the 480-point threshold. Each form in Gallery's **Grid** example gets its
+width from its own slider through `.width(width)`.
+
+The two fields are the same views before and after, so the one being typed in
+keeps its words, its caret and the keyboard. Two branches would make new ones:
+
+```swift
+struct Broken: View {
+    let narrow: Bool
+    @State private var name = ""
+
+    var body: some View {
+        // Turning the phone replaces the field, and the keyboard closes.
+        if narrow {
+            VStack { TextField($name) }
+        } else {
+            HStack { TextField($name) }
+        }
+    }
+}
+```
+
+| What changes | Write |
 | --- | --- |
-| `.fixed(100)` | 100 device-independent units |
-| `.automatic` | enough room for measured content |
-| `.fill` | one share of remaining room |
-| `.proportional(2)` | two shares of remaining room |
+| only the axis | one `Stack(narrow ? .vertical : .horizontal)` |
+| the number of columns, a view's cell | a `Grid`, as above |
+| how many buttons fit in a row | `.wraps(true)`: nothing to read |
+| a long form or a short one of the same control | [a `Layout` that shows one of its children](custom-layout.md#show-one-of-several-forms) |
+| a rule worked out from what the views measure | [a `Layout` that measures](custom-layout.md#a-layout-that-measures) |
+| the parent a view is in | [an identity scope](#identity-across-layouts) |
 
-Rows or columns alike are written once, with their count:
-`.rows(.fill, .automatic(count: 2), .fill(count: 5), .fixed(80))` is nine rows, and
-`.columns(.fill(count: 4))` four equal columns. Each spelling takes `count:`,
-and each is a `GridTracks`: a run of tracks as long as one `GridLength` says.
+### Choose a value with Thresholds
 
-A grid's own width, where its room does not decide it, is the least at which
-every child fits its cell - a child spanning several tracks asks its room of
-all of them - with each proportional track at its share: shares stand as
-written, and words that fit in their cell stand on one line.
-
-An omitted row or column is zero. An omitted span is one. Several children may
-occupy the same cell; they overlap and `zIndex` decides drawing order.
-
-Grid definitions are data. Changing a definition keeps child identities and
-rearranges the existing controls, and each child rectangle travels to its new
-place under the grid's layout motion rather than being described frame by
-frame - see [Motion and journeys](../concepts/motion-and-journeys.md).
-
-## Layers
-
-`ZStack` lays its children one over another. Each child stands in its area -
-the whole room within the stack's padding, or the rectangle it names with
-`.area` - by its own alignments, as in any layout:
+`Thresholds` pairs numeric lower bounds with values of one type. It works
+independently of layout. The base applies below the first threshold.
+The greatest bound less than or equal to the input wins. Bounds can be
+negative. You can add them in any order. Repeating a bound replaces its
+value. A nonfinite bound is ignored and a nonfinite input selects the base.
 
 ```swift
-ZStack {
-    Rectangle()
-        .fill(.cornflowerBlue)
+let conditions = Thresholds("Freezing")
+    .from(-5, "Cold")
+    .from(15, "Mild")
+    .from(25, "Warm")
 
-    Text("Bottom right")
-        .horizontalAlignment(.end)
-        .verticalAlignment(.end)
-
-    Rectangle()
-        .fill(.orange)
-        .area(.proportional(Rect(0.5, 0, 0.5, 1)))
-}
-.height(240)
+let label = conditions.value(at: -5)  // "Cold"
+let lengths = conditions.map { $0.count }
 ```
 
-`.absolute(_:)` names an area by a `Rect` in device-independent units
-from the top left of the room inside the stack's padding;
-`.proportional(_:)` names one by a `Rect` in fractions of that room, so
-`.proportional(Rect(0.5, 0, 0.5, 1))` is its right half whatever the stack's size
-(left to right; a right-to-left stack mirrors the area, so there it is the
-left half). A child fills its area unless its size or alignment says otherwise. A later
-child is drawn over an earlier one, and `zIndex` reorders them without moving
-anything. The stack needs the room its neediest child needs at its natural
-size.
+`map` transforms the base and each result once, preserving the thresholds.
+For a grid, an unbounded width proposal uses the base. Placement uses the
+actual inner width.
 
-Layers are for overlays, badges and externally calculated positions. They are
-not a reason to reproduce ordinary stack or grid behavior in application code.
-A badge over a view is a ZStack of the view and the badge aligned to a
-corner; a picture behind words is a ZStack with the picture first. Either
-counts towards the stack's room, so a badge or a picture larger than the view
-makes the stack larger - give it a size, or keep it smaller. What stays over
-every page of a window is declared with `.overlays { }` on the window's page
-([Over every page](navigation-and-presentation.md#over-every-page)).
+### Choose content with Adaptive
+
+Start with the dimension that decides. The width rule below can build a
+heading before its row has a height. The height rule can build a caption
+before its column has a width. The last example needs both dimensions.
+Keep its selector pure. Return an equatable, sendable variant and build
+the views in `content:`.
+
+```swift
+struct ForecastHeading: View {
+    private static let hours = Thresholds(6).from(640, 8).from(1100, 12)
+
+    var body: some View {
+        Adaptive(byWidth: Self.hours) { count in
+            Text("Forecast for the next \(count) hours")
+        }
+    }
+}
+
+struct PreviewCaption: View {
+    private static let lines = Thresholds("One line").from(44, "Up to two lines")
+
+    var body: some View {
+        Adaptive(byHeight: Self.lines) { caption in
+            Text(caption)
+        }
+    }
+}
+
+struct PackingSummary: View {
+    private enum Layout: Sendable {
+        case phone, medium, wide, compactLandscape
+        static let widths = Thresholds(Self.phone).from(540, .medium).from(768, .wide)
+    }
+
+    var body: some View {
+        Adaptive { size in
+            if size.width >= 580 && size.height <= 470 {
+                return Layout.compactLandscape
+            }
+            return Layout.widths.value(at: size.width)
+        } content: { layout in
+            Text(layout == .compactLandscape ? "4 of 7" : "4 of 7 items packed")
+        }
+    }
+}
+```
+
+- At width 639 the heading says 6 hours. At 640 it says 8. At 800 the choice
+  is still 8, so resizing alone does not rebuild the content.
+- At height 43 the caption says “One line”. At 44 it says “Up to two lines”.
+  Changing only the width leaves that choice alone.
+- Give the summary a width of 600 and change its height from 480 to 460.
+  The short count appears. The explicit test runs before the width rule.
+  At exactly 580 × 470 the short count still wins.
+
+### First measurement and state
+
+The first choice waits for a finite, positive value on each required axis.
+A width rule accepts a zero height. A height rule accepts a zero width.
+The two-dimensional selector receives a `Size` only when both dimensions
+are positive. Putting `if size.height > 0` inside it cannot start an empty
+automatic row. After the first choice, the last variant stays while a
+required dimension is unavailable.
+
+If a dimension depends on the very content being selected, the container
+can stay empty or alternate between two layouts. In a debug build,
+`EMPTY_VIEWPORT` names a missing dimension when one side has room and the
+first choice is still waiting. Give the missing side an independent size
+or use the single-axis rule for the available side. A collapsed 0 × 0
+container waits quietly. For a vertically scrolling form, choose by
+width inside the scroller or put a two-dimensional choice around the
+scroller, where the parent supplies its height.
+
+Changing a rule rechecks the local measurement. A resize within the same
+variant preserves the existing content. A different branch in the view
+builder has its own identity. Keep editors on one builder path and change
+their grid cells to retain text, focus and selection. Use `GeometryReader`
+for an exact dimension such as the height of a panel that fills its
+column. A threshold describes a range and cannot supply that measurement.
+
+In Gallery, open **Grid**, type a city and resize each form independently.
+The width controls the columns. The preview height controls the caption.
+The city preview requires both. Shrink the preview and expand it again.
+The field and the restored preview should still contain the same city.
+
+## How children come onto their places
+
+When you change what a stack, a grid or a `ZStack` holds - a row added, a size
+written anew - its children travel to their new places under the container's
+`.motionLaw(_:)`. When the room itself changes - a window resized - they are
+in their new places at once, so nothing trails the user's hand.
+
+`.layoutBodies(_:)` gives every child a spring of its own instead, and
+`.layoutBody(_:)` gives one to a single child, which wins:
+
+```swift
+struct Rows: View {
+    @State private var rows = ["Inbox", "Drafts", "Sent"]
+    @State private var added = 0
+
+    var body: some View {
+        VStack {
+            ForEach(rows) { row in
+                Text(row)
+            }
+            Button("Add", action: add)
+                .layoutBody(.none)
+        }
+        .layoutBodies(.onChange(response: .milliseconds(320), damping: 0.7))
+    }
+
+    private func add() {
+        added += 1
+        rows.insert("New \(added)", at: 0)
+    }
+}
+```
+
+| `LayoutBody` | The child |
+| --- | --- |
+| `.onChange(response:damping:)` | springs onto its new place when you change the layout |
+| `.followsLayout(response:damping:)` | does that, and also lags behind a place that keeps moving, as a neighbor grows |
+| `.none` | takes its new place at once |
+
+Both springs take 300 milliseconds and never pass the place unless you say
+otherwise; a `damping` under 1 passes it and comes back. Where the user asks
+for less motion, every child takes its place at once. How a child fades in as it
+joins, and out as it goes, is its
+[transition](../concepts/motion-and-channels.md#a-view-that-comes-and-goes).
 
 ## Scrolling
 
-`ScrollView` owns one viewport and describes all descendants it contains:
+| The content | Write |
+| --- | --- |
+| a page of text, a form, a few screens of anything | [`ScrollView`](../controls/ScrollView.md): it builds all of it at once |
+| rows of data, any number | [`ItemsView`](../controls/ItemsView.md): it builds what is near the screen |
+| cards, one in front | [`CarouselView`](../controls/CarouselView.md) |
+| cards along a path of your own | a [`Layout`](custom-layout.md#let-the-hand-move-it) moved by the hand |
+
+A scroller may go in another when they move different ways. The hand's first
+direction decides: across, the inner row moves; down, the page does.
 
 ```swift
-@State var offset = Point.zero
-
 ScrollView {
     VStack {
-        ForEach(1...100) { row in
-            Text("Row \(row)")
+        Text("New").font(.headline)
+        ScrollView {
+            HStack {
+                ForEach(1...12) { Text("Cover \($0)").width(120).height(80) }
+            }
+            .spacing(12)
         }
+        .orientations(.horizontal)
+
+        Text("All").font(.headline)
+        ForEach(1...40) { Text("Title \($0)") }
     }
+    .spacing(8)
+    .padding(16)
 }
-.scrollOffset($offset)
-.verticalScrollIndicator(.automatic)
 ```
 
-The `Point` binding is two-way. A program write moves the viewport; native
-scrolling reports the standing offset into the same state. The state walks a
-journey: `offset` is its destination and `$offset.journey.value` where the
-viewport stands this frame.
+Two scrollers that move the same way fight for the hand. Give the inner one a
+`.height` if it must be there, or make both one list with
+[sections](../controls/ItemsView.md#sections-a-header-nothing-to-show).
 
-Where a scroller comes to rest is the platform's, with the platform's own
-deceleration. `onScrollStopped` runs once a movement has ended, and a write to
-the offset from there carries the viewport on to a resting place of the
-author's own:
+## A page's safe area
+
+A page has a safe area: the part no bar, notch, keyboard or home indicator
+covers. A page's content is in it by itself. What the user sees runs from
+the window's edge inward in this order:
+
+```text
+the platform's own: the status bar, a notch, the home indicator, the keyboard
+  the page's bars: its title and actions, the tabs, the bar at its foot
+    the insets, the one written last outermost
+      the content
+```
+
+So most pages write nothing. One color behind all of it, bars included, is
+`.pageBackground`. Rows that scroll under the bars, and what
+`.ignoresSafeArea` takes and where it does nothing, are on
+[SafeAreaElement](../controls/tiers/SafeAreaElement.md). A colored header up to
+the top edge needs both halves: the page's outermost view goes under the
+notch, and the header's padding brings its words down again.
 
 ```swift
-@State private var offset = Point(0, 0)
-let cards = Text("Cards")
+struct Profile: View {
+    var body: some View {
+        Grid {
+            VStack {
+                Text("Ada Lovelace").font(.title).textColor(.white)
+            }
+            .padding(start: 20, top: 72, end: 20, bottom: 20)
+            .background(.steelBlue)
 
-ScrollView { cards }
-    .axes(.horizontal)
-    .scrollOffset($offset)
-    .onScrollStopped {
-        let card = ($offset.journey.value.x / 320).rounded()
-        offset = Point(card * 320, 0)
+            ScrollView {
+                VStack { ForEach(1...30) { Text("Note \($0)") } }
+                    .spacing(8)
+                    .padding(20)
+            }
+            .gridRow(1)
+        }
+        .rows(.automatic, .fill)
+        .ignoresSafeArea(.top)
     }
+}
 ```
 
-The write is a destination, so the host carries the viewport there from where
-it stands.
+The list still stops clear of the home indicator: only the top was given up. A
+desktop window with nothing over its content is safe to its edges, so there
+`.ignoresSafeArea` changes nothing and only the padding shows.
 
-A scroller must own a bounded viewport. Putting it in a parent that measures
-it to the full content length leaves nothing to scroll. Avoid nesting two
-scrollers in the same direction unless the inner viewport independently owns
-that gesture and size.
+## Insets and scroll edges
 
-Orthogonal nesting has one deterministic gesture rule: a one-axis scroller
-handles movement along its enabled axis and passes a dominant movement on its
-disabled axis to the nearest enclosing scroller. A horizontally overflowing
-code listing inside a vertical page therefore keeps horizontal input while the
-page continues moving under vertical input.
-
-`ScrollView` is eager. It is not a virtualized data collection.
-
-A layout whose views the hand moves without moving its content - a run of
-cards turned by a finger, a wheel or a trackpad, endless if need be - is a
-[motion layout](#a-motion-layout) whose axis the hand scrolls:
-`.axis(_:input:range:snaps:)` with `.scroll(_:)`.
-
-## Repeated content and collections
-
-`ForEach` expands application data into identified children:
+An inset puts a view along an edge of another, which keeps clear of it. The
+field at a page's foot, over the keyboard, is on
+[SafeAreaInset](../controls/SafeAreaInset.md), and how rows look as they pass
+under a bar or an inset on [ScrollEdge](../controls/ScrollEdge.md). What they
+add up to on one page:
 
 ```swift
-struct Item: Identifiable {
-    let id: Int
-    let title: String
-}
+struct Channel: View {
+    @State private var path: [Int] = []
+    @State private var draft = ""
+    @State private var messages = (1...30).map { "Message \($0)" }
 
-struct Row: View {
-    let item: Item
-    var body: some View { Text(item.title) }
-}
+    var body: some View {
+        NavigationStack($path) {
+            ScrollView {
+                VStack { ForEach(messages) { Text($0) } }
+                    .spacing(8)
+                    .padding(16)
+            }
+            .ignoresSafeArea(.all)          // rows run under the bar and both insets
+            .safeAreaInset(edge: .top) {    // under the page's bar
+                Text("3 people here").padding(8)
+            }
+            .safeAreaInset(edge: .bottom) { // on the keyboard while it shows
+                HStack {
+                    TextEditor($draft).growsWithText(true)
+                    Button("Send", action: send)
+                }
+                .spacing(8)
+                .padding(12)
+            }
+            .pageTitle("Channel")
+        } destination: { _ in
+            Text("")
+        }
+        .scrollEdge(.hard, at: .top)        // for every page of the stack
+    }
 
-let items = [Item(id: 1, title: "One"), Item(id: 2, title: "Two")]
-
-ForEach(items, id: \.id) { item in
-    Row(item: item)
+    private func send() {
+        messages.append("\(messages.count + 1): \(draft)")
+        draft = ""
+    }
 }
 ```
 
-Use it for finite content in stacks, grids and other view builders; a menu
-takes an array of items, and a `Canvas` drawing repeats with a plain `for`. A
-plain `for` is intentionally not accepted by `ViewBuilder`, because the
-builder must know stable identity rather than receiving only positions.
+| Choose | For |
+| --- | --- |
+| `.safeAreaInset` | any view of yours along an edge: a composer, a filter, a rail |
+| [`.toolbar(.bottom)`](toolbars-and-menus.md#toolbars) | buttons at the foot of a page, drawn by the platform |
+| a row of a `Grid` | a footer nothing scrolls under |
+| an [`Overlay`](../controls/Overlay.md) | what stays over every page of the window |
 
-Many items - more than a screen holds - belong in an `ItemsView`, which
-builds only the items the platform's own collection shows
-([Controls and input](controls-and-input.md#collections)).
+Written on the page, an inset belongs to that page. Written on the
+`NavigationStack` or the `TabView`, it goes around all of its pages and stays
+as they change.
+
+## Right to left
+
+`start` and `end` follow the direction the user's language is written in, and
+everything counted across turns with them: a row fills from the right, a grid's
+first column is the rightmost, padding, margins and an area of a `ZStack` swap
+sides, a carousel's next card comes from the left. You write nothing for it.
+
+Look at any view the other way round without changing your language:
+
+```swift
+HStack {
+    Image(.person).width(24).height(24)
+    Text("Ada")
+    Spacer()
+    Text("Online")
+}
+.spacing(8)
+.layoutDirection(.rightToLeft)
+```
+
+Transforms, drawings and a custom `Layout` keep their shape: a clock does not
+turn round. A layout that runs in reading order says
+[`.mirrorsRightToLeft(true)`](custom-layout.md#right-to-left).
+
+## Identity across layouts
+
+A view keeps its state, its caret and the keyboard while it stays in one
+parent. To move it to another - an editor from one panel to the next - reserve
+its ID on an ancestor of both with `.identityScope(keeping:)`:
+[Identity across layouts](composition-and-identity.md#identity-across-layouts).
 
 ## Frame readings
 
-Frame observation is opt-in. A view without a frame modifier creates no frame
-subscription. Any view can report its rectangle when that rectangle changes:
-
-```swift
-@State private var rect = Rect.zero
-@State private var windowRect = Rect.zero
-@State private var safeRect = Rect.zero
-
-Text("Measured")
-    .onFrameChanged { rect = $0 }
-    .onFrameChanged(in: .global) { windowRect = $0 }
-    .onFrameChanged(in: .safeArea) { safeRect = $0 }
-```
-
-There are three readings of the same native measurement:
-
-| Surface | Use |
-| --- | --- |
-| `.frame(into: $room)` | a one-way host feed of the parent-space rectangle into state |
-| `.onFrameChanged(in:)` | a handler run after layout for one selected coordinate space |
-| `GeometryReader` | local content rebuilt from its last measured rectangle |
-
-The frame feed is useful when an engine or authored layout needs the native
-rectangle without making a body read it:
-
-```swift
-@State private var room = Rect.zero
-@State private var columns = 1.0
-let tiles = Text("Tiles")
-
-Grid { tiles }
-    .frame(into: $room)
-    .engine(following: $room) { _ in columns = max((room.width / 240).rounded(.down), 1) }
-```
-
-Handing over `$room` is not a state read and therefore causes no body rebuild
-by itself. The host writes the standing parent-space rectangle into the state
-as it is handed over and again as the rectangle changes; an application write
-to that input feed does not set a native frame. A body
-that separately reads `room` still follows ordinary state invalidation, and an
-engine listing the state in `following:` wakes on the host write.
-
-The coordinate spaces are:
-
-| Space | Origin |
-| --- | --- |
-| `.parent` | the enclosing layout's content area |
-| `.global` | the current window |
-| `.safeArea` | window coordinates measured from the origin where this branch can safely place content |
-
-One host report carries the parent rectangle plus the same origin converted to
-global and safe-area coordinates. Every space reads where the layout placed
-the view: a transform - a move, a turn, a size, on the view or a layout above
-it - moves what is drawn, never the frame, in any space. Each modifier selects
-its own space and deduplicates independently. Thus an ancestor scroll can notify a `.global`
-listener while a `.parent` listener on the same view remains quiet.
-
-A subscribed view reports after its first layout and whenever any fact needed
-for the selected answer changes:
-
-- its own measured or arranged rectangle;
-- an ancestor's position;
-- an ancestor scroll that moves it relative to the window or safe area.
-
-The host coalesces a settled layout update, and StateUI suppresses an equal
-rectangle for each handler. A handler recreated by a body rebuild starts with
-no remembered rectangle and can therefore receive the standing value once
-again. A malformed frame payload is rejected rather than delivered as a
-partial rectangle.
-
-The handler runs as an ordinary StateUI event after layout. It may write state;
-such a write requests a later description. A handler that awaits names what a
-newer rectangle does while it runs: `.onFrameChanged(policy: .cancelPrevious) { frame
-in … }`. The
-report never changes layout by itself. A visual transform never reports,
-because it does not alter the layout rectangle; an animated layout property
-reports the rectangles that the host actually settles.
-
-`GeometryReader` owns the measured rectangle as its own state and rebuilds only
-its content from that value. A `CoordinateSpace` says what the rectangle is
-measured against - `.parent`, `.safeArea` or `.global` - as `.onFrameChanged(in:)`
-takes it too. Its closure runs once the first native frame report
-supplies the measured rectangle; until then the reader holds nothing:
-
-```swift
-GeometryReader { frame in
-    Text("\(Int(frame.width)) x \(Int(frame.height))")
-}
-```
-
-Use a reader when layout-derived content belongs locally. Use
-`onFrameChanged` when another owner genuinely needs the measurement. Avoid
-feedback where a measurement directly changes the dimension being measured
-without a stable stopping condition. A size derived from measurement normally
-uses `.motion(.none)`: letting the measured size travel can feed intermediate
-measurements back into the same calculation.
-
-## A layout's own box
-
-A stack, a grid or a ZStack paints its own box: its background, filled to the
-shape it names, and an outline on that shape. There is no separate view to
-wrap content in for a card - the layout holding the content is the card.
-
-```swift
-VStack {
-    Text("Cheese")
-    Text("Aged twelve months")
-}
-.padding(14)
-.background(Color(hex: 0xF4F4F4))
-.shape(.roundedRectangle(8))
-.stroke(Color(hex: 0xD0D0D0))
-.lineWidth(1)
-.clipsContent(true)
-```
-
-`shape` is `.rectangle`, `.roundedRectangle(radius)`, `.capsule` or `.ellipse`.
-A corner rounds no more than half the shorter side, so a radius larger than
-that rounds a wide box's ends whole; `.capsule` asks for exactly that at any
-size - a pill-shaped button or tag keeps round ends as its words grow. The
-outline is drawn inside the layout's bounds and never pushes its children in; that is
-the padding's work. `clipsContent(true)` cuts what the layout holds to the
-shape, so a picture in a rounded card has rounded corners; without it the shape
-is drawn and nothing is cut. A dashed outline belongs to a shape: lay a
-`Rectangle` with a dash pattern over the layout in a `ZStack`.
-
-## Safe areas and clipping
-
-Every room a page stands in - a window, a sheet, a popover - has a safe area:
-the part of it clear of what stands over the page there. That is a phone's
-status bar, notch and home indicator, the keyboard, a popover's arrow, and the
-page's own bars - a stack's, the tabs', a split view column's part of the bar,
-its bottom bar.
-A page's own layout stands clear of all of it by default; `ignoresSafeArea`
-names the edges it runs under instead - `.all` edge to edge, `.top`,
-`[.start, .top]` - so its background colors the status bar's strip and its
-rows scroll under a translucent bar, the first and the last stopping clear
-of it. The start and the end are the layout's own: right to left, the start
-is the right edge.
-
-```swift
-import StateUI
-
-struct Header: View {
-    var body: some View {
-        VStack {
-            Text("StateUI")
-        }
-        .padding(start: 20, top: 60, end: 20, bottom: 20)
-        .background(.steelBlue)
-        .ignoresSafeArea(.all)
-    }
-}
-```
-
-Words under the bars are hidden by them, so a layout that runs under them
-pads its words clear. A bar a platform stands beside the page rather than
-over it has nothing to run under, and a desktop window with nothing over its
-content has its whole room safe. `clipsContent` controls whether descendants may draw
-outside the assigned rectangle, cut to the layout's shape where it names one.
-The [platform contract](../platform-contract.md) says where each is realized.
-
-## StateUI-authored layouts
-
-`MotionLayout` and `GalleryView` are StateUI's own layouts: the core
-implements them once - a `GalleryView` is a `MotionLayout` with the
-arithmetic of four shapes written - and the Gallery exercises both on every
-host.
-
-`GalleryView` shows one card at a time, swiped through, in a shape one word
-chooses:
-
-```swift
-struct Album {
-    let title: String
-}
-
-struct AlbumsPage: View {
-    @State private var shown = 0
-    @State private var opened = "Tap the card in front"
-
-    let albums: [Album]
-
-    var body: some View {
-        Grid {
-            GalleryView(albums, id: \.title) { album in
-                Text(album.title)
-            }
-            .arrangement(.fan)
-            .position($shown)
-            .onItemActivated { title in opened = title }
-            .gridRow(0)
-
-            Text("\(opened) · card \(shown + 1) of \(albums.count)")
-                .gridRow(1)
-        }
-        .rows(.fill, .automatic)
-    }
-}
-```
-
-The initializer builds a card's face, one card per item, identified by `id:`
-or by the item itself where it is `Hashable`. Where a card stands and which
-way it faces is the arrangement's, a `GalleryArrangement` - `.wheel`, the one it stands in unless
-said otherwise, `.fan`, `.row` or
-`.deck`, a pile swiped a card at a time, the card in front going out the way
-the hand goes and under the next - and changing it animates every card to the
-new shape. `.position($shown)` is
-the card in the middle, counted from 0 and two-way: a swipe writes the card it
-settled on, and a write moves the run. `.onItemActivated` hears the card in
-front opened - a tap on it - with its identity, as a list's item is, and
-`.onPositionChanged` another card coming to
-the middle; a swipe carries the card in front with it, however big the room
-draws the cards, and `.throwMotion(_:)` says how one let go with speed goes on, as a
-[motion layout's](#a-motion-layout) does. `.itemBody(_:)` makes every card a
-body of the gallery's world, as `.layoutBody(_:)` makes one view of a motion
-layout - `.itemBody(.followsLayout(response: .milliseconds(300),
-damping: 0.8))` and each card lags a breath behind the turn and settles back
-onto its place - and `.itemSize(width:height:)`, `.isSwipeEnabled`,
-`.emptyView`, `.shade` and `.fade` say the rest. Give it a
-bounded size - a `.height`, or a `.fill` row of a `Grid`.
-No view is built again while the run moves. Laid out right to left, the cards
-stand in reading order, as a row's views do: the next one on the left, a
-swipe to the right moving the run on.
-
-### A motion layout
-
-`MotionLayout` places its views by arithmetic of the application's own,
-worked out from the room and parameters - a state of the application's, lent
-with `parameters:`. The arithmetic answers one `Placement`
-per view, in the items' order - its bounds from the layout's top left, and a
-transform, an opacity, a shade and a `zIndex` - and runs on the host's frames
-whenever the room or the parameters move, with no view built again. The layout
-has no size of its own: it takes the room its own layout gives it, whatever
-its views need, so give it one - a `.height`, or a `.fill` row of a `Grid`:
-
-```swift
-struct Shelf: View {
-    @State private var turn = 0.0
-
-    let names = ["Mural", "Nebula", "Ridge"]
-
-    var body: some View {
-        MotionLayout(names, parameters: $turn) { name in
-            Text(name)
-        } placements: { room, _ in
-            names.indices.map { index in
-                let width = room.width / Double(names.count)
-
-                return Placement(Rect(Double(index) * width, 0, width, room.height))
-            }
-        }
-        .height(60)
-    }
-}
-```
-
-The parameters are where the run rests or is going: the program moves the run by
-writing it; declare its axis
-with `.axis(_:input:range:snaps:)` and the hand moves it too - a finger or a
-pointer dragged, a trackpad's two fingers, a wheel - on its own, with no
-scroller under it, carrying the view in front with it across its range and
-coming to rest on the nearest of its snaps:
-
-```swift
-struct Carousel: View {
-    @State private var turn = 0.0
-
-    let names = ["Mural", "Nebula", "Ridge", "Bloom"]
-
-    var body: some View {
-        VStack {
-            MotionLayout(names, parameters: $turn) { name in
-                Text(name)
-            } placements: { room, turn in
-                names.indices.map { index in
-                    let step = Double(index) - turn
-
-                    return Placement(
-                        Rect(room.width / 2 - 60 + step * 140, 0, 120, room.height),
-                        transform: .scale(1 - min(abs(step), 1) * 0.2),
-                        zIndex: -Int(abs(step) * 10))
-                }
-            }
-            .axis(\.self, input: .scroll(.horizontal), range: 0...Double(names.count - 1), snaps: .every(1))
-            .parameterMotion(.spring(response: .milliseconds(240)))
-            .height(200)
-
-            Button("Next").onClicked { turn = min(turn + 1, Double(names.count - 1)) }
-        }
-    }
-}
-```
-
-The arithmetic is handed the parameters as they stand each frame, and each
-placement lands as written: what moves smoothly are the parameters, so every view
-keeps to the path the arithmetic draws - an arc, a fan opening - rather than
-cutting across it. `turn` is the snap the run rests on: written by the
-program, the run travels there under `.parameterMotion(_:)` - with a hand or none -
-and `try await $turn.journey.move(to: 2).arrived()` waits until it has; under
-the hand it is the snap the run passes and the one it comes to rest on, and
-a hand taking the run on its way stops the journey. A tap activates the view
-drawn on top, and `.onItemActivated` is handed its item's identity, as a
-list's and a gallery's activation is; `.shade(_:)` darkens a far view by
-the `shade` its placement answers.
-
-Laid out right to left, a motion layout keeps the shape its arithmetic writes:
-a dial, a clock or a table of photos reads alike in every language. A layout
-in reading order says `.mirrorsRightToLeft(true)`: each view's place turns
-about the middle of the room, with its move along and its turn, and the hand
-over it turns with it, so the arithmetic stays written left to right - the
-carousel above, so marked, brings the next name in from the left in Arabic.
-
-An axis's range is how far the hand moves it: past an end, less and less,
-and let go there, it comes back onto the end. Its snaps are where it may rest
-beside the range's ends, which it always may - its `AxisValues`: `[1, 2]` lists them,
-`.every(1)` puts one every unit from the lower end, `.at(stops)` takes a list
-worked out, and `.endpoints` leaves the ends alone - a drawer is open or closed,
-nothing between. Given no snaps, the axis rests wherever the hand leaves it
-or its throw ends, inside the range, and is named only once it rests:
-
-```swift
-struct Drawer: View {
-    @State private var open = 0.0
-
-    var body: some View {
-        MotionLayout(["Notes"], parameters: $open) { name in
-            Text(name)
-        } placements: { room, open in
-            [Placement(Rect(0, room.height - 60 - open * 200, room.width, 260))]
-        }
-        // Pulled up, it opens; let go, it is open or closed.
-        .axis(\.self, input: .scroll(.vertical, lengthPerUnit: 200), range: 0...1, snaps: .endpoints)
-        .height(300)
-    }
-}
-```
-
-The hand carries the view in front: it travels as far for one unit of the
-parameters as the front view of those the parameters move goes for it, so a carousel
-that grows with its window turns as far under the finger as on a phone.
-`lengthPerUnit:` gives the distance instead, for a run whose front view
-hardly moves - a pile of cards fanned out by another axis.
-
-A hand let go with speed throws the run: it goes on to the snap nearest
-where the throw would end, and `turn` names that snap at once. How it goes
-on is the layout's `.throwMotion(_:)` - one for every axis, so axes let go
-together go on by one law - eased, its length says how far it
-carries, a shorter length stopping it sooner, and it slows onto the snap from
-the hand's speed; a spring carries it as far as its response and settles as
-springs do. A throw sets out at the hand's speed, and goes on as the parameters'
-journey does: `$turn.journey` says where the run is and how fast it goes while
-it does, as for any journey. The landing on the next snap is never slower
-than `.parameterMotion(_:)` moves a unit: a hand let go still, thrown back, or too slow
-to get there sooner, brings the run onto it under that motion over as much of
-its length as the way left is of a unit - the last tenth of a card takes a
-tenth of the motion. A mouse's wheel turned notch by notch steps
-the run a snap a notch, under `.parameterMotion(_:)`, however far apart the snaps
-stand - an axis with none, a hundred points' worth of the hand.
-
-A change of the layout where its parameters stand travels too. A view
-joining fades in where the arithmetic puts it; one leaving goes at once and
-the others close up; a new order slides; and a value read in the body - a
-switch between a fan and a pile - takes every view from where it was to its
-new place as a body of the layout's world, while the parameters go on as they
-go. `.dynamics(_:)` says how, a `LayoutDynamics`: each view on a spring to its place,
-`.standard` - 300 milliseconds, never past it - unless said, `.none` for
-views standing at their places at once - the parameters still travel; `.parameterMotion(_:)`
-is the parameters' law alone, moving between the views' rests, and `.dynamics`
-the views reaching their new places:
-
-```swift
-struct Hand: View {
-    @State private var names = ["Mural", "Nebula", "Ridge"]
-    @State private var added = 0
-    @State private var fanned = true
-    @State private var turn = 0.0
-
-    var body: some View {
-        let gap = fanned ? 140.0 : 12.0
-
-        VStack {
-            MotionLayout(names, parameters: $turn) { name in
-                Text(name)
-            } placements: { room, _ in
-                names.indices.map { index in
-                    Placement(Rect(room.width / 2 - 60 + Double(index) * gap, 0, 120, room.height))
-                }
-            }
-            .dynamics(.spring(response: .milliseconds(300), damping: 0.8))
-            .height(160)
-
-            Button("Add").onClicked {
-                added += 1
-                names.append("Bloom \(added)")
-            }
-            Button("Fan").onClicked { fanned.toggle() }
-        }
-    }
-}
-```
-
-Removing the card at the front brings the one behind it there, as the
-others close up. Where the front card was the last, the parameters themselves have to
-go: `$turn.journey.move(to:)` in the same handler sends the run to the card
-before it, under `.parameterMotion(_:)`.
-
-A view can be a body of its own: `.layoutBody(.followsLayout(response:damping:))` on
-it makes it follow its place on a spring of its own - carried by the run, it
-lags behind its place while the run turns, swings past where a throw stops
-and settles back onto it. The world is worked out at a fixed step, so every
-host and frame rate shows the same motion; under less motion every view
-stands at its place. `.onSettled { parameters in … }` is told once the run comes to
-rest - no hand holding it, the parameters at its destination and every view at its
-place - with the parameters it rests at, whatever moved it: the one place to save
-where the user left a run:
-
-```swift
-struct Swaying: View {
-    @State private var turn = 0.0
-
-    var body: some View {
-        MotionLayout(["Mural", "Nebula", "Ridge", "Bloom"], parameters: $turn) { name in
-            Text(name)
-                .layoutBody(.followsLayout(response: .milliseconds(420), damping: 0.55))
-        } placements: { room, turn in
-            (0..<4).map { index in
-                Placement(Rect(room.width / 2 - 60 + (Double(index) - turn) * 140, 0, 120, room.height))
-            }
-        }
-        .axis(\.self, input: .scroll(.horizontal), range: 0...3, snaps: .every(1))
-        .onSettled { turn in print("at rest on \(turn)") }
-        .height(160)
-    }
-}
-```
-
-The arithmetic can also be handed where the run's motion set out: the parameters
-it stood at when the hand, a throw or a journey took it away, then each
-snap the run passes. The parameters' side of it is the way the run goes, so a pile can
-send the card that stood in front out that way - left as the hand moves the
-run on, right as it takes it back - and under the others, while the next
-comes up from beneath:
-
-```swift
-import StateUIFoundation
-import StateUI
-
-struct Pile: View {
-    @State private var turn = 0.0
-
-    let names = ["Mural", "Nebula", "Ridge", "Bloom"]
-
-    var body: some View {
-        MotionLayout(names, parameters: $turn) { name in
-            Text(name)
-        } placements: { room, turn, segmentStart in
-            names.indices.map { index in
-                let step = Double(index) - turn
-                let leaving = Double(index) == segmentStart && abs(step) < 1
-                // Out the way the run goes and back, under the others past halfway.
-                let out = leaving ? sin(abs(step) * .pi) * (step < 0 ? -1 : 1) : 0
-                let behind = leaving ? 0 : abs(step)
-
-                return Placement(
-                    Rect(room.width / 2 - 70 + out * 160, 10 + behind * 6, 140, 180),
-                    transform: .rotate(out * 12).scale(1 - min(behind, 3) * 0.04),
-                    zIndex: leaving && abs(step) > 0.5 ? -100 : -Int(behind * 10))
-            }
-        }
-        .axis(\.self, input: .swipe(.horizontal), range: 0...Double(names.count - 1), snaps: .every(1))
-        .height(220)
-    }
-}
-```
-
-`.swipe(_:)` moves the run one card a hand, however far the hand goes - a
-trackpad's flick speeds up to well past a card - and a throw goes on to the
-next card that way, no farther - so its axis needs snaps; its unit is
-measured as the hand takes the run, so the card in front moves under it. At the parameters it set out from,
-every view stands where it stood, so a hand taking the run back past it
-changes nothing drawn - the same card goes out
-the other way. A hand catching the card on its way goes on with it; a long
-hand or a throw across several cards sends each out in turn.
-
-`.pages(_:)` is a swipe a room's length a unit: boards side by side a room
-apart are turned a board a hand, and a wider window or a turned phone keeps a
-board a screen. A row of dots can wear the same `$board` under them - one
-state, so they go with the hand and with every throw:
-
-```swift
-struct Boards: View {
-    @State private var board = 0.0
-
-    let names = ["Mail", "Clock", "Notes", "Music", "Maps", "Books"]
-
-    var body: some View {
-        VStack {
-            MotionLayout(names, parameters: $board) { name in
-                Text(name)
-            } placements: { room, board in
-                names.indices.map { index in
-                    // Three a board, the boards a room's width apart.
-                    let (page, slot) = index.quotientAndRemainder(dividingBy: 3)
-                    let width = room.width / 3
-
-                    return Placement(
-                        Rect((Double(page) - board) * room.width + Double(slot) * width, 0, width, room.height))
-                }
-            }
-            .axis(\.self, input: .pages(.horizontal), range: 0...1, snaps: .every(1))
-            .height(80)
-
-            MotionLayout([0, 1], parameters: $board) { _ in
-                Rectangle()
-                    .fill(.gray)
-                    .cornerRadius(4)
-            } placements: { room, board in
-                [0, 1].map { page in
-                    Placement(
-                        Rect(room.width / 2 - 12 + Double(page) * 16, 4, 8, 8),
-                        opacity: 0.3 + 0.7 * max(1 - abs(board - Double(page)), 0))
-                }
-            }
-            .height(16)
-        }
-    }
-}
-```
-
-The hand can also take one view by itself. `.itemDrag(begins: .longPress)` gives
-it the view under a press that stands still a long press's time - an icon
-lifted off a board - and `.itemDrag(begins: .perpendicular)` the view under a press
-whose first move runs across the layout's axis - a card pulled up out of a
-deck that scrolls sideways; a hand that begins any other way moves the run
-as before. The held view follows the hand over the others, and
-`.onItemDragged` is told, as an `ItemDrag`, whether the hand takes it, moves it or lets it go,
-the identity of its item (`drag.id`), where the hand is in the room, how long
-it has stood still, how fast the hand goes (`drag.velocity`), and the
-identity of the item whose view it is over (`drag.over`) - each
-time the hand moves it, and again each long press it stands. Lift the
-view as the hand takes it - `.scale(lifted == item ? 1.18 : 1)` with a
-`.motion(_:_:)` of its own on `.transform` - so the hand knows it has it. Changing the order there makes room: the others travel to
-their new places while the held view stays under the hand. Let go, it
-settles into its place as a body of the layout's world:
-
-```swift
-struct Board: View {
-    @State private var names = ["Mail", "Clock", "Notes", "Music"]
-    @State private var turn = 0.0
-
-    var body: some View {
-        MotionLayout(names, parameters: $turn) { name in
-            Text(name)
-        } placements: { room, _ in
-            names.indices.map { index in
-                Placement(Rect(Double(index) * room.width / 4, 0, room.width / 4, room.height))
-            }
-        }
-        .itemDrag(begins: .longPress)
-        .onItemDragged { drag in
-            // Over another name, the held one takes its place, the others make room.
-            guard let over = drag.over, let from = names.firstIndex(of: drag.id),
-                  let to = names.firstIndex(of: over) else { return }
-            names.remove(at: from)
-            names.insert(drag.id, at: to)
-        }
-        .height(80)
-    }
-}
-```
-
-`.onItemDismissed(directions: .up, threshold: 120) { id in … }` lets a view go for good:
-let go past 120 points up - or thrown far enough that way - it flies on out
-of the room, and the handler runs once it has left, where the application
-removes the item it names. Short of it, the view goes back. A handler that
-awaits takes a policy, as an event's does - `.onItemDismissed(directions: .up, threshold: 120,
-policy: .ignoreWhileRunning) { id in try await archive(id) }` - and what it runs
-ends with the layout. Written more than once - `.up` to archive, `.down` to
-delete - a view let go runs every one whose way and distance it passed, in the
-order written.
-
-A run with no ends comes round: `periodic: true` makes one turn of the range
-bring the layout back where it was - its upper end is its lower one a turn
-on, its snaps repeated each turn - so the hand and the program both move it
-on forever. The arithmetic folds the parameters themselves:
-
-```swift
-struct Ring: View {
-    @State private var turn = 0.0
-
-    let names = ["Mural", "Nebula", "Ridge", "Bloom", "Dune"]
-
-    var body: some View {
-        MotionLayout(names, parameters: $turn) { name in
-            Text(name)
-        } placements: { room, turn in
-            names.indices.map { index in
-                let step = (Double(index) - turn).remainder(dividingBy: Double(names.count))
-
-                return Placement(
-                    Rect(room.width / 2 - 60 + step * 140, 0, 120, room.height),
-                    opacity: 1 - min(abs(step) / 3, 1))
-            }
-        }
-        .axis(\.self, input: .scroll(.horizontal), range: 0...Double(names.count), snaps: .every(1), periodic: true)
-        .throwMotion(.spring(response: .milliseconds(400), damping: 0.8))
-        .height(200)
-    }
-}
-```
-
-Parameters of several axes are a `LayoutParameters` of your own: a struct of numbers
-listing its axes. Each axis moves on its own - one under the hand, another
-written by the program - and travels under the same `.parameterMotion(_:)`:
-
-```swift
-struct Orbit: LayoutParameters {
-    var turn = 0.0
-    var zoom = 1.0
-
-    static var axes: [WritableKeyPath<Orbit, Double>] { [\.turn, \.zoom] }
-}
-
-struct Planets: View {
-    @State private var orbit = Orbit()
-
-    let names = ["Mercury", "Venus", "Earth", "Mars"]
-
-    var body: some View {
-        VStack {
-            MotionLayout(names, parameters: $orbit) { name in
-                Text(name)
-            } placements: { room, orbit in
-                names.indices.map { index in
-                    let size = 60 * orbit.zoom
-                    let step = Double(index) - orbit.turn
-
-                    return Placement(Rect(room.width / 2 - size / 2 + step * size * 1.5, 0, size, size))
-                }
-            }
-            .axis(\.turn, input: .scroll(.horizontal), range: 0...Double(names.count - 1), snaps: .every(1))
-            .parameterMotion(.spring(response: .milliseconds(240)))
-            .height(160)
-
-            Button("Nearer").onClicked { orbit.zoom = orbit.zoom == 1 ? 2 : 1 }
-        }
-    }
-}
-```
-
-`.axis(_:input:range:keyframes:snaps:periodic:)` declares one axis whole - what
-moves it, how far it runs, where its layout is worked out, where it rests,
-whether it comes round - and the hand moves
-that one alone, resting it on its own snaps whatever the others do. One input
-may move several axes, each by its own unit and range, resting its own way:
-a hand that turns the cards and, slower, the sky behind them. Declared again,
-an axis takes the new declaration; an axis declared none goes on as the
-program sends it. A `Double` is the parameters of one axis, `\.self`.
-
-Two fingers are inputs of their own: `.magnification` multiplies an axis
-by how far they spread - on a touch screen, or a trackpad's pinch - and
-`.rotation(degreesPerUnit:)` moves one a unit every so many degrees they
-turn, clockwise on. Both move their axes at once; let go with speed, each
-goes on to where it would end - onto the snap nearest it, where it has
-snaps. A hand along the layout may move a third axis - and it goes on with
-the fingers' middle while they spread and turn:
-
-```swift
-import StateUIFoundation
-import StateUI
-
-struct Dial: LayoutParameters {
-    var turn = 0.0
-    var size = 1.0
-
-    static var axes: [WritableKeyPath<Dial, Double>] { [\.turn, \.size] }
-}
-
-struct Compass: View {
-    @State private var dial = Dial()
-
-    let names = ["North", "East", "South", "West"]
-
-    var body: some View {
-        MotionLayout(names, parameters: $dial) { name in
-            Text(name)
-        } placements: { room, dial in
-            names.indices.map { index in
-                let angle = (Double(index) + dial.turn) / 4 * 2 * .pi - .pi / 2
-                let radius = 80 * dial.size
-
-                return Placement(Rect(
-                    room.width / 2 + cos(angle) * radius - 30,
-                    room.height / 2 + sin(angle) * radius - 12,
-                    60,
-                    24))
-            }
-        }
-        .axis(\.turn, input: .rotation(degreesPerUnit: 90), range: 0...4, snaps: .every(1), periodic: true)
-        .axis(\.size, input: .magnification, range: 0.5...2, snaps: [1])
-        .height(240)
-    }
-}
-```
-
-A magnification's range stands above nought, and its axis is nearest a
-snap by the logarithm - 1.5 is nearer 2 than 1 - so pinching in acts as
-spreading does. With a mouse, a press dragged with ⌥/Alt is two fingers -
-the press and its mirror about the layout's middle - which turn round the
-middle and spread toward and away from it; Control and the wheel spread too.
-Chrome and Firefox tell no trackpad's rotation; there ⌥/Alt and a drag turn
-a layout, as fingers do on a touch screen.
-
-Two axes scrolled, one across and one down, are a pan: the hand moves both
-whichever way it goes, the across axis with the hand across and the down
-axis with it down, and let go, they rest together. One finger or two carry
-it; two fingers carry it by their middle while they spread and turn, so a
-pan, a magnification and a rotation move at once - here the zoom resting
-anywhere between half and whole:
-
-```swift
-struct Sheet: LayoutParameters {
-    var x = 0.0
-    var y = 0.0
-    var zoom = 1.0
-
-    static var axes: [WritableKeyPath<Sheet, Double>] { [\.x, \.y, \.zoom] }
-}
-
-struct Contacts: View {
-    @State private var sheet = Sheet()
-
-    let names = ["Ada", "Ben", "Cy", "Di"]
-
-    var body: some View {
-        MotionLayout(names, parameters: $sheet) { name in
-            Text(name)
-        } placements: { room, sheet in
-            names.indices.map { index in
-                let (row, column) = index.quotientAndRemainder(dividingBy: 2)
-                let size = 120 * sheet.zoom
-
-                return Placement(Rect(
-                    room.width / 2 + (Double(column) - sheet.x) * size - size / 2,
-                    room.height / 2 + (Double(row) - sheet.y) * size - size / 2,
-                    size,
-                    size))
-            }
-        }
-        .axis(\.x, input: .scroll(.horizontal), range: 0...1, snaps: .every(1))
-        .axis(\.y, input: .scroll(.vertical), range: 0...1, snaps: .every(1))
-        .axis(\.zoom, input: .magnification, range: 0.5...1)
-        .height(300)
-    }
-}
-```
-
-Given keyframes, an axis has its arithmetic asked only there - at them, at
-its range's ends and at its snaps - and every view goes from its pose at one
-keyframe to its pose at the next along `.interpolation(_:)`, a
-`LayoutInterpolation` - the library's are each a `LayoutCurve`: straight
-unless said, `.catmullRom` a smooth curve through them, `.monotone` one that
-never swings past them. So quite different layouts, one at each keyframe, are one
-the hand moves through - here a row, a column and a pile:
-
-```swift
-struct Arrangements: View {
-    @State private var arrangement = 0.0
-
-    let names = ["Ada", "Ben", "Cy", "Di", "Eve"]
-
-    var body: some View {
-        MotionLayout(names, parameters: $arrangement) { name in
-            Text(name)
-        } placements: { room, arrangement in
-            // Asked at 0, 1 and 2 alone: a row, a column, a pile.
-            [row(in: room), column(in: room), pile(in: room)][Int(arrangement)]
-        }
-        .axis(\.self, input: .scroll(.horizontal), range: 0...2, keyframes: .every(1), snaps: .every(1))
-        .interpolation(.catmullRom)
-        .height(300)
-    }
-
-    private func row(in room: Rect) -> [Placement] {
-        names.indices.map { Placement(Rect(Double($0) * 64, room.height / 2 - 20, 60, 40)) }
-    }
-
-    private func column(in room: Rect) -> [Placement] {
-        names.indices.map { Placement(Rect(room.width / 2 - 30, Double($0) * 48, 60, 40)) }
-    }
-
-    private func pile(in room: Rect) -> [Placement] {
-        names.indices.map { index in
-            Placement(
-                Rect(room.width / 2 - 30 + Double(index) * 4, room.height / 2 - 20 - Double(index) * 4, 60, 40),
-                transform: .rotate(Double(index) * 6 - 12),
-                zIndex: index)
-        }
-    }
-}
-```
-
-An axis needs no input: declared with keyframes alone, the hand passes it by
-and the program moves it - the arithmetic is still asked at the keyframes
-alone and the poses between them blended. Adding `input: .scroll(.horizontal)`
-is all it takes for the hand to move it too:
-
-```swift
-struct Rearranged: View {
-    @State private var arrangement = 0.0
-
-    let names = ["Ada", "Ben", "Cy", "Di", "Eve"]
-
-    var body: some View {
-        VStack {
-            MotionLayout(names, parameters: $arrangement) { name in
-                Text(name)
-            } placements: { room, arrangement in
-                names.indices.map { index in
-                    Int(arrangement) == 0
-                        ? Placement(Rect(Double(index) * 64, room.height / 2 - 20, 60, 40))
-                        : Placement(Rect(room.width / 2 - 30, Double(index) * 48, 60, 40))
-                }
-            }
-            .axis(\.self, range: 0...1, keyframes: .every(1))
-            .parameterMotion(.eased(.milliseconds(700), curve: .cubicInOut))
-            .height(300)
-
-            HStack {
-                Button("Row").onClicked { arrangement = 0 }
-                Button("Column").onClicked { arrangement = 1 }
-            }
-        }
-    }
-}
-```
-
-Every view keeps its identity from layout to layout, and where the run rests
-- an end or a snap, which are always keyframes - it shows the arithmetic's
-own answer, never a blend. Each keyframe's answer is asked once and kept
-until the room, the description or a state named in `.following(_:)`
-changes, so a layout costly to work out is worked out a few times rather
-than every frame. Several axes with keyframes blend together, each between
-its own. Between two keyframes a view goes the curve's way rather than the
-arithmetic's: an arc becomes a chord unless keyframes stand close, and
-arithmetic that jumps between two keyframes - a card coming round from the
-far end - is drawn sweeping across; blend a scale rather than a size, which
-lays the view's content out every frame. On one axis the layouts are a
-sequence: from the row to the pile, the run passes the column.
-
-A value read in the body is a change of the description: the layout is built
-again and its arithmetic with it. A state the arithmetic reads that moves on
-the host's frames - a drag of your own - is named in `.following(_:)` instead.
-On an axis nothing bounds - inside a scroller - keep the answer bounded:
-placements that grow with the room grow the room, and the layout never
-settles.
-
-`MotionLayout` has its own row in the
-[Platform contract](../platform-contract.md); `GalleryView` behaves as far as
-the rows it uses - the motion layout and frame reporting - are checked
-there.
+`.samples(\.layoutFrame, into: $room)` writes where a view is into a state,
+and `GeometryReader` builds its content from its own size.
+[Frame readings](frame-readings.md) covers both.
+
+## Custom layout
+
+When no container has your rule - a day's events, a ring, cards the hand moves
+along a curve - `Layout` hands you the room and the children to measure, and
+you answer where each one goes. [Custom layout](custom-layout.md) starts with a
+day's events and builds up to layouts that measure, travel, and move under the
+hand.

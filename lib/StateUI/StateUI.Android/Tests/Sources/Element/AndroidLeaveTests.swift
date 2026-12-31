@@ -13,8 +13,7 @@ struct LeavingPage: View {
 
     var body: some View {
         VStack {
-            Button("Hide")
-                .onClicked { shown = false }
+            Button("Hide") { shown = false }
             if shown {
                 Button("Leaving")
             }
@@ -33,7 +32,7 @@ final class AndroidLeaveTests: XCTestCase {
     /// Nothing in the host holds a control after the tree drops it: its number no longer answers a Java callback.
     func testAViewThatLeavesIsLetGoAndItsGroupNoLongerHoldsIt() throws {
         try onMainActor {
-            let host = AndroidRenderer.running { LeavingPage() }
+            let host = AndroidRuntime.running { LeavingPage() }
             XCTAssertEqual(host.views(AndroidButtonView.self).map(\.text), ["Hide", "Leaving"])
             let hide = try XCTUnwrap(host.views(AndroidButtonView.self).first)
             let leaving = try XCTUnwrap(host.views(AndroidButtonView.self).last?.number)
@@ -52,7 +51,7 @@ final class AndroidLeaveTests: XCTestCase {
         try onMainActor {
             let driver = AndroidDriver()
             defer { driver.close() }
-            XCTAssertEqual(try Leaving.outlived(on: driver), [])
+            XCTAssertEqual(try LeavingWalk.outlived(on: driver), [])
         }
     }
 }

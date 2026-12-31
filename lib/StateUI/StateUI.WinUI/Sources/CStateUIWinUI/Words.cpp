@@ -8,6 +8,9 @@
 
 #include "Relay.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <winrt/Windows.UI.h>
 #include <winrt/Windows.UI.Text.h>
 #include <winrt/Microsoft.UI.Text.h>
@@ -125,16 +128,28 @@ extern "C" void stateui_winui_set_foreground(StateUIObjectRef handle, bool has, 
                 else block.ClearValue(controls::TextBlock::ForegroundProperty());
             },
             [&](controls::Control const &control) {
+                // A button takes its words' color from the keys its style and its template read, at rest, under the
+                // pointer and pressed - an accent button's of its own - and never as its own: its template's
+                // disabled state stands, the color written again while it cannot be chosen.
+                // Design: docs/design/platforms/winui/controls.md#a-buttons-words
+                auto link = control.try_as<controls::HyperlinkButton>();
+                if (link || control.try_as<controls::Button>()) {
+                    control.ClearValue(controls::Control::ForegroundProperty());
+                    std::vector<std::pair<std::wstring, xaml::Media::Brush>> brushes;
+                    auto kinds = link ? std::vector<std::wstring>{L"HyperlinkButton"}
+                                      : std::vector<std::wstring>{L"Button", L"AccentButton"};
+                    for (auto const &kind : kinds)
+                        for (std::wstring state : {L"", L"PointerOver", L"Pressed"})
+                            brushes.emplace_back(kind + L"Foreground" + state, brush);
+                    return writeResources(control, brushes);
+                }
                 if (has) control.Foreground(brush);
                 else control.ClearValue(controls::Control::ForegroundProperty());
-                // A button's template draws its words in its own color under the pointer and pressed; a split
-                // button's reads keys of its own.
-                auto split = control.try_as<controls::SplitButton>() != nullptr;
-                if (!control.try_as<controls::Button>() && !split) return;
-                std::wstring kind = split ? L"SplitButton" : L"Button";
+                // A split button's template reads keys of its own under the pointer and pressed.
+                if (!control.try_as<controls::SplitButton>()) return;
                 std::vector<std::pair<std::wstring, xaml::Media::Brush>> brushes;
                 for (std::wstring state : {L"", L"PointerOver", L"Pressed"})
-                    brushes.emplace_back(kind + L"Foreground" + state, brush);
+                    brushes.emplace_back(L"SplitButtonForeground" + state, brush);
                 writeResources(control, brushes);
             });
     } catch (...) {
@@ -158,6 +173,70 @@ extern "C" void stateui_winui_set_padding(
             });
     } catch (...) {
         report("setting the room around words");
+    }
+}
+
+extern "C" void stateui_winui_frame_words(
+    StateUIObjectRef handle, bool framed, double left, double top, double right, double bottom, double paddingLeft,
+    double paddingTop, double paddingRight, double paddingBottom, double width, double height, double *applied
+) {
+    try {
+        applied[0] = applied[1] = applied[2] = applied[3] = 0;
+        auto object = as<IInspectable>(handle);
+        // A text's block in its border, a button's content in its box: the room each stands in is the element's
+        // inside its edge.
+        xaml::FrameworkElement words{nullptr};
+        xaml::Thickness edge{};
+        if (auto block = wordsOf(object)) {
+            words = block;
+            if (auto border = object.try_as<controls::Border>()) edge = border.BorderThickness();
+        } else if (auto button = object.try_as<controls::ContentControl>()) {
+            words = button.Content().try_as<xaml::FrameworkElement>();
+            edge = button.BorderThickness();
+        }
+        if (!words) return;
+        if (!framed) {
+            words.ClearValue(xaml::FrameworkElement::MarginProperty());
+            words.ClearValue(xaml::UIElement::ClipProperty());
+            return;
+        }
+        // WinUI rounds a margin to its pixels as it lays out: one on them stands where it is written.
+        auto scale = words.XamlRoot() ? words.XamlRoot().RasterizationScale() : 1.0;
+        auto pixel = [&](double distance) { return std::round(distance * scale) / scale; };
+        xaml::Thickness margin{
+            pixel(paddingLeft + left), pixel(paddingTop + top), pixel(paddingRight + right),
+            pixel(paddingBottom + bottom)};
+        applied[0] = margin.Left - pixel(paddingLeft);
+        applied[1] = margin.Top - pixel(paddingTop);
+        applied[2] = margin.Right - pixel(paddingRight);
+        applied[3] = margin.Bottom - pixel(paddingBottom);
+        words.Margin(margin);
+        media::RectangleGeometry room;
+        room.Rect({static_cast<float>(-margin.Left), static_cast<float>(-margin.Top),
+                   static_cast<float>(std::max(0.0, width - edge.Left - edge.Right)),
+                   static_cast<float>(std::max(0.0, height - edge.Top - edge.Bottom))});
+        words.Clip(room);
+    } catch (...) {
+        report("standing words in their frame");
+    }
+}
+
+extern "C" void stateui_winui_fold_padding(
+    StateUIObjectRef handle, bool fold, bool has, double left, double top, double right, double bottom, double *room
+) {
+    try {
+        auto control = as<controls::Control>(handle);
+        if (has) control.Padding(xaml::Thickness{left, top, right, bottom});
+        else control.ClearValue(controls::Control::PaddingProperty());
+        if (!fold) return;
+        auto padding = control.Padding();
+        room[0] = padding.Left;
+        room[1] = padding.Top;
+        room[2] = padding.Right;
+        room[3] = padding.Bottom;
+        control.Padding(xaml::Thickness{0, 0, 0, 0});
+    } catch (...) {
+        report("folding a control's padding");
     }
 }
 
@@ -186,10 +265,10 @@ extern "C" void stateui_winui_text_set_alignment(StateUIObjectRef handle, int32_
     }
 }
 
-extern "C" void stateui_winui_text_set_spacing(StateUIObjectRef handle, int32_t tracking, double lineHeight) {
+extern "C" void stateui_winui_text_set_spacing(StateUIObjectRef handle, int32_t letterSpacing, double lineHeight) {
     try {
         auto block = labelWords(handle);
-        block.CharacterSpacing(tracking);
+        block.CharacterSpacing(letterSpacing);
         block.LineStackingStrategy(lineHeight > 0 ? xaml::LineStackingStrategy::BlockLineHeight
                                                   : xaml::LineStackingStrategy::MaxHeight);
         block.LineHeight(lineHeight > 0 ? lineHeight : 0);

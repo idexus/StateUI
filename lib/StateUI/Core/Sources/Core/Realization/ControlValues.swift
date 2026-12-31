@@ -20,12 +20,17 @@ public struct ControlValues<Realized: ElementContract> {
 
     /// The value of `member`, as the type its contract declares - nil where it is not described.
     @MainActor
-    public subscript<Owner: WornContract, Value: HostRepresentable>(_ member: ElementProperty<Owner, Value>) -> Value? {
-        values[member]
+    public subscript<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>
+    ) -> Value? {
+        guard WornMembers.takes(Realized.self, member) else { return nil }
+        return values[member]
     }
 
     /// Whether `member`'s value changed since the control last took them.
-    public func changed<Owner: WornContract, Value: HostRepresentable>(_ member: ElementProperty<Owner, Value>) -> Bool {
-        values.changed(member)
+    public func changed<Owner: WornContract, Value: HostRepresentable>(
+        _ member: ElementProperty<Owner, Value>
+    ) -> Bool {
+        values.changed(member) && Realized.wears(Owner.self) && WornMembers.lists(Owner.self, member)
     }
 }

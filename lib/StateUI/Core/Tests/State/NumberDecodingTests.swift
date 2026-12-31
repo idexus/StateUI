@@ -16,7 +16,7 @@ final class NumberDecodingTests: XCTestCase {
     /// there: said once, where it crosses.
     func testAWholeNumberPastTwoToTheFiftyThirdIsSaidAsItCrosses() {
         _ = (1 << 53).carried
-        _ = (1 << 53).propValue
+        _ = (1 << 53).memberValue
         XCTAssertFalse(hasComplained("past 2^53"), "2^53 itself crosses whole")
 
         _ = ((1 << 53) + 1).carried
@@ -57,15 +57,9 @@ final class NumberDecodingTests: XCTestCase {
     }
 
     func testATimeOrADayWithNoWholeLaneComesBackAsNothing() {
-        XCTAssertNil(ClockTime(carried: .lanes([.nan, 0, 0])))
-        XCTAssertNil(CalendarDate(carried: .lanes([2026, .infinity, 1])))
-        XCTAssertEqual(CalendarDate(carried: .lanes([2026, 10, 9])), CalendarDate(year: 2026, month: 10, day: 9))
-    }
-
-    func testAPlacementWithNoWholeDepthStandsAtNought() {
-        var lanes = [Double](repeating: 0, count: Placement.lanes)
-        lanes[10] = .nan
-        XCTAssertEqual(Placement(carried: .lanes(lanes))?.zIndex, 0)
+        XCTAssertNil(LocalTime(carried: .lanes([.nan, 0, 0])))
+        XCTAssertNil(LocalDate(carried: .lanes([2026, .infinity, 1])))
+        XCTAssertEqual(LocalDate(carried: .lanes([2026, 10, 9])), LocalDate(year: 2026, month: 10, day: 9))
     }
 
     func testAColorChannelThatIsNoNumberIsNought() {
@@ -84,15 +78,15 @@ final class NumberDecodingTests: XCTestCase {
     func testAWholeNumberIsRoundedAlikeOnEveryRoad() {
         for number in [2.4, 2.5, 2.6, -2.6, 0.49] {
             let lane = Int(carried: .lanes([number]))
-            XCTAssertEqual(Int(propValue: .number(number)), lane, "\(number) back from the host")
-            XCTAssertEqual(PropValue.number(number).int, lane, "\(number) as a payload")
+            XCTAssertEqual(Int(memberValue: .number(number)), lane, "\(number) back from the host")
+            XCTAssertEqual(MemberValue.number(number).int, lane, "\(number) as a payload")
         }
     }
 
     func testAPayloadNumberNoIntHoldsIsNoWholeNumber() {
         for number in unheld {
-            XCTAssertNil(PropValue.number(number).int, "\(number) as a payload")
+            XCTAssertNil(MemberValue.number(number).int, "\(number) as a payload")
         }
-        XCTAssertEqual(PropValue.number(2).int, 2)
+        XCTAssertEqual(MemberValue.number(2).int, 2)
     }
 }

@@ -58,9 +58,7 @@ extension NetworkToolkit {
 
     /// Whether the address names its scheme - `https:`, `http:` - before anything else.
     public var namesItsScheme: Bool {
-        guard let colon = address.firstIndex(of: ":"), colon != address.startIndex else { return false }
-        return address[..<colon].allSatisfy { $0.isLetter || $0.isNumber || "+-.".contains($0) }
-            && address.first?.isLetter == true
+        HostAddress.namesItsScheme(address)
     }
 }
 
@@ -99,7 +97,7 @@ extension NetworkToolkit {
 
     /// The answer as the act carries it: the status, lowercase header names and combined values sorted by name,
     /// and the body. Repeated names are joined in provider order; existing values stay intact.
-    public var answer: [HostValue] {
+    public var answer: [MemberValue] {
         var joined: [String: String] = [:]
         for header in headers {
             let name = header.name.lowercased()

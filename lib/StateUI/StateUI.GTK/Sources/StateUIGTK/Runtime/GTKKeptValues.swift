@@ -31,7 +31,7 @@ enum GTKKeptValues {
         var kept = read(file)
         guard kept.keep(call.arguments) else { return }
 
-        if !write(kept, to: file) { GTKRenderer.log.error("the kept values could not be written") }
+        if !write(kept, to: file) { GTKRuntime.log.error("the kept values could not be written") }
     }
 
     /// The application's scenes as they stood, for the next start: the desktop restores no windows.
@@ -41,7 +41,7 @@ enum GTKKeptValues {
 
     /// Writes the scenes' text whole in place of the file.
     static func writeScenes(_ text: String, applicationID: String) {
-        if !write(text, to: scenesFile(for: applicationID)) { GTKRenderer.log.error("the kept scenes could not be written") }
+        if !write(text, to: scenesFile(for: applicationID)) { GTKRuntime.log.error("the kept scenes could not be written") }
     }
 
     /// The file the application's scenes stand in.

@@ -24,9 +24,8 @@ struct OnChangedSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             Text("\(Int(celsius)) °C")
-                .fontSize(34)
-                .fontWeight(.bold)
-                .horizontalAlignment(.center)
+                .font(.size(34).weight(.bold))
+                .alignment(horizontal: .center)
 
             Slider($celsius)
                 .accessibilityIdentifier("onChanged.celsius")
@@ -40,11 +39,11 @@ struct OnChangedSample: SampleContent, ExampleContent {
             VStack {
                 ForEach(log.reversed()) { line in
                     Text(line)
-                        .fontSize(13)
+                        .font(.size(13))
                         .id(line)
                 }
             }
-            .motion(.none)
+            .motionLaw(.none)
             .spacing(4)
             .onChanged(Int(celsius)) { old, new in
                 fired += 1
@@ -64,20 +63,20 @@ struct OnChangedSample: SampleContent, ExampleContent {
                 + "the Swift side alone - nothing about it crosses to the host. The "
                 + "two-argument form is handed the old value and the new one; the short "
                 + "form takes no arguments at all.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
 
             Text("It watches whole degrees here, so dragging fires once per whole "
                 + "degree rather than once per pixel. It does not fire when the page "
                 + "appears: a view arriving is not a value changing.")
-                .fontSize(12)
+                .font(.size(12))
                 .textColor(Palette.subtle)
         }
         .spacing(8)
     }
 }
 
-/// A watch written on a group, which goes on watching whichever branch of its `if/else` shows.
+/// A watch written on a view scope, which goes on watching whichever branch of its `if/else` shows.
 private struct ChangesAcrossBranches: ExampleContent {
     // listing: ChangesAcrossBranches
     @State private var signedIn = false
@@ -85,37 +84,36 @@ private struct ChangesAcrossBranches: ExampleContent {
 
     var body: some View {
         VStack {
-            Switch("Signed in", isOn: $signedIn)
+            Toggle("Signed in", isOn: $signedIn).kind(.switch)
                 .accessibilityIdentifier("onChanged.signedIn")
 
-            // Written on the group holding the `if/else`: it watches whichever
-            // branch shows. The group adds no view of its own.
-            Group {
+            // Written on the scope holding the `if/else`: it watches whichever
+            // branch shows. The scope adds no view of its own.
+            ViewScope {
                 if signedIn {
                     Text("Signed in")
-                        .fontWeight(.bold)
+                        .font(.weight(.bold))
                 } else {
-                    Button("Sign in")
-                        .onClicked { signedIn = true }
+                    Button("Sign in") { signedIn = true }
                 }
             }
-            .horizontalAlignment(.center)
+            .alignment(horizontal: .center)
             .onChanged(signedIn) { changes += 1 }
 
             Text("Changed \(changes) times")
                 .accessibilityIdentifier("onChanged.changes")
-                .fontSize(13)
+                .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("The watch is written on the group holding the `if/else`, so it goes on watching whichever "
+        Text("The watch is written on the `ViewScope` holding the `if/else`, so it goes on watching whichever "
             + "branch shows; one written inside a branch starts over with it.")
-            .fontSize(12)
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }

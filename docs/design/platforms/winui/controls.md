@@ -16,10 +16,10 @@ what it is drawn over.
 
 A label is a `TextBlock` standing in a `Border`: a text block draws nothing
 behind its words and stands them at its top whatever its height, so the
-border draws the label's background and stands the text block at the label's
+border draws the label's background and stands the text block at the text's
 top, middle or bottom, the text block's room around the words inside it. With
-no background the border is drawn clear, so a label is hit across its bounds
-as its text block was. What assistive technology meets of a label is its text
+no background the border is drawn clear, so a text is hit across its bounds
+as its text block was. What assistive technology meets of a text is its text
 block - a border has no automation peer - so its identifier, name, hint and
 heading level are the text block's.
 
@@ -44,7 +44,12 @@ A button's words are a `TextBlock` of its content, which takes the button's
 font and color, and the room between its letters the button holds - a
 `TextBlock` spaces its own letters, whatever its control says: wrapped or cut
 short at their end as the tree's break says,
-and on one line where it says nothing, as WinUI's own buttons stand. With a
+and on one line where it says nothing, as WinUI's own buttons stand. Words
+wrapped or cut short are measured in the room offered - WinUI breaks them, or
+ends them with an ellipsis, only in the room it measures them in, and a
+button measured wider than its place is cut square at its edge
+([no room asked](layout.md#no-room-asked)); words on one line ask their whole
+width. With a
 picture the content is composed as WinUI 3 Gallery, the look this host takes,
 composes it: a `StackPanel`
 holding the picture and the words, across them or down them as the icon's
@@ -72,7 +77,9 @@ accent is ([a control's accent](#a-controls-accent)): its template reads
 them as it is applied, so a color that comes or goes has its theme read
 again, and a button whose style leaves - the colors, the outline, the room -
 stands as one that never wore it. The room the tree says nothing of is the
-template's own padding, not none.
+template's own padding, not none. An outline the tree says nothing of is the
+template's own border too; an outline nought wide is none, its
+`BorderThickness` nought over the template's.
 
 A role draws where the tree draws nothing of its own ([a button's
 role](../../host/layout.md#a-buttons-role)): the main action wears WinUI's
@@ -80,6 +87,49 @@ role](../../host/layout.md#a-buttons-role)): the main action wears WinUI's
 color, as a destructive entry's ([a destructive entry](pages.md#a-destructive-entry)):
 brushes in a merged dictionary of the button's, which a color the tree
 writes into its own resources stands over.
+
+## A button's words
+
+A button's words take a color the tree writes from the keys its style and
+its template read - `ButtonForeground` at rest, under the pointer and
+pressed, and the `AccentButtonForeground` keys the main action's style reads
+- never as the button's own `Foreground`. The template's disabled state
+draws the words in the theme's disabled color by setting its content's
+foreground, and a color written as the button's own pushes into that same
+content through the template's binding whenever it is written: a disabled
+button whose color was written again - a panel's tool in the platform's
+words color as the theme turns - stood in its color, as a disabled action
+on a painted bar did ([the window's chrome](pages.md#the-windows-chrome)).
+Written into the keys, a color written again changes the brush the keys
+hold and leaves the disabled state standing. A fill and an outline the tree
+writes stand in the keys alone too - `ButtonBackground` and
+`ButtonBorderBrush` at rest, under the pointer and pressed, the accent's and
+a split button's of their own - for a disabled button's ground and edge are
+the template's state as its words are. A split button keeps its own
+`Foreground` beside the `SplitButtonForeground` keys its template reads: its
+disabled state stands either way.
+
+## A button's content
+
+A button holding content is made for it: one single-child layout
+(`WinUISingleChildView`) is the button's own `Content`, stretched over the
+room inside its padding and its outline, in place of the words and picture
+the relay writes there (`stateui_winui_button_set_view`). WinUI measures the
+button by that content - a layout of StateUI's placed by none of StateUI's
+answers WinUI's measure with the room its child takes at the width offered -
+and arranges it, so the button is as large as its content and its own room
+ask. The content takes no pointer by the tree's value, so the press is the
+button's. What the layout measured is forgotten as something in the content
+changes, by the walk that forgets the layouts above a change. The host layer
+names the button by its words. WinUI's drop-down and split buttons are
+content controls too: each takes the layout as its `Content` and keeps its
+own arrow beside it. WinUI hands a control's font, letter spacing and
+foreground down to what stands in it, so a button showing content takes no
+look for the words it does not show - what the tree says of their size,
+weight, spacing and color, a destructive role's color too - and a text in
+its content reads as the same text on the page. The theme's own foreground
+for a button pressed or disabled still reaches the content, as it reaches
+its words.
 
 ## A button's menu
 
@@ -90,17 +140,31 @@ opening a menu; a SplitButton where the click is its own, its arrow part
 opening the menu; and a Button holding it as its context menu where the menu
 is held. Windows takes press and hold for the mouse's other button, so a held
 menu opens as any context menu does: a touch or a pen held still, the mouse's
-other button, or the keyboard's menu key. A DropDownButton's arrow is a part of
-its template, which nothing public hides, so showing the arrow or not makes the
-button anew.
+other button, or the keyboard's menu key. A button's context menu is its
+`ContextFlyout` beside its flyout, a SplitButton's included. A DropDownButton's
+arrow is a part of its template, which nothing public hides, so showing the
+arrow or not makes the button anew.
 
 ## A link
 
-A link is WinUI's `HyperlinkButton` in its own look, holding no
-`NavigateUri`: its `Click` is heard as a button's, and the host layer opens
-the address (`host/runtime.md#a-link-chosen`). Its words stand in a text
-block, as a button's caption does, so the tree's color and the words read
-back alike.
+A link is the button in a link's form (`WinUIButtonView.kind`): WinUI's
+`HyperlinkButton` in its own look, which the relay makes as one of a
+button's kinds, holding no `NavigateUri`. Its `Click` is heard as a
+button's, and the host layer opens the address
+(`host/runtime.md#a-link-chosen`). Its words stand in a text block, as a
+button's caption does, so the tree's color and the words read back alike,
+and what a button's content, picture and box take, it takes. Its style
+reads keys of its own - `HyperlinkButtonForeground`,
+`HyperlinkButtonBackground` and `HyperlinkButtonBorderBrush`, at rest, under
+the pointer and pressed - and the relay names a button's keys in one place
+(`buttonKeys`), so the tree's color, fill and outline stand in a link as in
+a button ([a button's words](#a-buttons-words)), its disabled state the
+template's. It is held down and let go as a button is. A link hands its
+accent down to what stands in it, so a link holding content names the theme's
+words' color under its own keys (`TextFillColorPrimary`, read again as the
+theme turns): its content's words stand as the page's own, and dim with the
+link while it cannot be chosen. A button opening a menu by its click or its
+arrow is WinUI's menu button whatever form it says.
 
 ## A color picker
 
@@ -126,7 +190,7 @@ first.
 
 ## Runs of words
 
-A label's spans are its words, run by run: each a `Run` among the text
+A text's spans are its words, run by run: each a `Run` among the text
 block's inlines, taking the color, size, weight, slant, lines and family its
 span says and the label's own where it says nothing. The space between a
 run's letters is WinUI's thousandths of an em of the run's own size - its
@@ -151,16 +215,20 @@ own.
 
 ## On or off
 
-A Switch is WinUI's `ToggleSwitch` and a CheckBox its `CheckBox`, one view
-kind in the host: whether it is on, whether it can be turned, and the turn the
+A toggle is WinUI's `ToggleSwitch` as a switch - its own form, unsaid - its
+`CheckBox` as a check box and its `ToggleButton` as a button that stays
+pressed, one view kind in the host: whether it is on, whether it can be turned, and the turn the
 user makes, each telling it through the same callback. A switch's words are
 its header, over its track, which WinUI names it by; WinUI's "On" and "Off"
 beside the track are left empty, and the room its style keeps for them with
 them. A check box's words are its content, beside its box, which names it;
 with none it takes no room for them: the box alone, where WinUI's style would
 reserve the width of words. The words' color goes where the control's style
-reads it - `ToggleSwitchHeaderForeground`, and a check box's
-`CheckBoxForeground` in each state - as lightweight styling.
+reads it - `ToggleSwitchHeaderForeground`, a check box's
+`CheckBoxForeground` in each state, a toggle button's `ToggleButtonForeground`
+off and checked - as lightweight styling. A toggle button's words are its
+content; with a picture its content is a button's - the picture in a box
+beside a text block, or alone.
 
 A background given to one of them is what it is drawn over in every state:
 its templates paint their own backgrounds under the pointer, pressed and
@@ -171,12 +239,13 @@ again so its template takes them.
 ## A control's accent
 
 A control's tint is its one accent color, where WinUI draws the system's
-accent: a ticked box, a switch's track while it is on, a slider's thumb and
+accent: a ticked box, a switch's track while it is on, a toggle button's face
+while it is checked, a slider's thumb and
 the track up to it, a progress bar and a spinner. A progress bar and a spinner
 draw with their foreground, which the tint is. The other templates take their
 brushes from resources named
 for the control - `CheckBoxCheckBackgroundFillChecked`, `ToggleSwitchFillOn`,
-`SliderTrackValueFill` and their kin - so the tint is written into the
+`ToggleButtonBackgroundChecked`, `SliderTrackValueFill` and their kin - so the tint is written into the
 control's own resources under those names, the color itself and fainter
 under the pointer and pressed, by the host layer's shares ([a
 box](../../host/layout.md#a-box)), as WinUI's accent brushes are - WinUI's
@@ -196,14 +265,14 @@ is every control's.
 
 ## A picker
 
-A Picker is WinUI's `ComboBox`: its choices, the one chosen, its title as the
+A Picker is WinUI's `ComboBox`: its choices, the one selected, its title as the
 placeholder it shows while none is, its words' font and color, and its
 choices standing across it - the one shown and each in the list alike, the
-list's through a style for its items. The chosen one is written only where the
-tree changed it or the choices changed, so the user's choice is never argued
-with. `isOpen` opens and closes the list; the user's opening and closing are
+list's through a style for its items. The selected one is written only where
+the tree changed it or the choices changed, so the user's selection is never
+argued with. `isOpen` opens and closes the list; the user's opening and closing are
 reported and the program's are not, so the user closing a list the program
-opened is reported. The chosen choice's mark in the list is the picker's tint.
+opened is reported. The selected choice's mark in the list is the picker's tint.
 
 ## A day and a time
 
@@ -223,7 +292,10 @@ as the user's 12- or 24-hour choice writes them, a time past the day added up
 from midnight by the same rule. WinUI's time picker has no
 way to open its face or to hear it open, so a time picker's `isOpen`,
 `onOpened` and `onClosed` are not realized, and a format beyond the user's
-own clock - seconds, a pattern - is not written.
+own clock - seconds, a pattern - is not written. For the same reason a face
+left open as the picker comes to show another value stays: WinUI names no
+picker whose face it is, so what the user confirms there is the choice for the
+value shown by then.
 
 The user's day or time is reported, the program's is only shown.
 
@@ -275,6 +347,15 @@ template's part, they are `Raw` while the link is left out with them. The parts
 an activity ring, a stepper, a search box and a day's or a time's picker
 draw stay met, `☑️` in the matrix.
 
+A spinner's `ProgressRing` writes its own accessibility view each time it
+turns, stops or is loaded - `Content` turning, `Raw` still - over what the
+element said. The host keeps what the element says in the ring's `Tag`, and a
+callback on the attached property writes it again after the ring's own; an
+element saying nothing keeps the ring's rule, which the host restates rather
+than clears. A button's words are made anew whenever what it shows changes
+shape - a picture, a line break - and the new words take what the button says
+of assistive technology meeting them.
+
 Assistive technology meets an element only through its automation peer, and
 WinUI gives a shape and a canvas none. A shape stands in a figure of the
 relay's, and a canvas is a panel of the relay's;
@@ -313,7 +394,7 @@ past the bound - but not while an input method is composing the words:
 written under it, the composition is lost. The relay hears
 `TextCompositionStarted` and `TextCompositionEnded`, tells the words as
 composing meanwhile, and tells them again as it commits them, when the bound
-cuts them (`InputWords.held`). A `textCase` puts every letter typed in its case through the
+cuts them (`InputWordsArithmetic.held`). A `textCase` puts every letter typed in its case through the
 text box's `CharacterCasing`, and the host writes the program's words in it
 too. An editor's `TextBox` ends each line with a carriage
 return, where StateUI's words end it with a line feed: the host reads and
@@ -361,8 +442,11 @@ in its `TextBox`'s place, and one that turns off a `TextBox` again: the view
 keeps its number and its place in its layout, takes the words it held over,
 and lets the old control go. What every view hangs on its control - the
 user's input it listens for, its focus heard, whether it shows, how opaque
-and where drawn - comes off the old one and goes on the new, and its element
-writes the new one every value it holds, as it does a control just made.
+and where drawn - comes off the old one and goes on the new, the keyboard the
+old one held goes to the new once WinUI has laid it out, and its element
+writes the new one every value it holds, as it does a control just made. The
+view says the keyboard came or went only as that changes, so the control
+taking the keyboard in its place says nothing heard.
 
 A `PasswordBox` reports its words from `PasswordChanging`, raised inside the
 write as a text box's `TextChanging` is, and its Enter submits. It takes the
@@ -396,6 +480,17 @@ own and measures its least height alone, so it is given WinUI's own,
 `DefaultTextBoxStyle`, the key WinUI's styles are based on; on the editor's
 `XamlRoot` it lays out on that window's pixels.
 
+## A field's selection
+
+A field and an editor are both a `TextBox`, whose `SelectionChanged` the
+relay hears beside its words (`hearWords`) and hands on with the selection's
+start and length in UTF-16 units and whether an input method composes
+(`selectionChanged`). The Swift view reads the box's words back, counts the
+units as characters and tells the tree what the host layer's rule lets
+through ([a selection told](../../host/runtime.md#a-selection-told)). A
+search box is an `AutoSuggestBox`, which keeps its caret in its template's
+text box and offers none of its own: its selection is `–`, as its caret is.
+
 ## A search field
 
 A SearchField is WinUI's `AutoSuggestBox` with its search glyph: its words and
@@ -427,11 +522,24 @@ is, the relay asks the layout holding it to measure again
 
 WinUI draws an SVG into pixels and takes those pixels for DIPs. The host has
 it drawn at the size it shows at in its room, in its own proportions, at the
-display's scale - again only for more pixels, so a size in motion does not
+display's scale - again only as it crosses a step of its pixels
+([a picture](../../host/layout.md#a-picture)), so a size in motion does not
 draw it every frame - and WinUI's `Stretch` fits it, fills with it, or
 centers it. An SVG declaring its size is drawn once as it opens, when its
 layout places it, and not at WinUI's own size first: each drawing is a
-rasterization the picture stands blank through. A centered SVG gives the image its declared size, in the middle
+rasterization the picture stands blank through. A later drawing is made by
+a second image under the one shown, which keeps its drawing until the new
+source says it is drawn (`Opened`); then the new image takes its place and
+what assistive technology met of the old. Until then it is met by nobody
+(`AccessibilityView` raw): assistive technology meets a picture once, as the
+image it shows - past the border and the panel it stands in. The trap: given
+to the border, an identifier, a heading or a hint reached nobody, while a
+name still read through it. Only an image still drawing that
+source hears it: one given another picture or another drawing meanwhile waits
+for it no more. A source already drawn - another
+picture showing it at that size - is shown at once. The trap: a ring of
+cards growing under two fingers blinked out, every card blank for frames as
+each was drawn again. A centered SVG gives the image its declared size, in the middle
 of the room. A stretched picture keeps no proportions and is drawn at its
 room's size: WinUI fits an SVG into its pixels in the SVG's own proportions,
 leaving bands, so the relay reads a copy of it that has given them up - and
@@ -451,22 +559,37 @@ cards (`testEverySVGIsReadByItsFilesAddress`). The relay keeps each source
 weakly, with its file, which is how a picture's file is read back. WinUI's
 renderer draws no SVG text: a picture's words are outlines.
 
+A picture with frames - an animated GIF - runs them as the Image is told, or
+where it is told nothing, and stands on the frame it reached while it is told
+it does not: the relay writes
+the bitmap's `AutoPlay` and, once it is read as animated
+(`IsAnimatedBitmap`), plays or stops it. Each picture shown is a new bitmap,
+so it is told again as it is shown; the conformance case reads `AutoPlay`
+back (`ImageFamily`, `isAnimating`).
+
 ## Icons
 
-A picture crosses to the relay as lines: the files a name stands for, an
-icon as `glyph:` and its code point in Segoe Fluent Icons
-(`Icon.fluentGlyph`), or bytes as `bytes:` and their base64
-(`WinUIPictures`). An icon is a `FontIcon` - a `FontIconSource` on a title
-bar - drawn in the theme's font for symbols and colored by what holds it,
-as WinUI's own icons are.
+`WinUIPictures` sends the relay the candidate file names, encoded bytes
+(`bytes:` and base64), a Segoe Fluent Icons code point (`glyph:`) or an
+outline (`path:`). A `FontIcon` draws a glyph. A `PathIcon` draws the
+[open lock](../../host/layout.md#an-icon). Both inherit the foreground
+of the control that holds them. The title bar takes the corresponding
+`FontIconSource` or `PathIconSource`.
 
-An Image stands its picture in a border: an `Image` for a file or bytes, or
-for an icon a `FontIcon` in a `Viewbox`, which fits it to the room by the
-aspect; an icon's own size is the font's, 20 DIPs. Assistive technology
-meets the image or the icon, and what it was told of one stays with the
-next as the picture turns - into an image, another icon, or the same icon
-fitted anew, each a new glyph in a new box. Bytes are read from memory into a bitmap, whose
-size is known once WinUI has read it, as a file's is.
+The open lock uses the closed glyph's one-DIP stroke, rounded body and
+keyhole. Its path fits the 16-DIP square of a bar action directly.
+Setting a `PathIcon`'s height alone can clip a larger drawing. The
+toolbar test checks the visible width and height in the rendered bar.
+Beside a button's words the view box uses the symbol font's size unless
+the application specifies a size. Changing between a glyph and an outline
+then leaves the label in place.
+
+An Image holds a native `Image` for files or bytes and an `IconElement` in
+a `Viewbox` for icons. The box fits the icon to the requested aspect from
+its own size of 20 DIPs. The relay's `StateUIIcon` gives either kind of
+icon an image peer. Assistive technology meets the same role and label
+as the picture or its fit changes. WinUI reads bytes from memory into a
+bitmap and reports its size once decoded.
 
 ## A web view
 
@@ -517,31 +640,60 @@ it is served. WebView2 leaves a
 `data:` address unfinished, sent to it or taken back to - `NavigateToString`
 goes to one - and every navigation after it.
 
-## A text style
+## A text role
 
-Words in a text style stand at the size and weight of WinUI's text block style
+Words in a text role stand at the size and weight of WinUI's text block style
 for it: `.display` TitleLarge's 40, `.title` Title's 28, `.subtitle`
 Subtitle's 20 and `.headline` BodyStrong's 14, each semibold, `.body` Body's
 14 and `.caption` Caption's 12. The largest is the largest title WinUI's own
 pages head with, in proportion to the other platforms' largest (26 to 34);
 WinUI's Display, 68, stands twice that. The size and weight the tree gives stand over the
-style's (`TextLook.standing`), and every element showing words - a text
+role's (`TextLook.standing`), and every element showing words - a text
 block, a button, a field - takes them as its `FontSize` and `FontWeight`; a
 weight of none clears the element's own back to the theme's. Digits of one
 width are `Typography.NumeralAlignment` at `Tabular` on the element, on a
 button's caption and on a run.
+
+## A font's family
+
+A family reaches XAML's `FontFamily` by its name (`WinUIView.familyName`): a
+name the tree gives, Consolas for letters of one width - the face WinUI's
+reference application sets its code in - and, for the platform's own font
+said, `XamlAutoFontFamily`, XAML's name for its own default family: words
+set in it stand as words given no family do. No family clears the element's
+own back to its style's.
 
 ## A picker's segments and radio buttons
 
 A picker offered as segments is WinUI's `SelectorBar`, an item for each
 value; one offered as radio buttons is its `RadioButtons`. The relay makes
 the one the picker's presentation asks for (`stateui_winui_picker_make`'s
-kind) and tells its choice through the same callback as a `ComboBox`'s; the
-program's choice is written as every program write is, so it is never told
+kind) and tells its selection through the same callback as a `ComboBox`'s; the
+program's selection is written as every program write is, so it is never told
 back - and `RadioButtons` applies it a turn after the write, once its buttons
-stand, and tells it as a change, so a change to the choice standing is no
-user's. Only a `ComboBox` has a list to open, a placeholder and choices across
+stand, and tells it as a change, so a change to the selection standing is no
+user's. A selection written while the group tells one - the application putting
+another value back as it hears the user's - changes the group's number alone, and
+the button the user pressed stays checked: once told, the group is told the shown
+one and the written again, which it takes as a change (`showSelection`). A button
+taken away takes the selection with it as the group is next laid out, after the
+write that follows it, so options that change are said by the buttons standing.
+A test reads the button that shows itself checked, and not the group's number
+(`checkedButton`). Only a `ComboBox` has a list to open, a placeholder and choices across
 it.
+
+Offered as a bar of tabs it is a `SelectorBar` too, made from XAML so that its
+ground - the theme's acrylic, a flyout's edge and corners - follows the theme
+(`floatingBar`). A tab's and an option's words and picture go on an item by one
+function (`showChoices`), the picture as tall as the theme's icon on a tab.
+
+A `ComboBox` and `RadioButtons` take words as they are, and an option with a
+picture as an item whose content is the picture and the words in a row, or one
+over the other (`showPictured`). A closed `ComboBox` takes the selected item's content onto
+itself, so the item keeps it in its tag, where a reader and the list's opening
+find it: while the list is open every row says its words, and once it closes
+each says what the field shows. Options of words alone stay WinUI's own items, which
+a `ComboBox` finds by the letters the user types.
 
 ## A row that left
 

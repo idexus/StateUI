@@ -9,7 +9,7 @@ and the activity around them.
 
 ## The Android Views runtime
 
-`AndroidRenderer` owns the runtime's elements, as every runtime does: the core
+`AndroidRuntime` owns the runtime's elements, as every runtime does: the core
 link, the intake, the mounted tree whose native halves are `AndroidElement`s,
 the animator and what follows it, the display cycle, and the frame clock. Its
 turn is the one every runtime keeps: the jobs a resumed handler left, a
@@ -36,12 +36,14 @@ assuming a thread.
 The process outlives its activity. Android makes an activity again - for a
 new configuration - while the scene stands, and every connection makes
 another independent scene, so a later activity takes over the scene the one
-before showed, with its state: the previous tree leaves, letting go of the
-old activity's views, and a renderer of the new activity's own, whose intake
+before showed, with its state: the previous presentation ends, whoever awaits a
+change or a movement of it answered
+([a presentation that ends](../../host/runtime.md#a-presentation-that-ends)), its tree letting go of the
+old activity's views, and a runtime of the new activity's own, whose intake
 holds no message yet, asks for the whole tree, and the scenes kept pass to
 it. An activity that handles a new density itself - the display's size,
 another screen - takes the same road in its own root: pixels a point are read
-once, at a renderer's start, so a new density makes the window again at it.
+once, at a runtime's start, so a new density makes the window again at it.
 Back finishes the activity: the user closed its window, which hears it is
 going, and its scene that the window closed, and the scene ends with it. The
 launcher's next activity finds none standing: the scenes kept come back, as
@@ -107,7 +109,7 @@ system's dark or light theme is read with them, and the activity is made in
 the matching one: a change of theme makes Android create the activity again,
 and the new one takes the scene over, its controls drawn in the new theme.
 
-The application's own theme (`application.colorScheme`) is its night mode.
+The application's own theme (`application.theme`) is its night mode.
 From Android 12 the system holds it (`UiModeManager.setApplicationNightMode`)
 and makes every activity again in it. Before 12 the host holds it as the
 system would: an activity is made with its configuration's night overridden
@@ -135,7 +137,7 @@ one starts. The network needs `ACCESS_NETWORK_STATE`, which every head's manifes
 asks for; without it the network is reported unknown.
 
 The accessibility settings are read with them: less motion where the
-system's animations are off - the renderer's own reading for its motion -
+system's animations are off - the runtime's own reading for its motion -
 more contrast where Android says the user raised it (Android 14 on; none
 before), TalkBack where touch exploration is on, and the configuration's font
 scale. TalkBack, the animations' scale and the contrast are watched as the
@@ -161,6 +163,27 @@ and a window heard stopped would end what an application ends there - a
 shared terminal's session, at every change of theme. The window's title - the visible page's that names it, else
 the window's own, as the host layer's chrome says it - is the activity's, and
 the label its task shows among the recent ones.
+
+## Back at the root
+
+Back with no way back - no page to pop, no sheet, no drawer - finishes the
+activity: the window's user closes it. A pushed page without a way back is not
+that root and holds Back ([the way back](../../host/pages.md#the-way-back)). Where a page of the window is asked
+first ([a window asked before it
+closes](../../host/runtime.md#a-window-asked-before-it-closes)) the host takes
+that Back, the activity stays, and the request goes to the core. From
+Android 13 the system asks the host only while a callback is registered, so
+`refreshBack` registers one while the window is asked too. It reads the window
+on the renders that touch the chrome, and a page that comes to be asked, or no
+longer is, touches it (`WindowCloseRequestTests`). While the callback stands
+the system shows no back-to-home preview of its own: a page that answers for
+its window holds Back at the root for as long as its answer is written,
+whatever it would answer.
+
+A window the tree lets go - its pages agreed, or the application closed it -
+finishes its activity (`finishWithItsWindow`), once, where the context is the
+library's activity. An activity taken off the recent tasks is not asked: the
+system gives no request to hand over.
 
 ## A link opened
 
@@ -211,7 +234,7 @@ record before posting the answer. A cancellation after that finds nothing,
 including while the answer still waits on the UI thread.
 
 The Swift callback's ticket remains until the UI answer arrives
-(`AndroidNetwork`): it owns the answer, not a native request still running.
+(`AndroidNetworkToolkit`): it owns the answer, not a native request still running.
 The common act performer decides whether that answer still has a caller.
 
 The method goes to `HttpURLConnection.setRequestMethod` as written. Android's
@@ -231,7 +254,7 @@ where it holds no clip.
 What the user shares is Android's chooser: the words, then the address on a
 line of its own, sent as plain text. The chooser tells which target the user picked
 and nothing of a cancel, so the answer comes once the activity is back in
-front: shared where a target was picked, else not.
+front. A reported choice gives `.targetSelected`, otherwise `.unconfirmed`.
 
 ## Files
 
@@ -248,6 +271,14 @@ A document's address is its `content:` URI and its name the one its provider
 shows; the leave to read it lasts while the application runs. A document is
 read beside the UI thread; every answer comes back on it.
 
+A chosen document's new contents are written through its provider's stream
+opened to truncate (`"wt"`), beside the UI thread: the provider offers no
+whole replacement, so a failure after the stream opened is `outcomeUnknown`.
+Before it opens, a refusal - the provider's denial, or "not found", which a
+file's document says as its permission denies - is `readOnly` where the
+document's stream for reading still opens, and `accessLost` where nothing
+opens: a grant revoked or never given.
+
 A document is launched by a view intent with leave to read it, an address by
 a view intent of its own; each answers whether an application took it. A
 test holds the picker and the launches back in the relay, which records
@@ -257,7 +288,7 @@ them.
 
 An act no control of the library's stands behind - one the application's
 contract declares - is performed by what the application registered for it
-(`StateUIActs`, the host layer's `InteropActs`), handed the values its
+(`StateUIActs`, the host layer's `RegisteredActs`), handed the values its
 contract declares and answered with those it returns, once the performer
 returns; an act nothing registered is refused by its name. An event the
 application raises (`StateUIEvents`) reaches every listener to it. Both are

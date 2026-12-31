@@ -3,13 +3,13 @@
 
 // The tree an author writes: a `Node` is one element as written this render and
 // is thrown away after it. Its key and handler ids belong to the element it
-// describes (Tree.swift).
+// describes (ElementID.swift).
 // Design: docs/design/core/identity-and-diffing.md#keys
 
 /// A value in StateUI's tree and at the host boundary. `.themed` stays in the
 /// renderer until it picks the half in force.
-public enum PropValue: Equatable, Sendable {
-    /// Text someone wrote - a label's words, a placeholder, a url, an SVG path. A
+public enum MemberValue: Equatable, Sendable {
+    /// Text someone wrote - a text's words, a placeholder, a URL. A
     /// closed vocabulary is `.enumeration`, a name is `.name`, and a value with
     /// parts is `.values`.
     case string(String)
@@ -22,7 +22,7 @@ public enum PropValue: Equatable, Sendable {
     /// arguments or in a list, where absence cannot be left out.
     case nothing
 
-    /// A name from an open vocabulary - a style key, a visual state, a font family,
+    /// A name from an open vocabulary - a style key, a control state, a font family,
     /// a radio group. It crosses as its spelling.
     case name(String)
 
@@ -33,7 +33,7 @@ public enum PropValue: Equatable, Sendable {
     case bool(Bool)
 
     /// A fixed-length list of numbers - a structured value such as `Insets`, as
-    /// left, top, right, bottom.
+    /// start, top, end, bottom.
     case numbers([Double])
 
     /// A list of strings. What a Picker is given to choose from.
@@ -47,16 +47,16 @@ public enum PropValue: Equatable, Sendable {
 
     /// A list of values of any kind, for a value whose parts differ in shape - a
     /// brush (Brush.swift).
-    case values([PropValue])
+    case values([MemberValue])
 
     /// A value with a half for each theme, resolved by the differ as the element is
     /// built. Never handed to a host.
     /// Design: docs/design/core/identity-and-diffing.md#themes
-    indirect case themed(light: PropValue, dark: PropValue)
+    indirect case themed(light: MemberValue, dark: MemberValue)
 
-    /// A color of the system's - 0, the accent in force - let through to
-    /// `alpha`, resolved by the differ as the element is built. Never handed to
-    /// a host.
+    /// A color of the system's - by its number, `Color.SystemColor`: 0, the
+    /// accent in force - let through to `alpha`, resolved by the differ as the
+    /// element is built. Never handed to a host.
     /// Design: docs/design/types/color-and-theme.md#the-accent-in-force
     case systemColor(Int32, alpha: UInt8)
 
@@ -88,12 +88,15 @@ public enum PropValue: Equatable, Sendable {
 
     /// This value with the half in force picked - a read of the theme.
     @MainActor
-    func resolvingTheme() -> PropValue {
+    func resolvingTheme() -> MemberValue {
         switch self {
         case .themed(let light, let dark):
-            (StandardEnvironment.application.info.colorScheme == .dark ? dark : light).resolvingTheme()
-        case .systemColor(_, let alpha):
-            StandardEnvironment.application.info.accentColor.opacity(Double(alpha) / 255).propValue.resolvingTheme()
+            (StandardEnvironment.application.info.theme == .dark ? dark : light).resolvingTheme()
+        case .systemColor(let number, let alpha):
+            Color.SystemColor(rawValue: number).map { system in
+                StandardEnvironment.application.info.color(of: system).opacity(Double(alpha) / 255).memberValue
+                    .resolvingTheme()
+            } ?? .nothing
         case .values(let values):
             .values(values.map { $0.resolvingTheme() })
         default:
@@ -101,9 +104,10 @@ public enum PropValue: Equatable, Sendable {
         }
     }
 
-    /// The text, when this value is text - nil for any other kind. What an
-    /// `onEvent` handler reads a TextField's new text with, and what the few
-    /// places that read a property back off a node use.
+    /// The text, when this value is text - nil for any other kind: a look at
+    /// a value as it is carried, which the few places that read a property
+    /// back off a node use. An event's handler takes its value typed -
+    /// `TextField("").onTextChanged { text in }` hears a `String`.
     public var string: String? {
         if case .string(let value) = self { return value }
         return nil
@@ -174,24 +178,24 @@ public enum PropValue: Equatable, Sendable {
     }
 
     /// The values, when this value is a list of them - see `.values`.
-    public var values: [PropValue]? {
+    public var values: [MemberValue]? {
         if case .values(let value) = self { return value }
         return nil
     }
 }
 
-extension [PropValue] {
+extension [MemberValue] {
     /// The value at `index`, or nil when the list is shorter - how a value of an
     /// application's own reads the parts it crossed as:
     ///
-    ///     init?(propValue: PropValue) {
-    ///         guard let parts = propValue.values,
+    ///     init?(memberValue: MemberValue) {
+    ///         guard let parts = memberValue.values,
     ///               let latitude = parts.value(0)?.number,
     ///               let longitude = parts.value(1)?.number else { return nil }
     ///
     ///         self.init(latitude: latitude, longitude: longitude)
     ///     }
-    public func value(_ index: Int = 0) -> PropValue? {
+    public func value(_ index: Int = 0) -> MemberValue? {
         indices.contains(index) ? self[index] : nil
     }
 }
@@ -199,7 +203,7 @@ extension [PropValue] {
 /// What a handler that awaits runs - through a gate, or once by `.onCreated`
 /// and `.onDestroying`:
 ///
-///     Button("Save").onClicked(policy: .ignoreWhileRunning) { try await model.save() }
+///     Button("Save", policy: .ignoreWhileRunning) { try await model.save() }
 ///
 /// It runs on `@MainActor`, up to its first `await` inside its event; what it
 /// throws is reported to the host.
@@ -230,43 +234,55 @@ public typealias ValueEventHandler<each Value> = @MainActor (repeat each Value) 
 @MainActor
 public struct Node {
     /// The element's StateUI type token, such as `.text`,
-    /// `.vStack`, or an application's own registered type.
+    /// `.stack`, or an application's own registered type.
     public internal(set) var type: NodeType
 
     /// The contract the node was made through, which says what members it takes; nil for one made by type.
-    var declaration: (any ElementContract.Type)?
+    var contract: (any ElementContract.Type)?
 
     /// The authored identity described for diagnostics, or nil where none was given. The renderer compares the
     /// original value and assigns its host key separately; this description is not a host lookup key.
     public internal(set) var id: String? {
         get { identity.map(Self.described) }
-        set { identity = newValue.map { ElementIdentity(AnyHashable($0)) } }
+        set { identity = newValue.map { AuthoredIdentity(AnyHashable($0)) } }
     }
 
     /// The value the element is written as, compared as that value: what matches it with the element it continues.
     /// Design: docs/design/core/identity-and-diffing.md#keys
-    var identity: ElementIdentity?
+    var frameRequest: HostFrameRequest?
+    var identity: AuthoredIdentity?
+    var identityKeys: [AuthoredIdentity]?
+    var parksScopedViews = false
 
-    /// Writes `value` as who this element is.
+    /// Whether its first child is the content it wraps, standing where the wrapper stands - a page's view included.
+    /// Design: docs/design/views/pages.md#what-a-view-says-of-its-page
+    var wrapsPageContent = false
+
+    /// Writes `value` as who this element is; on an anchor, as who the view it holds is.
     mutating func identify(_ value: some Hashable) {
-        identity = ElementIdentity(AnyHashable(value))
+        let identity = AuthoredIdentity(AnyHashable(value))
+        if type == .anchor, !children.isEmpty { identifyHeld(identity) } else { self.identity = identity }
     }
 
     /// An authored identity described for diagnostics; never used to allocate or match a host key.
     /// Design: docs/design/core/identity-and-diffing.md#keys
-    static func described(_ identity: ElementIdentity) -> String {
+    static func described(_ identity: AuthoredIdentity) -> String {
         if let text = identity.value.base as? String { return text }
         Renderer.shared.texts += 1
         return String(describing: identity.value.base)
     }
 
-    /// The aim put on this view with `.aim(_:)`: a box the differ fills with the
-    /// element's key. It takes no part in matching and never crosses.
-    var aim: AimBox?
+    /// The handle pinned on this view with `.control(_:)`: where the differ pins the element. It takes no part in
+    /// matching and never crosses.
+    var control: ControlAddress?
 
-    /// The readings asked for with `.samples(_:into:_:)`, for the differ to put on
-    /// the values they read. Never crosses (Sampling.swift).
-    var samples: [(image: HostStorage, into: ObjectIdentifier, cadence: Cadence, take: @MainActor () -> Void)] = []
+    /// The identities a list wrote for one of its items, in the order they show - what a handle pinned on the list
+    /// finds an item by; nil on every other element. It never crosses.
+    var itemIdentities: ((Any) -> [String])?
+
+    /// The readings of what the view shows asked for with `.samples(key…)`, in the order written: the host is told
+    /// which properties are read, never the readings themselves (ShownReading.swift).
+    var shownReadings: [ShownReadingDeclaration] = []
 
     /// The objects `.environment()` wrote here, in writing order, provided to this
     /// element and its subtree by type. Never crosses.
@@ -277,13 +293,17 @@ public struct Node {
     /// Design: docs/design/core/identity-and-diffing.md#keys
     var key: PathNumber?
 
+    /// Whether it is what a view declares on its owner - an arrangement's inset, a word on scroll edges - whose path
+    /// is numbered among its kind on the owner it lands on.
+    var isDeclaration = false
+
     /// The branch a composed view's content root was written in - an `if/else`
     /// there - which the placeholder's key covers; part of what the element is.
     /// Design: docs/design/core/identity-and-diffing.md#another-kind-of-view
     var branch: PathNumber?
 
     /// The element's properties, by token.
-    var props: [Prop: PropValue]
+    var properties: [PropertyKey: MemberValue]
 
     /// Nested nodes: those it was made with and the slot children modifiers append;
     /// a container's own content waits in its producer until the differ describes it.
@@ -294,21 +314,69 @@ public struct Node {
     /// Design: docs/design/core/identity-and-diffing.md#containers-run-their-own-content
     var producer: (() -> [Node])?
 
+    /// What a split view hands the differ beside its children; nil for every other element.
+    var split: SplitDescription?
+
     /// What the element reads of a state it was handed, run as the differ describes it.
     /// Design: docs/design/core/invalidation.md#an-element-reads-what-it-was-handed
-    var describedReads: [@MainActor (inout Node) -> Void] = []
+    var describedReads: [DescribedRead] = []
 
     /// Reads a state as the differ describes this element, never while the body writing it builds: the element is the
-    /// state's reader, and a write describes the element alone again.
-    mutating func readsWhenDescribed(_ read: @escaping @MainActor (inout Node) -> Void) {
-        describedReads.append(read)
+    /// state's reader, and a write describes the element alone again. `source` is the one object `read` reads,
+    /// where it reads nothing else; `property` the member an author's modifier sets by it, which takes the member
+    /// from every earlier road (`givesUp`) - nil for the library's own reading.
+    mutating func readsWhenDescribed(
+        of source: AnyObject? = nil, writing property: PropertyKey?, reportedBy event: EventKey? = nil,
+        _ read: @escaping @MainActor (inout Node) -> Void
+    ) {
+        if let property { takesOver(property) }
+        describedReads.append(DescribedRead(source: source, property: property, event: event, run: read))
+    }
+
+    /// Gives up every road an earlier modifier set `property` by - a value, a state's attachment, a state read as
+    /// the element is described - for a value a later modifier states: the later wins, whichever road either took.
+    /// Design: docs/design/views/bindings.md#a-later-modifier-wins
+    mutating func givesUp(_ property: PropertyKey) {
+        properties[property] = nil
+        takesOver(property)
+    }
+
+    /// Gives up the states an earlier modifier carried, read or wrote `property` by, for a state a later one does; a
+    /// value stated earlier stays beneath it, shown where the state has none.
+    /// Design: docs/design/views/bindings.md#a-later-modifier-wins
+    mutating func takesOver(_ property: PropertyKey) {
+        driven[property] = nil
+        describedReads.removeAll { $0.property == property }
+        for (event, handlers) in events where handlers.contains(where: { $0.binding == property }) {
+            let staying = handlers.filter { $0.binding != property }
+            events[event] = staying.isEmpty ? nil : staying
+        }
+    }
+
+    /// Takes the values and channels `later` sets over its own, `taken` of them, as a later modifier's are taken: a
+    /// value gives up every road its member had (`givesUp`), a channel the channels (`takesOver`).
+    /// Design: docs/design/views/bindings.md#a-later-modifier-wins
+    mutating func takeLater(_ later: Node, where taken: (PropertyKey) -> Bool = { _ in true }) {
+        for (property, value) in later.properties where taken(property) {
+            givesUp(property)
+            properties[property] = value
+        }
+        for (property, channel) in later.driven where taken(property) {
+            takesOver(property)
+            driven[property] = channel
+        }
+    }
+
+    /// The members this node sets by any road.
+    var setMembers: Set<PropertyKey> {
+        Set(properties.keys).union(driven.keys).union(describedReads.compactMap(\.property))
     }
 
     /// Runs what the element reads when described, here and now - for a reading of the tree outside the differ.
     mutating func readAsDescribed() {
         let reads = describedReads
         describedReads = []
-        for read in reads { read(&self) }
+        for read in reads { read.run(&self) }
     }
 
     /// Runs the producer, if pending, filing its nodes ahead of the slots. Idempotent.
@@ -319,72 +387,106 @@ public struct Node {
         children = make() + children
     }
 
-    /// The visual states it declares, its style's merged in by the differ; and what
-    /// `.onVisualStateChanged` runs (DeclaredState.swift).
-    var visualStates: [DeclaredState] = []
-    var visualStateListeners: [VisualStateListener] = []
+    /// The control states it declares, its style's merged in by the differ; and what
+    /// `.onControlStateChanged` runs (DeclaredState.swift).
+    var controlStates: [DeclaredState] = []
+    var controlStateListeners: [ControlStateListener] = []
+
+    /// Where a bar's element stands, whose styles dress it; nil off a bar (BarStyles.swift).
+    var barStanding: BarStanding?
+
+    /// The control states the element follows: those it declares, and those its listeners name.
+    /// Design: docs/design/views/styles.md#arranging-states
+    var declaredStates: Set<InternedName> {
+        Set(controlStates.filter { $0.owner == nil }.map(\.key)).union(controlStateListeners.flatMap { $0.states ?? [] })
+    }
 
     /// Each event's handlers in written order, each with the gate it passes through; the ids belong to the element,
     /// assigned by the differ.
-    var events: [Event: [Handler]]
+    var events: [EventKey: [GatedHandler]]
 
     /// The properties driven by a state and how each crosses - what `.opacity($fade)`
     /// records instead of a value (StateAttachment.swift).
-    var driven: [Prop: StateRegistration] = [:]
+    var driven: [PropertyKey: StateAttachment] = [:]
 
-    /// Whether this element reports its own frame, so its own size never animates.
-    var reportsFrame: Bool {
-        events[.frameChanged] != nil || driven[.frame] != nil
-    }
-
-    /// Whether this layout's children take their sizes at once: it or one of them is
-    /// measured.
-    var childSizesArrive: Bool {
-        reportsFrame || children.contains(where: \.reportsFrame)
-    }
-
-    /// How this element's values animate - what `.motion(_:)` wrote - or nil for the
+    /// How this element's values animate - what `.motionLaw(_:)` wrote - or nil for the
     /// application's. Per node, never inherited (MotionPlan.swift).
     var motion: MotionPlan?
 
-    /// The values `.onChanged` watches, in written order (Changes.swift).
-    var watches: [Watch] = []
+    /// What it declares for how states travel - laws and animators (MotionDeclarations.swift).
+    var motionDeclarations: [MotionDeclarations.Declaration] = []
 
-    /// What `.onCreated` runs, in written order (Lifetime.swift).
+    /// The values `.onChanged` watches, in written order (ChangeWatch.swift).
+    var watches: [ChangeWatch] = []
+
+    /// The values it offers, handed the hosts as a number each (ValueNumbers.swift).
+    var valueNumbers: ValueNumbers?
+
+    /// What `.onCreated` runs, in written order (ModifiableElement+Lifetime.swift).
     var created: [EventHandler] = []
+
+    var localDrop: LocalDropOwner?
 
     /// What `.onDestroying` runs, in written order.
     var destroying: [EventHandler] = []
 
     /// The events of the application's `.onHostEvent` hears while the element stands, in written order
     /// (HostEventRelay.swift).
-    var hostEvents: [HostEventListen] = []
+    var hostEvents: [HostEventDeclaration] = []
 
     /// The engines this element runs, in written order; the differ registers them
-    /// under numbers the element keeps (Engine.swift).
+    /// under numbers the element keeps (EngineDeclaration.swift).
     var engines: [EngineDeclaration] = []
 
+    /// The programs the element runs, by their members' keys (`setProgram`).
+    var programs: [InternedName: Any] = [:]
+
     /// Set on a placeholder for a composed view whose body is not built yet
-    /// (Stateful.swift).
-    var stateful: Stateful?
+    /// (Node+Composed.swift).
+    var composed: Composed?
 
     /// What the view says of the page it stands on, apart from its own values (PageValues.swift).
     var pageValues: PageValues?
 
     /// Adds a handler beside any the event already has, never instead of it; it starts runs as an owner of its own.
     /// Design: docs/design/core/identity-and-diffing.md#handlers-and-their-ids
-    mutating func addHandler(_ event: Event, gate: Gating, _ handler: @escaping EventHandler) {
-        events[event, default: []].append(Handler(run: handler, gate: gate))
+    mutating func addHandler(_ event: EventKey, policy: GatePolicy, _ handler: @escaping EventHandler) {
+        events[event, default: []].append(GatedHandler(run: handler, policy: policy))
     }
 
-    /// The same, for a step - a handler that does not await, which passes no gate.
-    mutating func addHandler(_ event: Event, _ handler: @escaping @MainActor () throws -> Void) {
-        events[event, default: []].append(Handler(step: handler))
+    /// Says, beside the event's handlers, whether an event carrying a payload runs them: none runs for one `admits`
+    /// refuses, and no gate is taken. `binding` is the member whose binding it writes, where it writes one.
+    /// Design: docs/design/core/runs.md#an-event-that-changes-nothing
+    mutating func addAdmission(
+        _ event: EventKey, binding: PropertyKey? = nil, _ admits: @escaping @MainActor ([MemberValue]?) -> Bool
+    ) {
+        var handler = GatedHandler(admitting: admits)
+        handler.binding = binding
+        events[event, default: []].append(handler)
+    }
+
+    /// Admits the choices `event` reports while `state` lends the fields this description shows: the user chose from what
+    /// stood there, and a model replaced since is not theirs to edit yet. Called as the element is described.
+    /// Design: docs/design/core/runs.md#an-event-that-changes-nothing
+    @MainActor
+    mutating func admitsChoices(_ event: EventKey, of state: DrivingState) {
+        let shown = state.choiceFields
+        events[event, default: []].insert(GatedHandler(admitting: { _ in state.choiceFields == shown }), at: 0)
+    }
+
+    /// The same, for a step - a handler that does not await, which passes no gate; `binding` is the member whose binding
+    /// it writes, where it writes one.
+    mutating func addHandler(
+        _ event: EventKey, binding: PropertyKey? = nil, _ step: @escaping @MainActor () throws -> Void
+    ) {
+        var handler = GatedHandler(step: step)
+        handler.binding = binding
+        events[event, default: []].append(handler)
     }
 
     /// Takes `handlers` for `event` after any it already has - what is written on a composed view, moved onto
     /// its body.
-    mutating func addHandlers(_ event: Event, _ handlers: [Handler]) {
+    mutating func addHandlers(_ event: EventKey, _ handlers: [GatedHandler]) {
         events[event, default: []] += handlers
     }
 
@@ -393,15 +495,15 @@ public struct Node {
     init(
         type: NodeType,
         id: String? = nil,
-        props: [Prop: PropValue] = [:],
+        properties: [PropertyKey: MemberValue] = [:],
         children: [Node] = [],
-        events: [Event: @MainActor () throws -> Void] = [:]
+        events: [EventKey: @MainActor () throws -> Void] = [:]
     ) {
         self.type = type
-        self.identity = id.map { ElementIdentity(AnyHashable($0)) }
-        self.props = props
+        self.identity = id.map { AuthoredIdentity(AnyHashable($0)) }
+        self.properties = properties
         self.children = children
-        self.events = events.mapValues { [Handler(step: $0)] }
+        self.events = events.mapValues { [GatedHandler(step: $0)] }
     }
 
     /// A node of an element's own type: how every element's view begins.
@@ -427,8 +529,8 @@ public struct Node {
     /// Design: docs/design/platforms/web/runtime.md#the-modules-size
     private init(declaration: any ElementContract.Type, id: String?, children: [Node]) {
         self.init(type: declaration.nodeType, id: id, children: children)
-        self.declaration = declaration
-        Wearing.declare(declaration)
+        self.contract = declaration
+        WornMembers.declare(declaration)
     }
 }
 
@@ -444,4 +546,15 @@ public protocol Element {
 extension Node: Element {
     /// Itself - a node already is what an element describes.
     public var node: Node { self }
+}
+
+/// What an element reads as it is described, and the one object it reads where it reads that alone: a writing kept
+/// with the same object reads the same, so a view carried with it reads what it read.
+/// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
+struct DescribedRead {
+    let source: AnyObject?
+    /// The member an author's modifier sets by the read; nil for the library's own.
+    let property: PropertyKey?
+    let event: EventKey?
+    let run: @MainActor (inout Node) -> Void
 }

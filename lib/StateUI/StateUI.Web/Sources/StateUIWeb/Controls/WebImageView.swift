@@ -36,8 +36,12 @@ final class WebImageView: WebDOMView {
     /// Shows `picture`, fitted as `aspect` says - a file served beside the page, an icon of the Web's own as a mask
     /// over the words' color, or bytes as a `data:` URL; the same picture again is shown anew only where the aspect
     /// turns to or from stretched.
-    func apply(picture: HostPicture?, aspect: ContentMode) {
+    func apply(picture: HostPicture?, aspect: ContentMode, sideWritten: Bool = false) {
         style("object-fit", Self.fit(aspect))
+        // An icon's live area fills the square a written side fits it in, its margin drawn past it.
+        innerScale = PictureArithmetic.imageCanvas(
+            for: picture, in: Rect(x: 0, y: 0, width: 1, height: 1), sideWritten: sideWritten, live: WebIcons.liveArea
+        ).width
         let restretched = (aspect == .stretch) != (self.aspect == .stretch)
         let refilled = (aspect == .fill) != (self.aspect == .fill)
         self.aspect = aspect
@@ -57,7 +61,7 @@ final class WebImageView: WebDOMView {
             shown = nil
             attribute("src", WebPictureData.url(bytes))
         case .file(let file):
-            candidates = PictureArithmetic.files(for: file)
+            candidates = Self.candidates(for: file, held: WebRelay.pictures)
             tryNext()
         case nil:
             candidates = []
@@ -65,14 +69,27 @@ final class WebImageView: WebDOMView {
         }
     }
 
-    /// Wears `icon` as a mask over the color of the words around it; nil wears none.
-    private func mask(_ icon: Icon?) {
+    /// The color an icon is drawn in, as CSS writes it; nil for the color of the words around it.
+    private var tint: String?
+
+    /// Draws an icon in `tint`, else in the words' color; a picture of the application's keeps its own.
+    func setTint(_ tint: String?) {
+        self.tint = tint
+        if isIcon { style("background-color", tint ?? "currentColor") }
+    }
+
+    /// Whether the picture shown is an icon of the Web's own, a mask over a color.
+    private var isIcon = false
+
+    /// Wears `icon` as a mask over its tint or the color of the words around it; nil wears none.
+    private func mask(_ icon: PlatformIcon?) {
+        isIcon = icon != nil
         let url = icon.map(WebIcons.url)
         for name in ["mask-image", "-webkit-mask-image"] { style(name, url) }
         for name in ["mask-size", "-webkit-mask-size"] { style(name, icon == nil ? nil : "contain") }
         for name in ["mask-repeat", "-webkit-mask-repeat"] { style(name, icon == nil ? nil : "no-repeat") }
         for name in ["mask-position", "-webkit-mask-position"] { style(name, icon == nil ? nil : "center") }
-        style("background-color", icon == nil ? nil : "currentColor")
+        style("background-color", icon == nil ? nil : tint ?? "currentColor")
     }
 
     /// The picture's own size, which the view stands at where its layout gives it none - its proportions binding
@@ -80,12 +97,33 @@ final class WebImageView: WebDOMView {
     private func sizeAsLoaded() {
         let width = WebRelay.number(of: node, "naturalWidth"), height = WebRelay.number(of: node, "naturalHeight")
         style("contain-intrinsic-size", "\(WebCSS.pixels(width) ?? "0px") \(WebCSS.pixels(height) ?? "0px")")
+        onSized?()
+    }
+
+    /// Told the picture arrived and the view measures by it: where a custom layout's program measured the view, it
+    /// measures its views again.
+    /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
+    var onSized: (@MainActor () -> Void)?
+
+    /// Told the file the picture names was found under none of its names: what holds the view stands its words in
+    /// the picture's place.
+    var onNotFound: (@MainActor () -> Void)?
+
+    /// The files to try for `name`, in order: the first of the files its name stands for (`PictureArithmetic.files`)
+    /// that the page says the application holds, or none - nothing fetched to find out; where the page says
+    /// nothing of its pictures (`held` nil), every one of them, each tried as the one before fails to load.
+    /// Design: docs/design/platforms/web/controls.md#pictures
+    static func candidates(for name: String, held: Set<String>?) -> [String] {
+        let files = PictureArithmetic.files(for: name)
+        guard let held else { return files }
+        return files.first(where: held.contains).map { [$0] } ?? []
     }
 
     /// Shows the next file the name may stand for: a PNG not found gives way to its SVG.
     private func tryNext() {
         shown = candidates.isEmpty ? nil : candidates.removeFirst()
         showFile()
+        if shown == nil { onNotFound?() }
     }
 
     /// Shows the file: a drawing stretched across its room is told to give up its own proportions, which it keeps

@@ -5,7 +5,7 @@ import XCTest
 
 @_spi(Host) @testable import StateUI
 
-/// A motion layout on a bench: rendered, told its room as the host tells it, and turned frame by frame on a display
+/// A custom layout on a bench: rendered, told its room as the host tells it, and turned frame by frame on a display
 /// clock of its own, so two turns in one test are two instants.
 @MainActor
 final class LayoutBench {
@@ -15,54 +15,109 @@ final class LayoutBench {
     /// The number of the phase the layout last laid out wears on the host's channel.
     private var worn: Int32?
 
-    /// Whether each cycle walks that phase as a host's animator does (`walk`); a test saying itself what the host
-    /// reports leaves it off.
-    var walks = false
+    /// Whether each cycle animates that phase as a host's animator does (`animate`); a test saying itself what the
+    /// host reports leaves it off.
+    var animates = false
 
-    /// One cycle of the display's board - with less motion asked for, where `reducesMotion` - the host walking the
-    /// laid layout's phase first, where the bench `walks`.
+    /// One cycle of the display's board - with less motion asked for, where `reducesMotion` - the host animating the
+    /// laid layout's phase first, where the bench `animates`.
     func cycle(reducesMotion: Bool = false) {
         let before = turned
         turned += 16
-        if walks, let worn { walk(worn, setOut: before) }
+        if animates, let worn { animate(worn, setOut: before) }
         _ = Renderer.shared.board.cycle(now: turned, reducesMotion: reducesMotion)
+        ask()
     }
+
+    /// Where the parameters stood when the bench last asked the program.
+    private var asked: [Double]?
+
+    /// Asks the program where its views stand, as a host does in its own frame: where the cycle said the layout is
+    /// to be asked again - its room, its description, a state its arithmetic follows - or the parameters' sample
+    /// moved. A frame that moved nothing asks nothing.
+    private func ask() {
+        guard let program else { return }
+
+        let stirred = Renderer.shared.board.stirred.contains(program.slot)
+        Renderer.shared.board.stirred.removeAll { $0 == program.slot }
+        // Where the parameters stand: what the bench lanes, or - a test saying itself what the host reports -
+        // what the channel stands at.
+        let sample = worn.flatMap { HostAnimatorReport.standing($0)?.1.value } ?? reported?.value
+        guard stirred || sample != asked else { return }
+
+        asked = sample
+        _ = program.answered()
+    }
+
+    /// The program of the layout last laid or shown, which a patch names only when its description made another.
+    private(set) var program: HostLayoutProgram?
 
     /// Where the layout of `patch` shows its views, in the items' order, as the host reads the run.
     func shown(_ patch: HostPatch) -> [Placement] {
-        guard let placed = patch.first(.motionLayout)?.driven?[.area]?.state else { return [] }
-        return standing(placed, as: PlacedRun.self)?.placements ?? []
+        takes(patch)
+        return placed
     }
 
-    /// The journey of the phase the host walks, as it set out, and when: what `walk` samples its law from; and what
-    /// the walk last reported, so a write since is told from it.
-    private var walk: (from: HostJourney, began: Double)?
+    /// The program `patch` hands the host, which the bench asks from then on as the host does; nil where the
+    /// patch describes no layout anew.
+    @discardableResult
+    func takes(_ patch: HostPatch) -> HostLayoutProgram? {
+        guard let described = patch.first(.layout)?.program else { return nil }
+
+        program = described
+        return described
+    }
+
+    /// Where the layout last laid or shown puts its views now - a view the hand holds where it holds it - no tree
+    /// described again. Bringing a view onto its place is the host's: the bench shows where it goes.
+    var placed: [Placement] { program?.run?().places ?? [] }
+
+    /// What the layout last answered its host: each view's place, its body, and where a change measures its way to.
+    var answer: HostLayoutAnswer { program?.answered() ?? HostLayoutAnswer() }
+
+    /// Says the layout its room, as the host does when its toolkit lays it out anew.
+    func room(_ width: Double, _ height: Double) {
+        program?.layOut(width, height)
+    }
+
+    /// The movement of the phase the host animates, as it set out, and when: what `animate` samples its law from; and
+    /// what the animation last reported, so a write since is told from it.
+    private var animation: (from: HostChannelLanes, began: Double)?
     private var reported: (value: [Double], velocity: [Double])?
 
-    /// The phase `worn` as a host's animator walks it this frame: its journey, where it set out anew - another
-    /// destination or law than the walk under way, a value or a speed written since - walked from there under its
-    /// law, set out at `setOut`; where its law puts it reported back, and the walk over once it rests.
-    private func walk(_ worn: Int32, setOut: Double) {
-        // What the board wrote since, read as a host reads it: a report speaks of the journey it last read.
+    /// The phase `worn` as a host's animator moves it this frame: its movement, where it set out anew - another
+    /// destination or law than the animation under way, a value or a velocity written since - lanes from there
+    /// under its law, set out at `setOut`; where its law puts it reported back, and the animation over once it
+    /// rests.
+    private func animate(_ worn: Int32, setOut: Double) {
+        // What the board wrote since, read as a host reads it: a report speaks of the lanes it last read.
         guard let (binding, standing) = HostAnimatorReport.standing(worn) else { return }
 
-        let anew = walk.map { $0.from.destination != standing.destination || $0.from.motion != standing.motion } ?? true
+        let anew = animation.map { $0.from.destination != standing.destination || $0.from.law != standing.law } ?? true
         let written = reported.map { $0.value != standing.value || $0.velocity != standing.velocity } ?? true
         if anew || written {
             let still = standing.value == standing.destination && standing.velocity.allSatisfy { $0 == 0 }
-            walk = still ? nil : (standing, setOut)
+            animation = still ? nil : (standing, setOut)
         }
-        guard let (from, began) = walk else { return reported = (standing.value, standing.velocity) }
+        guard let (from, began) = animation else {
+            // A channel says where it stands as it opens: its first sample.
+            if reported == nil {
+                XCTAssertTrue(HostBoundary.report(standing, updating: .frame, through: binding, at: turned), "refused")
+            }
+            return reported = (standing.value, standing.velocity)
+        }
 
-        let law = from.motion.resolved(against: StandardEnvironment.application.motion)
-        let sample = HostMotionLaw.sample(
+        let law = from.law.resolved(against: StandardEnvironment.application.motionLaw)
+        let sample = MotionLawArithmetic.sample(
             law, elapsed: turned - began, from: from.value, destination: from.destination, velocity: from.velocity)
-        let journey = HostJourney(
-            value: sample.value, destination: from.destination, velocity: sample.velocity, motion: from.motion,
+        let lanes = HostChannelLanes(
+            value: sample.value, destination: from.destination, velocity: sample.velocity, law: from.law,
             completion: standing.completion, stopped: standing.stopped)
-        XCTAssertTrue(HostBoundary.report(journey, updating: [.value, .velocity], through: binding), "the walk refused")
+        XCTAssertTrue(
+            HostBoundary.report(lanes, updating: [.value, .velocity], through: binding, at: turned),
+            "the animation refused")
         reported = (sample.value, sample.velocity)
-        if sample.rested { walk = nil }
+        if sample.rested { animation = nil }
     }
 
     /// One frame as the host runs it: the board's cycle, and what it wrote read out, so a report after it lands.
@@ -71,86 +126,100 @@ final class LayoutBench {
         _ = HostBoundary.cycle(now: turned, reducesMotion: false)
     }
 
-    /// The hand over the layout `tree` describes, as a host reports it - its phase, how far it moved what is under
-    /// it since the last report, and the speed it lets go at, per second - and a cycle after it.
-    func hand(
-        _ renders: Renders, _ tree: () -> Node, _ phase: GesturePhase, moved: Point = .zero, velocity: Point = .zero,
-        file: StaticString = #filePath, line: UInt = #line
-    ) {
-        // The whole description: a patch says nothing of a handler that did not change.
-        guard let heard = renders.renderFromScratch(tree()).first(.motionLayout)?.events?[.translationUpdated] else {
-            return XCTFail("the layout hears no hand", file: file, line: line)
-        }
-
-        XCTAssertTrue(renders.fire(heard, with: MemberValues.encode(phase, moved, velocity)), file: file, line: line)
-        cycle()
-    }
-
-    /// Two fingers over the layout `tree` describes, as the host layer reports them - their phase, the scale and the
-    /// degrees since the last report, and their speed as they lift - and a cycle after it.
-    func pinch(
-        _ renders: Renders, _ tree: () -> Node, _ phase: GesturePhase, scale: Double = 1, degrees: Double = 0,
-        velocity: Point = .zero, file: StaticString = #filePath, line: UInt = #line
-    ) {
-        guard let heard = renders.renderFromScratch(tree()).first(.motionLayout)?.events?[.pinchRotationUpdated] else {
-            return XCTFail("the layout hears no fingers", file: file, line: line)
-        }
-
-        XCTAssertTrue(
-            renders.fire(heard, with: MemberValues.encode(phase, scale, degrees, velocity)), file: file, line: line)
-        cycle()
-    }
-
     /// The hand holding one view of the layout `tree` describes, as the host layer reports it - its phase, where it is
     /// in the room, its speed as it lets go, per second, and how long it has stood still - and a cycle after it.
     func item(
         _ renders: Renders, _ tree: () -> Node, _ phase: GesturePhase, at: Point, velocity: Point = .zero,
         still: Double = 0, file: StaticString = #filePath, line: UInt = #line
     ) {
-        guard let heard = renders.renderFromScratch(tree()).first(.motionLayout)?.events?[.itemDragUpdated] else {
+        let patch = renders.renderFromScratch(tree())
+        guard let heard = patch.first(.layout)?.events?[.itemDragUpdated] else {
             return XCTFail("the layout hears no hand on its views", file: file, line: line)
         }
+        // The host says which view the hand took: here, the one on top whose place the press stands in.
+        if phase == .began {
+            let places = shown(patch)
+            taken = places.indices.filter { index in
+                let bounds = places[index].bounds
+                return at.x >= bounds.x && at.x <= bounds.x + bounds.width && at.y >= bounds.y
+                    && at.y <= bounds.y + bounds.height
+            }.max { places[$0].zIndex != places[$1].zIndex ? places[$0].zIndex < places[$1].zIndex : $0 < $1 } ?? 0
+        }
 
-        XCTAssertTrue(renders.fire(heard, with: MemberValues.encode(phase, at, velocity, still)), file: file, line: line)
+        XCTAssertTrue(
+            renders.fire(heard, with: MemberValues.encode(phase, at, velocity, still, taken)), file: file, line: line)
         cycle()
     }
 
-    /// A wheel's notches over the layout `tree` describes, as a host reports them - across and down, the way they move
-    /// what is under the hand - and a cycle after them.
-    func step(
-        _ renders: Renders, _ tree: () -> Node, _ notches: Point, file: StaticString = #filePath, line: UInt = #line
-    ) {
-        guard let heard = renders.renderFromScratch(tree()).first(.motionLayout)?.events?[.wheelStepped] else {
-            return XCTFail("the layout hears no wheel's notch", file: file, line: line)
-        }
+    /// The view the hand took last, by its place among the layout's views.
+    private var taken = 0
 
-        XCTAssertTrue(renders.fire(heard, with: MemberValues.encode(notches)), file: file, line: line)
+    /// The layout `tree` describes came to rest with its parameters at `lanes`, as its host says once nothing
+    /// moves it - and a cycle after it. Whether the layout hears it.
+    @discardableResult
+    func rested(_ renders: Renders, _ tree: () -> Node, at lanes: [Double]) -> Bool {
+        let patch = renders.renderFromScratch(tree())
+        guard let heard = patch.first(.layout)?.events?[.settled] else { return false }
+
+        let fired = renders.fire(heard, with: MemberValues.encode(lanes))
         cycle()
+        return fired
+    }
+
+    /// A view of the layout `tree` describes thrown away and out of the room, as the host layer says it once the
+    /// view has left - its place among the layout's views, the way it went and the hand's speed - and a cycle
+    /// after it; `ended` is said once every run the layout's handlers started has ended. Whether the layout
+    /// hears it.
+    @discardableResult
+    func dismissed(
+        _ renders: Renders, _ tree: () -> Node, child: Int, direction: ScreenDirection = .up, velocity: Point = .zero,
+        ended: @escaping @MainActor () -> Void = {}
+    ) -> Bool {
+        let patch = renders.renderFromScratch(tree())
+        guard let heard = patch.first(.layout)?.events?[.itemDismissed] else { return false }
+
+        let fired = renders.fire(Int(heard), with: MemberValues.encode(child, direction, velocity), ended: ended)
+        cycle()
+        return fired
     }
 
     /// Renders `tree`, feeds the layout the room `room` as the host does, and turns the board until the arithmetic
     /// has answered: the run of placements the layout's own area carries.
     func laid(
-        _ renders: Renders, _ tree: () -> Node, room: Rect = Rect(10, 20, 300, 200),
+        _ renders: Renders, _ tree: () -> Node, room: Rect = Rect(x: 10, y: 20, width: 300, height: 200),
         file: StaticString = #filePath, line: UInt = #line
     ) -> (patch: HostPatch, run: [Placement]) {
         let patch = renders.render(tree())
 
-        guard let layout = patch.first(.motionLayout),
-              let fed = layout.driven?[.frame]?.state,
-              let placed = layout.driven?[.area]?.state
-        else {
-            XCTFail("the layout is placed by no number", file: file, line: line)
+        guard let layout = patch.first(.layout), let described = layout.program else {
+            XCTFail("the layout runs no program", file: file, line: line)
             return (patch, [])
         }
 
-        // THE FIRST CYCLE OF ALL LATCHES rather than runs, so the room is fed after it.
+        program = described
         worn = layout.driven?[.parameters]?.state
         cycle()
-        moved(fed, to: [room.x, room.y, room.width, room.height])
+        described.layOut(room.width, room.height)
         cycle()
 
-        return (patch, standing(placed, as: PlacedRun.self)?.placements ?? [])
+        return (patch, placed)
+    }
+}
+
+extension HostPatch {
+    /// The layout program this patch says its element runs from now on; nil where it says none.
+    var program: HostLayoutProgram? {
+        if case .replace(let program)? = layout { return program }
+        return nil
+    }
+}
+
+extension HostPatch {
+    /// The numbers the hand moves on the element this patch describes, as the host is handed them; none where it is
+    /// handed no program.
+    var moved: [HostInteractionValue] {
+        if case .replace(let program)? = interaction { return program.values }
+        return []
     }
 }
 

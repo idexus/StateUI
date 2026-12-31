@@ -32,11 +32,12 @@ extension LibraryWords {
     static let polish = LibraryWords(
         ok: "OK", cancel: "Anuluj",
         chrome: ChromeWords(
-            back: "Wstecz", sidebar: "Pasek boczny", close: "Zamknij", more: "Więcej", mainMenu: "Menu główne"),
+            back: "Wstecz", sidebar: "Pasek boczny", close: "Zamknij", more: "Więcej", mainMenu: "Menu główne",
+            search: "Szukaj"),
         edit: EditWords(
             undo: "Cofnij", redo: "Ponów", cut: "Wytnij", copy: "Kopiuj", paste: "Wklej", delete: "Usuń",
             selectAll: "Zaznacz wszystko"),
-        control: ControlWords(decrease: "Zmniejsz", increase: "Zwiększ", details: "Szczegóły"),
+        control: ControlWords(divider: "Podział paneli", decrease: "Zmniejsz", increase: "Zwiększ", details: "Szczegóły"),
         menu: MenuWords(
             file: "Plik", newWindow: "Nowe okno", edit: "Edycja", window: "Okno", minimize: "Minimalizuj",
             bringAllToFront: "Wszystko na wierzch", quit: "Zakończ"),

@@ -5,7 +5,7 @@ import XCTest
 
 @_spi(Host) @testable import StateUI
 
-/// One view of a motion layout taken by the hand by itself: the view drawn on top under the press, kept to the hand
+/// One view of a custom layout taken by the hand by itself: the view drawn on top under the press, kept to the hand
 /// over the others whatever its place becomes, let go back to its place under the layout's motion, or - past a
 /// dismissal - flown on out of the room and its item told.
 @MainActor
@@ -19,7 +19,7 @@ final class LayoutItemDragTests: XCTestCase {
 
     /// What the application was told, a class so the closures that write it are not walked for state.
     private final class Told {
-        var drags: [ItemDrag<String>] = []
+        var drags: [ItemDragUpdate<String>] = []
         var dismissed: [String] = []
     }
 
@@ -29,26 +29,25 @@ final class LayoutItemDragTests: XCTestCase {
     ) -> Node {
         let names = order?.wrappedValue ?? ["A", "B", "C"]
         let places: [String: Placement] = [
-            "A": Placement(Rect(0, 0, 100, 100)),
-            "B": Placement(Rect(50, 0, 100, 100), zIndex: 1),
-            "C": Placement(Rect(200, 0, 50, 50), transform: .rotate(45)),
+            "A": Placement(Rect(x: 0, y: 0, width: 100, height: 100)),
+            "B": Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1),
+            "C": Placement(Rect(x: 200, y: 0, width: 50, height: 50), transform: .rotate(45)),
         ]
-        let layout = MotionLayout(names, parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+        let layout = Layout(names, parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
             names.enumerated().map { index, name in
-                order == nil ? places[name] ?? Placement(.zero) : Placement(Rect(Double(index) * 60, 120, 50, 50))
+                order == nil ? places[name] ?? Placement(.zero) : Placement(Rect(x: Double(index) * 60, y: 120, width: 50, height: 50))
             }
         }
-        .itemDrag(begins: .longPress)
-        .onItemDragged { told.drags.append($0) }
-        .dynamics(.spring(response: .milliseconds(160)))
+        .onItemDragUpdated { told.drags.append($0) }
+        .layoutBodies(.onChange(response: .milliseconds(160)))
         if awaiting {
             // A dismissal that awaits, past any test's end: another while it runs is ignored.
-            return layout.onItemDismissed(directions: .up, threshold: 50, policy: .ignoreWhileRunning) { name in
+            return layout.onItemDismissed(policy: .ignoreWhileRunning) { name in
                 told.dismissed.append(name)
                 try await Task.sleep(for: .seconds(60))
             }.node
         }
-        return (dismissing ? layout.onItemDismissed(directions: .up, threshold: 50) { told.dismissed.append($0) } : layout).node
+        return (dismissing ? layout.onItemDismissed { told.dismissed.append($0) } : layout).node
     }
 
     /// The run shown now.
@@ -56,162 +55,49 @@ final class LayoutItemDragTests: XCTestCase {
         bench.shown(renders.renderFromScratch(tree()))
     }
 
-    /// THE PRESS TAKES THE VIEW DRAWN ON TOP UNDER IT, its place turned as it is drawn.
-    func testThePressTakesTheViewDrawnOnTopUnderIt() {
-        let told = Told()
-        let renders = Renders()
-        func tree() -> Node { cards(told) }
-        _ = bench.laid(renders, tree)
-
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        XCTAssertEqual(told.drags.last?.id, "B", "B over A")
-        bench.item(renders, tree, .ended, at: Point(75, 50))
-        for _ in 0..<20 { bench.cycle() }
-
-        // An eighth of a turn stands C's corner ten points above its square: a point there is C's.
-        bench.item(renders, tree, .began, at: Point(225, -8))
-        XCTAssertEqual(told.drags.last?.id, "C", "turned as it is drawn")
-        XCTAssertEqual(told.drags.last?.at, Point(225, -8))
-        XCTAssertEqual(told.drags.last?.room, Rect(0, 0, 300, 200))
-    }
-
-    /// A HELD VIEW KEEPS TO THE HAND, drawn over every other; the others stand.
-    func testAHeldViewKeepsToTheHandOverTheOthers() {
-        let told = Told()
-        let renders = Renders()
-        func tree() -> Node { cards(told) }
-        _ = bench.laid(renders, tree)
-
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        bench.item(renders, tree, .changed, at: Point(105, 90))
-        let run = shown(renders, tree)
-
-        XCTAssertEqual(run[1].bounds, Rect(80, 40, 100, 100), "B moved as the hand moved")
-        XCTAssertGreaterThan(run[1].zIndex, max(run[0].zIndex, run[2].zIndex), "over every other")
-        XCTAssertEqual(run[0].bounds, Rect(0, 0, 100, 100), "A stands")
-        XCTAssertEqual(told.drags.map(\.at), [Point(75, 50), Point(105, 90)], "told as it takes it and moves it")
-    }
-
-    /// A HELD VIEW IS DRAWN OVER EVERY OTHER HOWEVER HIGH THEY STAND - the highest rank an integer holds, several
-    /// alike - and the others keep their order beneath it.
-    func testAHeldViewIsDrawnOverViewsAtTheHighestRank() {
-        let renders = Renders()
-        func tree() -> Node {
-            let places = [
-                Placement(Rect(0, 0, 100, 100), zIndex: .max), Placement(Rect(50, 0, 100, 100), zIndex: .max),
-                Placement(Rect(200, 0, 50, 50), zIndex: .max - 1),
-            ]
-            return MotionLayout(["A", "B", "C"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) }
-                placements: { _, _ in places }
-                .itemDrag(begins: .longPress)
-                .node
-        }
-        _ = bench.laid(renders, tree)
-
-        bench.item(renders, tree, .began, at: Point(25, 50))
-        bench.item(renders, tree, .changed, at: Point(35, 50))
-        let ranks = Placement.drawingOrder(of: shown(renders, tree))
-
-        XCTAssertEqual(ranks, [2, 1, 0], "A held over B, B over C as they stood")
-    }
-
-    /// A HELD VIEW STAYS UNDER THE HAND AS THE ORDER CHANGES: its place moves under it, the others travel to theirs.
-    func testAHeldViewStaysUnderTheHandAsTheOrderChanges() {
-        let told = Told()
-        let order = State(wrappedValue: ["A", "B", "C"])
-        let renders = Renders()
-        func tree() -> Node { cards(told, order) }
-        _ = bench.laid(renders, tree)
-
-        bench.item(renders, tree, .began, at: Point(25, 145))
-        bench.item(renders, tree, .changed, at: Point(95, 145))
-        order.wrappedValue = ["B", "A", "C"]
-        _ = renders.render(tree())
-        for _ in 0..<3 { bench.cycle() }
-        let run = shown(renders, tree)
-
-        XCTAssertEqual(run[1].bounds.x, 70, accuracy: 0.001, "A under the hand, not at its new place")
-        XCTAssertGreaterThan(run[0].bounds.x, 0, "B on its way to A's old place")
-        XCTAssertLessThan(run[0].bounds.x, 60)
-    }
-
-    /// LET GO, THE VIEW COMES BACK TO ITS PLACE as a body of the world, from where the hand left it.
-    func testLetGoTheViewComesBackToItsPlace() {
-        let told = Told()
-        let renders = Renders()
-        func tree() -> Node { cards(told) }
-        _ = bench.laid(renders, tree)
-
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        bench.item(renders, tree, .changed, at: Point(155, 50))
-        bench.item(renders, tree, .ended, at: Point(155, 50))
-        let first = shown(renders, tree)[1].bounds.x
-        for _ in 0..<5 { bench.cycle() }
-        let going = shown(renders, tree)[1].bounds.x
-        for _ in 0..<40 { bench.cycle() }
-
-        XCTAssertEqual(first, 130, accuracy: 0.001, "from where the hand left it")
-        XCTAssertLessThan(going, 130, "on its way back")
-        XCTAssertGreaterThan(going, 50)
-        XCTAssertEqual(shown(renders, tree)[1].bounds.x, 50, accuracy: 0.001, "at its place")
-    }
-
-    /// LET GO FAR ENOUGH, THE VIEW FLIES ON OUT OF THE ROOM, and its item is told once it has left; short of it, it
-    /// comes back and nothing is told.
-    func testLetGoFarEnoughTheViewFliesOutAndItsItemIsTold() async {
+    /// A VIEW THROWN AWAY TELLS ITS ITEM, AND THE EVENT ENDS WITH THE LAYOUT'S HANDLERS: the host says which view
+    /// has left the room; the layout tells the item it shows, and what the host waits for ends once they have run.
+    /// Where the view flies meanwhile is the host's - the layout answers a place for it, as for every view.
+    func testAViewThrownAwayTellsItsItemAndEndsWithItsHandlers() async {
         let told = Told()
         let renders = Renders()
         func tree() -> Node { cards(told, dismissing: true) }
         _ = bench.laid(renders, tree)
+        var ended = false
 
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        bench.item(renders, tree, .changed, at: Point(75, 20))
-        bench.item(renders, tree, .ended, at: Point(75, 20))
-        for _ in 0..<40 { bench.cycle() }
-        _ = await settle()
-        XCTAssertEqual(told.dismissed, [], "short of the dismissal")
-        XCTAssertEqual(shown(renders, tree)[1].bounds.y, 0, accuracy: 0.001, "back at its place")
-
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        bench.item(renders, tree, .changed, at: Point(75, -10))
-        bench.item(renders, tree, .ended, at: Point(75, -10))
-        bench.cycle()
-        let flying = shown(renders, tree)[1].bounds.y
-        for _ in 0..<40 { bench.cycle() }
+        XCTAssertTrue(bench.dismissed(renders, tree, child: 1) { ended = true })
         _ = await settle()
 
-        XCTAssertLessThan(flying, -60, "on its way up")
-        XCTAssertLessThanOrEqual(shown(renders, tree)[1].bounds.y, -100, "out of the room")
-        XCTAssertEqual(told.dismissed, ["B"], "told once")
+        XCTAssertEqual(told.dismissed, ["B"], "the item of the view at that place")
+        XCTAssertTrue(ended, "every run the layout started has ended")
+        XCTAssertEqual(shown(renders, tree)[1].bounds.y, 0, accuracy: 0.001, "the layout's place for it stands")
     }
 
-    /// EVERY HANDLER OF THE HAND RUNS, in the order written: each drag's, and each dismissal's whose way and distance
-    /// the view passed - not one written for another way.
+    /// EVERY HANDLER OF THE HAND RUNS, in the order written: each drag's, and each dismissal's.
     func testEveryHandlerOfTheHandRunsInWritingOrder() async {
         let told = Told()
         let renders = Renders()
         func tree() -> Node {
-            MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
-                [Placement(Rect(0, 0, 100, 100)), Placement(Rect(50, 0, 100, 100), zIndex: 1)]
+            Layout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+                [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
-            .itemDrag(begins: .longPress)
-            .onItemDragged { told.drags.append($0) }
-            .onItemDragged { told.drags.append($0) }
-            .onItemDismissed(directions: .up, threshold: 50) { told.dismissed.append("up \($0)") }
-            .onItemDismissed(directions: .down, threshold: 50) { told.dismissed.append("down \($0)") }
-            .onItemDismissed(directions: .up, threshold: 20, policy: .runConcurrently) { told.dismissed.append("up again \($0)") }
+            .onItemDragUpdated { told.drags.append($0) }
+            .onItemDragUpdated { told.drags.append($0) }
+            .onItemDismissed { told.dismissed.append("first \($0)") }
+            .onItemDismissed { told.dismissed.append("second \($0)") }
+            .onItemDismissed(policy: .runConcurrently) { told.dismissed.append("third \($0)") }
             .node
         }
         _ = bench.laid(renders, tree)
 
-        bench.item(renders, tree, .began, at: Point(75, 50))
+        bench.item(renders, tree, .began, at: Point(x: 75, y: 50))
         XCTAssertEqual(told.drags.map(\.id), ["B", "B"], "both hear the hand take it")
-        bench.item(renders, tree, .changed, at: Point(75, -10))
-        bench.item(renders, tree, .ended, at: Point(75, -10))
-        for _ in 0..<40 { bench.cycle() }
+        bench.item(renders, tree, .changed, at: Point(x: 75, y: -10))
+        bench.item(renders, tree, .ended, at: Point(x: 75, y: -10))
+        bench.dismissed(renders, tree, child: 1)
         _ = await settle()
 
-        XCTAssertEqual(told.dismissed, ["up B", "up again B"])
+        XCTAssertEqual(told.dismissed, ["first B", "second B", "third B"])
     }
 
     /// A DRAG THAT AWAITS GOES THROUGH ITS GATE: under `.ignoreWhileRunning` the moves while its first run awaits are
@@ -221,12 +107,11 @@ final class LayoutItemDragTests: XCTestCase {
         let renders = Renders()
         var awaited: [GesturePhase] = []
         func tree() -> Node {
-            MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
-                [Placement(Rect(0, 0, 100, 100)), Placement(Rect(50, 0, 100, 100), zIndex: 1)]
+            Layout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+                [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
-            .itemDrag(begins: .longPress)
-            .onItemDragged { told.drags.append($0) }
-            .onItemDragged(policy: .ignoreWhileRunning) { drag in
+            .onItemDragUpdated { told.drags.append($0) }
+            .onItemDragUpdated(policy: .ignoreWhileRunning) { drag in
                 awaited.append(drag.phase)
                 try await Task.sleep(for: .seconds(60))
             }
@@ -234,9 +119,9 @@ final class LayoutItemDragTests: XCTestCase {
         }
         _ = bench.laid(renders, tree)
 
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        bench.item(renders, tree, .changed, at: Point(80, 50))
-        bench.item(renders, tree, .changed, at: Point(85, 50))
+        bench.item(renders, tree, .began, at: Point(x: 75, y: 50))
+        bench.item(renders, tree, .changed, at: Point(x: 80, y: 50))
+        bench.item(renders, tree, .changed, at: Point(x: 85, y: 50))
         _ = await settle()
 
         XCTAssertEqual(told.drags.map(\.phase), [.began, .changed, .changed], "the step hears every move")
@@ -248,23 +133,19 @@ final class LayoutItemDragTests: XCTestCase {
         var heard: [Int] = []
         let renders = Renders()
         func tree() -> Node {
-            MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
-                [Placement(Rect(0, 0, 100, 100)), Placement(Rect(50, 0, 100, 100), zIndex: 1)]
+            Layout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+                [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
-            .itemDrag(begins: .longPress)
-            .onItemDismissed(directions: .up, threshold: 50, policy: .ignoreWhileRunning) { _ in
+            .onItemDismissed(policy: .ignoreWhileRunning) { _ in
                 heard.append(1)
                 try await Task.sleep(for: .seconds(60))
             }
-            .onItemDismissed(directions: .up, threshold: 20, policy: .ignoreWhileRunning) { _ in heard.append(2) }
+            .onItemDismissed(policy: .ignoreWhileRunning) { _ in heard.append(2) }
             .node
         }
         _ = bench.laid(renders, tree)
 
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        bench.item(renders, tree, .changed, at: Point(75, -10))
-        bench.item(renders, tree, .ended, at: Point(75, -10))
-        for _ in 0..<40 { bench.cycle() }
+        bench.dismissed(renders, tree, child: 1)
         _ = await settle()
 
         XCTAssertEqual(heard, [1, 2])
@@ -278,20 +159,16 @@ final class LayoutItemDragTests: XCTestCase {
         let hears = State(true)
         let gate = Gate(.ignoreWhileRunning)
         func tree() -> Node {
-            let layout = MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
-                [Placement(Rect(0, 0, 100, 100)), Placement(Rect(50, 0, 100, 100), zIndex: 1)]
+            let layout = Layout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+                [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
-            .itemDrag(begins: .longPress)
             return (hears.wrappedValue
-                ? layout.onItemDismissed(directions: .up, threshold: 50, gate: gate) { _ in try await Task.sleep(for: .seconds(60)) }
+                ? layout.onItemDismissed(policy: .through(gate)) { _ in try await Task.sleep(for: .seconds(60)) }
                 : layout).node
         }
         _ = bench.laid(renders, tree)
 
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        bench.item(renders, tree, .changed, at: Point(75, -10))
-        bench.item(renders, tree, .ended, at: Point(75, -10))
-        for _ in 0..<40 { bench.cycle() }
+        bench.dismissed(renders, tree, child: 1)
         _ = await settle()
         XCTAssertTrue(gate.isBusy, "the handler runs")
 
@@ -304,83 +181,24 @@ final class LayoutItemDragTests: XCTestCase {
         await gate.endEveryRun()
     }
 
-    /// A DISMISSAL TOLD AFTER ITS LAYOUT LEFT STARTS NOTHING: the layout gone before the told dismissal runs.
-    func testADismissalToldAfterItsLayoutLeftStartsNothing() async {
-        let renders = Renders()
-        let gate = Gate(.ignoreWhileRunning)
-        var heard = 0
-        func tree() -> Node {
-            MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
-                [Placement(Rect(0, 0, 100, 100)), Placement(Rect(50, 0, 100, 100), zIndex: 1)]
-            }
-            .itemDrag(begins: .longPress)
-            .onItemDismissed(directions: .up, threshold: 50, gate: gate) { _ in
-                heard += 1
-                try await Task.sleep(for: .seconds(60))
-            }
-            .node
-        }
-        _ = bench.laid(renders, tree)
-
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        bench.item(renders, tree, .changed, at: Point(75, -10))
-        bench.item(renders, tree, .ended, at: Point(75, -10))
-        for _ in 0..<40 { bench.cycle() }
-        // The dismissal is told after the frame; the layout leaves before it is.
-        _ = renders.render(VStack {}.node)
-        _ = await settle()
-
-        XCTAssertEqual(heard, 0, "the layout left before the dismissal was told")
-        XCTAssertFalse(gate.isBusy)
-        await gate.endEveryRun()
-    }
-
     /// A DISMISSAL THAT AWAITS GOES THROUGH ITS GATE: while the first runs, a second view dismissed under
-    /// `.ignoreWhileRunning` flies out and its item is not told.
+    /// `.ignoreWhileRunning` is not told - and its event ends at once, the first's still under way.
     func testADismissalThatAwaitsGoesThroughItsGate() async {
         let told = Told()
         let renders = Renders()
         func tree() -> Node { cards(told, awaiting: true) }
         _ = bench.laid(renders, tree)
+        var ended: [Int] = []
 
-        for start in [Point(75, 50), Point(25, 50)] {
-            bench.item(renders, tree, .began, at: start)
-            bench.item(renders, tree, .changed, at: Point(start.x, -10))
-            bench.item(renders, tree, .ended, at: Point(start.x, -10))
-            for _ in 0..<40 { bench.cycle() }
-            _ = await settle()
-        }
+        bench.dismissed(renders, tree, child: 1) { ended.append(1) }
+        _ = await settle()
+        bench.dismissed(renders, tree, child: 0) { ended.append(0) }
+        _ = await settle()
 
         XCTAssertEqual(told.dismissed, ["B"], "the second ignored while the first runs")
-    }
-
-    /// A HELD VIEW WEARS ITS PLACE'S LOOK WHERE THE HAND HOLDS IT: the arithmetic may lift it - larger, turned -
-    /// and it stays under the hand; the application is told as the hand takes it and as it lets it go.
-    func testAHeldViewWearsItsPlacesLookWhereTheHandHoldsIt() {
-        let told = Told()
-        let (lift, turn) = (State(wrappedValue: 1.0), State(wrappedValue: 0.0))
-        let renders = Renders()
-        func tree() -> Node {
-            MotionLayout(["A", "B"], parameters: turn.projectedValue) { Text($0) } placements: { _, _ in
-                [Placement(Rect(0, 0, 100, 100)), Placement(Rect(50, 0, 100, 100), transform: .scale(lift.wrappedValue))]
-            }
-            .itemDrag(begins: .longPress)
-            .onItemDragged { told.drags.append($0) }
-            .following(lift.projectedValue)
-            .node
-        }
-        _ = bench.laid(renders, tree)
-
-        bench.item(renders, tree, .began, at: Point(125, 50))
-        bench.item(renders, tree, .changed, at: Point(155, 90))
-        lift.wrappedValue = 1.2
-        bench.cycle()
-        let held = shown(renders, tree)[1]
-
-        XCTAssertEqual(held.transform, .scale(1.2), "lifted as its place says")
-        XCTAssertEqual(held.bounds, Rect(80, 40, 100, 100), "under the hand")
-        bench.item(renders, tree, .ended, at: Point(155, 90))
-        XCTAssertEqual(told.drags.map(\.phase), [.began, .changed, .ended])
+        XCTAssertEqual(ended, [0], "let go by the gate, it ends at once; the first still runs")
+        _ = renders.render(VStack {}.node)
+        _ = await settle()
     }
 
     /// A HAND STANDING STILL IS TOLD HOW LONG it has stood.
@@ -390,8 +208,8 @@ final class LayoutItemDragTests: XCTestCase {
         func tree() -> Node { cards(told) }
         _ = bench.laid(renders, tree)
 
-        bench.item(renders, tree, .began, at: Point(75, 50))
-        bench.item(renders, tree, .changed, at: Point(75, 50), still: 500)
+        bench.item(renders, tree, .began, at: Point(x: 75, y: 50))
+        bench.item(renders, tree, .changed, at: Point(x: 75, y: 50), still: 500)
 
         XCTAssertEqual(told.drags.last?.still, .milliseconds(500))
     }
@@ -404,16 +222,16 @@ final class LayoutItemDragTests: XCTestCase {
         func tree() -> Node { cards(told) }
         _ = bench.laid(renders, tree)
 
-        bench.item(renders, tree, .began, at: Point(25, 50))
-        bench.item(renders, tree, .changed, at: Point(125, 50), velocity: Point(300, 0))
-        bench.item(renders, tree, .changed, at: Point(225, 25), velocity: Point(200, -50))
-        bench.item(renders, tree, .changed, at: Point(400, 300))
-        bench.item(renders, tree, .ended, at: Point(400, 300), velocity: Point(-500, 0))
+        bench.item(renders, tree, .began, at: Point(x: 25, y: 50))
+        bench.item(renders, tree, .changed, at: Point(x: 125, y: 50), velocity: Point(x: 300, y: 0))
+        bench.item(renders, tree, .changed, at: Point(x: 225, y: 25), velocity: Point(x: 200, y: -50))
+        bench.item(renders, tree, .changed, at: Point(x: 400, y: 300))
+        bench.item(renders, tree, .ended, at: Point(x: 400, y: 300), velocity: Point(x: -500, y: 0))
 
         XCTAssertEqual(told.drags.map(\.id), ["A", "A", "A", "A", "A"])
         XCTAssertEqual(told.drags.map(\.over), [nil, "B", "C", nil, nil], "B over A's place, C turned, then none")
         XCTAssertEqual(told.drags.map(\.velocity), [
-            Point(0, 0), Point(300, 0), Point(200, -50), Point(0, 0), Point(-500, 0),
+            Point(x: 0, y: 0), Point(x: 300, y: 0), Point(x: 200, y: -50), Point(x: 0, y: 0), Point(x: -500, y: 0),
         ])
     }
 
@@ -425,40 +243,46 @@ final class LayoutItemDragTests: XCTestCase {
         let renders = Renders()
         func tree() -> Node {
             let names = order.wrappedValue
-            return MotionLayout(names, parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
-                names.indices.map { Placement(Rect(Double($0) * 60, 0, 50, 50)) }
+            return Layout(names, parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
+                names.indices.map { Placement(Rect(x: Double($0) * 60, y: 0, width: 50, height: 50)) }
             }
-            .itemDrag(begins: .longPress)
-            .onItemDragged { drag in
+            .onItemDragUpdated { drag in
                 told.drags.append(drag)
                 guard let over = drag.over, let from = order.wrappedValue.firstIndex(of: drag.id),
                       let to = order.wrappedValue.firstIndex(of: over) else { return }
                 order.wrappedValue.remove(at: from)
                 order.wrappedValue.insert(drag.id, at: to)
             }
-            .dynamics(.spring(response: .milliseconds(400)))
+            .layoutBodies(.onChange(response: .milliseconds(400)))
             .node
         }
         _ = bench.laid(renders, tree)
 
-        bench.item(renders, tree, .began, at: Point(25, 25))
-        bench.item(renders, tree, .changed, at: Point(85, 25))
+        bench.item(renders, tree, .began, at: Point(x: 25, y: 25))
+        bench.item(renders, tree, .changed, at: Point(x: 85, y: 25))
         XCTAssertEqual(order.wrappedValue, ["B", "A", "C"], "over B, A takes its place")
-        bench.item(renders, tree, .changed, at: Point(86, 25))
+        bench.item(renders, tree, .changed, at: Point(x: 86, y: 25))
         XCTAssertEqual(told.drags.last?.over, nil, "B goes to A's old place: under the hand stands A's own")
         XCTAssertEqual(order.wrappedValue, ["B", "A", "C"])
     }
 
-    /// THE LAYOUT SAYS HOW THE HAND TAKES ONE OF ITS VIEWS, and hears that hand; one that says nothing hears none.
-    func testTheLayoutSaysHowTheHandTakesOneOfItsViews() {
-        let renders = Renders()
-        let taking = renders.render(cards(Told())).first(.motionLayout)
-        let plain = Renders().render(MotionLayout(["A"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [Placement(.zero)] }.node)
-            .first(.motionLayout)
+    /// THE LAYOUT HEARS A VIEW'S DRAG WHERE SOMETHING ASKS TO BE TOLD OF IT, AND A VIEW THROWN AWAY WHERE SOMETHING
+    /// ASKS FOR THAT: one that asks nothing hears neither - the view is still its host's to hold and to throw.
+    func testTheLayoutHearsItsViewsDragWhereSomethingAsks() {
+        let asking = Renders().render(cards(Told())).first(.layout)
+        let dismissing = Renders().render(
+            Layout(["A"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [Placement(.zero)] }
+                .onItemDismissed { _ in }
+                .node)
+            .first(.layout)
+        let plain = Renders().render(Layout(["A"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in [Placement(.zero)] }.node)
+            .first(.layout)
 
-        XCTAssertEqual(taking?.props[.itemDrag], ItemDragStart.longPress.propValue)
-        XCTAssertNotNil(taking?.events?[.itemDragUpdated])
-        XCTAssertNil(plain?.props[.itemDrag])
+        XCTAssertNotNil(asking?.events?[.itemDragUpdated])
+        XCTAssertNil(asking?.events?[.itemDismissed])
+        XCTAssertNotNil(dismissing?.events?[.itemDismissed])
+        XCTAssertNil(dismissing?.events?[.itemDragUpdated], "a dismissal alone asks for no drag")
         XCTAssertNil(plain?.events?[.itemDragUpdated])
+        XCTAssertNil(plain?.events?[.itemDismissed])
     }
 }

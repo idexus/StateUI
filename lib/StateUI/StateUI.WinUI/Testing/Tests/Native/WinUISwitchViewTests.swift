@@ -6,6 +6,7 @@ import CStateUIWinUI
 @_spi(Host) import StateUIHost
 @testable import StateUIWinUI
 @testable import StateUIWinUIDriver
+import StateUIConformance
 import XCTest
 
 final class WinUISwitchViewTests: XCTestCase {
@@ -13,10 +14,9 @@ final class WinUISwitchViewTests: XCTestCase {
     /// - and takes no room for them.
     func testASwitchShowsNoWordsOfItsOwn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
-                VStack { Switch(State(wrappedValue: true).projectedValue) }
-                    .horizontalAlignment(.start)
-                    .verticalAlignment(.start)
+            let host = WinUIRuntime.running {
+                VStack { Toggle(State(wrappedValue: true).projectedValue).kind(.switch) }
+                    .alignment(horizontal: .start, vertical: .top)
             }
             let toggle = try XCTUnwrap(host.views(WinUISwitchView.self).first)
             host.settle { toggle.frame.width > 0 }
@@ -30,16 +30,47 @@ final class WinUISwitchViewTests: XCTestCase {
     /// in their case and color.
     func testATogglesWordsAreItsOwn() throws {
         try onUIThread {
-            let host = WinUIRenderer.running {
+            let host = WinUIRuntime.running {
                 VStack {
-                    Switch("Wi-Fi", isOn: false)
-                    CheckBox("agree", isOn: true).textCase(.uppercase).textColor(Color(hex: 0xFF0000))
+                    Toggle("Wi-Fi", isOn: false).kind(.switch)
+                    Toggle("agree", isOn: true).kind(.checkbox).textCase(.uppercase).textColor(Color(hex: 0xFF0000))
                 }
             }
             XCTAssertEqual(try XCTUnwrap(host.views(WinUISwitchView.self).first).text, "Wi-Fi")
             let box = try XCTUnwrap(host.views(WinUICheckBoxView.self).first)
             XCTAssertEqual(box.text, "AGREE")
             XCTAssertEqual(WinUIStrings.read { stateui_winui_read(box.handle, "foreground", $0, $1) }, "#FFFF0000")
+        }
+    }
+
+    /// A toggle is made as Windows' own for a setting - a switch - where it says no form; another form makes it anew
+    /// on its state, its words kept, and the new control's flip lands once.
+    func testAToggleIsASwitchWhereUnsaidAndAnotherFormIsMadeAnew() throws {
+        try onUIThread {
+            XCTAssertEqual(WinUIRealization.platformToggle, .switch)
+            let on = State(wrappedValue: false)
+            let form = State<ToggleKind?>(wrappedValue: nil)
+            let heard = Received<Bool>()
+            let host = WinUIRuntime.running {
+                VStack {
+                    if let kind = form.wrappedValue {
+                        Toggle("Wi-Fi", isOn: on.projectedValue).kind(kind).onToggled { heard.values.append($0) }.id("t")
+                    } else {
+                        Toggle("Wi-Fi", isOn: on.projectedValue).onToggled { heard.values.append($0) }.id("t")
+                    }
+                }
+            }
+            XCTAssertNotNil(host.views(WinUISwitchView.self).first, "unsaid, the switch")
+
+            form.wrappedValue = .checkbox
+            host.settle { host.views(WinUISwitchView.self).isEmpty }
+            let box = try XCTUnwrap(host.views(WinUICheckBoxView.self).first, "made anew as a check box")
+            XCTAssertEqual(box.text, "Wi-Fi", "its words kept")
+
+            box.toggle()
+            host.settle { on.wrappedValue }
+            XCTAssertTrue(on.wrappedValue)
+            XCTAssertEqual(heard.values, [true], "the new control's flip, once")
         }
     }
 }

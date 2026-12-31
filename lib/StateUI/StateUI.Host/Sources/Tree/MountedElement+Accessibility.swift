@@ -5,7 +5,7 @@
 
 /// What assistive technology meets of an element: its words, its heading level, and whether it is met at all.
 /// Design: docs/design/host/tree.md#what-assistive-technology-meets
-@_spi(Host) public struct AccessibilityWords: Equatable, Sendable {
+@_spi(Host) public struct AccessibilityDescription: Equatable, Sendable {
     /// The identifier whatever drives the application finds the element by; nil where it gives none.
     public var identifier: String?
 
@@ -57,7 +57,7 @@
 
 extension MountedElement {
     /// What assistive technology meets; a change to any of them puts the element's words on its view again.
-    public static let accessibilityProperties: Set<Prop> = [
+    public static let accessibilityProperties: Set<PropertyKey> = [
         .accessibilityIdentifier, .accessibilityLabel, .accessibilityHint, .accessibilityRole, .accessibilityValue,
         .accessibilityActions, .accessibilityHeading, .accessibilityPresence,
     ]
@@ -66,35 +66,64 @@ extension MountedElement {
     /// and saying nothing of it, met where it says words of its own - a label standing for all it holds, a hint, a
     /// kind, a value, an action, a heading - or answers a tap; else as its view stands of itself.
     /// Design: docs/design/host/tree.md#what-assistive-technology-meets
-    public var accessibilityWords: AccessibilityWords {
+    public var accessibilityDescription: AccessibilityDescription {
+        if type == .splitDivider {
+            return AccessibilityDescription(identifier: nil, label: CoreLink().controlWords.divider, hint: nil,
+                                            role: .adjustable, headingLevel: 0,
+                                            presence: lifecycle == .exiting ? .hiddenWithContents : .element)
+        }
         let (label, hint) = (string(.accessibilityLabel) ?? wordsOutOfSight, string(.accessibilityHint))
-        let (role, said) = (value(.accessibilityRole).flatMap(AccessibilityRole.init(propValue:)), string(.accessibilityValue))
-        let actions = value(.accessibilityActions).flatMap([String].init(propValue:)) ?? []
+        let (role, said) = (value(.accessibilityRole).flatMap(AccessibilityRole.init(memberValue:)), string(.accessibilityValue))
+        let actions = value(.accessibilityActions).flatMap([String].init(memberValue:)) ?? []
         let headingLevel = max(0, value(.accessibilityHeading)?.enumeration ?? 0)
         let saysWords = label != nil || hint != nil || role != nil || said != nil || !actions.isEmpty || headingLevel > 0
             || events[.tapped] != nil
-        let presence = value(.accessibilityPresence).flatMap(AccessibilityPresence.init(propValue:))
-            ?? (saysWords ? .element : nil)
-        return AccessibilityWords(
+        // A view kept as it leaves is met no more, with everything in it.
+        let presence = lifecycle == .exiting ? .hiddenWithContents
+            : value(.accessibilityPresence).flatMap(AccessibilityPresence.init(memberValue:))
+                ?? (saysWords ? .element : nil)
+        return AccessibilityDescription(
             identifier: string(.accessibilityIdentifier), label: label, hint: hint, role: role, value: said,
             actions: actions, headingLevel: headingLevel, presence: presence)
     }
 
-    /// The words an element showing words and a picture leaves out of sight (`TextAndIcon`), which name it; nil where
-    /// they show, or it has none.
+    /// Whether the element holds an element the tree shows in it, which assistive technology meets apart - no slot:
+    /// a button's menu, its context menu, stand in no button; a toolbar standing in content shows its groups in
+    /// itself. Left out alone, an element holding none leaves out all its toolkit draws of it.
+    /// Design: docs/design/host/tree.md#what-assistive-technology-meets
+    public var holdsShownElements: Bool {
+        children.contains { !NodeType.slotTypes.contains($0.type) || type == .toolbar && $0.type == .toolbarGroup }
+    }
+
+    /// Whether the element says its picture alone stands (`TextAndIconElement`).
+    private var saysIconOnly: Bool {
+        value(.shows).flatMap(TextAndIconShown.init(memberValue:)) == .iconOnly
+    }
+
+    /// The words an element leaves out of sight, which name it: one showing words and a picture that shows its picture
+    /// alone (`TextAndIconArithmetic`) - a toggle among views standing its control where a picture would - and a
+    /// control standing content in their place; nil where they show, or it has none.
     var wordsOutOfSight: String? {
-        guard value(.showsText)?.bool == false, HostPicture(value(.icon)) != nil, let words = string(.text),
-              !words.isEmpty
-        else { return nil }
+        guard let words = string(.text), !words.isEmpty else { return nil }
+        // A control standing content in place of its words is named by them.
+        if showsContent { return words }
+        guard saysIconOnly, type == .toggle || HostPicture(value(.icon)) != nil else { return nil }
         return words
+    }
+
+    /// Whether the control stands content in place of its words and picture (`ControlContentElement`).
+    var showsContent: Bool {
+        value(.showsContent)?.bool == true
     }
 
     /// Whether a change to `changed` - everything that changed, what a registration took included - puts the
     /// element's words for assistive technology on its view again: to one of them, to whether its words show beside
     /// its picture, or - its words out of sight naming it - to its words or its picture.
-    public func changesAccessibility(_ changed: Set<Prop>) -> Bool {
-        !changed.isDisjoint(with: Self.accessibilityProperties) || changed.contains(.showsText)
-            || (value(.showsText)?.bool == false && !changed.isDisjoint(with: [.text, .icon]))
+    public func changesAccessibility(_ changed: Set<PropertyKey>) -> Bool {
+        (type == .splitDivider && changed.contains(.after)) || !changed.isDisjoint(with: Self.accessibilityProperties)
+            || changed.contains(.shows) || changed.contains(.showsContent)
+            || (saysIconOnly && !changed.isDisjoint(with: [.text, .icon]))
+            || (showsContent && changed.contains(.text))
     }
 
     /// What assistive technology says for this element and all it holds, in reading order - the name of a row a
@@ -103,7 +132,7 @@ extension MountedElement {
     /// is left out, and nothing of a hidden element's own while what it holds still speaks.
     /// Design: docs/design/host/tree.md#what-assistive-technology-meets
     public var spokenWords: String {
-        let words = accessibilityWords
+        let words = accessibilityDescription
         guard words.presence != .hiddenWithContents, bool(.isVisible) != false else { return "" }
         let hidden = words.presence == .hidden
         if !hidden, let label = words.label, !label.isEmpty { return label }

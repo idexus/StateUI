@@ -1,0 +1,13 @@
+􀟈  Test run started.
+􀄵  Testing Library Version: 2084
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite Judgment8HostUnicodeTests started.
+􀙟  Test "quote" skipped: "́first second"
+􀟈  Test total(`́price in dollars`:) started.
+􀟈  Test case passing 1 argument value → 1 to total(`́price in dollars`:) started.
+􀟈  Test case passing 1 argument value → 2 to total(`́price in dollars`:) started.
+􁁛  Test total(`́price in dollars`:) with 2 test cases passed after 0.001 seconds.
+􀟈  Test "later" started.
+􁁛  Test "later" passed after 0.001 seconds.
+􁁛  Suite Judgment8HostUnicodeTests passed after 0.001 seconds.
+􁁛  Test run with 3 tests in 1 suite passed after 0.001 seconds.

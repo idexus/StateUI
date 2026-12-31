@@ -5,12 +5,12 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// A marker of each kind wears one hue and one symbol on every host drawing it.
+/// A marker of each role wears one hue and one symbol on every host drawing it.
 final class MarkerLookTests: XCTestCase {
-    func testEachKindWearsItsHueAndSymbol() {
-        XCTAssertEqual(MarkerLook(.generic), MarkerLook(hue: .red, sfSymbol: nil))
-        XCTAssertEqual(MarkerLook(.place), MarkerLook(hue: .blue, sfSymbol: "building.2.fill"))
-        XCTAssertEqual(MarkerLook(.saved), MarkerLook(hue: .yellow, sfSymbol: "star.fill"))
-        XCTAssertEqual(MarkerLook(.searchResult), MarkerLook(hue: .purple, sfSymbol: "magnifyingglass"))
+    func testEachMeaningWearsItsHueAndSymbol() {
+        XCTAssertEqual(MapMarkerLook(.generic), MapMarkerLook(hue: .red, symbol: nil))
+        XCTAssertEqual(MapMarkerLook(.place), MapMarkerLook(hue: .blue, symbol: .building))
+        XCTAssertEqual(MapMarkerLook(.saved), MapMarkerLook(hue: .yellow, symbol: .star))
+        XCTAssertEqual(MapMarkerLook(.searchResult), MapMarkerLook(hue: .purple, symbol: .magnifyingGlass))
     }
 }

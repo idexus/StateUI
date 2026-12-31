@@ -8,12 +8,12 @@ extension WindowSession {
     /// Offers `text` to the platform's share sheet over this window - a message, a mail, a note - for the user to
     /// send where they choose.
     ///
-    ///     Button("Share").onClicked(policy: .ignoreWhileRunning) { try await window.share(text: summary) }
+    ///     Button("Share", policy: .ignoreWhileRunning) { try await window.share(text: summary) }
     ///
-    /// - Returns: whether the user shared it; false where they cancelled.
-    /// - Throws: `WindowError` for a window no longer open, and `StateUIError` where the platform has no share sheet.
+    /// - Returns: the platform's confirmation. A chosen target alone does not confirm completion.
+    /// - Throws: `WindowError` for a window no longer open, and `StateUIError` when sharing is unavailable or fails.
     @discardableResult
-    public func share(text: String) async throws -> Bool {
+    public func share(text: String) async throws -> ShareResult {
         try await shared(text, nil)
     }
 
@@ -21,7 +21,7 @@ extension WindowSession {
     ///
     ///     try await window.share(address: "https://www.swift.org")
     @discardableResult
-    public func share(address: String) async throws -> Bool {
+    public func share(address: String) async throws -> ShareResult {
         try await shared(nil, address)
     }
 
@@ -29,12 +29,12 @@ extension WindowSession {
     ///
     ///     try await window.share(text: "The talk I mentioned", address: talk)
     @discardableResult
-    public func share(text: String, address: String) async throws -> Bool {
+    public func share(text: String, address: String) async throws -> ShareResult {
         try await shared(text, address)
     }
 
     /// Offers what is given to the share sheet; at least one of them is, as the overloads take it.
-    private func shared(_ text: String?, _ shared: String?) async throws -> Bool {
+    private func shared(_ text: String?, _ shared: String?) async throws -> ShareResult {
         let (scene, window) = try address
         return try await callAct(ApplicationContract.share, scene, window, text, shared)
     }

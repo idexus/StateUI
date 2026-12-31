@@ -1,0 +1,7 @@
+# revision 6.1
+MapMarker: 🧩
+MapMarker.detailsClicked: 🧩
+MapMarker.location: 🧩
+MapMarker.role: 🧩
+MapMarker.selected: 🧩
+MapMarker.subtitle: 🧩

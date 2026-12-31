@@ -20,7 +20,7 @@ final class AndroidProgressBarView: AndroidView {
         super.init { _ in
             Java.new(
                 JavaAPI.progressBar, JavaAPI.newStyledProgressBar,
-                .object(AndroidRenderer.context), .object(nil), .int(AndroidProgressBarView.horizontalStyle))
+                .object(AndroidRuntime.context), .object(nil), .int(AndroidProgressBarView.horizontalStyle))
         }
         Java.call(reference, JavaAPI.setIndeterminate, .bool(false))
         Java.call(reference, JavaAPI.setMax, .int(Self.steps))
@@ -28,7 +28,7 @@ final class AndroidProgressBarView: AndroidView {
 
     /// How much of the work is done, from 0 to 1.
     func setProgress(_ progress: Double) {
-        let share = ValueArithmetic.share(progress)
+        let share = RangeArithmetic.share(progress)
         Java.call(reference, JavaAPI.setProgress, .int(Int32((share * Double(Self.steps)).rounded())), .bool(false))
     }
 
@@ -38,7 +38,7 @@ final class AndroidProgressBarView: AndroidView {
     }
 
     /// The color of the work done; nil puts back the platform's.
-    func setTint(_ color: HostValue?) {
+    func setTint(_ color: MemberValue?) {
         if madeTint == nil {
             madeTint = .some(Java.callObject(reference, JavaAPI.getProgressTintList).map(JavaObject.init))
         }

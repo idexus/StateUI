@@ -11,29 +11,31 @@ import CStateUIGTK
 /// Design: docs/design/host/runtime.md#acts
 @MainActor
 final class GTKActToolkit: ActToolkit {
-    private unowned let renderer: GTKRenderer
+    private unowned let runtime: GTKRuntime
 
-    init(renderer: GTKRenderer) {
+    init(runtime: GTKRuntime) {
         if Self.announcedForTesting != nil { Self.announcedForTesting = [] }
-        self.renderer = renderer
+        self.runtime = runtime
     }
 
     let host = "GTK"
 
-    func localTime() -> LocalTime {
+    func localDateTime() -> LocalDateTime {
         let zone = GTKEnvironment.localZone()
         defer { g_time_zone_unref(zone) }
         let now = g_date_time_new_now(zone)!
         defer { g_date_time_unref(now) }
-        return LocalTime(
-            year: Int(g_date_time_get_year(now)), month: Int(g_date_time_get_month(now)),
-            day: Int(g_date_time_get_day_of_month(now)), hour: Int(g_date_time_get_hour(now)),
-            minute: Int(g_date_time_get_minute(now)), second: Int(g_date_time_get_second(now)),
-            millisecond: Int(g_date_time_get_microsecond(now) / 1000))
+        return LocalDateTime(
+            date: LocalDate(
+                year: Int(g_date_time_get_year(now)), month: Int(g_date_time_get_month(now)),
+                day: Int(g_date_time_get_day_of_month(now))),
+            time: LocalTime(
+                hour: Int(g_date_time_get_hour(now)), minute: Int(g_date_time_get_minute(now)),
+                second: Int(g_date_time_get_second(now)), millisecond: Int(g_date_time_get_microsecond(now) / 1000)))
     }
 
     /// Taken at the day's noon, or now where no day is given; nil for a zone GLib does not know, or no such day.
-    func utcOffset(of name: String?, on day: CalendarDate?) -> Int? {
+    func utcOffset(of name: String?, on day: LocalDate?) -> Int? {
         guard let zone = name.map({ g_time_zone_new_identifier($0) }) ?? GTKEnvironment.localZone() else { return nil }
         defer { g_time_zone_unref(zone) }
 
@@ -49,28 +51,29 @@ final class GTKActToolkit: ActToolkit {
         _ question: HostQuestion, over window: MountedElement?,
         answered: @escaping (Result<HostQuestion.Given, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window) else { return nil }
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window) else { return nil }
         GTKQuestion(question) { answered(.success($0)) }.show(over: window)
         return element
     }
 
     func announce(_ words: String) {
         Self.announcedForTesting?.append(words)
-        guard let window = renderer.userWindow, Self.reachesAScreenReader(window.widget) else { return }
+        guard let window = runtime.userWindow, Self.reachesAScreenReader(window.widget) else { return }
         gtk_accessible_announce(window.widget.opaque, words, GTK_ACCESSIBLE_ANNOUNCEMENT_PRIORITY_MEDIUM)
     }
 
     /// GNOME offers an application no share sheet: the act fails with that reason.
     func share(
-        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
+        _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<ShareResult, ActFailure>) -> Void
     ) -> MountedElement? {
-        let element = renderer.window(asked: window).flatMap(renderer.element(of:))
+        let element = runtime.window(asked: window).flatMap(runtime.element(of:))
         answered(.failure(ActFailure("GNOME offers an application no share sheet")))
         return element
     }
 
-    func writeClipboard(_ words: String) {
+    func writeClipboard(_ words: String, answered: @escaping (Result<Void, ActFailure>) -> Void) {
         GTKClipboard.write(words)
+        answered(.success(()))
     }
 
     func readClipboard(answered: @escaping (Result<String?, ActFailure>) -> Void) {
@@ -78,7 +81,7 @@ final class GTKActToolkit: ActToolkit {
     }
 
     /// Shows the application in `theme`: libadwaita's color scheme, the system's own for the system's.
-    func useColorScheme(_ theme: ColorScheme?) {
+    func useTheme(_ theme: Theme?) {
         let scheme: AdwColorScheme = switch theme {
         case .light?: ADW_COLOR_SCHEME_FORCE_LIGHT
         case .dark?: ADW_COLOR_SCHEME_FORCE_DARK
@@ -92,7 +95,7 @@ final class GTKActToolkit: ActToolkit {
     /// again.
     func useAccentColor(_ accent: Color?) -> Bool {
         guard !GTKEnvironment.userChoosesAccent else { return false }
-        GTKStyleSheet.accent(accent.flatMap { GTKBrush.rgba($0.propValue) }, variables: GTKEnvironment.offersAccent)
+        GTKStyleSheet.accent(accent.flatMap { GTKBrush.rgba($0.memberValue) }, variables: GTKEnvironment.offersAccent)
         CoreLink().setAccentColor(GTKEnvironment.accent)
         return true
     }
@@ -100,7 +103,7 @@ final class GTKActToolkit: ActToolkit {
     /// The keyboard GNOME shows on a touch screen stands for the field holding the focus in the window asked: the
     /// field lets the focus go, and the keyboard goes down. Whether a field held it.
     func hideOnScreenKeyboard(in window: MountedElement?) -> Bool {
-        guard let window = renderer.window(asked: window), let root = gtk_widget_get_root(window.widget),
+        guard let window = runtime.window(asked: window), let root = gtk_widget_get_root(window.widget),
               let held = gtk_root_get_focus(root),
               [gtk_text_get_type(), gtk_text_view_get_type()].contains(where: {
                   g_type_check_instance_is_a(held.of(GTypeInstance.self), $0) != 0
@@ -134,11 +137,11 @@ final class GTKActToolkit: ActToolkit {
     func keep(_ call: HostActCall) -> Bool {
         switch call.act {
         case .persistValue:
-            GTKKeptValues.keep(call, applicationID: renderer.applicationID)
+            GTKKeptValues.keep(call, applicationID: runtime.applicationID)
         case .persistSceneValue:
-            let scenes = renderer.scenes
-            if scenes.keep(call.arguments), let text = scenes.changed(root: renderer.runtime.tree.root) {
-                GTKKeptValues.writeScenes(text, applicationID: renderer.applicationID)
+            let scenes = runtime.scenes
+            if scenes.keep(call.arguments), let text = scenes.changed(root: runtime.runtime.tree.root) {
+                GTKKeptValues.writeScenes(text, applicationID: runtime.applicationID)
             }
         default:
             return false
@@ -149,32 +152,32 @@ final class GTKActToolkit: ActToolkit {
     /// An ItemsView's scroll to an item.
     func performOwn(_ call: HostActCall) -> Bool {
         guard call.act == .scrollTo else { return false }
-        let core = renderer.runtime.core
+        let core = runtime.runtime.core
         do {
-            let element = try renderer.runtime.tree.aimed(call)
+            let element = try runtime.runtime.tree.element(for: call)
             guard let items = (element.native as? GTKElement)?.view as? GTKItemsView else {
                 core.fail(call, "scrollTo is an act of an ItemsView", log: log)
                 return true
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAnchor.init(propValue:)) ?? .nearest)
-            core.reply(call, [])
+                alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest,
+                answering: call)
         } catch {
             core.fail(call, error.reason, log: log)
         }
         return true
     }
 
-    /// An act the application registered: its own, or one aimed at its own element.
+    /// An act the application registered: its own, or one on its own element.
     func performRegistered(_ call: HostActCall) -> Bool {
         GTKInterop.acts.perform(
-            call, in: renderer.runtime.tree, core: renderer.runtime.core, view: { ($0.native as? GTKElement)?.view },
+            call, in: runtime.runtime.tree, core: runtime.runtime.core, view: { ($0.native as? GTKElement)?.view },
             log: log)
     }
 
     func log(_ message: String) {
-        GTKRenderer.log.error(message)
+        GTKRuntime.log.error(message)
     }
 }
 

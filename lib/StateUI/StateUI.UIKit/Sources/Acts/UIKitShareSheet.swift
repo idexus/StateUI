@@ -18,7 +18,7 @@ final class UIKitShareSheet {
     /// The sheet, once it is presented.
     private(set) var controller: UIActivityViewController?
 
-    private var answer: ((Result<Bool, ActFailure>) -> Void)?
+    private var answer: ((Result<ShareResult, ActFailure>) -> Void)?
 
     /// The window's root it passes over, told once the sheet has its answer.
     private weak var root: UIKitRootViewController?
@@ -28,17 +28,13 @@ final class UIKitShareSheet {
     }
 
     /// Presents the sheet through the window's `root`; `answer` hears once whether the user shared.
-    func offer(in root: UIKitRootViewController, answer: @escaping (Result<Bool, ActFailure>) -> Void) {
+    func offer(in root: UIKitRootViewController, answer: @escaping (Result<ShareResult, ActFailure>) -> Void) {
         self.answer = answer
         let controller = UIActivityViewController(activityItems: shared.items, applicationActivities: nil)
-        controller.completionWithItemsHandler = { [weak self] _, completed, _, _ in
-            MainActor.assumeIsolated { self?.finish(completed) }
-        }
-        if let popover = controller.popoverPresentationController {
-            let view = root.view!
-            popover.sourceView = view
-            popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
-            popover.permittedArrowDirections = []
+        controller.completionWithItemsHandler = { [weak self] _, completed, _, error in
+            MainActor.assumeIsolated {
+                self?.finish(error.map(HostShare.failure) ?? .success(completed ? .completed : .cancelled))
+            }
         }
         self.controller = controller
         self.root = root
@@ -48,13 +44,14 @@ final class UIKitShareSheet {
     /// A test's answer for the user: shared, or cancelled - the sheet taken away.
     func answerForTesting(shared: Bool) {
         controller?.dismiss(animated: false)
-        finish(shared)
+        finish(.success(shared ? .completed : .cancelled))
     }
 
     /// Tells whether the user shared, once, and lets the root present what waits after the sheet.
-    private func finish(_ shared: Bool) {
-        answer?(.success(shared))
-        answer = nil
+    private func finish(_ result: Result<ShareResult, ActFailure>) {
+        guard let answer else { return }
+        self.answer = nil
+        answer(result)
         if let controller { root?.passed(controller) }
     }
 }

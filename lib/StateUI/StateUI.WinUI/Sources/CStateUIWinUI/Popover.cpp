@@ -8,6 +8,7 @@
 #include "Relay.h"
 
 #include <memory>
+#include <winrt/Microsoft.UI.Xaml.Markup.h>
 
 using namespace stateui;
 
@@ -31,6 +32,12 @@ namespace {
 extern "C" StateUIObjectRef stateui_winui_popover_make(int64_t view, StateUIObjectRef content) {
     try {
         auto flyout = winrt::make<StateUIPopover>(view).as<controls::Flyout>();
+        // Use the theme's solid surface from the first frame of the opening animation.
+        flyout.FlyoutPresenterStyle(xaml::Markup::XamlReader::Load(
+            L"<Style xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\""
+            L" TargetType=\"FlyoutPresenter\" BasedOn=\"{StaticResource DefaultFlyoutPresenterStyle}\">"
+            L"<Setter Property=\"Background\" Value=\"{ThemeResource ContentDialogBackground}\"/>"
+            L"</Style>").as<xaml::Style>());
         flyout.Content(as<xaml::UIElement>(content));
         flyout.Closed(guarded("handling a popover's Closed", [](IInspectable const &sender, IInspectable const &) {
             auto closed = popover(sender.as<controls::Flyout>());

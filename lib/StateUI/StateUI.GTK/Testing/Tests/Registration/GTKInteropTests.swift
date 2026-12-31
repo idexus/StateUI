@@ -37,25 +37,23 @@ private struct Calling: View {
 
     var body: some View {
         VStack {
-            Button("Ask")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        let doubled = try await application.call(InteropTestContract.doubled, 21)
-                        answer = "\(doubled)"
-                    } catch {
-                        answer = "thrown: \(error)"
-                    }
+            Button("Ask", policy: .ignoreWhileRunning) {
+                do {
+                    let doubled = try await application.call(InteropTestContract.doubled, 21)
+                    answer = "\(doubled)"
+                } catch {
+                    answer = "thrown: \(error)"
                 }
+            }
 
-            Button("Ask nobody")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        try await application.call(InteropTestContract.unregistered)
-                        answer = "that should have thrown"
-                    } catch {
-                        answer = "thrown: \(error)"
-                    }
+            Button("Ask nobody", policy: .ignoreWhileRunning) {
+                do {
+                    try await application.call(InteropTestContract.unregistered)
+                    answer = "that should have thrown"
+                } catch {
+                    answer = "thrown: \(error)"
                 }
+            }
 
             Text(answer)
         }
@@ -82,7 +80,7 @@ private enum LampContract: ElementContract {
     /// The lamp was pulled, with how many times it has been.
     static let pulled = ElementEvent<Self, Int>("pulled")
 
-    /// Flashes the lamp this aim is on.
+    /// Flashes the lamp this handle is pinned on.
     static let flash = ElementAct<Self, Void, Void>("flash")
 
     static let members: [any ContractMember] = [lit, pulled, flash]
@@ -125,8 +123,8 @@ private struct Lamp: ElementView {
     }
 }
 
-extension Aim where Target == Lamp {
-    /// Flashes the lamp this aim is on.
+extension Control where Target == Lamp {
+    /// Flashes the lamp this handle is pinned on.
     func flash() async throws {
         try await call(LampContract.flash)
     }
@@ -136,24 +134,23 @@ extension Aim where Target == Lamp {
 private struct Pulling: View {
     @State private var said = "-"
     @State private var on = true
-    @Aim(Lamp.self) private var lamp
+    @State private var lamp = Control<Lamp>()
 
     var body: some View {
         VStack {
             Lamp()
                 .lit(on)
                 .onPulled { pulls in said = "pulled \(pulls)" }
-                .aim(lamp)
+                .control(lamp)
 
-            Button("Flash")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        try await lamp.flash()
-                        said = "flashed"
-                    } catch {
-                        said = "thrown: \(error)"
-                    }
+            Button("Flash", policy: .ignoreWhileRunning) {
+                do {
+                    try await lamp.flash()
+                    said = "flashed"
+                } catch {
+                    said = "thrown: \(error)"
                 }
+            }
 
             Text(said)
         }
@@ -183,7 +180,7 @@ final class GTKInteropTests: XCTestCase {
             defer { GTKInterop.acts.forget(InteropTestContract.doubled.token) }
             StateUIActs.add(InteropTestContract.doubled) { number in number * 2 }
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = GTKRenderer.running { Calling() }
+            let host = GTKRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
             host.settle { host.said != "-" }
@@ -202,7 +199,7 @@ final class GTKInteropTests: XCTestCase {
                 return number * 2
             }
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = GTKRenderer.running { Calling() }
+            let host = GTKRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(GTKButtonView.self).first).click()
             host.settle { host.said != "-" }
@@ -215,7 +212,7 @@ final class GTKInteropTests: XCTestCase {
     func testAnActNobodyRegisteredIsRefusedByName() throws {
         try onUIThread {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = GTKRenderer.running { Calling() }
+            let host = GTKRuntime.running { Calling() }
 
             try XCTUnwrap(host.views(GTKButtonView.self).last).click()
             host.settle { host.said != "-" }
@@ -230,7 +227,7 @@ final class GTKInteropTests: XCTestCase {
     func testAnEventTheApplicationRaisesReachesItsSubscriptions() {
         onUIThread {
             StateUIEvents.declares(InteropTestContract.spoke)
-            let host = GTKRenderer.running { Calling() }
+            let host = GTKRuntime.running { Calling() }
             XCTAssertEqual(host.said, "-")
 
             StateUIEvents.raise(InteropTestContract.spoke, "hello")
@@ -245,7 +242,7 @@ final class GTKInteropTests: XCTestCase {
     func testTheApplicationsOwnElementIsMadeAndTakesItsProperty() throws {
         try onUIThread {
             Self.registerLamp()
-            let host = GTKRenderer.running { Pulling() }
+            let host = GTKRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(GTKHostedView<LampControl>.self).first)
 
             XCTAssertTrue(lamp.control.lit, "the registration put the described value on the control")
@@ -258,7 +255,7 @@ final class GTKInteropTests: XCTestCase {
     func testAnEventTheApplicationsControlRaisesReachesItsHandler() throws {
         try onUIThread {
             Self.registerLamp()
-            let host = GTKRenderer.running { Pulling() }
+            let host = GTKRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(GTKHostedView<LampControl>.self).first)
 
             lamp.control.pull()
@@ -268,11 +265,11 @@ final class GTKInteropTests: XCTestCase {
         }
     }
 
-    /// An act AIMED at the application's own element is handed that element's control.
-    func testAnAimedActIsHandedTheApplicationsOwnControl() throws {
+    /// An act ON the application's own element is handed that element's control.
+    func testAnActOnAControlIsHandedTheApplicationsOwnControl() throws {
         try onUIThread {
             Self.registerLamp()
-            let host = GTKRenderer.running { Pulling() }
+            let host = GTKRuntime.running { Pulling() }
             let lamp = try XCTUnwrap(host.views(GTKHostedView<LampControl>.self).first)
             XCTAssertEqual(lamp.control.flashes, 0)
 
@@ -280,12 +277,12 @@ final class GTKInteropTests: XCTestCase {
             host.settle { host.said != "-" }
 
             XCTAssertEqual(host.said, "flashed")
-            XCTAssertEqual(lamp.control.flashes, 1, "the performer was handed the aimed control itself")
+            XCTAssertEqual(lamp.control.flashes, 1, "the performer was handed the control itself")
         }
     }
 }
 
-private extension GTKRenderer {
+private extension GTKRuntime {
     /// The last thing the page said.
     var said: String {
         views(GTKTextView.self).last?.text ?? ""

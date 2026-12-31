@@ -3,6 +3,7 @@
 
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
+import CStateUIWinUI
 
 /// The WinUI half of a mounted element: its native element and everything hung on it.
 /// Design: docs/design/host/tree.md#the-native-half
@@ -14,16 +15,19 @@ final class WinUIElement: NativeElement {
     /// The element's view; nil for an element drawn by its parent's, or none.
     private(set) var view: WinUIView?
 
-    weak var host: WinUIRenderer?
+    /// The view its layout places.
+    var placedView: (any PlacedView)? { view }
 
-    /// Whether a label shows its spans' runs in place of its own words.
+    weak var host: WinUIRuntime?
+
+    /// Whether a text shows its spans' runs in place of its own words.
     var hasRuns = false
 
     /// Whether the view was last given a context menu, and whether its menu changed in this patch.
     var hadContextMenu = false
     var contextMenuChanged = false
 
-    init(_ element: MountedElement, host: WinUIRenderer) {
+    init(_ element: MountedElement, host: WinUIRuntime) {
         self.element = element
         self.host = host
         view = makeView()
@@ -36,25 +40,55 @@ final class WinUIElement: NativeElement {
     var children: [WinUIElement] { element.children.map(\.winUI) }
     /// The children it places, an anchor's in the anchor's place.
     var arranged: [WinUIElement] { element.arrangedChildren.map(\.winUI) }
-    func value(_ property: Prop) -> HostValue? { element.value(property) }
+    func value(_ property: PropertyKey) -> MemberValue? { element.value(property) }
 
     // MARK: - The native half's part in a patch
 
+    var insetScroller: (any InsetScroller)? { view as? any InsetScroller }
+
     var presentsView: Bool { view != nil }
 
-    func standingValue(_ property: Prop) -> HostValue? {
+    /// The view standing for the element where a window, a sheet or another arrangement holds it: its own, or for an
+    /// arrangement holding insets the frame they stand in around it, made once and kept.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    var standingView: WinUIView? {
+        guard let arrangement = view as? WinUILayoutView, element.standsInAFrame else { return view }
+        let standing = frame ?? WinUIArrangementFrame(around: arrangement, of: element)
+        frame = standing
+        standing.direction = element.layoutDirection
+        standing.holdChildren()
+        return standing
+    }
+
+    /// The frame around an arrangement holding insets; nil until it holds any.
+    private(set) var frame: WinUIArrangementFrame?
+
+    func standingValue(_ property: PropertyKey) -> MemberValue? {
         switch (type, property) {
         case (_, .opacity): view.map { .number($0.opacity) }
         case (.slider, .value): (view as? WinUISliderView).map { .number($0.value) }
+        case (.stepper, .value): (view as? WinUIStepperView).map { .number($0.value) }
+        case (_, .scrollOffset): (view as? WinUIScrollView).map { $0.offset.memberValue }
         default: nil
         }
     }
 
-    func animates(_ property: Prop) -> Bool {
-        TransitionSurface.presents(property, on: type)
+    func animates(_ property: PropertyKey) -> Bool {
+        TravelingProperties.presents(property, on: type)
     }
 
-    func applied(changed: Set<Prop>, wasDescribed: Bool) {
+    func prepareToMove() -> (@MainActor (Bool) -> Void)? {
+        guard let view else { return nil }
+        let responder = stateui_winui_focused_descendant(view.handle)
+        view.placingLayout?.releaseForTransfer(view)
+        guard let focused = responder else { return nil }
+        return { available in
+            defer { stateui_winui_release(focused) }
+            if available && !stateui_winui_focused(focused) { _ = stateui_winui_focus(focused, true) }
+        }
+    }
+
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
         applyProperties(changed: changed)
         speakLanguage(changed: changed)
@@ -63,7 +97,7 @@ final class WinUIElement: NativeElement {
         view?.setFocusChanged(element.handler(.isFocusedChanged) == nil ? nil : { [weak self] focused in
             self?.send(.isFocusedChanged, [.bool(focused)])
         })
-        configureLayoutMotion()
+        element.configureLayoutMotion()
         arrangeChildren()
         arrangePages(changed: changed)
         if type == .contextMenu || type == .buttonMenu { parent?.contextMenuChanged = true }
@@ -71,23 +105,29 @@ final class WinUIElement: NativeElement {
         if changed.contains(.isEnabled), hadContextMenu { contextMenuChanged = true }
         refreshContextMenu()
         configurePopover()
-        host?.runtime.frames.follow(self, of: element, reads: view != nil && readsFrame)
+        viewFrameReadersChanged()
     }
 
-    func presentFrame(_ changed: Set<Prop>) {
+    func presentFrame(_ changed: Set<PropertyKey>) {
         applyProperties(changed: changed)
         if changed.contains(.isPresented) { configurePopover() }
         if !changed.isDisjoint(with: MountedElement.sidebarMaterials) { groundSidebar() }
     }
 
-    /// Stands a split view's sidebar on its materials, beside the detail and over it.
+    /// Stands a sidebar view's sidebar on its materials, beside the detail and over it.
     func groundSidebar() {
-        guard let split = view as? WinUISplitView else { return }
+        guard let split = view as? WinUISidebarView else { return }
         split.grounds = (element.sidebarMaterial(over: false), element.sidebarMaterial(over: true))
     }
 
-    func leave() {
+    func deactivate() {
         view?.detach()
+        frame?.detach()
+        if !element.staysDrawn { releasePresentation() }
+    }
+
+    func releasePresentation() {
+        (view as? WinUIItemsView)?.releaseRows()
     }
 }
 

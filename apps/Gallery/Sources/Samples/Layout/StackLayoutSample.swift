@@ -1,17 +1,22 @@
 import StateUI
 
-/// The two stack directions, and a row that wraps.
+/// Stack direction, wrapping and the space between lines.
 struct StackLayoutSample: SampleContent, ExampleContent {
     // listing: StackLayoutSample
     @State private var spaced = true
+    @State private var asksAGap = true
     @State private var onBaseline = true
     @State private var wraps = true
+    @State private var vertical = false
+    @State private var widerLines = false
 
-    /// Where a wrapped line shorter than the row stands.
+    /// Where a line shorter than the available space stands along the stack.
     @State private var lines = TextAlignment.start
+
+    /// The folder last opened from either side of the separator.
+    @State private var opened = "nothing"
     static let tags = [
-        "Button", "Toggle", "Slider", "Picker", "Text", "Image", "Stack", "Grid",
-        "Scroll", "List", "Map", "Sheet", "Menu", "Toolbar", "Tab", "Split",
+        "One", "Two", "Three", "Four", "Five", "Six", "Seven",
     ]
     // listing: end
 
@@ -45,16 +50,16 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             // Where a child sits in the room its stack gives it.
             VStack {
                 StackCell(text: "start")
-                    .horizontalAlignment(.start)
+                    .alignment(horizontal: .start)
 
                 StackCell(text: "center")
-                    .horizontalAlignment(.center)
+                    .alignment(horizontal: .center)
 
                 StackCell(text: "end")
-                    .horizontalAlignment(.end)
+                    .alignment(horizontal: .end)
 
                 StackCell(text: "fill")
-                    .horizontalAlignment(.fill)
+                    .alignment(horizontal: .fill)
             }
             .spacing(8)
 
@@ -64,30 +69,42 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             // rests its first line of words on the row's baseline.
             HStack {
                 Text("Total")
-                    .fontSize(13)
-                    .verticalAlignment(onBaseline ? .firstBaseline : .center)
+                    .font(.size(13))
+                    .alignment(vertical: onBaseline ? .firstBaseline : .center)
                 Text("€120")
-                    .fontSize(34)
-                    .fontWeight(.bold)
-                    .verticalAlignment(onBaseline ? .firstBaseline : .center)
+                    .font(.size(34).weight(.bold))
+                    .alignment(vertical: onBaseline ? .firstBaseline : .center)
             }
             .spacing(8)
 
-            Switch("On one baseline", isOn: $onBaseline)
+            Toggle("On one baseline", isOn: $onBaseline).kind(.switch)
                 .accessibilityIdentifier("stackLayout.baseline")
 
-            SectionTitle("Space")
+            SectionTitle("Spacer")
 
-            // A space takes the room the other children leave.
+            // A spacer takes the room the other children leave.
             HStack {
                 StackCell(text: "Draft")
-                if spaced { Space() }
+                if spaced { Spacer() }
                 StackCell(text: "Send")
             }
             .spacing(8)
 
-            Switch("Space", isOn: $spaced)
+            Toggle("Spacer", isOn: $spaced).kind(.switch)
                 .accessibilityIdentifier("stackLayout.spaced")
+
+            // A row only as long as its children: a spacer asking a width
+            // keeps that gap, and gives it back first where room runs short.
+            HStack {
+                StackCell(text: "Draft")
+                Spacer().preferredWidth(asksAGap ? 48 : 0)
+                StackCell(text: "Send")
+            }
+            .spacing(8)
+            .alignment(horizontal: .start)
+
+            Toggle("Ask 48 wide", isOn: $asksAGap).kind(.switch)
+                .accessibilityIdentifier("stackLayout.asksAGap")
 
             SectionTitle("Short of room")
 
@@ -96,66 +113,91 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             // line, ends where the room does.
             HStack {
                 Text("A title longer than the row has room for beside its button")
-                Button("Open")
+                Button("Open") {}
             }
             .spacing(8)
 
             HStack {
                 Text("A title longer than the row has room for beside its button")
                     .maximumLines(1)
-                Button("Open")
+                Button("Open") {}
             }
             .spacing(8)
 
-            SectionTitle("Wraps")
+            SectionTitle("Direction and wrapping")
 
-            // A row that wraps goes on onto the next line where its room
-            // ends; on one line, its words share the room it has.
-            HStack {
-                ForEach(Self.tags, id: \.self) { StackCell(text: $0) }
-            }
-            .wraps(wraps)
-            .lineAlignment(lines)
-            .spacing(8)
-            .rowSpacing(8)
+            wrappedCells
+                .width(220)
+                .height(160)
+                .clipsContent(true)
 
-            Switch("Wraps", isOn: $wraps)
+            Toggle("Vertical", isOn: $vertical).kind(.switch)
+                .accessibilityIdentifier("stackLayout.vertical")
+
+            Toggle("Wraps", isOn: $wraps).kind(.switch)
                 .accessibilityIdentifier("stackLayout.wraps")
 
-            // Where a line shorter than the row stands.
+            Toggle("Extra space between lines", isOn: $widerLines).kind(.switch)
+                .accessibilityIdentifier("stackLayout.widerLines")
+
+            // Where a shorter row or column stands along its axis.
             Picker([TextAlignment.start, .center, .end], selection: $lines) { "\($0)".titled }
                 .accessibilityLabel("Lines")
-                .presentation(.segmented)
+                .kind(.segmented)
 
             SectionTitle("Separator")
 
-            // The platform's own line, across its stack.
+            // The platform's own line, across its stack: what stands on
+            // either side of it acts as it would without it.
             VStack {
-                Text("Inbox")
+                Button("Inbox") { opened = "Inbox" }
+                    .accessibilityIdentifier("stackLayout.inbox")
                 Separator()
-                Text("Archive")
+                Button("Archive") { opened = "Archive" }
+                    .accessibilityIdentifier("stackLayout.archive")
             }
             .spacing(8)
 
+            Text("Opened \(opened)")
+                .accessibilityIdentifier("stackLayout.opened")
+                .font(.size(13))
+                .textColor(Palette.subtle)
+
             HStack {
                 Text("Bold")
-                    .fontWeight(.bold)
+                    .font(.weight(.bold))
                 Separator()
                 Text("Italic")
-                    .fontAttributes(.italic)
+                    .font(.attributes(.italic))
             }
             .spacing(8)
         }
         .spacing(12)
     }
+
+    private var wrappedCells: Stack {
+        // Changing the axis moves the same seven cells. Without a separate
+        // line spacing, the gap is 8 both along and between lines.
+        let stack = Stack(vertical ? .vertical : .horizontal) {
+            ForEach(Self.tags) { tag in
+                StackCell(text: tag).width(64).height(32)
+            }
+        }
+        .wraps(wraps)
+        .lineAlignment(lines)
+        .spacing(8)
+
+        return widerLines ? stack.lineSpacing(16) : stack
+    }
     // listing: end
 
     var notes: (any View)? {
-        Text("`.horizontalAlignment` places a child across the room its stack gives it; `.firstBaseline` rests "
-            + "words of other sizes on one line. A `Space` takes the room its siblings leave; a row short of room "
-            + "takes it from its words, and `.wraps(true)` goes on onto further lines, each standing where "
-            + "`.lineAlignment` says; a `Separator` draws the platform's line across its stack.")
-            .fontSize(12)
+        Text("`.alignment(horizontal:)` places a child across the room its stack gives it; `.firstBaseline` rests "
+            + "words of other sizes on one line. A `Spacer` takes the room its siblings leave and keeps the length it "
+            + "asks while there is room; a row short of room takes it from its spacers, then its words. A wrapping stack fills rows or columns according to its axis. Each line stands where "
+            + "`.lineAlignment` says; a `Separator` draws the platform's line across its stack, "
+            + "between Inbox and Archive, which both open.")
+            .font(.size(12))
             .textColor(Palette.subtle)
     }
 }
@@ -167,11 +209,12 @@ private struct StackCell: View {
 
     var body: some View {
         Text(text)
-            .fontSize(13)
+            .font(.size(13))
             .textColor(.white)
             .background(Palette.accent)
-            .padding(horizontal: 14, vertical: 8)
-            .horizontalTextAlignment(.center)
+            // A cell is 64 wide: its words keep 48 of it, room for the longest of them.
+            .padding(horizontal: 8, vertical: 8)
+            .textAlignment(horizontal: .center)
     }
 }
 // listing: end

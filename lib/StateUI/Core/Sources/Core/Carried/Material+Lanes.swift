@@ -9,23 +9,23 @@ extension Material: LaneValue {
     /// The material as lanes: its kind - 0 none, 1 a color, 2 a gradient, 3 a
     /// blur, 4 glass - then what that kind is made of, each color in the standard
     /// theme. The state that carries a material lays it in the theme in force.
-    public var carried: StateCarried {
+    public var carried: CarriedForm {
         .lanes(standingLanes(in: .standard))
     }
 
     /// The material back from its lanes; a pair's half that is none is a pair
     /// of none.
-    public init?(carried: StateCarried) {
-        guard case .lanes(let lanes) = carried, let value = Self.propValue(lanes: lanes) else { return nil }
+    public init?(carried: CarriedForm) {
+        guard case .lanes(let lanes) = carried, let value = Self.memberValue(lanes: lanes) else { return nil }
         guard value != .nothing else {
             self.init(light: nil, dark: nil)
             return
         }
-        self.init(propValue: value)
+        self.init(memberValue: value)
     }
 
     /// As wide as the material is.
-    public static var lanes: Int { StateValueLanes.own }
+    public static var lanes: Int { LaneCount.own }
 
     /// A material.
     public static var laneKind: LaneKind { .material }
@@ -45,7 +45,7 @@ extension Material: LaneValue {
             return [4, Double(glass.clarity.rawValue), glass.isInteractive ? 1 : 0] + Self.lanes(tint: glass.tint, in: theme)
                 + glass.fallback.standIn.standingLanes(in: theme)
         case .pair(let light, let dark):
-            let half = theme.scheme == .dark ? dark : light
+            let half = theme.isDark ? dark : light
             return half?.standingLanes(in: theme) ?? [0]
         }
     }
@@ -57,19 +57,19 @@ extension Material: LaneValue {
 
     /// The value a host reads the lanes as - the material's own, its stand-in
     /// the one laid; nil for lanes that are no material.
-    @_spi(Host) public static func propValue(lanes: [Double]) -> PropValue? {
+    @_spi(Host) public static func memberValue(lanes: [Double]) -> MemberValue? {
         var at = 0
         func next() -> Double? {
             guard at < lanes.count else { return nil }
             defer { at += 1 }
             return lanes[at]
         }
-        func color() -> PropValue? {
+        func color() -> MemberValue? {
             guard at + 4 <= lanes.count else { return nil }
             defer { at += 4 }
-            return Color(carried: .lanes(Array(lanes[at..<at + 4])))?.propValue
+            return Color(carried: .lanes(Array(lanes[at..<at + 4])))?.memberValue
         }
-        func tint() -> PropValue? {
+        func tint() -> MemberValue? {
             guard let has = next(), let color = color() else { return nil }
             return has != 0 ? color : .nothing
         }
@@ -88,7 +88,7 @@ extension Material: LaneValue {
                   Int(counted) <= lanes.count - at
             else { return nil }
             let count = Int(counted)
-            var values: [PropValue] = [.enumeration(brush), .numbers(Array(lanes[at..<at + count]))]
+            var values: [MemberValue] = [.enumeration(brush), .numbers(Array(lanes[at..<at + count]))]
             at += count
             while at < lanes.count {
                 guard let offset = next(), let color = color() else { return nil }
@@ -99,14 +99,14 @@ extension Material: LaneValue {
             guard let raw = whole(next()), let thickness = Blur.Thickness(rawValue: raw),
                   let tint = tint(), let standIn = color()
             else { return nil }
-            return .values([.enumeration(4), thickness.propValue, tint, standIn])
+            return .values([.enumeration(4), thickness.memberValue, tint, standIn])
         case 4:
             guard let raw = whole(next()), let clarity = Glass.Clarity(rawValue: raw),
                   let interactive = next(), let tint = tint(), let standIn = color()
             else { return nil }
             let fallback = Glass(clarity: clarity, tint: nil, isInteractive: false).fallback
             return .values([
-                .enumeration(5), clarity.propValue, tint, .bool(interactive != 0), fallback.propValue, standIn,
+                .enumeration(5), clarity.memberValue, tint, .bool(interactive != 0), fallback.memberValue, standIn,
             ])
         default:
             return nil
@@ -114,7 +114,7 @@ extension Material: LaneValue {
     }
 }
 
-extension Material: ThemeWearing {
+extension Material: ThemedValue {
     /// Whether any part of it turns with the theme or the accent: a pair, a
     /// color that does, or a blur or glass - whose stand-in is the theme's.
     var wearsTheTheme: Bool {
@@ -126,7 +126,7 @@ extension Material: ThemeWearing {
     }
 
     /// Each pair's half in force, each color in force.
-    func carried(wearing theme: ThemeInForce) -> StateCarried {
+    func carried(wearing theme: ThemeInForce) -> CarriedForm {
         .lanes(standingLanes(in: theme))
     }
 }

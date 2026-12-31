@@ -1,22 +1,18 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a button and a toolbar button share: a menu, opened as its kind
-/// says, and the arrow saying a click opens it.
+/// What a button and a toolbar button share: a menu beside its action, and the
+/// arrow saying a click opens it. A button whose click only opens a menu is a
+/// `Menu`.
 ///
-///     Button("Share").menu {
-///         MenuItem("Mail").onClicked { mail() }
-///     }
-///
-///     ToolbarButton("New")
-///         .onClicked { newNote() }
-///         .menu { MenuItem("New folder").onClicked { newFolder() } }
+///     Button("New") { newNote() }
+///         .menu { Button("New folder") { newFolder() } }
 public protocol ButtonMenuElement: PropertyContainer {}
 
 extension ButtonMenuElement {
     /// Whether a button whose click opens its menu shows the arrow saying so -
     /// true unless said; a button standing for its picture alone may leave it
-    /// out. A split button's arrow is its menu's, and a held one has none. It
+    /// out. A split button's arrow is its menu's, and a held menu shows none. It
     /// takes no state: the platform makes the button anew to show or hide it.
     public func showsMenuArrow(_ value: Bool) -> Modified {
         setValue(ButtonMenuElementContract.showsMenuArrow, value)
@@ -24,30 +20,20 @@ extension ButtonMenuElement {
 }
 
 extension ButtonMenuElement where Self: Element, Modified == Self {
-    /// A menu the button opens, holding what a menu holds - `MenuItem`,
-    /// `MenuToggle`, `Menu`, `MenuSeparator` - as `kind` says. With no
-    /// `.onClicked` a click opens it, an arrow pointing down saying so; with
-    /// one the button splits: its click is its own action, and its menu opens
-    /// from an arrow of its own. `.held` keeps the click the button's own and
-    /// opens the menu as the button is held, with no arrow.
+    /// A menu beside the button's action, holding the entries of any menu (`MenuBuilder`): the button splits, its click its
+    /// own and an arrow of its own opening the menu. A button whose click only opens a
+    /// menu is a `Menu`. A held press opens the button's `.contextMenu`. In a menu the button becomes a
+    /// submenu with its primary action first, then its `.menu` entries, then its `.contextMenu` entries.
     ///
-    ///     Button("Share").menu {
-    ///         MenuItem("Mail").onClicked { mail() }
-    ///         MenuItem("Message").onClicked { message() }
-    ///     }
-    ///
-    ///     Button("Save")
-    ///         .onClicked { save() }
-    ///         .menu { MenuItem("Save as…").onClicked { saveAs() } }
-    public func menu(_ kind: ButtonMenuKind = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Modified {
-        let menu = modified {
-            // The button's one menu, after its own children; written again, it stands in for the last.
+    ///     Button("Save") { save() }
+    ///         .menu { Button("Save as…") { saveAs() } }
+    public func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Modified {
+        modified {
+            // The button's one menu, at its place among its slots; written again, it stands in for the last.
             // Design: docs/design/views/modifiers.md#slot-children
-            $0.children.removeAll { $0.type == .buttonMenu }
-            $0.children.append(Node(contract: ButtonMenuContract.self, children: entries().nodes))
-            // Its kind with it: a menu saying none takes no kind an earlier one said.
-            $0.props[ButtonMenuElementContract.menuKind.token] = nil
+            $0.stand(slot: Node(contract: ButtonMenuContract.self, children: entries().nodes))
+            // Its opening with it: a split, said by none.
+            $0.properties[ButtonMenuElementContract.menuOpening.token] = nil
         }
-        return kind == .automatic ? menu : menu.setValue(ButtonMenuElementContract.menuKind, kind)
     }
 }

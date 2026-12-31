@@ -6,14 +6,14 @@
 ///     @Environment(\.window) private var window
 ///
 ///     VStack { … }
-///         .toolbar { ToolbarButton.debugInspector(window) }
+///         .toolbar { Button("ⓘ") { window.toggleDebugInspector() } }
 ///
 /// A window shows its scene's inspector where `window.debugInspector` says, and
-/// hides it with nil.
+/// hides it with nil; `window.toggleDebugInspector()` is what an ⓘ does.
 ///
 /// Each render is listed as it happens - its cause, its road, the time Swift
 /// took to describe it and the host to apply it, and how many composed views
-/// it built and carried - and a chosen render shows its tree of composed
+/// it built and carried - and a selected render shows its tree of composed
 /// views with each one's time. It also lists what the library complained of:
 /// a value it could not use, a write it refused.
 ///
@@ -24,7 +24,9 @@
 ///
 ///     Window(.debugInspector) { DebugInspector() }
 ///
-/// Nothing is recorded while every inspector is closed or paused.
+/// Nothing is recorded while every inspector is closed or paused - unless the
+/// host takes the renders as text for its diagnostic log, which keeps recording
+/// from the first time it asks.
 ///
 /// `DebugInspector()` is that window's view, showing the renders that reached
 /// its scene - opened by a docked inspector's "Open in a window", or by

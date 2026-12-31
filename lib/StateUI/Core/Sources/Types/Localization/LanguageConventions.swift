@@ -16,7 +16,7 @@ struct LanguageConventions: Sendable {
     let evening: String
 
     /// The conventions of `tag`'s language; English, said once, for a language StateUI does not write yet.
-    static func of(_ tag: LocaleTag) -> LanguageConventions {
+    static func of(_ tag: LanguageTag) -> LanguageConventions {
         switch tag.language {
         case "en": return .english
         case "pl": return .polish

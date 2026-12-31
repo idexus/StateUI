@@ -27,8 +27,14 @@ class WebDOMView {
 
     /// The listeners hung on the element, let go of with it.
     private var listeners: [Int32] = []
-    private var offered = DragAndDrop.none
+    private var offered = DragAndDropOffer.none
     private var dragListener: Int32?
+
+    /// Whether the element provides a value for its local drop surface.
+    private(set) var carriesPart = false
+
+    /// What hears a part's drag: the browser's own, or a driver telling its way.
+    private(set) var partHeard: (@MainActor (HeardInput) -> Void)?
 
     /// What runs as the element's size changes, every one, by the number it is followed under: its box drawn again,
     /// its drawing, its frame read, a scroller's waiting offset moved to, a bar's edge.
@@ -40,6 +46,9 @@ class WebDOMView {
 
     /// The layout this view stands in, which writes its place.
     weak var placingLayout: WebLayoutView?
+
+    /// Whether a layout has written the view's place, this one or one before.
+    var stoodInALayout = false
 
     /// Where the browser lays the view out in its layout, as last read; nil before, or where it lays it out nowhere.
     var slot: Rect?
@@ -57,26 +66,48 @@ class WebDOMView {
     /// Where the view is drawn while its place travels; nil at its slot.
     var traveling: Rect?
 
-    /// The size of new words the view holds back while its box grows to hold them (`PlacedView`), its former ones
-    /// shown; nil shows its own and forgets the former. Design: docs/design/host/motion.md#words-on-the-way
-    var heldWords: LayoutSize? {
-        didSet { holdWords(heldWords != nil) }
+    /// Where the view's place travels (`PlacedView`); nothing of most views' follows it.
+    func travels(to destination: Rect?) {}
+
+    /// What `read` reads of the view with its words standing by themselves, out of the frame they stand in while
+    /// its box travels - their own measure; most views stand theirs in none.
+    func withOwnWords<Read>(_ read: () -> Read) -> Read { read() }
+
+    /// The frame the view's words stand in while its box travels, in its own coordinates (`PlacedView`); most views lay
+    /// out no words of their own and stand none. Design: docs/design/host/motion.md#words-on-the-way
+    var wordsFrame: Rect? {
+        get { nil }
+        set {}
     }
 
-    /// Shows the words held back, or the view's own; most views hold none.
-    func holdWords(_ holding: Bool) {}
+    /// Whether the view stands its words in the frame the host layer gives it while its box travels.
+    var takesWordsFrame: Bool { false }
 
     /// The place a layout's run last stood the view at; nil while no run places it.
     var placedByRun: HostPlacement?
 
     /// Whether the run last stood the view from its layout's right edge, the run standing right to left.
     var placedFromRight = false
+    /// Whether an inset chain stands the view at an absolute box of its place.
+    var standsByChain = false
+
+    /// Whether the view stands where a split's panel placed it.
+    var standsInAPane = false
+
+    /// Whether the view stands in its area of a ZStack, out of any flow.
+    var standsInAnArea = false
 
     /// How far the view is drawn from where the browser lays it out while its place travels.
     var travelOffset: (x: Double, y: Double)?
 
     /// The CSS properties written over its layout's while its place travels, whose own values the cache keeps.
     var overridden: Set<String> = []
+
+    /// The size its box stands at in its layout's flow while the room around it travels by itself, written over its
+    /// own; nil while it is not bound. Design: docs/design/platforms/web/pages.md#a-sidebar-sliding-beside-words
+    var boundBox: Size? {
+        didSet { if boundBox != oldValue { writePlace() } }
+    }
 
     /// The direction the view writes in, which its logical sides follow.
     private(set) var isRightToLeft = false
@@ -142,9 +173,12 @@ class WebDOMView {
 
     /// What the element's drag carries and whether it takes drops, as last told; `action` hears each drag.
     /// Design: docs/design/platforms/web/input.md#a-drag-between-views
-    func offerDrag(_ offered: DragAndDrop, _ action: @escaping @MainActor (HeardInput) -> Void) {
-        guard offered != self.offered else { return }
+    func offerDrag(_ offered: DragAndDropOffer, carriesPart: Bool = false,
+                   _ action: @escaping @MainActor (HeardInput) -> Void) {
+        guard offered != self.offered || carriesPart != self.carriesPart else { return }
         self.offered = offered
+        self.carriesPart = carriesPart
+        partHeard = carriesPart ? action : nil
         if let told = dragListener {
             WebRelay.forget(told)
             listeners.removeAll { $0 == told }
@@ -152,7 +186,7 @@ class WebDOMView {
         let listener = WebRelay.listener { if let heard = WebRelay.dragHeard { action(heard) } }
         dragListener = listener
         listeners.append(listener)
-        WebRelay.offerDrag(node, offered, listener)
+        WebRelay.offerDrag(node, offered, part: carriesPart, listener)
     }
 
     /// Runs `action` whenever the element's size changes, until `stopFollowingSize` with the number it answers: one
@@ -169,6 +203,9 @@ class WebDOMView {
         sizeFollowers.append((followedSizes, action))
         return followedSizes
     }
+
+    /// How many follow the element's size.
+    var sizeFollowerCount: Int { sizeFollowers.count }
 
     /// Stops running what `followSize` answered `number` for.
     func stopFollowingSize(_ number: Int) {
@@ -189,7 +226,7 @@ class WebDOMView {
     }
 
     /// Runs `action` whenever the relay hears `kind` on the element.
-    func hear(_ kind: WebHearing, _ action: @escaping @MainActor () -> Void) {
+    func hear(_ kind: WebListenerKind, _ action: @escaping @MainActor () -> Void) {
         let listener = WebRelay.listener(action)
         listeners.append(listener)
         WebRelay.hear(node, kind, listener)
@@ -198,7 +235,7 @@ class WebDOMView {
     /// Follows a press on the element as a button takes it: `action` hears each phase, where the press stands, the
     /// element's size and whether a finger presses (`WebRelay.eventPress`).
     /// Design: docs/design/platforms/web/input.md#taps
-    func hearPress(_ action: @escaping @MainActor (GesturePhase, Point, LayoutSize, Bool) -> Void) {
+    func hearPress(_ action: @escaping @MainActor (GesturePhase, Point, Size, Bool) -> Void) {
         hear(.press) {
             let press = WebRelay.eventPress
             action(press.phase, press.at, press.size, press.byFinger)
@@ -213,16 +250,16 @@ class WebDOMView {
     }
 
     /// How long the user holds the element down still before it is held, in milliseconds.
-    var holdTime = HandReading.hold {
-        didSet { if holdTime != oldValue { WebRelay.waitForHold(node, holdTime) } }
+    var longPressTime = HandReading.longPress {
+        didSet { if longPressTime != oldValue { WebRelay.waitForLongPress(node, longPressTime) } }
     }
 
-    /// Runs `action` whenever the user holds the element down still for `holdTime`: its release is then no click.
-    /// Design: docs/design/platforms/web/input.md#a-press-held
-    func listenForHold(_ action: @escaping @MainActor () -> Void) {
+    /// Runs `action` whenever the user holds the element down still for `longPressTime`: its release is then no click.
+    /// Design: docs/design/platforms/web/input.md#a-long-press
+    func listenForLongPress(_ action: @escaping @MainActor () -> Void) {
         let listener = WebRelay.listener(action)
         listeners.append(listener)
-        WebRelay.listenForHold(node, holdTime, listener)
+        WebRelay.listenForLongPress(node, longPressTime, listener)
     }
 
     /// Says when a pointer takes hold of the element, and once when it lets go - lifted, called off, or gone off it.
@@ -286,16 +323,16 @@ class WebDOMView {
     /// What the element is drawn over, under its whole box: a color, or a brush's first color; nil for the
     /// browser's own. A field's box is its field, the picture the page's look draws in it kept.
     /// Design: docs/design/platforms/web/look.md#a-views-background
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         style("background-color", WebCSS.fill(HostMaterial(value).painted))
     }
 
     /// The language the view says its words, and those of the views in it, are written in; nil where it holds its
     /// parent's.
-    private(set) var language: LocaleTag?
+    private(set) var language: LanguageTag?
 
     /// Says the view's words are written in `language`, on its `lang`; nil holds its parent's.
-    func setLanguage(_ language: LocaleTag?) {
+    func setLanguage(_ language: LanguageTag?) {
         guard language != self.language else { return }
         self.language = language
         attribute("lang", language?.identifier)
@@ -311,9 +348,12 @@ class WebDOMView {
         WebRelay.setAttribute(node, name, value)
     }
 
+    /// Takes `opacity` as the author's, drawn under the opacity of the run placing the view, where one does.
+    /// Design: docs/design/platforms/web/layout.md#a-placing-run
     func setOpacity(_ opacity: Double) {
         self.opacity = opacity
-        style("opacity", opacity >= 1 ? nil : WebCSS.number(max(0, opacity)))
+        let drawn = opacity * (placedByRun?.drawnOpacity ?? 1)
+        style("opacity", drawn >= 1 ? nil : WebCSS.number(max(0, drawn)))
     }
 
     /// Whether the view takes input; a form control grays itself.
@@ -335,6 +375,12 @@ class WebDOMView {
         attribute("hidden", shown ? nil : "")
     }
 
+    /// Whether the view stands only to be measured: its box kept, so the browser measures it, and neither drawn,
+    /// reached, focused nor read by assistive technology.
+    func setMeasuredOnly(_ only: Bool) {
+        attribute("data-measured-only", only ? "" : nil)
+    }
+
     /// How the view is drawn over its place, its own say.
     private(set) var ownDrawing = HostDrawingTransform.identity
 
@@ -344,14 +390,14 @@ class WebDOMView {
     /// How the layout placing the view by a run draws it, the size the run gives it and where its place stands
     /// in the layout; nil while it stands in its own place.
     private(set) var placedDrawing: HostDrawingTransform?
-    private(set) var placedSize: LayoutSize?
+    private(set) var placedSize: Size?
     private(set) var placedAt: Point?
 
     /// Draws the view as the run placing it says, at the size the run gives it and moved to where its place stands
     /// - written again whenever any of them changes, as the matrix turns and scales the view about a pivot of that
     /// size; nil for none.
     /// Design: docs/design/platforms/web/layout.md#a-placing-run
-    func drawInRun(_ drawing: HostDrawingTransform?, size: LayoutSize?, at origin: Point? = nil) {
+    func drawInRun(_ drawing: HostDrawingTransform?, size: Size?, at origin: Point? = nil) {
         guard drawing != placedDrawing || size != placedSize || origin != placedAt else { return }
         placedDrawing = drawing
         placedSize = size
@@ -367,22 +413,35 @@ class WebDOMView {
         writeTransform()
     }
 
+    /// How much larger the view draws what it shows about its middle, inside its own transform, its place as laid
+    /// out: an icon image's canvas, its live area filling its square (`WebImageView`); 1 for none.
+    var innerScale = 1.0 {
+        didSet { if innerScale != oldValue { writeTransform() } }
+    }
+
     /// The view's drawing: moved to where a run places it and where its place travels, then as its transform says,
-    /// for its size as drawn.
-    func writeTransform(size drawn: LayoutSize? = nil) {
+    /// for its size as drawn - what it shows scaled about its middle by `innerScale` within.
+    func writeTransform(size drawn: Size? = nil) {
         let transform = ownDrawing.under(placedDrawing)
         let shifts = [placedAt.map { ($0.x, $0.y) }, travelOffset.map { ($0.x, $0.y) }].compactMap { $0 }
         let moved = shifts.isEmpty ? nil : shifts.map {
             "translate(\(WebCSS.signedPixels($0.0)), \(WebCSS.signedPixels($0.1)))"
         }.joined(separator: " ")
+        let inner = innerScale == 1 ? nil : "scale(\(WebCSS.number(innerScale)))"
         guard !transform.isIdentity else {
-            style("transform", moved)
+            // About the view's middle, the origin's own: a move written before it stays as it is.
+            let written = [moved, inner].compactMap { $0 }
+            style("transform", written.isEmpty ? nil : written.joined(separator: " "))
             return style("transform-origin", nil)
         }
         let size = drawn ?? placedSize ?? WebRelay.size(of: node)
         style("transform-origin", "0 0")
         let matrix = matrix(of: transform, width: size.width, height: size.height)
-        style("transform", moved.map { $0 + " " + matrix } ?? matrix)
+        let middle = (WebCSS.signedPixels(size.width / 2), WebCSS.signedPixels(size.height / 2))
+        let within = inner.map {
+            " translate(\(middle.0), \(middle.1)) \($0) translate(-\(middle.0), -\(middle.1))"
+        } ?? ""
+        style("transform", (moved.map { $0 + " " + matrix } ?? matrix) + within)
     }
 
     /// The matrix as CSS, written again only for another transform or size: a run moving a view on writes its move
@@ -404,19 +463,30 @@ class WebDOMView {
     /// What assistive technology meets of the view: its name and what it does, its level as a heading, whether it
     /// is met at all, and the identifier a driver finds it by.
     /// Design: docs/design/platforms/web/controls.md#what-assistive-technology-meets
-    func setAccessibility(_ words: AccessibilityWords) {
-        attribute("data-identifier", words.identifier)
-        named.attribute("aria-label", words.label?.isEmpty == false ? words.label : nil)
-        named.attribute("aria-description", words.hint?.isEmpty == false ? words.hint : nil)
-        spoken = (words.headingLevel > 0, words.presence == .hidden, words.role)
+    func setAccessibility(_ description: AccessibilityDescription) {
+        attribute("data-identifier", description.identifier)
+        // An element left out alone says nothing of its own: ARIA meets one with words whatever its role says.
+        let says = description.presence != .hidden
+        named.attribute("aria-label", says && description.label?.isEmpty == false ? description.label : nil)
+        named.attribute("aria-description", says && description.hint?.isEmpty == false ? description.hint : nil)
+        spoken = (description.headingLevel > 0, !says, description.role)
         writeRole()
-        attribute("aria-valuetext", words.value)
-        attribute("aria-level", spoken.heading ? String(words.headingLevel) : nil)
-        attribute("aria-hidden", words.presence == .hiddenWithContents ? "true" : nil)
+        attribute("aria-valuetext", says ? description.value : nil)
+        roleBearer.attribute("aria-level", spoken.heading && says ? String(description.headingLevel) : nil)
+        let whole = description.presence == .hiddenWithContents || (!says && holdsItsOwn)
+        attribute("aria-hidden", whole ? "true" : nil)
     }
+
+    /// Whether all the view's element holds is its own, no element of the tree standing in it - a control of the
+    /// browser's own, a view named through an element of its own: left out alone, it is hidden whole, as the browser
+    /// meets a control, or a view saying a state of its own, whatever role it is given.
+    var holdsItsOwn: Bool { isControl || named !== self }
 
     /// The element assistive technology names the view by: its own, or the browser's control it stands around.
     var named: WebDOMView { self }
+
+    /// The element the view's role stands on: its own, or the browser's button a split stands around.
+    var roleBearer: WebDOMView { self }
 
     /// Whether the view is a control of the browser's own, which takes taps, the keyboard and a role of itself.
     var isControl: Bool { false }
@@ -440,10 +510,10 @@ class WebDOMView {
     /// words last said.
     private var spoken: (heading: Bool, skipped: Bool, kind: AccessibilityRole?) = (false, false, nil)
 
-    /// The one writer of the view's role, from all it is: a heading, else skipped, else the kind it says, else its
+    /// The one writer of the view's role, from all it is: skipped, else a heading, else the kind it says, else its
     /// own (`role`) - a container the user taps a button.
-    private func writeRole() {
-        attribute("role", spoken.heading ? "heading" : spoken.skipped ? "none" : spoken.kind.map(Self.role) ?? role)
+    func writeRole() {
+        roleBearer.attribute("role", spoken.skipped ? "none" : spoken.heading ? "heading" : spoken.kind.map(Self.role) ?? role)
     }
 
     /// The document's role for a kind the view says it is.
@@ -495,12 +565,12 @@ class WebDOMView {
 
     private func writeBackground(_ name: String) {
         guard let box = backgrounds[name] else { return style(name, nil) }
-        let size = box.followsSize ? WebRelay.size(of: node) : LayoutSize(width: 0, height: 0)
+        let size = box.followsSize ? WebRelay.size(of: node) : Size(width: 0, height: 0)
         style(name, box.styles(size: size).first { $0.0 == "background" }?.1 ?? nil)
     }
 
     private func writeBox() {
-        let size = box.followsSize ? WebRelay.size(of: node) : LayoutSize(width: 0, height: 0)
+        let size = box.followsSize ? WebRelay.size(of: node) : Size(width: 0, height: 0)
         for (name, value) in box.styles(size: size) { style(name, value) }
     }
 

@@ -7,9 +7,9 @@
 // What has to hold, and each of these is one test below: a write records
 // nothing and asks for no render; the value is still THERE for whoever reads
 // it; an element that drives a property says so in its message, by the state's
-// number, its mode and its door; and `.inherited` on such a value means THIS
-// element's law, resolved on this side because the host cannot read a motion
-// plan.
+// number, its mode and its door; and `.inherited` on such a value means the
+// law declared for its binding, else the application's, resolved on this side
+// because the host cannot read a motion plan - never a receiver's own.
 //
 // The mechanism is in Core/Carried; a host's half - which runs the cycle on
 // the platform's own frames and writes the values onto the controls - is the
@@ -63,7 +63,7 @@ private struct Holder: View {
     var body: some View {
         seen.numbers.append($choice.number ?? -1)
         seen.values.append(choice)
-        return Switch($choice)
+        return Toggle($choice).kind(.switch)
     }
 }
 
@@ -71,14 +71,14 @@ private struct Holder: View {
 private struct Tally: View {
     @State private var count = 0
 
-    var body: some View { Button("\(count)").onClicked { count += 1 } }
+    var body: some View { Button("\(count)") { count += 1 } }
 }
 
 /// A view counting with a state of its own, held in a property by the view below.
 private struct Counted: View {
     @State private var count = 0
 
-    var body: some View { Button("counted \(count)").onClicked { count += 1 } }
+    var body: some View { Button("counted \(count)") { count += 1 } }
 }
 
 /// A view holding another in a property and placing it once: the holder's walk meets the held view's box before
@@ -131,7 +131,7 @@ private struct EarlyBinding: View {
 /// A view that makes its own list in its initializer and keeps a part of it there too.
 private struct EarlyPart: View {
     @State var owner: [Int]
-    let part: StatePart<Int>
+    let part: Binding<Int>
     let revision: Int
 
     init(seed: [Int], revision: Int) {
@@ -295,7 +295,7 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertTrue(Renderer.shared.pendingChanges.isEmpty)
     }
 
-    /// A JOURNEY'S OWN MACHINERY MAKES NO READER, wherever it runs.
+    /// A CHANNEL'S OWN MACHINERY MAKES NO READER, wherever it runs.
     ///
     /// `move(to:)` reads the value it is about to move, and a completion
     /// answered while a render is running resumes the handler INSIDE that
@@ -307,7 +307,7 @@ final class CarriedStateTests: XCTestCase {
     /// a value nothing showed.
     ///
     /// The read is taken with a scope OPEN, which is what a build looks like.
-    func testAJourneysOwnMachineryMakesNoReader() {
+    func testAChannelsOwnMachineryMakesNoReader() throws {
         let dip = State(wrappedValue: 1.0)
         let renders = Renders()
 
@@ -317,10 +317,11 @@ final class CarriedStateTests: XCTestCase {
         // A build's scope, and the machinery of a write running inside it -
         // which is where a resumed handler runs when a completion is answered
         // mid-render.
+        let channel = try XCTUnwrap(dip.projectedValue.motionChannel)
         let (_, reads) = ReadScope.collect {
-            dip.projectedValue.journey.destination = 0.96
-            dip.projectedValue.journey.snap(to: 0.96)
-            dip.projectedValue.journey.stop()
+            dip.wrappedValue = 0.96
+            dip.projectedValue.land(0.96)
+            try? channel.stop()
         }
 
         XCTAssertTrue(reads.isEmpty, "a write reading what it changes is not a dependency")
@@ -364,9 +365,9 @@ final class CarriedStateTests: XCTestCase {
     }
 
     /// A HOST WRITE ASKS AT ONCE, like every other write: there is no cadence
-    /// on a state at all. What a view asks for is a READING of where a walked
+    /// on a state at all. What a view asks for is a READING of where an animated
     /// value has got to, into a state of its own - `.samples(_:into:_:)`, in
-    /// Sampling.swift - and the source goes on saying its destination.
+    /// VisualElement+Readings.swift - and the source goes on saying its destination.
     func testAHostWriteAsksAtOnce() {
         let value = State(wrappedValue: 0.0)
         let builds = Builds()
@@ -387,9 +388,9 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(value.wrappedValue, 2)
     }
 
-    /// A twin over a member that travels is walked as a journey, whatever the member: a grid's spacings and a label's
+    /// A twin over a member that travels is animated, whatever the member: a grid's spacings and a label's
     /// line height glide from a state as their described values do.
-    func testATwinOverATravelingMemberIsAJourney() {
+    func testATwinOverATravelingMemberIsCarriedOnItsChannel() {
         let rows = State(wrappedValue: 8.0)
         let columns = State(wrappedValue: 4.0)
         let line = State(wrappedValue: 20.0)
@@ -397,24 +398,24 @@ final class CarriedStateTests: XCTestCase {
         let grid = Renders().render(Grid {}.rowSpacing(rows.projectedValue).columnSpacing(columns.projectedValue).node)
         let text = Renders().render(Text("Words").lineHeight(line.projectedValue).node)
 
-        XCTAssertEqual(grid.driven?["Grid.rowSpacing"]?.kind, .property)
-        XCTAssertEqual(grid.driven?[.columnSpacing]?.kind, .property)
-        XCTAssertEqual(text.driven?[.lineHeight]?.kind, .property)
+        XCTAssertEqual(grid.driven?["Grid.rowSpacing"]?.door, .animated)
+        XCTAssertEqual(grid.driven?[.columnSpacing]?.door, .animated)
+        XCTAssertEqual(text.driven?[.lineHeight]?.door, .animated)
     }
 
-    /// `Slider($volume)` over a plain `Double` is HANDED OVER: the host walks
-    /// the value as a journey, the slider reads nothing at build, an
+    /// `Slider($volume)` over a plain `Double` is HANDED OVER: the host animates
+    /// the value, the slider reads nothing at build, an
     /// assignment moves the destination alone, and a drag is the host's write
     /// onto value and destination together.
-    func testASliderOverADoubleIsCarriedAsAJourney() {
+    func testASliderOverADoubleIsCarriedOnItsChannel() {
         let volume = State(wrappedValue: 0.25)
         let renders = Renders()
 
         let patch = renders.render(Slider(volume.projectedValue).node)
 
-        XCTAssertNil(patch.props[.value], "nothing is described: the value rides the image")
-        XCTAssertEqual(patch.driven?[.value]?.mode, .inOut)
-        XCTAssertEqual(patch.driven?[.value]?.kind, .property)
+        XCTAssertNil(patch.properties[.value], "nothing is described: the value rides the image")
+        XCTAssertEqual(patch.driven?[.value]?.direction, .inOut)
+        XCTAssertEqual(patch.driven?[.value]?.door, .animated)
 
         let board = Renderer.shared.board
         board.cycle(now: 0, reducesMotion: false)
@@ -426,20 +427,20 @@ final class CarriedStateTests: XCTestCase {
         let sent = board.dirty().first { $0.number == volume.number }
 
         XCTAssertEqual(volume.wrappedValue, 0.75, "the state answers where it is going")
-        XCTAssertNotEqual(sent.map { $0.mask & JourneyLanes<Double>.mask(of: .destination) }, 0,
+        XCTAssertNotEqual(sent.map { $0.mask & ChannelLanes<Double>.mask(of: .destination) }, 0,
                           "the destination crossed")
-        XCTAssertEqual(sent.map { $0.mask & JourneyLanes<Double>.mask(of: .value) }, 0,
-                       "and the value did not: the host walks it there")
+        XCTAssertEqual(sent.map { $0.mask & ChannelLanes<Double>.mask(of: .value) }, 0,
+                       "and the value did not: the host animates it there")
 
         dragged(volume.number, to: 0.5)
 
         XCTAssertEqual(volume.wrappedValue, 0.5, "a drag arrives")
     }
 
-    /// And what it costs: a frame of a walk moves the value's lane alone and
+    /// And what it costs: a frame of an animation moves the value's lane alone and
     /// renders nobody, a drag moves the destination and renders whoever
     /// printed the state - the slider itself never being a reader of it.
-    func testASlidersReportRendersItsReadersAndAWalkRendersNobody() {
+    func testASlidersReportRendersItsReadersAndAnAnimationRendersNobody() {
         let volume = State(wrappedValue: 0.0)
         let builds = Builds()
         let renders = Renders()
@@ -450,7 +451,7 @@ final class CarriedStateTests: XCTestCase {
         ], id: "root"))
         Renderer.shared.clearInvalidation()
 
-        // A frame of a walk: the value's lane alone.
+        // A frame of an animation: the value's lane alone.
         moved(volume.number, to: [0.3, 1, 0, 0, 0, 0, 0, 0], mask: 0b1)
 
         XCTAssertFalse(Renderer.shared.needsRender, "where it is going did not change")
@@ -470,31 +471,10 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertFalse(Renderer.shared.needsRender, "where it is going did not change")
     }
 
-    /// One state has ONE shape. A state a feed carries as the value itself -
-    /// its number issued, so the host may be writing one lane into it - cannot
-    /// also be walked as a journey, and the second hand-over is refused and
-    /// said rather than silently wearing the wrong lanes.
-    func testAStateHasOneShapeAndTheSecondHandOverIsRefused() {
-        let offset = State(wrappedValue: 0.0)
-
-        _ = offset.number
-
-        XCTAssertNil(offset.projectedValue.journeyImage, "carried as the value, so no journey")
-        XCTAssertEqual(offset.projectedValue.journey.value, 0,
-                       "and its journey stands at the value, saying nothing")
-
-        let volume = State(wrappedValue: 0.0)
-
-        _ = volume.projectedValue.journeyImage
-
-        XCTAssertNil(volume.projectedValue.image, "carried as a journey, so not as the value")
-        XCTAssertNotNil(volume.projectedValue.followed, "and an engine follows it all the same")
-    }
-
     /// A HOST WRITE IS A SIGNAL. `.engine(following: $v)` on a container is
     /// declared BEFORE the container's content hands `$v` to the slider inside
     /// it, and follows the state's storage rather than any image - so when the
-    /// drag lands on the journey the slider walks, the image's stamp moves,
+    /// drag lands on the channel the slider walks, the image's stamp moves,
     /// the storage's stamp with it, and the engine runs on the next cycle and
     /// reads the landed value.
     func testAHostDragWakesAnEngineFollowingTheState() {
@@ -520,12 +500,12 @@ final class CarriedStateTests: XCTestCase {
         dragged(volume.number, to: 0.5)
         board.cycle(now: 32, reducesMotion: false)
 
-        XCTAssertEqual(volume.wrappedValue, 0.5, "the drag landed on the journey")
+        XCTAssertEqual(volume.wrappedValue, 0.5, "the drag landed on the channel")
         XCTAssertEqual(reading.wrappedValue, "50%", "and the engine, declared first, was woken by it")
     }
 
     /// An engine follows a state whatever shape the host carries it in: a
-    /// slider's journey is as followable as a feed's number, following being
+    /// slider's channel is as followable as a feed's number, following being
     /// about the stamp and not about the lanes - so `Slider($v)` beside
     /// `.engine(following: $v)` is the ordinary pair it looks like.
     func testAnEngineFollowsASliderOverADouble() {
@@ -547,7 +527,7 @@ final class CarriedStateTests: XCTestCase {
         dragged(volume.number, to: 0.5)
         board.cycle(now: 32, reducesMotion: false)
 
-        XCTAssertEqual(reading.wrappedValue, "50%", "the engine followed the slider's journey")
+        XCTAssertEqual(reading.wrappedValue, "50%", "the engine followed the slider's channel")
     }
 
     /// A value is issued ONE number however often it is asked for it: the host
@@ -559,8 +539,8 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertNotEqual(value.number, State(wrappedValue: 0.0).number)
     }
 
-    /// A view is a value REBUILT on every render, and the wrapper is rebuilt
-    /// with it - so the storage has to be taken over, or the host would be
+    /// A view is a value built again whenever its body runs, and the wrapper
+    /// is rebuilt with it - so the storage has to be taken over, or the host would be
     /// moving a value nothing reads. One number and one value across both.
     func testACarriedStateRenderedTwiceCarriesOneNumber() {
         let renders = Renders()
@@ -595,16 +575,16 @@ final class CarriedStateTests: XCTestCase {
     func testABindingMadeBeforeAdoptionLendsTheAdoptedState() async throws {
         let renders = Renders()
         let first = renders.render(EarlyBinding(seed: 0.2, revision: 0).node)
-        let original = try XCTUnwrap(first.child("slider")?.driven?.bindings[.value]?.state)
+        let original = try XCTUnwrap(first.child("slider")?.driven?.attachments[.value]?.state)
 
         let fresh = EarlyBinding(seed: 0.9, revision: 1)
         let next = renders.render(fresh.node)
         // A tie that stands crosses as nothing; one sent again names its state.
-        let carried = next.child("slider")?.driven?.bindings[.value]?.state ?? original
+        let carried = next.child("slider")?.driven?.attachments[.value]?.state ?? original
 
         XCTAssertEqual(fresh.owner, 0.2, "the state adopted")
         XCTAssertEqual(carried, original, "the binding carries the adopted state, on its number")
-        XCTAssertEqual(fresh.borrowed.journey.destination, 0.2)
+        XCTAssertEqual(fresh.borrowed.going, 0.2)
 
         dragged(carried, to: 0.4)
         XCTAssertEqual(fresh.owner, 0.4, "the control's report reached the owner")
@@ -616,11 +596,11 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(fresh.owner, 0.8, "the last post stands, whichever binding posted it")
     }
 
-    /// Where the journey of the state carried under `number` is headed.
+    /// Where the channel of the state carried under `number` is headed.
     private func destination(_ number: Int32) -> Double? {
         guard let image = Renderer.shared.storage(of: number) else { return nil }
 
-        return JourneyLanes<Double>(carried: Renderer.shared.board.read(image, lanes: JourneyLanes<Double>.lanes))?.destination
+        return ChannelLanes<Double>(carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Double>.lanes))?.destination
     }
 
     /// A PART MADE BEFORE ADOPTION WRITES INTO THE ADOPTED WHOLE: its write keeps the other elements the owner
@@ -645,7 +625,7 @@ final class CarriedStateTests: XCTestCase {
             renders.render(EarlyConversion(seed: 0.2, revision: 0, multi: multi).node)
             let fresh = EarlyConversion(seed: 0.9, revision: 1, multi: multi)
             let patch = renders.render(fresh.node)
-            let number = try XCTUnwrap(patch.driven?.bindings[.value]?.state, "the fresh view's derived state is tied")
+            let number = try XCTUnwrap(patch.driven?.attachments[.value]?.state, "the fresh view's derived state is tied")
             let board = Renderer.shared.board
             board.cycle(now: 0, reducesMotion: false)
 
@@ -700,7 +680,7 @@ final class CarriedStateTests: XCTestCase {
             let first = renders.render(tree(0))
             let second = renders.render(tree(1))
             let number = try XCTUnwrap(
-                second.driven?.bindings[.value]?.state ?? first.driven?.bindings[.value]?.state, early ? "early" : "kept")
+                second.driven?.attachments[.value]?.state ?? first.driven?.attachments[.value]?.state, early ? "early" : "kept")
             board.cycle(now: 0, reducesMotion: false)
             XCTAssertEqual(destination(number), 20, early ? "early" : "kept")
 
@@ -726,13 +706,13 @@ final class CarriedStateTests: XCTestCase {
     func testAViewRenderedAgainAfterAnotherAdoptedItsStateKeepsIt() throws {
         let renders = Renders()
         let (first, second) = (OwnedSlider(revision: 0), OwnedSlider(revision: 1))
-        let number = try XCTUnwrap(renders.render(first.node).driven?.bindings[.value]?.state)
+        let number = try XCTUnwrap(renders.render(first.node).driven?.attachments[.value]?.state)
         renders.render(second.node)
         XCTAssertTrue(first.$value.storage === second.$value.storage, "the second adopted the first's state")
 
         // Tied as it stands, the state crosses as nothing; one sent again names its number.
         let again = renders.render(first.node)
-        let tied = again.driven?.bindings[.value]?.state ?? number
+        let tied = again.driven?.attachments[.value]?.state ?? number
         XCTAssertTrue(first.$value.storage.standsFor === first.$value.storage, "the state stands for itself")
         XCTAssertTrue(first.$value.storage === second.$value.storage, "both hold it still")
 
@@ -791,7 +771,7 @@ final class CarriedStateTests: XCTestCase {
     // MARK: - What a message says about it
 
     /// AN EMPTIED DRIVEN SET LEAVES A CHILD ELEMENT. A driven modifier writes
-    /// nothing into `props`, so a child whose only change is which states it
+    /// nothing into `properties`, so a child whose only change is which states it
     /// ties has no other field to be heard by - and a patch that counted every
     /// field but `driven` as empty dropped it at the parent, leaving the host
     /// tied to a state the tree had stopped naming.
@@ -805,20 +785,6 @@ final class CarriedStateTests: XCTestCase {
         let child = patch.children.first
         XCTAssertNotNil(child, "the child whose tie went has to be in the message")
         XCTAssertEqual(child?.driven?.isEmpty, true, "and what it says is: no states tied")
-    }
-
-    /// A JOURNEY ON A STATE NOTHING WEARS ANSWERS AT ONCE. A number is issued
-    /// when an element registers the state, so a state without one has nobody
-    /// to walk it - and a waiter booked on it would wait for good. It answers
-    /// that it arrived, and the value is at the target for whichever view is
-    /// described next.
-    func testAJourneyOnAStateNothingWearsAnswersAtOnce() throws {
-        let fade = State(wrappedValue: 1.0)
-        let arrival = fade.projectedValue.journey.move(to: 0.1, .eased(.milliseconds(400), curve: .cubicOut))
-
-        XCTAssertEqual(arrival.ended, true, "it arrived as it was sent")
-        XCTAssertEqual(fade.projectedValue.journey.value, 0.1, "the value is at the target")
-        XCTAssertEqual(fade.wrappedValue, 0.1, "and going nowhere else")
     }
 
     /// A DRIVEN STATE WRITTEN ON A COMPOSED VIEW IS ABOUT THAT VIEW, and reaches
@@ -837,11 +803,11 @@ final class CarriedStateTests: XCTestCase {
 
         XCTAssertEqual(
             patch.driven?[.opacity],
-            HostStateBinding(state: fade.number, mode: .inOut, kind: .property, laneKind: .number))
+            HostStateAttachment(state: fade.number, direction: .inOut, door: .animated, laneKind: .number))
     }
 
-    /// A scroller handed its offset registers it as a JOURNEY both ways - one
-    /// point, walked by the host on a write and written by it on a report -
+    /// A scroller handed its offset registers it ANIMATED both ways - one
+    /// point, animated by the host on a write and written by it on a report -
     /// and no handler at all: there is nothing to run on this side.
     func testAScrollerNamesTheStateItReportsInto() {
         let offset = State(wrappedValue: Point.zero)
@@ -849,110 +815,168 @@ final class CarriedStateTests: XCTestCase {
 
         let patch = renders.render(
             ScrollView { Text("x") }
-                .axes(.horizontal)
+                .orientations(.horizontal)
                 .scrollOffset(offset.projectedValue)
                 .node)
 
         XCTAssertEqual(
             patch.driven?[.scrollOffset],
-            HostStateBinding(state: offset.number, mode: .inOut, kind: .property, laneKind: .number))
+            HostStateAttachment(state: offset.number, direction: .inOut, door: .animated, laneKind: .number))
         XCTAssertNil(patch.events, "the offset is carried, and nothing hears it besides")
     }
 
-    /// A view whose drag is written into values says both numbers.
-    func testADraggedViewNamesTheValuesItIsWrittenInto() {
+    /// A VIEW THE HAND MOVES A STATE ON NAMES THE STATE'S NUMBER AND FOLLOWS ITS CHANNEL: the host is handed the
+    /// channel and the lane, and carries the state though nothing draws it.
+    func testAViewTheHandMovesAStateOnNamesItAndConsumesIt() throws {
         let across = State(wrappedValue: 0.0)
-        let down = State(wrappedValue: 0.0)
 
-        let node = Rectangle()
-            .fill(Color(hex: 0x000000))
-            .panX(across.projectedValue)
-            .panY(down.projectedValue)
-            .node
+        let patch = Renders().render(
+            Rectangle()
+                .fill(Color(hex: 0x000000))
+                .interaction(.value(across.projectedValue, gesture: .translation(.horizontal)).release(.stay))
+                .id("moved")
+                .node)
 
-        XCTAssertEqual(node.props[.panXChannel], .number(Double(across.number)))
-        XCTAssertEqual(node.props[.panYChannel], .number(Double(down.number)))
+        let state = try XCTUnwrap(across.storage.image?.number)
+        XCTAssertEqual(patch.moved, [
+            HostInteractionValue(
+                state: state, lane: 0, gesture: .translation(.horizontal, unit: .points(1), swipes: false),
+                release: .stay),
+        ])
+        guard case .replace(let followed)? = patch.consumed else { return XCTFail("the state is not followed") }
+        XCTAssertEqual(followed.map(\.state), [state], "its channel has a consumer: the view the hand moves it on")
+    }
+
+    /// AN INTERACTION WRITTEN ON A COMPOSED VIEW LANDS ON THE ELEMENT THE VIEW BUILDS, as its properties and its
+    /// handlers do: a view of the application's, a list, a layout are moved by the hand as a rectangle is.
+    func testAnInteractionWrittenOnAComposedViewLandsOnItsElement() throws {
+        struct Card: View {
+            var body: some View { VStack { Text("card") } }
+        }
+        let across = State(wrappedValue: 0.0)
+        let hand = Interaction.value(across.projectedValue, gesture: .translation(.horizontal))
+
+        let composed = Renders().render(Card().interaction(hand).id("card").node)
+        XCTAssertEqual(composed.first(.stack)?.moved.count, 1, "on the stack the card builds")
+
+        let list = Renders().render(ItemsView([1, 2]) { Text("\($0)") }.interaction(hand).id("list").node)
+        XCTAssertEqual(list.first(.itemsView)?.moved.count, 1, "on the list's own element")
+    }
+
+    /// A STATE THE VIEW ALREADY WEARS IS NOT CONSUMED TWICE: the property is its consumer.
+    func testAStateTheViewWearsIsNotConsumedTwice() throws {
+        let across = State(wrappedValue: 0.0)
+
+        let patch = Renders().render(
+            Rectangle()
+                .translationX(across.projectedValue)
+                .interaction(.value(across.projectedValue, gesture: .translation(.horizontal)))
+                .id("moved")
+                .node)
+
+        XCTAssertFalse(patch.moved.isEmpty)
+        XCTAssertNil(patch.consumed, "the property carries it")
+    }
+
+    /// THE VIEW IN FRONT IS A LAYOUT'S TO MEASURE: on a view that runs no layout the unit is refused and said, and
+    /// the hand moves nothing of that value.
+    func testAFrontItemUnitIsRefusedOnAViewWithNoLayout() {
+        let across = State(wrappedValue: 0.0)
+
+        let patch = Renders().render(
+            Rectangle()
+                .interaction(.value(across.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)))
+                .id("moved")
+                .node)
+
+        XCTAssertTrue(patch.moved.isEmpty)
+        XCTAssertTrue(hasComplained("its view runs no layout that draws one"))
     }
 
     // MARK: - The law a driven value travels under
 
-    /// `.inherited` on a driven value means THE ELEMENT'S own law, and this
-    /// side is the only one that can say what that is.
-    ///
-    /// The host knows what the application answers and no more: an element's
-    /// `.motion(_:_:)` is a plan read per KIND of value, which never crosses.
-    /// So an element told `.motion(.spring())` carries its driven opacity on
-    /// the spring, exactly as it carries the opacity beside it that the tree
-    /// describes.
-    func testADrivenValueTravelsUnderItsElementsOwnLaw() {
+    /// A STATE'S CHANNEL TRAVELS UNDER THE STATE'S MOTION, OR THE APPLICATION'S - NEVER A RECEIVER'S. The channel is
+    /// every receiver's, so no element showing the state decides it with its own `.motionLaw(_:)`, which goes on
+    /// saying how that element's described properties travel.
+    func testAReceiversMotionNeverDecidesASharedChannel() {
         let fade = State(wrappedValue: 1.0)
         let renders = Renders()
+        let application = MotionLaw.eased(.milliseconds(310), curve: .linear)
 
-        renders.render(Text("x").motion(.spring(response: .milliseconds(450), damping: 0.7))
-            .opacity(fade.projectedValue).id("one").node)
+        renders.render(
+            Text("x").motionLaw(.spring(response: .milliseconds(450), damping: 0.7))
+                .opacity(fade.projectedValue).id("one").node,
+            law: application)
 
         XCTAssertEqual(
-            standing(fade.number, as: JourneyLanes<Double>.self)?.motion,
-            .spring(response: .milliseconds(450), damping: 0.7))
+            standing(fade.number, as: ChannelLanes<Double>.self)?.law, application,
+            "a state that says no motion travels under the application's")
     }
 
-    /// And the IMAGE goes on saying what the author wrote. `.inherited` is a
-    /// request answered afresh on every crossing, which is what lets an
-    /// element described later change the answer for a value already standing.
+    /// And the STATE goes on saying what the author wrote: `.inherited` is answered afresh on every crossing, so a
+    /// later change of the application's motion reaches a value already standing.
     func testTheValueItselfStillSaysInherited() {
         let fade = State(wrappedValue: 1.0)
         let renders = Renders()
+        let shown = { Text("x").motionLaw(.spring()).opacity(fade.projectedValue).id("one").node }
 
-        renders.render(Text("x").motion(.spring()).opacity(fade.projectedValue).id("one").node)
+        renders.render(shown(), law: .eased(.milliseconds(90), curve: .linear))
 
-        XCTAssertEqual(fade.projectedValue.journey.motion, .inherited)
-    }
-
-    /// An element given a NEW law answers for a value it was already driving:
-    /// the resolution is the crossing's, not the write's.
-    func testANewLawOnTheElementReachesAValueAlreadyStanding() {
-        let fade = State(wrappedValue: 1.0)
-        let renders = Renders()
-
-        renders.render(Text("x").motion(.eased(.milliseconds(90), curve: .linear))
-            .opacity(fade.projectedValue).id("one").node)
-        renders.render(Text("x").motion(.eased(.milliseconds(700), curve: .cubicIn))
-            .opacity(fade.projectedValue).id("one").node)
-
+        renders.render(shown(), law: .eased(.milliseconds(700), curve: .cubicIn))
         XCTAssertEqual(
-            standing(fade.number, as: JourneyLanes<Double>.self)?.motion,
+            standing(fade.number, as: ChannelLanes<Double>.self)?.law,
             .eased(.milliseconds(700), curve: .cubicIn))
     }
 
-    /// A rule naming COLORS answers a driven color, which the property alone
-    /// cannot say - `background` is in no group, and what puts it in one
-    /// is the value it carries.
-    func testARuleNamingColorsAnswersADrivenColor() {
+    /// The law declared for a state comes first, whatever shows it - a color too, under an element whose law names
+    /// colors.
+    func testAStatesDeclaredLawComesBeforeEverythingShowingIt() {
+        let own = MotionLaw.eased(.milliseconds(640), curve: .cubicIn)
         let tint = State(wrappedValue: Color(hex: 0x102030))
         let renders = Renders()
 
-        renders.render(Text("x").motion(.none).motion(.eased(.milliseconds(640), curve: .cubicIn), .color)
-            .background(tint.projectedValue).id("one").node)
+        renders.render(Text("x").motionLaw(.none).motionLaw(.spring(), .color)
+            .background(tint.projectedValue).motionLaw(own, for: tint.projectedValue).id("one").node)
+        // The law is weighed after the walk: the next destination travels under it.
+        tint.wrappedValue = Color(hex: 0x405060)
+        _ = HostBoundary.cycle(now: 0, reducesMotion: false)
 
-        XCTAssertEqual(
-            standing(tint.number, as: JourneyLanes<Color>.self)?.motion,
-            .eased(.milliseconds(640), curve: .cubicIn))
+        XCTAssertEqual(standing(tint.number, as: ChannelLanes<Color>.self)?.law, own)
     }
 
-    /// A value NO element drives holds `.inherited` as its law - there being
-    /// no element to ask - until one that drives it says its own.
+    /// TWO RECEIVERS OF ONE STATE, each with a motion of its own, show it under one: the law declared for the state.
+    func testTwoReceiversShowOneStateUnderOneMotion() {
+        let fade = State(wrappedValue: 1.0)
+        let renders = Renders()
+
+        renders.render(stack([
+            Rectangle().opacity(fade.projectedValue).motionLaw(.spring()).id("a").node,
+            Rectangle().opacity(fade.projectedValue).motionLaw(.eased(.milliseconds(900), curve: .cubicIn)).id("b").node,
+            VStack {}.motionLaw(.eased(.milliseconds(250), curve: .linear), for: fade.projectedValue).id("law").node,
+        ], id: "root"))
+        fade.wrappedValue = 0.5
+        _ = HostBoundary.cycle(now: 0, reducesMotion: false)
+
+        XCTAssertEqual(
+            standing(fade.number, as: ChannelLanes<Double>.self)?.law,
+            .eased(.milliseconds(250), curve: .linear))
+        XCTAssertFalse(SaidOnce.shared.said("two elements answer differently"), "nothing to disagree about")
+    }
+
+    /// A value nothing shows holds `.inherited` as its law - nothing resolved
+    /// it - until a view showing it resolves it.
     func testAValueNobodyDrivesHoldsInherited() throws {
         let loose = State(wrappedValue: 1.0)
 
-        // The journey's image, which is what a number is issued against here:
-        // a state nothing has walked has none until something asks.
-        _ = loose.projectedValue.journeyImage
+        // The channel image, which is what a number is issued against here:
+        // a state nothing has animated has none until something asks.
+        _ = loose.projectedValue.storage.channelImage()
 
         XCTAssertNotNil(Renderer.shared.storage(of: loose.number), "a state rides the number")
         let image = try XCTUnwrap(Renderer.shared.board.whole(loose.number))
 
         XCTAssertEqual(
-            JourneyLanes<Double>(carried: StateImage.carried(of: image, lanes: StateValueLanes.own))?.motion,
+            ChannelLanes<Double>(carried: ImageBytes.carried(of: image, lanes: LaneCount.own))?.law,
             .inherited)
     }
 
@@ -973,24 +997,6 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(rider.$level.number, level.number, "one image, one number")
     }
 
-    /// A PART of a carried state is not itself driven: the image is the whole
-    /// value, and no message can say that a property rides one lane of it.
-    ///
-    /// The part still reads and writes - through the whole - so what this pins
-    /// is which ROAD it takes, not whether it works: the whole has an image, and
-    /// a part of it is a proxy, which no driven modifier accepts.
-    func testAPartOfACarriedStateIsNotDriven() {
-        let room = State(wrappedValue: Rect(0, 0, 0, 0))
-
-        let whole: Binding<Rect> = room.projectedValue
-        let part: StatePart<Double> = whole.width
-
-        part.wrappedValue = 90
-
-        XCTAssertEqual(room.wrappedValue.width, 90, "the part writes through the whole")
-        XCTAssertEqual(part.wrappedValue, 90, "and reads it back")
-    }
-
     /// One view value placed twice has one box for both places, so the places share its state: a write in one
     /// shows in the other, and the box keeps one storage across renders.
     func testAValueStandingInTwoPlacesSharesItsState() throws {
@@ -999,15 +1005,15 @@ final class CarriedStateTests: XCTestCase {
 
         let patch = renders.render(stack([tally.node, tally.node], id: "root"))
 
-        XCTAssertEqual(patch.child(.auto(1))?.props[.text], .string("0"))
-        XCTAssertEqual(patch.child(.auto(2))?.props[.text], .string("0"))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties[.text], .string("0"))
+        XCTAssertEqual(patch.child(.numbered(2))?.properties[.text], .string("0"))
 
-        XCTAssertTrue(renders.fire(try XCTUnwrap(patch.child(.auto(1))?.events?["clicked"])))
+        XCTAssertTrue(renders.fire(try XCTUnwrap(patch.child(.numbered(1))?.events?["clicked"])))
         let again = renders.render(
             stack([tally.node, tally.node], id: "root"), changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(again.child(.auto(1))?.props[.text], .string("1"), "the first place shows the write")
-        XCTAssertEqual(again.child(.auto(2))?.props[.text], .string("1"), "and so does the second: one state")
+        XCTAssertEqual(again.child(.numbered(1))?.properties[.text], .string("1"), "the first place shows the write")
+        XCTAssertEqual(again.child(.numbered(2))?.properties[.text], .string("1"), "and so does the second: one state")
     }
 
     /// A view held in a property and placed once: its holder's walk meets its box first, and the view's own place
@@ -1016,15 +1022,15 @@ final class CarriedStateTests: XCTestCase {
         let renders = Renders()
 
         let patch = renders.render(stack([Holding().node], id: "root"))
-        let button = try XCTUnwrap(patch.child(.auto(1))?.child(.auto(2)))
+        let button = try XCTUnwrap(patch.child(.numbered(1))?.child(.numbered(2)))
 
         XCTAssertEqual(button.type, .button)
-        XCTAssertEqual(button.props[.text], .string("counted 0"))
+        XCTAssertEqual(button.properties[.text], .string("counted 0"))
 
         XCTAssertTrue(renders.fire(try XCTUnwrap(button.events?["clicked"])))
         let again = renders.render(stack([Holding().node], id: "root"), changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(again.child(.auto(1))?.child(.auto(2))?.props[.text], .string("counted 1"))
+        XCTAssertEqual(again.child(.numbered(1))?.child(.numbered(2))?.properties[.text], .string("counted 1"))
     }
 
     /// `update(_:)` on a carried state MOVES the value, which is the whole of
@@ -1043,4 +1049,42 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(offset.wrappedValue, 42, "and every road to it reads the same")
     }
 
+
+    /// A STATE MOVES BY THE APPLICATION'S LAW AS IT STANDS NOW, though the view showing it is carried.
+    func testACarriedReceiverInheritsTheCurrentApplicationLaw() {
+        let level = State(wrappedValue: 0.0)
+        let renders = Renders()
+
+        func tree(_ declares: Bool) -> Node {
+            VStack {
+                Driver(level: level.projectedValue)
+                if declares {
+                    Text("Timing")
+                        .motionLaw(.spring(), for: level.projectedValue)
+                }
+            }
+            .node
+        }
+
+        renders.render(tree(true), law: .none)
+        renders.render(tree(true), law: .standard)
+        renders.render(tree(false), law: .standard)
+        XCTAssertEqual(renders.builds(of: "Driver"), [1])
+
+        level.wrappedValue = 30
+        _ = HostBoundary.cycle(now: 16, reducesMotion: false)
+
+        XCTAssertEqual(
+            standing(level.number, as: ChannelLanes<Double>.self)?.law,
+            MotionLaw.standard,
+            "the carried binding kept the application's old stillness")
+
+        renders.render(tree(false), law: .none)
+        level.wrappedValue = 60
+        _ = HostBoundary.cycle(now: 32, reducesMotion: false)
+
+        XCTAssertEqual(
+            standing(level.number, as: ChannelLanes<Double>.self)?.law,
+            MotionLaw.none)
+    }
 }

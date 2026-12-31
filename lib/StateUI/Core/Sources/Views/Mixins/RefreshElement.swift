@@ -28,11 +28,6 @@ extension RefreshElement {
         onEvent(RefreshElementContract.refreshRequested, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onRefreshRequested(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(RefreshElementContract.refreshRequested, gate: gate, handler)
-    }
-
     /// Whether the refresh is under way, both ways: the user's pull writes true into the state, and the
     /// application writes false once what it shows is fresh - or true, to show a refresh it began itself, which
     /// runs no `onRefreshRequested`. Without it, the spinner a pull shows goes at once.
@@ -40,7 +35,7 @@ extension RefreshElement {
     /// - Parameter state: the state the spinner follows, and the pull writes into.
     /// - Returns: the element, showing and reporting that state.
     public func isRefreshing(_ state: Binding<Bool>) -> Modified {
-        plain(RefreshElementContract.isRefreshing.token, by: state, mode: .inOut)
+        plain(RefreshElementContract.isRefreshing.token, by: state, direction: .inOut)
     }
 
     /// Whether the user can pull to refresh - by default wherever the element hears the pull, through

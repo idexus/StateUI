@@ -1,0 +1,8 @@
+# revision 10.1
+SidebarView: ✅
+SidebarView.showsSidebar: ✅
+SidebarView.showsSidebarChanged: ✅
+SidebarView.showsSidebarToggle: ✓ read showsSidebarToggle of SidebarView: the visibility the host gave UIKit's own sidebar button, which the sidebar view hands out bare
+SidebarView.sidebarBackground: ✓ read sidebarBackground of SidebarView: the sidebar view's material for a sidebar beside the detail, which an iPhone's room never shows
+SidebarView.sidebarOverlayBackground: ✅
+SidebarView.sidebarOverlays: ✅

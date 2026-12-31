@@ -10,17 +10,59 @@ import CStateUIWinUI
 /// typed across it and how typing is checked, predicted and keyed; the placeholder's color stands in the box's theme
 /// resources.
 @MainActor
-final class WinUISearchFieldView: WinUITextInputView {
+final class WinUISearchFieldView: WinUITextInputView, BarHeldSearch {
+    weak var holder: (any SearchHolding)?
+
     private var readOnly = false
     private var alignment = TextAlignment.start
     private var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
 
-    override func measure(width: Double?, height: Double?) -> LayoutSize {
+    override func measure(width: Double?, height: Double?) -> Size {
         measuredOnOneLine(width: width, height: height)
     }
 
-    init() {
-        super.init { number in stateui_winui_search_make(number) }
+    /// Told as the bar it stands on may stand it otherwise: it lets the keyboard go - true - or the program writes its
+    /// words.
+    private var onStandingChanged: ((_ letsKeyboardGo: Bool) -> Void)?
+
+    /// Whether its element says it takes input.
+    private(set) var takesInput = true
+
+    init(onBar: Bool = false) {
+        super.init { number in stateui_winui_search_make(number, onBar) }
+    }
+
+    /// Stands on a bar laying it out itself, which `changed` tells.
+    func standsOnABar(_ changed: @escaping (_ letsKeyboardGo: Bool) -> Void) {
+        onStandingChanged = changed
+    }
+
+    /// Leaves such a bar.
+    func leavesItsBar() {
+        onStandingChanged = nil
+    }
+
+    override func focusChanged(_ focused: Bool) {
+        let lets = !focused && heardFocus != false
+        super.focusChanged(focused)
+        guard lets else { return }
+        letsKeyboardGo = true
+        defer { letsKeyboardGo = false }
+        onStandingChanged?(true)
+    }
+
+    /// Whether the user is typing into it: it has the keyboard, and is not letting it go now.
+    var isEdited: Bool { !letsKeyboardGo && stateui_winui_focused(handle) }
+    private var letsKeyboardGo = false
+
+    override func setText(_ text: String) {
+        super.setText(text)
+        onStandingChanged?(false)
+    }
+
+    override func setEnabled(_ enabled: Bool) {
+        super.setEnabled(enabled)
+        takesInput = enabled
     }
 
     override func setCasing(_ textCase: TextCase) {
@@ -47,7 +89,7 @@ final class WinUISearchFieldView: WinUITextInputView {
     }
 
     /// The placeholder's color; nil for the theme's.
-    func setPlaceholderColor(_ color: HostValue?) {
+    func setPlaceholderColor(_ color: MemberValue?) {
         let argb = color?.argb
         stateui_winui_search_set_placeholder_color(handle, argb ?? 0, argb != nil)
     }

@@ -14,7 +14,7 @@ final class UIKitSwipeBackTests: XCTestCase {
     /// to fail, and never recognizes with it.
     @MainActor
     func testAViewsDragComesBeforeTheStacksSwipeBack() throws {
-        let host = UIKitRenderer.running(reducesMotion: true) {
+        let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [1]).projectedValue) { Text("Root") }
                 destination: { _ in Text("Drag me").onPanUpdated { _ in } }
         }

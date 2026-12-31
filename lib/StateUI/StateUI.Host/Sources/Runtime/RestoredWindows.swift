@@ -8,8 +8,8 @@
 /// window element it opened to take it.
 /// Design: docs/design/host/runtime.md#restored-windows
 @_spi(Host) @MainActor public final class RestoredWindows<Native: AnyObject> {
-    /// A restored window: its record, and what it came in.
-    public typealias Restored = (record: WindowRecord, native: Native)
+    /// A restored window: what is kept of it, and what it came in.
+    public typealias Restored = (keptWindow: KeptWindow, native: Native)
 
     /// The windows waiting, in the order they came.
     private var waiting: [Restored] = []
@@ -24,13 +24,14 @@
     /// the core and in `values` where the scene opens with it. Answers whether a scene declares it - the host closes
     /// one none does.
     public func accept(
-        _ record: WindowRecord, native: Native, values: inout SceneValues, in runtime: HostRuntime
+        _ keptWindow: KeptWindow, native: Native, values: inout SceneValues, in runtime: HostRuntime
     ) -> Bool {
-        guard let scene = runtime.connectWindow(kind: record.kind, value: record.value, restoring: record.kept)
+        guard let scene = runtime.connectWindow(kind: keptWindow.kind, value: keptWindow.value,
+            restoring: keptWindow.kept)
         else { return false }
 
-        values.opened(scene, keeping: record.kept)
-        waiting.append((record, native))
+        values.opened(scene, keeping: keptWindow.kept)
+        waiting.append((keptWindow, native))
         return true
     }
 
@@ -39,7 +40,7 @@
     public func take(for element: MountedElement) -> Restored? {
         let kind = element.value(.windowKind)?.name
         let value = element.value(.windowValue)?.string
-        guard let index = waiting.firstIndex(where: { $0.record.kind == kind && $0.record.value == value })
+        guard let index = waiting.firstIndex(where: { $0.keptWindow.kind == kind && $0.keptWindow.value == value })
         else { return nil }
 
         return waiting.remove(at: index)

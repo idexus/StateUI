@@ -1,28 +1,39 @@
 # State and reactivity
 
-StateUI has one declaration for mutable application data: `@State`. The place
-where a value is used decides how it reaches the interface:
+Everything on screen that can change is a state: one declaration, `@State`,
+owned by a view or by a class of yours. You never tell the screen to change; you
+write the state, and what shows it follows.
 
-- a value read while a body is built invalidates that description when it is
-  written;
-- a whole state handed on as a `Binding` can be carried by the host or followed
-  by an engine without making the body a reader.
+| You want | Write |
+| --- | --- |
+| a view that remembers something | [`@State private var count = 0`](#owning-a-value-with-state) |
+| a control that changes it | the state itself, `Toggle("Wi-Fi", isOn: $wifi)` |
+| words that follow it | `Text("\(count) files")`, which reads it, or `Text($name)`, which shows it |
+| a child that edits its parent's value | [`@Binding var name: String`](#borrowing-with-binding), handed `$name` |
+| a form over one record | [the record's fields](#editing-a-record-three-ways), `TextField($draft.title)` |
+| a model several views share | [a class of `@State` properties](#state-in-a-class), given with [`.environment(model)`](environment.md#providing-an-application-object) |
+| a setting kept until the next launch, a theme or a language among them | [`@State(persistentKey: .appearance)`](#persistent-state), under a key you declare |
+| a value worked out of others | [`$celsius.convert { … }`](#conversions) for a control, a computed property for a body |
+| code run when a value changes | [`.onChanged(value) { old, new in … }`](../interface/composition-and-identity.md#reacting-to-a-changed-value) |
 
-These are two paths over the same storage, not two kinds of state. The complete
-ownership model and the host motion axis are introduced in
-[Architecture](architecture.md). This chapter is the author-facing reference
-for choosing and composing those paths.
+**A state is read, or handed over.** Read it, `Text("\(count) files")`, and the
+view that read it is built again when it changes. Hand it over with its `$`,
+`Slider($volume)`, and the control follows it with nothing built at all. Both
+work on the same state at once. Read what decides which views there are; hand
+over what a control shows or a hand moves.
 
-Two words say how a view holds a state, and one type names a part of it:
+Most members take either: a value, which a body reads - `Text(contact.name)` -
+or a `Binding`, which the host carries - `Text($contact.name)`. A choice, such
+as a picker's, takes the `Binding` alone; a picture and a font's family take
+the value alone.
 
-- `@State` owns the value and manages its state;
-- `@Binding` borrows a whole state, with the host's reactive channel;
-- a `StatePart` - `$contact.name`, `$levels[1]` - is one property or element
-  of a state, read and written through the whole, which nothing in the
-  library takes.
-
-Every member takes a value, which a body reads, or a `Binding`, which the host
-carries: `Text(contact.name)` reads, `Text(contact.$name)` is the channel.
+| A mistake | What you see | Write instead |
+| --- | --- | --- |
+| a plain property in a shared class | the screen keeps the old value | `@State` on that property |
+| a state read where a slider moves it | the view is built again at every step, and drags slowly | hand it over: `.opacity($fade)`, `Text($words)` |
+| `$rows[1]` for a row of a list that reorders | the edit lands on another row | the row's own identity, from [its event](#editing-a-record-three-ways) |
+| a write from another thread | it does not compile | [`$state.post(value)`](#writes-from-other-threads) |
+| two states kept equal by hand | they drift apart | one state, and a [conversion](#conversions) or a computed property |
 
 ## Owning a value with `@State`
 
@@ -35,7 +46,7 @@ struct Counter: View {
     var body: some View {
         HStack {
             Text("Count: \(count)")
-            Button("Add").onClicked { count += 1 }
+            Button("Add") { count += 1 }
         }
     }
 }
@@ -54,151 +65,19 @@ StateUI keeps the state's storage while all of these remain true:
 Rebuilding a view creates another Swift value, but StateUI hands its state boxes
 the storage held by the preceding value. A handler captured by an earlier build
 therefore continues to write the storage read by the current build. Removing
-the element ends that lifetime. See the ownership rules in
-[Architecture](architecture.md#deterministic-ownership).
+the element ends that lifetime.
 
 One view value placed in two places shares its `@State` between them: the
 boxes are what the value holds, so both places keep the one storage, and a
 write in either shows in both. Make a value for each place where each is to
 count on its own. An `@Environment` of such a value is resolved per place, so
-the value may stand twice only under one provider
+the value may appear twice only under one provider
 ([environment](environment.md#providing-an-application-object)).
 
 The expression beside a state declaration is evaluated lazily. A newly built
 box that adopts existing storage does not evaluate and discard its proposed
 initial value. State declared on the `Application` instead lives for the
 application process because the application value itself is retained.
-
-### Writes from other threads
-
-A state belongs to the UI thread: a body reads it and a handler writes it on
-`MainActor`, and a write from any other thread does not compile. On the UI
-thread a handler's lines run with nothing between them, so `count += 1` is one
-step. A task off the UI thread posts instead - `$state.post(value)` to replace
-the value, `$state.post { … }` to change it - and each post lands in one job on
-the UI thread soon after, in the order posted, so tasks counting at once all
-count:
-
-```swift
-struct DownloadCount: View {
-    @State private var completed = 0
-
-    var body: some View {
-        Text("Completed: \(completed)")
-            .onCreated {
-                let completed = $completed
-                await withTaskGroup(of: Void.self) { group in
-                    for _ in 0..<4 {
-                        group.addTask {
-                            completed.post { $0 + 1 }
-                        }
-                    }
-                }
-            }
-    }
-}
-```
-
-A post is never written at once, on the UI thread neither: it is a message,
-and nothing reads it before its job runs. A value posted replaces the changes
-waiting before it, so a loop posting ten thousand values costs one write and
-one render. What it carries crosses threads, so the value is `Sendable`.
-
-Swift does not allow a property wrapper at file scope. A value with that
-lifetime can use the box directly, on the UI thread's actor:
-
-```swift
-@MainActor let launchCount = State(0)
-
-@MainActor func countLaunch() -> Int {
-    launchCount.wrappedValue += 1
-    return launchCount.wrappedValue
-}
-```
-
-## State in a class
-
-A shared model declares every property that participates in StateUI as
-`@State`. A plain stored property is ordinary Swift storage: changing it does
-not invalidate a body, wake an engine, or update a host channel.
-
-```swift
-final class Profile {
-    @State var name = "Guest"
-    @State var visits = 0
-
-    var cachedInitials = "G"
-}
-
-struct ProfileCard: View {
-    @State private var profile = Profile()
-
-    var body: some View {
-        VStack {
-            TextField(profile.$name)
-            Text("\(profile.name) · \(profile.visits) visit(s)")
-            Button("Visit").onClicked { profile.visits += 1 }
-        }
-    }
-}
-```
-
-The view's state keeps the `Profile` instance across rebuilds. The properties'
-states make their individual writes visible. Two views holding the same model
-read the same property storages; two model instances have independent
-storages. Computed properties follow the state they read.
-
-Give a wrapped class property its initial value at the declaration, or make
-its state in `init` - `_name = State(wrappedValue: name)`, as
-[Editing a record](#editing-a-record-two-ways) shows: assigning the wrapped
-property there does not compile. A weak or unowned back-reference is a plain
-property because Swift does not combine those ownership modifiers with a
-property wrapper.
-
-### Swift Observation
-
-Swift's `@Observable` and StateUI's `@State` notify different readers. StateUI
-does not open an Observation tracking scope around a view description, so a
-write to an `@Observable` property alone does not request a render. Holding an
-`@Observable` model in `@State` is deprecated because it looks reactive while
-its member writes leave the interface unchanged.
-
-Declare properties on a model you own with `@State`. When another package owns
-an `@Observable` type, bridge it with an adapter whose properties are `@State`:
-copy what the interface reads inside `withObservationTracking`, and in
-`onChange` copy again, which arms the one-shot tracking anew. Each copy is a
-write to a state, so only the views that read that property are built again.
-
-```swift
-import Observation
-import StateUI
-
-/// Another package's model.
-@MainActor @Observable
-final class ExternalModel {
-    var title = ""
-    var progress = 0.0
-}
-
-@MainActor
-final class PlayerAdapter {
-    @State var title = ""
-    @State var progress = 0.0
-
-    func follow(_ model: ExternalModel) {
-        withObservationTracking {
-            title = model.title
-            progress = model.progress
-        } onChange: { [weak self] in
-            Task { @MainActor in self?.follow(model) } // Observation tracking is one-shot.
-        }
-    }
-}
-```
-
-The views read the adapter, never the model. Start following from the lifetime
-owner - an action or `.onAppearing` - and let the adapter go when its element
-leaves; the weak reference ends the following with it.
 
 ## Borrowing with `@Binding`
 
@@ -230,14 +109,80 @@ The projection `$name` is a `Binding<String>`. A borrowed binding projects
 itself again, so it can be handed through several composed views without a new
 wrapper or adapter.
 
-### Editing a record: two ways
+## Selecting a reactive path
 
-A control takes a whole state, `$x`, which the host carries. A record edited
-field by field is written one of two ways.
+Use the consequence you need as the selection rule:
+
+| Need | StateUI expression | Cost when written |
+| --- | --- | --- |
+| Change which views exist or how authored values are composed | read the state in a body | rebuild current readers, then diff |
+| Run code when a value changes | `.onChanged(value) { old, new in … }` ([Reacting to a changed value](../interface/composition-and-identity.md#reacting-to-a-changed-value)); for the user's change alone, the control's own event, `.onToggled { … }` | the body that names the value is its reader |
+| Give a child access to the same value | pass `$value` to `@Binding` | determined by what the child does with it |
+| Give a child one field of a record | pass `$record.field` to `@Binding` | as for a whole state; a child that reads it is built when that field changes |
+| Keep a native property synchronized continuously | hand the state, or one field of it, to a binding-taking control or modifier | host-cycle update, no body read |
+| Wake arithmetic on a display frame | name the state in `engine(following:)` or `engine(tracking:)`; in `engine(sampling:)`, to wake on every frame it moves | wake that engine |
+| Turn where one or more states are going into another value | `convert`, or `multi` for several | worked out once a write, no body read |
+| Let a continuous value make an occasional structural decision | `samples` into ordinary state, or an engine that writes only when a threshold changes | rebuild only for sampled or changed decisions |
+
+A state may use both paths. For example, a slider can carry `$volume` while a
+caption reads `volume`. Dragging then updates the native control continuously
+and rebuilds only the caption's description. Handing a binding to a control,
+modifier, conversion, sample, or engine does not itself record a body read.
+
+The host commits a native input report to the binding before invoking the
+control's handler, so that handler observes the new value. A program write does
+not return as a user event.
+
+## Editing a record: three ways
+
+A control takes a state, `$x`, which the host carries. A record edited field
+by field is written one of three ways.
+
+**A value and its fields.** A record kept as a value lends each control one
+field of itself: `$draft.title` is a `Binding<String>` to that field. The
+control writes the field into the record as it is - its other fields
+kept - and no body is built for it.
+
+```swift
+struct Draft {
+    var title = ""
+    var progress = 0.0
+}
+
+struct EditorFields: View {
+    @Binding var title: String
+    @Binding var progress: Double
+
+    var body: some View {
+        VStack {
+            TextField($title)
+            Slider($progress)
+            Rectangle().fill(.indigo).height(12).opacity($progress)
+        }
+    }
+}
+
+struct DraftEditor: View {
+    @State private var draft = Draft()
+
+    var body: some View {
+        VStack {
+            EditorFields(title: $draft.title, progress: $draft.progress)
+            Button("Start over") { draft = Draft() }
+        }
+    }
+}
+```
+
+`EditorFields` borrows two fields and does not know whose they are. The
+slider and the bar are handed one field, so they show one value. Writing the
+whole record - `draft = Draft()` - reaches every control lent a field of it.
 
 **A class whose fields are states.** Each field is a `@State` of its own, so a
 control is handed it whole - `contact.$name` - and the host carries it: typing
-writes that field alone, and no body is built for it.
+writes that field alone, and the field updates in place. A body that read the
+field - here the greeting's `contact.name` - is its reader, so it is built
+again and the greeting follows; a body that only hands the field on is not.
 
 ```swift
 final class Contact {
@@ -251,7 +196,7 @@ struct ContactForm: View {
     var body: some View {
         VStack {
             TextField(contact.$name)
-            Switch(contact.$subscribed)
+            Toggle(contact.$subscribed)
             Text("Hello, \(contact.name)")
         }
     }
@@ -281,7 +226,7 @@ struct TodoRow: View {
 
     var body: some View {
         HStack {
-            CheckBox($done)
+            Toggle($done)
             TextField($title)
         }
     }
@@ -300,9 +245,10 @@ struct Checklist: View {
 }
 ```
 
-**A value and its event.** A record that stays a value - written to a file,
-compared, kept by a scene - hands each control its value, and the control's
-event writes the user's change:
+**A list's row and its event.** A row of a list that reorders or loses rows
+while it is edited is found by its identity, not by where it is: each
+control is handed its value, and the control's event writes the user's
+change into the row of that identity:
 
 ```swift
 struct Chore {
@@ -318,7 +264,7 @@ struct Chores: View {
         VStack {
             ForEach(chores, id: \.id) { chore in
                 HStack {
-                    CheckBox(chore.done)
+                    Toggle(chore.done)
                         .onToggled { done in edit(chore.id) { $0.done = done } }
                     TextField(chore.title)
                         .onTextChanged { title in edit(chore.id) { $0.title = title } }
@@ -334,76 +280,268 @@ struct Chores: View {
 ```
 
 Each change writes the whole array, so the body that read it is built again
-and describes the new values; the write stands where it can be seen, and finds
+and describes the new values; the write stays in the handler, where it can be seen, and finds
 its row by identity, not by place.
 
-| | A class of states | A value and its event |
-| --- | --- | --- |
-| The record | a class: shared, never copied | a value: `Codable` and `Equatable` come with it |
-| One keystroke | writes that field's state, builds nothing | writes the whole value, builds its readers |
-| The control's value | carried by the host | described by the body |
-| A journey, an animation, an engine on a field | yes | no |
-| Suits | live editing, values that move | lists and records saved or compared |
+| | A value and its fields | A class of states | A list's row and its event |
+| --- | --- | --- | --- |
+| The record | a value, `Codable` and `Equatable` once you say so and its fields are | a class: shared, never copied | a value, found by its identity |
+| One keystroke | writes the record once; a body is built only where it read the record or that field | writes that field's state; a body is built only where it read that field | writes the whole list, builds its readers |
+| The control's value | carried by the host | carried by the host | described by the body |
+| A channel, an animation, an engine on a field | yes | yes | no |
+| Suits | a form over one record | a model shared and edited live | a list that reorders while a row is edited |
 
 A value that crosses to the host as it is - text, on or off, a number, a day,
 a time, a color - takes either form: `TextField($name)` or
 `TextField(name).onTextChanged { … }`. A choice the library translates for the
-host - a picker's place in its list, a list's chosen items, a tab - takes the
-state alone, `Picker(sizes, selection: $size)`: a choice kept in a value is a
-field made a state of its own.
+host - a picker's place in its list, a list's selected items, a tab - takes
+the state alone, one field of a record included:
+`Picker(sizes, selection: $draft.size)`.
 
-### A part of a state: `StatePart`
+### A field and a position
 
-`$contact.name` and `$levels[1]` are one property or one element of a state - a
-`StatePart`, which reads the whole value and writes the member back. Nothing
-in the library takes one: a control, a driven modifier, a conversion and an
-engine take a whole state, so a part handed to one does not compile, and the
-error names a `StatePart` where a `Binding` is asked. A part is read and
-written - `$levels[1].wrappedValue` - and posted to from another thread,
-`$levels[1].post(0.5)`; a write or a post to an element its collection no
-longer has is dropped and said once.
+`$draft.title` and `$levels[1]` are bindings to one property and one position
+of a state. Each is a `Binding` of that part's own type, and goes wherever a
+binding goes: a control, a driven modifier, a child's `@Binding`, a
+conversion, an engine.
+
+- **Who is built again.** A body that reads a field through its binding - a
+  child reading its `@Binding var title`, or `$draft.title.wrappedValue` - is
+  a reader of that field: it is built again when the title changes and not
+  when the progress does. `draft.title`, read off the `@State`, is a read of
+  the whole record. Handing `$draft.title` on reads nothing.
+- **Every write goes through the owner.** The record is read as it is, the
+  field written, and the record put back once. Two controls editing two
+  fields keep each other's edits, and what the owner does with a value it
+  takes - refusing it, keeping it - it does with the whole record: a record
+  refused leaves every field, and every control, where it stood.
+- **A position is a place, not a row.** `$rows[1]` is whatever is second:
+  after the list reorders it is another row. A write or a post to a position
+  its collection no longer has is dropped and said once, and a read answers
+  the element as it stood last. A list that reorders while a row is edited
+  writes by the row's identity, from the control's event.
+- **A binding's own members come first.** A field named as one of them -
+  `post`, `convert`, `motionChannel`, `wrappedValue` - is reached by its key
+  path: `$feed[dynamicMember: \.post]`. `$feed.post` is the binding's own
+  `post(_:)`.
+
+A field is posted to from another thread as a state is - `$levels[1].post(0.5)`
+- and a post to the record and a post to its field land in the order posted.
 
 For a model held in state, the two spellings have different owners:
 
-- `profile.$name` is the model property's whole state, a `Binding`;
-- `$profile.name` is the `name` part reached through the state that holds the
-  model, a `StatePart`.
+- `profile.$name` is the model property's own state: a control takes it and
+  the host carries it;
+- `$profile.name` reaches the property through the state that holds the
+  model, whichever model that is. It reads, writes and posts. Where the
+  model is `@Observable`, the property is heard and a control takes it
+  ([Swift Observation](#swift-observation)); nothing says when a property of
+  any other object changes, so a control handed that shows the value as it
+  was built and writes nothing back.
 
-A value StateUI does not own reaches a control through a class of `@State`
-fields that follows it, as [State in a class](#state-in-a-class) shows.
+### A bundle of members
+
+Some values an element takes are one member of several numbers - insets, a
+point, a size. A state holds the whole value, a modifier takes it whole, and
+one number of it is the state's field:
+
+```swift
+@State var room = Insets(12)
+
+VStack {
+    Text("Padded").padding($room)
+    Slider($room.top)
+}
+```
+
+A font is the other kind: a bundle of several members - a role, a family, a
+size, a weight, attributes - each said or not. A bundle is set whole by a
+value, and a member of it that follows a state is named by its label:
+
+```swift
+@State var size = 14.0
+
+Text("Preview")
+    .font(.title.weight(.semibold))
+    .font(size: $size)
+```
+
+The label names the member the state is tied to, so the state has one
+channel and the member one owner, as with a member that has a modifier of its
+own. No state holds a whole bundle: its parts are of unlike kinds and each
+may be absent, which is nothing a channel carries.
+[A font](../controls/tiers/FontElement.md) lists a font's parts.
 
 ### A state an element reads itself
 
 Handing a state to a member never makes the body a reader. A member whose
 value the library translates for its host - a picker's place in its list, a
-tab, a list's chosen items, a stack's pages, a sheet - reads the state as its
+tab, a list's selected items, a stack's pages, a sheet - reads the state as its
 element is described, and a write describes that element alone again: the
-body that wrote `Picker(sizes, selection: $size)` is not built for a choice. A
+body that wrote `Picker(sizes, selection: $size)` is not built for a selection. A
 registered control of the application's own does the same through its member,
 `setValue(TrafficLightContract.signal, whenDescribed: { state.wrappedValue })`.
 
-## Selecting a reactive path
+## State in a class
 
-Use the consequence you need as the selection rule:
+A shared model declares every property that participates in StateUI as
+`@State`. A plain stored property is ordinary Swift storage: changing it does
+not invalidate a body, wake an engine, or update a host channel.
 
-| Need | StateUI expression | Cost when written |
-| --- | --- | --- |
-| Change which views exist or how authored values are composed | read the state in a body | rebuild current readers, then diff |
-| Give a child access to the same value | pass `$value` to `@Binding` | determined by what the child does with it |
-| Give a child one field of a record | the field's own state, `record.$field`, to `@Binding`; or its value | as for a whole state; or rebuild the child, which reads it |
-| Keep a native property synchronized continuously | hand the whole state to a binding-taking control or modifier | host-cycle update, no body read |
-| Wake arithmetic on a display frame | name the state in `engine(following:)` or `engine(tracking:)` | wake that engine |
-| Turn one or more carried states into another carried value | `convert`, or `multi` for several | conversion engine, no body read |
-| Let a continuous value make an occasional structural decision | `samples` into ordinary state, or an engine that writes only when a threshold changes | rebuild only for sampled or changed decisions |
+```swift
+final class Profile {
+    @State var name = "Guest"
+    @State var visits = 0
 
-A state may use both paths. For example, a slider can carry `$volume` while a
-caption reads `volume`. Dragging then updates the native control continuously
-and rebuilds only the caption's description. Handing a binding to a control,
-modifier, conversion, sample, or engine does not itself record a body read.
+    var cachedInitials = "G"
+}
 
-The host commits a native input report to the binding before invoking the
-control's handler, so that handler observes the new value. A program write does
-not return as a user event.
+struct ProfileCard: View {
+    @State private var profile = Profile()
+
+    var body: some View {
+        VStack {
+            TextField(profile.$name)
+            Text("\(profile.name) · \(profile.visits) visit(s)")
+            Button("Visit") { profile.visits += 1 }
+        }
+    }
+}
+```
+
+The view's state keeps the `Profile` instance across rebuilds. The properties'
+states make their individual writes visible. Two views holding the same model
+read the same property storages; two model instances have independent
+storages. Computed properties follow the state they read.
+
+Give a wrapped class property its initial value at the declaration, or make
+its state in `init` - `_name = State(wrappedValue: name)`, as
+[Editing a record](#editing-a-record-three-ways) shows: assigning the wrapped
+property there does not compile. A weak or unowned back-reference is a plain
+property because Swift does not combine those ownership modifiers with a
+property wrapper.
+
+### Swift Observation
+
+A model another package owns - Swift's `@Observable` - is held in a `@State`
+as it is, and its properties are lent as a record's fields are: `$player.title`
+is a `Binding<String>` to that property of whichever model the state holds.
+
+```swift
+import Observation
+import StateUI
+
+/// Another package's model.
+@MainActor @Observable
+final class ExternalPlayer {
+    var title = ""
+    var progress = 0.0
+}
+
+struct PlayerFields: View {
+    @Binding var title: String
+    @Binding var progress: Double
+
+    var body: some View {
+        VStack {
+            TextField($title)
+            Slider($progress)
+        }
+    }
+}
+
+struct PlayerEditor: View {
+    @State private var player = ExternalPlayer()
+
+    var body: some View {
+        VStack {
+            PlayerFields(title: $player.title, progress: $player.progress)
+            Text($player.title)
+            Button("Another player") { player = ExternalPlayer() }
+        }
+    }
+}
+```
+
+`PlayerFields` is the form a record's fields take: it does not know whether it
+edits a value or a model.
+
+- **The model's own writes arrive.** While a control, a conversion, an engine
+  or a reading body holds a property's binding, StateUI hears that property:
+  `player.progress = 0.5`, written by anything, sends the slider there as a
+  program's write does. A reader of the title is built again when the title
+  changes and not when the progress does. Nothing is heard for a property
+  nothing shows.
+- **A control's report runs the setter once,** and the control then shows
+  what the model kept: a setter that rounds 0.56 to 0.6 leaves the slider at
+  0.6. A property the setter changed besides tells its own receivers.
+- **Read it through the binding to be told.** `Text($player.title)` and a
+  child's `@Binding var title` follow the property. `Text(player.title)`,
+  read off the `@State`, is a read of which model the state holds, and is
+  built again only when that model is replaced.
+- **Another model is another model.** After `player = ExternalPlayer()` the
+  same bindings edit the new model, the controls show what it holds at
+  once, and nothing the old model says afterwards reaches them. A movement
+  under way ends `.detached`, and a hand that held the old model's value
+  lets go.
+- **A conversion of a model's property is the user's to edit, never the
+  program's.** `$player.progress.convert { $0 * 100 }` follows the property,
+  and a control over one with a `back:` into it writes what the user chose. The
+  application's write to the result is refused, because asking about a write
+  beforehand would have to write the object: write the property itself.
+
+The model's reads and writes are the UI thread's, as `@MainActor @Observable`
+says. A property marked `@ObservationIgnored`, or a getter that reads nothing
+observed, tells nobody when it changes: a control handed it shows the value as
+built. A model that speaks another way - a delegate, a stream, commands - is
+followed by a class of `@State` properties the application writes from it.
+
+## Writes from other threads
+
+A state belongs to the UI thread: a body reads it and a handler writes it on
+`MainActor`, and a write from any other thread does not compile. On the UI
+thread a handler's lines run with nothing between them, so `count += 1` is one
+step. A task off the UI thread posts instead - `$state.post(value)` to replace
+the value, `$state.post { … }` to change it - and each post lands in one job on
+the UI thread soon after, in the order posted, so tasks counting at once all
+count:
+
+```swift
+struct DownloadCount: View {
+    @State private var completed = 0
+
+    var body: some View {
+        Text("Completed: \(completed)")
+            .onCreated {
+                let completed = $completed
+                await withTaskGroup(of: Void.self) { group in
+                    for _ in 0..<4 {
+                        group.addTask {
+                            completed.post { $0 + 1 }
+                        }
+                    }
+                }
+            }
+    }
+}
+```
+
+A post is never written at once, not even on the UI thread: it is a message,
+and nothing reads it before its job runs. A value posted replaces the changes
+waiting before it, so a loop posting ten thousand values costs one write and
+one render. What it carries crosses threads, so the value is `Sendable`.
+
+Swift does not allow a property wrapper at file scope. A value with that
+lifetime can use the box directly, on the UI thread's actor:
+
+```swift
+@MainActor let launchCount = State(0)
+
+@MainActor func countLaunch() -> Int {
+    launchCount.wrappedValue += 1
+    return launchCount.wrappedValue
+}
+```
 
 ## Persistent state
 
@@ -412,40 +550,69 @@ store is read as the first state under the key is made, so the kept value is
 there for the state's first description, and every change is written back.
 
 ```swift
-enum Appearance: String, PersistentValue {
-    case light
-    case dark
-    case system
+enum Appearance: String, PersistentValue, CaseIterable {
+    case system, light, dark
+
+    var title: String {
+        switch self {
+        case .system: "Follow system"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+
+    var theme: Theme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
 }
 
 extension PersistentKey where Value == Appearance {
     static let appearance = PersistentKey("com.example.notes.appearance")
 }
 
-struct SettingsPage: View {
+struct RootPage: View {
     @State(persistentKey: .appearance) private var appearance = Appearance.system
+    @Environment(\.application) private var application
 
     var body: some View {
-        Button("Appearance: \(appearance.rawValue)").onClicked {
-            appearance = appearance == .system ? .dark : .system
-        }
+        Picker(Appearance.allCases, selection: $appearance) { $0.title }
+            .onCreated { application.theme = appearance.theme }
+            .onChanged(appearance) { _, chosen in application.theme = chosen.theme }
     }
 }
 ```
 
+**Keeping a choice does not apply it.** The store gives the value back, and your
+code hands it to what it changes: here at the start, `.onCreated`, and at each
+change, `.onChanged`. Both are on the view every launch shows, not on a settings
+page the user may never open. A language is kept the same way:
+[A language kept between launches](localization.md#a-language-kept-between-launches).
+
 The declared value is the default when the store has no entry. Nothing lists
-the keys in advance: a key is typed by the value it keeps, and the store is
-read by its name and that type's kind.
+the keys in advance: a key is claimed by the first state that uses it, typed
+by the value it keeps, and the store is read by its name and that type's
+kind. A second state of the same key shares the first's value. If two types
+claim one name in a store or in one scene, the first keeps it. The later
+state stays local and StateUI reports `CONFLICTING_STATE_KEY`.
+
+Keep stored codes stable when translating a title. Here `system` stays the
+same even when “Follow system” changes. If a value returned by the host
+cannot be decoded, StateUI reports `UNREADABLE_STATE`. Reading the default
+leaves the saved value intact. A subsequent write replaces it. Use a new key
+for an incompatible format and migrate the old value explicitly.
 
 `Bool`, `Int`, `Double`, and `String` conform to `PersistentValue`. An enum
-whose raw value conforms gains the same representation. Larger records belong
+whose raw value conforms gains the same representation. Integer settings
+keep every digit of an `Int`, including an enum's integer raw value. A
+fraction or a value outside the receiving platform's `Int` range reports
+`UNREADABLE_STATE`. A read leaves the existing entry untouched.
+Larger records belong
 in an application-owned, explicitly versioned model rather than being hidden
 inside an unversioned settings string.
-
-One key names one storage for the application. Separate declarations of the
-same key share the value and invalidate all of its readers. A state of another
-type than its key's does not compile; two keys giving one name to different
-types stop the application when the second is used.
 
 Several writes to one key before the host drains pending work produce one save
 holding the last value. A persistent write is still drained when no body reads
@@ -475,11 +642,11 @@ struct SceneSidebar: View {
 
     var body: some View {
         HStack {
-            Button("Previous").onClicked {
+            Button("Previous") {
                 selectedSection = max(0, selectedSection - 1)
             }
             Text("Section \(selectedSection)")
-            Button("Next").onClicked { selectedSection += 1 }
+            Button("Next") { selectedSection += 1 }
         }
     }
 }
@@ -488,19 +655,20 @@ struct SceneSidebar: View {
 A scene keeps any `Codable` value, as its JSON text; a kept text that no
 longer reads as the key's type - the type changed since - leaves the declared
 default. Two declarations of one key inside one scene share its storage. The
-same key in another scene names that scene's independent storage. A `sceneKey` state
-declared outside a scene is ordinary state because there is no scene session to
-claim it. On a host without scene restoration, the state still lasts for the
-open scene but is not promised across launches.
+same key in another scene names that scene's independent storage. A `sceneKey`
+state declared outside a scene is ordinary state because there is no scene
+session to claim it. Every host keeps it with the scene's windows
+([Restoration](../interface/application-and-sessions.md#restoration)).
 
 Use a `PersistentKey` for one setting shared by the whole application and a
 `SceneKey` for state that belongs to a particular restored workspace or
 window group.
 
-## Host-cycle conversions
+## Conversions
 
-A conversion derives another carried state without rebuilding a body. The
-forward closure runs on host cycles when its source changes:
+A conversion derives another state without rebuilding a body. Its result is
+worked out from where its sources are GOING - their destinations - once a
+write, before anything is shown:
 
 ```swift
 @State var volume = 0.2
@@ -519,148 +687,223 @@ VStack {
 }
 ```
 
-`back` is needed when a reporting control edits the derived value. It maps
-that report back into the source's units, and in the source's own type: a way
-back that answers anything else does not compile. Without it, reports into
-the derived binding have no source-side destination. Only the user's change comes
-back: a value the application writes goes forward as written, however the
-conversion rounds it on the way.
-
-Use `.multi` for a forward conversion of two through ten states:
+The result is a state of its own. Shown by a host it has its own motion
+channel, and travels under the law declared for it, `.motionLaw(_:for:)` - the
+application's unless said - whatever its sources travel under:
 
 ```swift
-@State var name = "Panel"
-@State var width = 120.0
-@State var height = 80.0
+@State var columns = 2.0
+@State var cellWidth = 80.0
 
-Text(.multi($name, $width, $height).convert { name, width, height in
-    "\(name): \(Int(width)) × \(Int(height))"
+let width = Binding<Double>.multi($columns, $cellWidth).convert { $0 * $1 }
+
+Rectangle()
+    .fill(.cornflowerBlue)
+    .height(40)
+    .width(width)
+    .motionLaw(.spring(), for: width)
+```
+
+Writing both sources in one handler works the result out once, from both, and
+the rectangle makes one movement to it. The sources stay plain data: showing
+the result opens no channel for them. What a conversion does not promise is
+`result(t) == f(source(t))` frame by frame - it never reads where a source
+is on a frame. A value that must follow the presentation is an
+[engine sampling it](#the-channel-and-sampled-readings).
+
+`back` says how a write into the result lands on the source, in the source's
+own type: a way back that answers anything else does not compile. It runs for
+a write into the result alone - the user's on a control, or the program's
+through the derived binding - and never for a frame of animation or a result
+published from its sources. The sources take what a value goes back to whole
+or not at all, and the control then shows what its sources make of it.
+The program's write must be exactly that - `forward(back(value)) == value` -
+or it is refused. Without `back` the result is read-only. Showing it is safe.
+If an editor tries to change it, its text returns to the value supplied by
+the source. That edit or a refused program write reports `STATE_WRITE_REFUSED`.
+Supply `back:` for editing, or keep the control read-only.
+
+Use `.multi` for a conversion of two or more states. Two states take a way back
+as one does, answering both; three or more have none, and the result is
+read-only:
+
+```swift
+@State var hours = 1.0
+@State var minutes = 30.0
+
+Slider(.multi($hours, $minutes).convert { hours, minutes in
+    hours * 60 + minutes
+} back: { total in
+    ((total / 60).rounded(.down), total.truncatingRemainder(dividingBy: 60))
 })
+.maximum(600)
 ```
 
-Each view writing a conversion keeps its own derived state, even where two
-views convert one source on one line, and lets it go when it leaves.
+A conversion's arithmetic reads its arguments and nothing else, and writes
+nothing: a state written or an act sent inside it is refused. Each view
+writing a conversion keeps its own derived state, even where two views convert
+one source on one line, and lets it go when it leaves.
 
-Conversions take whole StateUI states as sources, which keeps them on the
-host-cycle path: `convert` and `multi` are offered on `Binding` alone, so a
-`StatePart` cannot be converted.
+Conversions take bindings as sources - a state, or one field of it:
+`$draft.progress.convert { $0 * 100 }` is worked out again when the progress
+changes and not when the title does. A way back into two fields of one record
+writes the record once.
 
-### Destination conversion and journey conversion
+## The channel and sampled readings
 
-For a walked state, an ordinary binding conversion reads the destination. A
-journey conversion receives the live `Journey` lanes and is evaluated as the
-value travels:
+A state whose value conforms to `ChannelValue` is shown by the host on a channel
+while something shows it. The state itself remains discrete and immediately
+holds the destination; where the value is now is the channel's:
 
-```swift
-@State var width = 80.0
+`$x.motionChannel` sends it somewhere and stops it, an engine sampling it is
+handed where it is, and a view's key reads what that view shows -
+[which road answers which question](motion-and-channels.md#which-road-answers-which-question).
 
-VStack {
-    Rectangle()
-        .fill(.cornflowerBlue)
-        .width($width)
-        .height(24)
+Two roads read it, and the question decides:
 
-    Text($width.convert { "Target: \(Int($0))" })
-    Text($width.journey.convert { journey in
-        "Now: \(Int(journey.value))"
-    })
-}
-```
+- **A caption, or a decision a body makes** - a reading,
+  `.samples(\.width) { … }`, on the view that shows it. It is told once the
+  frame is shown.
+- **A number that must be on the same frame as the movement** - an opacity
+  worked out of a turn - an engine, `.engine(sampling: $x)`
+  ([an engine that samples](motion-and-channels.md#an-engine-that-samples)).
 
-Use `.multi($a.journey, $b.journey).convert { … }` when the live presentation
-depends on two moving states - `.multi` is the one road for a conversion of
-several sources, states or journeys. One host-carried state is one shared motion channel; use separate
-states when the values need independent animations.
-
-## Journey and sampled readings
-
-Every state whose value conforms to `Walked` exposes `$value.journey`. The
-state itself remains discrete and immediately holds the destination:
-
-| Member | Meaning |
-| --- | --- |
-| `journey.value` | presentation value on the current host frame |
-| `journey.destination` | target; the same value as a plain state read |
-| `journey.velocity` | per-second velocity in the value's lanes |
-| `journey.motion` | law used wherever this state is carried |
-| `move(to:_:)` | set a destination; `arrived()` awaits whether it was reached |
-| `stop()` | settle an active animation at its current presentation |
-| `snap(to:)` | set presentation, destination, and zero velocity together |
-
-Reading `journey.value` in a body explicitly requests a rebuild for every
-reported frame. Prefer a journey conversion when only a native property or
-caption needs the live value.
-
-When a continuous value must occasionally feed description logic, sample its
-journey into another state:
+A reading is written with the property's key, off the view that shows it:
 
 ```swift
-struct SampledProgress: View {
-    @State private var progress = 0.0
-    @State private var shown = 0.0
+struct LevelExample: View {
+    @State private var level = 0.2
+    @State private var words = "20%"
 
     var body: some View {
         VStack {
-            ProgressBar($progress)
-            Text("Shown: \(Int(shown * 100))%")
-            Button("Run").onClicked {
-                $progress.journey.move(to: 1, .eased(.seconds(1), curve: .cubicOut))
+            Slider($level)
+                .samples(\.value) { shown in
+                    let next = "\(Int((shown * 100).rounded()))%"
+                    if words != next { words = next }
+                }
+
+            Text($words)
+            Text($level.convert { "Going to \(Int(($0 * 100).rounded()))%" })
+
+            Button("To the end") {
+                try $level.motionChannel?.move(to: 1, .eased(.milliseconds(900)))
             }
         }
-        .samples($progress, into: $shown, .every(.milliseconds(100)))
     }
 }
 ```
 
-The target is ordinary state, so each changed sample rebuilds its readers. The
-sample keeps its cadence across those rebuilds, writes only when the value
-differs, and delivers the final value. `.always` takes every changed frame.
+The second caption says 100% as the button is pressed - `level` is where the
+thumb is going. The first walks through what the thumb shows. `samples` takes
+the key of the property it reads, always: `\.value` is the thumb's place, and
+on the same slider `\.width` would be the width asked of it. The closure gets
+the value in the key's own type, runs on the UI thread and builds nothing; it
+writes `words` only where the words change, so three values that round to one
+percent are one write.
+
+The other form reads into a state, for a number something else uses too:
+
+```swift
+struct WidthExample: View {
+    @State private var width = 120.0
+    @State private var shownWidth = 120.0
+
+    var body: some View {
+        VStack {
+            VStack { Text("Panel") }
+                .width($width)
+                .samples(\.width, into: $shownWidth, .every(.milliseconds(100)))
+
+            Text($shownWidth.convert { "Asked width, as shown: \(Int($0))" })
+            Button("Wider") {
+                try $width.motionChannel?.move(to: 200, .eased(.milliseconds(600)))
+            }
+        }
+    }
+}
+```
+
+| A reading | What it does |
+| --- | --- |
+| begins | is handed what the view shows then, at rest too |
+| with no cadence, `.always` | at most one delivery a frame, and only of a value that changed |
+| `.every(.milliseconds(100))` | the first at once; later ones inside the window are replaced by the latest, which arrives as the window ends - the view itself moves on every frame |
+| `into:` a state | the state holds the last value read, and lands there: a view showing that state does not travel to it |
+| `into:` another state, or at another cadence | begins again: the state named now is handed what the view shows, and what waited for the one named before is let go |
+| of a view that comes to show nothing of the property - a width left to the layout | delivers nothing, lets go of what waited, and a state read into keeps its last value |
+| of a control the platform limits | reads what the control shows - a scroller sent past its end reads its end, a slider or a stepper written past its range its end - while the state keeps where it was sent |
+| of a control no state carries - `Slider(0.4)`, a scroller with no `.scrollOffset($offset)` | reads where the user's hand left it |
+| of a scroller coming to rest | is taken before `.onScrollStopped` is heard, so the handler of the rest finds the last offset read |
+| of a view's frame, `\.layoutFrame` or `\.presentationFrame` | reads where its layout puts it, or the rectangle around what is drawn of it; `\.layoutFrame.width` is one number of it, delivered as that number changes ([frame readings](../interface/frame-readings.md)) |
+| into the state that moves the property, one that state is worked out of, or a conversion's result | is said and reads nothing: it would feed itself, or need the conversion's way back |
+| of a property the platform does not show on that view | is said and reads nothing |
+| as its view leaves | ends |
+
+### The keys a view is read by
+
+A key belongs to the kind of view that shows its property, so the compiler
+offers after `\.` exactly what the view can be read by:
+
+| A view that is | Its keys |
+| --- | --- |
+| any visual element | `\.width`, `\.height`, `\.minimumWidth`, `\.minimumHeight`, `\.maximumWidth`, `\.maximumHeight`, `\.opacity`, `\.rotation`, `\.rotationX`, `\.rotationY`, `\.scale`, `\.scaleX`, `\.scaleY`, `\.translationX`, `\.translationY`, `\.pivotX`, `\.pivotY`, `\.background`, `\.layoutFrame`, `\.presentationFrame` |
+| placed by a layout | `\.margin` |
+| a range - `Slider`, `Stepper` | `\.value` |
+| a scroller | `\.scrollOffset` |
+| a `Layout` | `\.parameters`, in the layout's own parameters type |
+| a shape | `\.stroke`, `\.lineWidth`; filled, `\.fill`; a `Rectangle`, `\.cornerRadius` |
+| text | `\.fontSize`, `\.lineHeight`, `\.letterSpacing`, `\.textColor`, `\.tint`; a field, `\.placeholderColor` |
+| a layout | `\.padding`; bordered, `\.stroke`, `\.lineWidth`; a stack, `\.spacing` and `\.lineSpacing`; a grid, `\.rowSpacing` and `\.columnSpacing`; a `Spacer`, `\.preferredWidth` and `\.preferredHeight` |
+
+A stack's `\.lineSpacing` reads its current `spacing` while the stack
+inherits that gap. An explicit line spacing supplies its own reading,
+including zero.
+
+`\.layoutFrame.width` and every other number of a rectangle is a key too, read
+as that number. An application's own control names its own keys in an
+extension of `SampleKeys` ([extending](../interface/extending.md)).
+
+The target is ordinary state, so each changed reading rebuilds its readers. The
+reading keeps its cadence across those rebuilds, writes only when the value
+differs, and delivers the final value.
+
+A reading is of what the view shows: it is delivered once the frame it reads
+is shown, never ahead of it, and before whoever awaited the movement goes on -
+so after `try await run.result()` the target already holds the last value. A
+reading that waits for its cadence asks for no frames meanwhile: with nothing
+else moving the display rests until the window ends, and one frame then
+delivers what is there.
 
 ## Custom engines
 
 Write a custom engine for frame arithmetic that needs memory or sequencing and
-cannot be expressed as a pure conversion. An engine is attached to an element
-and runs inside the host's display cycle. It comes two ways:
-`.engine(following:)` runs on the display cycle after a state it follows is
-written - once, however many writes came - and once after each render that
-describes its view; `.engine(tracking:)` keeps tracking, answering on each
-cycle whether it has more to do - a spring, a stopwatch:
+cannot be expressed as a conversion. An engine is attached to an element and
+runs inside the host's display cycle, before the frame is shown:
+
+| The engine | Runs | For |
+| --- | --- | --- |
+| `.engine(following: $x)` | after `$x` is written | a value worked out of another that needs memory |
+| `.engine(tracking: $x)` | after `$x` is written, then each frame while it answers `.again` | time passing: a stopwatch |
+| `.engine(sampling: $x)` | on each frame `$x` moves | a number that keeps up with a movement |
+| `.engine(animating: $x)` | on each frame, and moves `$x` itself | a spring of your own ([an engine that animates](motion-and-channels.md#an-engine-that-animates)) |
 
 ```swift
-struct SpringDot: View {
-    @State(animatedBy: .engine) private var y = 0.0
+struct Stopwatch: View {
+    @State private var running = false
+    @State private var elapsed = 0.0
+    @State private var reading = "0 s"
 
     var body: some View {
         VStack {
-            Rectangle()
-                .fill(.cornflowerBlue)
-                .width(28)
-                .height(28)
-                .translationY($y)
-                .engine(tracking: $y) { cycle in
-                    let journey = $y.journey
-
-                    if cycle.reducesMotion {
-                        journey.snap(to: journey.destination)
-                        return .wait
-                    }
-
-                    let seconds = cycle.elapsedSeconds
-                    let displacement = journey.destination - journey.value
-                    journey.velocity += (
-                        displacement * 40 - journey.velocity * 10
-                    ) * seconds
-                    journey.value += journey.velocity * seconds
-
-                    if abs(displacement) < 0.01 && abs(journey.velocity) < 0.01 {
-                        journey.snap(to: journey.destination)
-                        return .wait
-                    }
-
+            Text($reading)
+                .engine(tracking: $running) { cycle in
+                    guard running else { return .wait }
+                    elapsed += cycle.elapsedSeconds
+                    reading = "\(Int(elapsed)) s"
                     return .again
                 }
-
-            Button("Move").onClicked { y = y == 0 ? 180 : 0 }
+            Toggle("Running", isOn: $running)
         }
     }
 }
@@ -668,16 +911,19 @@ struct SpringDot: View {
 
 The engine contract is deliberately narrow:
 
-- `following:` and `tracking:` name the writes that wake it; they do not limit
-  which values the closure may read;
+- `following:` and `tracking:` name the states whose writes of a destination
+  wake it, and `engine(sampling:)` the states whose frames of where the host
+  shows them do; neither limits which values the closure may read;
 - a time-driven engine may omit `tracking:`: its answer controls whether it
   receives another cycle;
-- an engine runs once after every render that describes its view;
+- an engine following or tracking runs once after every render that
+  describes its view; one sampling runs once its states have a sample, and
+  then on each frame that changes one;
 - a write made by the engine itself does not wake that same engine;
 - `.again` requests the next display cycle, while `.wait` sleeps until a
   tracked state is written or a render rearms the declaration;
 - `EngineCycle.elapsedSeconds` is the seconds since this engine last ran,
-  capped at `EngineCycle.mostElapsedSeconds`, as a journey's velocity is per
+  capped at `EngineCycle.mostElapsedSeconds`, as a sample's velocity is per
   second; `nowSeconds`, `count` and `reducesMotion` describe the same display
   board;
 - engines run by ascending `priority`, with stable registration order breaking
@@ -691,21 +937,24 @@ Like every attachment owned by an element, an engine is removed when that
 element leaves the tree.
 
 An engine that always returns `.again` keeps the display clock active. Return
-`.wait` as soon as no visible work remains. Every engine that draws movement
-must make an explicit reduced-motion decision.
+`.wait` as soon as no visible work remains. An engine that animates a state
+needs no reduced-motion branch: with less motion asked for, the value is put
+at its destination for it. Any other engine that draws movement makes that
+decision itself, from `cycle.reducesMotion`.
 
-Use `@State(animatedBy: .engine)` only when the engine owns the journey. Ordinary
-motion laws remain the host's responsibility and need no custom engine.
+Use `.engine(animating:)` only when the engine owns the movement: while it is
+mounted the state has that one animator, takes no motion, and a `move(to:)` of
+it ends when the engine calls `finish()`. A second animator, or a
+`.motionLaw(_:for:)` beside it, is a disagreement: none animates, the state's
+writes land at once, and both places are said. Once its view leaves, the
+state is the host's again. Ordinary motion laws remain the host's
+responsibility and need no custom engine.
 
 ## Related contracts
 
-- [Architecture](architecture.md) defines the two reactive paths, motion axis,
-  sessions, and ownership boundaries.
-- [Motion and journeys](motion-and-journeys.md) defines motion precedence,
+- [Motion and channels](motion-and-channels.md) defines motion precedence,
   interruption, visibility, and layout motion.
 - [Environment](environment.md) covers provided objects, standard host facts,
   sessions, dates, clocks, and time zones.
-- [Host contract](../internals/host-contract.md) defines the sparse typed patch and state
-  channel semantics.
 - [Platform contract](../platform-contract.md) records which native hosts have
   implemented and tested each public surface.

@@ -15,9 +15,19 @@ class GTKPanelView: GTKView {
         super.init { number in GTKPanel.make(number: number) }
     }
 
+    init(type: GType) {
+        super.init { number in GTKPanel.make(number: number, type: type) }
+    }
+
     /// Answers GTK's measure along one axis: the width across, or the height for the width `forSize`.
     func measure(across: Bool, forSize: Int32) -> Double {
         0
+    }
+
+    /// Answers GTK's measure along one axis as a widget the panel holds measures - its least and natural sizes and
+    /// their baselines, -1 for none; nil for a panel answering by `measure(across:forSize:)` alone, least nothing.
+    func measured(across: Bool, forSize: Int32) -> GTKMeasured? {
+        nil
     }
 
     /// Answers GTK's allocation of `width` by `height`.

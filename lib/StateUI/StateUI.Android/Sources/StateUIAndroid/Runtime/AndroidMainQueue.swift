@@ -15,7 +15,7 @@ enum AndroidMainQueue {
     @MainActor static func watch() {
         guard !watched else { return }
         guard let looper = ALooper_forThread() else {
-            AndroidRenderer.log.error("the main queue found no looper on the main thread")
+            AndroidRuntime.log.error("the main queue found no looper on the main thread")
             return
         }
         watched = true

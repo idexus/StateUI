@@ -21,9 +21,10 @@ private struct Tile: View {
     }
 }
 
-/// A change of a motion layout's description at the current phase - a view joining or leaving, a new order, a value
-/// read in the body - comes onto its new places as bodies of the layout's world, from where each view was shown: the
-/// phase, the room and a followed state move the views as they always do.
+/// A change of a custom layout's description - a view joining or leaving, a new order, a value read in the body - is
+/// another program, which answers each view under its item's own key at its new place, and builds no view again.
+/// Measuring each view's way by those keys, and bringing it there, is the host's (`LayoutProgramRequestTests` and
+/// `ProgramBodiesTests` in the host layer).
 @MainActor
 final class LayoutChangeTests: XCTestCase {
     override func setUp() async throws {
@@ -33,66 +34,57 @@ final class LayoutChangeTests: XCTestCase {
 
     private let bench = LayoutBench()
 
-    /// The phase of every layout a test builds that moves none.
+    /// The phase of every layout a test builds, which moves none.
     private let turn = State(wrappedValue: 0.0)
 
-    /// A row of views, `gap` apart from the left - each one's place its index in the items - in `world`.
-    private func row(
-        _ items: State<[Int]>, gap: State<Double>? = nil, phase: State<Double>? = nil,
-        world: LayoutDynamics = .spring(response: .milliseconds(160))
-    ) -> Node {
+    /// A row of views, `gap` apart from the left - each one's place its index in the items.
+    private func row(_ items: State<[Int]>, gap: State<Double>? = nil) -> Node {
         let apart = gap?.wrappedValue ?? 100
         let count = items.wrappedValue.count
-        return MotionLayout(items.wrappedValue, parameters: (phase ?? turn).projectedValue) { Text("\($0)") } placements: { _, at in
-            (0..<count).map { Placement(Rect((Double($0) - at) * apart, 0, 10, 10)) }
+        return Layout(items.wrappedValue, parameters: turn.projectedValue) { Text("\($0)") } placements: { _, at in
+            (0..<count).map { Placement(Rect(x: (Double($0) - at) * apart, y: 0, width: 10, height: 10)) }
         }
-        .dynamics(world)
         .node
     }
 
-    /// The run shown after `frames` frames.
-    private func after(_ frames: Int, _ renders: Renders, _ tree: () -> Node) -> [Placement] {
-        for _ in 0..<frames { bench.cycle() }
-        return bench.shown(renders.renderFromScratch(tree()))
+    /// The program the host is handed once `tree` is described again, and what it answers.
+    private func described(
+        _ renders: Renders, _ tree: () -> Node, file: StaticString = #filePath, line: UInt = #line
+    ) throws -> (program: HostLayoutProgram, answer: HostLayoutAnswer) {
+        let program = try XCTUnwrap(bench.takes(renders.render(tree())), "no program handed", file: file, line: line)
+        bench.cycle()
+        return (program, bench.answer)
     }
 
-    /// A VIEW LEAVING GOES AT ONCE, AND THE OTHERS CLOSE UP from where they stood, on the world's spring.
-    func testTheOthersCloseUpOnTheWorldsSpring() {
+    /// A VIEW LEAVING IS GONE FROM THE ANSWER, AND THE OTHERS ARE ANSWERED THEIR NEW PLACES under the keys they had.
+    func testAViewLeavingAnswersTheOthersTheirNewPlaces() throws {
         let items = State(wrappedValue: [0, 1, 2])
         let renders = Renders()
         func tree() -> Node { row(items) }
         _ = bench.laid(renders, tree)
+        let stood = bench.answer
 
         items.wrappedValue = [1, 2]
-        _ = renders.render(tree())
+        let changed = try described(renders, tree).answer
 
-        let first = after(1, renders, tree)
-        XCTAssertEqual(first.count, 2, "the view left at once")
-        XCTAssertEqual(first[0].bounds.x, 100, accuracy: 0.001, "where it stood")
-        let going = after(5, renders, tree)[0].bounds.x
-        XCTAssertLessThan(going, 100, "on its way")
-        XCTAssertGreaterThan(going, 0)
-        XCTAssertEqual(after(40, renders, tree)[0].bounds.x, 0, accuracy: 0.001, "where its arithmetic puts it")
+        XCTAssertEqual(changed.children.map(\.key), Array(stood.children.map(\.key).dropFirst()), "the others, as they were")
+        XCTAssertEqual(changed.children.map(\.target.bounds.x), [0, 100])
     }
 
-    /// A VIEW JOINING FADES IN where its arithmetic puts it.
-    func testAViewJoiningFadesIn() {
+    /// A VIEW JOINING IS ANSWERED ITS PLACE under a key of its own, the others as they were.
+    func testAViewJoiningIsAnsweredItsPlace() throws {
         let items = State(wrappedValue: [0, 1])
         let renders = Renders()
         func tree() -> Node { row(items) }
         _ = bench.laid(renders, tree)
+        let stood = bench.answer
 
         items.wrappedValue = [0, 1, 2]
-        _ = renders.render(tree())
+        let changed = try described(renders, tree).answer
 
-        let first = after(1, renders, tree)
-        XCTAssertEqual(first[2].bounds.x, 200, accuracy: 0.001, "where it goes")
-        XCTAssertEqual(first[2].opacity, 0, accuracy: 0.001, "none of it yet")
-        let fading = after(5, renders, tree)[2].opacity
-        XCTAssertGreaterThan(fading, 0, "fading in")
-        XCTAssertLessThan(fading, 1)
-        XCTAssertEqual(after(40, renders, tree)[2].opacity, 1, accuracy: 0.001)
-        XCTAssertEqual(first[0].opacity, 1, "the others as they were")
+        XCTAssertEqual(Array(changed.children.prefix(2)), stood.children, "the others stand")
+        XCTAssertEqual(changed.children[2].target.bounds.x, 200, "where it goes")
+        XCTAssertFalse(stood.children.map(\.key).contains(changed.children[2].key), "a view of its own")
     }
 
     /// A NEW ORDER BUILDS NO VIEW AGAIN: each item's view of its own, built with the same inputs under the same
@@ -101,8 +93,8 @@ final class LayoutChangeTests: XCTestCase {
         let (items, builds, renders) = (State(wrappedValue: [0, 1, 2]), Builds(), Renders())
         func tree() -> Node {
             let count = items.wrappedValue.count
-            return MotionLayout(items.wrappedValue, parameters: turn.projectedValue) { Tile(item: $0, builds: builds) } placements: { _, _ in
-                (0..<count).map { Placement(Rect(Double($0) * 100, 0, 10, 10)) }
+            return Layout(items.wrappedValue, parameters: turn.projectedValue) { Tile(item: $0, builds: builds) } placements: { _, _ in
+                (0..<count).map { Placement(Rect(x: Double($0) * 100, y: 0, width: 10, height: 10)) }
             }
             .node
         }
@@ -120,8 +112,8 @@ final class LayoutChangeTests: XCTestCase {
         let (items, builds, renders) = (State(wrappedValue: [0, 1, 2]), Builds(), Renders())
         func tree() -> Node {
             let count = items.wrappedValue.count
-            return MotionLayout(items.wrappedValue, parameters: turn.projectedValue) { Tile(item: $0, builds: builds) } placements: { _, _ in
-                (0..<count).map { Placement(Rect(Double($0) * 100, 0, 10, 10)) }
+            return Layout(items.wrappedValue, parameters: turn.projectedValue) { Tile(item: $0, builds: builds) } placements: { _, _ in
+                (0..<count).map { Placement(Rect(x: Double($0) * 100, y: 0, width: 10, height: 10)) }
             }
             .node
         }
@@ -134,148 +126,51 @@ final class LayoutChangeTests: XCTestCase {
         XCTAssertEqual(renders.builds(of: "LayoutItemView").reduce(0, +), holders.reduce(0, +), "carried whole")
     }
 
-    /// A NEW ORDER SLIDES: each view from where it stood to its new place.
-    func testANewOrderSlides() {
+    /// A NEW ORDER ANSWERS EACH VIEW ITS NEW PLACE, the view its item's own whatever its place among the views.
+    func testANewOrderAnswersEachViewItsNewPlace() throws {
         let items = State(wrappedValue: [0, 1, 2])
         let renders = Renders()
         func tree() -> Node { row(items) }
         _ = bench.laid(renders, tree)
+        let keys = bench.answer.children.map(\.key)
 
         items.wrappedValue = [2, 1, 0]
-        _ = renders.render(tree())
+        let changed = try described(renders, tree).answer
 
-        let first = after(1, renders, tree)
-        XCTAssertEqual(first.map(\.bounds.x), [200, 100, 0], "each where it stood")
-        XCTAssertEqual(after(40, renders, tree).map { ($0.bounds.x * 1_000).rounded() / 1_000 }, [0, 100, 200])
+        XCTAssertEqual(changed.children.map(\.key), keys.reversed(), "each item's own key, in the new order")
+        XCTAssertEqual(changed.children.map(\.target.bounds.x), [0, 100, 200], "each at the place its new order gives")
     }
 
-    /// A VALUE READ IN THE BODY IS A CHANGE OF THE DESCRIPTION, and the new poses travel.
-    func testAValueReadInTheBodyTravels() {
+    /// A VALUE READ IN THE BODY IS ANOTHER DESCRIPTION: another program, which answers the new places.
+    func testAValueReadInTheBodyIsAnotherDescription() throws {
         let items = State(wrappedValue: [0, 1, 2])
         let gap = State(wrappedValue: 100.0)
         let renders = Renders()
         func tree() -> Node { row(items, gap: gap) }
         _ = bench.laid(renders, tree)
+        let (stood, keys) = (try XCTUnwrap(bench.program), bench.answer.children.map(\.key))
 
         gap.wrappedValue = 50
-        _ = renders.render(tree())
+        let changed = try described(renders, tree)
 
-        XCTAssertEqual(after(1, renders, tree)[2].bounds.x, 200, accuracy: 0.001)
-        XCTAssertEqual(after(40, renders, tree)[2].bounds.x, 100, accuracy: 0.001)
+        XCTAssertEqual(changed.program.slot, stood.slot, "the same layout")
+        XCTAssertNotEqual(changed.program.revision, stood.revision, "described anew")
+        XCTAssertEqual(changed.answer.children.map(\.key), keys, "the same views")
+        XCTAssertEqual(changed.answer.children.map(\.target.bounds.x), [0, 50, 100])
     }
 
-    /// A CHANGE WHILE THE PHASE TRAVELS LEAVES THE PHASE ITS OWN MOVE: the change is measured at the phase it was
-    /// shown at, so each frame shows the phase where it is, the change on its way.
-    func testAChangeWhileThePhaseTravelsLeavesThePhaseItsMove() throws {
-        let items = State(wrappedValue: [0, 1, 2])
-        let gap = State(wrappedValue: 100.0)
-        let phase = State(wrappedValue: 0.0)
-        let renders = Renders()
-        func tree() -> Node { row(items, gap: gap, phase: phase) }
-        let laid = bench.laid(renders, tree)
-        let worn = try XCTUnwrap(laid.patch.first(.motionLayout)?.driven?[.parameters]?.state)
-
-        moved(worn, to: 0.5)
-        bench.cycle()
-        gap.wrappedValue = 50
-        _ = renders.render(tree())
-
-        let first = after(1, renders, tree)
-        XCTAssertEqual(first[2].bounds.x, 150, accuracy: 0.001, "(2 - 0.5) × 100, where it stood")
-        moved(worn, to: 1)
-        XCTAssertEqual(after(40, renders, tree)[2].bounds.x, 50, accuracy: 0.001, "(2 - 1) × 50: the phase's, the change's")
-    }
-
-    /// A CHANGE ON ITS WAY, CHANGED AGAIN, sets out from where each view is shown, at the speed it had.
-    func testAChangeChangedAgainSetsOutFromWhereItIsShown() {
-        let items = State(wrappedValue: [0, 1, 2])
-        let gap = State(wrappedValue: 100.0)
-        let renders = Renders()
-        func tree() -> Node { row(items, gap: gap) }
-        _ = bench.laid(renders, tree)
-
-        gap.wrappedValue = 50
-        _ = renders.render(tree())
-        let halfway = after(6, renders, tree)[2].bounds.x
-
-        gap.wrappedValue = 100
-        _ = renders.render(tree())
-
-        XCTAssertEqual(after(1, renders, tree)[2].bounds.x, halfway, accuracy: 20, "no jump: a frame of its spring on from there")
-        XCTAssertEqual(after(40, renders, tree)[2].bounds.x, 200, accuracy: 0.001)
-    }
-
-    /// LESS MOTION SHOWS A CHANGE AT ONCE, and a layout whose world is none.
-    func testLessMotionShowsAChangeAtOnce() {
-        let items = State(wrappedValue: [0, 1, 2])
-        let renders = Renders()
-        func tree() -> Node { row(items) }
-        _ = bench.laid(renders, tree)
-
-        items.wrappedValue = [1, 2]
-        _ = renders.render(tree())
-        bench.cycle(reducesMotion: true)
-
-        XCTAssertEqual(bench.shown(renders.renderFromScratch(tree()))[0].bounds.x, 0)
-
-        let still = State(wrappedValue: [0, 1, 2])
-        let others = Renders()
-        func plain() -> Node { row(still, world: .none) }
-        _ = bench.laid(others, plain)
-        still.wrappedValue = [1, 2]
-        _ = others.render(plain())
-
-        XCTAssertEqual(after(1, others, plain)[0].bounds.x, 0)
-    }
-
-    /// A RENDER THAT CHANGES NOTHING MOVES NOTHING: the same arithmetic described again shows the same run.
-    func testARenderThatChangesNothingMovesNothing() {
+    /// A RENDER THAT CHANGES NOTHING MOVES NOTHING: the same arithmetic described again answers the same views at
+    /// the same places.
+    func testARenderThatChangesNothingMovesNothing() throws {
         let items = State(wrappedValue: [0, 1, 2])
         let renders = Renders()
         func tree() -> Node { row(items) }
         let before = bench.laid(renders, tree).run
+        let stood = bench.answer
 
-        _ = renders.renderFromScratch(tree())
+        let again = try described(renders, tree).answer
 
-        XCTAssertEqual(after(1, renders, tree), before)
-    }
-
-    /// A NEW SET-OUT TRAVELS AS A CHANGE DOES: what an arithmetic draws from where the motion set out goes from where
-    /// it was shown as the hand passes a target and the motion sets out from there.
-    func testANewSetOutTravels() throws {
-        let phase = State(wrappedValue: 1.0)
-        let renders = Renders()
-        func tree() -> Node {
-            MotionLayout([0], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, _, from in [Placement(Rect(from * 100, 0, 10, 10))] }
-                .axis(\.self, input: .scroll(.horizontal, lengthPerUnit: 100), range: 0...3, snaps: .every(1))
-                .dynamics(.spring(response: .milliseconds(160)))
-                .node
-        }
-        _ = bench.laid(renders, tree)
-
-        bench.hand(renders, tree, .began)
-        bench.hand(renders, tree, .changed, moved: Point(-120, 0))
-
-        XCTAssertEqual(after(0, renders, tree)[0].bounds.x, 100, accuracy: 0.001, "where it was shown")
-        XCTAssertEqual(after(40, renders, tree)[0].bounds.x, 200, accuracy: 0.001, "where it sets out from now")
-    }
-
-    /// A NEW ROOM TRAVELS NOT: the layout follows the window at once.
-    func testANewRoomTravelsNot() throws {
-        let renders = Renders()
-        let items = State(wrappedValue: [0, 1])
-        func tree() -> Node {
-            MotionLayout(items.wrappedValue, parameters: turn.projectedValue) { Text("\($0)") } placements: { room, _ in
-                [Placement(Rect(0, 0, room.width, 10)), Placement(Rect(room.width, 0, 10, 10))]
-            }
-            .dynamics(.spring(response: .milliseconds(160)))
-            .node
-        }
-        let laid = bench.laid(renders, tree)
-        let fed = try XCTUnwrap(laid.patch.first(.motionLayout)?.driven?[.frame]?.state)
-
-        moved(fed, to: [10, 20, 500, 200])
-
-        XCTAssertEqual(after(1, renders, tree)[1].bounds.x, 500)
+        XCTAssertEqual(bench.placed, before)
+        XCTAssertEqual(again, stood)
     }
 }

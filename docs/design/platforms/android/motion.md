@@ -38,7 +38,7 @@ pivot is put back in pixels each time the view is placed at a new size.
 A user who turns the system's animations off - the animator duration scale
 at zero, which `ValueAnimator.areAnimatorsEnabled()` reports - asks for less
 motion, and StateUI hears it so: every animation arrives at its destination
-at once, and a journey's waiter hears it arrive.
+at once, and a movement's waiter hears it arrive.
 
 ## Joining and leaving
 

@@ -26,7 +26,7 @@ final class GTKWindow {
     private var backgroundClass: String?
 
     /// Paints the window behind its pages in `value`'s color; libadwaita's own where it is nil.
-    func setBackground(_ value: HostValue?) {
+    func setBackground(_ value: MemberValue?) {
         let wanted = GTKBrush(value).firstColor.map(GTKStyleSheet.fill)
         guard wanted != backgroundClass else { return }
         if let backgroundClass { gtk_widget_remove_css_class(widget, backgroundClass) }
@@ -38,7 +38,7 @@ final class GTKWindow {
     private(set) var content: GTKView?
 
     /// The frame a page shown by itself stands in; nil while the window shows an arrangement.
-    private(set) var pageFrame: GTKPageFrame?
+    private(set) var pageBars: GTKPageBars?
 
     /// The layers the window's content and its overlays stand in.
     private let layers: GTKWidget
@@ -79,7 +79,7 @@ final class GTKWindow {
 
     /// Keeps the widget the window's focus moved to, where the user types into it, its input method bound first.
     func noteTyping() {
-        guard let focus = gtk_root_get_focus(widget.opaque), GTKKeys.types(into: focus),
+        guard let focus = gtk_root_get_focus(widget.opaque), GTKShortcuts.types(into: focus),
               UnsafeMutableRawPointer(focus) != typing.pointee
         else { return }
         GTKInputMethod.bind(for: focus)
@@ -113,30 +113,33 @@ final class GTKWindow {
     /// Design: docs/design/platforms/gtk/runtime.md#a-windows-life
     private func hearItsLife() {
         let window = UnsafeMutableRawPointer(widget)
-        // The close button and Alt+F4 ask to close; GTK then closes the window.
+        // The close button and Alt+F4 ask to close; GTK closes the window unless the answer stops it.
         connectAnswering(window, "close-request", number: number) { _, data in
-            MainActor.assumeIsolated { GTKRenderer.shared?.windowClosed(number: viewNumber(data)) }
-            return 0
+            let closes = MainActor.assumeIsolated {
+                GTKRuntime.shared?.windowCloseRequested(number: viewNumber(data)) ?? true
+            }
+            return closes ? 0 : 1
         }
         connectNotify(window, "is-active", number: number) { _, _, data in
-            MainActor.assumeIsolated { GTKRenderer.shared?.windowStateChanged(number: viewNumber(data)) }
+            MainActor.assumeIsolated { GTKRuntime.shared?.windowStateChanged(number: viewNumber(data)) }
         }
         connectNotify(window, "focus-widget", number: number) { _, _, data in
             MainActor.assumeIsolated {
-                GTKRenderer.shared?.windows.first { $0.window.number == viewNumber(data) }?.window.noteTyping()
+                GTKRuntime.shared?.windows.first { $0.window.number == viewNumber(data) }?.window.noteTyping()
+                GTKRuntime.shared?.focusMoved(number: viewNumber(data))
             }
         }
         connectSignal(window, "realize", number: number) { window, data in
             guard let native = window, let surface = gtk_native_get_surface(OpaquePointer(native)) else { return }
             connectNotify(UnsafeMutableRawPointer(surface), "state", number: viewNumber(data)) { _, _, data in
-                MainActor.assumeIsolated { GTKRenderer.shared?.windowStateChanged(number: viewNumber(data)) }
+                MainActor.assumeIsolated { GTKRuntime.shared?.windowStateChanged(number: viewNumber(data)) }
             }
             // Laid out at a new size, each page's header bar stands its groups for the room it was given, and the
             // window's sheets take the room it gives.
             let laidOut: GTKSizeHandler = { _, _, _, data in
                 MainActor.assumeIsolated {
-                    GTKPageFrame.fitBars()
-                    GTKRenderer.shared?.windows.first { $0.window.number == viewNumber(data) }?.fitSheets()
+                    GTKPageBars.fitBars()
+                    GTKRuntime.shared?.windows.first { $0.window.number == viewNumber(data) }?.fitSheets()
                 }
             }
             connectSignal(UnsafeMutableRawPointer(surface), "layout", number: viewNumber(data), laidOut)
@@ -166,7 +169,7 @@ final class GTKWindow {
         let frame = Int64(gdk_frame_clock_get_frame_counter(clock))
         guard reported[window] != frame else { return }
         reported[window] = frame
-        _ = GTKRenderer.shared?.runtime.frames.reportLaidOut()
+        _ = GTKRuntime.shared?.runtime.frames.reportLaidOut()
     }
 
     /// Whether the window is active and whether it stands minimized, as it last told them.
@@ -203,7 +206,7 @@ final class GTKWindow {
     /// The size the tree asks the window for, each side alone; a window already open takes it too. Its place is the
     /// desktop's: GNOME places its windows itself.
     /// Design: docs/design/platforms/gtk/runtime.md#a-windows-frame
-    func request(_ frame: WindowFrame) {
+    func request(_ frame: WindowFrameRequest) {
         guard frame.width != nil || frame.height != nil else { return }
         var current: (width: Int32, height: Int32) = (0, 0)
         gtk_window_get_default_size(widget.of(GtkWindow.self), &current.width, &current.height)
@@ -215,10 +218,10 @@ final class GTKWindow {
 
     /// How small the user may make the window; GNOME's smallest where the element says none. GTK bounds no window
     /// from above.
-    func bound(_ bounds: WindowBounds) {
+    func bound(_ limits: WindowSizeLimits) {
         gtk_widget_set_size_request(
-            widget, bounds.minimumWidth.flatMap { GeometryArithmetic.pixels($0, rounding: .down) } ?? 360,
-            bounds.minimumHeight.flatMap { GeometryArithmetic.pixels($0, rounding: .down) } ?? 294)
+            widget, limits.minimumWidth.flatMap { GeometryArithmetic.pixels($0, rounding: .down) } ?? 360,
+            limits.minimumHeight.flatMap { GeometryArithmetic.pixels($0, rounding: .down) } ?? 294)
     }
 
     /// Hides the window while its scene hides it, and shows it again.
@@ -230,18 +233,18 @@ final class GTKWindow {
 
     /// Shows `view` as the window's content, as it stands: an arrangement whose pages carry their header bars.
     func show(_ view: GTKView?) {
-        guard view !== content || pageFrame != nil else { return }
+        guard view !== content || pageBars != nil else { return }
         content = view
-        pageFrame = nil
+        pageBars = nil
         setContent(view?.widget)
     }
 
     /// Shows `page` in a frame of its own, whose header bar is the window's title bar.
     func show(page: GTKView?) {
-        guard page !== content || pageFrame == nil else { return }
+        guard page !== content || pageBars == nil else { return }
         content = page
-        pageFrame = page.map { GTKPageFrame(page: $0) }
-        setContent(pageFrame?.widget)
+        pageBars = page.map { GTKPageBars(page: $0) }
+        setContent(pageBars?.widget)
     }
 
     /// Lays `views` over the page, where it stands, and under the sheets, the first lowest; none takes them away.

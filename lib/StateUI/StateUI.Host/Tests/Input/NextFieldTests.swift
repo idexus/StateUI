@@ -12,8 +12,8 @@ final class NextFieldTests: XCTestCase {
         _ id: String, _ type: NodeType, next: Bool = false, enabled: Bool = true, shown: Bool = true,
         _ children: [HostPatch] = []
     ) -> HostPatch {
-        var element = HostPatch(id: .manual(id), type: type)
-        if next { element.properties[.submitLabel] = SubmitLabel.next.propValue }
+        var element = HostPatch(id: .named(id), type: type)
+        if next { element.properties[.submitLabel] = SubmitLabel.next.memberValue }
         if !enabled { element.properties[.isEnabled] = .bool(false) }
         if !shown { element.properties[.isVisible] = .bool(false) }
         if !children.isEmpty { element.children = .arranged(children) }
@@ -24,9 +24,9 @@ final class NextFieldTests: XCTestCase {
     /// field before a page of its own holding a field, and the last field.
     private func page() throws -> MountedElement {
         let page = element("page", .page, [
-            element("form", .vStack, [
+            element("form", .stack, [
                 element("name", .textField, next: true),
-                element("row", .hStack, [
+                element("row", .stack, [
                     element("off", .textField, enabled: false),
                     element("hidden", .textField, shown: false),
                     element("street", .textField, next: true),
@@ -45,31 +45,32 @@ final class NextFieldTests: XCTestCase {
 
     private let runtime = HostRuntime.still()
 
-    /// A presenter recording where it put the keyboard.
-    private final class Focusing: HostPresenter {
+    /// A toolkit recording where it put the keyboard.
+    private final class Focusing: RuntimeToolkit {
         var focused: [ElementID] = []
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
         func open(link address: String) {}
+        func turn(_ toggle: MountedElement) {}
         func focus(_ element: MountedElement) { focused.append(element.id) }
     }
 
     private func named(_ id: String, in root: MountedElement) throws -> MountedElement {
-        try XCTUnwrap(root.first(id: .manual(id)), id)
+        try XCTUnwrap(root.first(id: .named(id)), id)
     }
 
     func testTheKeyboardGoesOnToTheNextFieldInReadingOrder() throws {
         let page = try page()
-        XCTAssertEqual(NextField.after(try named("name", in: page))?.id, .manual("street"),
+        XCTAssertEqual(NextField.after(try named("name", in: page))?.id, .named("street"),
                        "a disabled field and a hidden one are passed by, and a row read in order")
-        XCTAssertEqual(NextField.after(try named("street", in: page))?.id, .manual("search"), "past what is no field")
-        XCTAssertEqual(NextField.after(try named("search", in: page))?.id, .manual("note"), "an editor is a field")
+        XCTAssertEqual(NextField.after(try named("street", in: page))?.id, .named("search"), "past what is no field")
+        XCTAssertEqual(NextField.after(try named("search", in: page))?.id, .named("note"), "an editor is a field")
     }
 
     func testAPageOfItsOwnIsNotRead() throws {
         let page = try page()
-        XCTAssertEqual(NextField.after(try named("before", in: page))?.id, .manual("last"),
+        XCTAssertEqual(NextField.after(try named("before", in: page))?.id, .named("last"),
                        "the field on a page inside is that page's")
         XCTAssertNil(NextField.after(try named("elsewhere", in: page)), "a page inside reads only itself")
     }
@@ -84,12 +85,33 @@ final class NextFieldTests: XCTestCase {
     /// says no Next leaves it where it is.
     func testASubmittedFieldHandsTheKeyboardOn() throws {
         let page = try page()
-        let presenter = Focusing()
-        runtime.presenter = presenter
+        let toolkit = Focusing()
+        runtime.toolkit = toolkit
 
         try named("name", in: page).send(.submitted, [], in: runtime)
         try named("note", in: page).send(.submitted, [], in: runtime)
 
-        XCTAssertEqual(presenter.focused, [.manual("street")])
+        XCTAssertEqual(toolkit.focused, [.named("street")])
+    }
+
+    /// A form in an arrangement's inset passes the keyboard within that arrangement.
+    func testNextReachesTheFollowingFieldInAnArrangementsInset() throws {
+        let form = element("form", .stack, [
+            element("name", .textField, next: true),
+            element("hidden", .textField, shown: false),
+            element("off", .textField, enabled: false),
+            element("street", .textField, next: true),
+        ])
+        let band = element("inset", .safeAreaInset, [element("layer", .zStack, [form])])
+        let page = element("page", .page, [element("other", .textField)])
+        let stack = element("stack", .navigationStack, [page, band])
+        runtime.tree.apply(element("window", .window, [stack]), complete: true)
+        let root = try XCTUnwrap(runtime.tree.root)
+        let toolkit = Focusing()
+        runtime.toolkit = toolkit
+
+        try named("name", in: root).send(.submitted, [], in: runtime)
+        XCTAssertEqual(toolkit.focused, [.named("street")], "the next field in the inset")
+        XCTAssertNil(NextField.after(try named("street", in: root)), "a page has its own fields")
     }
 }

@@ -8,25 +8,21 @@
 /// bar's button holding one offers behind the bar's overflow.
 /// Design: docs/design/views/controls.md#a-buttons-menu
 @_spi(Host) @MainActor public enum ButtonMenu {
-    /// How a button made from `patch` opens its menu: its menu among its children, its click heard or not, the kind
-    /// it asks.
-    public static func opening(made patch: HostPatch?) -> ButtonMenuOpening {
+    /// How a button made from `patch` opens its menu: its menu among its children, and the opening it says.
+    public static func opening(made patch: HostPatch?) -> MenuOpening {
         guard let patch, patch.type == .button else { return .none }
         let holdsMenu = if case .arranged(let children) = patch.children {
             children.contains { $0.type == .buttonMenu }
         } else {
             false
         }
-        let clicks = if case .replace(let events) = patch.events { events[.clicked] != nil } else { false }
-        let kind = patch.properties[.menuKind].flatMap(ButtonMenuKind.init(propValue:)) ?? .automatic
-        return ButtonMenuOpening(holdsMenu: holdsMenu, clicks: clicks, kind: kind)
+        return MenuOpening(holdsMenu: holdsMenu, written: patch.properties[.menuOpening])
     }
 
     /// How `button` - a button or a bar's button - opens its menu as it stands.
-    public static func opening(of button: MountedElement) -> ButtonMenuOpening {
+    public static func opening(of button: MountedElement) -> MenuOpening {
         guard button.type == .button || button.type == .toolbarButton else { return .none }
-        let kind = button.value(.menuKind).flatMap(ButtonMenuKind.init(propValue:)) ?? .automatic
-        return ButtonMenuOpening(holdsMenu: menu(of: button) != nil, clicks: button.handler(.clicked) != nil, kind: kind)
+        return MenuOpening(holdsMenu: menu(of: button) != nil, written: button.value(.menuOpening))
     }
 
     /// Whether a button made from `patch`, opening its menu by its click, shows the arrow saying so: unless the patch
@@ -40,6 +36,25 @@
         opening(of: button) == .click && button.value(.showsMenuArrow)?.bool != false
     }
 
+    /// The words a screen reader meets a split button's arrow by - its own road to the split's menu, a menu button
+    /// beside the button or an action of the button's, as a reader reaches no part of a press - the platform's word
+    /// for more; nil for a button opening its menu any other way, or holding none.
+    /// Design: docs/design/views/controls.md#a-buttons-menu
+    public static func arrowWords(for opening: MenuOpening) -> String? {
+        opening == .arrow ? CoreLink().chromeWords.more : nil
+    }
+
+    /// Whether a held press opens `element`'s context menu, as the other mouse button does: a page's button holding
+    /// one whose click is its own - plain or split - which a host whose buttons open a held menu (AppKit, GTK) opens
+    /// on a held mouse press too.
+    /// Design: docs/design/views/controls.md#a-buttons-menu
+    public static func opensContextMenuHeld(_ element: MountedElement) -> Bool {
+        guard element.type == .button, opening(of: element) != .click,
+              let slot = element.children.first(where: { $0.type == .contextMenu })
+        else { return false }
+        return !MenuEntry.entries(of: slot).isEmpty
+    }
+
     /// The entries `button`'s menu holds, in order; none for a button holding no menu.
     public static func entries(of button: MountedElement) -> [MenuEntry] {
         menu(of: button).map(MenuEntry.entries(of:)) ?? []
@@ -51,18 +66,19 @@
     }
 
     /// What a bar's button holding a menu offers behind the bar's overflow, as a submenu under its words: its own
-    /// action first where its click is its own, a line, then its menu's entries; none for a button holding no menu.
+    /// action first where its click is its own, a line, then its menu's entries; nil where it stands there as its own
+    /// item - a button holding no menu, or a menu holding nothing.
     /// Design: docs/design/host/pages.md#a-bar-buttons-menu
-    public static func inOverflow(_ button: MountedElement) -> [MenuEntry] {
+    public static func inOverflow(_ button: MountedElement) -> [MenuEntry]? {
         let entries = entries(of: button)
-        guard !entries.isEmpty, opening(of: button) != .click else { return entries }
+        guard !entries.isEmpty else { return nil }
+        guard opening(of: button) != .click else { return entries }
         return [MenuEntry.entry(of: button), .separator] + entries
     }
 
     /// A bar's item as its overflow lists it: an item, or - a button holding a menu - a submenu under its words
     /// holding what it offers there (`inOverflow`).
     public static func overflowEntry(of item: MountedElement) -> MenuEntry {
-        let offered = inOverflow(item)
-        return offered.isEmpty ? MenuEntry.entry(of: item) : MenuEntry(menu: item, entries: offered)
+        inOverflow(item).map { MenuEntry(menu: item, entries: $0) } ?? MenuEntry.entry(of: item)
     }
 }

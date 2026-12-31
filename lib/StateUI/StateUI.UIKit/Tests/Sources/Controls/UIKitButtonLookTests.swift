@@ -10,9 +10,29 @@ import XCTest
 /// A button wears what its style says, and the moment the style leaves it, it looks as a button that never wore one.
 @MainActor
 final class UIKitButtonLookTests: XCTestCase {
+    /// A button's words stand centered in it, on every line they wrap onto - its main action's filled look too; a
+    /// link's words keep the reading's start.
+    func testAButtonsWrappedWordsStandCentered() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Button("Words enough to stand on more than one line") {}.width(180).id("plain")
+                Button("Words enough to stand on more than one line") {}.role(.primary).width(180).id("primary")
+                Link("Words enough to stand on more than one line", address: "https://example.com").width(180)
+            }
+        }
+        defer { host.finish() }
+        host.layOut()
+        let buttons = host.views(UIKitButtonView.self)
+        XCTAssertEqual(buttons.count, 3)
+        for button in buttons.prefix(2) {
+            XCTAssertEqual(button.configuration?.titleAlignment, .center, "centered on every line")
+        }
+        XCTAssertNotEqual(buttons.last?.configuration?.titleAlignment, .center, "a link's words keep the reading's start")
+    }
+
     func testAButtonWhoseStyleLeavesLooksAsOneThatNeverWoreIt() throws {
         let platform = State(wrappedValue: false)
-        let host = UIKitRenderer.running { StyledButtons(platform: platform.projectedValue) }
+        let host = UIKitRuntime.running { StyledButtons(platform: platform.projectedValue) }
         defer { host.finish() }
         host.layOut()
         let buttons = host.views(UIKitButtonView.self)
@@ -39,15 +59,14 @@ final class UIKitButtonLookTests: XCTestCase {
     /// A role draws as UIKit draws it where the tree draws nothing of its own: the main action filled in the tint, a
     /// destructive one's words in the system's red; a color the tree states wins.
     func testARoleDrawsAsUIKitDrawsIt() throws {
-        let host = UIKitRenderer.running {
+        let host = UIKitRuntime.running {
             VStack {
                 Button("Save").role(.primary)
                 Button("Delete").role(.destructive)
                 Button("Erase").role(.destructive).textColor(.blue)
                 Button("Plain")
             }
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
         }
         defer { host.finish() }
         host.layOut()
@@ -65,7 +84,7 @@ final class UIKitButtonLookTests: XCTestCase {
     /// it was given, as it takes a highlight off: a look given without the radius rounds the box anew.
     func testABoxChangingItsColorKeepsItsCorners() throws {
         let lit = State(wrappedValue: true)
-        let host = UIKitRenderer.running { LitButton(lit: lit.projectedValue) }
+        let host = UIKitRuntime.running { LitButton(lit: lit.projectedValue) }
         defer { host.finish() }
         host.layOut()
         let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
@@ -84,6 +103,149 @@ final class UIKitButtonLookTests: XCTestCase {
 
         XCTAssertFalse(given.radii.isEmpty, "the color traveled")
         XCTAssertEqual(given.radii.filter { abs($0 - whole) > 0.01 }, [], "every look given with the capsule's radius")
+    }
+
+    /// A toggle's button given a background stands in it alone, on as off - the box a button given it stands in, no
+    /// gray and no tint of UIKit's own over it - its picture in the square its size says; one given none shows its
+    /// state in UIKit's own look.
+    func testAToggleButtonGivenABackgroundStandsInItAloneWhileOn() throws {
+        let (red, blue) = (Color(hex: 0xFF0000), Color(hex: 0x0000FF))
+        let host = UIKitRuntime.running {
+            VStack {
+                Button(label: { Label("Lock", icon: .lock).iconSize(24) }).background(red).shows(.iconOnly)
+                Toggle(isOn: true) { Label("Lock", icon: .lock).iconSize(24) }.kind(.button).tint(blue).background(red).shows(.iconOnly)
+                Toggle(isOn: false) { Label("Lock", icon: .lock).iconSize(24) }.kind(.button).tint(blue).background(red).shows(.iconOnly)
+                Toggle(isOn: true) { Label("Lock", icon: .lock) }.kind(.button).tint(blue).shows(.iconOnly)
+                Toggle(isOn: false) { Label("Lock", icon: .lock) }.kind(.button).tint(blue).shows(.iconOnly)
+            }
+            .alignment(horizontal: .start, vertical: .top)
+        }
+        defer { host.finish() }
+        host.layOut()
+        let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
+        let toggles = host.views(UIKitToggleButtonView.self)
+        XCTAssertEqual(toggles.count, 4)
+
+        XCTAssertEqual(Self.edge(of: toggles[0]), Self.edge(of: button), "on, the box a button given it stands in")
+        XCTAssertEqual(Self.edge(of: toggles[1]), Self.edge(of: button), "off, the same box")
+        XCTAssertNotEqual(Self.edge(of: toggles[2]), Self.edge(of: toggles[3]), "UIKit's own face shows its state")
+        XCTAssertEqual(toggles[0].configuration?.image.map { max($0.size.width, $0.size.height) }, 24, "its picture's square")
+    }
+
+    /// A toggle's button draws its picture in its words' color, as a button does - on its own face and on UIKit's.
+    func testAToggleButtonsPictureStandsInItsWordsColor() throws {
+        let green = Color(hex: 0x00FF00)
+        let host = UIKitRuntime.running {
+            VStack {
+                Toggle(isOn: false) { Label("Info", icon: .info) }.kind(.button).shows(.iconOnly).textColor(green)
+                    .background(.transparent)
+                Toggle(isOn: false) { Label("Info", icon: .info) }.kind(.button).shows(.iconOnly).textColor(green)
+            }
+            .alignment(horizontal: .start, vertical: .top)
+        }
+        defer { host.finish() }
+        host.layOut()
+        let toggles = host.views(UIKitToggleButtonView.self)
+        XCTAssertEqual(toggles.count, 2)
+
+        XCTAssertEqual(toggles.map { Self.ink(of: $0) }, [[0, 255, 0], [0, 255, 0]], "the picture in the words' green")
+    }
+
+    /// A picture in the square `.iconSize` writes is drawn as it is unsized: a symbol tinted as the button's words
+    /// are, a picture of the application's in its own colors.
+    func testASizedPictureIsDrawnAsItIsUnsized() throws {
+        let dot = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }
+        let host = UIKitRuntime.running {
+            VStack {
+                Button(label: { Label("Info", icon: .info) }).shows(.iconOnly).textColor(Color(hex: 0x00FF00))
+                Button(label: { Label("Info", icon: .info).iconSize(15) }).shows(.iconOnly).textColor(Color(hex: 0x00FF00))
+                Button(label: { Label("Dot", icon: .bytes(Array(dot))) }).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
+                Button(label: { Label("Dot", icon: .bytes(Array(dot))).iconSize(15) }).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
+            }
+            .alignment(horizontal: .start, vertical: .top)
+        }
+        defer { host.finish() }
+        host.layOut()
+        let buttons = host.views(UIKitButtonView.self)
+        XCTAssertEqual(buttons.count, 4)
+
+        XCTAssertEqual(Self.ink(of: buttons[0]), [0, 255, 0], "the probe reads a symbol's tint")
+        XCTAssertEqual(Self.ink(of: buttons[1]), [0, 255, 0], "a sized symbol tinted as the words are")
+        XCTAssertEqual(Self.ink(of: buttons[2]), [255, 0, 0], "the probe reads a picture's own colors")
+        XCTAssertEqual(Self.ink(of: buttons[3]), [255, 0, 0], "a sized picture in its own colors")
+    }
+
+    /// A platform icon in a square of a written size shows as large in a button as in an image of that size.
+    func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Button(label: { Label("Info", icon: .info).iconSize(14) }).shows(.iconOnly)
+                Image(.info).width(14).height(14)
+            }
+            .alignment(horizontal: .start, vertical: .top)
+        }
+        defer { host.finish() }
+        host.layOut()
+        let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
+        let image = try XCTUnwrap(host.views(UIKitImageView.self).first)
+
+        let (inButton, inImage) = (Self.inkExtent(of: button), Self.inkExtent(of: image))
+        XCTAssertEqual(inButton.width, inImage.width, accuracy: 1, "button \(inButton), image \(inImage)")
+        XCTAssertEqual(inButton.height, inImage.height, accuracy: 1, "button \(inButton), image \(inImage)")
+        XCTAssertGreaterThan(inImage.width, 10, "the probe reads the glyph")
+    }
+
+    /// The size, in points, of the box holding every pixel `view` draws.
+    private static func inkExtent(of view: UIView) -> CGSize {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { _ in
+            _ = view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
+        }
+        guard let cgImage = image.cgImage else { return .zero }
+        let (width, height) = (cgImage.width, cgImage.height)
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(
+            data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return .zero }
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var (left, right, top, bottom) = (width, -1, height, -1)
+        for y in 0..<height {
+            for x in 0..<width where bytes[(y * width + x) * 4 + 3] > 127 {
+                (left, right, top, bottom) = (min(left, x), max(right, x), min(top, y), max(bottom, y))
+            }
+        }
+        guard right >= left else { return .zero }
+        return CGSize(width: Double(right - left + 1) / 3, height: Double(bottom - top + 1) / 3)
+    }
+
+    /// The color most of a button's opaque pixels are drawn in, as the screen shows it: its picture where it shows
+    /// nothing else.
+    private static func ink(of button: UIView) -> [UInt8] {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(bounds: button.bounds, format: format).image { _ in
+            _ = button.drawHierarchy(in: button.bounds, afterScreenUpdates: true)
+        }
+        guard let cgImage = image.cgImage else { return [] }
+        let (width, height) = (cgImage.width, cgImage.height)
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(
+            data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return [] }
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var counts: [[UInt8]: Int] = [:]
+        for at in stride(from: 0, to: bytes.count, by: 4) where bytes[at + 3] == 255 {
+            counts[[bytes[at], bytes[at + 1], bytes[at + 2]], default: 0] += 1
+        }
+        return counts.max { $0.value < $1.value }?.key ?? []
     }
 
     /// `layer` and every layer under it.
@@ -117,8 +279,7 @@ private struct StyledButtons: View {
             Button("Save").style(platform ? .platform : nil)
             Button("Save").style(.platform)
         }
-        .horizontalAlignment(.start)
-        .verticalAlignment(.start)
+        .alignment(horizontal: .start, vertical: .top)
         .onCreated {
             application.styles = StyleSheet {
                 Style<Button>()
@@ -127,7 +288,7 @@ private struct StyledButtons: View {
                     .lineWidth(0)
                     .shape(.capsule)
                     .padding(horizontal: 30, vertical: 20)
-                    .visualState(.disabled) { $0
+                    .controlState(.disabled) { $0
                         .textColor(.gray)
                         .background(.blue)
                     }
@@ -146,8 +307,7 @@ private struct LitButton: View {
             .background(lit ? .red : .blue)
             .lineWidth(0)
             .padding(horizontal: 22, vertical: 10)
-            .horizontalAlignment(.start)
-            .verticalAlignment(.start)
+            .alignment(horizontal: .start, vertical: .top)
     }
 }
 

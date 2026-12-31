@@ -20,6 +20,7 @@ extension AppKitRegistrations {
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
             entry.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            entry.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return entry
         }, members: { entry in
             entry.applies(Self.fieldMembers, TextFieldContract.isPassword) { view, values in
@@ -32,10 +33,10 @@ extension AppKitRegistrations {
                         && words != nil,
                     placeholder: values[PlaceholderElementContract.placeholder],
                     placeholderColor: values[TextInputContract.placeholderColor]
-                        .flatMap { nsColor($0.propValue) },
+                        .flatMap { nsColor($0.memberValue) },
                     foregroundColor: values[TextColorElementContract.textColor]
-                        .flatMap { nsColor($0.propValue) } ?? .controlTextColor,
-                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.propValue),
+                        .flatMap { nsColor($0.memberValue) } ?? .controlTextColor,
+                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.memberValue),
                     font: Self.font(values),
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
@@ -43,17 +44,17 @@ extension AppKitRegistrations {
                     secure: values[TextFieldContract.isPassword] ?? false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
-                    cursorPosition: values[TextInputContract.cursorPosition],
-                    selectionLength: values[TextInputContract.selectionLength],
+                    selection: values[TextInputContract.selection],
                     writeSelection: Self.writesSelection(values))
             }
             entry.applies(Self.outlineMembers) { view, values in
                 view.setOutline(
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     lineWidth: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue)
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             entry.declares(TextInputContract.textChanged)
+            entry.declares(TextInputContract.selectionChanged)
             entry.declares(SubmitElementContract.submitted)
         })
 
@@ -62,6 +63,7 @@ extension AppKitRegistrations {
             editor.onTextChanged = { typed in
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
+            editor.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
             return editor
         }, members: { editor in
             editor.applies(Self.fieldMembers, TextEditorContract.growsWithText) { view, values in
@@ -74,28 +76,28 @@ extension AppKitRegistrations {
                         && words != nil,
                     placeholder: values[PlaceholderElementContract.placeholder],
                     placeholderColor: values[TextInputContract.placeholderColor]
-                        .flatMap { nsColor($0.propValue) },
+                        .flatMap { nsColor($0.memberValue) },
                     foregroundColor: values[TextColorElementContract.textColor]
-                        .flatMap { nsColor($0.propValue) } ?? .controlTextColor,
-                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.propValue),
+                        .flatMap { nsColor($0.memberValue) } ?? .controlTextColor,
+                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.memberValue),
                     font: Self.font(values),
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     readOnly: values[TextInputContract.isReadOnly] ?? false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
-                    cursorPosition: values[TextInputContract.cursorPosition],
-                    selectionLength: values[TextInputContract.selectionLength],
+                    selection: values[TextInputContract.selection],
                     writeSelection: Self.writesSelection(values),
                     growsWithText: values[TextEditorContract.growsWithText] == true)
             }
             editor.applies(Self.outlineMembers) { view, values in
                 view.setOutline(
-                    stroke: values[BorderElementContract.stroke]?.propValue,
+                    stroke: values[BorderElementContract.stroke]?.memberValue,
                     lineWidth: values[BorderElementContract.lineWidth],
-                    shape: values[BorderElementContract.shape]?.propValue)
+                    shape: values[BorderElementContract.shape]?.memberValue)
             }
             editor.declares(TextInputContract.textChanged)
+            editor.declares(TextInputContract.selectionChanged)
         })
 
         registry.add(SearchFieldContract.self, create: { reports in
@@ -104,35 +106,58 @@ extension AppKitRegistrations {
                 reports.report(TextElementContract.text, typed, as: TextInputContract.textChanged)
             }
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
-            return search
+            search.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
+            return AppKitControlHolder(search)
         }, members: { search in
-            search.applies(Self.fieldMembers) { view, values in
-                let words = Self.words(values)
-                view.textCase = values[TextualElementContract.textCase]
-
-                view.apply(
-                    text: words,
-                    writeText: (values.changed(TextElementContract.text) || values.changed(TextualElementContract.textCase))
-                        && words != nil,
-                    placeholder: values[PlaceholderElementContract.placeholder],
-                    placeholderColor: values[TextInputContract.placeholderColor]
-                        .flatMap { nsColor($0.propValue) },
-                    foregroundColor: values[TextColorElementContract.textColor]
-                        .flatMap { nsColor($0.propValue) } ?? .controlTextColor,
-                    backgroundColor: paintedColor(values[BackgroundElementContract.background]?.propValue),
-                    font: Self.font(values),
-                    horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
-                    enabled: values[EnabledElementContract.isEnabled] ?? true,
-                    readOnly: values[TextInputContract.isReadOnly] ?? false,
-                    maximumLength: values[TextInputContract.maximumLength],
-                    traits: InputTraits(values),
-                    cursorPosition: values[TextInputContract.cursorPosition],
-                    selectionLength: values[TextInputContract.selectionLength],
-                    writeSelection: Self.writesSelection(values))
+            search.applies(Self.fieldMembers) { held, values in Self.dressSearch(held.control, values) }
+            search.property(TextFieldElementContract.showsClearButton) { held, shows in
+                held.control.setShowsClearButton(shows != false)
             }
             search.declares(TextInputContract.textChanged)
+            search.declares(TextInputContract.selectionChanged)
             search.declares(SubmitElementContract.submitted)
         })
+
+        // The page's search on its bar is the same field, wearing its text, placeholder and being enabled; the
+        // toolbar stands it as its search item. What is typed lands on its state, heard by no event.
+        registry.add(ToolbarSearchFieldContract.self, create: { reports in
+            let search = AppKitSearchFieldView()
+            search.onTextChanged = { typed in reports.report(TextElementContract.text, typed) }
+            search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
+            return search
+        }, members: { search in
+            search.applies(Self.barSearchMembers, apply: Self.dressSearch)
+            search.declares(SubmitElementContract.submitted)
+        })
+    }
+
+    /// What the page's search on its bar takes.
+    private static let barSearchMembers = PropertyList(
+        TextElementContract.text, PlaceholderElementContract.placeholder, EnabledElementContract.isEnabled)
+
+    /// A search field dressed as `values` say - a member its element does not wear reads as none.
+    private static func dressSearch<Realized: ElementContract>(_ view: AppKitSearchFieldView, _ values: ElementValues<Realized>) {
+        let words = Self.words(values)
+        view.textCase = values[TextualElementContract.textCase]
+
+        view.apply(
+            text: words,
+            writeText: (values.changed(TextElementContract.text) || values.changed(TextualElementContract.textCase))
+                && words != nil,
+            placeholder: values[PlaceholderElementContract.placeholder],
+            placeholderColor: values[TextInputContract.placeholderColor]
+                .flatMap { nsColor($0.memberValue) },
+            foregroundColor: values[TextColorElementContract.textColor]
+                .flatMap { nsColor($0.memberValue) } ?? .controlTextColor,
+            backgroundColor: paintedColor(values[BackgroundElementContract.background]?.memberValue),
+            font: Self.font(values),
+            horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
+            enabled: values[EnabledElementContract.isEnabled] ?? true,
+            readOnly: values[TextInputContract.isReadOnly] ?? false,
+            maximumLength: values[TextInputContract.maximumLength],
+            traits: InputTraits(values),
+            selection: values[TextInputContract.selection],
+            writeSelection: Self.writesSelection(values))
     }
 
     /// A field's outline and the shape its ground and outline follow.
@@ -144,18 +169,17 @@ extension AppKitRegistrations {
         TextElementContract.text, TextualElementContract.textCase, PlaceholderElementContract.placeholder,
         TextInputContract.placeholderColor, TextColorElementContract.textColor, BackgroundElementContract.background,
         FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
-        FontElementContract.fontWeight, FontElementContract.textStyle,
+        FontElementContract.fontWeight, FontElementContract.textRole,
         TextAlignmentElementContract.horizontalTextAlignment, EnabledElementContract.isEnabled,
         TextInputContract.isReadOnly, TextInputContract.maximumLength, TextInputContract.isSpellCheckEnabled,
-        TextInputContract.isTextPredictionEnabled, TextInputContract.inputPurpose, TextInputContract.cursorPosition,
-        TextInputContract.selectionLength)
+        TextInputContract.isTextPredictionEnabled, TextInputContract.inputPurpose, TextInputContract.selection)
 
     /// The caret moves only where the tree moved it, never because something
     /// else about the field changed.
     private static func writesSelection<Realized: ElementContract>(
         _ values: ElementValues<Realized>
     ) -> Bool {
-        values.changed(TextInputContract.cursorPosition) || values.changed(TextInputContract.selectionLength)
+        values.changed(TextInputContract.selection)
     }
 }
 

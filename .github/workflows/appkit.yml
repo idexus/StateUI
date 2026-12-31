@@ -33,3 +33,11 @@ jobs:
         run: swift --version
       - name: AppKit host tests, every verdict held, then the API records
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite host:appkit
+
+      - uses: ./.github/actions/resvg
+      - name: Build Aura, Notes and PackLight
+        run: |
+          set -eu
+          for app in Aura Notes PackLight; do
+            swift run --quiet --package-path tools/StateUI.CLI stateui build --project "apps/$app" --host appkit
+          done

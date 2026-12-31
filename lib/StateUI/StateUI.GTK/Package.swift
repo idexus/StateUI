@@ -24,7 +24,7 @@ let package = Package(
         .systemLibrary(name: "CStateUISoup", path: "Sources/CStateUISoup", pkgConfig: "libsoup-3.0"),
         .target(
             name: "StateUIGTK",
-            dependencies: ["CStateUIGTK", "CStateUISoup", .product(name: "StateUI", package: "StateUIRoot"),
+            dependencies: ["CStateUIGTK", "CStateUISoup", .product(name: "StateUIFoundation", package: "StateUIRoot"), .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost")],
             path: "Sources/StateUIGTK",
             swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]

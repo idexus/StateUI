@@ -8,7 +8,8 @@ the packages, what crosses between them, and where each part of the work runs.
 ## The packages
 
 ```text
-  apps/<App>                              one Swift package per application
+  apps/<App>                              the application's Swift package;
+                                          each head beneath it a package of its own
     Sources/                              views, @State, handlers, engines
     Platforms/AppKit                      the AppKit head: an executable
     Platforms/UIKit                       the UIKit head: an application bundle
@@ -19,7 +20,7 @@ the packages, what crosses between them, and where each part of the work runs.
         |
         |  depends on
         v
-  StateUI  (lib/StateUI/Core; no Foundation; every platform)
+  StateUI  (lib/StateUI/Core; `Date` alone of Foundation; every platform)
     Sources/Views, Types, Contracts       what an application writes with
     Sources/Core                          state, keys, diffing, cycles, the typed boundary
         |
@@ -65,34 +66,85 @@ links no library dynamically. Code in the platform's own language - Java
 through JNI, C++/WinRT behind a C ABI, JavaScript in the page - relays calls
 beneath the host and holds no StateUI logic.
 
-## One change, end to end
-
-```text
-  the user taps a button              the user drags a slider
-        |                                   |
-        v                                   v
-  handler on MainActor                report through CoreLink
-  writes @State                       lands on the state, no rebuild
-        |                                   |
-        +-----------------+-----------------+
-                          |
-          a body read it  |  a control is bound to it
-          (path 1)        |  (path 2)
-                          v
-  render: rebuild the bodies that read it, diff by key -> HostPatch
-  cycle:  engines and conversions -> the bound states' changes
-                          |
-                          v
-  host: PatchIntake applies the patch; StateChannels carry the bound values;
-        Animator animates both; one walk of the tree sets native properties
-                          |
-                          v
-                   native views on screen
-```
-
 The core owns state, keys, diffing, the timing laws and the engines. The host
 owns native objects, their lifetime, input, layout integration and the display
-frame, and never computes again what the core decides.
+frame, and never computes again what the core decides. What happens between a
+write and a frame is drawn in [the model](../internals/architecture.md#one-change-end-to-end).
+
+## A moving value has three owners
+
+```text
+  Core           State.Storage     the destination, the law it travels under,
+                                   what refuses a value, what derives from it
+  StateUIHost    StateChannels     a bound state's value on this frame, its
+                 Animator          speed and its runs; a described property's
+                 DescribedMotions  and a child's place on the way
+                 TravelingLayouts
+  a host         NativeElement     the toolkit's property set to the frame's
+                                   result
+```
+
+A state's value is the destination ([channels](core/channels.md)): nothing in
+the core animates a bound state toward it, and what the core knows of where it
+stands is what the host layer reported on its last frame. The host layer owns
+that standing value, its speed and the runs carrying it
+([motion in the runtime](host/motion.md)), with one clock and one animator, so
+a hand-wound clock reproduces every frame and every host draws the same one. A
+host only applies.
+
+The trap is a second owner of where a value stands. A control keeping its own
+copy of an animated value, or a native animation left to run beside the
+channel, drifts from the channel within a frame, and two controls tied to one
+state then stand in two places.
+
+What [always holds](../internals/architecture.md#what-always-holds) for a
+moving value is kept where its rule lives, each by tests of its own:
+
+```text
+  one value              State.Storage holds the destination; a frame's report
+                         moves the image's standing lanes, never the value
+                         (AnimatedStateTests, StateTests)
+  one sample             StateChannels: one channel a state, one animator;
+                         CarriedImage.sample is the host's last report, whole
+                         (StateChannelsTests, ChannelLifetimeTests)
+  nothing starts         a binding's getters make no image; a channel is counted
+  by being named         by consumers and settled once a walk
+                         (ChannelLifetimeTests, ConversionGraphTests)
+  destinations in        ConversionGraph settles by the sources' target
+                         revisions; a conversion's arithmetic is refused a
+                         state it was not handed (ConversionGraphTests,
+                         ConversionCycleTests)
+  watching changes       PresentationWatch is a reader set of its own; a
+  nothing                reading is booked on the frame's time
+                         (PresentationEngineTests, StateTests). A frame read
+                         writes no transition, lane or arrangement: the host
+                         layer makes both rectangles of the host's one report
+                         (MotionTests, TwoRectanglesTests)
+  one way onto a         A place has one animation (AnimationTarget.placed):
+  place                  a body's spring is that animation, and an element
+                         running a layout program moves its children by its
+                         own presentation alone - a custom layout's view is
+                         no body a second time inside its holder
+                         (TravelingLayoutsTests, ProgramBodiesTests,
+                         MountedTreeTests)
+  one result             MotionRun ends once; a channel's generation and a
+                         run's number keep an old one from a new
+                         (MotionRunTests, EngineMotionTests)
+  one clock              DisplayCycle's frame time is the board's; reduced
+                         motion lands above every animator
+                         (DisplayCycleTests, TestClockTests, WoundSequenceTests)
+```
+
+Two movements are worked out by the application's own code. A state an
+`engine(animating:)` is mounted for is animated by that engine of the
+application, which writes each frame's value and speed, and the host wears
+them as they come ([channels](core/channels.md#who-animates-it)). A placement
+layout's places are its arithmetic's, which the host layer asks in its own
+frame, where the parameters' channel shows them
+([custom layout](views/layout.md#the-run),
+[asked in the host's frame](host/layout.md#asked-in-the-hosts-frame)); how
+its views come onto the places it answers is the host layer's
+([bodies](host/layout.md#bodies)).
 
 ## Threads
 
@@ -126,7 +178,7 @@ The graph remains the public surface's filter, so private and SPI projections
 stay out. `APISurfaceTests` compares the
 module with the record, so a change to the public API stands in its commit's
 diff as lines added and taken away, and passes only once
-`STATEUI_UPDATE_EXPORTS=1` has written it. `@_spi(Host)` declarations are the
+`stateui repo api record` has written it. `@_spi(Host)` declarations are the
 hosts' and stay out; documentation changes nothing there.
 
 Compiled fixtures prove that changing a setter's access, a projection or actor
@@ -135,16 +187,20 @@ reported facts can be read, while application-owned settings lend writable
 bindings. Both use the compiler and module under test, with no handwritten
 projection inventory in the exporter.
 
-The record holds StateUI's declarations and each type's conformances. A
-member another module's protocol lends a StateUI type - `!=` from `Equatable`,
-`hashValue`, a set's `union(_:)`, an integer's `init(bigEndian:)` once StateUI
-extends `Int` - is that module's: the record leaves it out and says the
-conformance that brings it, `swift.conformance Icon: Swift.Hashable`. What the
-standard library lends changes with the toolchain - Windows' extractor alone
-loads the regex parser, whose members reach every describable type - while a
-conformance is StateUI's word. Every type is `Copyable` and `Escapable` unless
-it says otherwise, so those stay out, and an extended type of another module
-lists only the StateUI protocols it takes.
+The symbol graph uses `-skip-synthesized-members`. Each declaration appears
+once on its owner. A protocol extension can lend a method to dozens of controls,
+but the record gives its overloads on the protocol and the conformances on
+each type. A method declared by the concrete type still appears on that type.
+The fixtures check that both overloads survive and a conformer adds no copies.
+The compiler digest supplies property wrapper projections independently.
+
+`RecordedMethods` joins a control's declared methods with those of the protocols
+it adopts for the tests that compare placed items and controls. These tests
+check the receivers required by conditional extensions. A style, for example,
+can take a fixed text color without offering the binding overload restricted
+to visual elements. The record leaves out implicit `Copyable` and `Escapable`
+conformances. For types extended from other modules it records only the StateUI
+protocols they adopt.
 
 The record is the same on every system. The extractor is the one of the
 toolchain that built the module - beside `swift` on PATH, else Xcode's, whose
@@ -160,20 +216,24 @@ element of the application's own, a value a state carries, the application's
 own acts and events: a contract and its members, a node and what is written
 on it by member (`setValue`, `onEvent`, `onHostEvent`, `modified`, `node`), the
 values a host is handed, a value's conversions and wire codes (`rawValue`,
-`list(from:)`), what a kept value is handed to the store as, what a contract
+`list(from:)`), its coding witnesses for Swift's encoders and decoders,
+what a kept value is handed to the store as, what a contract
 declares of its element (`nodeType`, `layer`, `tiers`, `members`),
 `application.call` and `HostEvents` - so the application's file names no
-`PropValue` and no existential but the key paths the language asks for. A
+`MemberValue` and no existential but the key paths the language asks for. A
 protocol a control and its style wear - a control's
 `…Properties`, a tier's `…Element` - stands there as a declaration and as each
 conformance to it, while its members, the modifiers, are the application's.
 `APISurfaceTests` keeps the two lists, `extendingTypes` and `extendingMembers`,
 and every line goes to exactly one file. A type of the application's file is
 one an application meets: one it writes itself - a protocol it adopts, an
-object it makes, a view, a scene, an error it catches, a namespace it calls, a
-contract - or one another of its declarations names. A value only a contract's
-member, a host or the store takes - a corner radius, a keyboard shortcut, a
-web view's source - is the extending file's. Both are frozen alike at 1.0: an
+object it makes, an editable value it constructs in a compiled interface
+handbook example, a view, a scene, an error it catches, a namespace it calls, a
+contract - or one another of its declarations names, as a sample key names the
+corner radius it reads. A value only a contract's member, a host or the store
+takes - a keyboard shortcut, a web view's source - is the extending file's. A
+member's line says the constraints of the extension declaring it, beyond what
+its type requires of itself: who it stands on is part of the surface. Both are frozen alike at 1.0: an
 application's own control is an extension of the protocol every library
 control wears, so the plumbing stays on the views and the second file names
 it. The handbook's [Extending StateUI](../interface/extending.md) teaches it.
@@ -205,5 +265,6 @@ every record, the hosts' included.
 - [Glossary](glossary.md): StateUI's words and the common term for each.
 - [The runtime](host/runtime.md): a host's elements, one frame, one turn and a
   user's change, drawn.
-- [Motion in the runtime](host/motion.md) and [patches in the
-  runtime](host/patches.md): the reasons behind the host layer's elements.
+- [Motion in the runtime](host/motion.md), [the hand over a
+  value](host/interaction.md) and [patches in the runtime](host/patches.md):
+  the reasons behind the host layer's elements.

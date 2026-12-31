@@ -9,8 +9,8 @@ tests reads a project the same way.
 
 A command's target is the nearest application up from the folder it is run in:
 a folder holding its `stateui.json` beside its `Package.swift`. Its hosts are
-its heads - a `main.swift` in `Platforms/<Host>`, or Android's Gradle build in
-`Platforms/Android`. A library's manifest or a host's test package holds no
+its heads - each a package of its own, `Platforms/<Host>/Package.swift`. A
+library's manifest or a host's test package holds no
 `stateui.json`, so it is no target. Outside any application, the target is the
 workspace - the nearest `stateui-workspace.json` up - with every application it
 lists.
@@ -95,7 +95,7 @@ without rewriting the rest. An application inside a workspace stands in it.
 `remotes` declares the machines the workspace's applications are worked on
 ([Machines a project declares](service.md#machines-a-project-declares)); an
 application of a workspace declaring its own is refused.
-The repository is a workspace of Gallery and HelloWorld.
+The [repository workspace](../../../stateui-workspace.json) lists the example applications.
 
 The file is JSON: a user's static configuration that the tool reads and also
 writes. A Swift description would be a program to compile and run before the
@@ -141,12 +141,21 @@ own, `Platforms/<Host>`, which enables its host's trait on it. So a
 description of the application is the same whatever is built, and the hosts
 an application has are its heads' packages.
 
+SwiftPM holds a scratch folder for as long as it builds or tests in it, and
+whoever asks it about that package meanwhile waits - a minute and more beside
+a test run. So the reader asks for the description in a scratch folder of its
+own, `<package>/.build/describe`: the description needs nothing a build
+made, and reading a project never waits for one.
+
 ## A checkout
 
 A StateUI checkout is a folder holding the library's `Package.swift`, its
 heads' package (`lib/StateUI.Head`) and the starter (`apps/HelloWorld`) - a
 clone of the repository or of a release. The checkout an application builds
-with is the dependency SwiftPM resolves to one.
+with is the dependency SwiftPM resolves to one, and every library the tool is
+handed - a new application's, a workspace's, a release cloned - must be one
+(`Checkout.library(at:)`). A folder whose test manifest says it is the
+repository is a checkout for its tests alone (`Checkout(at:)`), never a library.
 
 Its release is the library's own, `ApplicationInfo.libraryVersion`, the
 release's one home. Where the checkout is a Git working tree, Git says the
@@ -171,9 +180,10 @@ The application is written beside its place, in a hidden folder, and moved
 into it whole: a refusal or a failure leaves nothing behind. Its manifest names
 the checkout by the path from the application, written from both folders' real
 paths, as SwiftPM resolves them - `../..` in a checkout's own `apps/`, so moving
-a whole workspace keeps every path. The checkout is the one named, else the
-workspace's `library`, else the checkout the folder stands in; the workspace
-lists the new application.
+a whole workspace keeps every path. The checkout is the workspace's `library`,
+else the one named, else the checkout the folder stands in; the workspace lists
+the new application. A workspace has one library: a checkout named in it that
+is not its library is refused, pointing at the workspace's library change.
 
 On macOS `URL.resolvingSymlinksInPath` leaves `/private` off a temporary
 folder's path while SwiftPM keeps it, so a path from it would climb one folder
@@ -181,14 +191,23 @@ short; real paths come from `realpath` (`RealPath`). On Windows a checkout on
 another drive than the application has no path from it: the manifest names it
 whole, `D:/a/StateUI`.
 
+## A new component
+
+`stateui new TrailKit --kind component` starts from the checkout's tested
+CapacityKit manifest. Its two package paths share the checkout prefix, so
+the same path rewrite covers both. The CLI writes a view, a client test
+and a README into a staging directory and publishes the package in one move.
+The package follows the workspace library and stays outside the applications
+list. Test discovery includes packages in `lib/Extensions`.
+
 ## A new workspace
 
 `stateui workspace create <name>` makes a workspace's folder - its name
 letters, digits, dots, hyphens and underscores, as every build tool takes a
 path - with its `stateui-workspace.json`, a `.gitignore` for what builds and
-tools write, and the library: a checkout on this machine, named by the path
-from the workspace, or a release cloned into the workspace's `StateUI/`, which
-Git then leaves out. Like an application, it is written beside its place and
+tools write, the StateUI section of its `AGENTS.md`, and the library: a
+checkout on this machine, named by the path from the workspace, or a release
+cloned into the workspace's `StateUI/`, which Git then leaves out. Like an application, it is written beside its place and
 moved into it whole. A first application made with it is listed at once.
 
 ## A library changed
@@ -202,15 +221,61 @@ checkout its manifest names from then on, by the path from it; in a
 workspace, a checkout or a release cloned into its `StateUI/`, which each
 listed application's manifest names, then the workspace's file. A release is a
 workspace's alone - its clone serves every application listed - so an
-application asking for one is refused. Every manifest is read before any is
+application asking for one is refused, and an application a workspace lists
+takes no checkout of its own. Every manifest is read before any is
 written; one naming its checkout in another form is refused by its file, and
 nothing changes. A release replaces the workspace's clone only where the clone
-holds no changes of its own.
+holds no changes of its own. It is cloned beside it and takes its place, the
+replaced clone kept aside until every manifest and the guide are written: a
+refusal after the clone - a guide whose markers do not pair - puts it back, and
+the workspace builds with what it did.
 
 The paths stay in each manifest because SwiftPM caches a manifest by its own
 text: a manifest reading a path from another file would go on resolving the
 checkout it read before. The workspace file declares the library its new
 applications take; the tool writes the manifests from it.
+
+## The StateUI section
+
+A project's `AGENTS.md` holds a section the tool writes between
+`<!-- stateui:begin -->` and `<!-- stateui:end -->` (`AuthorInstructions`):
+the version of the library, where its handbook stands, how to check a call
+against it, and how the code is written - for a person or another agent to
+join at any line, reviewed or not: readable, in the library's way, the
+library's own API doing the work, and nothing kept in a conversation, since
+whoever joins - to review, to add the next feature - starts from the files
+alone and works by the same steps. The section is read in every session, so
+it names no page of the project's `docs/`: a new project has none, and a
+page named there is a page an agent makes on the first day. One line gives
+the two conditions - work that outlasts a session, a choice hard to undo -
+and sends to [As the project grows](../../authoring/README.md#as-the-project-grows),
+where the handbook says what is written then.
+The project owns its documentation. The tool leaves `docs/` alone both at
+creation and when the library changes.
+
+The section directs an application's agent to record a gap or defect in
+`stateui-suggestions.md` in the project's folder, weighed against
+`docs/concepts/why.md`, for a person to decide on. The agent leaves StateUI
+itself alone. A group of applications shares one section in the
+`AGENTS.md` beside its `stateui-workspace.json`, made with the workspace, and
+an application made in it has none of its own. An application standing alone
+has its own, made with it. A library changed rewrites only the section, and
+only where both markers stand: a workspace's as its library changes, an
+application's as its own does - an application a workspace lists builds with
+the workspace's library, so its own checkout is refused.
+
+The [choice of workflow](../../authoring/choosing-your-own-workflow.md)
+lives in the managed section itself. A section turned off keeps the
+library's facts and none of the guide's rules: how to learn which StateUI
+the project builds with, how to look up a name, how to run a test. It names
+no version and no path, so a change of library has nothing in it to renew.
+On refresh, `AuthorInstructions` checks the marker pair first. It leaves a
+section containing `<!-- stateui:authoring=off -->` intact. Only the text
+between the markers counts, so a mention in the author's own instructions
+has no effect.
+An explicit choice replaces the section or creates a missing file. A refresh
+skips a missing file, an unmarked file or a symbolic link. A malformed pair
+stops the change before any manifest is rewritten.
 
 ## A name checked
 
@@ -225,8 +290,10 @@ when the folder changed in between.
 
 A release is a tag of three numbers on StateUI's repository - `stateui releases
 list` reads them with `git ls-remote`, newest first - cloned at its tag with its
-tree alone. The tool builds with 0.5.0 and newer: the first release whose
-checkout holds the library's heads and HelloWorld. An older one is refused
-before anything is cloned. A release is cloned, not named by URL, since SwiftPM
-cannot depend on a package in a subfolder of a remote repository, as a head's
-host and the testing package stand.
+tree alone. The tool builds with 0.9.0 and newer: before 1.0 a tool builds its
+own release alone, whose test manifest, WinUI relay header (`Projection.h`) and
+authoring guide (`docs/authoring/README.md`) it reads - the editor's floor too
+(`stateui.minimumRelease`). An older one is refused before anything is cloned.
+A release is cloned, not named by URL, since SwiftPM cannot depend on a package
+in a subfolder of a remote repository, as a head's host and the testing package
+stand.

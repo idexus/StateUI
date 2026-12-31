@@ -23,6 +23,14 @@ the ones it sets - an operation hands a program exactly the environment it
 decided, and a variable this tool inherited reaches no program that was not
 meant to see it.
 
+A captured program reads the request's input, `ProcessRequest.input`, then
+its end; a request with none gives it its end at once - no input is an empty
+one, written and ended, on every platform alike: left to the system, Windows
+hands such a program a standard input it may not read, and one reading it
+falls. Text that a shell
+between the tool and the program would read - a line with `$PATH` sent
+through `prlctl exec` - travels as input, never as an argument.
+
 ## A program and everything it started
 
 A captured program starts as the leader of a session of its own; on Windows,
@@ -36,8 +44,13 @@ the grace period passes (5 s unless asked)
 every process of the session still running       SIGKILL
 ```
 
-On Windows the program is asked to close, then the job ends. The run returns
-once they are gone, its outcome saying why it was stopped.
+On Windows the program is asked to close, then the job ends. The library's
+own stop ends as soon as the program is gone, so a program that leaves at
+once would leave behind what it started and what heard no request - a test
+runner with a window, once SwiftPM's test run has left: the tool ends the job
+itself, as the program's output ends and the program is gone or its grace
+period has passed (`ProcessRunner`). The run returns once they are gone, its
+outcome saying why it was stopped.
 
 The session, not the process group, is what holds a program's descendants. A
 program may start its children in process groups of their own - Foundation's
@@ -66,8 +79,8 @@ both, and stopping it reaches the program alone.
 
 A captured program's two streams are read at once, as they come, so a program
 filling both never blocks on the one not read. Each is cut into lines at a
-line feed, a carriage return before it dropped; bytes that are not UTF-8 read
-as U+FFFD.
+line feed. Trailing carriage returns go with it, including a CRLF translated
+a second time. Invalid UTF-8 reads as U+FFFD.
 
 A line longer than 64 KiB comes in pieces, each cut where a character ends.
 A program writing one long line - a minified document, a long command -

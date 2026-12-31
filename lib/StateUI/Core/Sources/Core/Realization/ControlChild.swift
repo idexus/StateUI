@@ -18,15 +18,12 @@ public struct ControlChild<Child: ElementContract>: Hashable {
     /// - Parameter property: the member, written with its contract.
     /// - Returns: the value, or nil.
     @MainActor
-    public func value<Owner: WornContract, Value: HostRepresentable>(_ property: ElementProperty<Owner, Value>) -> Value? {
-        guard Child.wears(Owner.self) else {
-            complain("\(Child.name) was read for `\(Owner.name).\(property.name)`, and \(Child.name) wears no "
-                + "\(Owner.name): nothing was read.")
-            return nil
-        }
-
+    public func value<Owner: WornContract, Value: HostRepresentable>(
+        _ property: ElementProperty<Owner, Value>
+    ) -> Value? {
+        guard WornMembers.takes(Child.self, property) else { return nil }
         guard let value = source.read(property.token) else { return nil }
-        return Value(propValue: value)
+        return Value(memberValue: value)
     }
 
     /// What the child's events and the user's values on it leave through.

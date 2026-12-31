@@ -1,16 +1,8 @@
-# revision 4.2
-Grid.clipsContent: ✅
-Grid.ignoresSafeArea: – A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.
-Grid.letsInputThrough: ✅
-HStack.clipsContent: ✅
-HStack.ignoresSafeArea: – A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.
-HStack.letsInputThrough: ✅
-MotionLayout.clipsContent: ✅
-MotionLayout.ignoresSafeArea: – A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.
-MotionLayout.letsInputThrough: ✅
-VStack.clipsContent: ✅
-VStack.ignoresSafeArea: – A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.
-VStack.letsInputThrough: ✅
-ZStack.clipsContent: ✅
-ZStack.ignoresSafeArea: – A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.
-ZStack.letsInputThrough: ✅
+# revision 35.2
+Layout: ✅
+Layout.itemDismissed: ✅
+Layout.itemDragUpdated: ✅
+Layout.layout: ✅
+Layout.mirrorsRightToLeft: ✅
+Layout.parameters: ✅
+Layout.settled: ✅

@@ -18,8 +18,8 @@ final class UIKitStepperView: UIStepper {
         super.init(frame: .zero)
         addAction(UIAction { [weak self] _ in
             guard let self else { return }
-            // A step lands on its decimals (`ValueArithmetic.landed`).
-            let landed = ValueArithmetic.landed(value, from: shown, step: stepValue)
+            // A step lands on its decimals (`RangeArithmetic.landed`).
+            let landed = RangeArithmetic.landed(value, from: shown, step: stepValue)
             value = landed
             shown = landed
             onValueChanged?(landed)
@@ -31,10 +31,10 @@ final class UIKitStepperView: UIStepper {
         fatalError("UIKitStepperView is made in code")
     }
 
-    /// The range, its lower end first, a step that moves (`ValueArithmetic`), and the value where the tree wrote one.
+    /// The range, its lower end first, a step that moves (`RangeArithmetic`), and the value where the tree wrote one.
     func apply(value: Double?, minimum: Double, maximum: Double, step: Double) {
-        (minimumValue, maximumValue) = ValueArithmetic.range(minimum, maximum)
-        stepValue = ValueArithmetic.step(step)
+        (minimumValue, maximumValue) = RangeArithmetic.range(minimum, maximum)
+        stepValue = RangeArithmetic.step(step)
         if let value { self.value = value }
         shown = self.value
     }

@@ -21,6 +21,7 @@ let package = Package(
         .target(
             name: "StateUIAndroidTests",
             dependencies: [
+                .product(name: "StateUIFoundation", package: "StateUIRoot"),
                 .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIAndroid", package: "StateUIAndroid"),
                 .product(name: "StateUIHost", package: "StateUIHost"),

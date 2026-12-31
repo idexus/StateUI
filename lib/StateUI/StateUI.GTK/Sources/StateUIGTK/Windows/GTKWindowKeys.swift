@@ -7,11 +7,11 @@ import CStateUIGTK
 
 /// A window's keys before the widget holding the focus has them: a key controller on the window in the capture
 /// phase, which asks `onPressed` whether a view takes the key (`KeyPresses`) and stops it where one does.
-/// Design: docs/design/types/keyboard.md#a-views-keys
+/// Design: docs/design/types/keyboard.md#a-fields-keys
 @MainActor
 final class GTKWindowKeys {
-    /// What a pressed key does; whether a view took it.
-    var onPressed: ((KeyboardShortcut) -> Bool)?
+    /// What a pressed key does, nil for one StateUI names none of; whether a view took it.
+    var onPressed: ((KeyboardShortcut?) -> Bool)?
 
     private let number: Int64
 
@@ -26,7 +26,7 @@ final class GTKWindowKeys {
         }
         gtk_widget_add_controller(widget, keys)
         Self.pressed.hold({ [weak self] keyval, modifiers in
-            GTKKeys.shortcut(keyval: keyval, modifiers: modifiers).map { self?.onPressed?($0) == true } ?? false
+            self?.onPressed?(GTKShortcuts.shortcut(keyval: keyval, modifiers: modifiers)) == true
         }, as: number)
     }
 
@@ -40,5 +40,5 @@ final class GTKWindowKeys {
     }
 
     /// Each window's keys, by the number its controller's signal carries.
-    private static let pressed = Numbered<(guint, GdkModifierType) -> Bool>()
+    private static let pressed = NumberedTable<(guint, GdkModifierType) -> Bool>()
 }

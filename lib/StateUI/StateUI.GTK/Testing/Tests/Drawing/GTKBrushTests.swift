@@ -23,7 +23,7 @@ final class GTKBrushTests: XCTestCase {
     /// middle is red.
     func testARadialGradientIsACircleOnABoxNotSquare() {
         onUIThread {
-            let host = GTKRenderer.running {
+            let host = GTKRuntime.running {
                 VStack {
                     ZStack {}.background(circle).width(200).height(100)
                     Rectangle()
@@ -36,8 +36,7 @@ final class GTKBrushTests: XCTestCase {
                         .width(100)
                         .height(200)
                 }
-                .horizontalAlignment(.start)
-                .verticalAlignment(.start)
+                .alignment(horizontal: .start, vertical: .top)
             }
             let boxes = host.views(GTKZStackView.self)
             let shapes = host.views(GTKShapeView.self)
