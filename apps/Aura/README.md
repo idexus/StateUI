@@ -37,6 +37,11 @@ the week. Moving the hour window or selecting a day stops playback.
   intervals. Tests also check the 15-minute refresh boundary without waiting
   for real time. The test target owns all fixture data.
 
-Weather and location search are provided by [Open-Meteo](https://open-meteo.com/).
-The app sends city queries to its geocoding service and coordinates to its
-forecast service.
+[Open-Meteo](https://open-meteo.com/) provides weather forecasts and city
+search. City data comes from [GeoNames](https://www.geonames.org/).
+The data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Aura rounds temperatures and converts Celsius to Fahrenheit when requested.
+Before deploying a copy, check [Open-Meteo’s API terms](https://open-meteo.com/en/terms)
+and [usage limits](https://open-meteo.com/en/pricing).
+Aura sends city queries to the Open-Meteo geocoding service and coordinates
+to its forecast service.

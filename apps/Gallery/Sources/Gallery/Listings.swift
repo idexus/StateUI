@@ -6562,6 +6562,17 @@ enum Listings {
                     .accessibilityIdentifier("httpRequest.said")
                     .font(.size(17))
                     .textAlignment(horizontal: .center)
+
+                VStack {
+                    Link("Weather by Open-Meteo", address: "https://open-meteo.com/")
+                        .accessibilityIdentifier("httpRequest.source")
+                        .font(.size(12))
+                    Link("CC BY 4.0", address: "https://creativecommons.org/licenses/by/4.0/")
+                        .accessibilityIdentifier("httpRequest.license")
+                        .font(.size(12))
+                }
+                .spacing(4)
+                .alignment(horizontal: .center)
             }
             .spacing(12)
         }

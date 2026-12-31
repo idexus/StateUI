@@ -748,6 +748,22 @@ final class NativeProjectTests: XCTestCase {
         }
     }
 
+    func testPublishedWebAppsHaveDistinctIconsRelativeToTheirPages() throws {
+        var icons = Set<Data>()
+        for name in ["Gallery", "Aura", "PackLight"] {
+            let app = SourceTree.repository.appendingPathComponent("apps/\(name)")
+            let head = app.appendingPathComponent("Platforms/Web/Page/head.html")
+            let html = try String(contentsOf: head, encoding: .utf8)
+            let links = html.matches(of: /<link\b[^>]*\brel="icon"[^>]*>/)
+            XCTAssertEqual(links.count, 1, name)
+            guard let tag = links.first else { continue }
+            let href = try XCTUnwrap(tag.output.firstMatch(of: /href="\.\/(Images\/[\w.-]+)"/), name)
+            let icon = try Data(contentsOf: app.appendingPathComponent("Resources/\(href.1)"))
+            XCTAssertFalse(icon.isEmpty, name)
+            XCTAssertTrue(icons.insert(icon).inserted, "\(name) shares another demo's tab icon")
+        }
+    }
+
     /// Every Android head shows the application's icon: the launcher's adaptive icon, drawn from
     /// `Resources/AppIcon` - the ground and the mark - as the head is built, and named in its manifest.
     func testEveryAndroidHeadShowsTheApplicationsIcon() throws {
