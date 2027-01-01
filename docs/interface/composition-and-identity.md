@@ -97,14 +97,16 @@ is there. So split a long `body` freely.
 
 ## What is built again
 
-A write to a state builds again what read that state, and nothing else:
+When a state changes, StateUI schedules the view bodies and content
+closures that read its value during their last build. Where you read it
+determines how much code runs again.
 
 | Where the state is read | What is built again |
 | --- | --- |
-| in a view's `body`, outside any braces | that `body` |
-| inside a container's braces, such as an `HStack`'s | that container's content, and not the body around it |
-| nowhere, only handed on as `$state` | nothing: the platform is given the new value |
-| in a handler | nothing: a handler reads as it runs |
+| in a view's `body`, before a container's content closure | that `body` |
+| only inside a container's content closure, such as an `HStack`'s | that container's content |
+| only passed to a property, as in `.opacity($fade)` | the property updates directly, with no build |
+| only in a button's action | the read creates no build dependency |
 
 When a `body` is built again, each view of yours inside it is built only if it
 was given something new. Values are compared with `==`, objects by identity, a

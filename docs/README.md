@@ -1,7 +1,10 @@
 # StateUI handbook
 
-For whoever writes an application with StateUI, a person or a coding agent.
-Find what you want to do, and read that page.
+Start with [a button that counts clicks](../README.md#start-with-a-button).
+Then [remove one `$` from a progress bar](../README.md#two-layers-of-reactivity)
+to see which Swift code runs as you drag a slider. In the
+[motion example](../README.md#motion), one assignment moves a dot
+and your code follows it frame by frame.
 
 | You want to | Read |
 | --- | --- |
@@ -17,12 +20,13 @@ An example that writes no `import` is of a file that says `import StateUI`.
 
 ## The ideas
 
-The first two are worth reading whole. The others can wait until you need them.
+Two choices explain most updates. First, decide what needs to run again.
+Then decide how the result should move.
 
 | About | Page |
 | --- | --- |
-| owning, lending and keeping a value; what is built again | [State and reactivity](concepts/state-and-reactivity.md) |
-| how a change travels, a movement you start, await and stop | [Motion and channels](concepts/motion-and-channels.md) |
+| when to read a value and when to pass a binding | [State and reactivity](concepts/state-and-reactivity.md#selecting-a-reactive-path) |
+| how to animate a change and follow its progress | [Motion and channels](concepts/motion-and-channels.md) |
 | an object for a whole branch of views; the device, the window, the language | [Environment](concepts/environment.md) |
 | a day, an hour, a moment, a time zone; which module to import | [Dates and time](concepts/dates-and-time.md) |
 | words in several languages, plurals, formats | [Localization](concepts/localization.md), and [an application in two languages, whole](concepts/localized-application.md) |

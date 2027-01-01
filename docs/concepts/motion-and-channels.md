@@ -1,7 +1,9 @@
 # Motion and channels
 
-Write a state, and what shows it travels to the new value: 200 milliseconds,
-slowing as it arrives. There is nothing to turn on.
+You choose **what updates** when you read a value or pass a binding.
+You choose **how it moves** separately. Both layers of
+[reactivity](state-and-reactivity.md#selecting-a-reactive-path) support
+animation. Start with an ordinary assignment.
 
 ```swift
 struct MovingPanel: View {
@@ -14,21 +16,43 @@ struct MovingPanel: View {
                 .width(expanded ? 280 : 120)
                 .height(64)
                 .cornerRadius(expanded ? 28 : 8)
-                .motionLaw(.spring(response: .milliseconds(280)))
-
+            Text(expanded ? "Target width 280" : "Target width 120")
             Button("Resize") { expanded.toggle() }
         }
     }
 }
 ```
 
-`.motionLaw(_:)` on a view says another way to travel, `.motionLaw(.none)`
-none at all, and `application.motionLaw` says it for the whole application.
-The state itself holds the new value at once; only what is drawn is on its
-way, so nothing is described again for each frame.
+Press **Resize**. The stack reads `expanded`, so it builds its content
+again to choose the new width, corners and caption. The caption changes
+immediately. The rectangle animates to its new shape over 200 ms by
+default, slowing as it arrives. The stack's closure runs once for the
+change. It stays out of the animation loop.
 
-That is enough for most interfaces. The rest of this page is for a movement
-you start, stop, await, follow or work out yourself.
+Add `.motionLaw(.spring(response: .milliseconds(280)))` to the rectangle
+to change the motion, or `.motionLaw(.none)` to make the change immediate.
+The same code still reads `expanded` in all three cases.
+
+## What should move together?
+
+| What changes | Where to choose the motion |
+| --- | --- |
+| A property computed during a build, like `.width(expanded ? 280 : 120)` | Put [`.motionLaw(_:)`](#described-property-motion) on the view. |
+| One value shared by several controls, like `Slider($level)` and `ProgressBar($level)` | Declare [`.motionLaw(_:for:)`](#one-binding-one-movement) once for `$level`. The controls share a motion channel. |
+| The positions of children after a layout change | Let the layout move them together or [give each child a spring](../interface/layout.md#how-children-come-onto-their-places). |
+
+Imagine a button sets `level = 1` while the slider is at 50%. The state
+already holds 1. A caption derived with `$level.convert` can show the
+target immediately. To make the caption count up with the thumb, use
+[`.samples(\.value)`](state-and-reactivity.md#the-channel-and-sampled-readings)
+on the slider. To drive another property from the moving value **in
+the same frame**, use [`.engine(sampling: $level)`](#an-engine-that-samples).
+
+The [Gallery's card layout](https://stateui.dev/#sample/customLayout)
+uses the speed of a drag to spread the cards apart. Swift computes their
+positions each frame without rebuilding their contents. You can also
+[write the animator itself](#an-engine-that-animates) in Swift and use
+it on every platform.
 
 ## Which road answers which question
 

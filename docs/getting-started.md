@@ -1,8 +1,10 @@
 # Getting started
 
-From nothing to an application of your own that runs, changes and is tested.
-The steps are the same on a Mac, on Windows and on Linux; only the name of the
-platform differs.
+Build a small Swift app on macOS, Windows or Linux. Start by clicking a
+button. Then make a field update a preview as you type and animate the
+preview with a single assignment. The same Swift source runs on all
+six platforms. You can [try the controls in your browser](https://stateui.dev)
+before installing anything.
 
 ## Requirements
 
@@ -119,9 +121,14 @@ In the application's folder:
 | Windows | `stateui run --host winui` |
 | Linux | `stateui run --host gtk` |
 
-The first build is the long one, as it builds StateUI too. A window opens with a
-field and a button; Ctrl+C in the terminal ends it. On a phone or a simulator,
-name the device: `stateui devices --host uikit` lists them.
+The first build takes longer because it builds StateUI too. In the new
+window, press **Click me** twice. The button now says **Clicked 2 times**.
+Open `Sources/MainPage.swift` and find `count += 1`. The button's title
+reads `count`, so StateUI runs the code that chooses the title again
+when the count changes.
+
+Press Ctrl+C in the terminal to stop the app. On a phone or simulator,
+choose a device from `stateui devices --host uikit`.
 
 ```bash
 stateui run --host uikit --device "iPhone 18 Pro"
@@ -133,34 +140,36 @@ change yourself, continue with the same window below.
 
 ## 4. Change it
 
-Open `Sources/MainPage.swift` and make the page this:
+Give the name field a preview you can fade with a slider. Keep the
+counter button so you can run the project's first test. Replace the
+contents of `Sources/MainPage.swift` with this code.
 
 ```swift
 import StateUI
 
 struct MainPage: View {
     @State private var count = 0
-    @State private var name = ""
-    @State private var loud = false
+    @State private var name = "Ada"
+    @State private var opacity = 1.0
 
     var body: some View {
         VStack {
-            Text(loud ? greeting.uppercased() : greeting)
-                .font(.size(28).weight(.bold))
             TextField($name)
                 .placeholder("Type your name")
                 .width(240)
-            Toggle("Loud", isOn: $loud)
+            Text(name)
+                .font(.size(28).weight(.bold))
+                .opacity($opacity)
+            Slider($opacity)
+                .minimum(0.2)
+            Button("Fade in") { opacity = 1 }
             Button(Self.caption(clicks: count)) { count += 1 }
                 .accessibilityIdentifier("main.click")
         }
         .spacing(16)
         .padding(30)
         .pageTitle("Notes")
-    }
-
-    private var greeting: String {
-        name.isEmpty ? "Hello, StateUI!" : "Hello, \(name)!"
+        .motionLaw(.eased(.milliseconds(800)), for: $opacity)
     }
 
     static func caption(clicks count: Int) -> String {
@@ -169,15 +178,34 @@ struct MainPage: View {
 }
 ```
 
-Run it again, type a name, and turn Loud on. Three things are worth seeing here,
-because all the rest follows from them:
+### Change one character
 
-- **A state is declared once,** with `@State`, and the page says what the screen
-  is for it. No line of yours puts words on the screen.
-- **`$loud` lends the state** to the switch, which writes it as the user turns
-  it. **`loud` reads it**, so the greeting follows.
-- **A modifier says one thing:** `.spacing(16)`, `.width(240)`. Its value may be
-  worked out, as the greeting's is.
+Run the app again with the command from [step 3](#3-run-it). Edit
+*Ada* and watch the preview change. There are two ways to get that result.
+
+1. **View updates.** `Text(name)` reads the name while Swift builds the
+   stack. Each edit causes the code inside `VStack` to run again.
+2. **Property updates.** Change `Text(name)` to `Text($name)` and run the
+   app again. Both controls now use the same binding. The field edits
+   the name and the preview displays it. The platform can update the
+   text directly, without running the stack's code again.
+
+Press **Click me**. The stack runs again because the button's title
+reads `count`. You've used [both layers of reactivity](concepts/state-and-reactivity.md#selecting-a-reactive-path)
+on one page. Editing the name updates a property directly. Clicking
+the button builds the stack's content again.
+
+### Change the motion
+
+Drag the slider to the left. The preview gets fainter as you drag.
+Press **Fade in**. The button sets `opacity` to 1 once. The slider
+and preview return together over 800 ms.
+
+Replace `.eased(.milliseconds(800))` with `.none` and run again.
+**Fade in** now restores the text immediately. The same two controls
+still follow `$opacity`. You changed [how they move](concepts/motion-and-channels.md#one-binding-one-movement)
+without changing what rebuilds. With reduced motion enabled, both
+versions may already look immediate.
 
 ## 5. Test it
 
@@ -291,8 +319,9 @@ release of StateUI itself, in `StateUI/`; `stateui releases list` names them.
 
 1. [Why StateUI is shaped this way](concepts/why.md), for the few ideas that hold
    everywhere.
-2. [State and reactivity](concepts/state-and-reactivity.md), before the data
-   grows.
+2. [State and reactivity](concepts/state-and-reactivity.md) to choose what
+   rebuilds, and [Motion and channels](concepts/motion-and-channels.md)
+   to control what happens between frames.
 3. [The control dictionary](controls/README.md) and [Layout](interface/layout.md),
    to build pages.
 4. [From a request to a passing test](authoring/README.md), if a coding agent

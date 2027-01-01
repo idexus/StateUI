@@ -1,14 +1,15 @@
 # State and reactivity
 
-Everything on screen that can change is a state: one declaration, `@State`,
-owned by a view or by a class of yours. You never tell the screen to change; you
-write the state, and what shows it follows.
+Declare a value once with `@State`. You can use that value at two layers
+of reactivity, even on the same page. Read it to build a view, or pass
+its binding to update a property directly. [Motion](motion-and-channels.md)
+works with both.
 
 | You want | Write |
 | --- | --- |
 | a view that remembers something | [`@State private var count = 0`](#owning-a-value-with-state) |
-| a control that changes it | the state itself, `Toggle("Wi-Fi", isOn: $wifi)` |
-| words that follow it | `Text("\(count) files")`, which reads it, or `Text($name)`, which shows it |
+| a control that changes it | pass a binding, as in `Toggle("Wi-Fi", isOn: $wifi)` |
+| words that follow it | [`Text(name)` or `Text($name)`](#selecting-a-reactive-path) |
 | a child that edits its parent's value | [`@Binding var name: String`](#borrowing-with-binding), handed `$name` |
 | a form over one record | [the record's fields](#editing-a-record-three-ways), `TextField($draft.title)` |
 | a model several views share | [a class of `@State` properties](#state-in-a-class), given with [`.environment(model)`](environment.md#providing-an-application-object) |
@@ -16,21 +17,18 @@ write the state, and what shows it follows.
 | a value worked out of others | [`$celsius.convert { … }`](#conversions) for a control, a computed property for a body |
 | code run when a value changes | [`.onChanged(value) { old, new in … }`](../interface/composition-and-identity.md#reacting-to-a-changed-value) |
 
-**A state is read, or handed over.** Read it, `Text("\(count) files")`, and the
-view that read it is built again when it changes. Hand it over with its `$`,
-`Slider($volume)`, and the control follows it with nothing built at all. Both
-work on the same state at once. Read what decides which views there are; hand
-over what a control shows or a hand moves.
+For `@State var name = ""`, the expression `name` gives you a `String`.
+`$name` gives you a `Binding<String>` to the same storage. `TextField($name)`
+displays and edits the name. `Text($name)` only displays it. Passing
+the binding creates no build dependency by itself.
 
-Most members take either: a value, which a body reads - `Text(contact.name)` -
-or a `Binding`, which the host carries - `Text($contact.name)`. A choice, such
-as a picker's, takes the `Binding` alone; a picture and a font's family take
-the value alone.
+Many properties accept either a value or a binding. A picker's selection
+requires a binding. A font's family takes a value.
 
 | A mistake | What you see | Write instead |
 | --- | --- | --- |
 | a plain property in a shared class | the screen keeps the old value | `@State` on that property |
-| a state read where a slider moves it | the view is built again at every step, and drags slowly | hand it over: `.opacity($fade)`, `Text($words)` |
+| reading a slider's value high in the view tree | the surrounding code runs again as you drag | move the read closer to the control or pass a binding such as `.opacity($fade)` |
 | `$rows[1]` for a row of a list that reorders | the edit lands on another row | the row's own identity, from [its event](#editing-a-record-three-ways) |
 | a write from another thread | it does not compile | [`$state.post(value)`](#writes-from-other-threads) |
 | two states kept equal by hand | they drift apart | one state, and a [conversion](#conversions) or a computed property |
@@ -52,9 +50,9 @@ struct Counter: View {
 }
 ```
 
-Reading `count` while `Counter.body` is built records `Counter` as a reader.
-Writing it schedules another build of that reader. A read performed later by a
-button handler is not a build-time read and creates no dependency.
+Reading `count` inside the `HStack` makes its content closure a reader.
+Changing `count` schedules another build of that content. Reading `count`
+later in the button's action creates no build dependency.
 
 StateUI keeps the state's storage while all of these remain true:
 
@@ -111,23 +109,62 @@ wrapper or adapter.
 
 ## Selecting a reactive path
 
-Use the consequence you need as the selection rule:
+If a value decides which views belong on the page, read it as you build
+the page. If a control just needs to keep showing the latest value,
+pass a binding. You can do both with the same state.
+
+```swift
+struct NamePreview: View {
+    @State private var name = ""
+
+    var body: some View {
+        VStack {
+            TextField($name)
+            HStack {
+                if name.isEmpty {
+                    Text("Enter a name")
+                } else {
+                    Text($name)
+                }
+            }
+        }
+    }
+}
+```
+
+As you type, the field edits the name and the preview shows it. Why
+does the inner stack still rebuild? `if name.isEmpty` reads `name`
+to decide which text to show. The outer stack only passes `$name`
+to the field, so it has no reason to rebuild for an edit.
+
+If you only want a preview, replace the entire `if` and `else` with
+`Text($name)`. Both controls still show the same name. Neither stack
+needs to rebuild as you type.
+
+A read anywhere in a build creates a dependency. Moving the read to
+a smaller [content closure](../interface/composition-and-identity.md#what-is-built-again)
+limits how much code runs again. The platform still measures and draws
+the text as needed.
+
+### Choose what depends on the value
 
 | Need | StateUI expression | Cost when written |
 | --- | --- | --- |
-| Change which views exist or how authored values are composed | read the state in a body | rebuild current readers, then diff |
+| Change which views exist or how they're arranged | read the value while building the view | run the readers again and compare the results |
 | Run code when a value changes | `.onChanged(value) { old, new in … }` ([Reacting to a changed value](../interface/composition-and-identity.md#reacting-to-a-changed-value)); for the user's change alone, the control's own event, `.onToggled { … }` | the body that names the value is its reader |
 | Give a child access to the same value | pass `$value` to `@Binding` | determined by what the child does with it |
 | Give a child one field of a record | pass `$record.field` to `@Binding` | as for a whole state; a child that reads it is built when that field changes |
-| Keep a native property synchronized continuously | hand the state, or one field of it, to a binding-taking control or modifier | host-cycle update, no body read |
-| Wake arithmetic on a display frame | name the state in `engine(following:)` or `engine(tracking:)`; in `engine(sampling:)`, to wake on every frame it moves | wake that engine |
-| Turn where one or more states are going into another value | `convert`, or `multi` for several | worked out once a write, no body read |
+| Keep a control or property in sync | pass a binding to a control or modifier | update the property directly |
+| Run your own calculation as a value moves | [`.engine(sampling:)`](motion-and-channels.md#an-engine-that-samples) | run the engine when the sample changes |
+| Derive a value from one or more destinations | [`convert`, or `multi` for several](#conversions) | compute the result when a source changes |
 | Let a continuous value make an occasional structural decision | `samples` into ordinary state, or an engine that writes only when a threshold changes | rebuild only for sampled or changed decisions |
 
-A state may use both paths. For example, a slider can carry `$volume` while a
-caption reads `volume`. Dragging then updates the native control continuously
-and rebuilds only the caption's description. Handing a binding to a control,
-modifier, conversion, sample, or engine does not itself record a body read.
+A state may use both paths. If a slider takes `$volume` and a caption
+reads `volume`, dragging updates the slider directly and rebuilds the
+closure that reads `volume`. Give the caption its own closure to keep
+that work local, or use `Text($volume.convert { "\(Int($0 * 100))%" })`
+to update just its text. A [conversion](#conversions) uses the destination.
+To follow an animation as it moves, [sample the current frame](#the-channel-and-sampled-readings).
 
 The host commits a native input report to the binding before invoking the
 control's handler, so that handler observes the new value. A program write does

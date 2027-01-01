@@ -82,7 +82,9 @@ not a row of modifiers copied from control to control.
 
 ## A value or a state
 
-Almost every property takes either. The difference is who follows it:
+Many properties accept either a value or a binding. Here the user can
+drag the volume slider or disable it. Each action illustrates one
+of the two layers of reactivity.
 
 ```swift
 struct Volume: View {
@@ -104,14 +106,13 @@ struct Volume: View {
 }
 ```
 
-| Written | Follows by | Use it for |
-| --- | --- | --- |
-| `.isEnabled(!muted)`, `Button(muted ? …)` | the body, which reads `muted` and is built again | a value worked out from others, or one that changes now and then |
-| `.scaleX($volume)`, `Slider($volume)` | the platform's control itself, and nothing is built | a value that changes many times a second, and one that should move |
+| Action | What changes |
+| --- | --- |
+| Press **Mute** | The stack reads `muted` for the slider's availability and the button's title. Its content runs again to disable the slider and show **Unmute**. |
+| Drag the slider while sound is on | The slider writes through `$volume` and the rectangle follows the binding. The stack's content doesn't run again. |
 
-Here the slider and the bar follow the hand without the body running once. [A
-state is read, or handed over](../concepts/why.md#a-state-is-read-or-handed-over)
-says more of the choice.
+Both controls receive the same binding. Only the slider edits the value.
+See [how to choose a reactive path](../concepts/state-and-reactivity.md#selecting-a-reactive-path).
 
 A control the user changes needs the state. `TextField`, `TextEditor`,
 `SearchField`, `Toggle`, `Slider`, `Stepper`, `DatePicker`, `TimePicker` and
