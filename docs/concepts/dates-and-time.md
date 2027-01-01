@@ -331,7 +331,7 @@ A package of models depends on `StateUIFoundation` alone, and builds no
 interface with it:
 
 ```swift quote
-.package(url: "https://github.com/idexus/StateUI.git", exact: "0.9.0")
+.package(url: "https://github.com/idexus/StateUI.git", exact: "0.9.1")
 
 .target(
     name: "BusinessModels",

@@ -3,7 +3,7 @@
 What each release changes for an application and for a host, newest first. A breaking change says how to move
 over. StateUI is before 1.0: a release may break what the one before it promised, and says so here.
 
-## Unreleased
+## 0.9.1
 
 ### Fixed
 
@@ -18,6 +18,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   [Getting started](docs/getting-started.md#1-get-stateui-and-its-tool) clone with `--depth 1`: 12 MB in place of the
   76 MB of the whole history. A checkout made so takes a newer StateUI with `git fetch --depth 1` and
   `git checkout -B main origin/main`; a plain `git pull` works too, and brings the history with it.
+- The tool builds with StateUI 0.9.0 and newer: a project group on 0.9.0 needs no change.
 
 ## 0.9.0
 

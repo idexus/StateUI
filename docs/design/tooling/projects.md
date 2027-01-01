@@ -291,9 +291,9 @@ when the folder changed in between.
 A release is a tag of three numbers on StateUI's repository - `stateui releases
 list` reads them with `git ls-remote`, newest first - cloned at its tag with its
 tree alone. The tool builds with 0.9.0 and newer: before 1.0 a tool builds its
-own release alone, whose test manifest, WinUI relay header (`Projection.h`) and
-authoring guide (`docs/authoring/README.md`) it reads - the editor's floor too
-(`stateui.minimumRelease`). An older one is refused before anything is cloned.
-A release is cloned, not named by URL, since SwiftPM cannot depend on a package
-in a subfolder of a remote repository, as a head's host and the testing package
-stand.
+own minor version's releases alone, whose test manifest, WinUI relay header
+(`Projection.h`) and authoring guide (`docs/authoring/README.md`) it reads - the
+editor's floor too (`stateui.minimumRelease`). An older one is refused before
+anything is cloned. A release is cloned, not named by URL, since SwiftPM cannot
+depend on a package in a subfolder of a remote repository, as a head's host and
+the testing package stand.

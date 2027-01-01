@@ -1,7 +1,7 @@
 # Working on Notes
 
 <!-- stateui:begin -->
-## StateUI 0.9.0
+## StateUI 0.9.1
 
 Read `../../docs/authoring/README.md` in the checkout this project builds with.
 Check the receiver, binding and event source against this version. Run `stateui explain TextEditor.selection` for signatures and a checked example.
