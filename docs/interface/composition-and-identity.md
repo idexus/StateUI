@@ -1,8 +1,8 @@
 # Composition and identity
 
-A screen is built of views of your own, and each keeps its state for as long as
-it is the same view. This page is about both: how to write one, and what makes
-it the same one tomorrow.
+When a parent builds again it can create a new Swift value for a child.
+StateUI uses the child's **identity** to decide whether to keep its state.
+For example, a row can keep an unfinished edit when it moves up a list.
 
 | You want | Write |
 | --- | --- |
@@ -61,10 +61,14 @@ What it needs from its owner it takes in one of three ways:
 | It needs | Declare |
 | --- | --- |
 | to show a value | `let title: String` |
-| to change a state of its owner's | `@Binding var title: String`, given `$title` |
+| to follow or edit the owner's value directly | [`@Binding var title: String`](../concepts/state-and-reactivity.md#borrowing-with-binding), given `$title` |
 | to tell its owner something | `let onSave: () -> Void`, or an [`EventHandler`](concurrency.md#event-handlers) where the action may await |
 
-A view that surrounds what the caller writes takes it as a builder:
+Inside the child, `Text($title)` follows the binding, `TextField($title)`
+also edits it, and `Text(title.uppercased())` reads it during the build.
+The parent can pass the same binding to all three.
+
+Use a builder for a view that wraps content supplied by its caller.
 
 ```swift
 struct Card<Content: Views>: View {
@@ -114,15 +118,16 @@ was given something new. Values are compared with `==`, objects by identity, a
 one is built each time its owner is. A view is never left out by mistake: what
 cannot be compared counts as new.
 
-Building is cheap, and most screens need no care. Where one does, hand the state
-over instead of reading it, or move the part that reads it into a view of its
-own ([selecting a reactive path](../concepts/state-and-reactivity.md#selecting-a-reactive-path)).
+For a frequently changing value, [move the read](../concepts/state-and-reactivity.md#selecting-a-reactive-path)
+into the smallest closure that needs it. A binding can skip the build
+when the property accepts it directly. The host still lays out and draws
+the result as needed.
 
 ## Identity: which view goes on
 
-As a `body` is built again, each view in it goes on as one that stood before, or
-is new. One that goes on keeps its `@State`, its focus, its caret and its place
-in a scroll. What decides, the first that applies:
+When a view keeps its identity, it can retain its `@State`, focus, caret
+and scroll position. StateUI matches a view to the previous build using
+the first applicable rule below.
 
 1. the `.id(…)` written on it;
 2. its item in a `ForEach` or an `ItemsView`;
@@ -355,10 +360,11 @@ VStack {
 }
 ```
 
-- Building a view again is neither. Hiding it with `.isVisible(false)` is
-  neither: it goes on.
-- State and environment answer in both, so `.onDestroying` is the place to save
-  and to stop what the view began.
+- Press **Hide**, then **Show**. The log reads `created, destroying, created`.
+  Rebuilding the view or hiding it with `.isVisible(false)` keeps its
+  identity and triggers neither event.
+- Both handlers can access state and environment. Use `.onDestroying` to
+  save changes or stop work the view started.
 - Both may await and take no policy. An `.onCreated` still waiting as its view
   leaves is cancelled; an `.onDestroying` runs to its end.
 - A page covered by another has not left. For a page shown and covered, write
@@ -366,8 +372,10 @@ VStack {
 
 ## Reacting to a changed value
 
-`.onChanged` runs when a value is not what it was at the last build, whoever
-wrote it. It hands the old value and the new, or neither:
+`.onChanged(step)` reads `step` during the build. Even if every control
+uses `$step`, this read makes the enclosing closure run again when `step` changes.
+When the value differs from the previous build, the handler runs.
+It can take the old and new values or no arguments.
 
 ```swift
 struct Steps: View {
@@ -386,10 +394,11 @@ struct Steps: View {
 }
 ```
 
-| You want to hear | Write |
+| When to run | Write |
 | --- | --- |
 | the user alone | the control's own event, such as `.onTextChanged` |
 | the user and the application alike | `.onChanged(value)` |
+| when the user confirms an entry | [`.onSubmitted`](../controls/tiers/SubmitElement.md) on `TextField` or `SearchField` |
 
 It does not run for the first value: write `.onCreated` for that. A handler that
 awaits names a [policy](concurrency.md#when-the-event-comes-again),

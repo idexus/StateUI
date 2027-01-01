@@ -1,9 +1,7 @@
 # Layout
 
-Choose the container by how its views relate to one another. Its page has its
-forms and examples; this chapter has what containers share: how a view gets
-its size, what happens when the room runs out, and how one arrangement follows
-a room that changes.
+Choose a container by how its children fit together. Then decide which view
+gets the remaining space and what should change when the window narrows.
 
 | You want | Write |
 | --- | --- |
@@ -22,10 +20,10 @@ a room that changes.
 
 ## How a view gets its size
 
-A container gives each of its views a slot: a stack its whole breadth, a grid
-the cell, a `ZStack` all of its room. **A view fills its slot unless it says
-otherwise.** So a button in a `VStack` is as wide as the column. Aligned, it
-takes its own size and goes where you say:
+A container allocates a rectangle, or *slot*, to each child. In a `VStack`
+each slot spans the column's width. In a `Grid` it's the child's cell, and in
+a `ZStack` it's the whole stack by default. **A view normally fills its slot.**
+Set alignment on the child to use its natural size along that axis.
 
 ```swift
 @State var count = 0
@@ -43,7 +41,7 @@ VStack {
 .padding(16)
 ```
 
-| Modifier | Says | Unless said |
+| Modifier | Effect | Default |
 | --- | --- | --- |
 | `.alignment(horizontal:)` | across the slot: `.start`, `.center`, `.end`, at the view's own width, or `.fill` | `.fill`; a `Link` is at its words, at the start |
 | `.alignment(vertical:)` | down the slot: `.top`, `.center`, `.bottom`, `.firstBaseline` in a row, or `.fill` | `.fill` |
@@ -53,15 +51,15 @@ VStack {
 | `.padding` | room inside the view's box, around what it holds: a container, a button, a text | 0; a button's is the platform's |
 | `.spacing` on a stack, `.rowSpacing` and `.columnSpacing` on a grid | room between children | 0 |
 
-Three rules decide what the table leaves open:
-
-- **A stated size beats filling.** A view with a `.width` keeps it in a wider
-  slot and is in the middle, unless it says `.alignment(horizontal:)` too.
-- **Along a stack nothing fills but a `Spacer`.** Each child has the length it
-  needs. A row or a column that should take what is left goes in a `.fill`
-  row or column of a [`Grid`](../controls/Grid.md).
-- **Margin or padding.** Padding is inside the background and takes the user's
-  tap; margin is outside both.
+- **A fixed width takes precedence over filling.** Remove `.alignment(horizontal: .start)`
+  from the third button. In a wider column the button stays 240 points wide
+  and moves to the center.
+- **Along the stack's axis, only a `Spacer` expands into unused space.**
+  A `VStack` gives its children the height they need. To put a header above
+  a list that fills the remaining height, use a [`Grid`](../controls/Grid.md)
+  with `.rows(.automatic, .fill)` and put the list in `.gridRow(1)`.
+- **Padding is inside the background and the tap target.** Margin is outside
+  both. Tap the gray area beside the words below, then try the outer margin.
 
 ```swift
 @State var opened = 0
@@ -94,10 +92,12 @@ On the Web a view is no shorter than its padding, so a padded view with
 | a view with a `.width` in the middle of its column | a stated size stops short of the slot, and is in its middle | `.alignment(horizontal: .start)` |
 | a strip of another color above a header, behind the status bar | content is clear of what covers the page: [the safe area](#a-pages-safe-area) | `.pageBackground`, or `.ignoresSafeArea(.top)` |
 
-To see the slots, give the container and its children a `.background` of
-different colors. In a test, [`frame()`](testing.md#test-a-measured-page)
-answers where a view is in a stack, a `ZStack` or a `Layout`; of a grid's
-child ask the cell, `try field.expect(ViewContract.gridRow, 1)`.
+Give the container and its children different background colors to see the
+space each occupies. In a [measured test window](testing.md#test-a-measured-page),
+`try field.frame()` returns the field's actual rectangle, including in a grid.
+To check the rule you wrote instead, `.gridRow(1)` corresponds to
+`try field.expect(ViewContract.gridRow, Thresholds(1))`. A width-dependent
+rule stays the same when the field moves to a different cell.
 
 ## A row with too little room
 
@@ -561,10 +561,11 @@ turn round. A layout that runs in reading order says
 
 ## Identity across layouts
 
-A view keeps its state, its caret and the keyboard while it stays in one
-parent. To move it to another - an editor from one panel to the next - reserve
-its ID on an ancestor of both with `.identityScope(keeping:)`:
-[Identity across layouts](composition-and-identity.md#identity-across-layouts).
+Moving the same field between cells of a grid preserves its identity.
+Replacing it with a field in another `if` branch can lose its caret and focus
+even when both fields edit the same binding. To move an editor between
+parents, reserve its ID on a common ancestor with
+[`.identityScope(keeping:)`](composition-and-identity.md#identity-across-layouts).
 
 ## Frame readings
 

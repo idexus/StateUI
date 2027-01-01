@@ -78,9 +78,10 @@ struct Feed: View {
 ## Where platforms differ
 
 - Android, GNOME and Windows show the way back as an arrow with no words, so `.backButtonTitle` is not seen there.
-- In a window, a page in no stack and no sidebar view, one in a tab too, has a bar at its top on an iPhone, an iPad and
-  Android only while it has an action or a search to show on it. A desktop's window and the Web's show their own bar,
-  with the title alone too. A page alone in a sheet has no bar at its top: a stack brings one.
+- On iPhone, iPad and Android, a standalone page in a window gets a top bar for a toolbar action or a search
+  field. On iPhone, [`.menuBar`](MenuBar.md#where-platforms-differ) alone also adds a bar with a **More** button.
+  On desktop and the Web, a title alone can appear in the window's bar.
+- To show a top bar in a sheet, wrap its content in a [NavigationStack](NavigationStack.md).
 
 ## On each host
 

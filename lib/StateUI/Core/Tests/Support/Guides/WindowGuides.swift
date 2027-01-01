@@ -95,6 +95,7 @@ extension ControlDictionary {
                 static let note = WindowKind("notes.note")
             }
 
+            @MainActor
             final class Notebook {
                 @State var titles = [10: "Groceries", 20: "Trip"]
             }

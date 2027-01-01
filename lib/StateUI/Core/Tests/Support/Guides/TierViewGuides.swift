@@ -251,8 +251,7 @@ extension ControlDictionary {
 
             ## Moved, without moving the rest
 
-            A translation, a rotation and a scale change where and how a view is drawn, and nothing around it moves. From a
-            state they animate:
+            Translation, rotation and scale change how a view is drawn. Its neighbors keep their places.
 
             ```swift
             @State var turned = 0.0
@@ -271,12 +270,18 @@ extension ControlDictionary {
                 }
             }
             .spacing(32)
+            .motionLaw(.spring(), for: $turned)
+            .motionLaw(.none, for: $raised)
             ```
 
-            Everything turns and scales about the middle, or about `.pivotX` and `.pivotY`, fractions of the view. `.zIndex(1)`
-            draws a child of a grid or a `ZStack` over the others. `.rotationX` and `.rotationY` tip the view out of the screen,
-            and each platform draws that its own way. How a change moves is a [motion
-            law](../../concepts/motion-and-channels.md#motion-laws), `.motionLaw(.spring())`; `.none` makes it at once.
+            Press **Play**. The square jumps up or down immediately and rotates with a spring.
+            Both modifiers take bindings, so choose the [motion for each binding](../../concepts/motion-and-channels.md#one-binding-one-movement)
+            with `for:`. If you write `.rotation(turned)` instead, the stack reads `turned` as it builds. In that case,
+            put [`.motionLaw(.spring())` on the rectangle](../../concepts/motion-and-channels.md#described-property-motion).
+
+            A view rotates and scales around its center by default. `.pivotX` and `.pivotY` set the pivot as fractions
+            of the view's size. `.zIndex(1)` draws a child above siblings at zero in a grid or a `ZStack`. `.rotationX`
+            and `.rotationY` tilt the view out of the screen, with a different effect on each platform.
 
             ### Several steps in one
 

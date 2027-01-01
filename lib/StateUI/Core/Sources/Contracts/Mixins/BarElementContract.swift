@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What an arrangement declares of the bar while it stands on the visible
-/// path: its look.
+/// Sets the appearance of the bars on the visible pages of a navigation stack, tab view or sidebar.
 public enum BarElementContract: Tier {
     /// The tier's name.
     public static let name = "BarElement"

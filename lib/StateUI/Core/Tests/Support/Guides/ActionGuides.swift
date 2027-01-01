@@ -10,8 +10,7 @@ extension ControlDictionary {
         (ButtonContract.self, #"""
             ## What it does
 
-            A button is made of its words and its action. An action that awaits says with `policy:` what another press does while it
-            still runs:
+            Give a button a title and an action. If the action uses `await`, choose a `policy:` for repeated presses.
 
             ```swift
             struct Draft: View {
@@ -20,6 +19,7 @@ extension ControlDictionary {
 
                 var body: some View {
                     VStack {
+                        TextField($name).placeholder("Draft name")
                         Button("Clear") { name = "" }
                         Button("Save", policy: .ignoreWhileRunning, action: save)
                             .isEnabled(!name.isEmpty)
@@ -34,7 +34,10 @@ extension ControlDictionary {
             }
             ```
 
-            | `policy:` | A press while the last one still runs |
+            Press **Save** twice within a second. The count increases only once. **Clear** empties the draft name
+            and disables **Save** until you type a new one.
+
+            | `policy:` | Another press while the action is running |
             | --- | --- |
             | `.ignoreWhileRunning` | does nothing: a save, a payment |
             | `.cancelPrevious` | ends the earlier run and starts again: a search |
@@ -43,8 +46,9 @@ extension ControlDictionary {
 
             ## What it shows
 
-            Its words, given in its initializer as text or as a state, `Button($title) { … }`. For a picture beside them write a
-            [Label](Label.md); `.shows(.iconOnly)` leaves the picture alone, and the words still name the button to a screen reader:
+            Use `Button($title) { … }` to update the title directly from a binding. To choose a title and icon
+            together, read the state in a [Label](Label.md). With `.shows(.iconOnly)` the title still names the
+            button for screen readers.
 
             ```swift
             @State var starred = false
@@ -201,19 +205,22 @@ extension ControlDictionary {
         (ToggleContract.self, #"""
             ## The setting
 
-            A toggle turns a `Bool` over. The words come first and are the control's: a press on them turns it, and a screen reader
-            says them:
+            Pass a binding to a `Bool`. Press the toggle to change the setting.
 
             ```swift
             @State var wifi = true
 
             VStack {
                 Toggle("Wi-Fi", isOn: $wifi)
-                Text(wifi ? "Connected" : "Off")
+                Text(wifi ? "Wi-Fi is on" : "Wi-Fi is off")
             }
             ```
 
-            With no words of its own beside a text of yours, name it for a screen reader:
+            The toggle writes to `wifi` through `$wifi`. The caption reads `wifi` to choose a message, so the stack
+            builds its content again. Remove the caption and the toggle updates directly through the
+            [binding](../concepts/state-and-reactivity.md#selecting-a-reactive-path).
+
+            If you draw the label separately, give the toggle an accessible name.
 
             ```swift
             @State var wifi = true
@@ -225,7 +232,7 @@ extension ControlDictionary {
             }
             ```
 
-            A toggle given a plain value, `Toggle("Wi-Fi", isOn: true)`, shows it and keeps nothing: hear the user with `.onToggled`.
+            `Toggle("Wi-Fi", isOn: wifi)` displays the current value. To capture user changes with this form, handle `.onToggled`.
 
             ## The form
 
@@ -281,21 +288,23 @@ extension ControlDictionary {
 
             ## Hearing the user
 
-            The state is written before `.onToggled` runs, and it hears the user alone: a write of the application's says nothing.
+            `.onToggled` runs after a user change updates the binding. Turn on sync, then press **Reset**.
+            The toggle turns off and the count stays at one.
 
             ```swift
             @State var sync = false
-            @State var turns = 0
+            @State var changes = 0
 
-            Toggle("Sync", isOn: $sync)
-                .onToggled { on in
-                    turns += 1
-                    if turns > 3 { sync = !on }
-                }
+            VStack {
+                Toggle("Sync", isOn: $sync)
+                    .onToggled { _ in changes += 1 }
+                Text("User changes: \(changes)")
+                Button("Reset") { sync = false }
+            }
             ```
 
-            A handler that puts the value back is followed at once. A setting worked out from another value goes back by the
-            conversion's `back:`; without one the toggle shows the value and cannot be turned:
+            A handler can restore the previous value immediately. For a setting derived from another value, supply
+            `back:` to translate a user change. Without it the toggle is read-only.
 
             ```swift
             @State var limit = 0.0
@@ -347,6 +356,7 @@ extension ControlDictionary {
 
             - A Mac's switch keeps the accent color the user chose; its check box takes a tint. Android's switch and toggle button
               take none, its check box does.
+            - On Windows, press the switch itself. Its label above the switch does not change the setting.
             - A box, a border and a picture are for `.button` alone: a switch and a check box draw themselves, and the log says what
               was left out.
             """#),

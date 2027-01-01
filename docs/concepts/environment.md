@@ -1,9 +1,8 @@
 # Environment and platform facts
 
-What many views need and none of them owns comes from around them: a model of
-your application's, and what the library knows of the window, the device and the
-user. A view reads it with `@Environment`, and is built again when what it read
-changes.
+Use `@Environment` to share an object with a branch of views without
+passing it through every initializer. Look up an object you provide by
+type and a service StateUI provides by name.
 
 | You want | Write |
 | --- | --- |
@@ -20,10 +19,12 @@ A day, a time and a moment, and the clock, are on
 
 ## Providing an application object
 
-Provide a class with `.environment(_:)` on the common ancestor of every view
-that needs it:
+Create the account once in `AccountBranch` and provide it on the stack
+that contains both views. The [class owns UI state](state-and-reactivity.md#state-in-a-class),
+so declare it on `@MainActor`.
 
 ```swift
+@MainActor
 final class Account {
     @State var name = "Guest"
     @State var visits = 0
@@ -59,41 +60,30 @@ struct AccountBranch: View {
 }
 ```
 
-The type is the key. `AccountBadge` needs no initializer argument, and an
-environment of another type cannot collide with it. If several ancestors
-provide `Account`, the nearest one wins for its branch.
+Type a name, then press **Visit**. The badge updates both times because
+its body reads both properties. The editor only passes a binding to the
+field. Neither edit requires rebuilding `AccountBranch`, which reads the
+reference to the account. Replacing that reference makes the branch
+provide the new account to its children.
 
-`@Environment` is resolved for the place the view stands in. One view value
-placed under two providers of its type would read one of them from both
-places, so it shows at the first place alone, and StateUI says so once; make a
-value for each place. The first place in the tree is the one that counts,
-whichever render moved a provider, and the second shows again once the two
-agree or the first leaves. Under one provider the same value may appear twice
-([state](state-and-reactivity.md#owning-a-value-with-state)).
+The nearest ancestor that provides an `Account` wins. A missing provider
+stops the lookup with a diagnostic naming the type. Provide a class
+instance and put `@State` on each property the interface should track.
+Changing an ordinary stored property in this class won't update a view.
 
-The provider passes a reference without reading its properties. A write to
-`account.visits` therefore invalidates bodies that read `visits`, not the body
-that merely provides the object. Replacing the `account` held by the provider's
-own state rebuilds that provider, after which descendants resolve the new
-object.
-
-Custom environment values must be reference types. Give every model property
-that participates in the interface its own `@State`; a plain property is not
-observed. The environment object itself never crosses the host boundary.
-
-Reading a custom environment that no ancestor provided stops with a diagnostic
-naming the missing type. There is no optional, silently empty environment
-lookup.
+Create a separate `AccountBadge()` for each account. If you reuse the
+same view value under two different providers, StateUI displays only
+the first occurrence and logs a warning. The second can appear when
+both providers agree or the first occurrence leaves. Reusing the value
+under one provider [shares its state](state-and-reactivity.md#owning-a-value-with-state).
 
 ### Editing a provided object
 
-A provided object's `@State` properties are its states, so a control is handed
-one as any object's: `account.$name`, as `AccountEditor` does above, borrows the
-`@State` declared on `Account.name`, and the host carries it.
-
-`@Environment` has no projected value. The ancestor owns which object it
-provides, so nothing replaces it from below; a replacement travels through an
-explicit binding owned by that ancestor.
+**Put the `$` on the property that declares `@State`.** In `AccountEditor`
+that gives you `account.$name`. Pass it to `TextField` to edit the name
+or to `Text` to display it directly. The `@Environment` property has no
+`$account`. To let a child replace the whole account, pass an explicit
+[`@Binding`](state-and-reactivity.md#borrowing-with-binding) from the owner.
 
 ## Overriding one branch
 
@@ -128,10 +118,11 @@ system, never a fake: to show a branch in Polish, give it
 
 ## What the library offers
 
-Every tree starts with one process-wide instance of each, read by its name.
-The host seeds the facts it knows before the first render and updates changing
-facts on its UI thread. Each fact has its own private `@State`, so reading its
-public value subscribes to that fact rather than to the whole object.
+Read `\.window` and `\.scene` to reach the window and scene containing
+your view. The application, device and locale are shared across windows.
+The host supplies the facts it knows before the first render and updates
+them on the UI thread. Each fact has its own private `@State`, so a build
+that reads `device.battery` can skip a change to `device.connectivity`.
 
 | Name | Type | What it holds |
 | --- | --- | --- |

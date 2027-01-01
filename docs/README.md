@@ -9,27 +9,25 @@ and your code follows it frame by frame.
 | You want to | Read |
 | --- | --- |
 | make a first application | [Getting started](getting-started.md) |
-| know what holds everywhere, before the rest | [Why StateUI is shaped this way](concepts/why.md) |
-| find a control and how it is written | [The control dictionary](controls/README.md) |
+| understand which decisions you make once for all six platforms | [Why StateUI is shaped this way](concepts/why.md) |
+| find a control, its initializers and its events | [The control dictionary](controls/README.md) |
 | look up one name, offline | `stateui explain Toggle.onToggled` ([how](authoring/README.md#look-up-a-symbol-offline)) |
 | go from a request to a passing test, with an agent or alone | [One way of working](authoring/README.md) |
 | run on another platform, or package | [Hosts](hosts/README.md) |
 | know what a platform cannot do | [The platforms side by side](platform-contract.md), and each control's page |
 
-An example that writes no `import` is of a file that says `import StateUI`.
+Examples assume `import StateUI` unless they show their imports.
 
 ## The ideas
 
-Two choices explain most updates. First, decide what needs to run again.
-Then decide how the result should move.
-
-| About | Page |
+| Reading a view | What to look for |
 | --- | --- |
-| when to read a value and when to pass a binding | [State and reactivity](concepts/state-and-reactivity.md#selecting-a-reactive-path) |
-| how to animate a change and follow its progress | [Motion and channels](concepts/motion-and-channels.md) |
-| an object for a whole branch of views; the device, the window, the language | [Environment](concepts/environment.md) |
-| a day, an hour, a moment, a time zone; which module to import | [Dates and time](concepts/dates-and-time.md) |
-| words in several languages, plurals, formats | [Localization](concepts/localization.md), and [an application in two languages, whole](concepts/localized-application.md) |
+| Who owns the value? | [`@State` owns it, `@Binding` borrows it](concepts/state-and-reactivity.md#borrowing-with-binding). Both can pass it on as `$name`. |
+| Which code runs when it changes? | [`Text(name)` reads the value while building. `Text($name)` lets the host update the text directly.](concepts/state-and-reactivity.md#selecting-a-reactive-path) Both labels are read-only. |
+| Who made the change? | [`.onTextChanged` responds to typing. `.onChanged(name)` also sees changes made by code.](interface/controls-and-input.md#who-hears-a-change) |
+| What moves between two values? | [Motion and channels](concepts/motion-and-channels.md) explains how one assignment can drive many frames and how to read the current frame. |
+| How do several views share a model? | [Environment](concepts/environment.md) covers your own objects and values the platform provides. |
+| How do I work with dates and languages? | [Dates and time](concepts/dates-and-time.md), [localization](concepts/localization.md) and [a bilingual app](concepts/localized-application.md). |
 
 ## Building an interface
 
@@ -44,12 +42,12 @@ Then decide how the result should move.
 | put commands on a bar, in a menu, in a context menu | [Toolbars and menus](interface/toolbars-and-menus.md) |
 | open windows, keep a scene's state, restore it | [Applications and sessions](interface/application-and-sessions.md) |
 | give the application its look: styles, themes, shapes | [Styles and drawing](interface/styles-and-drawing.md) |
-| hear a tap, a drag, a pinch, a pointer; drag and drop | [Gestures, drag and drop](interface/gestures.md) |
+| handle taps, drags, pinches and pointer input | [Gestures, drag and drop](interface/gestures.md) |
 | give commands their keys | [The keyboard](interface/keyboard.md) |
 | call what a control can do: focus, scroll to a row | [A handle on a control](interface/handles.md) |
 | ask the user, open and save files, copy, share, fetch | [Asking the platform](interface/asking-the-platform.md) |
-| serve a screen reader; add tooltips | [Accessibility](interface/accessibility.md) |
-| write views of your own; keep a view's state, or start it afresh | [Composition and identity](interface/composition-and-identity.md) |
+| support screen readers and add tooltips | [Accessibility](interface/accessibility.md) |
+| write reusable views and decide when their state resets | [Composition and identity](interface/composition-and-identity.md) |
 | await in a handler, search as the user types, work off the UI thread | [Concurrency](interface/concurrency.md) |
 | test all of it | [Testing an application](interface/testing.md) |
 | build a reusable component and add its package to an app | [Sharing a component in a Swift package](interface/component-packages.md) |
@@ -94,8 +92,8 @@ What many elements share has a page of its own: what
 [Every host from one Mac](hosts/every-host-from-a-mac.md) builds for Windows and
 Linux in virtual machines, and
 [Working on another machine](hosts/another-machine.md) on another computer of
-your network. [StateUI for VS Code](editors/VSCode/README.md) does all of it from
-the editor.
+your network. [StateUI for VS Code](editors/VSCode/README.md) explains which
+targets you can run from the editor.
 
 [Changes](../CHANGELOG.md) says what a new release breaks and what to write
 instead. [Support](../SUPPORT.md) says what to expect when you need help, and

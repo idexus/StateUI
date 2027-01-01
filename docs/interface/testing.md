@@ -1,8 +1,9 @@
 # Testing an application
 
-A test shows a page in a test window and uses it as its user does: it presses a
-button, types into a field, and reads what the page then says. It needs no
-simulator and no screen, and takes milliseconds.
+Use a `TestWindow` to check what a user can do and what changes on the
+page. You can type in a field, press a button and inspect the resulting
+text without launching a simulator. For native drawing, input methods
+and assistive technology, [check the application on the platform](#what-a-test-window-cannot-show).
 
 | You want to check | Write |
 | --- | --- |
@@ -54,10 +55,12 @@ stateui test run --suite Notes
 stateui test run --suite Notes --filter MainPageTests/testTheButtonCountsItsClicks
 ```
 
-`stateui test list` names the suites; an application standing alone is one, by
-its folder's name. `--filter` takes a class or `Class/test`, several with commas
-between them, and every name has to match a test. In VS Code, **StateUI: Run
-Tests** runs them, and the Testing view one at a time.
+Use the suite identifier printed by `stateui test list`. For a standalone
+app in a folder named `Notes` it's `Notes`. From the StateUI checkout
+use `apps/HelloWorld` for the example above. `--filter` accepts a class
+or `Class/test`. Separate multiple names with commas. Every name must
+match a test. In VS Code, use **StateUI: Run Tests** or select a test in
+the Testing view.
 
 A new test is a new method, or a new file in `Tests/`: nothing lists them. See
 each fail once before you trust it. Break the page, run the test, and check that
@@ -85,9 +88,14 @@ out too, though it shows.
 
 ## Acting
 
-`perform(_:)` takes a `UserAction`, does what a user does, and waits until
-everything it started is done: the handler, the work it awaits, the changes on
-the page.
+Both `perform(_:)` and `send(_:)` take a `UserAction`, such as `.activate`
+or `.type("Ada")`. Choose when the test should continue.
+
+- Use `try await element.perform(.activate)` to wait for the handler,
+  the work it awaits and the resulting page updates.
+- Use `try element.send(.activate)` to continue immediately. For two
+  quick clicks, send the action twice, then call `try await window.flush()`
+  to process pending input.
 
 | Act | What the user does |
 | --- | --- |
@@ -151,16 +159,12 @@ try await window.close()
   takes fails the test. Letters are typed with `.type`.
 - **`motionLaw: .none`** shows each change at once. Write it unless the test is
   about movement.
-- **Work the page began before the act is not waited for,** such as a service
-  begun as it appeared. Work of the act's still going on after ten seconds
-  fails it.
-- **What a test resumes by itself is not waited for either.** A test that opens
-  a door of its own, a continuation the page waits on, and reads at once passes
-  on a quiet machine and fails on a busy one. Have the act open the door and
-  wait for what stood there: the wait is then the act's, and `perform` holds it.
-- **To act without waiting,** write `try add.send(.activate)`, and then
-  `try await window.flush()` to run what is ready. Two `send`s are two quick
-  clicks.
+- **The wait belongs to the action.** Work the page started earlier,
+  such as a request on appearance, can still be running. An action
+  that takes longer than ten seconds fails the test.
+- **Resuming a continuation in the test can race the assertion.** Let
+  the action resume the continuation and await the result. Then
+  `perform` can wait for the page to reflect it.
 
 ## Reading
 

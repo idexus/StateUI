@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A field the user types into, which hears the keys it takes while it holds the keyboard.
+/// Reports specific keys pressed while the element has keyboard focus.
+/// A text field can use the arrow keys to select a suggestion.
 public enum KeyboardElementContract: Tier {
     /// The tier's name.
     public static let name = "KeyboardElement"
 
-    /// A key the field takes (`keysTaken`) was pressed while it held the keyboard - with the keys held with it.
+    /// A key listed in `keysTaken` and the modifiers held when the user pressed it.
     public static let keyPressed = ElementEvent<Self, (Key, KeyModifiers)>("keyPressed", layer: .native)
 
     /// The keys the element takes as they are pressed, in StateUI's order.

@@ -67,9 +67,10 @@ want to open them in another editor too, say so before settling on a format.
 Eight tests pass. What does that tell you about quitting?
 
 In [the editor](../../apps/Notes/Sources/NotePage.swift),
-`TextEditor(note.$text)` changes the words on screen. Its
+`TextEditor(note.$text)` writes each edit to the note before
 `.onTextChanged { _ in notebook.noteChanged(note) }` asks the notebook
-to save each edit.
+to save it. Loading text from disk updates the editor without triggering
+another save. Return starts a new line in a `TextEditor`.
 
 The [test for starting again](../../apps/Notes/Tests/MainPageTests.swift)
 writes through the editor into a temporary folder. It closes the test

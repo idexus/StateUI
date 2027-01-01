@@ -151,29 +151,50 @@ A `Menu` already opens its entries. Put additional commands inside it, directly 
 
 ## 3. The code
 
-Write the smallest view that meets the request, in the application's shared
-`Sources/`, with nothing of one platform in it. What most often goes wrong, and
-how it shows:
+Write the smallest view that meets the request in the application's shared
+`Sources/`. For the [search request](#1-the-request), declare
+`@State private var query = ""` and let `SearchField($query)` edit it.
+Filter the [list of notes](continuing-someone-elses-work.md#the-code) by
+reading `query` where you build the rows. Each edit runs that code again.
+You need no event handler to keep the list in sync.
+
+To display the query as well, use `Text($query)`. A read-only label can
+take a binding. It updates directly, while the code that reads `query`
+still runs to choose the rows. [Where you read the value](../concepts/state-and-reactivity.md#selecting-a-reactive-path)
+determines what runs again.
+
+**If the request also calls for an action, choose its trigger.**
+“Search as I type” and “Search when I press Return” call for different tests.
+
+| What should trigger the action? | What to write |
+| --- | --- |
+| An edit by the user | [`.onTextChanged { text in … }`](../interface/controls-and-input.md#who-hears-a-change) on the field. Setting `query` in code skips this handler. |
+| A change to the value, including a reset from code | [`.onChanged(query) { old, new in … }`](../interface/composition-and-identity.md#reacting-to-a-changed-value). It compares values across builds and skips the initial value. |
+| Return or the keyboard's search key | [`.onSubmitted { … }`](../controls/tiers/SubmitElement.md#what-return-does) on the search field. Read `query` inside the handler, which takes no argument. In a `TextEditor`, Return inserts a newline. |
+
+For a search that waits for Return, [test both steps](../interface/testing.md).
+After `try await field.perform(.type("mi"))` the results should still
+show all notes. After `try await field.perform(.submit)` only Milk should
+remain.
+
+**Common mistakes**
 
 | Slip | It shows as | Write |
 | --- | --- | --- |
 | a name that sounds right: `.bold()`, `.trailing` | it does not compile. *No member on `Binding<HorizontalAlignment>`* means a value misspelled, not a binding missing | `.font(.weight(.bold))`, `.alignment(horizontal: .end)` |
 | an action that awaits, with no policy | it does not compile: an `async` function where none is expected | `Button("Save", policy: .ignoreWhileRunning) { … }` |
-| `Slider(volume)` for `Slider($volume)` | it compiles, and nothing hears the user | `$` wherever the user changes the value |
-| `.onChanged` for the user's own choice | it counts the application's writes as well | the control's event: `.onSelectionChanged`, `.onTextChanged` |
+| `Slider(volume)` for `Slider($volume)` | dragging moves the thumb but leaves `volume` unchanged | `Slider($volume)` to write the state |
 | a row's state lent by its place, `$rows[2]` | another row changes once the list is sorted | [the row's own state](filtered-tasks.md) |
 | a list in a stack, with no height | an empty page, and `[EMPTY_VIEWPORT]` in the log | `.height(…)`, or a `Grid` row of `.fill` |
 | the same `.id` on two views | `[REPEATED_IDENTITY]` in the log, and state in the wrong row | an identity of the item's own |
 
-Give each view a test will touch an `accessibilityIdentifier`, and nothing else
-for the test's sake.
+Give each view your test needs to find an `accessibilityIdentifier`.
 
 ### Written for whoever joins next
 
-Nobody may read a change before it runs. Write it all the same so that whoever
-opens the file next - a person, an agent asked to review it, an agent asked for
-the next feature - goes on at once, having seen neither the request nor the
-conversation it came from. Four things make it so.
+The next author may see only the files. Write the code so a person or
+an agent can review it, change it and check the result without the
+original conversation.
 
 **It reads plainly.**
 
@@ -205,12 +226,10 @@ the code the library already holds.
 - The element that means it, not one built to look like it: a `Picker` for a
   choice, not a row of buttons and a state to tell them apart. Start from
   [what you want](../controls/README.md#start-from-what-you-want).
-- The control's own event for what the user did, and the state for what
-  changed: `.onSelectionChanged`, not a comparison of the old value with the
-  new.
-- The library's own answer to a second press, a late reply and a fast typist:
-  `policy: .ignoreWhileRunning`, and `.onChanged(query, debounce:policy:)` in
-  place of a timer of the application's.
+- Count the user's selections with [`.onSelectionChanged`](review-desk.md).
+- For a save that should ignore a second press, use `policy: .ignoreWhileRunning`.
+  For a remote search, [wait for a pause in typing](../interface/composition-and-identity.md#waiting-for-a-pause)
+  and cancel the previous lookup when the query changes.
 - Before a helper is written, [`stateui explain`](#look-up-a-symbol-offline)
   is asked whether the library has it.
 - Nothing extra: no helper used once, no option nobody asked for, no change to
@@ -251,8 +270,12 @@ empty name look the same.
 2. **See it pass**, with the view mended.
 3. **Run the whole suite**, so what worked before still does.
 
+Run these commands in the application folder. This example assumes you
+added a class called `SearchTests` to a project named Notes. Use
+`stateui test list` to find your suite and `stateui test list --suite Notes`
+to find the exact test names in that suite.
+
 ```sh
-stateui test list
 stateui test run --suite Notes --filter SearchTests
 stateui test run --suite Notes
 ```
@@ -260,7 +283,6 @@ stateui test run --suite Notes
 Check that the tests you meant did run. An exit status of zero says that nothing
 failed, and a test that was skipped proves nothing.
 
-- `stateui test list --suite Notes` names every test.
 - A run of chosen tests, with `--filter` or `--test-id`, prints a line for each:
   `passed`, `skipped` or `FAILED`. Only `passed` proves the change. A program asks
   for `--format json`, looks for its tests in `selected`, and for the `status`
@@ -405,9 +427,11 @@ page, [turn the guide off](choosing-your-own-workflow.md).
 
 ## Recipes
 
-Each is a whole task: the request, what to choose and why, the code, the slip to
-avoid and what it looks like, and the test. Copy the view and its test into the
-application's `Tests/` and run them there.
+Each recipe includes a request, a working view, a likely mistake and a
+test that catches it. Copy the view and its test into `Tests/` and run
+the commands from your application folder. Replace `Notes` with the suite
+ID from `stateui test list`. To try the recipe without copying files,
+run its `stateui repo test` command from the StateUI checkout.
 
 | Task | It shows |
 | --- | --- |

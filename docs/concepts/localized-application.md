@@ -1,14 +1,20 @@
-# An application in two languages, whole
+# An application in two languages
 
-The chapter on [Localization](localization.md) explains each piece; this is all of
-them at work. Start here when you give an application its second language, and copy
-the shape: a folder for each part, a file for each language.
+Build a file list in English and Polish. The person using the app can
+read the interface in English and prepare a report in Polish. You can
+change either language without losing the search query.
 
-*Files* shows a folder: its title, a search field, how many files it holds, a
-language setting, and a folder report - a document written in its recipient's
-language, whatever the interface speaks. It speaks English and Polish. Each
-part of the application has its own resources beside its views, and each
-language of a part is a file of its own:
+| To follow the example | Look for |
+| --- | --- |
+| Share a language across the window | `FilesRoot` provides one `Localization` in the environment. |
+| Let the user switch languages | `LanguageSettings` edits that object's `$language`. |
+| Keep the report independent | `ReportPage` supplies a second `Localization` to `ReportView`. |
+| Check the result | [Try a search, switch languages and test the plural forms](#see-that-it-works). |
+
+## Organize the files
+
+Each feature keeps its [localized resources](localization.md#the-catalog-and-its-parts)
+beside its views, with a file for each language.
 
 ```text
 Files/
@@ -35,7 +41,11 @@ Files/
     ReportView.swift
 ```
 
-The whole application, file after file:
+## Build the app
+
+The listing works in one Swift file with `import StateUI`. If you split
+it at the filename comments, include that import in each file.
+Use `FilesApp` as the application's entry in your project.
 
 ```swift
 // FilesApp.swift
@@ -118,7 +128,7 @@ extension FilesResources {
         showReport: "Folder report",
         reportLanguage: "Report language",
         heading: TextMetrics(size: 24, lineHeight: 1.15),
-        emptyState: "files_empty.png")
+        emptyState: .search)
 }
 
 // Files/FilesPolish.swift
@@ -139,7 +149,7 @@ extension FilesResources {
         showReport: "Raport folderu",
         reportLanguage: "Język raportu",
         heading: TextMetrics(size: 24, lineHeight: 1.15),
-        emptyState: "files_empty.png")
+        emptyState: .search)
 }
 
 // Files/FilesRoot.swift
@@ -372,24 +382,28 @@ struct ReportView: View {
 }
 ```
 
-What it shows, with the interface in English and the report in Polish, and
-the other way round:
+## See that it works
+
+Open the report before filtering the list. Choose the interface language
+in the settings at the bottom and the report language above the report.
+The first report follows the buttons. The two previews below it always
+show English and Polish side by side.
 
 | Interface | Report | The interface says | The report says |
 | --- | --- | --- | --- |
 | English | Polish | Files · 3 files · Report language | Raport folderu · Sporządzono 11 października 2026 · Folder zawiera 3 pliki. · 30 wrz 2026 |
 | Polish | English | Pliki · 3 pliki · Język raportu | Folder report · Prepared on October 11, 2026 · The folder holds 3 files. · Sep 30, 2026 |
 
-A file's name is data, so `Budżet.xlsx` reads the same in both.
+Search for `Bud`. Only `Budżet.xlsx` remains in the list. The report
+still counts all three files because `ReportPage` receives `files`, while
+the list uses `shown`. Switch the interface language again. The query,
+file name and report language stay the same.
 
-## See that it works
-
-Type a few letters into the search, open the report and scroll down to the language.
-Choose the other one: the words turn, while what you typed, the open report and the
-place you scrolled to stay, and the report keeps its own language. A sentence is
-proved in a test with no window:
+To check plural forms without opening a window, add this test to your
+application's test target.
 
 ```swift
+import StateUI
 import XCTest
 
 enum Speaks: LanguageTag, CaseIterable {

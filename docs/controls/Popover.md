@@ -105,7 +105,7 @@ Popover declares no members of its own.
 
 ## From [PresentedElement](tiers/PresentedElement.md)
 
-What a page shown over the one beneath it holds and reports: a sheet, a popover.
+Controls whether a sheet or popover is visible.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

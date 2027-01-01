@@ -17,18 +17,21 @@ extension ControlDictionary {
             """#),
 
         (AnchorContract.self, #"""
-            @State var signedIn = false
-            @State var showsHelp = false
+            @State var name = ""
+            @State var editing = false
 
             ViewScope {
-                if signedIn {
-                    Text("Welcome")
+                if name.isEmpty {
+                    Button("Add name") { editing = true }
                 } else {
-                    Button("Sign in") { signedIn = true }
+                    Button("Edit \(name)") { editing = true }
                 }
             }
-            .sheet(isPresented: $showsHelp) {
-                Text("Help")
+            .sheet(isPresented: $editing) {
+                VStack {
+                    TextField($name)
+                    Button("Done") { editing = false }
+                }
             }
             """#),
 
@@ -444,10 +447,13 @@ extension ControlDictionary {
             """#),
 
         (ProgressBarContract.self, #"""
-            @State var done = 0.4
+            @State var progress = 0.4
 
-            ProgressBar(done)
-                .tint(.firebrick)
+            VStack {
+                ProgressBar($progress)
+                    .tint(.firebrick)
+                Button("Finish") { progress = 1 }
+            }
             """#),
 
         (RectangleContract.self, #"""
@@ -490,12 +496,16 @@ extension ControlDictionary {
 
         (SearchFieldContract.self, #"""
             @State var query = ""
+            @State var submitted = "Press Return to search"
 
-            SearchField($query)
-                .placeholder("Search notes")
-                .onSubmitted {
-                    if query.isEmpty { query = "All notes" }
-                }
+            VStack {
+                SearchField($query)
+                    .placeholder("Search notes")
+                    .onSubmitted {
+                        submitted = query.isEmpty ? "All notes" : "Searching for \(query)"
+                    }
+                Text($submitted)
+            }
             """#),
 
         (SpacerContract.self, #"""
@@ -992,10 +1002,14 @@ extension ControlDictionary {
 
         (SubmitElementContract.self, #"""
             @State var city = ""
+            @State var saved = "No city saved"
 
-            TextField($city)
-                .submitLabel(.done)
-                .onSubmitted { print("saved") }
+            VStack {
+                TextField($city)
+                    .submitLabel(.done)
+                    .onSubmitted { saved = "Saved: \(city)" }
+                Text($saved)
+            }
             """#),
 
         (TextFieldElementContract.self, #"""
@@ -1098,12 +1112,15 @@ extension ControlDictionary {
 
         (KeyboardElementContract.self, #"""
             @State var query = ""
-            @State var row = 0
+            @State var lastKey = "Press an arrow key"
 
-            TextField($query)
-                .onKeyPressed([.upArrow, .downArrow]) { press in
-                    row += press.key == .upArrow ? -1 : 1
-                }
+            VStack {
+                TextField($query)
+                    .onKeyPressed([.upArrow, .downArrow]) { press in
+                        lastKey = press.key == .upArrow ? "Up" : "Down"
+                    }
+                Text($lastKey)
+            }
             """#),
 
         (BarElementContract.self, #"""
@@ -1129,7 +1146,7 @@ extension ControlDictionary {
                 var body: some View {
                     NavigationStack($path) {
                         Text("Files")
-                            .toolbar(.bottom) { Button("Print") {} }
+                            .toolbar(.bottom) { Button("Open file 1") { path.append(1) } }
                     } destination: { file in
                         Text("File \(file)")
                     }
@@ -1147,14 +1164,16 @@ extension ControlDictionary {
             """#),
 
         (PressElementContract.self, #"""
-            @State var signedIn = true
+            @State var status = "Ready"
+            @State var count = 0
 
-            Text("Inbox")
-                .toolbar {
-                    Button("Sign out") { signedIn = false }
-                        .shape(.roundedRectangle(12))
-                        .controlState(.pressed) { $0.background(.lightGray) }
-                }
+            VStack {
+                Button("Count") { count += 1 }
+                    .onPressed { status = "Pressed" }
+                    .onReleased { status = "Released" }
+                Text($status)
+                Text("Clicks: \(count)")
+            }
             """#),
 
         (ActionElementContract.self, #"""

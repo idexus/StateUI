@@ -2,7 +2,7 @@
 
 # Sheet
 
-A page the platform presents over the window in its native sheet while a state says so, declared by the view presenting it: its child is the page, there while it shows.
+Presents a page in a sheet while its binding is `true`. Attach the sheet to the view that presents it.
 
 ```swift
 @State var editing = false
@@ -26,7 +26,7 @@ struct Tasks: View {
 
     var body: some View {
         VStack {
-            ForEach(tasks) { Text($0) }
+            ForEach(0..<tasks.count) { Text(tasks[$0]) }
             Button("Add a task") { adding = true }
         }
         .sheet(isPresented: $adding) {
@@ -143,7 +143,7 @@ Sheet declares no members of its own.
 
 ## From [PresentedElement](tiers/PresentedElement.md)
 
-What a page shown over the one beneath it holds and reports: a sheet, a popover.
+Controls whether a sheet or popover is visible.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

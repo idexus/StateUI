@@ -481,8 +481,8 @@ extension ControlDictionary {
         (SplitDividerContract.self, #"""
             ## A look of your own
 
-            `.divider` on a [SplitView](SplitView.md) draws each divider. The closure is told what happens to it; the split keeps the
-            drag, the keyboard and what a screen reader hears:
+            Use `.divider` on a [SplitView](SplitView.md) to draw each divider. The split handles dragging, keyboard
+            input and accessibility. Your closure receives a `SplitDividerContext` describing the current state.
 
             ```swift
             SplitView(.horizontal) {
@@ -500,13 +500,14 @@ extension ControlDictionary {
             .height(160)
             ```
 
-            | It says | True while |
+            | Property | Meaning |
             | --- | --- |
             | `isHovered` | the pointer is over the divider |
-            | `isResizing` | the user drags it |
-            | `isRevealed` | the grip should show: the pointer moves in the split, the keyboard is on the divider, or the screen is touched, where it always shows |
-            | `isAdjustable` | it can be moved at all |
-            | `orientation` | which way the line itself runs |
+            | `isFocused` | the divider has keyboard focus |
+            | `isResizing` | the user is resizing the panels |
+            | `isRevealed` | the split is showing its divider hints |
+            | `isAdjustable` | the neighboring panels can change size |
+            | `orientation` | the direction of the divider itself. A horizontal split has vertical dividers |
 
             The three ready looks need no drawing: `.dividerLook(.line)`, `.capsule`, `.dots`.
             """#),

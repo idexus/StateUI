@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What every drawn element has: its size and its bounds, how it is shown and
-/// turned, whether it answers input, the control states it enters, and what a
-/// screen reader says about it. The keyboard's focus is a control's that wears
-/// `FocusElementContract`.
+/// Controls a view's size, appearance, transforms, input and accessibility.
+/// A control also needs `FocusElementContract` to take keyboard focus.
 public enum VisualElementContract: Tier {
     /// The tier's name.
     public static let name = "VisualElement"

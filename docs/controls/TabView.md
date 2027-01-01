@@ -72,9 +72,8 @@ struct Mail: View {
 }
 ```
 
-Where the tabs stand alone in a window, a tab's page has a bar of its own on an iPhone, an iPad and Android while it has
-an action or a search to show. A desktop's window and the Web's show it on their own bar. Tabs alone in a sheet have no
-bar at the top: put a stack around the tabs, or in the tab.
+In a window, each selected tab follows the [page's rules for the top bar](Page.md#where-platforms-differ).
+In a sheet, put a stack around the tabs or inside a tab to show a top bar.
 
 ## Tabs that change
 
@@ -145,7 +144,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -175,7 +174,7 @@ What an element is painted on: a view's, a page's, a window's, a bar item's and 
 
 ## From [BarElement](tiers/BarElement.md)
 
-What an arrangement declares of the bar while it stands on the visible path: its look.
+Sets the appearance of the bars on the visible pages of a navigation stack, tab view or sidebar.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -191,7 +190,7 @@ What an arrangement declares of the bar while it stands on the visible path: its
 
 ## From [BottomBarElement](tiers/BottomBarElement.md)
 
-What an arrangement declares of the bar at its pages' foot apart from the one at their top: `BarElementContract` is the top's, and a word said of both bars stands in each.
+Sets the item appearance and group spacing of the bottom toolbar.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

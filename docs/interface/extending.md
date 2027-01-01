@@ -1,9 +1,9 @@
 # Extending StateUI
 
-An application can show a native view the library has no element for, ask its
-own platform code for something, and hear what only the platform knows. Each
-has two halves, typed by one declaration: the Swift half, the same wherever the
-application runs, and a half for each platform, in that platform's head.
+Start with a [composed view](composition-and-identity.md) if the controls
+you need already exist. To use a platform feature that StateUI doesn't
+expose, declare its Swift interface once in the shared application.
+Implement it in each platform's entry point, called a *head*.
 
 | You want | Write |
 | --- | --- |
@@ -27,13 +27,13 @@ element of yours is beside them as an equal.
    contract. It is handed a `ControlReports` of that contract, to report what
    the user does. In `Platforms/GTK/Host/`, do the same with a `GTKControl`
    holding the widget. The contract and the view do not change.
-3. In each head's `main.swift`, call the registration between the
-   application's `register()` and the host's `run()`.
+3. Register the control after the application's `register()` call and before
+   starting the host. On Android this happens in `JNI_OnLoad` under
+   [`Platforms/Android/Swift/`](../hosts/android.md). On the other platforms
+   look for `main.swift`.
 
-This page is about the first step. The platform's half is spelled alike on all
-six hosts: [a control, an act and an event of your
-own](../hosts/README.md#a-control-an-act-and-an-event-of-your-own) has the
-calls, and the page of each host a whole native control.
+This page covers the shared code. See [the registration calls](../hosts/README.md#a-control-an-act-and-an-event-of-your-own)
+and follow the link for your platform to see a complete native control.
 
 ### The contract and the view
 

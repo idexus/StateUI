@@ -12,14 +12,8 @@ Button(saved ? "Saved" : "Save") { saved = true }
 
 ## Choosing it
 
-A [Button](../Button.md) takes what choosing it does in its initializer, on a page, in a menu and on a bar alike. It
-is chosen by a click, a tap, its [keys](ShortcutElement.md) or a screen reader, and the one action hears them all:
-
-```swift
-@State var saved = false
-
-Button(saved ? "Saved" : "Save") { saved = true }
-```
+Give a [Button](../Button.md) its action in the initializer. Tapping the button, using its
+[keyboard shortcut](ShortcutElement.md) and activating it with a screen reader all run the same action.
 
 `.onClicked` is a [Link](../Link.md)'s, whose choosing opens its address. It hears what else the click means, once
 the address has been handed to the system:

@@ -1,12 +1,11 @@
 # Toolbars and menus
 
-A command is written once, as a `Button`, and used wherever it is needed: on
-the page's bar, in the menu bar, in a context menu, on a button that opens
-others.
+Write a command once as a `Button`. Use it on the page, in a toolbar or
+in a menu. The surrounding container chooses how the command appears.
 
 | You want | Write |
 | --- | --- |
-| the page's main actions, always in sight | [`.toolbar { }`](../controls/Toolbar.md) |
+| the page's main actions | [`.toolbar { }`](../controls/Toolbar.md) |
 | actions or a status at the page's foot | `.toolbar(.bottom) { }` |
 | the tools of one panel, inside the page | [`Toolbar { }`](../controls/Toolbar.md) |
 | actions that belong together | [`ToolbarGroup`](../controls/ToolbarGroup.md) |
@@ -18,9 +17,9 @@ others.
 | one command, and rarer ones beside it | [`.menu { }` on the `Button`](../controls/ButtonMenu.md) |
 | a bar in the application's colors | [`.barBackground`, `.barForegroundColor`](#the-bars-look) |
 
-Nobody sees a context menu before asking for it, and a phone has no menu bar.
-So a command that matters goes on the page or on its bar, and is repeated in
-the menus.
+Keep important commands on the page or its toolbar. A context menu is
+hidden until the user opens it, and a narrow toolbar can move actions into
+[overflow](#a-bar-with-no-room).
 
 ## One command, three places
 
@@ -67,10 +66,14 @@ struct NotePage: View {
 }
 ```
 
-The place decides only how the command looks. What is written on the button and
-does not fit there is left out, and the log names it: `A Button on a bar is its
-words, its picture, its look there and what it does: width written on it was
-left out`.
+Choose **Duplicate** twice from different places. The count reaches 2.
+Choose **Clear the title** and all three copies of **Duplicate** become
+disabled. The computed property shares the action and its enabled condition.
+Each place creates its own item.
+
+If a bar omits a modifier, check the log. For example, a width set on a
+button produces `A Button on a bar is its words, its picture, its look there
+and what it does: width written on it was left out`.
 
 | Written on the `Button` | Among views | On a bar | In a menu |
 | --- | --- | --- | --- |
@@ -163,18 +166,20 @@ Whether the page has a bar follows from where it is:
 | --- | --- | --- |
 | in a `NavigationStack` | the stack's, with the title and the way back | with `.toolbar(.bottom)` |
 | in a sidebar view's half | that half's | with `.toolbar(.bottom)` |
-| alone in a window, or in a tab of tabs alone in a window | On an iPhone, iPad or Android device, the page has its own bar for an action or a search. On the Web, the window shows a bar for a visible title, action or search. On a desktop, the page uses the window's bar. | with `.toolbar(.bottom)` |
+| alone in a window, including a tab outside a stack | On mobile, an action or search gives the page a bar. On iPhone, a menu alone also creates one. On the Web, a visible title, action, search or menu creates a bar. Desktop pages use the window's bar. | with `.toolbar(.bottom)` |
 | alone in a sheet, or in a tab of tabs alone in a sheet | none | with `.toolbar(.bottom)` |
 
-A page or tabs alone in a sheet have no bar at the top: a stack brings one.
-Without it, an action declared for the top shows nowhere, its shortcut does
-nothing, and the log says `A sheet has no bar of its own: the toolbar of a page
-in it stands nowhere until the sheet holds a NavigationStack`. In a sheet holding
-a sidebar view, an iPhone, an iPad, Android and GNOME show each half's actions on
-that half's own bar. Elsewhere a stack beside the sidebar has to bring the sheet its
-bar, one in the sidebar brings none: the Web shows both halves' actions there, a Mac
-and Windows those of the page beside the sidebar alone. `.showsNavigationBar(false)` on a page hides the bar at its top
-with its items, and leaves the one at its foot.
+A sheet containing a plain page or tabs needs a `NavigationStack` to show
+top actions. Without it, their shortcuts also do nothing and the log says
+`A sheet has no bar of its own: the toolbar of a page in it stands nowhere until the sheet holds a NavigationStack`.
+
+For a `SidebarView` inside a sheet, iPhone, iPad, Android and GNOME show
+each side's actions on its own bar. On the other platforms, put the stack
+in the detail to create the bar. The Web shows both sides' actions there.
+macOS and Windows show only the detail's actions.
+
+`.showsNavigationBar(false)` hides the top bar and its items. The bottom
+bar remains visible.
 
 Items at one edge stand by their `order:`, lower first. At the same order, what
 an arrangement declares is at the edge, and what the page declares nearer
@@ -318,7 +323,7 @@ A page has its bars; a panel, an editor or a card inside it can have a
 | Has a title and a way back | in a stack | never |
 | Takes its look from | the arrangement around the page | itself, or `Style<Toolbar>` |
 | Has a search | one for the page's two bars | one of its own |
-| With nothing in it | a page in no stack has no bar | takes no room |
+| With no toolbar items | a title, menu or navigation can still require a bar | takes no room |
 
 ## Menu bars and context menus
 
@@ -396,6 +401,6 @@ the entries inside it.
 | no action on a sheet's bar | no stack around the page shown brings the sheet a bar | a `NavigationStack` around it, or `.toolbar(.bottom)` |
 | an action declared in a list's row on no bar | a row belongs to no page | `.toolbar` on the list |
 | a search that does not appear | `.onTextChanged` on it, or another search on the page's other bar | the state it writes, read; one search a page |
-| no menus on Android | the page has no bar: in no stack, with no action | a `NavigationStack` around it |
+| no menus on Android | a standalone page needs a top bar for [its menus](../controls/MenuBar.md#where-platforms-differ) | add a toolbar action or search, or put the page in a `NavigationStack` |
 | an entry changing places as another comes and goes | entries with no `.id` are known by their place | an `.id` on each |
 | words where a picture was asked for | the application holds no picture of that name | the file in `Resources/Images`, or an icon of the library's |

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Where a view whose root may change - an `if/else`, a composed view or a `ViewScope` over one - stands while it shows
-/// one branch or another: an element of no view of its own, holding what is written on the view to outlive its
-/// branches - a watch, its lifetime, a sheet, a popover - and the view it builds, which stands in its place.
+/// Keeps modifiers on a composed view or `ViewScope` active when its content switches branches.
+/// For example, a sheet attached to the scope stays open when an edit replaces the button underneath.
+/// The anchor itself draws nothing.
 public enum AnchorContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Anchor"

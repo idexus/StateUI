@@ -12,8 +12,7 @@ Button("Pressed \(count) times") { count += 1 }
 
 ## What it does
 
-A button is made of its words and its action. An action that awaits says with `policy:` what another press does while it
-still runs:
+Give a button a title and an action. If the action uses `await`, choose a `policy:` for repeated presses.
 
 ```swift
 struct Draft: View {
@@ -22,6 +21,7 @@ struct Draft: View {
 
     var body: some View {
         VStack {
+            TextField($name).placeholder("Draft name")
             Button("Clear") { name = "" }
             Button("Save", policy: .ignoreWhileRunning, action: save)
                 .isEnabled(!name.isEmpty)
@@ -36,7 +36,10 @@ struct Draft: View {
 }
 ```
 
-| `policy:` | A press while the last one still runs |
+Press **Save** twice within a second. The count increases only once. **Clear** empties the draft name
+and disables **Save** until you type a new one.
+
+| `policy:` | Another press while the action is running |
 | --- | --- |
 | `.ignoreWhileRunning` | does nothing: a save, a payment |
 | `.cancelPrevious` | ends the earlier run and starts again: a search |
@@ -45,8 +48,9 @@ struct Draft: View {
 
 ## What it shows
 
-Its words, given in its initializer as text or as a state, `Button($title) { … }`. For a picture beside them write a
-[Label](Label.md); `.shows(.iconOnly)` leaves the picture alone, and the words still name the button to a screen reader:
+Use `Button($title) { … }` to update the title directly from a binding. To choose a title and icon
+together, read the state in a [Label](Label.md). With `.shows(.iconOnly)` the title still names the
+button for screen readers.
 
 ```swift
 @State var starred = false
@@ -257,7 +261,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -267,7 +271,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
+Controls a view's size, appearance, transforms, input and accessibility.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -326,7 +330,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 
 ## From [View](tiers/View.md)
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -504,7 +508,7 @@ What an element the pointer comes over and leaves reports: a view, an item on a 
 
 ## From [PressElement](tiers/PressElement.md)
 
-What a control held down and let go of reports: a button, a slider, a bar's button.
+Reports when a press begins and ends.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

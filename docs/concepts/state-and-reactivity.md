@@ -13,6 +13,7 @@ works with both.
 | a child that edits its parent's value | [`@Binding var name: String`](#borrowing-with-binding), handed `$name` |
 | a form over one record | [the record's fields](#editing-a-record-three-ways), `TextField($draft.title)` |
 | a model several views share | [a class of `@State` properties](#state-in-a-class), given with [`.environment(model)`](environment.md#providing-an-application-object) |
+| a property of an existing `@Observable` model | [`$player.title`](#swift-observation) when `player` is the state |
 | a setting kept until the next launch, a theme or a language among them | [`@State(persistentKey: .appearance)`](#persistent-state), under a key you declare |
 | a value worked out of others | [`$celsius.convert { … }`](#conversions) for a control, a computed property for a body |
 | code run when a value changes | [`.onChanged(value) { old, new in … }`](../interface/composition-and-identity.md#reacting-to-a-changed-value) |
@@ -151,7 +152,8 @@ the text as needed.
 | Need | StateUI expression | Cost when written |
 | --- | --- | --- |
 | Change which views exist or how they're arranged | read the value while building the view | run the readers again and compare the results |
-| Run code when a value changes | `.onChanged(value) { old, new in … }` ([Reacting to a changed value](../interface/composition-and-identity.md#reacting-to-a-changed-value)); for the user's change alone, the control's own event, `.onToggled { … }` | the body that names the value is its reader |
+| React to a change from any source | [`.onChanged(value) { old, new in … }`](../interface/composition-and-identity.md#reacting-to-a-changed-value) | the enclosing body or content closure reads `value` |
+| Respond to a user action | the control's event, such as `.onToggled { … }` | reading the state in the handler adds no build dependency |
 | Give a child access to the same value | pass `$value` to `@Binding` | determined by what the child does with it |
 | Give a child one field of a record | pass `$record.field` to `@Binding` | as for a whole state; a child that reads it is built when that field changes |
 | Keep a control or property in sync | pass a binding to a control or modifier | update the property directly |
@@ -222,6 +224,7 @@ field - here the greeting's `contact.name` - is its reader, so it is built
 again and the greeting follows; a body that only hands the field on is not.
 
 ```swift
+@MainActor
 final class Contact {
     @State var name = ""
     @State var subscribed = false
@@ -246,6 +249,7 @@ its first value in `init` is made there, `_title = State(wrappedValue: title)`:
 assigning a wrapped property in `init` does not compile.
 
 ```swift
+@MainActor
 final class Todo {
     let id: Int
     @State var title: String
@@ -421,11 +425,13 @@ registered control of the application's own does the same through its member,
 
 ## State in a class
 
-A shared model declares every property that participates in StateUI as
-`@State`. A plain stored property is ordinary Swift storage: changing it does
-not invalidate a body, wake an engine, or update a host channel.
+Mark a model that owns UI state with `@MainActor`. In Swift 6 this lets
+the class initialize its `@State` properties on the UI actor. Give each
+property that drives the interface its own `@State`. Changing a plain
+property such as `cachedInitials` below won't trigger an update.
 
 ```swift
+@MainActor
 final class Profile {
     @State var name = "Guest"
     @State var visits = 0
@@ -446,10 +452,14 @@ struct ProfileCard: View {
 }
 ```
 
-The view's state keeps the `Profile` instance across rebuilds. The properties'
-states make their individual writes visible. Two views holding the same model
-read the same property storages; two model instances have independent
-storages. Computed properties follow the state they read.
+The view keeps the same `Profile` across rebuilds. The profile owns
+`@State var name`, so its binding is `profile.$name`. Type in the field
+or press **Visit**. The stack reads both properties to build its caption,
+so either change runs the stack's content again. A computed property
+creates dependencies on the state it reads, too.
+
+Two views that share the profile see each other's edits. To share it
+with a whole branch, [provide it in the environment](environment.md#providing-an-application-object).
 
 Give a wrapped class property its initial value at the declaration, or make
 its state in `init` - `_name = State(wrappedValue: name)`, as
@@ -460,9 +470,10 @@ property wrapper.
 
 ### Swift Observation
 
-A model another package owns - Swift's `@Observable` - is held in a `@State`
-as it is, and its properties are lent as a record's fields are: `$player.title`
-is a `Binding<String>` to that property of whichever model the state holds.
+If another package gives you an `@Observable` class, keep its instance
+in `@State`. Here `player` owns the state wrapper, so start with
+`$player` and select the property you need. The result, `$player.title`,
+is a `Binding<String>` you can pass to a child or straight to a control.
 
 ```swift
 import Observation
@@ -500,8 +511,11 @@ struct PlayerEditor: View {
 }
 ```
 
-`PlayerFields` is the form a record's fields take: it does not know whether it
-edits a value or a model.
+Type a title. The label follows each edit. Now replace `Text($player.title)`
+with `Text(player.title)` and try again. The plain read tracks which object
+`player` holds. Editing the title on that same object leaves the label
+unchanged until something else rebuilds the stack. Press **Another player**
+to replace the object and reset both fields.
 
 - **The model's own writes arrive.** While a control, a conversion, an engine
   or a reading body holds a property's binding, StateUI hears that property:
@@ -512,11 +526,7 @@ edits a value or a model.
 - **A control's report runs the setter once,** and the control then shows
   what the model kept: a setter that rounds 0.56 to 0.6 leaves the slider at
   0.6. A property the setter changed besides tells its own receivers.
-- **Read it through the binding to be told.** `Text($player.title)` and a
-  child's `@Binding var title` follow the property. `Text(player.title)`,
-  read off the `@State`, is a read of which model the state holds, and is
-  built again only when that model is replaced.
-- **Another model is another model.** After `player = ExternalPlayer()` the
+- **Bindings follow the replacement.** After `player = ExternalPlayer()` the
   same bindings edit the new model, the controls show what it holds at
   once, and nothing the old model says afterwards reaches them. A movement
   under way ends `.detached`, and a hand that held the old model's value
@@ -788,24 +798,20 @@ writes the record once.
 
 ## The channel and sampled readings
 
-A state whose value conforms to `ChannelValue` is shown by the host on a channel
-while something shows it. The state itself remains discrete and immediately
-holds the destination; where the value is now is the channel's:
+Set a slider's target to 100%. While the thumb moves, the state already
+holds 100%. The host tracks the current position and velocity in a
+**motion channel**. For a value that conforms to `ChannelValue`,
+`$level.motionChannel` gives you access to that channel while the host
+has a consumer for the binding.
 
-`$x.motionChannel` sends it somewhere and stops it, an engine sampling it is
-handed where it is, and a view's key reads what that view shows -
-[which road answers which question](motion-and-channels.md#which-road-answers-which-question).
+| You want | Write |
+| --- | --- |
+| Show the destination immediately | `Text($level.convert { … })` |
+| Read what the slider displays after each frame | `.samples(\.value) { … }` on the slider |
+| Use the moving value to drive a second property in the same frame | [`.engine(sampling: $level)`](motion-and-channels.md#an-engine-that-samples) |
+| Start, redirect or stop a movement | [`$level.motionChannel`](motion-and-channels.md#a-state-and-its-channel) |
 
-Two roads read it, and the question decides:
-
-- **A caption, or a decision a body makes** - a reading,
-  `.samples(\.width) { … }`, on the view that shows it. It is told once the
-  frame is shown.
-- **A number that must be on the same frame as the movement** - an opacity
-  worked out of a turn - an engine, `.engine(sampling: $x)`
-  ([an engine that samples](motion-and-channels.md#an-engine-that-samples)).
-
-A reading is written with the property's key, off the view that shows it:
+Try the first two approaches in one view.
 
 ```swift
 struct LevelExample: View {

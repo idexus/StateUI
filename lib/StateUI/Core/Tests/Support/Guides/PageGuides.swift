@@ -72,9 +72,10 @@ extension ControlDictionary {
             ## Where platforms differ
 
             - Android, GNOME and Windows show the way back as an arrow with no words, so `.backButtonTitle` is not seen there.
-            - In a window, a page in no stack and no sidebar view, one in a tab too, has a bar at its top on an iPhone, an iPad and
-              Android only while it has an action or a search to show on it. A desktop's window and the Web's show their own bar,
-              with the title alone too. A page alone in a sheet has no bar at its top: a stack brings one.
+            - On iPhone, iPad and Android, a standalone page in a window gets a top bar for a toolbar action or a search
+              field. On iPhone, [`.menuBar`](MenuBar.md#where-platforms-differ) alone also adds a bar with a **More** button.
+              On desktop and the Web, a title alone can appear in the window's bar.
+            - To show a top bar in a sheet, wrap its content in a [NavigationStack](NavigationStack.md).
             """#),
 
         (NavigationStackContract.self, #"""
@@ -150,17 +151,17 @@ extension ControlDictionary {
             ```swift
             struct Shop: View {
                 @State private var path: [Int] = []
-                @State private var helped = 0
+                @State private var likes = 0
 
                 var body: some View {
                     NavigationStack($path) {
-                        Text("Products").pageTitle("Shop")
+                        Button("Open product 1") { path.append(1) }.pageTitle("Shop")
                     } destination: { product in
                         Text("Product \(product)").pageTitle("Product \(product)")
                     }
                     .barBackground(.indigo)
                     .barForegroundColor(.white)
-                    .toolbar { Button("Help") { helped += 1 } }
+                    .toolbar { Button("Likes: \(likes)") { likes += 1 } }
                 }
             }
             ```
@@ -173,10 +174,9 @@ extension ControlDictionary {
 
             ## Where platforms differ
 
-            - A Mac and a browser show the stack's bar as the window's own, one for the window.
-            - `.barItemLook` and `.barGroupSpacing` are for the Web and inline toolbars: the other platforms keep their own look
-              of a bar's items.
-            - A blur on the bar is Apple's, Windows' and the Web's; Android and GNOME show its color.
+            - On a Mac and in a browser, the stack uses the window's bar.
+            - Only the Web supports `.barItemLook` and `.barGroupSpacing` on a navigation stack. See the
+              [bar appearance table](tiers/BarElement.md#where-platforms-differ) for backgrounds and inline toolbars.
             """#),
 
         (TabViewContract.self, #"""
@@ -234,9 +234,8 @@ extension ControlDictionary {
             }
             ```
 
-            Where the tabs stand alone in a window, a tab's page has a bar of its own on an iPhone, an iPad and Android while it has
-            an action or a search to show. A desktop's window and the Web's show it on their own bar. Tabs alone in a sheet have no
-            bar at the top: put a stack around the tabs, or in the tab.
+            In a window, each selected tab follows the [page's rules for the top bar](Page.md#where-platforms-differ).
+            In a sheet, put a stack around the tabs or inside a tab to show a top bar.
 
             ## Tabs that change
 
@@ -352,7 +351,7 @@ extension ControlDictionary {
 
                 var body: some View {
                     VStack {
-                        ForEach(tasks) { Text($0) }
+                        ForEach(0..<tasks.count) { Text(tasks[$0]) }
                         Button("Add a task") { adding = true }
                     }
                     .sheet(isPresented: $adding) {

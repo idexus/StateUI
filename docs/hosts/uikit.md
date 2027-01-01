@@ -8,12 +8,12 @@ makes.
 | --- | --- |
 | see what this Mac lacks | `stateui doctor --host uikit` |
 | list the iPhones, iPads and simulators | `stateui devices --host uikit` |
-| run the application | `stateui run --project apps/Notes --host uikit --device "iPhone 18 Pro"` |
+| run the application | `stateui run --host uikit --device "iPhone 18 Pro"` |
 | debug it | choose **UIKit** and a device in VS Code's status bar and press **F5** |
-| build it for a device | `stateui package --project apps/Notes --host uikit --device "My iPhone"` |
+| build it for a device | `stateui package --host uikit --device "My iPhone"` |
 
-In the application's own folder leave `--project` out. The other commands are [the
-same on every host](README.md#the-commands-on-every-host).
+Run the commands in your application folder, beside `stateui.json`.
+From elsewhere, [specify the application with `--project`](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -77,15 +77,18 @@ in what you override, and start with `UIKitHost.run(delegate: AppDelegate.self)`
 
 ## Running
 
+From the root of the StateUI checkout, run HelloWorld on a simulator or a device.
+Use the name of a simulator or device from your list.
+
 ```bash
 stateui run --project apps/HelloWorld --host uikit --device "iPhone 18 Pro"
 stateui run --project apps/HelloWorld --host uikit --device "My iPhone"
 ```
 
-`--device` takes the name or the identifier `stateui devices --host uikit`
-lists. With none named it is the simulator that is booted, else an iPhone
-simulator, booted first. The run installs the application, starts it and shows
-what it prints until it ends.
+Without `--device`, the tool uses the device saved in `stateui settings`.
+If you haven't chosen one, it uses a running simulator or boots an iPhone
+simulator. It installs the application, starts it and shows its output
+until it exits.
 
 ## Debugging
 
@@ -93,12 +96,13 @@ In VS Code, choose **UIKit** and a device, and press **F5**. A breakpoint
 holds from the first line, on a simulator and on a device; ending the session
 ends the application.
 
-From a terminal, `--debugger` starts the application held and says its
-process. On a simulator that process is one of the Mac's; a device's is
-reached through the device:
+From your application's folder, start the application with `--debugger`.
+It waits for LLDB to attach. In a second terminal, use the device ID
+and process ID shown for this run. On a simulator, attach directly to
+the process on your Mac.
 
 ```bash
-stateui run --project apps/Notes --host uikit --device "My iPhone" --debugger
+stateui run --host uikit --device "My iPhone" --debugger
 lldb -o "device select <the device's identifier>" -o "device process attach --pid <the process said>"
 ```
 
@@ -107,12 +111,13 @@ Only a debug build can be held for a debugger.
 ## Packaging
 
 ```bash
-stateui package --project apps/Notes --host uikit --device "My iPhone"
+stateui package --host uikit --device "My iPhone"
 ```
 
-lays `NotesUIKit.app`, built for release for that device, or for the simulator
-named, in `artifacts/Notes/UIKit`. With no device named it is built for a
-simulator. It is **not ready** for:
+For an application named Notes, this creates the release bundle
+`artifacts/Notes/UIKit/NotesUIKit.app`. Choose a physical device for a
+device build or a simulator for a simulator build. Before sharing the
+bundle, check the following requirements.
 
 | For | What is left to do |
 | --- | --- |

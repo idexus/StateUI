@@ -1,8 +1,9 @@
 # Concurrency
 
-Every handler of yours runs on the UI thread, which is Swift's `MainActor` on
-every platform. It may `await` without leaving it, and it says what happens when
-its event comes again meanwhile.
+StateUI calls your event handlers on `MainActor`, the UI thread on each
+platform. While a handler waits at `await`, another event can arrive.
+For example, the user can press **Save** again before the first save
+finishes. Choose what that second press should do with `policy:`.
 
 | You want | Write |
 | --- | --- |
@@ -72,15 +73,14 @@ struct ConfirmButton: View {
 
 ## When the event comes again
 
-A handler that awaits can still be running when its event comes again: a second
-click on Save, a newer query. No default suits a save, a search and a counter
-alike, so the handler says it. **An awaiting handler with no policy does not
-compile**, and the compiler then says that an `async` function was passed where
-none is expected.
+If the compiler says you passed an `async` function where it expected a
+synchronous one, check the event's `policy:` argument. For a button,
+`Button("Save") { … }` takes a synchronous action. Choose a policy to
+use the asynchronous overload.
 
 | Policy | The event that comes while a run is under way | For |
 | --- | --- | --- |
-| `.ignoreWhileRunning` | is let go | a save, an order, a dialog |
+| `.ignoreWhileRunning` | ignores the new event | a save, an order, a dialog |
 | `.cancelPrevious` | cancels that run and starts its own | a search, a movement to a new place |
 | `.waitForPrevious` | waits its turn, in the order they came | messages sent one by one |
 | `.runConcurrently` | runs beside it | downloads that do not touch each other |
@@ -105,8 +105,11 @@ struct Search: View {
 }
 ```
 
-Each letter cancels the run of the one before it, so a search starts only after
-a quarter of a second with no typing.
+Type `abc` quickly. After a quarter of a second the example displays
+`abc 1, abc 2`. Each user edit cancels the previous handler, including
+its sleep. A programmatic change to `query` skips `.onTextChanged`.
+To include changes made by code and test the delay with `TestClock`,
+use [`.onChanged(query, debounce:policy:)`](composition-and-identity.md#waiting-for-a-pause).
 
 Three events take no policy, even when they await: `.onCreated` and
 `.onDestroying`, which come once, and `.onWindowCloseRequested`, whose second

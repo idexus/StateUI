@@ -2,14 +2,18 @@
 
 # SubmitElement
 
-What a field the user submits holds and reports: the word its key shows, and the submission.
+Handles submission from a text field or search field and sets the label on the keyboard's Return key.
 
 ```swift
 @State var city = ""
+@State var saved = "No city saved"
 
-TextField($city)
-    .submitLabel(.done)
-    .onSubmitted { print("saved") }
+VStack {
+    TextField($city)
+        .submitLabel(.done)
+        .onSubmitted { saved = "Saved: \(city)" }
+    Text($saved)
+}
 ```
 
 ## What Return does

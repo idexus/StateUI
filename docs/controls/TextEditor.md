@@ -81,18 +81,21 @@ struct Editor: View {
 
 ## Hearing the user
 
-`.onTextChanged` hears each change after the state is written. To save when the typing pauses:
+`.onTextChanged` runs for each user edit. To save a draft one second after the last change,
+[watch the text with `debounce:`](../interface/composition-and-identity.md#waiting-for-a-pause).
 
 ```swift
 @State var text = ""
 @State var saved = ""
 
-TextEditor($text)
-    .height(120)
-    .onChanged(text, policy: .cancelPrevious) {
-        try await Task.sleep(for: .seconds(1))
-        saved = text
-    }
+VStack {
+    TextEditor($text)
+        .height(120)
+        .onChanged(text, debounce: .seconds(1), policy: .cancelPrevious) { _, draft in
+            saved = draft
+        }
+    Text(text == saved ? "Saved" : "Unsaved changes")
+}
 ```
 
 Undo takes back what the user typed, never what the application wrote.
@@ -173,7 +176,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -183,7 +186,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
+Controls a view's size, appearance, transforms, input and accessibility.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -242,7 +245,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 
 ## From [View](tiers/View.md)
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -324,7 +327,7 @@ What every view a layout positions has: where it sits in its layout, the space k
 
 ## From [TextInput](tiers/TextInput.md)
 
-What every field a user types into has: the text's limits and selection, the keyboard it asks for, and the placeholder shown while it is empty.
+Controls the text length, selection, keyboard and placeholder of an editable text field.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -470,7 +473,7 @@ The language a branch of the interface is written in: the one a screen reader sp
 
 ## From [KeyboardElement](tiers/KeyboardElement.md)
 
-A field the user types into, which hears the keys it takes while it holds the keyboard.
+Reports specific keys pressed while the element has keyboard focus.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

@@ -56,6 +56,8 @@ any number, the first trailing closure by any label.
 - [Architecture](architecture.md): the packages, the threads and the public
   surface, drawn.
 - [Glossary](glossary.md): StateUI's words and the common term for each.
+- [StateUIFoundation](foundation/c-library.md) exposes the platform's C library
+  through one Swift import.
 - [`core/`](core/README.md): the core drawn - a state write to a patch, the
   display cycle, the UI thread and the typed boundary - and the reasons of each part.
 - [`views/`](views/README.md): how an application's views become the
@@ -75,6 +77,8 @@ any number, the first trailing closure by any label.
   [maps](host/maps.md), [the web view](host/web.md), and
   [conformance](host/conformance.md), the suite every host runs.
 - `platforms/`: each platform's half of its runtime, one folder a platform.
+  `platforms/apple/` covers [maps](platforms/apple/maps.md) and
+  [system information](platforms/apple/system.md) shared by AppKit and UIKit.
   `platforms/appkit/`: [input](platforms/appkit/input.md),
   [views](platforms/appkit/views.md), [items](platforms/appkit/items.md),
   [registrations](platforms/appkit/registrations.md),
@@ -100,7 +104,8 @@ any number, the first trailing closure by any label.
   [controls](platforms/gtk/controls.md), [drawing](platforms/gtk/drawing.md),
   [input](platforms/gtk/input.md), [interop](platforms/gtk/interop.md),
   [items](platforms/gtk/items.md), [layout](platforms/gtk/layout.md),
-  [motion](platforms/gtk/motion.md), [pages](platforms/gtk/pages.md).
+  [motion](platforms/gtk/motion.md), [pages](platforms/gtk/pages.md),
+  [conformance](platforms/gtk/conformance.md).
   `platforms/web/`: [the runtime](platforms/web/runtime.md), [the look](platforms/web/look.md),
   [pages](platforms/web/pages.md), [layout](platforms/web/layout.md), [controls](platforms/web/controls.md),
   [drawing](platforms/web/drawing.md), [input](platforms/web/input.md), [items](platforms/web/items.md),

@@ -5,8 +5,7 @@ extension ControlDictionary {
     /// The pages of the views StateUI composes of others.
     /// Design: docs/design/contracts/dictionary.md#a-view-with-no-contract
     static let compositions: [Composition] = [
-        (name: "Label", words: "Words with a picture beside them: a row's, a section's, a status, and what a button, a toggle, "
-            + "a link, a menu and a picker's value show.", guide: #"""
+        (name: "Label", words: "Text with an optional icon. Use a label on its own or inside a button, toggle, link, menu or picker.", guide: #"""
             ```swift
             @State var status = "Synced"
 
@@ -17,11 +16,10 @@ extension ControlDictionary {
             .spacing(8)
             ```
 
-            ## Words, and always a picture
+            ## Choosing an icon
 
-            Both go into the initializer. The words are a `String` or a state. The picture is one of the platform's icons,
-            `.home`, or a file of yours, `"inbox.png"` ([Image](Image.md)). It is always said, and `nil` is a label without one,
-            which suits a model where not every item has a picture:
+            Pass a string or a binding for the text. The `icon:` argument is required. Use a platform icon such as
+            `.home`, an [image file](Image.md) such as `"inbox.png"`, or `nil` for text alone.
 
             ```swift
             struct Folder {
@@ -39,8 +37,8 @@ extension ControlDictionary {
             .spacing(8)
             ```
 
-            With no picture no room is kept for one. Words that never have one are a [Text](Text.md). A screen reader reads the
-            words and passes the picture by.
+            Notice how **Archive** leaves no gap for an icon. If every row has text alone, use [Text](Text.md).
+            A screen reader reads the words and skips the icon.
 
             ## Where the picture stands
 

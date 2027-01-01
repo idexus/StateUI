@@ -8,14 +8,14 @@ the host together.
 | You want to | Write |
 | --- | --- |
 | see what this machine lacks | `stateui doctor --host web` |
-| run the application, its page opened in the browser | `stateui run --project apps/Notes --host web` |
+| run the application, its page opened in the browser | `stateui run --host web` |
 | open it on a phone or a tablet of your network | add `--listen lan` |
 | judge how fast it is | add `--configuration release` |
 | debug it | choose **Web** and a browser in VS Code's status bar and press **F5** |
-| build the page to publish | `stateui package --project apps/Notes --host web` |
+| build the page to publish | `stateui package --host web` |
 
-In the application's own folder leave `--project` out. The other commands are [the
-same on every host](README.md#the-commands-on-every-host).
+Run the commands in your application folder, beside `stateui.json`.
+From elsewhere, [specify the application with `--project`](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -71,6 +71,9 @@ WebHost.run()
 
 ## Running
 
+From the root of the StateUI checkout, try HelloWorld in your default browser,
+in Chrome on a Mac, or on your local network. Choose one command.
+
 ```bash
 stateui run --project apps/HelloWorld --host web
 stateui run --project apps/HelloWorld --host web --device com.google.Chrome
@@ -119,11 +122,12 @@ that reach the page.
 ## Packaging
 
 ```bash
-stateui package --project apps/Notes --host web
+stateui package --host web
 ```
 
-The command puts `index.html`, the module, StateUI's script and stylesheet,
-your scripts and the pictures in `artifacts/Notes/Web`. Packaging uses
+For an application named Notes, the command puts `index.html`, the module,
+StateUI's script and stylesheet, your scripts and the pictures in
+`artifacts/Notes/Web`. Packaging uses
 the release configuration by default. Web release builds optimize the
 module for size and keep function names so a trap can identify the code
 that failed. Use a debug build for source breakpoints.

@@ -1,10 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The platform's own collection of items: StateUI says which items there
-/// are, in order, and builds the one the platform asks for; the platform
-/// scrolls them, holds each in a cell it reuses, lets the user select and
-/// open one, and tells assistive technology about them.
+/// Displays a collection in a native scrolling view. StateUI tracks the items and their identities.
+/// The platform requests rows as needed, reuses cells and handles selection and accessibility.
 public enum ItemsViewContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "ItemsView"

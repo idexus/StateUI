@@ -7,14 +7,14 @@ which `stateui new` makes.
 | You want to | Write |
 | --- | --- |
 | see what this machine lacks | `stateui doctor --host gtk` |
-| run the application | `stateui run --project apps/Notes --host gtk` |
-| find out why it crashed | `stateui run --project apps/Notes --host gtk --gdb` |
+| run the application | `stateui run --host gtk` |
+| find out why it crashed | `stateui run --host gtk --gdb` |
 | debug it | choose **GTK** in VS Code's status bar and press **F5** |
-| build a folder for release | `stateui package --project apps/Notes --host gtk` |
+| build a folder for release | `stateui package --host gtk` |
 | do it from a Mac | add `--device Ubuntu`, a guest's name ([Every host from one Mac](every-host-from-a-mac.md)) |
 
-In the application's own folder leave `--project` out. The other commands are [the
-same on every host](README.md#the-commands-on-every-host).
+Run the commands in your application folder, beside `stateui.json`.
+From elsewhere, [specify the application with `--project`](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -112,15 +112,20 @@ Without it the web view's name is in red.
 
 ## Running
 
+From the root of the StateUI checkout, run HelloWorld on this Linux desktop.
+
 ```bash
 stateui run --project apps/HelloWorld --host gtk
 ```
 
-A run builds the head and installs it for you: GNOME knows an application by
-the entry and the icon of its identifier, so the tool writes both, in
-`~/.local/share/applications` and `~/.local/share/icons`. It then stops a copy
-still running and starts the new one. `stateui install --artifact <folder>`
-writes the entry for a build alone, from the folder `stateui build` names.
+The tool builds the application and installs its desktop entry and icon
+in `~/.local/share/applications` and `~/.local/share/icons`. It then stops
+any running copy and starts the new one.
+
+To install a build without starting it, run `stateui build --host gtk`
+in your application's folder. The command prints the executable path.
+Pass its **containing folder** to `stateui install --artifact <folder>`.
+That folder contains `artifact.json`.
 
 With `--gdb` the application runs under gdb, and the stack of each GTK
 critical and of a crash is printed as it comes. The application goes on past a
@@ -135,18 +140,19 @@ From a terminal, `--debugger` holds the head for the toolchain's `lldb-dap`
 and says where it listens. `--gdb` and `--debugger` do not go together:
 
 ```bash
-stateui run --project apps/Notes --host gtk --debugger
+stateui run --host gtk --debugger
 ```
 
 ## Packaging
 
 ```bash
-stateui package --project apps/Notes --host gtk
+stateui package --host gtk
 ```
 
-lays the program, the StateUI libraries it links and its pictures in
-`artifacts/Notes/GTK`, built for this machine's architecture. It is **not
-ready** for:
+For an application named Notes, this creates `artifacts/Notes/GTK` with
+the program, the StateUI libraries it links and its pictures. The build
+targets this machine's architecture. Before sharing it, check what the
+recipient needs.
 
 | For | What is left to do |
 | --- | --- |

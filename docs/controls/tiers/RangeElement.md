@@ -33,9 +33,10 @@ VStack {
 A slider ends at 1 unless told otherwise and a stepper at 100, so a slider of a percentage that never leaves its end
 is missing `.maximum(100)`. An end may come from a state, `.maximum($seats)`.
 
-`.onValueChanged` hears each step of the user's hand, after the state is written. Heavy work waits for the hand to
-rest: `.onChanged(volume, policy: .cancelPrevious)` with a `Task.sleep` first works everywhere, while a slider's
-`.onReleased` is not told on Windows and GNOME ([PressElement](PressElement.md)).
+`.onValueChanged` runs after each user change updates the binding. For expensive work,
+[wait for a pause](../../interface/composition-and-identity.md#waiting-for-a-pause) with
+`.onChanged(volume, debounce: .milliseconds(300), policy: .cancelPrevious)`. This also handles changes
+from your code and works where sliders do not report [`.onReleased`](PressElement.md).
 
 ## Its members
 

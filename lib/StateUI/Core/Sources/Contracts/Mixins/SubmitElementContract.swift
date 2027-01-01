@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a field the user submits holds and reports: the word its key shows, and the submission.
+/// Handles submission from a text field or search field and sets the label on the keyboard's Return key.
 public enum SubmitElementContract: Tier {
     /// The tier's own name.
     public static let name = "SubmitElement"

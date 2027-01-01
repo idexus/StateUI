@@ -2,7 +2,7 @@
 
 # PresentedElement
 
-What a page shown over the one beneath it holds and reports: a sheet, a popover.
+Controls whether a sheet or popover is visible. Dismissing it writes `false` to the presentation binding.
 
 ```swift
 @State var editing = false
@@ -26,7 +26,7 @@ struct Library: View {
 
     var body: some View {
         VStack {
-            ForEach(books) { Text($0) }
+            ForEach(0..<books.count) { Text(books[$0]) }
             Button("Add a book") { adding = true }
                 .sheet(isPresented: $adding) {
                     Button("Add Persuasion", action: add).padding(24)

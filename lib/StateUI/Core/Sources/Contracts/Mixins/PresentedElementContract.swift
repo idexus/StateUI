@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a page shown over the one beneath it holds and reports: a sheet, a popover.
+/// Controls whether a sheet or popover is visible. Dismissing it writes `false` to the presentation binding.
 public enum PresentedElementContract: Tier {
     /// The tier's own name.
     public static let name = "PresentedElement"

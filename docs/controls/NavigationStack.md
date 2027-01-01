@@ -90,17 +90,17 @@ add an action to every page:
 ```swift
 struct Shop: View {
     @State private var path: [Int] = []
-    @State private var helped = 0
+    @State private var likes = 0
 
     var body: some View {
         NavigationStack($path) {
-            Text("Products").pageTitle("Shop")
+            Button("Open product 1") { path.append(1) }.pageTitle("Shop")
         } destination: { product in
             Text("Product \(product)").pageTitle("Product \(product)")
         }
         .barBackground(.indigo)
         .barForegroundColor(.white)
-        .toolbar { Button("Help") { helped += 1 } }
+        .toolbar { Button("Likes: \(likes)") { likes += 1 } }
     }
 }
 ```
@@ -113,10 +113,9 @@ the page a [SidebarView](SidebarView.md).
 
 ## Where platforms differ
 
-- A Mac and a browser show the stack's bar as the window's own, one for the window.
-- `.barItemLook` and `.barGroupSpacing` are for the Web and inline toolbars: the other platforms keep their own look
-  of a bar's items.
-- A blur on the bar is Apple's, Windows' and the Web's; Android and GNOME show its color.
+- On a Mac and in a browser, the stack uses the window's bar.
+- Only the Web supports `.barItemLook` and `.barGroupSpacing` on a navigation stack. See the
+  [bar appearance table](tiers/BarElement.md#where-platforms-differ) for backgrounds and inline toolbars.
 
 ## On each host
 
@@ -170,7 +169,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -200,7 +199,7 @@ What an element is painted on: a view's, a page's, a window's, a bar item's and 
 
 ## From [BarElement](tiers/BarElement.md)
 
-What an arrangement declares of the bar while it stands on the visible path: its look.
+Sets the appearance of the bars on the visible pages of a navigation stack, tab view or sidebar.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -216,7 +215,7 @@ What an arrangement declares of the bar while it stands on the visible path: its
 
 ## From [BottomBarElement](tiers/BottomBarElement.md)
 
-What an arrangement declares of the bar at its pages' foot apart from the one at their top: `BarElementContract` is the top's, and a word said of both bars stands in each.
+Sets the item appearance and group spacing of the bottom toolbar.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

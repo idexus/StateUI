@@ -1,9 +1,8 @@
 # Dates and time
 
-What a person writes on a form - a birthday, an opening hour - is one thing, and
-a moment everybody shares is another. Choose the type by what you keep, and the
-rest follows: the picker, what is saved, and what a journey to another time zone
-changes.
+Choose a type by asking what should happen when the device changes time
+zones. A birthday should keep its calendar day. A meeting should keep
+its instant, even if the clock shows a different hour.
 
 ## A day, a time of day, or a moment
 
@@ -15,35 +14,29 @@ changes.
 | a meeting, one moment for everybody | `Date` | Foundation | both, on the one `Date` ([One moment in two pickers](#one-moment-in-two-pickers)) |
 | a delay, a length of time | `Duration` | Swift | - |
 
-A date on a form is not a moment. Four types say what a person writes down,
-each a whole value and none of them holding a time zone:
-
-- `LocalDate` is a calendar day: year, month and day - a birthday, a day off;
-- `LocalTime` is a time of day: hour, minute, second and millisecond - an
-  alarm, the hour a shop opens;
-- `LocalDateTime` is the two together, `date` and `time` - a visit written in
-  the surgery's own clock;
-- `TimeZoneName` is a zone by its IANA name, `"Europe/Warsaw"`, kept beside
-  a value that needs one.
+For a reminder that follows the local clock, store the day and time
+separately. Bind each picker to the value it edits.
 
 ```swift
-let due = LocalDate(year: 2026, month: 9, day: 30)
-let alarm = LocalTime(hour: 7, minute: 30)
+@State var due = LocalDate(year: 2026, month: 9, day: 30)
+@State var alarm = LocalTime(hour: 7, minute: 30)
 
 VStack {
-    DatePicker(due)
-    TimePicker(alarm)
+    DatePicker($due)
+    TimePicker($alarm)
     Text("Due \(due.text) at \(alarm.text)")
 }
 ```
 
-**Local** says whose clock the value is written in: the one on the wall where
-it is read. The value holds its numbers alone, with not so much as an optional
-zone, so nothing about it changes when the device's zone does. Carry a phone
-from Warsaw to New York and a stored birthday is still 1 June, and the alarm
-still 07:30. A meeting is another matter: everybody joins it at the same
-moment, which is Foundation's `Date`, and that moment is another hour in New
-York, sometimes another day:
+Change either picker. The caption reads both values and updates to show
+the new day or time. With `DatePicker(due)`, the picker has no binding
+to write back to, so the caption keeps the old date.
+
+`LocalDate` holds a year, month and day. `LocalTime` holds hours, minutes,
+seconds and milliseconds. `LocalDateTime` combines them in `date` and
+`time`. None stores a time zone. If the appointment belongs to a specific
+location, store a `TimeZoneName` alongside it using an IANA name such as
+`"Europe/Warsaw"`.
 
 | Kept as | In Warsaw | The same value in New York |
 |---|---|---|

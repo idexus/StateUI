@@ -10,7 +10,7 @@ extension ControlDictionary {
         (TextFieldContract.self, #"""
             ## The text
 
-            A field edits a `String` in one line. The state always holds what the field shows:
+            Pass a binding to edit a single line of text. `TextField($name)` displays `name` and writes each edit back to it.
 
             ```swift
             @State var name = ""
@@ -23,8 +23,12 @@ extension ControlDictionary {
             }
             ```
 
-            The placeholder shows while the field is empty and is no label: name the field in words beside it, or for a screen
-            reader alone as here. `.maximumLength(40)` stops the typing there.
+            Type your name. The greeting reads `name`, so the stack runs its content closure again for each edit.
+            For a plain preview, replace the greeting with `Text($name)`. Both controls then update through the
+            [binding](../concepts/state-and-reactivity.md#selecting-a-reactive-path) without rebuilding the stack.
+
+            The placeholder disappears as soon as you type. Give the field a visible label or an `.accessibilityLabel`
+            for screen readers. Use `.maximumLength(40)` to limit input to 40 characters.
 
             ## What it is for
 
@@ -72,28 +76,29 @@ extension ControlDictionary {
                     .placeholder("City")
                     .submitLabel(.send)
                     .onSubmitted { sent = true }
+                Text(sent ? "Sent" : "Ready to send")
             }
             .spacing(8)
             ```
 
             ## Hearing the user
 
-            `.onTextChanged` hears each change the user makes, after the state is written. To work when they pause, follow the state
-            and let a new change end the earlier run:
+            `.onTextChanged` runs after each user edit updates the binding. Assigning a value in your code updates the
+            field without calling this handler.
 
             ```swift
-            @State var query = ""
-            @State var found = ""
+            @State var title = "Draft"
+            @State var edits = 0
 
             VStack {
-                TextField($query).placeholder("Search")
-                Text(found)
-            }
-            .onChanged(query, policy: .cancelPrevious) {
-                try await Task.sleep(for: .milliseconds(300))
-                found = query.isEmpty ? "" : "Results for \(query)"
+                TextField($title).onTextChanged { _ in edits += 1 }
+                Text("Edits: \(edits)")
+                Button("Reset") { title = "Draft" }
             }
             ```
+
+            Type a letter, then press **Reset**. Only typing increments the count. To include changes from your code,
+            [watch the value with `.onChanged`](../interface/composition-and-identity.md#reacting-to-a-changed-value).
 
             ## The keyboard and the caret
 
@@ -151,9 +156,9 @@ extension ControlDictionary {
             """#),
 
         (SearchFieldContract.self, #"""
-            ## The words looked for
+            ## Filtering as you type
 
-            A search field is the platform's own, with its magnifier. Filter with the state as the user types:
+            Pass `$query` to the search field. Reading `query` in `found` filters the list after each edit.
 
             ```swift
             struct Fruits: View {
@@ -174,20 +179,27 @@ extension ControlDictionary {
             }
             ```
 
-            Where looking takes a request, let `.onSubmitted` start it, or wait for a pause in the typing:
+            ## When to start a search
+
+            Use [`.onSubmitted`](tiers/SubmitElement.md) to search when the user presses Return or Search.
+            To search after a [pause in typing](../interface/composition-and-identity.md#waiting-for-a-pause), watch
+            `query` with `debounce:`. Each edit restarts the delay.
 
             ```swift
             @State var query = ""
-            @State var said = ""
+            @State var submitted = ""
 
-            SearchField($query)
-                .placeholder("Search the catalog")
-                .submitLabel(.search)
-                .onSubmitted(policy: .cancelPrevious) {
-                    try await Task.sleep(for: .milliseconds(500))
-                    said = "Nothing about \(query)"
-                }
+            VStack {
+                SearchField($query)
+                    .placeholder("Search the catalog")
+                    .onChanged(query, debounce: .milliseconds(500), policy: .cancelPrevious) { _, text in
+                        submitted = text
+                    }
+                Text(submitted.isEmpty ? "All items" : "Results for \(submitted)")
+            }
             ```
+
+            Type several letters quickly. The caption changes once, half a second after your last edit.
 
             ## On a bar
 
@@ -305,18 +317,21 @@ extension ControlDictionary {
 
             ## Hearing the user
 
-            `.onTextChanged` hears each change after the state is written. To save when the typing pauses:
+            `.onTextChanged` runs for each user edit. To save a draft one second after the last change,
+            [watch the text with `debounce:`](../interface/composition-and-identity.md#waiting-for-a-pause).
 
             ```swift
             @State var text = ""
             @State var saved = ""
 
-            TextEditor($text)
-                .height(120)
-                .onChanged(text, policy: .cancelPrevious) {
-                    try await Task.sleep(for: .seconds(1))
-                    saved = text
-                }
+            VStack {
+                TextEditor($text)
+                    .height(120)
+                    .onChanged(text, debounce: .seconds(1), policy: .cancelPrevious) { _, draft in
+                        saved = draft
+                    }
+                Text(text == saved ? "Saved" : "Unsaved changes")
+            }
             ```
 
             Undo takes back what the user typed, never what the application wrote.

@@ -1,10 +1,18 @@
 # A handle on a control
 
-What a control shows is a state. What it can only do once - take the keyboard, scroll to an item, load a page again - is
-a call through its handle. Try the state first: a value, a selection, an offset and an open list each have one.
+Use a binding for a value that should stay in sync. Use a handle for a
+one-time request to a specific control.
 
-A `Control<Target>` is a handle a view keeps for one of its controls. It is kept in a state and pinned on the control
-with `.control(_:)`:
+| You want | Write |
+| --- | --- |
+| edit a name | `TextField($name)` |
+| find out whether the field has focus | [`.isFocused(into: $editing)`](../controls/tiers/FocusElement.md) |
+| put the cursor in that field | `try await editor.focus()` |
+| move a list to a specific item | [`try await list.scroll(to: id)`](#going-to-an-item-of-a-list) |
+
+Keep a `Control<Target>` in `@State` so the same handle survives a rebuild.
+Attach it to one control with `.control(editor)`. Pass the handle itself,
+just as you do when calling `editor.focus()`.
 
 ```swift
 struct NameForm: View {
@@ -24,8 +32,12 @@ struct NameForm: View {
 }
 ```
 
-The state keeps the handle while the view is on the page, so every build pins the same one. A child is handed it as a plain
-property and calls through it; a model may keep one beside its state:
+Press **Edit**. If the field accepts focus, the message changes to
+**Ready to type**. Remove `.control(editor)` and the request throws
+`StateUIError.controlOnNoView` because the handle has no target.
+
+To let a child issue the request, pass the handle as a plain property.
+Attach it only to the field, even when the button is in another view.
 
 ```swift
 struct EditButton: View {
@@ -39,12 +51,11 @@ struct EditButton: View {
 
 ## What each handle offers
 
-The type parameter is the control's, so a handle offers only what that control can do: `focus()` exists on the
-handle of a control that takes the keyboard - a field, a button, a list - never on a text or a stack. It answers
-`true` when the control took the focus and `false` when it refused; a refusal is an answer, not an error. The focus
-is put in the control's own window; whether a window standing behind comes to the front with it is the platform's -
-Windows brings it forward, macOS, iPadOS and GNOME leave it where it is, its field holding the keyboard for when
-the user turns to it.
+The target type determines which methods are available. For example,
+`Control<TextField>` has `focus()` and `Control<Text>` doesn't. A control
+can decline focus and return `false`, even when the call is valid. See
+[platform differences](../controls/tiers/FocusElement.md#where-platforms-differ)
+for which controls take focus and whether the window comes to the front.
 
 | A handle on | Offers |
 |---|---|
@@ -57,7 +68,8 @@ the user turns to it.
 
 ## Going to an item of a list
 
-A list's handle names an item as the list's own items are named, in view or not:
+Pass the item's ID, even when the row is offscreen. The list below uses
+the numbers themselves as IDs. Press **Row 500** to bring it to the top.
 
 ```swift
 struct NumberList: View {
@@ -74,31 +86,32 @@ struct NumberList: View {
 }
 ```
 
-The current list must contain exactly one matching row. A missing item throws
-`StateUIError.noItem`. A repeated ID throws `StateUIError.ambiguousItem` before the list moves. The call
-returns once the item is where it was asked, its row built, so the handler's next line finds it - a field in it
-takes `focus()` at once. A later scroll, the user moving the list, or the item or the list leaving ends it first, and
-the call throws `CancellationError`, which ends the handler quietly. Every one of
-these goes through `call(_:_:)`, which takes an act of the control's contract and its arguments and answers as the
-act declares; an act the pinned control does not take throws `StateUIError.notAnAct`, and nothing is sent.
+The list must contain exactly one matching row across all sections. A
+missing ID throws `StateUIError.noItem`. A duplicate throws
+`StateUIError.ambiguousItem` before the list moves.
+
+When `scroll(to:)` returns, the row exists and you can request focus on a
+field in it. A new scroll, a user gesture or removal of the row or list can
+interrupt the request with `CancellationError`.
 
 ## Which control answers
 
-A handle is for one control, and a call says plainly when it has none to reach:
+Use one handle per target.
 
 | The handle is pinned on | A call |
 |---|---|
 | no view - `.control(_:)` not written, the view not shown yet, gone, or given another handle | throws `StateUIError.controlOnNoView`; nothing is sent |
 | one view | is performed on that control |
-| several views | throws `StateUIError.controlOnSeveralViews`; nothing is sent. The views stay as they are, and the slip is said once as they are shown |
+| several views | throws `StateUIError.controlOnSeveralViews`. The log reports the duplicate when the views appear. |
 
-Giving a standing control another handle moves the answer to the new one: the first is on no view from that render
-on. Two fields may show one text, each with a handle of its own - the text is shared, the handles are not. `.id(...)`
-and `.control(...)` are used together, because they answer different questions: identity says which element
-continues, the handle says where a call goes.
+Two fields can edit the same `$name` and still need separate handles.
+Replacing a field's handle detaches the old one. Use `.id(_:)` to preserve
+the field's identity and `.control(_:)` to direct calls to it. You can use
+either independently. For a custom control, `call(_:_:)` throws
+`StateUIError.notAnAct` if the target doesn't support the requested action.
 
 ## The keyboard, with no handle
 
-`window.hideOnScreenKeyboard()` dismisses whichever text input in the window
-owns the on-screen keyboard when the application does not hold that control's
-handle.
+Use `try await window.hideOnScreenKeyboard()` to dismiss the on-screen
+keyboard without identifying the active field. It returns `true` when an
+input gave up the keyboard.

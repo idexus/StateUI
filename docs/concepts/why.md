@@ -57,6 +57,7 @@ yours; `@Binding` borrows it, whole or one field of it. How a state is used says
 what it does, so there is nothing to declare twice and no second kind to learn:
 
 ```swift
+@MainActor
 final class Trip {
     @State var title = "Kraków"
     @State var days = 3.0

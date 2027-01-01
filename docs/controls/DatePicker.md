@@ -104,8 +104,10 @@ struct DueDay: View {
 
 ## Where platforms differ
 
-- A Mac and a browser open the calendar at the user's press alone and say nothing of it.
-- A Mac writes the day in the user's own way, whatever form is asked. GTK and Windows write `.medium` as `.short`.
+- See [PopupElement](tiers/PopupElement.md#where-platforms-differ) for the platforms that support
+  opening the calendar from code and reporting when it opens or closes.
+- On Mac, iPhone, iPad and the Web the platform chooses the date format. GNOME and Windows display
+  `.medium` as `.short`.
 - An iPhone and an iPad draw the words in their own font and color.
 - GTK's calendar offers every day; one chosen past the range becomes its end.
 
@@ -172,7 +174,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -182,7 +184,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
+Controls a view's size, appearance, transforms, input and accessibility.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -241,7 +243,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 
 ## From [View](tiers/View.md)
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

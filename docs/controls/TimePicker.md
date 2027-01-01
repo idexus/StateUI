@@ -13,7 +13,8 @@ TimePicker($alarm)
 
 ## A time of day
 
-`LocalTime` is an hour and a minute on the wall, in no time zone - an alarm, an opening hour:
+Use `LocalTime` for a time of day without a date or time zone, such as an alarm. The value can include
+seconds and milliseconds even when the picker shows only hours and minutes.
 
 ```swift
 @State var alarm = LocalTime(hour: 7, minute: 30)
@@ -25,8 +26,7 @@ HStack {
 .spacing(12)
 ```
 
-The clock is the user's own, of 12 hours or 24. `.format(.medium)` writes the seconds too, where the platform's field
-has them.
+The picker follows the user's 12- or 24-hour clock. On Android, `.format(.medium)` also displays seconds.
 
 A time beside a day in one value is a `LocalDateTime`: each picker writes its half.
 
@@ -48,26 +48,26 @@ skips that day is refused: the picker goes back and no event is called.
 ## Hearing the user
 
 ```swift
-@State var opens = LocalTime(hour: 9, minute: 0)
-@State var closes = LocalTime(hour: 17, minute: 0)
+@State var alarm = LocalTime(hour: 7, minute: 30)
+@State var changes = 0
 
-HStack {
-    TimePicker($opens)
-        .onTimeChanged { time in
-            if closes.hour <= time.hour { closes = LocalTime(hour: min(time.hour + 1, 23), minute: 0) }
-        }
-    TimePicker($closes)
+VStack {
+    TimePicker($alarm)
+        .onTimeChanged { _ in changes += 1 }
+    Text("User changes: \(changes)")
+    Button("Reset") { alarm = LocalTime(hour: 7, minute: 30) }
 }
 .spacing(12)
 ```
 
-The state is written before `.onTimeChanged` runs, and the application's write is heard by nobody.
+Choose a time, then press **Reset**. `.onTimeChanged` runs after a user choice updates `alarm`.
+Resetting the time from code leaves the count unchanged.
 
 ## Where platforms differ
 
-- A Mac, Windows and a browser give an application no way to open the clock, nor say that the user did: `.isOpen`,
-  `.onOpened` and `.onClosed` do nothing there.
-- A Mac writes the time in the user's own way, whatever form is asked, and Windows shows no seconds.
+- See [PopupElement](tiers/PopupElement.md#where-platforms-differ) for the platforms that support
+  `.isOpen`, `.onOpened` and `.onClosed`.
+- On Mac, iPhone, iPad, Windows, GNOME and the Web the platform chooses the time format.
 - An iPhone and an iPad draw the words in their own font and color.
 
 ## On each host
@@ -127,7 +127,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -137,7 +137,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
+Controls a view's size, appearance, transforms, input and accessibility.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -196,7 +196,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 
 ## From [View](tiers/View.md)
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

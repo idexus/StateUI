@@ -10,17 +10,21 @@ extension ControlDictionary {
         (TextContract.self, #"""
             ## Words
 
-            A text shows a `String`, or a state holding one. Handed the state, the words change and no view is built again:
+            Use `Text($status)` when you already have the exact string to display. Read `status` when you need to build a
+            different string, as in `Text("Sync status: \(status)")`.
 
             ```swift
-            @State var status = "Synced"
-            let unread = 3
+            @State var status = "Offline"
 
             VStack {
-                Text("\(unread) unread")
                 Text($status)
+                Button("Connect") { status = "Connected" }
             }
             ```
+
+            Press **Connect**. The binding updates the text directly. Change the line to `Text("Sync status: \(status)")`
+            and the stack runs its content closure again to build the new string.
+            [Choosing how a view updates](../concepts/state-and-reactivity.md#selecting-a-reactive-path) explains the difference.
 
             ## Their look
 

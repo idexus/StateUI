@@ -1,8 +1,8 @@
 # Styles and drawing
 
-Unstyled, a control has its platform's own look, in the user's theme and
-accent. Say only what your application adds. Where to say it depends on how
-much it covers:
+Controls start with the platform's appearance, theme and accent. Put
+shared defaults in a style sheet. Use modifiers on a view for the parts
+that depend on that view's state.
 
 | It covers | Write |
 | --- | --- |
@@ -23,8 +23,9 @@ much it covers:
 
 ## Style sheets
 
-A sheet lists the application's styles, and the application installs it once,
-before its first view. This one is whole:
+Install a `StyleSheet` before the application shows its first view.
+This example gives buttons a default appearance, a variation for
+destructive actions and a separate named style.
 
 ```swift
 import StateUI
@@ -84,16 +85,15 @@ struct NotePage: View {
 }
 ```
 
-*Save* is blue. *Delete* keeps the shape and the white words, and is red. *Not
-now* wears the quiet style alone: a style with a key replaces the one of its
-type. What wins over what is on
-[StyledElement](../controls/tiers/StyledElement.md).
+**Save** is blue. **Delete** keeps the rounded corners and white text
+and changes the background to red. **Not now** uses only the named
+style. See [how StateUI chooses a style](../controls/tiers/StyledElement.md).
 
-A style takes what its control takes, less its events, its gestures, its `.id`
-and any state, `$x`; the compiler offers nothing else after the dot. `if`,
-`else` and `for` work among the styles.
+Put events, gestures, `.id` and bindings such as `.opacity($fade)`
+on the view itself. A shared style takes values. You can use `if`,
+`else` and `for` to build the sheet.
 
-| Style | Dresses |
+| Style | Applies to |
 | --- | --- |
 | `Style<Button>()` | every button on a page. A `Link` is not one, and neither is a button on a [bar](toolbars-and-menus.md#buttons-in-the-applications-look) |
 | `Style<Toggle>()` | every toggle: a switch, a check box, a toggle drawn as a button |
@@ -259,8 +259,9 @@ another of the same kind with as many stops, and changes at once to any other.
 
 ## Control states
 
-A control looks another way while something holds of it. Say how with
-`.controlState`, in a style for every control of the type or on one control:
+Use `.controlState` to change a control's appearance while it is pressed,
+hovered, disabled or selected. The control tracks these conditions.
+You don't need a separate `@State` for the hover or a handler to undo it.
 
 ```swift
 @State var isOn = true
@@ -278,7 +279,10 @@ VStack {
 .spacing(8)
 ```
 
-| State | Holds while | On |
+The alarm starts on. Turn **Locked** on. The alarm keeps its tinted
+background and becomes dim. Unlock it and the tint remains.
+
+| State | Active when | On |
 | --- | --- | --- |
 | `.disabled` | it is off by `.isEnabled(false)`, its own or that of a view holding it | every view |
 | `.dragging` | the hand has it by its own [drag](gestures.md#the-hand-on-a-view-itself) | every view |

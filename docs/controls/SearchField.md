@@ -6,17 +6,21 @@ A text field for what to search for, shown as the platform's search field.
 
 ```swift
 @State var query = ""
+@State var submitted = "Press Return to search"
 
-SearchField($query)
-    .placeholder("Search notes")
-    .onSubmitted {
-        if query.isEmpty { query = "All notes" }
-    }
+VStack {
+    SearchField($query)
+        .placeholder("Search notes")
+        .onSubmitted {
+            submitted = query.isEmpty ? "All notes" : "Searching for \(query)"
+        }
+    Text($submitted)
+}
 ```
 
-## The words looked for
+## Filtering as you type
 
-A search field is the platform's own, with its magnifier. Filter with the state as the user types:
+Pass `$query` to the search field. Reading `query` in `found` filters the list after each edit.
 
 ```swift
 struct Fruits: View {
@@ -37,20 +41,27 @@ struct Fruits: View {
 }
 ```
 
-Where looking takes a request, let `.onSubmitted` start it, or wait for a pause in the typing:
+## When to start a search
+
+Use [`.onSubmitted`](tiers/SubmitElement.md) to search when the user presses Return or Search.
+To search after a [pause in typing](../interface/composition-and-identity.md#waiting-for-a-pause), watch
+`query` with `debounce:`. Each edit restarts the delay.
 
 ```swift
 @State var query = ""
-@State var said = ""
+@State var submitted = ""
 
-SearchField($query)
-    .placeholder("Search the catalog")
-    .submitLabel(.search)
-    .onSubmitted(policy: .cancelPrevious) {
-        try await Task.sleep(for: .milliseconds(500))
-        said = "Nothing about \(query)"
-    }
+VStack {
+    SearchField($query)
+        .placeholder("Search the catalog")
+        .onChanged(query, debounce: .milliseconds(500), policy: .cancelPrevious) { _, text in
+            submitted = text
+        }
+    Text(submitted.isEmpty ? "All items" : "Results for \(submitted)")
+}
 ```
+
+Type several letters quickly. The caption changes once, half a second after your last edit.
 
 ## On a bar
 
@@ -137,7 +148,7 @@ SearchField declares no members of its own.
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -147,7 +158,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
+Controls a view's size, appearance, transforms, input and accessibility.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -205,7 +216,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 
 ## From [View](tiers/View.md)
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -287,7 +298,7 @@ What every view a layout positions has: where it sits in its layout, the space k
 
 ## From [TextInput](tiers/TextInput.md)
 
-What every field a user types into has: the text's limits and selection, the keyboard it asks for, and the placeholder shown while it is empty.
+Controls the text length, selection, keyboard and placeholder of an editable text field.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -364,7 +375,7 @@ Whether the user's hand reaches an element: a view, a menu, an entry in one, a t
 
 ## From [SubmitElement](tiers/SubmitElement.md)
 
-What a field the user submits holds and reports: the word its key shows, and the submission.
+Handles submission from a text field or search field and sets the label on the keyboard's Return key.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -456,7 +467,7 @@ The language a branch of the interface is written in: the one a screen reader sp
 
 ## From [KeyboardElement](tiers/KeyboardElement.md)
 
-A field the user types into, which hears the keys it takes while it holds the keyboard.
+Reports specific keys pressed while the element has keyboard focus.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
