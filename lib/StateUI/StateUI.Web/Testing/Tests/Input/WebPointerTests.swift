@@ -251,6 +251,27 @@ final class WebPointerTests: XCTestCase {
         host.finish()
     }
 
+    /// A CANVAS LEAVES A FINGER TO THE PAGE AS EVERY VIEW DOES: one that hears nothing, and one in a tile the hand
+    /// moves across, keep no pan from the page's scroller; one hearing a press dragged takes it.
+    func testACanvasLeavesTheFingerToThePage() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running {
+            VStack {
+                Canvas { Draw.fillRectangle(x: 0, y: 0, width: 10, height: 10) }.width(80).height(40).id("drawing")
+                Canvas { Draw.fillRectangle(x: 0, y: 0, width: 10, height: 10) }
+                    .width(80).height(40).onPanUpdated { _ in }.id("sketch")
+            }
+        }
+        host.step()
+        func touch(_ id: String) throws -> String {
+            let view = try XCTUnwrap((host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view)
+            return try WebBrowser.evaluate("getComputedStyle(e).touchAction", on: view.node) ?? ""
+        }
+        XCTAssertEqual(try touch("drawing"), "auto", "a drawing kept the finger that would scroll the page")
+        XCTAssertEqual(try touch("sketch"), "none", "a press dragged is the canvas's")
+        host.finish()
+    }
+
     /// A view let go of while it is pressed takes off what its press hung on the page: the scroll it waits on to be
     /// taken by one.
     func testAViewLetGoOfWhilePressedLeavesNothingOnThePage() throws {

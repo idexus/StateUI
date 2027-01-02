@@ -95,5 +95,7 @@ the relay follows one media query of the density standing, asked again after
 each turn. Words
 wrap at their room's width in the system's font, placed across and down it
 as their alignments say. A press on it is a view's, heard as every view hears
-one, where it is on the canvas.
+one, where it is on the canvas - and a finger is the page's to scroll with, as
+over every view, until the canvas or what holds it hears the hand
+([input](input.md#a-press-dragged-and-a-pinch)).
 
