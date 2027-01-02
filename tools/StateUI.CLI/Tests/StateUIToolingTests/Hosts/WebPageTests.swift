@@ -93,7 +93,25 @@ final class WebPageTests: XCTestCase {
     }
 
     /// The page of an application named Notes, its module an empty file, laid on this checkout's template.
-    private func assembled(head: String?, scripts: [String], pictures: [String] = []) throws -> (page: String, staging: URL) {
+    /// WHAT THE HEAD SAYS WHILE THE PAGE LOADS STANDS UNDER THE NAME, as written, in the page the visitor is sent first
+    /// - and a page whose head says nothing there has the name alone.
+    func testTheHeadsWordsStandUnderTheNameWhileThePageLoads() throws {
+        let words = "<p>Native apps in Swift &amp; \\ one tree.</p>\n<p>{{stamp}}</p>"
+        let (page, staging) = try assembled(head: nil, scripts: [], loading: words + "\n")
+        XCTAssertTrue(page.contains("<div class=\"stateui-loading-words\">\n\(words)\n</div>"), page)
+        let (name, said, bar) = (page.range(of: "stateui-loading-name"), page.range(of: words), page.range(of: "<progress"))
+        XCTAssertTrue(try XCTUnwrap(name).upperBound < XCTUnwrap(said).lowerBound, "under the name")
+        XCTAssertTrue(try XCTUnwrap(said).upperBound < XCTUnwrap(bar).lowerBound, "over the bar")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: staging.appendingPathComponent("loading.html").path))
+
+        let (plain, _) = try assembled(head: nil, scripts: [])
+        XCTAssertFalse(plain.contains("stateui-loading-words"), plain)
+        XCTAssertFalse(plain.contains("{{"), plain)
+    }
+
+    private func assembled(
+        head: String?, scripts: [String], pictures: [String] = [], loading: String? = nil
+    ) throws -> (page: String, staging: URL) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("WebPageTests-\(UUID().uuidString)")
         addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
         let application = folder.appendingPathComponent("Notes")
@@ -106,6 +124,9 @@ final class WebPageTests: XCTestCase {
         try Data().write(to: binaries.appendingPathComponent("NotesWeb.wasm"))
         if let head {
             try Data(head.utf8).write(to: page.appendingPathComponent("head.html"))
+        }
+        if let loading {
+            try Data(loading.utf8).write(to: page.appendingPathComponent("loading.html"))
         }
         for script in scripts {
             try Data("// \(script)\n".utf8).write(to: page.appendingPathComponent(script))

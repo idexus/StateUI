@@ -4,7 +4,7 @@
 import Foundation
 
 /// A Web head's page, laid beside its module: `index.html` from the host's template - the application's names, its
-/// own scripts and its head's `head.html` written in - the relay `stateui-web.js` and its look `stateui-web.css`, the
+/// own scripts, its head's `head.html` and what it says while it loads, `loading.html`, written in - the relay `stateui-web.js` and its look `stateui-web.css`, the
 /// module `<Name>Web.wasm`, the head's `Page/*.js`, and the application's pictures in `Images`, as they are.
 /// Design: docs/design/tooling/web-heads.md#the-page
 struct WebPage {
@@ -33,10 +33,11 @@ struct WebPage {
             try files.copyItem(at: page.appendingPathComponent(script), to: staging.appendingPathComponent(script))
         }
         let head = (try? String(contentsOf: page.appendingPathComponent("head.html"), encoding: .utf8)) ?? ""
+        let loading = (try? String(contentsOf: page.appendingPathComponent("loading.html"), encoding: .utf8)) ?? ""
         let template = try String(contentsOf: relay.appendingPathComponent("index.html"), encoding: .utf8)
         let images = application.appendingPathComponent("Resources/Images")
         try Data(Self.index(
-            template, head: head, application: name, module: "\(product).wasm", scripts: scripts,
+            template, head: head, loading: loading, application: name, module: "\(product).wasm", scripts: scripts,
             pictures: Self.pictures(in: images), stamp: stamp).utf8)
             .write(to: staging.appendingPathComponent("index.html"))
         if files.fileExists(atPath: images.path) {
@@ -71,10 +72,11 @@ struct WebPage {
     /// The page's `index.html`: `template`'s marks written - `{{application}}` the name the page says as it loads (the
     /// head's `application-name`, else its `<title>`, else `application`, a quote written as HTML's), `{{module}}`,
     /// `{{stamp}}`, `{{scripts}}` each script loaded before the application starts, `{{pictures}}` the files its
-    /// `Images` hold as a JSON list of names - and the line `{{head}}` the head as written, after a `<title>` named
-    /// after the application where the head names none.
+    /// `Images` hold as a JSON list of names - the line `{{head}}` the head as written, after a `<title>` named
+    /// after the application where the head names none, and the comment `{{loading}}` what the head says while the
+    /// module loads, as written, or nothing.
     static func index(
-        _ template: String, head: String, application: String, module: String, scripts: [String], pictures: [String] = [], stamp: Int
+        _ template: String, head: String, loading: String = "", application: String, module: String, scripts: [String], pictures: [String] = [], stamp: Int
     ) -> String {
         // A name as JSON writes it, `<` escaped so no name closes the script it is written in.
         let listed = "[" + pictures.map { name in
@@ -99,11 +101,19 @@ struct WebPage {
                 .replacingOccurrences(of: "{{module}}", with: module).replacingOccurrences(of: "{{stamp}}", with: "\(stamp)")
                 .replacingOccurrences(of: "{{scripts}}", with: loaded).replacingOccurrences(of: "{{pictures}}", with: listed)
         }
-        var headLines = head.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
-        if headLines.last == "" { headLines.removeLast() }
+        let lines = { (words: String) -> [String] in
+            let all = words.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+            return all.last == "" ? all.dropLast() : all
+        }
+        // What the head writes stands as written: only the template's own marks are filled.
         return template.split(separator: "\n", omittingEmptySubsequences: false).flatMap { line -> [String] in
-            // The head stands as written: only the template's own marks are filled.
-            line == "{{head}}" ? (named ? [] : ["<title>\(application)</title>"]) + headLines : [written(line)]
+            switch line {
+            case "{{head}}": (named ? [] : ["<title>\(application)</title>"]) + lines(head)
+            // A comment, which a tool that fills no such mark leaves out of sight.
+            case "  <!-- {{loading}} -->":
+                loading.isEmpty ? [] : ["<div class=\"stateui-loading-words\">"] + lines(loading) + ["</div>"]
+            default: [written(line)]
+            }
         }.joined(separator: "\n")
     }
 }

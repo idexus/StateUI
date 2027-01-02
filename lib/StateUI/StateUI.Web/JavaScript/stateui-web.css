@@ -75,6 +75,8 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 }
 .stateui-loading[data-done] { opacity: 0; pointer-events: none; }
 .stateui-loading-name { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.stateui-loading-words { max-width: min(36ch, 80vw); text-align: center; color: var(--stateui-muted); }
+.stateui-loading-words > * { margin: 0; }
 .stateui-loading .stateui-activity { width: 28px; height: 28px; border-width: 3px; }
 .stateui-loading-bar {
   appearance: none;
@@ -1385,8 +1387,6 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
   touch-action: manipulation;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .stateui-sidebar, .stateui-split, .stateui-bar, .stateui-bar *, .stateui-stack > [data-arriving],
 /* Where the pointer is a finger a control is as tall as one needs, unless the application says its height; each rule
    is as strong as the one giving the control its own least. Design: docs/design/platforms/web/look.md#a-fingers-height */
 @media (pointer: coarse) {
@@ -1410,6 +1410,8 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
   .stateui-toggle:is([data-words], [data-content])::before { content: ""; flex: none; width: 0; height: 44px; margin-inline-end: -8px; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .stateui-sidebar, .stateui-split, .stateui-bar, .stateui-bar *, .stateui-stack > [data-arriving],
   .stateui-stack > [data-returning], .stateui-scrim,
   .stateui-loading, .stateui-loading-bar, .stateui-loading-bar::-webkit-progress-value,
   .stateui-switch::before, .stateui-sheet, .stateui-sheet::backdrop, .stateui-question, .stateui-menu,

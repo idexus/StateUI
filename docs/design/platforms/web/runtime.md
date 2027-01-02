@@ -36,7 +36,8 @@ turn; then `main` returns. The module lives on with the page; from then on
 the browser calls it, as the user acts and as the display draws.
 
 While the module loads, the page shows the application's name in its
-middle, a ring turning and a bar of how much of the module has come, read
+middle, what its head says there ([the page](../../tooling/web-heads.md#the-page)),
+a ring turning and a bar of how much of the module has come, read
 as its bytes arrive against the length the server says. A server sending it
 compressed says the compressed length, so the bar then shows no share until
 the module is in. Full, it stays full while the browser compiles the module -

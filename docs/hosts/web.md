@@ -190,6 +190,17 @@ head as it is:
 - The icon is a file of `Resources/Images`, which are served beside the page.
 - Every script in the `Page` folder is loaded before the application starts.
 
+A first visit waits for the module, a few seconds on a slow line. Say in that
+time what the page is: what stands in `Platforms/Web/Page/loading.html` is
+shown under the name until the application is there.
+
+```html
+<p>Plain notes, kept on every device you use.</p>
+```
+
+It is plain HTML, sent with the page: nothing of the application runs in it.
+Serve the page on a slow line to see it, with the browser's network tools.
+
 Add the folder to the head's `exclude` ([Where each thing
 goes](README.md#where-each-thing-goes)).
 

@@ -40,6 +40,10 @@ looks a picture up there and fetches none to find out whether it is there
 none closes the script it stands in. The head's `Page/head.html` - a description, the
 address it is found at, what a shared link shows - stands in the page as
 written, after a `<title>` named after the application where it names none.
+Its `Page/loading.html`, where it has one, stands as written under the name
+the page says while the module loads: a first visit waits seconds for the
+module, and those words are there before it. The template's mark for it is a
+comment, so a tool that fills none shows none.
 `stateui package --host web` lays the page in `artifacts/<Name>/Web`, a
 folder any web server serves as it is.
 

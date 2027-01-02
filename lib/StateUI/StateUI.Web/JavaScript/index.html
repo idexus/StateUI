@@ -44,11 +44,13 @@
 </script>
 </head>
 <body>
-<!-- What the page shows while the application loads: its name, a ring turning and how much of it has come. -->
-<div class="stateui-loading" id="stateui-loading" role="progressbar" aria-label="{{application}}">
+<!-- What the page shows while the application loads: its name, what its head says there (Page/loading.html), a ring
+     turning and how much of it has come. -->
+<div class="stateui-loading" id="stateui-loading">
   <div class="stateui-loading-name">{{application}}</div>
+  <!-- {{loading}} -->
   <div class="stateui-activity" data-running></div>
-  <progress class="stateui-loading-bar" max="1" value="0"></progress>
+  <progress class="stateui-loading-bar" aria-label="{{application}}" max="1" value="0"></progress>
 </div>
 </body>
 </html>
