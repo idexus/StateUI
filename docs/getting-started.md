@@ -3,7 +3,7 @@
 Build a small Swift app on macOS, Windows or Linux. Start by clicking a
 button. Then make a field update a preview as you type and animate the
 preview with a single assignment. The same Swift source runs on all
-six platforms. You can [try the controls in your browser](https://stateui.dev)
+six platforms. You can [try the controls in your browser](https://stateui.dev/gallery/)
 before installing anything.
 
 ## Requirements

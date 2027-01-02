@@ -88,7 +88,7 @@ layers in the same view. For example, `if level == 1 { Text("Full") }`
 reads `level` to decide whether to add a label. That read makes the
 stack's content run again even if the bar uses `$level`.
 
-[Try both paths side by side](https://stateui.dev/#sample/two-layers)
+[Try both paths side by side](https://stateui.dev/gallery/#sample/two-layers)
 in your browser. The example shows how often each row is built.
 
 ## Motion
@@ -150,18 +150,18 @@ uses that timing to calculate the motion on every platform. You can
 start or stop a movement through `$offset.motionChannel`, follow it or
 write the animation yourself without calling a platform's animation API.
 
-- [Layout](https://stateui.dev/#sample/customLayout) uses the speed of a
+- [Layout](https://stateui.dev/gallery/#sample/customLayout) uses the speed of a
   drag to spread cards apart without rebuilding their contents.
-- [A layout that moves](https://stateui.dev/#sample/livingLayout) gives
+- [A layout that moves](https://stateui.dev/gallery/#sample/livingLayout) gives
   each row its own spring. Turn on **Springy rows** and press **Shuffle**.
-- [Engine animation](https://stateui.dev/#sample/engine-animation) computes
+- [Engine animation](https://stateui.dev/gallery/#sample/engine-animation) computes
   a spring's position and velocity in Swift with `.engine(animating:)`.
-- [Cube3D](https://stateui.dev/#sample/webWebGL) passes the same binding to
+- [Cube3D](https://stateui.dev/gallery/#sample/webWebGL) passes the same binding to
   a slider and a custom GPU view. Drag to resize the spinning cube.
 
 ## In action
 
-[Explore the Gallery in your browser](https://stateui.dev) and see the
+[Explore the Gallery in your browser](https://stateui.dev/gallery/) and see the
 Swift code beside each example. In [PackLight](https://stateui.dev/packlight/),
 uncheck the tent. The number drops from 99% to 55% while the gauge catches
 up. In [Aura](https://stateui.dev/aura/), pick another day while the

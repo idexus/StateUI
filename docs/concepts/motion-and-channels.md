@@ -48,7 +48,7 @@ target immediately. To make the caption count up with the thumb, use
 on the slider. To drive another property from the moving value **in
 the same frame**, use [`.engine(sampling: $level)`](#an-engine-that-samples).
 
-The [Gallery's card layout](https://stateui.dev/#sample/customLayout)
+The [Gallery's card layout](https://stateui.dev/gallery/#sample/customLayout)
 uses the speed of a drag to spread the cards apart. Swift computes their
 positions each frame without rebuilding their contents. You can also
 [write the animator itself](#an-engine-that-animates) in Swift and use
