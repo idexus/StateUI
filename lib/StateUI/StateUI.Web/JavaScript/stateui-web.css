@@ -1387,6 +1387,29 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
 
 @media (prefers-reduced-motion: reduce) {
   .stateui-sidebar, .stateui-split, .stateui-bar, .stateui-bar *, .stateui-stack > [data-arriving],
+/* Where the pointer is a finger a control is as tall as one needs, unless the application says its height; each rule
+   is as strong as the one giving the control its own least. Design: docs/design/platforms/web/look.md#a-fingers-height */
+@media (pointer: coarse) {
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)),
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) a.stateui-button:where(:not(.stateui-link)),
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) :is(.stateui-split-button, .stateui-segment, .stateui-toggle, .stateui-radio),
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-bar > .stateui-tab,
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) :is(select, input[type="range"], input[type="color"]),
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input:not([type="checkbox"], [type="radio"], [type="range"]),
+  :is(.stateui-menu, .stateui-menu [role="group"]) > button,
+  .stateui-question :is(button, input) { min-height: 44px; }
+  /* In a row and in a cell it fills, a control's least gives way to the room it is given, so what is inside it asks for
+     the height: a button's strut with its padding, a field's line, a slider's padding, a toggle's row. */
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-button:not(.stateui-link)::before {
+    content: ""; display: var(--stateui-strut, block); flex: none; width: 0;
+    height: calc(44px - var(--stateui-padding-down, 14px)); margin-inline-end: calc(-1 * var(--stateui-gap, 0px));
+  }
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) :is(select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])) { line-height: max(26px, 1.4em); }
+  :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) input[type="range"] { padding-block: 14px; }
+  .stateui-toggle { grid-template-rows: minmax(44px, auto); }
+  .stateui-toggle:is([data-words], [data-content])::before { content: ""; flex: none; width: 0; height: 44px; margin-inline-end: -8px; }
+}
+
   .stateui-stack > [data-returning], .stateui-scrim,
   .stateui-loading, .stateui-loading-bar, .stateui-loading-bar::-webkit-progress-value,
   .stateui-switch::before, .stateui-sheet, .stateui-sheet::backdrop, .stateui-question, .stateui-menu,

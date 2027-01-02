@@ -40,6 +40,55 @@ final class WebTouchScreenTests: XCTestCase {
                           "a link's words keep the browser's")
     }
 
+    /// A CONTROL IS AS TALL AS A FINGER NEEDS, 44 points, where its look gives its height, and as tall as the
+    /// application says where it says so; what has no box of its own - a link's words - grows none.
+    func testAControlIsAsTallAsAFingerNeeds() throws {
+        WebBrowser.ask([("touchScreen", .truth(true))])
+        let host = WebRuntime.running {
+            VStack {
+                Button("Save") {}.id("button")
+                Button("Short") {}.height(30).id("stated")
+                Button("More") {}.menu { Button("Duplicate") {} }.id("menu")
+                Picker(["S", "L"], selection: State(wrappedValue: "S").projectedValue).kind(.segmented).id("segments")
+                Slider(State(wrappedValue: 0.5).projectedValue).id("slider")
+                Toggle("Sound", isOn: State(wrappedValue: true).projectedValue).id("toggle")
+                TextField(State(wrappedValue: "Ada").projectedValue).id("field")
+                Link("Swift", address: "https://www.swift.org").id("link")
+                // In a row, whose height is its tallest view's: each stands in one of its own.
+                HStack { Button("Save") {}.id("row button") }
+                HStack { Button("Save") {}.padding(4).id("row padded") }
+                HStack { Button {} label: { Label("Back", icon: .back) }.shows(.iconOnly).id("row icon") }
+                HStack { Slider(State(wrappedValue: 0.5).projectedValue).id("row slider") }
+                HStack { Toggle("Sound", isOn: State(wrappedValue: true).projectedValue).id("row toggle") }
+                HStack { Toggle("", isOn: State(wrappedValue: true).projectedValue).id("row bare toggle") }
+                HStack { TextField(State(wrappedValue: "Ada").projectedValue).id("row field") }
+                HStack { Button("Low") {}.id("low row") }.height(30)
+            }
+        }
+        host.settle { (try? WebBrowser.truth("!!document.querySelector('input[type=range]')", on: 0)) == true }
+        func height(_ id: String) throws -> Double {
+            let view = try XCTUnwrap((host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view)
+            return try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().height", on: view.node))
+        }
+        for id in ["button", "menu", "segments", "slider", "toggle", "field", "row button", "row padded", "row icon",
+                   "row slider", "row toggle", "row bare toggle", "row field"] {
+            XCTAssertGreaterThanOrEqual(try height(id), 44, id)
+            XCTAssertLessThanOrEqual(try height(id), 48, "\(id): no taller than it needs")
+        }
+        XCTAssertEqual(try height("low row"), 30, "a row lower than a finger gives its height")
+        XCTAssertEqual(try height("stated"), 30, "the application's own height stands")
+        XCTAssertLessThan(try height("link"), 44, "a link's words have no box to grow")
+
+        // A menu's entry, as the page shows one: its look is the menu's, wherever the menu hangs.
+        try WebBrowser.run("""
+            (() => { const menu = document.createElement('div'); menu.className = 'stateui-menu'; menu.id = 'probe';
+              menu.style.display = 'grid'; menu.append(document.createElement('button')); document.body.append(menu); })()
+            """)
+        let entry = try XCTUnwrap(WebBrowser.number("document.querySelector('#probe > button').getBoundingClientRect().height", on: 0))
+        try WebBrowser.run("document.getElementById('probe').remove()")
+        XCTAssertGreaterThanOrEqual(entry, 44, "a menu's entry")
+    }
+
     /// A FINGER'S TAPS RUN ON THE VIEW THOUGH THE BROWSER COUNTS EACH ALONE: a phone's browser clicks every tap with a
     /// count of one, so the view counts a finger's run itself - two quick taps where it stands are a double tap, as a
     /// touch's taps are on every host.

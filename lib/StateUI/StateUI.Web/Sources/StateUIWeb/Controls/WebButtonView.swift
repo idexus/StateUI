@@ -105,6 +105,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// before the words, its end after the arrow, its top and bottom on both parts, every point of the box a part's;
     /// the gap from the words to the arrow's line stays its own.
     override func setPadding(_ padding: Insets?) {
+        WebButtonBox.tellPadding(padding, to: inner ?? self)
         guard let inner, let arrow else { return super.setPadding(padding) }
         let sides = Dictionary(uniqueKeysWithValues: WebCSS.sides(padding).map { ($0.side, $0.length) })
         for side in ["inline-start", "block-start", "block-end"] { inner.style("padding-\(side)", sides[side] ?? nil) }
@@ -258,6 +259,9 @@ final class WebButtonView: WebDOMView, WebWordsView {
         }
         control.style("flex-direction", direction)
         control.style("gap", WebCSS.pixels(spacing ?? 8))
+        // A strut stands beside them on a touch screen, taking no gap; picture over words are tall enough without.
+        control.style("--stateui-gap", WebCSS.pixels(spacing ?? 8))
+        control.style("--stateui-strut", side == .top || side == .bottom ? "none" : nil)
     }
 
     /// A button is a button of itself and the page's link a link; the browser's button in a link's form says so.

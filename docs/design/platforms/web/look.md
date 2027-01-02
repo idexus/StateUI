@@ -42,6 +42,24 @@ A question stands over the shade in the page's elevated color
 page the shade darkens around it - a dialog as dark as the page would read as
 a hole in the shade, its words lost.
 
+## A finger's height
+
+Where the page's pointer is a finger (`pointer: coarse`) a button, a segment, a
+tab, a field, a slider, a toggle and a menu's entry are at least 44 points
+tall, one rule after the looks that give each control its least for a mouse -
+each of its selectors as strong as the one it stands over. In a row, and in a
+cell it fills, a control's least gives way to the room it is given
+([a child's place](layout.md#a-childs-place)), so what is inside it asks for
+the height: a strut of no width beside a button's words, as tall as 44 less the
+padding around them (`--stateui-padding-down`) and taking no gap; a field's
+line; a slider's padding; a toggle's row. A row lower than that still gives its
+own height. The looks are the
+page's own, so their size is the page's to choose; a height the application
+says is written on the element and stands over it. A toggle's box and knob
+keep their size in the middle of a taller frame, which is theirs to press. A
+link's words, which have no box, and a bar's round buttons, 42 points of their
+own, grow none.
+
 ## A field's padding
 
 A select and a search field take 12 points of padding on one side and 34 on

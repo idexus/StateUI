@@ -49,6 +49,11 @@ final class WebToggleButtonView: WebDOMView {
         attribute("data-boxed", face.wearsAccentWhileOn ? nil : "")
     }
 
+    override func setPadding(_ padding: Insets?) {
+        WebButtonBox.tellPadding(padding, to: self)
+        super.setPadding(padding)
+    }
+
     /// The layout its content stands in, in place of its words and picture; nil for a button made for its words.
     /// Design: docs/design/host/tree.md#a-controls-content
     let contentLayout: WebLayoutView?
