@@ -826,6 +826,10 @@ for every render otherwise. An element a render makes is told by its type
 alone - what it stands in is told as its parent's children change - so
 mounting a list's rows walks no path.
 
+A sheet is its window's, not its page's: it touches the chrome wherever the view
+presenting it stands - on a page with an inset, in the inset's own layer, which
+no page's path enters. A window that is not shown again never learns of it.
+
 What a host does after every render whatever it touched stays outside the
 answer: the scenes it keeps, the Web's reading of what moved on the page and
 its sidebar view's first room, GTK's facts of the display once its window is

@@ -73,10 +73,11 @@ extension MountedElement {
     }
 
     /// Whether this element stands on its page's path: no view wrapping its content holds it in its own structure - an
-    /// inset's layer, a scope's parking place - on the way up to the page.
+    /// inset's layer, a scope's parking place - on the way up to the page. A sheet is its window's wherever the view
+    /// presenting it stands, and starts a path of its own.
     var standsOnAPagesPath: Bool {
         var (child, each) = (self, parent)
-        while let element = each, element.type != .window, !NodeType.pageTypes.contains(element.type) {
+        while let element = each, child.type != .sheet, element.type != .window, !NodeType.pageTypes.contains(element.type) {
             if !element.standsOnItsPath(child) { return false }
             (child, each) = (element, element.parent)
         }

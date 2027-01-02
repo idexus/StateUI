@@ -105,12 +105,38 @@ final class SheetsTests: XCTestCase {
         XCTAssertEqual(rendered.sheets, [0], "one render, every sheet gone")
     }
 
-    /// How many sheets the window showed at each render.
+    /// A sheet shows its window again as it comes and goes, wherever the view presenting it stands: on a page an inset
+    /// is written on, and in the inset's own layer. A window shown again is how every host learns of it.
+    func testASheetOnAPageWithAnInsetTouchesTheChrome() throws {
+        for (name, state) in [("on the page", Sheets.editing), ("in the inset", Sheets.picking)] {
+            (Sheets.editing.wrappedValue, Sheets.picking.wrappedValue) = (false, false)
+            InsetSheetsApplication.register()
+            let runtime = runtime()
+            XCTAssertEqual(try shown(runtime).count, 0, name)
+            let rendered = Rendered { [unowned self] in (try? self.shown(runtime).count) ?? -1 }
+            runtime.toolkit = rendered
+
+            state.wrappedValue = true
+            runtime.pump.turn()
+            XCTAssertEqual(rendered.sheets, [1], name)
+            XCTAssertEqual(rendered.touched, [true], "\(name): no window was told the sheet came")
+            state.wrappedValue = false
+            runtime.pump.turn()
+            XCTAssertEqual(rendered.sheets, [1, 0], name)
+            XCTAssertEqual(rendered.touched, [true, true], "\(name): no window was told the sheet went")
+        }
+    }
+
+    /// How many sheets the window showed at each render, and whether the render touched its chrome.
     private final class Rendered: RuntimeToolkit {
         let count: () -> Int
         var sheets: [Int] = []
+        var touched: [Bool] = []
         init(_ count: @escaping () -> Int) { self.count = count }
-        func presentRendered(touchedChrome: Bool) { sheets.append(count()) }
+        func presentRendered(touchedChrome: Bool) {
+            sheets.append(count())
+            touched.append(touchedChrome)
+        }
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
         func open(link address: String) {}
@@ -220,6 +246,19 @@ private enum Sheets {
     static var picking = State(wrappedValue: true)
     static var note = State<String?>(wrappedValue: "Inbox")
     static var stackPath = State<[Int]>(wrappedValue: [])
+}
+
+/// A page with an inset presenting a sheet, and a view in the inset presenting another.
+private struct InsetSheetsApplication: Application {
+    var body: some Scene {
+        WindowGroup {
+            Text("Rows")
+                .safeAreaInset(edge: .bottom) {
+                    Button("Pick").sheet(isPresented: Sheets.picking.projectedValue) { Text("Picker") }
+                }
+                .sheet(isPresented: Sheets.editing.projectedValue) { Text("Editor") }
+        }
+    }
 }
 
 private struct SheetsApplication: Application {
