@@ -5,6 +5,36 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ## Unreleased
 
+### Added
+
+- **`Page/loading.html` of a Web head** says what the page is while its module loads, under the application's name
+  ([The page](docs/hosts/web.md#the-page)).
+- **`Point`, `Rect` and `Insets` are `LayoutParameters`**: `$place.x` is a number of its state's own, so a hand, a law
+  or a control on one field and what samples the whole point stand at one place, and a custom `Layout` takes a
+  `Binding<Point>` as its `parameters:`.
+
+### Fixed
+
+- A hand on one field of a `Point` (`.value($place.x, gesture:)`) moves what shows or samples the whole point with it;
+  the whole fell behind the hand, or stood still.
+- A width or a height that springs to nothing stays at nothing while the spring passes its end; the view stood at its own
+  size for that while, a blank opening in a row that had closed.
+- Return on a field that says Next goes on as the page is seen: a field in an inset along the top or the start comes
+  before the content's fields.
+- On the Web:
+  - Tab and a screen reader meet an inset along the top or the start before the content it stands over.
+  - Page Down, the space bar, the arrows, Home and End scroll the page as soon as it opens, before anything in it is
+    pressed.
+  - A `ProgressBar` stands where its value does as a hand drags it, in place of catching up in jumps; it travels where
+    a motion law says so.
+  - A finger that starts on a `Canvas` scrolls the page, unless the canvas or what holds it hears the hand.
+  - On a touch screen a button, a picker's segment, a field, a slider, a toggle and a menu's entry are at least 44 points
+    tall where the application says no height.
+
+### Tooling
+
+- `stateui` builds a head by the product its own manifest declares, so an application's folder can be renamed.
+
 ### Gallery
 
 - **Star rating** in the Gallery's interop group connects a custom control and a slider to one binding.
