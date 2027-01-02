@@ -252,8 +252,9 @@ written back nowhere - and said once.
 
 ## A field that is an axis
 
-A state of several numbers the host animates - a `LayoutParameters` - is one
-channel of a lane an axis. A field of it that is one of those axes,
+A state of several numbers the host animates - a `LayoutParameters`: an
+application's own, or a `Point`, a `Rect` and `Insets`, whose axes are their
+numbers in the order of their lanes - is one channel of a lane an axis. A field of it that is one of those axes,
 `$table.zoom`, is that lane, not a state of its own: what moves the field
 moves the layout on the whole, frame for frame, and a write of another field
 takes its own lane and leaves this one where it is.

@@ -58,7 +58,7 @@ GridSample.swift da3155c376a02530
 HTTPRequestSample.swift 82b1a4a131cdc94e
 HandMovesStateSample.swift bfc257b8a90cd996
 HandOnViewSample.swift b318f9469283d986
-HomeScreenSample.swift e22cff32e1f2e533
+HomeScreenSample.swift e3afda0efb29db94
 HostTimeSample.swift b65655017b33902f
 IconButtonSample.swift 457bbdc91cee40ad
 IconSample.swift 5334cb6132557d83

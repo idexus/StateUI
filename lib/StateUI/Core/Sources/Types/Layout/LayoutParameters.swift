@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Independently movable values for a custom `Layout`. Use a `Double` for a
-/// single axis. For several axes, list their writable key paths in order.
+/// single axis, a `Point` for a place, a `Rect` or `Insets` for four numbers.
+/// For several axes of your own, list their writable key paths in order.
 ///
 ///     struct Orbit: LayoutParameters {
 ///         var turn = 0.0
@@ -78,4 +79,28 @@ extension LayoutParameters {
 extension Double: LayoutParameters {
     /// The number itself, the one axis.
     public static var axes: [WritableKeyPath<Double, Double>] { [\.self] }
+}
+
+extension Point: LayoutParameters {
+    /// Across, then down: `$place.x` is a number of its state's own, which the hand and a law move alone.
+    public static var axes: [WritableKeyPath<Point, Double>] { [\.x, \.y] }
+
+    /// The origin.
+    public init() { self = .zero }
+}
+
+extension Rect: LayoutParameters {
+    /// Left, top, width, height.
+    public static var axes: [WritableKeyPath<Rect, Double>] { [\.x, \.y, \.width, \.height] }
+
+    /// No size at the origin.
+    public init() { self = .zero }
+}
+
+extension Insets: LayoutParameters {
+    /// Start, top, end, bottom.
+    public static var axes: [WritableKeyPath<Insets, Double>] { [\.start, \.top, \.end, \.bottom] }
+
+    /// None on any edge.
+    public init() { self.init(0) }
 }

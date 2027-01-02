@@ -636,7 +636,9 @@ has left: remove the item there, or it comes back
 ## Several numbers at once
 
 Make a `LayoutParameters`: a value whose stored numbers are all listed in
-`axes`. Each moves on its own, by the hand, by the program, by a control:
+`axes`. Each moves on its own, by the hand, by the program, by a control.
+`Point`, `Rect` and `Insets` are ones already, so a place moved both ways
+needs no type of its own:
 
 ```swift
 import StateUI

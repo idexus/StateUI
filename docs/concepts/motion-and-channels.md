@@ -916,8 +916,8 @@ alone wakes it not, nor does what it writes itself. One going on with
 `.again` runs once a frame: what another engine writes on a frame it has
 already run on, it reads on the next. While its view is on the page it
 is a consumer of each state's channel, though no property shows the state. A
-field that is an axis of its state, `$table.zoom`, is sampled as that
-state's own number.
+field that is an axis of its state - `$table.zoom`, `$place.x` of a `Point` - is
+sampled as that state's own number, so the whole and the field say one place.
 
 `sample.reach(_:)` is where a law alone would carry the value from there at
 the speed it has; it needs nothing but the sample, so one kept after its view

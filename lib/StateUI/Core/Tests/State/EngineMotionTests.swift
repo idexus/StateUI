@@ -473,9 +473,9 @@ final class EngineMotionTests: XCTestCase {
 
         renders.render(stack([shown()], id: "root"))
         place.wrappedValue.x = 50
-        let field = try XCTUnwrap(place.projectedValue.x.storage.channelLanes, "the field shown has channel lanes")
-        XCTAssertEqual(field.destination, 50)
-        XCTAssertNotEqual(field.value, 50, "the host animates the field's next destination: no disagreement was left")
+        let whole = try XCTUnwrap(place.storage.channelLanes, "the state whose field is shown has channel lanes")
+        XCTAssertEqual(whole.destination, Point(x: 50, y: 10))
+        XCTAssertNotEqual(whole.value.x, 50, "the host animates the field's next destination: no disagreement was left")
     }
 
     /// THE ANIMATOR GONE, ITS MOVEMENT ENDS DETACHED AND THE STATE IS THE HOST'S AGAIN: whoever still shows the

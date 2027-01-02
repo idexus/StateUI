@@ -409,6 +409,8 @@ swift.conformance InputPurpose: Swift.Equatable
 swift.conformance InputPurpose: Swift.Hashable
 swift.conformance InputPurpose: Swift.RawRepresentable
 swift.conformance InputPurpose: Swift.Sendable
+swift.conformance Insets: StateUI.LayoutAxes
+swift.conformance Insets: StateUI.LayoutParameters
 swift.conformance Insets: Swift.Equatable
 swift.conformance Insets: Swift.ExpressibleByFloatLiteral
 swift.conformance Insets: Swift.ExpressibleByIntegerLiteral
@@ -685,6 +687,8 @@ swift.conformance PlaceholderElementContract: StateUI.WornContract
 swift.conformance PlaceholderElementContract: Swift.Sendable
 swift.conformance Placement: Swift.Equatable
 swift.conformance Placement: Swift.Sendable
+swift.conformance Point: StateUI.LayoutAxes
+swift.conformance Point: StateUI.LayoutParameters
 swift.conformance Point: Swift.Equatable
 swift.conformance Point: Swift.Sendable
 swift.conformance PointsShapeContract: StateUI.Tier
@@ -749,6 +753,8 @@ swift.conformance ProgressBarContract: Swift.Sendable
 swift.conformance RangeElementContract: StateUI.Tier
 swift.conformance RangeElementContract: StateUI.WornContract
 swift.conformance RangeElementContract: Swift.Sendable
+swift.conformance Rect: StateUI.LayoutAxes
+swift.conformance Rect: StateUI.LayoutParameters
 swift.conformance Rect: Swift.Equatable
 swift.conformance Rect: Swift.Sendable
 swift.conformance Rectangle: StateUI.CorneredShape
@@ -1820,6 +1826,7 @@ swift.init HTTPRequest.init(_:method:headers:body:): init(_ address: String, met
 swift.init HTTPResponse.init(status:headers:body:): init(status: Int, headers: [String : String] = [:], body: [UInt8] = [])
 swift.init Image.init(_:): @MainActor init(_ source: ImageSource)
 swift.init ImageSource.init(stringLiteral:): init(stringLiteral value: String)
+swift.init Insets.init(): init()
 swift.init Insets.init(_:): init(_ uniformSize: Double)
 swift.init Insets.init(floatLiteral:): init(floatLiteral value: Double)
 swift.init Insets.init(horizontal:vertical:): init(horizontal: Double, vertical: Double)
@@ -1883,6 +1890,7 @@ swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item
 swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item?>, label: (Item) -> Label) where Item : Equatable
 swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item?>, label: (Item) -> String = { "\($0)" }) where Item : Equatable
 swift.init Placement.init(_:transform:opacity:shade:zIndex:): init(_ bounds: Rect, transform: ViewTransform = .identity, opacity: Double = 1, shade: Double = 0, zIndex: Int = 0)
+swift.init Point.init(): init()
 swift.init Point.init(x:y:): init(x: Double, y: Double)
 swift.init Polygon.init(_:): @MainActor init(_ points: [Point])
 swift.init Polyline.init(_:): @MainActor init(_ points: [Point])
@@ -1895,6 +1903,7 @@ swift.init PositionDots.init(count:position:): @MainActor init(count: Int, posit
 swift.init PresentationOffset.init(translation:rotation:scaleX:scaleY:): init(translation: Point = .zero, rotation: Double = 0, scaleX: Double = 1, scaleY: Double = 1)
 swift.init ProgressBar.init(_:): @MainActor init(_ progress: Double)
 swift.init ProgressBar.init(_:): @MainActor init(_ state: Binding<Double>)
+swift.init Rect.init(): init()
 swift.init Rect.init(x:y:width:height:): init(x: Double, y: Double, width: Double, height: Double)
 swift.init Rectangle.init(): @MainActor init()
 swift.init SampleKey.init(_:): init<Owner>(_ member: ElementProperty<Owner, Value>) where Value : HostRepresentable, Owner : WornContract
@@ -3650,6 +3659,7 @@ swift.type.property ImageSource.unlock: static let unlock: ImageSource
 swift.type.property ImageSource.up: static let up: ImageSource
 swift.type.property ImageSource.upload: static let upload: ImageSource
 swift.type.property ImageSource.warning: static let warning: ImageSource
+swift.type.property Insets.axes: static var axes: [WritableKeyPath<Insets, Double>] { get }
 swift.type.property InteractionGesture.magnification: static let magnification: InteractionGesture
 swift.type.property ItemsViewContract.endReached: static let endReached: ElementEvent<ItemsViewContract, Void>
 swift.type.property ItemsViewContract.endReachedWithin: static let endReachedWithin: ElementProperty<ItemsViewContract, Int>
@@ -3775,6 +3785,7 @@ swift.type.property PickerContract.kind: static let kind: ElementProperty<Picker
 swift.type.property PlaceholderElementContract.name: static let name: String
 swift.type.property PlaceholderElementContract.placeholder: static let placeholder: ElementProperty<PlaceholderElementContract, String>
 swift.type.property Placement.measureOnly: static var measureOnly: Placement { get }
+swift.type.property Point.axes: static var axes: [WritableKeyPath<Point, Double>] { get }
 swift.type.property Point.zero: static let zero: Point
 swift.type.property PointsShapeContract.fillRule: static let fillRule: ElementProperty<PointsShapeContract, FillRule>
 swift.type.property PointsShapeContract.name: static let name: String
@@ -3804,6 +3815,7 @@ swift.type.property RangeElementContract.minimum: static let minimum: ElementPro
 swift.type.property RangeElementContract.name: static let name: String
 swift.type.property RangeElementContract.value: static let value: ElementProperty<RangeElementContract, Double>
 swift.type.property RangeElementContract.valueChanged: static let valueChanged: ElementEvent<RangeElementContract, Double>
+swift.type.property Rect.axes: static var axes: [WritableKeyPath<Rect, Double>] { get }
 swift.type.property Rect.zero: static let zero: Rect
 swift.type.property RectangleContract.cornerRadius: static let cornerRadius: ElementProperty<RectangleContract, CornerRadius>
 swift.type.property RefreshElementContract.isRefreshEnabled: static let isRefreshEnabled: ElementProperty<RefreshElementContract, Bool>

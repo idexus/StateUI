@@ -235,6 +235,15 @@ final class PartBindingTests: XCTestCase {
         return ChannelLanes<Double>(carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Double>.lanes))
     }
 
+    /// Where the number on `lane` of the point carried under `number` stands, and where it is headed.
+    private func standing(_ number: Int32, lane: WritableKeyPath<Point, Double>) -> (value: Double, destination: Double)? {
+        guard let image = Renderer.shared.storage(of: number), let whole = ChannelLanes<Point>(
+            carried: Renderer.shared.board.read(image, lanes: ChannelLanes<Point>.lanes))
+        else { return nil }
+
+        return (whole.value[keyPath: lane], whole.destination[keyPath: lane])
+    }
+
     /// Where the channel of the state carried under `number` is headed.
     private func destination(_ number: Int32) -> Double? {
         standing(number)?.destination
@@ -571,8 +580,9 @@ final class PartBindingTests: XCTestCase {
 
         slid(ties.scroller, to: Point(x: 0, y: 120))
         XCTAssertEqual(offset.wrappedValue.y, 120)
-        XCTAssertEqual(standing(ties.y)?.destination, 120, "the offset the user slid reached the slider on its y")
-        XCTAssertEqual(standing(ties.y)?.value, 120, "landed, as a report is")
+        XCTAssertEqual(ties.y, ties.scroller, "the slider wears the offset's own lane")
+        XCTAssertEqual(standing(ties.y, lane: \.y)?.destination, 120, "the offset the user slid reached the slider on its y")
+        XCTAssertEqual(standing(ties.y, lane: \.y)?.value, 120, "landed, as a report is")
     }
 
     /// A MOVEMENT OF THE OWNER AND A LANDING ON IT REACH ITS FIELDS: sent somewhere while a scroller shows it, the
@@ -583,12 +593,12 @@ final class PartBindingTests: XCTestCase {
 
         try XCTUnwrap(offset.projectedValue.motionChannel).move(to: Point(x: 0, y: 200), .eased(.milliseconds(300)))
         XCTAssertEqual(offset.wrappedValue.y, 200)
-        XCTAssertEqual(standing(ties.y)?.destination, 200, "the owner's movement sent its field there")
-        XCTAssertEqual(standing(ties.y)?.value, 0, "a destination: the field travels there")
+        XCTAssertEqual(standing(ties.y, lane: \.y)?.destination, 200, "the owner's movement sent its field there")
+        XCTAssertEqual(standing(ties.y, lane: \.y)?.value, 0, "a destination: the field travels there")
 
         offset.projectedValue.land(Point(x: 0, y: 50))
-        XCTAssertEqual(standing(ties.y)?.destination, 50)
-        XCTAssertEqual(standing(ties.y)?.value, 50, "a landing: the field stands there at once")
+        XCTAssertEqual(standing(ties.y, lane: \.y)?.destination, 50)
+        XCTAssertEqual(standing(ties.y, lane: \.y)?.value, 50, "a landing: the field stands there at once")
     }
 
     // MARK: - Who holds a source

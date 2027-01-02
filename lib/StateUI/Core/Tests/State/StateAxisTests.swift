@@ -27,6 +27,23 @@ final class StateAxisTests: XCTestCase {
         XCTAssertEqual(orbit.projectedValue.zoom.axis.lane, 1, "reached again, the same lane")
     }
 
+    /// A POINT, A RECTANGLE AND INSETS SAY WHICH FIELD IS WHICH LANE, in the order the host carries them: a number each,
+    /// so a field named out of its place would move another.
+    func testGeometrysAxesAreItsLanesInOrder() {
+        func lanes<Value: LayoutParameters>(_ value: Value) -> [Double] { Value.axes.map { value[keyPath: $0] } }
+
+        XCTAssertEqual(CarriedForm.lanes(lanes(Point(x: 1, y: 2))), Point(x: 1, y: 2).carried)
+        let room = Rect(x: 1, y: 2, width: 3, height: 4), edges = Insets(start: 1, top: 2, end: 3, bottom: 4)
+        XCTAssertEqual(CarriedForm.lanes(lanes(room)), room.carried)
+        XCTAssertEqual(CarriedForm.lanes(lanes(edges)), edges.carried)
+        XCTAssertEqual([Point().carried, Rect().carried, Insets().carried],
+                       [.lanes([0, 0]), .lanes([0, 0, 0, 0]), .lanes([0, 0, 0, 0])])
+
+        let place = State(wrappedValue: Point.zero)
+        XCTAssertEqual(place.projectedValue.y.axis.lane, 1)
+        XCTAssertEqual(place.projectedValue.y.axis.state, ObjectIdentifier(place.projectedValue.storage))
+    }
+
     /// AN AXIS REACHED THROUGH A FIELD OF THE OWNER IS FOUND BY ITS WHOLE ROAD: `$rig.arm.length` is the axis
     /// `\.arm.length`, step by step or in one.
     func testAnAxisBehindAFieldIsFoundByItsWholeRoad() {

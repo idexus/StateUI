@@ -200,7 +200,8 @@ engine](../concepts/motion-and-channels.md#an-engine-that-samples), reading the
 sample's `value`, and shows its own state under `.motionLaw(.none, for: $shade)`.
 
 An `Interaction` names the number and the gesture - for a state of several
-numbers the number is its field (`.value($table.zoom, gesture: .magnification)`);
+numbers the number is its field (`.value($table.zoom, gesture: .magnification)`,
+`.value($place.x, gesture: .translation(.horizontal))` of a `Point`);
 `.range(_:)` says how far the hand may take it - less and less
 past an end - `.snaps(_:)` where it may rest, the ends of its range among
 them, and `.release(_:)` how it goes on let go: thrown on to the snap nearest

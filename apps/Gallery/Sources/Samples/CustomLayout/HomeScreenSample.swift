@@ -268,8 +268,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
 
         /// Where the hand draws the app: moved, and scaled about its foot -
         /// the same each way. An app opened again stands whole.
-        @State private var x = 0.0
-        @State private var y = 0.0
+        @State private var place = Point.zero
         @State private var size = 1.0
 
         var body: some View {
@@ -333,15 +332,14 @@ struct HomeScreenSample: SampleContent, ExampleContent {
             // THE APP AS THE HAND DRAWS IT: moved, and scaled about its foot,
             // where the hand holds it. Closed, it goes on from there onto its
             // icon at the speed it had.
-            .translationX($x)
-            .translationY($y)
+            .translationX($place.x)
+            .translationY($place.y)
             .scaleX($size)
             .scaleY($size)
             .pivotY(1)
             .accessibilityIdentifier("home.app")
             // Let go short, the app stands again under the opening law.
-            .motionLaw(HomeScreenSample.opening, for: $x)
-            .motionLaw(HomeScreenSample.opening, for: $y)
+            .motionLaw(HomeScreenSample.opening, for: $place)
             .motionLaw(HomeScreenSample.opening, for: $size)
         }
 
@@ -354,13 +352,12 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                 break
             case .changed:
                 let lift = min(pan.total.y, 0)
-                try $x.motionChannel?.move(to: pan.total.x, HomeScreenSample.following)
-                try $y.motionChannel?.move(to: lift, HomeScreenSample.following)
+                try $place.motionChannel?.move(to: Point(x: pan.total.x, y: lift), HomeScreenSample.following)
                 try $size.motionChannel?.move(to: max(0.4, 1 + lift / 450), HomeScreenSample.following)
             case .ended where pan.total.y < -120 || pan.velocity.y < -800:
                 opened = nil
             default:
-                (x, y, size) = (0, 0, 1)
+                (place, size) = (.zero, 1)
             }
         }
     }

@@ -216,6 +216,33 @@ final class FieldLaneCycleTests: XCTestCase {
         XCTAssertEqual(thumb.number(value), 0.5)
     }
 
+    /// A SCROLLER'S OFFSET AND A THUMB ON ITS y ARE ONE CHANNEL, a point's field being its lane: the user's scroll puts
+    /// the thumb where the scroller stands, and the thumb taken scrolls, the other way left as it was.
+    func testAThumbOnAScrollersOffsetStandsWhereTheScrollerDoes() throws {
+        let offset = State(wrappedValue: Point(x: 5, y: 0))
+        bench.mounted {
+            VStack {
+                ScrollView { Text("long") }.scrollOffset(offset.projectedValue)
+                Slider(offset.projectedValue.y).maximum(400)
+            }
+            .node
+        }
+        let (thumb, strip) = (try slider(), try XCTUnwrap(bench.element(.scrollView)))
+        let runtime = try XCTUnwrap(bench.runtime)
+        XCTAssertEqual(runtime.stateChannels.count, 1, "the thumb opened a channel of its own")
+
+        strip.reportScrolled(from: Point(x: 5, y: 0), to: Point(x: 5, y: 120), in: runtime)
+        bench.cycle()
+        XCTAssertEqual(offset.wrappedValue, Point(x: 5, y: 120))
+        XCTAssertEqual(thumb.number(value), 120, "the thumb stands where the user scrolled")
+
+        thumb.reportUserChange(value, .valueChanged, .number(300), in: runtime)
+        bench.cycle()
+        XCTAssertEqual(offset.wrappedValue, Point(x: 5, y: 300))
+        XCTAssertEqual(strip.driven[.scrollOffset].flatMap { runtime.stateChannels.standing($0.state) }?.value, [5, 300],
+                       "the scroller stands where the thumb was put")
+    }
+
     /// A THUMB BOUND AGAIN TO ANOTHER AXIS OF THE SAME STATE SHOWS THAT ONE: the channel is the same, and the
     /// thumb stands at the turn.
     func testAThumbBoundAgainToAnotherAxisShowsThatOne() throws {
