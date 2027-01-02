@@ -86,4 +86,7 @@ the tree outlines in nothing keeps the page's frame.
 
 The drawer slides, a pushed page rises into place, a sheet and a question
 rise, a menu and the shade fade in - none of them where the user asks for less
-motion.
+motion. What shows a value - a progress bar's share, a slider's thumb, a size,
+a place - has no way of the page's own: how a value travels is its motion law's
+to say. A CSS transition begun again at each value a hand drags through falls
+behind it and catches up in jumps.

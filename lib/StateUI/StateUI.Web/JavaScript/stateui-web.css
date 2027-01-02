@@ -1142,7 +1142,7 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
   color: var(--stateui-on, var(--stateui-accent));
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) progress::-webkit-progress-bar { background: var(--stateui-line-strong); border-radius: 999px; }
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) progress::-webkit-progress-value { background: var(--stateui-on, var(--stateui-accent)); border-radius: 999px; transition: width 0.2s ease; }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) progress::-webkit-progress-value { background: var(--stateui-on, var(--stateui-accent)); border-radius: 999px; }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) progress::-moz-progress-bar { background: var(--stateui-on, var(--stateui-accent)); border-radius: 999px; }
 .stateui-activity {
   width: 22px;
@@ -1388,7 +1388,7 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
 @media (prefers-reduced-motion: reduce) {
   .stateui-sidebar, .stateui-split, .stateui-bar, .stateui-bar *, .stateui-stack > [data-arriving],
   .stateui-stack > [data-returning], .stateui-scrim,
-  .stateui-loading, .stateui-loading-bar, .stateui-loading-bar::-webkit-progress-value, progress::-webkit-progress-value,
+  .stateui-loading, .stateui-loading-bar, .stateui-loading-bar::-webkit-progress-value,
   .stateui-switch::before, .stateui-sheet, .stateui-sheet::backdrop, .stateui-question, .stateui-menu,
   .stateui-popover {
     transition: none !important;
