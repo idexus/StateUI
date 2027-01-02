@@ -19,6 +19,8 @@ final class ApplicationBuilderTests: XCTestCase {
         var arguments: URL
         /// A script the build runs as it builds, where one stands.
         var during: URL
+        /// The products a head's manifest declares, before its host's name: `Notes`, unless the test writes others.
+        var products: URL
     }
 
     private func bench() throws -> Bench {
@@ -48,18 +50,27 @@ final class ApplicationBuilderTests: XCTestCase {
         let failing = root.appendingPathComponent("FAIL")
         let arguments = root.appendingPathComponent("arguments")
         let during = root.appendingPathComponent("DURING")
+        let products = root.appendingPathComponent("PRODUCTS")
+        try "Notes".write(to: products, atomically: true, encoding: .utf8)
         let swift = root.appendingPathComponent("swift")
         let describe = #"{"dependencies":[{"identity":"stateui","path":"\#(checkout.path)"}],"products":[{"name":"NotesUI"}],"targets":[{"name":"NotesTests","type":"test"}]}"#
         let script = """
             #!/bin/sh
             case "$1 $2" in
-              "package --scratch-path") echo '\(describe)' ;;
+              "package --scratch-path")
+                case "$PWD" in
+                  */Platforms/*)
+                    declared=""
+                    for each in $(cat '\(products.path)'); do declared="$declared${declared:+,}{\\"name\\":\\"$each${PWD##*/}\\"}"; done
+                    echo "{\\"dependencies\\":[],\\"products\\":[$declared],\\"targets\\":[]}" ;;
+                  *) echo '\(describe)' ;;
+                esac ;;
               "--version ") echo 'Swift version 6.4.2 (swift-6.4.2-RELEASE)' ;;
               "sdk list") echo 'swift-6.4.2-RELEASE_wasm' ;;
               "build --show-bin-path") echo '\(bin.path)' ;;
               "build --product")
                 if [ -e '\(failing.path)' ]; then echo 'error: the compiler stopped'; exit 1; fi
-                all="$*"; rest="${all#*--package-path }"; head="${rest%% *}"; [ "Notes${head##*/}" = "$3" ] || { echo 'no head'; exit 1; }
+                all="$*"; rest="${all#*--package-path }"; head="${rest%% *}"; [ "$(cat '\(products.path)')${head##*/}" = "$3" ] || { echo 'no head'; exit 1; }
                 echo "$@" > '\(arguments.path)'
                 if [ -e '\(during.path)' ]; then sh '\(during.path)'; fi
                 mkdir -p '\(bin.path)' && cp /usr/bin/true "\(bin.path)/$3" && : > "\(bin.path)/$3.wasm" && echo 'Build complete!' ;;
@@ -69,7 +80,32 @@ final class ApplicationBuilderTests: XCTestCase {
         try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
         let permit = BuildPermit(folder: root.appendingPathComponent("state"))
         return Bench(root: root, application: application, environment: ["SWIFT_BIN": swift.path, "PATH": "/usr/bin:/bin"],
-                     permit: permit, failing: failing, arguments: arguments, during: during)
+                     permit: permit, failing: failing, arguments: arguments, during: during, products: products)
+    }
+
+    /// A HEAD'S PRODUCT IS THE ONE ITS MANIFEST DECLARES, whatever the application's folder is called: a project
+    /// renamed builds as it did. A head declaring none or several says so, naming its manifest.
+    func testAHeadsProductIsTheOneItsManifestDeclares() async throws {
+        let bench = try bench()
+        let builder = ApplicationBuilder(environment: bench.environment, permit: bench.permit)
+        try "Site".write(to: bench.products, atomically: true, encoding: .utf8)
+        for (host, program) in [(HostFamily.web, "SiteWeb.wasm"), (.appkit, "SiteAppKit")] {
+            let built = try await builder.build(BuildRequest(host: host), in: bench.application, operation: "renamed-\(host.rawValue)")
+            XCTAssertEqual(built.application, "Notes", "the application is its folder's")
+            let folder = try FileURI.url(built.folderUri)
+            let files = try FileManager.default.subpathsOfDirectory(atPath: folder.path)
+            XCTAssertTrue(files.contains { $0.hasSuffix(program) }, "\(files)")
+        }
+        for (products, count) in [("", "no product"), ("One Two", "2 products")] {
+            try products.write(to: bench.products, atomically: true, encoding: .utf8)
+            do {
+                _ = try await builder.build(BuildRequest(host: .web), in: bench.application, operation: "refused-\(products.count)")
+                XCTFail("built a head of \(count)")
+            } catch let error as ToolingError {
+                XCTAssertEqual(error.code, .invalidConfiguration)
+                XCTAssertTrue(error.message.contains("Platforms/Web/Package.swift") && error.message.contains(count), error.message)
+            }
+        }
     }
 
     /// A build publishes its bundle and journals its operation; a later build that fails publishes nothing, says

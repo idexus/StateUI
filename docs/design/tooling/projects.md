@@ -147,6 +147,15 @@ a test run. So the reader asks for the description in a scratch folder of its
 own, `<package>/.build/describe`: the description needs nothing a build
 made, and reading a project never waits for one.
 
+## A head's product
+
+What a head builds is the one product its own manifest declares, read from
+SwiftPM as an application's is (`ProjectReader.headProduct`), beside what the
+build's target asks, so it costs the build no time of its own. The
+application's folder is only its name: a project made as `Site` and moved to
+`stateui-dev` builds `SiteWeb` still. A head declaring none or several is
+refused, naming its manifest.
+
 ## A checkout
 
 A StateUI checkout is a folder holding the library's `Package.swift`, its

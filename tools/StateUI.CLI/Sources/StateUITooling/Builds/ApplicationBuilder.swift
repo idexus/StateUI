@@ -119,6 +119,8 @@ public struct ApplicationBuilder: Sendable {
         let folderOfApplication = try FileURI.url(application.packageUri)
         let configuration = request.configuration ?? .debug
         let machine = Architecture(rawValue: Machine.current.architecture) ?? .arm64
+        // Asked beside what the build's target asks, which takes as long.
+        async let product = ProjectReader(tools: tools).headProduct(of: folderOfApplication, for: host)
         let target = switch host {
         case .uikit:
             try await BuildTarget.uiKit(
@@ -139,7 +141,7 @@ public struct ApplicationBuilder: Sendable {
         }
         let compiler = target.compiler ?? tools.swift
         let context = BuildContext(
-            application: folderOfApplication, product: "\(application.name)\(host.folder)", host: host,
+            application: folderOfApplication, product: try await product, host: host,
             configuration: configuration, architecture: target.architecture,
             compiler: (await ToolOutput.text(compiler, ["--version"]))?.split(separator: "\n").first.map(String.init) ?? "",
             sdk: target.sdkIdentity, library: try FileURI.url(libraryUri), traits: request.traits ?? [])

@@ -80,17 +80,35 @@ public struct ProjectReader: Sendable {
         return (application, checkout)
     }
 
-    /// What SwiftPM is asked, to describe `package`: in a scratch folder of the reader's own, as SwiftPM waits for
-    /// whoever builds or tests in the one it is given.
-    static func describing(_ package: URL) -> [String] {
-        ["package", "--scratch-path", package.appendingPathComponent(".build/describe").path, "describe", "--type", "json"]
+    /// The product `application`'s head for `host` builds: the one its manifest declares, whatever the application's
+    /// folder is called.
+    ///
+    /// - Throws: ``ToolingError`` - `INVALID_CONFIGURATION` for a head declaring none or several - or what reading the
+    ///   package throws.
+    /// Design: docs/design/tooling/projects.md#a-heads-product
+    func headProduct(of application: URL, for host: HostFamily) async throws -> String {
+        let products = try await describePackage(
+            application.appendingPathComponent("Platforms").appendingPathComponent(host.folder),
+            scratch: application.appendingPathComponent(".build/describe-\(host.rawValue)")).products.map(\.name).sorted()
+        guard products.count == 1 else {
+            let found = products.isEmpty ? "no product" : "\(products.count) products, \(products.joined(separator: ", "))"
+            throw ToolingError(
+                .invalidConfiguration, "Platforms/\(host.folder)/Package.swift declares \(found); a head declares the one it builds.")
+        }
+        return products[0]
+    }
+
+    /// What SwiftPM is asked, to describe `package`: in a scratch folder of the reader's own - `scratch`, else one in
+    /// the package's build folder - as SwiftPM waits for whoever builds or tests in the one it is given.
+    static func describing(_ package: URL, in scratch: URL? = nil) -> [String] {
+        ["package", "--scratch-path", (scratch ?? package.appendingPathComponent(".build/describe")).path, "describe", "--type", "json"]
     }
 
     /// Design: docs/design/tooling/projects.md#swiftpm-reads-a-package-without-a-host
-    private func describePackage(_ package: URL) async throws -> PackageDescription {
+    private func describePackage(_ package: URL, scratch: URL? = nil) async throws -> PackageDescription {
         let output = Gathered()
         let request = ProcessRequest(
-            tools.swift, arguments: Self.describing(package),
+            tools.swift, arguments: Self.describing(package, in: scratch),
             environment: ProcessEnvironment.inherited,
             workingDirectory: package.path, timeout: .seconds(300))
         let result: ProcessResult
