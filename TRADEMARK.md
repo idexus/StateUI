@@ -1,6 +1,6 @@
 # Trademark Policy
 
-**StateUI** is a trademark of Paweł Krzywdziński.
+**StateUI®** is a registered trademark of Paweł Krzywdziński in the European Union.
 
 The software in this repository is released under the
 [Apache License 2.0](LICENSE). That licence grants you rights in the **code**. It
