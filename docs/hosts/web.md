@@ -168,6 +168,13 @@ under it, and the last one still stops clear. The page asks its own content, so
 where that is an `Adaptive` or a layout around the scroller, say it there too:
 `Grid { Adaptive { … } }.ignoresSafeArea(.bottom)`.
 
+The bar shrinks as the user scrolls down and comes back as they scroll up, where
+the page is one `ScrollView` scrolling down, as large as the window and let
+under the safe area at the top and the foot. What stands over it, a window's bar
+or a `.safeAreaInset`, stays; one along the foot goes down with Safari's bar.
+The bar keeps its size over an `ItemsView`, in a window with a sidebar, and
+where the scroller stands in a view that clips, or on a gradient.
+
 **Pictures** are used as they are, SVG included.
 
 **Swift for this host alone** goes under `#if WEB`. A page has one thread:

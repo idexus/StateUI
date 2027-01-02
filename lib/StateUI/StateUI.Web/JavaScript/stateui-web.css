@@ -58,6 +58,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-highlight-color: transparent; }
 /* The width the layout gives a view is its own: a child does not take it. */
 @property --stateui-width { syntax: "*"; inherits: false; }
+@property --stateui-track { syntax: "*"; inherits: false; }
 [hidden] { display: none !important; }
 
 /* While the application loads: its name, a ring turning and a bar of how much has come, in the page's middle - on the
@@ -219,11 +220,30 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 /* Under the browser's bar only what stands in the page is painted, nothing fixed to it: the window and the shades stand
    there as deep as the bar covers, and the page itself scrolls nowhere. */
 :root[data-covered], :root[data-covered] body { overflow: hidden; }
+:root[data-cut] body { position: relative; height: 100dvh; overflow: clip; }
 :root[data-covered] .stateui-window, :root[data-covered] :is(.stateui-sheet, .stateui-question)::backdrop {
   position: absolute;
   inset: 0 0 auto;
   height: calc(100dvh + var(--stateui-covered));
 }
+/* The document scrolling in the place of the page's one scroller (pages.md#the-document-scrolls): the rows run on past
+   the window in the document, on the ground of what holds them; what stands over them is fixed to the page, along the
+   foot going down with it as the browser's bar shrinks. The browser ends the page over its bar itself. */
+:root[data-document] { --stateui-covered: 0px !important; }
+:root[data-document], :root[data-document] body { overflow: visible; overscroll-behavior-y: contain; }
+:root[data-document] .stateui-window { height: 100svh; }
+:root[data-document] :is(.stateui-overlays, .stateui-foot-bar, .stateui-window > .stateui-bar) { position: fixed; }
+:root[data-document] .stateui-overlays { inset: 0; }
+:root[data-document] .stateui-window > .stateui-bar { inset: 0 0 auto; }
+[data-document-pin] { position: fixed !important; }
+[data-document-pin="foot"] { translate: 0 calc(100dvh - 100svh); }
+[data-document-ground] { background-color: inherit !important; }
+[data-document-scroller] {
+  overflow-x: clip !important; overflow-y: visible !important; contain: none !important; align-self: start !important;
+  height: max-content !important; min-height: 100svh !important; max-height: none !important;
+  --stateui-track: 0px;
+}
+[data-document-lent]::after { content: ""; grid-area: 99 / 2; height: 100svh; }
 .stateui-room { grid-row: 1 / 3; grid-column: 1; display: grid; min-height: 0; min-width: 0; position: relative; }
 .stateui-overlays {
   grid-row: 1 / 3; grid-column: 1; z-index: 20; min-height: 0; min-width: 0;

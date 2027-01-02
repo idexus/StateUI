@@ -112,8 +112,30 @@ final class WebCoveredFootTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.number("scrollY", on: 0), 60, "the field the browser showed went back under the keyboard")
 
         try WebBrowser.run("e.blur()", on: field)
-        host.settle { (try? WebBrowser.number("scrollY", on: 0)) == 0 }
+        host.settle { (try? WebBrowser.truth("scrollY === 0 && document.documentElement.dataset.cut === undefined", on: 0)) == true }
         XCTAssertEqual(try WebBrowser.number("scrollY", on: 0), 0, "the page stayed moved with no one typing")
+    }
+
+    /// THE PAGE COMES BACK THOUGH THE BROWSER REFUSES TO SCROLL IT, as iOS does once its keyboard has gone: by leaving the
+    /// field, and by a press on the browser's own bar, which takes the keyboard and leaves the field the active element.
+    func testThePageComesBackFromTheKeyboardByItself() throws {
+        for (left, way) in [("e.blur()", "the field left"),
+                            ("document.hasFocus = () => false; window.dispatchEvent(new Event('blur'))", "the browser's bar pressed")] {
+            WebRuntime.shared?.finish()
+            let host = WebRuntime.running { VStack { TextField(State(wrappedValue: "").projectedValue).id("low") } }
+            host.settle { self.node("low", in: host) != nil }
+            let field = try XCTUnwrap(node("low", in: host))
+            try WebBrowser.run("e.focus({ preventScroll: true })", on: field)
+            try WebBrowser.run("scrollTo(0, 60)")
+            for _ in 0..<6 { host.step() }
+            XCTAssertEqual(try WebBrowser.number("scrollY", on: 0), 60, way)
+
+            try WebBrowser.run("window.scrolls = window.scrollTo; window.scrollTo = () => {}; \(left)", on: field)
+            defer { _ = try? WebBrowser.run("window.scrollTo = window.scrolls; delete document.hasFocus") }
+            host.settle { (try? WebBrowser.truth("scrollY === 0 && document.documentElement.dataset.cut === undefined", on: 0)) == true }
+            XCTAssertEqual(try WebBrowser.number("scrollY", on: 0), 0, "\(way): the page stayed moved with no one typing")
+            XCTAssertEqual(try bottom("document.querySelector('.stateui-window')"), try visible() + bar, accuracy: 0.5, way)
+        }
     }
 
     /// THE PAGE ITSELF NEVER MOVES OTHERWISE: what the browser would scroll into sight - a dialog shown, a button

@@ -29,7 +29,9 @@ struct WebScrollerPadding: Equatable {
         let kept = Dictionary(uniqueKeysWithValues: kept(view.isRightToLeft ? .rightToLeft : .leftToRight))
         for (side, length) in WebCSS.sides(authored) { view.style("padding-\(side)", length) }
         for (side, length) in kept { view.style("scroll-padding-\(side)", length) }
-        let track = { (side: String) in kept[side]?.map { "calc(\($0) + 0%)" } ?? "0px" }
+        // In a scroller the document scrolls for the tracks are as long as they say, so the document counts them.
+        // Design: docs/design/platforms/web/pages.md#the-document-scrolls
+        let track = { (side: String) in kept[side]?.map { "calc(\($0) + var(--stateui-track, 0%))" } ?? "0px" }
         view.style("grid-template-rows", "\(track("block-start")) \(rows) \(track("block-end"))")
         view.style("grid-template-columns", "\(track("inline-start")) \(columns) \(track("inline-end"))")
     }

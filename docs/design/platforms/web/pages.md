@@ -326,13 +326,76 @@ page takes no scroll of the user's (`overflow: hidden`), and what the browser
 scrolls by itself - showing a dialog, focusing a button - the relay takes back
 before it is painted. Two things are left alone: a page zoomed in, which is the
 user's to move, and a field being typed in, which Safari moves the page to show
-over the keyboard - taken back, it would stay under it; the page goes back as
-the field lets go. A document that scrolled would shrink Safari's bar as one scrolls, and
-nothing else; it would hold one scroller a window, where a window has a sidebar,
-lists and sheets of their own.
+over the keyboard - taken back, it would stay under it.
+
+The page goes back once the keyboard has gone: 300 ms after the field lets go,
+the page loses the keyboard - a press on Safari's own bar takes it and leaves
+the field the active element, so `document.hasFocus()` is asked - or the visual
+viewport last changes. iOS 26 refuses `scrollTo` there: the page says it stands
+at 0, Safari answers 46, and so on without end, the page's top bar drawn under
+the clock. So nothing is told meanwhile, and the body is then cut at the
+viewport for 100 ms (`data-cut`, `cutToTheStart`): a page with nowhere to scroll
+stands at its start.
 
 The tests mark the page themselves and say the depth, as no other browser lays a
 bar there (`WebCoveredFootTests`).
+
+## The document scrolls
+
+Safari shrinks its address bar as the document scrolls under a finger, and for
+no scroller inside the page. So where a page is one scroller the document
+scrolls in its place. The host knows nothing of it: it goes on asking and
+telling the scroller, and the relay answers from the document - its offset, its
+size, a view's place in it - and sends the document's scrolls on as the
+scroller's.
+
+```text
+  html[data-document]          the document scrolls; --stateui-covered is 0, as Safari
+                               itself ends the page over its bar
+    window                     100svh tall, in the page
+      ground                   what holds the scroller, on the color of what holds it
+        scroller               as tall as its rows, cut at the sides alone
+        pin                    what stands over the rows, fixed to the page
+        pin, along the foot    the same, going down as the bar shrinks: 100dvh - 100svh
+```
+
+It is the page's shape that lets it, and the application says nothing
+(`scrollerForDocument`): one window; one page scroller in sight, scrolling down
+alone, as large as the window and longer than it; beside it only what is laid
+over it; and nothing from it to the window that would cut the rows, hold what is
+fixed, or paint a ground they would run off - a clip, a transform, a filter, a
+containment, a gradient, a running animation. A list keeps its own scroller, as
+it makes its rows by what its viewport shows, and so does a window with a
+sidebar, which has two things to scroll.
+
+Each rule has its trap:
+
+- **A dialog takes the scroller back first.** `showModal()` scrolls the document
+  by itself, and a phone's sheet stands in the page. The scroller goes back into
+  the window at the same place, before the dialog shows, and to the document
+  once it has gone.
+- **The page is cut to its start as the document stops scrolling**, as it is
+  after the keyboard: grown short under a browser that had it further down, it
+  would be held at the end of what is left, 60 points down, and the next page
+  begin there.
+- **Near the end the scroller is short of that place**, for the window's
+  scroller keeps clear of the bar too, which the host says a frame or two later:
+  the relay lends it the room until then (`data-document-lent`).
+- **Each page of a stack keeps its own place.** The document has one offset, so
+  a scroller the document lets go of out of sight keeps its own in `keptPlaces`
+  and stands there as it is seen again. The browser's own memory of the offset
+  is off (`scrollRestoration`).
+- **A scroll under way is not taken over.** A page that comes to fit - a
+  page's turn ends, its rows grow - waits for the finger and its throw.
+- **The rows are cut at the sides**, `overflow-x: clip`: a `hidden` one would be
+  a scroller again, and a view standing out past the side lets the page be
+  pulled sideways.
+- **A field typed in is the browser's to show**, and nothing is taken back after
+  it: the page is a scroller here, not one the keyboard moved.
+
+`WebScrollingDocumentTests` ask for it as the relay does in such a browser
+(`data-shrinks`), and hold the places. That Safari's bar shrinks is seen on a
+phone alone.
 
 ## The color under the window
 

@@ -26,6 +26,7 @@
     "WebLeaveTests",
     "WebTouchScreenTests",
     "WebCoveredFootTests",
+    "WebScrollingDocumentTests",
     "WebTouchFootBarTests",
     "WebLookTests",
     "WebFootBarTests",

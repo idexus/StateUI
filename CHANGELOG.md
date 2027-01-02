@@ -34,6 +34,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - In Safari on an iPhone, rows let under the safe area run on under the address bar, as do a sheet and the shade behind
   it; the page ended in a straight line above the bar. The bar is the foot of the page's safe area, and the last row, a
   bar at the foot and a page's own content stand clear of it.
+- In Safari on an iPhone, the address bar shrinks as the user scrolls down a page that is one `ScrollView`, and comes
+  back as they scroll up ([The Web](docs/hosts/web.md)). Lists and windows with a sidebar keep it as it stands.
+- In Safari on an iPhone, a page the keyboard moved stands at its place again once the keyboard has gone.
 - A sheet shows when the view presenting it has a `.safeAreaInset`, or stands in one: a button in a bar along the foot
   opens its sheet at once. The sheet waited for the window's next change.
 
