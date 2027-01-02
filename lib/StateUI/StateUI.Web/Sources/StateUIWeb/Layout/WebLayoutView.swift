@@ -257,13 +257,17 @@ class WebLayoutView: WebDOMView {
         placeAll()
     }
 
-    /// Puts `items` in the element in their order, where it holds them otherwise, and writes each one's place; a
-    /// child this layout no longer holds leaves the element.
+    /// The children's views in the order the document holds them: the order the page is read in.
+    private var readInOrder: [WebDOMView] = []
+
+    /// Puts `items` in the element in the order they are read - their own, unless `reading` says another - where it
+    /// holds them otherwise, and writes each one's place; a child this layout no longer holds leaves the element.
     /// Design: docs/design/platforms/web/layout.md#children-in-order
     func setItems(
         _ items: [(view: WebDOMView, values: () -> LayoutValues)],
         travelers: [(mount: UInt64, enter: ((LayoutEntry) -> Void)?)] = [],
-        leaving kept: [(mount: UInt64, view: WebDOMView)] = [], presented: [UInt64] = []
+        leaving kept: [(mount: UInt64, view: WebDOMView)] = [], presented: [UInt64] = [],
+        reading: [WebDOMView]? = nil
     ) {
         // A child kept as it leaves stands out of the flow where it is drawn, before anything around it moves.
         for (_, view) in kept where !view.isReleased && !leaving.contains(where: { $0 === view }) {
@@ -272,8 +276,10 @@ class WebLayoutView: WebDOMView {
         let standing = kept.filter { !$0.view.isReleased }
         (leaving, keptMounts, self.presented) = (standing.map(\.view), standing.map(\.mount), presented)
         let views = items.map(\.view)
-        if views.count != children.count || !zip(views, children).allSatisfy({ $0 === $1 }) {
-            for (index, view) in views.enumerated() { WebRelay.insert(view.node, into: childContainer.node, at: index) }
+        let read = reading ?? views
+        if !read.elementsEqual(readInOrder, by: ===) {
+            for (index, view) in read.enumerated() { WebRelay.insert(view.node, into: childContainer.node, at: index) }
+            readInOrder = read
         }
         // A child let go of first - a page popped - is gone from the page already, and its number names nothing.
         for gone in children where !gone.isReleased && gone.placingLayout === self

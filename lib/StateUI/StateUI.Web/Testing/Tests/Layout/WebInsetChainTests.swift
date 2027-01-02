@@ -31,6 +31,49 @@ final class WebInsetChainTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(view("second")).opacity, 1, "the second child stands as written")
     }
 
+    /// THE KEYBOARD GOES DOWN THE PAGE AS IT IS SEEN: Tab meets what stands along the top and the start before the
+    /// content, and what stands along the end and the foot after it - each drawn over the content all the same.
+    func testTabMeetsATopInsetBeforeTheContent() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running {
+            Grid { Button("Content") {} }
+                .safeAreaInset(edge: .end) { Button("End") {} }
+                .safeAreaInset(edge: .start) { Button("Start") {} }
+                .safeAreaInset(edge: .bottom) { Button("Foot") {} }
+                .safeAreaInset(edge: .top) { Button("Top") {}.id("top") }
+                .width(300).height(180)
+        }
+        XCTAssertEqual(try tabs(through: 5, in: host), ["Top", "Start", "Content", "End", "Foot"])
+        let top = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("top"))?.native as? WebElement)?.view)
+        XCTAssertTrue(try WebBrowser.truth(
+            "((r) => e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)))(e.getBoundingClientRect())",
+            on: top.node), "the bar stays over the content")
+        host.finish()
+    }
+
+    /// So it does round an arrangement: its insets, its pages, and the insets after them.
+    func testTabMeetsAnArrangementsTopInsetBeforeItsPages() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Button("Page") {} } destination: { _ in Text("") }
+                .safeAreaInset(edge: .bottom) { Button("Foot") {} }
+                .safeAreaInset(edge: .top) { Button("Inner") {} }
+                .safeAreaInset(edge: .top) { Button("Outer") {} }
+        }
+        XCTAssertEqual(try tabs(through: 4, in: host), ["Outer", "Inner", "Page", "Foot"])
+        host.finish()
+    }
+
+    /// The words of the buttons the keyboard stops at, `count` of them from the page's start.
+    private func tabs(through count: Int, in host: WebRuntime) throws -> [String] {
+        host.settle { (try? WebBrowser.number("document.querySelectorAll('.stateui-room button').length", on: 0)) == Double(count) }
+        try WebBrowser.run("document.activeElement?.blur()")
+        return try (0..<count).map { _ in
+            WebBrowser.ask([("key", .words("Tab"))])
+            return try WebBrowser.evaluate("document.activeElement.innerText.trim()", on: 0) ?? ""
+        }
+    }
+
     /// AN INSET'S CONTENT TAKES ITS MARGINS ONCE AND KEEPS ITS OWN OPACITY: the chain stands the view where its margins
     /// leave it, the browser adding none to that, and it is drawn as transparent as the author wrote.
     func testAnInsetsContentTakesItsMarginsOnceAndKeepsItsOpacity() throws {

@@ -94,6 +94,32 @@ final class NextFieldTests: XCTestCase {
         XCTAssertEqual(toolkit.focused, [.named("street")])
     }
 
+    /// AN INSET IS READ WHERE IT STANDS: a field along the top or the start comes before the content's, one along the
+    /// foot or the end after them, whatever order they are written in - the outermost first, and the last again.
+    func testAFieldInAnInsetIsReadWhereItStands() throws {
+        func inset(_ edge: SafeAreaEdge, around content: HostPatch) -> HostPatch {
+            let name = "\(edge)"
+            var inset = element("inset-\(name)", .safeAreaInset, [
+                content, element("layer-\(name)", .zStack, [element(name, .textField, next: true)]),
+            ])
+            inset.wrapsContent = true
+            inset.properties[SafeAreaInsetContract.edge.token] = edge.memberValue
+            return inset
+        }
+        let content = element("form", .stack, [
+            element("first", .textField, next: true), element("last", .textField, next: true),
+        ])
+        let standing = inset(.top, around: inset(.bottom, around: inset(.start, around: inset(.end, around: content))))
+        runtime.tree.apply(element("page", .page, [standing]), complete: true)
+        let page = try XCTUnwrap(runtime.tree.root)
+
+        var read = ["top"]
+        while let next = NextField.after(try named(read[read.count - 1], in: page)), read.count < 9 {
+            read.append(["top", "start", "first", "last", "end", "bottom"].first { next.id == .named($0) } ?? "?")
+        }
+        XCTAssertEqual(read, ["top", "start", "first", "last", "end", "bottom"])
+    }
+
     /// A form in an arrangement's inset passes the keyboard within that arrangement.
     func testNextReachesTheFollowingFieldInAnArrangementsInset() throws {
         let form = element("form", .stack, [

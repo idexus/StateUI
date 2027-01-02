@@ -152,9 +152,10 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     override func setItems(
         _ items: [(view: WebDOMView, values: () -> LayoutValues)],
         travelers: [(mount: UInt64, enter: ((LayoutEntry) -> Void)?)] = [],
-        leaving kept: [(mount: UInt64, view: WebDOMView)] = [], presented: [UInt64] = []
+        leaving kept: [(mount: UInt64, view: WebDOMView)] = [], presented: [UInt64] = [],
+        reading: [WebDOMView]? = nil
     ) {
-        super.setItems(items, travelers: travelers, leaving: kept, presented: presented)
+        super.setItems(items, travelers: travelers, leaving: kept, presented: presented, reading: reading)
         padDocument()
         followTheDocument()
     }

@@ -390,7 +390,8 @@ extension ControlDictionary {
             }
             ```
 
-            `spacing: 8` leaves a gap between the inset and the content.
+            `spacing: 8` leaves a gap between the inset and the content. Tab and a screen reader meet an inset where
+            it stands: one along the top or the start before the content, one along the foot or the end after it.
 
             | Written on | It is |
             | --- | --- |

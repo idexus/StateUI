@@ -27,13 +27,20 @@ final class WebArrangementFrame: WebDOMView {
     /// frame pads by what stands over the room on each side an inset shows on, which nothing inside keeps clear of again.
     func stand() {
         let insets = (element?.arrangementSides ?? []).compactMap { each in
-            each.inset.web.view.map { (view: $0, side: each.side, shows: each.shows, overlap: each.overlap) }
+            each.inset.web.view.map {
+                (view: $0, side: each.side, shows: each.shows, overlap: each.overlap, before: each.inset.isReadBeforeItsContent)
+            }
         }
-        for gone in held where !gone.isReleased && !insets.contains(where: { $0.view === gone }) { WebRelay.detach(gone.node) }
-        if !held.elementsEqual(insets.map(\.view), by: ===) {
-            for (index, inset) in insets.enumerated() { WebRelay.insert(inset.view.node, into: node, at: index + 1) }
+        for gone in held where gone !== arrangement && !gone.isReleased && !insets.contains(where: { $0.view === gone }) {
+            WebRelay.detach(gone.node)
         }
-        held = insets.map(\.view)
+        // The document holds them as they are read: from the outermost in, the pages, and out again.
+        // Design: docs/design/host/layout.md#the-order-an-inset-is-read-in
+        let read = insets.filter(\.before).map(\.view) + [arrangement] + insets.reversed().filter { !$0.before }.map(\.view)
+        if !held.elementsEqual(read, by: ===) {
+            for (index, view) in read.enumerated() { WebRelay.insert(view.node, into: node, at: index) }
+        }
+        held = read
         let count = { side in insets.filter { $0.side == side }.count }
         let (rows, columns) = (count(.top) + 1 + count(.bottom), count(.left) + 1 + count(.right))
         style("grid-template-rows", Self.tracks(before: count(.top), after: count(.bottom)))

@@ -31,7 +31,7 @@
     private static func first(under element: MountedElement, meeting meets: (MountedElement) -> Bool)
         -> MountedElement?
     {
-        for child in element.held where child.type != .page && !child.isArrangement {
+        for child in element.inReadingOrder(element.held) where child.type != .page && !child.isArrangement {
             if meets(child) { return child }
             if let found = first(under: child, meeting: meets) { return found }
         }

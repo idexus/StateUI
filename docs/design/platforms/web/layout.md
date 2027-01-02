@@ -176,6 +176,11 @@ tabs' titles as they stand, and only hears the user's input again.
 
 ## Children in order
 
+The document holds a layout's children in the order they are read, which is the
+order written but for an inset ([the order an inset is read
+in](../../host/layout.md#the-order-an-inset-is-read-in)): Tab and a screen
+reader follow the document.
+
 A layout whose children changed stands each in its place in turn, from the
 first: each is put at its index, moving from wherever it stood, and one
 already there stays. After the first `n` steps the first `n` elements are the

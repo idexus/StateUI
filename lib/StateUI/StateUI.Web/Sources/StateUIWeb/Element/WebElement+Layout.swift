@@ -89,7 +89,9 @@ extension WebElement {
             leaving: element.presentedChildren.filter { $0.lifecycle == .exiting }.compactMap { child in
                 child.web.view.map { (child.mount, $0) }
             },
-            presented: element.presentedMounts { $0.web.placedElement?.element.mount }.mounts)
+            presented: element.presentedMounts { $0.web.placedElement?.element.mount }.mounts,
+            reading: element.isReadBeforeItsContent
+                ? element.inReadingOrder(element.arrangedChildren).compactMap { $0.web.placedElement?.view } : nil)
     }
 
     /// The element's own size in the room offered, as the browser lays its view out; it tells no first baseline.

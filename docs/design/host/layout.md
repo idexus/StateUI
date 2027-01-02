@@ -1290,6 +1290,17 @@ the arrangements around the page in the one room under them, the outermost
 arrangement's first (`placesAroundPage`); a bar of the window's stands beyond a
 top inset then, and shows no edge over it (`standsPastAnArrangementsInset`).
 
+## The order an inset is read in
+
+An inset is written after what it stands along, and drawn over it; the page is
+read as it is seen. So an inset along the top or the start is read before its
+content, and one along the foot or the end after it: an arrangement's from the
+outermost in, its pages, and out again (`MountedElement.inReadingOrder`). Next
+on a keyboard goes by it (`NextField`), and a host whose toolkit goes through
+views in the order it holds them - the Web's document - holds them so, and
+draws them by a z-index of their own ([drawing order](#drawing-order)). A
+toolkit that goes by where views stand needs nothing.
+
 ## A bar at the foot
 
 A page's bar at its foot (`.toolbar(.bottom)`) stands across the safe area as
