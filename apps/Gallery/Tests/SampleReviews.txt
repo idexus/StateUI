@@ -64,8 +64,8 @@ IconButtonSample.swift 457bbdc91cee40ad
 IconSample.swift 5334cb6132557d83
 IdentitySample.swift 208f5bc5083fd8ce
 ImageSample.swift 487337ff93e3969b
-InteropActsSample.swift 937a5330543006fe
-InteropControlSample.swift 5f25206d4e8a6789
+InteropActsSample.swift c765fc4f44121bf7
+InteropControlSample.swift 0224c23aa9fee5e7
 InteropEventsSample.swift d5ee7758a68ad2c1
 ItemActionsSample.swift 86374b402aa0c195
 ItemsViewSample.swift 1da4541c80f204cf
@@ -116,6 +116,7 @@ PopoverSample.swift 98a941c9f97460cf
 PositionDotsSample.swift d344b9abb6712cca
 ProgressBarSample.swift 065d390ded27cb20
 PropertyReadsSample.swift 7cac0554eb8c94a0
+RatingBarSample.swift 1b1d52824b115a38
 ReaderSample.swift 52ba72d09158dff9
 RebuildSample.swift 1fa3357fb74e7071
 RecordEditingSample.swift 22f9163963907d41

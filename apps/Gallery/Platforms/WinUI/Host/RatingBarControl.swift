@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+// listing: RatingBarSample.WinUI.swift
 import CGalleryWinUI
 import GalleryUI
 import StateUI
@@ -83,4 +84,5 @@ extension RatingBarControl {
         // listing: end
     }
 }
+// listing: end
 // listing: end

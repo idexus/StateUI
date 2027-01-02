@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+// listing: RatingBarSample.Web.javascript
 // <gallery-rating-bar>: its `stars` attribute's stars in a row, five unless said, as many lit as its `rating` - an
 // element that knows nothing of StateUI. A tap on a star is the user's rating: the bar lights it and raises
 // `ratingchange`, its `detail` the rating. `flash()` dims the bar and brings it back. The Swift half is
@@ -15,7 +16,7 @@ class RatingBar extends HTMLElement {
     shadow.innerHTML = `<style>
       :host { display: inline-flex; gap: 6px; }
       button { padding: 0; border: 0; background: none; cursor: pointer; font-size: 34px; line-height: 1;
-        color: #f5b546; opacity: 0.22; transition: opacity 0.15s ease; }
+        color: #f5b546; opacity: 0.22; }
       button[aria-pressed="true"] { opacity: 1; }
       button:focus-visible { outline: 2px solid #f5b546; outline-offset: 2px; border-radius: 6px; }
     </style>`;
@@ -56,3 +57,4 @@ class RatingBar extends HTMLElement {
 }
 
 customElements.define("gallery-rating-bar", RatingBar);
+// listing: end

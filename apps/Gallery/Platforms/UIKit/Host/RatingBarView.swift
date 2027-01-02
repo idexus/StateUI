@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+// listing: RatingBarSample.UIKit.swift
 import GalleryUI
 import StateUI
 import StateUIUIKit
@@ -161,4 +162,5 @@ extension RatingBarView {
         // listing: end
     }
 }
+// listing: end
 // listing: end

@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+// listing: RatingBarSample.Android.java
 package dev.stateui.gallery;
 
 import android.content.Context;
@@ -79,3 +80,4 @@ final class RatingBarView extends View {
         return true;
     }
 }
+// listing: end

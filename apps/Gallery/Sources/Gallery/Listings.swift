@@ -13203,6 +13203,116 @@ enum Listings {
             .spacing(14)
         }
         """#,
+        "RatingBar": #"""
+        // Sources/Samples/Interop/RatingBar.swift
+        /// The gallery's own rating bar, declared: its node type, the tier it wears,
+        /// and its members, each with its value's type.
+        public enum RatingBarContract: ElementContract {
+            public static let nodeType: NodeType = "Gallery.RatingBar"
+            public static let tiers: [any Tier.Type] = [ViewContract.self]
+
+            /// How many stars are filled. Declared by every host's registration, so
+            /// the host assigns it, animates it and lets a style set it.
+            public static let rating = ElementProperty<Self, Double>("rating")
+
+            /// How many stars the bar has. Every host takes it with the rating, at
+            /// once (`applies`): a rating stands within its stars.
+            public static let maximum = ElementProperty<Self, Double>("maximum")
+
+            /// A star was tapped. A value this side assigns - described, styled or
+            /// animated - never comes back as this event.
+            public static let ratingChanged = ElementEvent<Self, Double>("ratingChanged")
+
+            /// Draws attention to one bar: the performer fades the view the handle
+            /// is pinned on.
+            public static let flash = ElementAct<Self, Void, Void>("flash")
+
+            public static let members: [any ContractMember] = [rating, maximum, ratingChanged, flash]
+        }
+
+        /// The RatingBar's own properties. The control wears them and so does its
+        /// style, so each setter is written once.
+        public protocol RatingBarProperties: PropertyContainer {}
+
+        extension RatingBarProperties {
+            /// How many stars are filled, 0 through the bar's stars.
+            public func rating(_ value: Double) -> Modified {
+                setValue(RatingBarContract.rating, value)
+            }
+
+            /// How many stars the bar has - five unless said.
+            public func maximum(_ value: Double) -> Modified {
+                setValue(RatingBarContract.maximum, value)
+            }
+        }
+
+        /// Stars - five unless said - drawn by a control the application registered with its host,
+        /// described here like a built-in one.
+        public struct RatingBar: ElementView, RatingBarProperties {
+            public var node = Node(contract: RatingBarContract.self)
+
+            /// An empty bar: the value set with `.rating(_:)`, a tap heard with
+            /// `.onRatingChanged(_:)`.
+            public init() {}
+
+            /// Two-way: shows the state and lands a tapped star on it.
+            ///
+            ///     @State private var stars = 3.0
+            ///
+            ///     RatingBar($stars)
+            ///
+            /// The state is handed to the host, which animates the property from it, so
+            /// the view writing this line is not a reader of it. A tap is reported
+            /// with the rating it gave, which lands on the state as the user's - the
+            /// control already shows the tapped star, so nothing travels - and then
+            /// raises `ratingChanged`. An assignment - `stars = 0` - travels the stars
+            /// there.
+            public init(_ rating: Binding<Double>) {
+                self = RatingBar().rating(rating)
+            }
+
+            /// How many stars are filled, animated by the host from a state.
+            ///
+            ///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
+            ///
+            /// `.animated`: the host animates it on the state's channel, and a tap the
+            /// native bar reports lands on the state before `.onRatingChanged(_:)`
+            /// hears it.
+            ///
+            /// On the control and not on `RatingBarProperties`: a style wears that
+            /// protocol, and a style has no state to follow.
+            public func rating(_ state: Binding<Double>) -> Modified {
+                setValue(RatingBarContract.rating, on: state, as: .animated)
+            }
+
+            /// A star was tapped, with the rating it gave. Runs beside a binding's
+            /// write-back, never instead of it.
+            public func onRatingChanged(_ handler: @escaping @MainActor (Double) throws -> Void) -> Self {
+                onEvent(RatingBarContract.ratingChanged, handler)
+            }
+        }
+
+        /// An act of the bar's contract, called on one bar through its handle.
+        ///
+        /// `call` puts where the bar stands in argument 0, and the host half turns
+        /// it back into the control it made. Two bars on one page each answer to
+        /// their own handle.
+        extension Control where Target == RatingBar {
+            /// Flashes the bar this handle is pinned on.
+            public func flash() async throws {
+                try await call(RatingBarContract.flash)
+            }
+        }
+
+        /// A style can target the bar: a style target names the node type a style
+        /// resolves by - the bar's contract's.
+        extension RatingBar: StyleTarget {
+            public static var nodeType: NodeType { RatingBarContract.nodeType }
+        }
+
+        /// A style of the bar offers the bar's own setters.
+        extension Styling: RatingBarProperties where Target == RatingBar {}
+        """#,
         "RatingBar.flash": #"""
         // Sources/Samples/Interop/RatingBar.swift
         /// An act of the bar's contract, called on one bar through its handle.
@@ -13215,6 +13325,36 @@ enum Listings {
             public func flash() async throws {
                 try await call(RatingBarContract.flash)
             }
+        }
+        """#,
+        "RatingBarSample": #"""
+        // Sources/Samples/Interop/RatingBarSample.swift
+        @State private var stars = 1.0
+
+        var body: some View {
+            VStack {
+                RatingBar($stars)
+                    .alignment(horizontal: .center)
+                    .accessibilityIdentifier("rating.stars")
+                Slider($stars)
+                    .maximum(5)
+                    .accessibilityLabel("Rating")
+                    .accessibilityIdentifier("rating.slider")
+                Text($stars.convert { "\(Int($0)) out of 5" })
+                    .textAlignment(horizontal: .center)
+                    .accessibilityIdentifier("rating.label")
+                Grid {
+                    Button("One star") { stars = 1 }
+                        .accessibilityIdentifier("rating.one")
+                    Button("Five stars") { stars = 5 }
+                        .accessibilityIdentifier("rating.five")
+                        .gridColumn(1)
+                }
+                .columns(.fill, .fill)
+                .columnSpacing(8)
+            }
+            .spacing(12)
+            .motionLaw(.eased(.milliseconds(800)), for: $stars)
         }
         """#,
         "ReaderSample": #"""
@@ -21799,6 +21939,870 @@ extension Listings {
         // Platforms/WinUI/main.swift
         // Before WinUIHost.run(): the pushes this host raises, their source wired.
         GalleryEventSources.start()
+        """#,
+        "RatingBarSample.Android.java": #"""
+        // Platforms/Android/Java/dev/stateui/gallery/RatingBarView.java
+        package dev.stateui.gallery;
+
+        import android.content.Context;
+        import android.graphics.Canvas;
+        import android.graphics.Paint;
+        import android.view.MotionEvent;
+        import android.view.View;
+
+        /** Stars, as many lit as the rating; a tap chooses the star under it and tells it. */
+        final class RatingBarView extends View {
+            private static final int LIT = 0xFFF5B546, EMBER = 0x38F5B546;
+            private static final float STAR = 34, SPACING = 6;
+
+            private final long control;
+            private final float density;
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            private double rating;
+            private int stars = 5;
+
+            RatingBarView(Context context, long control) {
+                super(context);
+                this.control = control;
+                density = context.getResources().getDisplayMetrics().density;
+                paint.setTextAlign(Paint.Align.CENTER);
+                paint.setTextSize(STAR * density);
+                setClickable(true);
+            }
+
+            /** Shows {@code count} stars, {@code value} of them lit: the stars first, so a rating stands within them. */
+            void show(double value, int count) {
+                int counted = Math.max(count, 1);
+                double held = Math.min(Math.max(value, 0), counted);
+                if (counted == stars && held == rating) return;
+                if (counted != stars) {
+                    stars = counted;
+                    requestLayout();
+                }
+                rating = held;
+                invalidate();
+            }
+
+            /** Fades the bar out and back, as its act asks. */
+            void flash() {
+                animate().alpha(0.25f).setDuration(120).withEndAction(() -> animate().alpha(1).setDuration(120));
+            }
+
+            @Override
+            protected void onMeasure(int width, int height) {
+                Paint.FontMetrics metrics = paint.getFontMetrics();
+                setMeasuredDimension(
+                        resolveSize(Math.round((STAR * stars + SPACING * (stars - 1)) * density), width),
+                        resolveSize(Math.round(metrics.descent - metrics.ascent), height));
+            }
+
+            @Override
+            protected void onDraw(Canvas canvas) {
+                float width = (getWidth() - SPACING * (stars - 1) * density) / stars;
+                Paint.FontMetrics metrics = paint.getFontMetrics();
+                float baseline = (getHeight() - metrics.descent - metrics.ascent) / 2;
+                for (int star = 0; star < stars; star++) {
+                    paint.setColor(rating >= star + 1 ? LIT : EMBER);
+                    canvas.drawText("★", star * (width + SPACING * density) + width / 2, baseline, paint);
+                }
+            }
+
+            @Override
+            public boolean onTouchEvent(MotionEvent event) {
+                if (event.getActionMasked() == MotionEvent.ACTION_UP && getWidth() > 0) {
+                    int star = (int) (event.getX() / ((float) getWidth() / stars));
+                    double chosen = Math.min(Math.max(star, 0), stars - 1) + 1;
+                    show(chosen, stars);
+                    GalleryNatives.rated(control, chosen);
+                }
+                return true;
+            }
+        }
+        """#,
+        "RatingBarSample.Android.swift": #"""
+        // Platforms/Android/Swift/Host/RatingBarView.swift
+        import Android
+        import GalleryUI
+        import StateUI
+        import StateUIAndroid
+
+        /// Stars, as many lit as the rating: the gallery's own Java view, dev.stateui.gallery.RatingBarView. A tap sets the
+        /// rating and reports it; the bar flashes when its act asks.
+        @MainActor
+        final class RatingBarView: AndroidControl {
+            let view: JavaObject
+
+            /// The user chose a rating.
+            var onRatingChanged: ((Double) -> Void)?
+
+            /// Shows `count` stars, `rating` of them lit: the stars first, so a rating stands within them.
+            func show(rating: Double, of count: Int) {
+                Java.call(view.reference, Self.showing, .double(rating), .int(Int32(count)))
+            }
+
+            private let number: Int64
+
+            private static let viewClass = Java.findClass("dev/stateui/gallery/RatingBarView")
+            private static let make = Java.method(viewClass, "<init>", "(Landroid/content/Context;J)V")
+            private static let showing = Java.method(viewClass, "show", "(DI)V")
+            private static let flashing = Java.method(viewClass, "flash", "()V")
+
+            init() {
+                number = GalleryControls.reserve()
+                view = Java.new(Self.viewClass, Self.make, .object(AndroidHost.context), .long(number))
+                GalleryControls.hold(self, as: number)
+            }
+
+            isolated deinit {
+                GalleryControls.forget(number)
+            }
+
+            /// Fades the bar out and back.
+            func flash() {
+                Java.call(view.reference, Self.flashing)
+            }
+
+            /// The view says its user chose `value`, which it already shows.
+            func rated(_ value: Double) {
+                onRatingChanged?(value)
+            }
+        }
+
+        extension RatingBarView {
+            /// Adds the bar for `RatingBarContract`, and the act on it. Said once, as the library loads.
+            @MainActor
+            static func register() {
+                StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView in
+                    let bar = RatingBarView()
+                    bar.onRatingChanged = { rating in
+                        reports.report(RatingBarContract.rating, rating, as: RatingBarContract.ratingChanged)
+                    }
+                    return bar
+                }) { bar in
+                    // The stars and the rating come together: a rating stands within the stars, whichever of the two changed.
+                    bar.applies(RatingBarContract.maximum, RatingBarContract.rating) { control, values in
+                        control.show(
+                            rating: values[RatingBarContract.rating] ?? 0, of: Int(values[RatingBarContract.maximum] ?? 5))
+                    }
+                    bar.declares(RatingBarContract.ratingChanged)
+                }
+
+                // An act on a control is its control's: the place its handle sent is turned back into the control
+                // this host made, and the performer is handed that control.
+                StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
+                    // The Java view fades itself, with its own animate().
+                    bar.flash()
+                }
+            }
+        }
+        """#,
+        "RatingBarSample.AppKit.swift": #"""
+        // Platforms/AppKit/Host/RatingBarView.swift
+        import AppKit
+        import GalleryUI
+        import StateUI
+        import StateUIAppKit
+
+        /// Stars, filled up to a rating - an ordinary `NSView` with two values.
+        ///
+        /// `register()`, at the end of this file, adds it for `RatingBarContract` with
+        /// its stars and its rating taken together, so the host assigns them whenever
+        /// a patch carries either, a style sets them, and a state animates the rating -
+        /// and performs the `flash` act on one bar.
+        /// The Swift half is Sources/Samples/Interop/RatingBar.swift.
+        final class RatingBarView: NSView {
+            /// The rating changed - a tap on a star. An assignment the host makes, on
+            /// a render or on a frame of an animation, is not reported: the control is showing
+            /// what it was told, not deciding.
+            var onRatingChanged: ((Double) -> Void)?
+
+            /// How many stars are filled, 0 through the bar's stars. A fraction fills a
+            /// star once the value reaches it, which is what an animation shows star by star.
+            private(set) var rating: Double = 0
+
+            /// Shows `count` stars, `rating` of them filled: the stars first, so a
+            /// rating stands within them.
+            func show(rating: Double, of count: Int) {
+                let count = max(count, 1)
+                if count != stars.count {
+                    stars.forEach { $0.removeFromSuperview() }
+                    stars = (0..<count).map { _ in Self.star() }
+                    stars.forEach(addSubview)
+                    invalidateIntrinsicContentSize()
+                    needsLayout = true
+                }
+                self.rating = min(max(rating, 0), Double(count))
+                repaint()
+            }
+
+            private static let lit = NSColor(srgbRed: 0.961, green: 0.710, blue: 0.275, alpha: 1)
+            private static let ember = NSColor(srgbRed: 0.961, green: 0.710, blue: 0.275, alpha: 0.22)
+            private static let spacing: CGFloat = 6
+            private static let size: CGFloat = 34
+
+            private var stars: [NSTextField] = []
+
+            override var isFlipped: Bool { true }
+
+            /// Five stars, wired once.
+            init() {
+                super.init(frame: .zero)
+                show(rating: 0, of: 5)
+
+                // ONE recognizer on the row, the star read from the click's position:
+                // a recognizer per star would have to be kept in step with the layout,
+                // and the position needs nothing kept at all.
+                let click = NSClickGestureRecognizer(target: self, action: #selector(clicked(_:)))
+                addGestureRecognizer(click)
+                repaint()
+            }
+
+            @available(*, unavailable)
+            required init?(coder: NSCoder) {
+                fatalError("RatingBarView is created in code")
+            }
+
+            /// One star, its words at the bar's size.
+            private static func star() -> NSTextField {
+                let star = NSTextField(labelWithString: "★")
+                star.font = .systemFont(ofSize: size)
+                star.alignment = .center
+                return star
+            }
+
+            override var intrinsicContentSize: NSSize {
+                let star = stars.first?.intrinsicContentSize ?? NSSize(width: Self.size, height: Self.size)
+                return NSSize(
+                    width: star.width * CGFloat(stars.count) + Self.spacing * CGFloat(stars.count - 1),
+                    height: star.height)
+            }
+
+            override func layout() {
+                super.layout()
+
+                let width = (bounds.width - Self.spacing * CGFloat(stars.count - 1)) / CGFloat(stars.count)
+
+                for (index, star) in stars.enumerated() {
+                    star.frame = NSRect(
+                        x: CGFloat(index) * (width + Self.spacing),
+                        y: 0,
+                        width: width,
+                        height: bounds.height)
+                }
+            }
+
+            /// Fades the bar and back - what the act on it performs.
+            ///
+            /// The completion arrives on the main queue but is not isolated to it, so
+            /// the way back is put on the main actor explicitly rather than mutating
+            /// the view from a context the compiler cannot vouch for.
+            @MainActor
+            func flash() {
+                NSAnimationContext.runAnimationGroup { context in
+                    context.duration = 0.12
+                    animator().alphaValue = 0.25
+                } completionHandler: { [weak self] in
+                    MainActor.assumeIsolated {
+                        NSAnimationContext.runAnimationGroup { context in
+                            context.duration = 0.12
+                            self?.animator().alphaValue = 1
+                        }
+                    }
+                }
+            }
+
+            /// Which star the click landed on, reported as the rating it gives.
+            @objc private func clicked(_ recognizer: NSClickGestureRecognizer) {
+                guard bounds.width > 0 else { return }
+
+                let at = recognizer.location(in: self)
+                let star = Int(at.x / (bounds.width / CGFloat(stars.count)))
+                let chosen = Double(min(max(star, 0), stars.count - 1) + 1)
+
+                rating = chosen
+                repaint()
+                onRatingChanged?(chosen)
+            }
+
+            /// Stars up to the rating lit, the rest embers.
+            private func repaint() {
+                for (index, star) in stars.enumerated() {
+                    star.textColor = rating >= Double(index) + 1 ? Self.lit : Self.ember
+                }
+            }
+        }
+
+        // MARK: - Registration
+
+        extension RatingBarView {
+            /// Adds the bar for `RatingBarContract`, and performs the act on one.
+            /// Said once, before the application runs.
+            @MainActor
+            static func register() {
+                StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView in
+                    let bar = RatingBarView()
+
+                    // A tapped star is the USER's change: it lands on the state the
+                    // value is carried in, and raises the event with it - so an
+                    // application hears it once, whether it holds the rating in a
+                    // state or in a handler.
+                    bar.onRatingChanged = { rating in
+                        reports.report(
+                            RatingBarContract.rating, rating, as: RatingBarContract.ratingChanged)
+                    }
+                    return bar
+                }) { bar in
+                    // The stars and the rating come together: a rating stands within
+                    // the stars, whichever of the two changed.
+                    bar.applies(RatingBarContract.maximum, RatingBarContract.rating) { view, values in
+                        view.show(
+                            rating: values[RatingBarContract.rating] ?? 0,
+                            of: Int(values[RatingBarContract.maximum] ?? 5))
+                    }
+                    bar.declares(RatingBarContract.ratingChanged)
+                }
+
+                // An act on one bar: the place its handle sent is turned back into the
+                // view this host made, and the performer is handed that view.
+                StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
+                    bar.flash()
+                }
+            }
+        }
+        """#,
+        "RatingBarSample.GTK.swift": #"""
+        // Platforms/GTK/Host/RatingBarWidget.swift
+        import CStateUIGTK
+        import GalleryUI
+        import StateUI
+        import StateUIGTK
+
+        /// Stars in a row, as many lit as the rating - a `GtkBox` of labels that knows nothing of StateUI.
+        ///
+        /// The Swift half is Sources/Samples/Interop/RatingBar.swift; the act on a bar, `flash`, is registered at the
+        /// end of this file beside the control it flashes.
+        @MainActor
+        final class RatingBarWidget: GTKControl {
+            let widget: UnsafeMutablePointer<GtkWidget>
+
+            /// The user chose a rating, 1 through the bar's stars.
+            var onRatingChanged: ((Double) -> Void)?
+
+            /// How many stars are lit.
+            private var rating = 0.0
+
+            /// Shows `count` stars, `rating` of them lit: the stars first, so a rating stands within them.
+            func show(rating: Double, of count: Int) {
+                let count = max(count, 1)
+                let box = UnsafeMutablePointer<GtkBox>(OpaquePointer(widget))
+                while stars.count > count { gtk_box_remove(box, stars.removeLast()) }
+                while stars.count < count {
+                    let star = gtk_label_new("★")!
+                    gtk_box_append(box, star)
+                    stars.append(star)
+                }
+                self.rating = min(max(rating, 0), Double(count))
+                repaint()
+            }
+
+            private var stars: [UnsafeMutablePointer<GtkWidget>] = []
+            private let click: OpaquePointer
+            private var flashing: UnsafeMutablePointer<AdwAnimation>?
+
+            /// Five labels in a box, and ONE click gesture on the row, the star read from the click's position.
+            init() {
+                widget = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6)
+                g_object_ref_sink(widget)
+
+                click = gtk_gesture_click_new()
+                let released: @convention(c) (OpaquePointer?, Int32, Double, Double, gpointer?) -> Void = { _, _, x, _, data in
+                    MainActor.assumeIsolated {
+                        Unmanaged<RatingBarWidget>.fromOpaque(data!).takeUnretainedValue().clicked(x: x)
+                    }
+                }
+                g_signal_connect_data(
+                    UnsafeMutableRawPointer(click), "released", unsafeBitCast(released, to: GCallback.self),
+                    Unmanaged.passUnretained(self).toOpaque(), nil, GConnectFlags(rawValue: 0))
+                gtk_widget_add_controller(widget, click)
+                show(rating: 0, of: 5)
+            }
+
+            isolated deinit {
+                gtk_widget_remove_controller(widget, click)
+                if let flashing { g_object_unref(UnsafeMutableRawPointer(flashing)) }
+                g_object_unref(widget)
+            }
+
+            /// Dims the bar and brings it back: libadwaita's own animation of its opacity, there and back once.
+            func flash() {
+                if let flashing { g_object_unref(UnsafeMutableRawPointer(flashing)) }
+                let target = adw_property_animation_target_new(UnsafeMutablePointer<GObject>(OpaquePointer(widget)), "opacity")
+                let animation = adw_timed_animation_new(widget, 1, 0.25, 120, target)!
+                let timed = OpaquePointer(animation)
+                adw_timed_animation_set_alternate(timed, 1)
+                adw_timed_animation_set_repeat_count(timed, 2)
+                adw_animation_play(animation)
+                flashing = animation
+            }
+
+            /// The star the click landed on, as the user's rating.
+            private func clicked(x: Double) {
+                let width = Double(gtk_widget_get_width(widget))
+                guard width > 0 else { return }
+                let chosen = Double(min(max(Int(x / (width / Double(stars.count))), 0), stars.count - 1) + 1)
+                rating = chosen
+                repaint()
+                onRatingChanged?(chosen)
+            }
+
+            /// The lit stars amber, the others its embers.
+            private func repaint() {
+                for (index, star) in stars.enumerated() {
+                    let list = pango_attr_list_new()!
+                    pango_attr_list_insert(list, pango_attr_size_new_absolute(34 * PANGO_SCALE))
+                    pango_attr_list_insert(list, pango_attr_foreground_new(62_965, 46_530, 18_022))
+                    let lit = rating >= Double(index) + 1
+                    pango_attr_list_insert(list, pango_attr_foreground_alpha_new(lit ? 65_535 : 14_418))
+                    gtk_label_set_attributes(OpaquePointer(star), list)
+                    pango_attr_list_unref(list)
+                }
+            }
+        }
+
+        // MARK: - Registration
+
+        extension RatingBarWidget {
+            /// Adds the bar for `RatingBarContract`, and the act on one bar. Said once, before the application runs.
+            @MainActor
+            static func register() {
+                StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarWidget in
+                    let bar = RatingBarWidget()
+                    // A tapped star is the USER's change: it lands on the state the value is carried in, and raises the event
+                    // with it.
+                    bar.onRatingChanged = { rating in
+                        reports.report(RatingBarContract.rating, rating, as: RatingBarContract.ratingChanged)
+                    }
+                    return bar
+                }) { bar in
+                    // The stars and the rating come together: a rating stands within the stars, whichever of the two changed.
+                    bar.applies(RatingBarContract.maximum, RatingBarContract.rating) { control, values in
+                        control.show(
+                            rating: values[RatingBarContract.rating] ?? 0, of: Int(values[RatingBarContract.maximum] ?? 5))
+                    }
+                    bar.declares(RatingBarContract.ratingChanged)
+                }
+
+                // An act on one bar: the place its handle sent is turned back into the control this host made.
+                // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
+                StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
+                    bar.flash()
+                }
+            }
+        }
+        """#,
+        "RatingBarSample.UIKit.swift": #"""
+        // Platforms/UIKit/Host/RatingBarView.swift
+        import GalleryUI
+        import StateUI
+        import StateUIUIKit
+        import UIKit
+
+        /// Stars, filled up to a rating - an ordinary `UIView` with two values.
+        ///
+        /// `register()`, at the end of this file, adds it for `RatingBarContract` with
+        /// its stars and its rating taken together, so the host assigns them whenever
+        /// a patch carries either, a style sets them, and a state animates the rating -
+        /// and performs the `flash` act on one bar.
+        /// The Swift half is Sources/Samples/Interop/RatingBar.swift.
+        final class RatingBarView: UIView {
+            /// The rating changed - a tap on a star. An assignment the host makes, on
+            /// a render or on a frame of an animation, is not reported: the control is showing
+            /// what it was told, not deciding.
+            var onRatingChanged: ((Double) -> Void)?
+
+            /// How many stars are filled, 0 through the bar's stars. A fraction fills a
+            /// star once the value reaches it, which is what an animation shows star by star.
+            private(set) var rating: Double = 0
+
+            /// Shows `count` stars, `rating` of them filled: the stars first, so a
+            /// rating stands within them.
+            func show(rating: Double, of count: Int) {
+                let count = max(count, 1)
+                if count != stars.count {
+                    stars.forEach { $0.removeFromSuperview() }
+                    stars = (0..<count).map { _ in Self.star() }
+                    stars.forEach(addSubview)
+                    invalidateIntrinsicContentSize()
+                    setNeedsLayout()
+                }
+                self.rating = min(max(rating, 0), Double(count))
+                repaint()
+            }
+
+            private static let lit = UIColor(red: 0.961, green: 0.710, blue: 0.275, alpha: 1)
+            private static let ember = UIColor(red: 0.961, green: 0.710, blue: 0.275, alpha: 0.22)
+            private static let spacing: CGFloat = 6
+            private static let size: CGFloat = 34
+
+            private var stars: [UILabel] = []
+
+            /// Five stars, wired once.
+            init() {
+                super.init(frame: .zero)
+                show(rating: 0, of: 5)
+
+                // ONE recognizer on the row, the star read from the tap's position:
+                // a recognizer per star would have to be kept in step with the layout,
+                // and the position needs nothing kept at all.
+                addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped(_:))))
+                repaint()
+            }
+
+            @available(*, unavailable)
+            required init?(coder: NSCoder) {
+                fatalError("RatingBarView is created in code")
+            }
+
+            /// One star, its words at the bar's size.
+            private static func star() -> UILabel {
+                let star = UILabel()
+                star.text = "★"
+                star.font = .systemFont(ofSize: size)
+                star.textAlignment = .center
+                return star
+            }
+
+            override func sizeThatFits(_ size: CGSize) -> CGSize {
+                let star = stars.first?.intrinsicContentSize ?? CGSize(width: Self.size, height: Self.size)
+                let count = CGFloat(stars.count)
+                return CGSize(width: star.width * count + Self.spacing * (count - 1), height: star.height)
+            }
+
+            override func layoutSubviews() {
+                super.layoutSubviews()
+
+                let width = (bounds.width - Self.spacing * CGFloat(stars.count - 1)) / CGFloat(stars.count)
+
+                for (index, star) in stars.enumerated() {
+                    star.frame = CGRect(x: CGFloat(index) * (width + Self.spacing), y: 0, width: width, height: bounds.height)
+                }
+            }
+
+            /// Fades the bar and back - what the act on it performs.
+            func flash() {
+                UIView.animate(withDuration: 0.12) {
+                    self.alpha = 0.25
+                } completion: { _ in
+                    UIView.animate(withDuration: 0.12) { self.alpha = 1 }
+                }
+            }
+
+            /// Which star the tap landed on, reported as the rating it gives.
+            @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
+                guard bounds.width > 0 else { return }
+
+                let at = recognizer.location(in: self)
+                let star = Int(at.x / (bounds.width / CGFloat(stars.count)))
+                let chosen = Double(min(max(star, 0), stars.count - 1) + 1)
+
+                rating = chosen
+                repaint()
+                onRatingChanged?(chosen)
+            }
+
+            /// Stars up to the rating lit, the rest embers.
+            private func repaint() {
+                for (index, star) in stars.enumerated() {
+                    star.textColor = rating >= Double(index) + 1 ? Self.lit : Self.ember
+                }
+            }
+        }
+
+        // MARK: - Registration
+
+        extension RatingBarView {
+            /// Adds the bar for `RatingBarContract`, and performs the act on one.
+            /// Said once, before the application runs.
+            @MainActor
+            static func register() {
+                // The bar, added for its contract: its stars and its rating put on it together, a tapped star reported.
+                StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView in
+                    let bar = RatingBarView()
+
+                    // A tapped star is the USER's change: it lands on the state the
+                    // value is carried in, and raises the event with it - so an
+                    // application hears it once, whether it holds the rating in a
+                    // state or in a handler.
+                    bar.onRatingChanged = { rating in
+                        reports.report(RatingBarContract.rating, rating, as: RatingBarContract.ratingChanged)
+                    }
+                    return bar
+                }) { bar in
+                    // The stars and the rating come together: a rating stands within
+                    // the stars, whichever of the two changed.
+                    bar.applies(RatingBarContract.maximum, RatingBarContract.rating) { view, values in
+                        view.show(
+                            rating: values[RatingBarContract.rating] ?? 0,
+                            of: Int(values[RatingBarContract.maximum] ?? 5))
+                    }
+                    bar.declares(RatingBarContract.ratingChanged)
+                }
+
+                // An act on one bar: the place its handle sent is turned back into the
+                // view this host made, and the performer is handed that view.
+                StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
+                    bar.flash()
+                }
+            }
+        }
+        """#,
+        "RatingBarSample.Web.javascript": #"""
+        // Platforms/Web/Page/rating-bar.js
+        // <gallery-rating-bar>: its `stars` attribute's stars in a row, five unless said, as many lit as its `rating` - an
+        // element that knows nothing of StateUI. A tap on a star is the user's rating: the bar lights it and raises
+        // `ratingchange`, its `detail` the rating. `flash()` dims the bar and brings it back. The Swift half is
+        // Platforms/Web/Host/RatingBarElement.swift.
+
+        class RatingBar extends HTMLElement {
+          static observedAttributes = ["rating", "stars"];
+
+          constructor() {
+            super();
+            const shadow = this.attachShadow({ mode: "open" });
+            shadow.innerHTML = `<style>
+              :host { display: inline-flex; gap: 6px; }
+              button { padding: 0; border: 0; background: none; cursor: pointer; font-size: 34px; line-height: 1;
+                color: #f5b546; opacity: 0.22; }
+              button[aria-pressed="true"] { opacity: 1; }
+              button:focus-visible { outline: 2px solid #f5b546; outline-offset: 2px; border-radius: 6px; }
+            </style>`;
+            this.show();
+          }
+
+          attributeChangedCallback() {
+            this.show();
+          }
+
+          // The stars it is told, made or taken away as their number changes, and as many lit as the rating.
+          show() {
+            const count = Math.max(1, Number(this.getAttribute("stars")) || 5);
+            const stars = [...this.shadowRoot.querySelectorAll("button")];
+            while (stars.length > count) stars.pop().remove();
+            while (stars.length < count) {
+              const index = stars.length;
+              const star = document.createElement("button");
+              star.textContent = "★";
+              star.addEventListener("click", () => {
+                this.setAttribute("rating", String(index + 1));
+                this.dispatchEvent(new CustomEvent("ratingchange", { detail: index + 1 }));
+              });
+              this.shadowRoot.append(star);
+              stars.push(star);
+            }
+            const rating = Number(this.getAttribute("rating") ?? 0);
+            stars.forEach((star, index) => {
+              star.setAttribute("aria-label", `${index + 1} of ${count}`);
+              star.setAttribute("aria-pressed", String(rating >= index + 1));
+            });
+          }
+
+          // Dims the bar and brings it back, twice: the browser's own animation of its opacity.
+          flash() {
+            this.animate([{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], { duration: 240, iterations: 2 });
+          }
+        }
+
+        customElements.define("gallery-rating-bar", RatingBar);
+        """#,
+        "RatingBarSample.Web.swift": #"""
+        // Platforms/Web/Host/RatingBarElement.swift
+        import GalleryUI
+        import StateUI
+        import StateUIWeb
+
+        /// Stars in a row, as many lit as the rating: the gallery's own element, `<gallery-rating-bar>` of
+        /// Page/rating-bar.js, which knows nothing of StateUI.
+        ///
+        /// The Swift half is Sources/Samples/Interop/RatingBar.swift; the act on a bar, `flash`, is registered at the
+        /// end of this file.
+        @MainActor
+        final class RatingBarElement: WebControl {
+            let element = WebDOMElement(tag: "gallery-rating-bar")
+
+            /// The user chose a rating, 1 through the bar's stars.
+            var onRatingChanged: ((Double) -> Void)?
+
+            init() {
+                show(rating: 0, of: 5)
+                element.listen("ratingchange", number: { [weak self] chosen in self?.onRatingChanged?(chosen) })
+            }
+
+            /// Shows `count` stars, `rating` of them lit: the stars first, so a rating stands within them.
+            func show(rating: Double, of count: Int) {
+                let count = max(count, 1)
+                element.setAttribute("stars", String(count))
+                element.setAttribute("rating", String(min(max(rating, 0), Double(count))))
+            }
+
+            /// Dims the bar and brings it back: the element's own animation of its opacity.
+            func flash() {
+                element.call("flash")
+            }
+        }
+
+        // MARK: - Registration
+
+        extension RatingBarElement {
+            /// Adds the bar for `RatingBarContract`, and the act on one bar. Said once, before the application runs.
+            static func register() {
+                StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarElement in
+                    let bar = RatingBarElement()
+                    // A tapped star is the USER's change: it lands on the state the value is carried in, and raises the event
+                    // with it.
+                    bar.onRatingChanged = { rating in
+                        reports.report(RatingBarContract.rating, rating, as: RatingBarContract.ratingChanged)
+                    }
+                    return bar
+                }) { bar in
+                    // The stars and the rating come together: a rating stands within the stars, whichever of the two changed.
+                    bar.applies(RatingBarContract.maximum, RatingBarContract.rating) { control, values in
+                        control.show(
+                            rating: values[RatingBarContract.rating] ?? 0, of: Int(values[RatingBarContract.maximum] ?? 5))
+                    }
+                    bar.declares(RatingBarContract.ratingChanged)
+                }
+
+                // An act on one bar: the place its handle sent is turned back into the control this host made.
+                StateUIActs.add(RatingBarContract.flash, on: RatingBarElement.self) { bar in
+                    bar.flash()
+                }
+            }
+        }
+        """#,
+        "RatingBarSample.WinUI.cpp": #"""
+        // Platforms/WinUI/Relay/Controls.cpp
+        extern "C" GalleryObjectRef gallery_rating_bar_make(int64_t control) {
+            try {
+                controls::RatingControl rating;
+                rating.MaxRating(5);
+                rating.IsClearEnabled(false);
+                rating.ValueChanged([control](controls::RatingControl const &sender, auto const &) {
+                    if (writingRating || !callbacks.rated) return;
+                    callbacks.rated(control, std::max(sender.Value(), 0.0));
+                });
+                return detach(rating);
+            } catch (...) {
+                report("making a rating bar");
+                return nullptr;
+            }
+        }
+
+        extern "C" void gallery_rating_bar_set_maximum(GalleryObjectRef bar, int32_t stars) {
+            try {
+                auto rating = as<controls::RatingControl>(bar);
+                auto held = stars > 0 ? stars : 1;
+                if (rating.MaxRating() == held) return;
+                writingRating = true;
+                rating.MaxRating(held);
+                writingRating = false;
+            } catch (...) {
+                writingRating = false;
+                report("stars");
+            }
+        }
+
+        extern "C" void gallery_rating_bar_set_rating(GalleryObjectRef bar, double value) {
+            try {
+                auto rating = as<controls::RatingControl>(bar);
+                // WinUI's rating says "none" as -1.
+                auto shown = value > 0 ? value : -1.0;
+                if (rating.Value() == shown) return;
+                writingRating = true;
+                rating.Value(shown);
+                writingRating = false;
+            } catch (...) {
+                writingRating = false;
+                report("rating");
+            }
+        }
+        """#,
+        "RatingBarSample.WinUI.swift": #"""
+        // Platforms/WinUI/Host/RatingBarControl.swift
+        import CGalleryWinUI
+        import GalleryUI
+        import StateUI
+        import StateUIWinUI
+
+        /// Stars the user picks from - WinUI's own RatingControl, made by the gallery's relay - and a flash an act on it asks
+        /// for.
+        ///
+        /// `register()`, at the end of this file, adds it for `RatingBarContract` and performs `flash`. The Swift half is
+        /// Sources/Samples/Interop/RatingBar.swift.
+        @MainActor
+        final class RatingBarControl: WinUIControl {
+            let element: OpaquePointer
+
+            /// The user chose a rating. A rating the tree writes is told to no one.
+            var onRatingChanged: ((Double) -> Void)?
+
+            /// Shows `count` stars, `rating` of them lit: the stars first, so a rating stands within them.
+            func show(rating: Double, of count: Int) {
+                gallery_rating_bar_set_maximum(element, Int32(max(count, 1)))
+                gallery_rating_bar_set_rating(element, min(max(rating, 0), Double(max(count, 1))))
+            }
+
+            private let number: Int64
+
+            init() {
+                number = GalleryControls.reserve()
+                element = gallery_rating_bar_make(number)!
+                GalleryControls.hold(self, as: number)
+            }
+
+            isolated deinit {
+                GalleryControls.forget(number)
+                gallery_winui_release(element)
+            }
+
+            /// The relay says the user chose `value`.
+            func rated(_ value: Double) {
+                onRatingChanged?(value)
+            }
+
+            /// Fades the bar down and back, twice.
+            func flash() {
+                gallery_rating_bar_flash(element)
+            }
+        }
+
+        // MARK: - Registration
+
+        extension RatingBarControl {
+            /// Adds the bar for `RatingBarContract`, and performs the `flash` act on it. Said once, before the application runs.
+            @MainActor
+            static func register() {
+                // The bar, made once per element, reporting the rating its user chooses; its stars and its rating taken together.
+                StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarControl in
+                    let bar = RatingBarControl()
+                    bar.onRatingChanged = { rating in
+                        reports.report(RatingBarContract.rating, rating, as: RatingBarContract.ratingChanged)
+                    }
+                    return bar
+                }) { bar in
+                    bar.applies(RatingBarContract.maximum, RatingBarContract.rating) { control, values in
+                        control.show(
+                            rating: values[RatingBarContract.rating] ?? 0, of: Int(values[RatingBarContract.maximum] ?? 5))
+                    }
+                    bar.declares(RatingBarContract.ratingChanged)
+                }
+
+                // An act on one bar: the place its handle sent is turned back into the control this host made.
+                StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
+                    // A Storyboard in the relay fades the bar's opacity down and back, twice.
+                    bar.flash()
+                }
+            }
+        }
         """#,
         "android.md.acts": #"""
         // Platforms/Android/Swift/Host/GalleryActs.swift

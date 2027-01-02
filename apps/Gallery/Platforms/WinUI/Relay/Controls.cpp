@@ -93,6 +93,7 @@ extern "C" void gallery_traffic_light_set_signal(GalleryObjectRef light, int32_t
 }
 // listing: end
 
+// listing: RatingBarSample.WinUI.cpp
 extern "C" GalleryObjectRef gallery_rating_bar_make(int64_t control) {
     try {
         controls::RatingControl rating;
@@ -137,6 +138,7 @@ extern "C" void gallery_rating_bar_set_rating(GalleryObjectRef bar, double value
         report("rating");
     }
 }
+// listing: end
 
 // listing: InteropActsSample.WinUI.flash.cpp
 // The act on the bar: a Storyboard fading WinUI's RatingControl down and back, twice.

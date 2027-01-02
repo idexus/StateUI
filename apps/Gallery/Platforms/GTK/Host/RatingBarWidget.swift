@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+// listing: RatingBarSample.GTK.swift
 import CStateUIGTK
 import GalleryUI
 import StateUI
@@ -135,4 +136,5 @@ extension RatingBarWidget {
         // listing: end
     }
 }
+// listing: end
 // listing: end

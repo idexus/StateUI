@@ -69,6 +69,7 @@ final class Catalog {
                     Sample(InteropActsSample()),
                     Sample(InteropEventsSample()),
                     Sample(InteropControlSample()),
+                    Sample(RatingBarSample()),
                 ]))
         #endif
 

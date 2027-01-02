@@ -11,6 +11,7 @@
 
 import StateUI
 
+// listing: RatingBar
 /// The gallery's own rating bar, declared: its node type, the tier it wears,
 /// and its members, each with its value's type.
 public enum RatingBarContract: ElementContract {
@@ -125,4 +126,5 @@ extension RatingBar: StyleTarget {
 
 /// A style of the bar offers the bar's own setters.
 extension Styling: RatingBarProperties where Target == RatingBar {}
+// listing: end
 // listing: end

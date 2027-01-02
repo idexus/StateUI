@@ -3,6 +3,14 @@
 What each release changes for an application and for a host, newest first. A breaking change says how to move
 over. StateUI is before 1.0: a release may break what the one before it promised, and says so here.
 
+## Unreleased
+
+### Gallery
+
+- **Star rating** in the Gallery's interop group connects a custom control and a slider to one binding.
+  Tap a star or drag the slider. Press **Five stars**, then **One star** mid-animation to see both controls
+  change direction while the label shows the new target immediately.
+
 ## 0.9.1
 
 ### Fixed
