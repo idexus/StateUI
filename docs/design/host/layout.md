@@ -55,6 +55,19 @@ distance at the density, rounded as the adapter asks, or nothing where
 `Int32` cannot hold the result; the adapter decides what nothing stands as
 in its own representation.
 
+## A length below nothing
+
+A width or a height below nothing - and a least or a most - asks for the view
+to be measured, as one not said does: a toolkit takes no negative size. That
+is what the author says, never what a way passes through: a spring whose
+damping is under 1 goes past its end, so a length on its way to nothing is a
+little below it for a while. Read as unsaid, a view closing to no width would
+stand at its words' own width until the spring came back, and a most would be
+no bound at all. So where the shown length is below nothing the layout asks
+where it is going (`MountedElement.stated`): to a length, it is nothing; below
+nothing itself, the view is measured. Alike for a described change, a bound
+state and an engine's.
+
 ## One axis of a slot
 
 Along each axis a child has a slot: the room its layout offers it, less its

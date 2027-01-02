@@ -1533,10 +1533,14 @@
             down: WordsOnTheWay.anchor(alignment(TextContract.verticalTextAlignment.token), direction: .leftToRight))
     }
 
-    /// A size the element states for itself; a negative one asks to be measured.
+    /// A size the element states for itself; a negative one asks to be measured - but on its way to a size, where a
+    /// spring passes its end, it is nothing.
+    /// Design: docs/design/host/layout.md#a-length-below-nothing
     private func stated(_ property: PropertyKey) -> Double? {
-        guard let value = number(property), value.isFinite, value >= 0 else { return nil }
-        return value
+        guard let value = number(property), value.isFinite else { return nil }
+        if value >= 0 { return value }
+        guard let end = (destination(property) ?? resolvedValue(property))?.number, end >= 0 else { return nil }
+        return 0
     }
 
     /// The bound state's value for `property`, as the last frame carried it or the core holds it.
