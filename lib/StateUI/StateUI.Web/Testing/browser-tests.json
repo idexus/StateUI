@@ -25,6 +25,7 @@
     "WebTabTitleTests",
     "WebLeaveTests",
     "WebTouchScreenTests",
+    "WebCoveredFootTests",
     "WebTouchFootBarTests",
     "WebLookTests",
     "WebFootBarTests",

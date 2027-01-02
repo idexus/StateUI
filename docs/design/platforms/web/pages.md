@@ -297,6 +297,43 @@ system's own and the keyboard (`--stateui-over-bottom`, the rule of
 bar on it, and content that ignores the foot of the safe area runs under it,
 as on every host. A phone's sheet from the bottom keeps clear of it too.
 
+## Under the browser's bar
+
+Safari on a phone lays its address bar over the foot of the page, and leaves
+the page a viewport that ends where the bar begins. What stands in the page is
+painted on under the bar, down to the screen's foot; what is fixed to the page is
+cut at the viewport, whatever its height. So the relay marks the page in such a
+browser (`data-covered`, WebKit with a touch's callout), and there the window,
+a phone's sheet and the shades stand in the page - `position: absolute` - as
+much taller as the bar covers:
+
+```text
+  100dvh                the viewport, which ends at the bar
+  --stateui-covered     from there to the screen's foot: 100lvh + 60px - 100dvh
+                        nought where the browser has no such bar: lvh = svh, a page on
+                        the home screen, an iPad
+  --stateui-foot        the same, and the home indicator or the keyboard over it
+```
+
+The 60 points are what the bar still covers shrunk, 58 on a phone with a home
+indicator; what reaches past the screen nobody sees. The depth is the foot of the
+safe area (`--stateui-over-bottom`) as a home indicator's is: content that
+ignores it runs under the bar, its last row clear of it, and everything else -
+a bar at the foot, an overlay, a page - stands on the bar.
+
+The page is then taller than its viewport, so the browser could scroll it: the
+page takes no scroll of the user's (`overflow: hidden`), and what the browser
+scrolls by itself - showing a dialog, focusing a button - the relay takes back
+before it is painted. Two things are left alone: a page zoomed in, which is the
+user's to move, and a field being typed in, which Safari moves the page to show
+over the keyboard - taken back, it would stay under it; the page goes back as
+the field lets go. A document that scrolled would shrink Safari's bar as one scrolls, and
+nothing else; it would hold one scroller a window, where a window has a sidebar,
+lists and sheets of their own.
+
+The tests mark the page themselves and say the depth, as no other browser lays a
+bar there (`WebCoveredFootTests`).
+
 ## The color under the window
 
 The page under the window wears the window's color, where the window is one
@@ -321,9 +358,9 @@ window, a blur or the platform's own keeps none - the page under it would
 show through. A per-viewer convenience: nothing depends on it, and a browser
 keeping nothing paints as before.
 
-Content passes under Safari's bars only while the document itself scrolls;
-a StateUI page is a fixed window of its own scrollers, so the bars stand in
-the page's color over it.
+Under a bar at the page's top Safari keeps the strip of its clock in `body`'s
+color, whatever scrolls: the window's, as above. The address bar lies over the
+page itself ([under the browser's bar](#under-the-browsers-bar)).
 
 ## The tab
 

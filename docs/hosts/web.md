@@ -162,6 +162,12 @@ another site is answered only where that site allows it
 **The platform's facts** are few here: no battery, no network, no display
 ([what each platform tells](../concepts/environment.md#what-the-library-offers)).
 
+**Safari's bar on an iPhone** lies over the foot of the page, and is part of
+its safe area: a scroller that says `.ignoresSafeArea(.vertical)` runs its rows
+under it, and the last one still stops clear. The page asks its own content, so
+where that is an `Adaptive` or a layout around the scroller, say it there too:
+`Grid { Adaptive { … } }.ignoresSafeArea(.bottom)`.
+
 **Pictures** are used as they are, SVG included.
 
 **Swift for this host alone** goes under `#if WEB`. A page has one thread:

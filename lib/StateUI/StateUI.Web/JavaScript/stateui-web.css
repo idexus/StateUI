@@ -103,13 +103,19 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 
 /* What stands over the window on each edge - a phone's status bar, notch and home indicator, and at the foot the
    keyboard where it stands higher (--stateui-keyboard, the host's): the window's bar reaches under the top, and each
-   page keeps clear of what is left, as its content says (pages.md#the-safe-area, #the-keyboard). */
+   page keeps clear of what is left, as its content says (pages.md#the-safe-area, #the-keyboard). Under them both, what
+   a phone's browser covers of the page with its own bar (--stateui-covered, pages.md#under-the-browsers-bar). */
 :root {
+  --stateui-covered: 0px;
+  --stateui-foot: calc(var(--stateui-covered) + max(env(safe-area-inset-bottom, 0px), var(--stateui-keyboard, 0px)));
   --stateui-over-top: env(safe-area-inset-top, 0px);
   --stateui-over-left: env(safe-area-inset-left, 0px);
-  --stateui-over-bottom: max(env(safe-area-inset-bottom, 0px), var(--stateui-keyboard, 0px));
+  --stateui-over-bottom: var(--stateui-foot);
   --stateui-over-right: env(safe-area-inset-right, 0px);
 }
+/* From the foot of what the browser leaves of the page to the screen's: its bar at its full height, where it has one that
+   shrinks, and 60 points more, which its bar shrunk still covers. */
+:root[data-covered] { --stateui-covered: min(100lvh + 60px - 100dvh, (100lvh - 100svh) * 100); }
 /* The window's bar is a material over the top of its room, as the platforms' glass bars are: the room runs under it,
    its depth the top of the room's safe area, so a page's rows scroll under it where the page says so. */
 .stateui-window > .stateui-bar {
@@ -209,6 +215,14 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   inset: 0;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
+}
+/* Under the browser's bar only what stands in the page is painted, nothing fixed to it: the window and the shades stand
+   there as deep as the bar covers, and the page itself scrolls nowhere. */
+:root[data-covered], :root[data-covered] body { overflow: hidden; }
+:root[data-covered] .stateui-window, :root[data-covered] :is(.stateui-sheet, .stateui-question)::backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100dvh + var(--stateui-covered));
 }
 .stateui-room { grid-row: 1 / 3; grid-column: 1; display: grid; min-height: 0; min-width: 0; position: relative; }
 .stateui-overlays {
@@ -690,11 +704,12 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 @media (max-width: 600px) {
   .stateui-sheet {
     --stateui-over-left: env(safe-area-inset-left, 0px);
-    --stateui-over-bottom: max(env(safe-area-inset-bottom, 0px), var(--stateui-keyboard, 0px));
+    --stateui-over-bottom: var(--stateui-foot);
     --stateui-over-right: env(safe-area-inset-right, 0px);
   }
+  :root[data-covered] .stateui-sheet { position: absolute; inset-block-end: calc(-1 * var(--stateui-covered)); }
   .stateui-sheet, .stateui-sheet[data-fits] {
-    width: 100vw; min-width: 0; max-width: 100vw; height: calc(100dvh - 48px); min-height: 0; max-height: none;
+    width: 100vw; min-width: 0; max-width: 100vw; height: calc(100dvh - 48px + var(--stateui-covered)); min-height: 0; max-height: none;
     margin: auto 0 0; border-radius: 16px 16px 0 0;
   }
   /* A finger pulls a phone's sheet down where nothing under it scrolls: the page behind pans none of it. A scroller
@@ -726,7 +741,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 :is(.stateui-sheet, .stateui-question):focus-visible { outline: none; }
 .stateui-sheet[open]:has(~ .stateui-sheet[open]:not([data-closing])) { translate: 0 12px; }
 @media (max-width: 600px) {
-  .stateui-sheet[open]:has(~ .stateui-sheet[open]:not([data-closing])) { translate: none; height: calc(100dvh - 60px); }
+  .stateui-sheet[open]:has(~ .stateui-sheet[open]:not([data-closing])) { translate: none; height: calc(100dvh - 60px + var(--stateui-covered)); }
 }
 .stateui-sheet[open]:not([data-closing]) ~ .stateui-sheet[open] { scale: 0.94; translate: 0 -6px; }
 

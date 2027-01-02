@@ -31,6 +31,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   - On a touch screen a button, a picker's segment, a field, a slider, a toggle and a menu's entry are at least 44 points
     tall where the application says no height.
 
+- In Safari on an iPhone, rows let under the safe area run on under the address bar, as do a sheet and the shade behind
+  it; the page ended in a straight line above the bar. The bar is the foot of the page's safe area, and the last row, a
+  bar at the foot and a page's own content stand clear of it.
+
 ### Tooling
 
 - `stateui` builds a head by the product its own manifest declares, so an application's folder can be renamed.
