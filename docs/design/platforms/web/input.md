@@ -187,6 +187,19 @@ the focus went on to something inside it (`relatedTarget`) - told once a
 change. The program's `focus` and `unfocus` are the element's own `focus()`
 and `blur()`.
 
+## The keys that scroll the page
+
+A page's scroller is an element inside the window, and a browser scrolls by the
+keyboard the scroller the keyboard or the last press is in: until the user
+presses somewhere, Page Down and the space bar would reach nothing. So the relay
+takes those keys - Page Up and Down, Home and End, the arrows, the space bar -
+where they come to nothing: from the page itself with no press in sight, and,
+but for the space bar, from a button or a link standing over the scroller. It
+scrolls the page's own (`data-page-scroller`, the host layer's `pageScroller`),
+the largest in sight where several stand side by side, the sheet's while one is
+open. A press in any scroller hands the keys back to the browser, and a key a
+shortcut or a control took is never taken again.
+
 ## A shortcut's key
 
 A shortcut's letter or digit is the one the user's layout writes on the key

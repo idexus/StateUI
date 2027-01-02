@@ -49,6 +49,9 @@ final class WebElement: NativeElement {
     /// before it did.
     var paddedSides: [Bool]?
 
+    /// The scroller of this page the keys that scroll it reach, marked so on the document; nil while it has none.
+    weak var keyedScroller: WebDOMView?
+
     /// Whether the view listens for the user's asking for its context menu.
     var listensForMenu = false
     var listensForButtonMenu = false

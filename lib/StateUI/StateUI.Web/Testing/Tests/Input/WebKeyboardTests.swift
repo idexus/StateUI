@@ -20,6 +20,43 @@ final class WebKeyboardTests: XCTestCase {
         for _ in 0..<3 { host.step() }
     }
 
+    /// THE KEYS THAT SCROLL A PAGE SCROLL IT BEFORE ANYTHING IS PRESSED, and from a button over it: the page is a scroller
+    /// inside the window, which the browser scrolls only once the user is in it. A page beside it and a field keep theirs.
+    func testTheScrollingKeysReachThePageAtOnce() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running {
+            ScrollView {
+                VStack {
+                    TextField(State(wrappedValue: "Ada").projectedValue).id("field")
+                    ForEach(0..<80) { Text("Line \($0)").height(30) }
+                }
+            }
+            .safeAreaInset(edge: .top) { Button("Menu") {}.id("menu") }
+        }
+        host.step()
+        let page = try XCTUnwrap(host.views(WebScrollView.self).first)
+        func offset() throws -> Double { try XCTUnwrap(WebBrowser.number("e.scrollTop", on: page.node)) }
+        func press(_ key: String, until settled: (Double) -> Bool) throws -> Double {
+            WebBrowser.ask([("key", .words(key))])
+            host.settle { (try? offset()).map(settled) ?? false }
+            return try offset()
+        }
+        let screen = try XCTUnwrap(WebBrowser.number("e.clientHeight", on: page.node))
+        let reach = try XCTUnwrap(WebBrowser.number("e.scrollHeight - e.clientHeight", on: page.node))
+
+        try WebBrowser.run("document.activeElement?.blur()")
+        let paged = try press("PageDown") { screen * 0.8 < $0 }
+        XCTAssertTrue(screen * 0.8 < paged && paged <= screen, "a page on: \(paged) of \(screen)")
+        XCTAssertGreaterThan(try press("Space") { paged + screen * 0.8 < $0 }, paged + screen * 0.8, "the space bar a page more")
+        XCTAssertEqual(try press("End") { reach - 1 <= $0 }, reach, accuracy: 1, "to the end")
+        XCTAssertEqual(try press("Home") { $0 == 0 }, 0, "and back to the start")
+
+        let menu = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("menu"))?.native as? WebElement)?.view)
+        try WebBrowser.run("e.focus()", on: menu.node)
+        XCTAssertGreaterThan(try press("PageDown") { screen * 0.8 < $0 }, screen * 0.8, "from a button over the page")
+        host.finish()
+    }
+
     /// An Enter that commits an input method's words submits nothing - Safari tells it as the key of number 229 -
     /// and an Enter after it submits the field.
     func testAnEnterEndingACompositionSubmitsNothing() throws {

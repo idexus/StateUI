@@ -35,6 +35,13 @@ extension WebElement {
         let under = SafeAreaArithmetic.under(element.contentIgnoresSafeArea, direction: element.layoutDirection)
         paddedSides = [under.top, under.left, under.bottom, under.right]
         let scroller = element.pageScroller?.web.view
+        if scroller !== keyedScroller {
+            // The keys that scroll the page find it so.
+            // Design: docs/design/platforms/web/input.md#the-keys-that-scroll-the-page
+            if let keyedScroller, !keyedScroller.isReleased { keyedScroller.attribute("data-page-scroller", nil) }
+            scroller?.attribute("data-page-scroller", "")
+            keyedScroller = scroller
+        }
         let edges = [("top", under.top), ("left", under.left), ("bottom", under.bottom), ("right", under.right)]
         // The page's padding and what its scroller keeps clear trade in one step: between the two the scroller reaches less
         // far, and one a little short of its end would be read as standing at it.
