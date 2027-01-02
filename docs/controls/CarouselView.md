@@ -2,7 +2,7 @@
 
 # CarouselView
 
-Cards swiped one by one, with one in front: a wheel, a fan, a row or a deck.
+Cards the hand turns, with one in front: a wheel, a fan, a row or a deck.
 
 ```swift
 struct Albums: View {
@@ -63,6 +63,46 @@ the run there. It stops at the first card and the last. Leave it out where nothi
 A tap on a card further back opens nothing. When items go away the state may still point past the last one, so hold
 it to the count before you use it as an index.
 
+## Cards with a little weight
+
+The cards go as one piece, each straight to its place. Give them a body and they swing: each lags behind its
+place as the hand turns the run, passes it a little where a throw ends, and comes back:
+
+```swift
+struct Places: View {
+    private let places = ["Mural", "Nebula", "Ridge", "Bloom", "Dune"]
+    @State private var front = 2
+
+    var body: some View {
+        VStack {
+            CarouselView(places) { place in
+                ZStack { Text(place).alignment(horizontal: .center, vertical: .center) }
+                    .background(.gold)
+                    .shape(.roundedRectangle(14))
+            }
+            .itemSize(width: 300, height: 220)
+            .layout(.fan)
+            .position($front)
+            .release(.projected(.spring(response: .milliseconds(500), damping: 0.8)))
+            .layoutBodies(.followsLayout(response: .milliseconds(380), damping: 0.62))
+            .height(260)
+
+            PositionDots(count: places.count, position: $front)
+            Text("\(places[front]) is in front")
+            Button("Next") { front = min(front + 1, places.count - 1) }
+        }
+        .spacing(12)
+    }
+}
+```
+
+| Say | And it decides |
+| --- | --- |
+| `.release(_:)` | where a throw ends, and how the run gets there |
+| `.layoutBodies(.followsLayout(response:damping:))` | how far each card falls behind its place, `response`, and how much it swings, `damping`: at 1 it stops at its place, under 1 it passes it and comes back |
+
+Throw the cards, then press **Next**: both end with the same swing, and the words name the card in front at once.
+
 ## Depth, and the hand
 
 ```swift
@@ -91,11 +131,10 @@ struct Covers: View {
 }
 ```
 
-- Cards at the back fade. `.shade` darkens them instead, so nothing shows through: give it the corners of the card.
-  `.fade(0)` turns the fading off.
+- Cards at the back fade, and what is behind them shows through. `.shade` darkens them, and they fade a quarter as
+  much: give it the corners of the card. `.fade(0)` beside it turns the fading off, so nothing shows through.
 - `.release(_:)` says how the run goes on once the hand lets go ([letting
-  go](../interface/gestures.md#the-hand-moving-a-state)), and `.layoutBodies(.followsLayout())` has each card follow
-  its place on a spring.
+  go](../interface/gestures.md#the-hand-moving-a-state)).
 - `.isSwipeEnabled(false)` stops the hand and not your writes to the position.
 
 Dots under it are [PositionDots](PositionDots.md) of the same state. Rows of data are an [ItemsView](ItemsView.md),

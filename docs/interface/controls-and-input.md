@@ -24,7 +24,7 @@ your code](#who-hears-a-change).
 | work of unknown length, of known length | [`Spinner`](../controls/Spinner.md), [`ProgressBar`](../controls/ProgressBar.md) |
 | a place in a short sequence | [`PositionDots`](../controls/PositionDots.md) |
 | many rows | [`ItemsView`](../controls/ItemsView.md) |
-| cards swiped one by one | [`CarouselView`](../controls/CarouselView.md) |
+| cards the hand turns, one in front | [`CarouselView`](../controls/CarouselView.md) |
 | a web page, a map | [`WebView`](../controls/WebView.md), [`Map`](../controls/Map.md) |
 
 What many controls can do is on a page of its own too: a

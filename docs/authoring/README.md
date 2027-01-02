@@ -224,7 +224,8 @@ in this file too.
 the code the library already holds.
 
 - The element that means it, not one built to look like it: a `Picker` for a
-  choice, not a row of buttons and a state to tell them apart. Start from
+  choice, not a row of buttons and a state to tell them apart; a `CarouselView`
+  for cards the hand turns, not a `Layout` with a gesture. Start from
   [what you want](../controls/README.md#start-from-what-you-want).
 - Count the user's selections with [`.onSelectionChanged`](review-desk.md).
 - For a save that should ignore a second press, use `policy: .ignoreWhileRunning`.

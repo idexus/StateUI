@@ -10,7 +10,7 @@ accessibility. Check first whether a built-in container already does the job.
 | buttons that go on in a second line | `HStack { … }.wraps(true)` ([Stack](../controls/Stack.md#onto-the-next-line)) |
 | columns shared by several rows | a [Grid](../controls/Grid.md) |
 | a few views over one another, each at a place you know | a [ZStack](../controls/ZStack.md#a-part-of-the-room) with `.area` |
-| cards swiped one by one, as a wheel, a fan, a row or a deck | a [CarouselView](../controls/CarouselView.md) |
+| cards the hand turns, throws and lets swing, as a wheel, a fan, a row or a deck | a [CarouselView](../controls/CarouselView.md#cards-with-a-little-weight) |
 | views placed by a scale, an angle, a formula | [a `Layout`](#the-smallest-one) |
 | a rule worked out from what the views measure | [`.measure`](#a-layout-that-measures) |
 | an arrangement that moves along its own path, or under the hand | [`parameters:`](#move-it-with-a-state) |
@@ -264,7 +264,7 @@ There are two ways to change an arrangement, and they look different:
 | how it moves is said by | [`.layoutBodies(_:)`](#views-that-join-leave-and-change-places) | the state's law, `.motionLaw(_:for:)` |
 | when only this value changes | the reader rebuilds | the placement function runs with a new sample |
 | dragging | reading a state gives its destination | [`.interaction(_:)`](#let-the-hand-move-it) can drive the placement directly |
-| write it for | a new order, a switch between two plain arrangements | a fan, a wheel, a run of cards |
+| write it for | a new order, a switch between two plain arrangements | a path none of `CarouselView`'s shapes has |
 
 A hand of cards that opens along an arc, the parameter going from 0 to 1:
 
@@ -315,7 +315,12 @@ receives the sample. Omit `parameters:` for a static layout.
 pointer dragged, two fingers on a trackpad, a wheel. What an interaction is -
 its range, its snaps, how it goes on let go, what a write of yours does to a
 value the hand holds - is
-[the hand moving a state](gestures.md#the-hand-moving-a-state). A run of cards:
+[the hand moving a state](gestures.md#the-hand-moving-a-state).
+
+Cards alike in size, one of them in front, are a
+[CarouselView](../controls/CarouselView.md): the hand, the throw and the swing
+are ready in it. Write a `Layout` where the cards differ in size, or go along a
+path of your own. Here is how little such a run is made of:
 
 ```swift
 import StateUI

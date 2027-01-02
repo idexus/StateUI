@@ -21,7 +21,7 @@ A page for every element you can write - each control, each layout, each part of
 | views in a row or a column; in columns that line up; over one another | [Stack](Stack.md); [Grid](Grid.md); [ZStack](ZStack.md) |
 | room between them, a line | [Spacer](Spacer.md), [Separator](Separator.md) |
 | more than fits | [ScrollView](ScrollView.md); [ItemsView](ItemsView.md) for rows of data |
-| cards swiped one by one | [CarouselView](CarouselView.md) |
+| cards the hand turns, one in front | [CarouselView](CarouselView.md) |
 | panels the user resizes | [SplitView](SplitView.md), and its [divider](SplitDivider.md) |
 | an arrangement of your own | [Layout](Layout.md) |
 | a header, a field at the foot over the keyboard | [SafeAreaInset](SafeAreaInset.md), and [how rows pass under it](ScrollEdge.md) |

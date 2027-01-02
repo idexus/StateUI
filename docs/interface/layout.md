@@ -10,7 +10,7 @@ gets the remaining space and what should change when the window narrows.
 | labels and fields that line up; a bar, content and a footer | [`Grid`](../controls/Grid.md) |
 | a view over another: a badge, a shade | [`ZStack`](../controls/ZStack.md) |
 | content longer than the screen | [`ScrollView`](../controls/ScrollView.md); [`ItemsView`](../controls/ItemsView.md) for rows of data |
-| cards swiped one by one | [`CarouselView`](../controls/CarouselView.md) |
+| cards the hand turns, one in front | [`CarouselView`](../controls/CarouselView.md) |
 | panels the user resizes | [`SplitView`](../controls/SplitView.md), and [Panels](split-views.md) for a whole window of them |
 | a list of places beside the page they open | [`SidebarView`](../controls/SidebarView.md) |
 | a header or a field that stays while the content scrolls | [`.safeAreaInset`](#insets-and-scroll-edges) |

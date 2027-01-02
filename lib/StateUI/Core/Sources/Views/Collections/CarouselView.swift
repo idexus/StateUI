@@ -283,10 +283,10 @@ public struct CarouselView<Items: RandomAccessCollection, ID: Hashable>: View {
     ///                 .cornerRadius(14)
     ///         }
     ///
-    /// A shade darkens a far card without showing the card behind it, as
-    /// fading would; the card in front wears none of it. Give the view the
-    /// corners the card has. With a shade the fade drops to a quarter, unless
-    /// `fade(_:)` says otherwise.
+    /// The card in front wears none of it. Give the view the corners the
+    /// card has. With a shade the far cards fade a quarter as much, so what
+    /// is behind them still shows through a little; `.fade(0)` beside it
+    /// lets nothing through.
     ///
     /// - Parameters:
     ///   - amount: how dark the furthest card goes, from 0 (not at all) to 1
