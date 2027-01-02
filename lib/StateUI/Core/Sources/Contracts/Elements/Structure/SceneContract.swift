@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One of the application's scenes, standing while a window of it is open: its
-/// windows, and the state they share.
+/// Groups windows that share state. A scene lives from the opening of its first window
+/// until its last window closes.
 public enum SceneContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Scene"

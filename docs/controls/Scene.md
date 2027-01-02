@@ -2,7 +2,7 @@
 
 # Scene
 
-One of the application's scenes, standing while a window of it is open: its windows, and the state they share.
+Groups windows that share state. A scene lives from the opening of its first window until its last window closes.
 
 ```swift
 extension WindowKind where Value == Void {
@@ -36,6 +36,7 @@ extension WindowKind where Value == Int {
     static let note = WindowKind("notes.note")
 }
 
+@MainActor
 final class Notebook {
     @State var titles = [10: "Groceries", 20: "Trip"]
 }

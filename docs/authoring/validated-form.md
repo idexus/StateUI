@@ -48,13 +48,13 @@ struct ValidatedForm: View {
 
 | Slip | What one sees |
 | --- | --- |
-| `.control(field)` left out | nothing on screen, and the log says *this Control is pinned on no view* |
+| `.control(field)` left out | pressing Save on an empty field fails to move focus. The log says *this Control is pinned on no view*. |
 | the test itself writes `perform(.focus)` before it checks | the test passes, and the form still does not ask for the field |
 | the refusal tested on an empty form alone | the test passes, and so does a form that saves the empty name over the one it kept |
 
-The keyboard on a field is the form's work, so a test presses Save and reads
-`hasFocus()`. That nothing was saved shows only where something was, so a
-test saves a name before it presses Save on an empty field.
+Press Save and check `hasFocus()` to see whether the form moved focus.
+To check that a refused save preserves the previous name, save a name
+first, clear the field and press Save again.
 
 ## The test
 

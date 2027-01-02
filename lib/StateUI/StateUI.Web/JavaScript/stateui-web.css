@@ -824,8 +824,15 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   }
 }
 
+/* What a page stands on, opaque: its window's or its sheet's color over their surface, a sidebar's over the detail over
+   the raised one. A page wears it only as it slides out over another, where it paints no background of its own. */
+.stateui-window, .stateui-sheet {
+  --stateui-ground: linear-gradient(var(--stateui-ground-color, transparent), var(--stateui-ground-color, transparent)), var(--stateui-surface);
+}
+.stateui-sidebar { --stateui-ground: var(--stateui-sidebar-overlay-layer, var(--stateui-raised)); }
 /* A stack shows its top page. */
 .stateui-stack { display: grid; min-height: 0; min-width: 0; }
+.stateui-stack > [data-leaving] { background: var(--stateui-ground); }
 /* An arrangement's own insets around it, each in its track (WebArrangementFrame). On an edge with no inset an inset stands
    clear of what is over the room there, and the arrangement keeps the depth for its pages. */
 .stateui-arrangement-frame { display: grid; min-height: 0; min-width: 0; isolation: isolate; }

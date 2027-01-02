@@ -4,7 +4,7 @@
 # pull request never carries an unrelated commit, and the record is not
 # rewritten by anything that touches main or dev.
 #
-# TWO THINGS MUST BE SET UP ONCE, outside this file:
+# THREE THINGS MUST BE SET UP ONCE, outside this file:
 #
 #   1. A secret named CLA_SIGNATURES_TOKEN: a fine-grained personal access token
 #      with Contents: read and write on this repository. GITHUB_TOKEN cannot be
@@ -22,6 +22,21 @@
 #      consequence, not the cause: with no signature file to read, nobody is
 #      signed and even an allowlisted committer is reported. Measured on the
 #      first pull request this repository had.
+#
+#   3. An Actions policy that allows this workflow's events: Settings, Actions,
+#      Policies, targeted at `.github/workflows/cla.yml` ALONE, its event rule
+#      allowing `pull_request_target` and `issue_comment`. GitHub blocks
+#      `pull_request_target` in a public repository by default, and the rule is
+#      an allowlist: over every workflow it would refuse the others' `push` and
+#      `pull_request`.
+#
+#      Without it the run ends as a "Startup failure" with no job, and the pull
+#      request waits for a `cla` check nobody reports. The run's page names the
+#      policy. A `recheck` comment does not help: its check lands on main's
+#      commit, not on the pull request's.
+#
+# This workflow is safe to allow: it checks out nothing of the pull request and
+# runs one pinned action.
 #
 # The action is pinned to a COMMIT SHA, which cannot be moved, with the release
 # it belongs to in the comment beside it - v2.6.1, and the newest there is;

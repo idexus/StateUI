@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What an arrangement declares of the bar at its pages' foot apart from the one at their top: `BarElementContract` is
-/// the top's, and a word said of both bars stands in each.
+/// Sets the item appearance and group spacing of the bottom toolbar.
+/// Use `at: .bottom` to override a setting that applies to both bars.
 public enum BottomBarElementContract: Tier {
     /// The tier's name.
     public static let name = "BottomBarElement"

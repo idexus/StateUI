@@ -6,12 +6,12 @@ The head that starts it is `Platforms/AppKit`, which `stateui new` makes.
 | You want to | Write |
 | --- | --- |
 | see what this Mac lacks | `stateui doctor --host appkit` |
-| run the application | `stateui run --project apps/Notes --host appkit` |
+| run the application | `stateui run --host appkit` |
 | debug it | choose **AppKit** in VS Code's status bar and press **F5** |
-| build it to give to others | `stateui package --project apps/Notes --host appkit` |
+| build it to give to others | `stateui package --host appkit` |
 
-In the application's own folder leave `--project` out. The other commands are [the
-same on every host](README.md#the-commands-on-every-host).
+Run the commands in your application folder, beside `stateui.json`.
+From elsewhere, [specify the application with `--project`](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -66,6 +66,8 @@ AppKitHost.run()
 
 ## Running
 
+From the root of the StateUI checkout, run HelloWorld on this Mac.
+
 ```bash
 stateui run --project apps/HelloWorld --host appkit
 ```
@@ -80,22 +82,20 @@ pictures, its icon and an `Info.plist`.
 In VS Code, choose **AppKit** and press **F5**. A breakpoint in your code, in
 StateUI or in the host holds from the first line.
 
-From a terminal, build the head and start the program the build names under
-LLDB. `--debugger` does nothing here, since LLDB can start the program itself:
-
-```bash
-stateui build --project apps/Notes --host appkit
-lldb apps/Notes/.build/stateui/artifacts/<the build>/NotesAppKit.app/Contents/MacOS/NotesAppKit
-```
+In your application's folder, run `stateui build --host appkit`. Copy the
+executable path printed after `Built` and pass it to `lldb` in quotes.
+Set a breakpoint, then enter `run` at the LLDB prompt. LLDB starts the
+program itself, so you can omit `--debugger` on this Mac.
 
 ## Packaging
 
 ```bash
-stateui package --project apps/Notes --host appkit
+stateui package --host appkit
 ```
 
-lays `NotesAppKit.app`, built for release, in `artifacts/Notes/AppKit`. It
-runs on this Mac as it is. It is **not ready** for:
+For an application named Notes, this creates the release bundle
+`artifacts/Notes/AppKit/NotesAppKit.app`. You can run it on this Mac.
+Before sharing the bundle, check the following requirements.
 
 | For | What is left to do |
 | --- | --- |

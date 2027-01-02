@@ -18,9 +18,9 @@ NavigationStack($path) {
 
 ## A page and its name
 
-A page says a title, a picture and a ground of its own, by modifiers on the view it shows. A
-[NavigationStack](../NavigationStack.md) or a [TabView](../TabView.md) that is in a tab says a title and a
-picture too, for that tab:
+Set a page's title, icon and background on its outermost view. When a tab contains a
+[NavigationStack](../NavigationStack.md), set the tab's title and icon on the stack.
+The page inside the stack can have its own title.
 
 ```swift
 enum Section: CaseIterable { case notes, settings }
@@ -53,24 +53,24 @@ struct Main: View {
 }
 ```
 
-| Written | On a page it is | On an arrangement it is |
+| Modifier | On a page | On a stack or tab view |
 | --- | --- | --- |
-| `.pageTitle` | the bar's title, a tab's words, the window's name | the words of the tab it is in |
-| `.pageIcon` | a tab's picture | the picture of the tab it is in |
-| `.pageBackground` | what the whole page is made of, bars included | the ground of each of its pages that says none |
+| `.pageTitle` | Title of the bar, tab or window | Title of the enclosing tab |
+| `.pageIcon` | Tab icon | Icon of the enclosing tab |
+| `.pageBackground` | Background of the entire page, including its bars | Default background for pages without their own |
 
 ## What goes wrong
 
 | You see | Because |
 | --- | --- |
 | a tab with no words or picture | the stack in it says none: the titles of its pages are for its bar |
-| no title on a phone | the page is in no stack, so it has no bar to show one on |
+| no title on a phone | a title alone does not create a [top bar](../Page.md#where-platforms-differ). Use a `NavigationStack` to show one |
 | nothing at all, and `says something of a page, written on a view no page shows` in the log | it is written on a view inside the page: write it on the outermost |
 | a strip of another color round the content | `.background` on the content, where `.pageBackground` was meant |
 
-The words follow a state, by the body that reads it or as `.pageTitle($title)`. [Page](../Page.md) lists everything
-else a page says, and [what a view says of its
-page](../../interface/navigation-and-presentation.md#what-a-view-says-of-its-page) who is heard and what names what.
+Use `.pageTitle($title)` to update a title directly or `.pageTitle("Editing \(title)")` to build a string
+when `title` changes. See [Page](../Page.md) for the other modifiers and
+[page titles](../../interface/navigation-and-presentation.md#what-a-view-says-of-its-page) for where each title appears.
 
 ## Its members
 

@@ -1,7 +1,9 @@
 # Motion and channels
 
-Write a state, and what shows it travels to the new value: 200 milliseconds,
-slowing as it arrives. There is nothing to turn on.
+You choose **what updates** when you read a value or pass a binding.
+You choose **how it moves** separately. Both layers of
+[reactivity](state-and-reactivity.md#selecting-a-reactive-path) support
+animation. Start with an ordinary assignment.
 
 ```swift
 struct MovingPanel: View {
@@ -14,23 +16,45 @@ struct MovingPanel: View {
                 .width(expanded ? 280 : 120)
                 .height(64)
                 .cornerRadius(expanded ? 28 : 8)
-                .motionLaw(.spring(response: .milliseconds(280)))
-
+            Text(expanded ? "Target width 280" : "Target width 120")
             Button("Resize") { expanded.toggle() }
         }
     }
 }
 ```
 
-`.motionLaw(_:)` on a view says another way to travel, `.motionLaw(.none)`
-none at all, and `application.motionLaw` says it for the whole application.
-The state itself holds the new value at once; only what is drawn is on its
-way, so nothing is described again for each frame.
+Press **Resize**. The stack reads `expanded`, so it builds its content
+again to choose the new width, corners and caption. The caption changes
+immediately. The rectangle animates to its new shape over 200 ms by
+default, slowing as it arrives. The stack's closure runs once for the
+change. It stays out of the animation loop.
 
-That is enough for most interfaces. The rest of this page is for a movement
-you start, stop, await, follow or work out yourself.
+Add `.motionLaw(.spring(response: .milliseconds(280)))` to the rectangle
+to change the motion, or `.motionLaw(.none)` to make the change immediate.
+The same code still reads `expanded` in all three cases.
 
-## Which road answers which question
+## What should move together?
+
+| What changes | Where to choose the motion |
+| --- | --- |
+| A property computed during a build, like `.width(expanded ? 280 : 120)` | Put [`.motionLaw(_:)`](#described-property-motion) on the view. |
+| One value shared by several controls, like `Slider($level)` and `ProgressBar($level)` | Declare [`.motionLaw(_:for:)`](#one-binding-one-movement) once for `$level`. The controls share a motion channel. |
+| The positions of children after a layout change | Let the layout move them together or [give each child a spring](../interface/layout.md#how-children-come-onto-their-places). |
+
+Imagine a button sets `level = 1` while the slider is at 50%. The state
+already holds 1. A caption derived with `$level.convert` can show the
+target immediately. To make the caption count up with the thumb, use
+[`.samples(\.value)`](state-and-reactivity.md#the-channel-and-sampled-readings)
+on the slider. To drive another property from the moving value **in
+the same frame**, use [`.engine(sampling: $level)`](#an-engine-that-samples).
+
+The [Gallery's card layout](https://stateui.dev/gallery/#sample/customLayout)
+uses the speed of a drag to spread the cards apart. Swift computes their
+positions each frame without rebuilding their contents. You can also
+[write the animator itself](#an-engine-that-animates) in Swift and use
+it on every platform.
+
+## Choosing a motion API
 
 | You want | Write | More |
 | --- | --- | --- |
@@ -50,18 +74,16 @@ you start, stop, await, follow or work out yourself.
 | reading the state to know where the view is | it says the destination, at once | a reading, `.samples(\.width)` |
 | `motionChannel?.move(to:)` on a state nothing shows | nothing happens: the channel is nil | write the state, `width = 200` |
 | a size worked out of a measurement, left to travel | the layout crawls after every change | `.motionLaw(.none)` on the view it sizes |
-| a loop of small writes to animate | jerks, and a build for each | one write under a law, or an engine |
+| assigning each intermediate position to a state that a builder reads | repeated builds during the animation | set the destination once, or use an engine for custom motion |
 
-A channel has no setter of a law, a place or a speed: a setting the user
-should keep is ordinary state, and a law that follows it is declared from it
-(`.motionLaw(slow ? a : b, for: $x)`).
+If the user can choose the motion, keep that choice in state and
+use it when you declare the law, as in
+[the **Slowly** switch](#one-binding-one-movement).
 
-Each road is shown working in the Gallery: *Motion* (laws), *A value the host
-moves* (commands through the channel and the law declared from a switch),
-*Control states* (the look by a control's state), *Animated properties* (a
-movement awaited), *Reading a driven state* (an engine sampling), *A state on a
-cadence* (readings by key), *Engine animation* (an animator) and *A state under
-the hand* (the hand's interaction).
+Try *A value the host moves* in the Gallery to change the law or stop
+a movement. *Reading a driven state* samples a moving value in Swift.
+*Engine animation* shows how to write the animator itself. For gestures,
+try *A state under the hand* and release the moving control.
 
 ## Motion laws
 
@@ -105,10 +127,11 @@ The `curve:` of `.eased` says how the time is spent. Left out, it is `.cubicOut`
 
 ## Described property motion
 
-A property that depends on ordinary state is described once, with its final
-value, and the host carries what is drawn there. What has nothing between its
-values - words, a picture, a choice, a gradient of another kind - shows the
-new one at once, and so does a value with no place to set out from.
+When you write `.width(expanded ? 280 : 120)`, a build gives the host
+a new target width. The host computes the intermediate widths. Text,
+images and other values with no intermediate representation change
+immediately. A view also starts at its first value because it has no
+previous value to animate from.
 
 ### Selection precedence
 
@@ -226,26 +249,25 @@ library's controls do
 
 ## A state and its channel
 
-A `@State` whose value conforms to `ChannelValue` is shown by the host on a channel
-while something shows it. The state itself remains discrete: reading it
-returns the destination immediately. Where the value is between two
-destinations is the channel's: `$x.motionChannel` is `nil` while nothing shows
-the state, and taking it starts nothing. A movement under `.none` hands the
-host the destination under the law that does not move, and the host puts the
-value there; `sample.reach(_:)` says where a law would carry the value on
-alone from a sample, at the speed it has.
+Write `fade = 0.2` and read it back immediately. You get `0.2` even
+if the rectangle is still almost opaque. The **motion channel** tracks
+the value on screen and its velocity. A control, a bound modifier, a
+scroller or a sampling engine keeps the channel active.
 
-The built-in `ChannelValue` values are `Double`, `Point`, `Rect`, `Insets`, and
-`Color`. Each has a fixed set of numeric lanes. A field that is an axis of a
-state of several numbers (`$table.zoom`) is one lane of that state's channel;
-its own channel moves and stops that lane alone - where an engine animates the
-whole state, a stop of an axis the engine moves ends the engine's one
-movement.
+- Read `fade` for the destination.
+- Use `.samples(\.opacity)` on the rectangle for the opacity it displays.
+  Sampling a view property doesn't create a channel.
+- Use `$fade.motionChannel` to move or stop the value. Looking it up
+  starts nothing. It returns `nil` while the binding has no consumer.
 
-A state is shown once a control, a driven modifier or a scroller is handed
-it, or an engine samples it. Only then does the host carry the state. A
-reading of what a view shows opens no channel of its own; it is how a caption
-follows a movement:
+The host can animate values that conform to `ChannelValue`, including
+`Double`, `Point`, `Rect`, `Insets`, `Color` and
+[`MotionVector`](../interface/styles-and-drawing.md#figures-and-drawings).
+Each numeric component can move independently. For example, stopping
+`$table.zoom` stops just that component unless one engine is animating
+the whole value. In that case the engine's movement ends.
+
+Press **Fade** and watch the percentage follow the rectangle.
 
 ```swift
 struct Fader: View {
@@ -267,73 +289,66 @@ struct Fader: View {
 
 ## A movement and its result
 
-A move is a write of the destination, under a motion of its choosing: the
-state reads the new value at once and every body that read it is built again,
-as after an assignment, while the host animates the value there. It returns at
-once, answering a `MotionRun`, whose `result()` awaits how the movement ends:
-
-```swift
-@State private var opacity = 1.0
-
-if let channel = $opacity.motionChannel {
-    let result = try await channel.move(to: 0.2, .eased(.milliseconds(400))).result()
-
-    if result == .reached {
-        // The value stands at 0.2.
-    }
-}
-```
-
-Every movement ends exactly once:
-
-| Result | Meaning |
-| --- | --- |
-| `.reached` | the value is at its destination: it traveled there, or was put there at once - it stood there already, its motion does not animate, or the user asks for less motion |
-| `.superseded` | a newer destination, a movement under `.none`, the user's hand, an engine taking the state over - a movement waiting for the hand included - or what the views declare for the state coming to disagree took the value |
-| `.stopped` | `stop()` ended it |
-| `.detached` | nothing carries the movement any more: the state's last consumer left, or the animator that had it left or was replaced |
-| `.notStarted(reason)` | no movement was made |
-
-`run.resultSoFar` is the same without waiting, nil while the movement goes on. A
-body that reads it is not built again as the movement ends: await `result()` for
-that.
-
-`.notStarted(.noConsumer)` is the answer of a channel kept past its last
-consumer: nothing is written. The other reasons say a refusal:
-the state refuses the destination, an engine's state was given a law that animates, a
-derived state has no way back, what the views declare for the state disagrees
-- two laws, two animators, or an animator beside a law.
-
-The destination is written as `move` is called, so moves sent one after
-another are in the air together, each awaited apart. A task cancelled while it
-waits stops waiting; the movement goes on. An unrelated body rebuild does not
-restart or cancel a movement: the motion channel belongs to the state and
-continues from its standing value and velocity. A motion passed to `move` is
-that move's alone: the next plain write, or a move that names no motion,
-travels under the law declared for the binding again.
+Use an assignment when all you need is a new destination. Use
+`move(to:_:)` to choose a law for one movement or find out how it ends.
+The call sets the destination immediately and returns a `MotionRun`.
+Wait for `run.result()` when the next step depends on arrival.
 
 ```swift
 struct Drawer: View {
     @State private var offset = 0.0
+    @State private var status = "Ready"
 
     var body: some View {
-        Button("Open", action: open)
-            .translationY($offset)
-            .motionLaw(.spring(), for: $offset)
+        VStack {
+            Rectangle().fill(.indigo).width(80).height(32)
+                .translationX($offset)
+            Text($status)
+            Button("Open", policy: .ignoreWhileRunning, action: open)
+            Button("Close") { offset = 0 }
+        }
+        .motionLaw(.spring(), for: $offset)
     }
 
-    private func open() throws {
-        try $offset.motionChannel?.move(to: 300, .eased(.milliseconds(2000)))
-        offset = 0   // on the binding's spring, not the two seconds
+    private func open() async throws {
+        guard let channel = $offset.motionChannel else { return }
+        status = "Opening"
+        let run = try channel.move(to: 80, .eased(.milliseconds(1200)))
+        let result = try await run.result()
+        status = result == .reached ? "Opening completed" : "Opening interrupted"
     }
 }
 ```
 
-Each movement is answered its own result, and the handler that awaited it
-goes on on the main actor. Two handlers whose movements are answered on the
-same frame go on in no promised order: where one must follow the other, one
-handler awaits the results one after another, and two handlers that each keep
-what they heard keep it in a state each.
+Press **Open** and let the rectangle arrive. Now press **Close**. The
+return uses the binding's spring because the 1.2-second law applied to
+one movement only. Press **Open** again and interrupt it with **Close**.
+The first run ends with `.superseded`, so its handler reports
+**Opening interrupted**. The caption reports the result of the last **Open**.
+
+| Result | Meaning |
+| --- | --- |
+| `.reached` | The value reached its target. This can happen immediately, for example with `.none` or reduced motion. |
+| `.superseded` | A new destination, a gesture, an engine or conflicting motion declarations took over. |
+| `.stopped` | `stop()` ended the movement at its current position. |
+| `.detached` | The last consumer left, or the animator left or was replaced. |
+| `.notStarted(reason)` | The host couldn't start the movement. |
+
+A run has one result. `run.resultSoFar` returns `nil` while it runs.
+Reading that property in a body doesn't schedule a build at completion.
+Cancelling the waiting task ends the wait. The movement continues until
+it finishes or something interrupts it.
+
+A channel you kept after its last consumer left returns
+`.notStarted(.noConsumer)` and leaves the state unchanged. Other reasons
+include an invalid destination, a conversion with no way back, two
+conflicting laws or animators, and a law that competes with an animator.
+
+Start movements on separate channels before awaiting either to let them
+run together. Two handlers resumed on the same frame can run in either
+order. To sequence movements, await the first result before starting
+the next. An unrelated rebuild leaves the current position and velocity
+intact.
 
 For a state a host shows, the motion is chosen in this order:
 
@@ -350,10 +365,9 @@ states for independent animations.
 
 ## One binding, one movement
 
-A state shown in several places moves as one: the thumb and the bar below are
-handed the same binding, so they show the same value on every frame. How
-that value travels is said once, for the binding, on any view that stays on the page
-while it should hold:
+Give a slider and a rectangle the same binding to keep them in sync on
+every frame. Declare the law for that binding once, on a view that
+stays on screen for as long as you want the law to apply.
 
 ```swift
 struct SharedWidth: View {
@@ -373,18 +387,22 @@ struct SharedWidth: View {
 }
 ```
 
-`width = 260` is a plain write, and it travels under the law. The switch
-changes the law of the next movement; one under way keeps the motion it set
-out under. A bar that joins half way is where the others do, and the
-slider taken away leaves the bar traveling: the channel is the state's, not
-a view's.
+Press **Wider**. Drag the thumb back, turn on **Slowly**, then press
+**Wider** again. The same assignment takes longer. Changing the switch
+during a movement affects the next one. A control that joins halfway
+through picks up the current position. Removing the slider leaves the
+rectangle moving.
 
-The law belongs to the binding, not to the view that declares it and not to
-a view that shows the state - `.motionLaw(.none, .size)` on the rectangle is
-about the rectangle's own described size and does not hold the shared width
-back. `.width(width)` describes the rectangle's own property, rebuilt with
-the body; `.width($width)` joins the shared movement, and no body is built
-for it.
+Try changing just the rectangle's width expression.
+
+| Expression | What runs on a change to `width` | Where to set the motion |
+| --- | --- | --- |
+| `.width($width)` | The host updates the rectangle and the slider together. | `.motionLaw(_:for:)` on the shared binding |
+| `.width(width)` | The stack builds its content again and supplies a target width to the rectangle. | `.motionLaw(_:)` on the rectangle |
+
+For example, `.motionLaw(.none, .size)` on the rectangle makes its
+described width change instantly. The bound width still follows the
+shared channel.
 
 | The law | What happens |
 | --- | --- |

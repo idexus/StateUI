@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a control held down and let go of reports: a button, a slider, a bar's button.
+/// Reports when a press begins and ends. A button can report a release even when
+/// the pointer has moved off the button and its action does not run.
 public enum PressElementContract: Tier {
     /// The tier's own name.
     public static let name = "PressElement"

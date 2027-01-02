@@ -9,6 +9,27 @@ import XCTest
 
 @MainActor
 final class MainPageTests: XCTestCase {
+    func testForecastCreditsItsSourcesAndLicenseAtEveryWidth() async throws {
+        var replies = TestResponses()
+        replies.send { _ in HTTPResponse(status: 200, body: Array(ForecastFixture.response.utf8)) }
+        let room = TestLayout(size: Size(width: 375, height: 900))
+        let window = try await TestWindow(configuration: .init(layout: room, responses: replies), motionLaw: .none) {
+            MainPage()
+        }
+        try window.element("weather.city").expect(TextElementContract.text, "Warsaw")
+        for width in [320.0, 640, 910, 375] {
+            try await window.resize(to: Size(width: width, height: 900))
+            let page = try window.element("forecast.scroll")
+            try page.element("source.weather").expect(TextElementContract.text, "Weather by Open-Meteo")
+            try page.element("source.weather").expect(ButtonContract.address, "https://open-meteo.com/")
+            try page.element("source.cities").expect(TextElementContract.text, "Cities by GeoNames")
+            try page.element("source.cities").expect(ButtonContract.address, "https://www.geonames.org/")
+            try page.element("source.license").expect(TextElementContract.text, "CC BY 4.0")
+            try page.element("source.license").expect(ButtonContract.address, "https://creativecommons.org/licenses/by/4.0/")
+        }
+        try await window.close()
+    }
+
     func testReflowKeepsTheSameEightHourChartAndScrollAnchor() async throws {
         let model = WeatherDesk()
         let report = try ForecastFixture.report()

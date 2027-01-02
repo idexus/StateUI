@@ -14,6 +14,41 @@ final class WebRelayFittingTests: XCTestCase {
         WebTestLoop.started
     }
 
+    func testFittingLeavesBothAxesAloneWhileTheBrowserBounces() throws {
+        let host = WebRuntime.running {
+            VStack { ScrollView { Rectangle().height(400) }.height(100) }.id("stack")
+        }
+        defer { host.finish() }
+        let stack = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("stack"))?.native as? WebElement)?.view?.node)
+        let scroller = try XCTUnwrap(host.views(WebScrollView.self).first).node
+        // Model the transient offsets Safari reports beyond either end. Even a write to the other axis ends the bounce.
+        try WebBrowser.run("""
+            e.writes = [];
+            Object.defineProperties(e, {
+                scrollLeft: { get: () => 0, set: () => e.writes.push("left") },
+                scrollTop: { get: () => e.bounce, set: () => e.writes.push("top") }
+            });
+            """, on: scroller)
+        for top in [-18, 318] {
+            try WebBrowser.run("e.bounce = \(top); e.writes = []", on: scroller)
+            _ = WebRelay.fitting(stack, width: 200, height: 100)
+            _ = WebRelay.fitting(scroller, width: 200, height: 100)
+            XCTAssertEqual(try WebBrowser.number("e.writes.length", on: scroller), 0, "offset \(top)")
+        }
+    }
+
+    func testFittingRestoresAnOffsetLostWhenTheViewportExpands() throws {
+        let host = WebRuntime.running {
+            ScrollView { Rectangle().height(400) }.height(100)
+        }
+        defer { host.finish() }
+        let scroller = try XCTUnwrap(host.views(WebScrollView.self).first).node
+        try WebBrowser.run("e.scrollTop = 90", on: scroller)
+        XCTAssertEqual(try WebBrowser.number("e.scrollTop", on: scroller), 90)
+        XCTAssertEqual(WebRelay.fitting(scroller, width: 200).height, 400, accuracy: 0.5)
+        XCTAssertEqual(try WebBrowser.number("e.scrollTop", on: scroller), 90)
+    }
+
     /// A VIEW FITTED AT ONE WIDTH AND TWO HEIGHTS ANSWERS EACH: all its content takes, unbounded; the height offered,
     /// where less - a layout holding a tall box, as an inset's layer is measured.
     func testAViewFittedAtTwoHeightsAnswersEach() throws {

@@ -1,11 +1,9 @@
 # Custom layout
 
-`Layout` places views by a rule of yours: a day's events, a dial, cards the
-hand moves along a curve. You give it the items, the view of one item, and a
-closure that answers where each view goes. The views are ordinary ones, with
-their state, their input and their accessibility.
-
-Look for a container first. Most rules have one:
+Use `Layout` when you can calculate each child's rectangle from its data,
+measurements or a moving value. You supply the items, a view for each and
+a function that places them. The views keep their state, input and
+accessibility. Check first whether a built-in container already does the job.
 
 | You want | Write |
 | --- | --- |
@@ -53,9 +51,11 @@ struct Day: View {
 }
 ```
 
-Three things are there, and every layout has them: the items, a view for each,
-and one `Placement` for each. The `.height` is the fourth: a layout has no
-size of its own until you say one ([below](#give-it-a-size)).
+The schedule starts at 8 am. **Standup** starts 60 points below the top
+and occupies 30 points. **Design** starts at 120 and occupies 120.
+Return one `Placement` per meeting in the original order. Here `.height`
+reserves nine hours of space. Without it a `VStack` would have no way to
+know how tall the schedule should be ([give it a size](#give-it-a-size)).
 
 ## What it is handed, and what it answers
 
@@ -73,17 +73,16 @@ A `Placement` is a rectangle, and what else you want of the view there:
 | --- | --- | --- |
 | `Placement(rect)` | | where the view is, and how large it is |
 | `transform:` | none | moves, turns and sizes the drawing about the view's middle: `.rotate(8).scale(0.9)` |
-| `opacity:` | 1 | lets it through |
+| `opacity:` | 1 | 1 is opaque and 0 is transparent |
 | `zIndex:` | 0 | a higher one is drawn over a lower one, equal ones in the items' order |
 | `shade:` | 0 | how much of the layout's `.shade { … }` lies over it: it darkens a far card without showing the one behind |
 | `.measureOnly` | | the whole answer for a view you leave out: not seen, not touched, but kept with its state, and measured |
 
-The closure is arithmetic, not a body. It is asked again when the room
-changes, when a view measures otherwise, when the layout is built again, and
-on every frame while its [parameters](#move-it-with-a-state) move. So it
-answers from what it is handed: it writes no state and keeps nothing between
-two calls. A view may be outside the room and is drawn there;
-`.clipsContent(true)` cuts it at the edge.
+Keep the placement function pure. It can run when the available space or a
+child's measured size changes, when the layout rebuilds, and on each frame
+of a moving [parameter](#move-it-with-a-state). Avoid writing state or
+relying on a previous call. Views can draw beyond the layout's bounds.
+Use `.clipsContent(true)` to cut them off at the edge.
 
 ### When the answer is wrong
 
@@ -92,7 +91,7 @@ two calls. A view may be outside the room and is drawn there;
 | nothing at all | the layout has no height, as in a `VStack`, or no width, as in a row | nothing | `.height`, a `.fill` row of a `Grid`, or [`.measure`](#a-layout-that-measures) |
 | the last views gone: they are at the top left with no size | fewer placements than items | `A Layout's placements answered 2 placements for 3 views.` | one for each item; `.measureOnly` for one you leave out |
 | a placement of yours that no view takes | more placements than items: the extra ones go | the same words | one for each item |
-| a view stuck to the left or the top edge, or with no size | a number that is none, from a division by nothing, is taken as 0 | `A Layout's placements answered a number that is not finite` | a guard for no items, and for a room of nothing |
+| a view at the left or top edge, or with zero size | a nonfinite coordinate or size is replaced with 0 | `A Layout's placements answered a number that is not finite` | check for an empty collection or zero size before dividing |
 | a state changes and nothing moves | the state is read in the closure alone | nothing | read it in the body, or name it in [`.following`](#follow-another-state) |
 | a view jumps to another's place | the items' order is not the placements' | nothing | map the items themselves, as above |
 
@@ -219,9 +218,9 @@ struct AdaptiveAction: View {
 
 ## Follow another state
 
-A state read in the closure alone asks for nothing. Name it in
-`.following(_:)`, and a write of it runs the arithmetic again, with no view
-built. Icons that grow near the pointer:
+Reading `pointer` inside `placements:` alone doesn't register a dependency.
+Add `.following($pointer)` so each change recalculates the placements.
+Here the names grow as the pointer approaches.
 
 ```swift
 struct Dock: View {
@@ -248,10 +247,12 @@ struct Dock: View {
 }
 ```
 
-The closure is handed the state's value, which is where the state is going.
-For where it is on its way, let
-[an engine that samples](../concepts/motion-and-channels.md#an-engine-that-samples)
-write a state of its own, and follow that one.
+Move the pointer from **Mail** to **Maps**. Removing `.following($pointer)`
+leaves the names unchanged until something else triggers layout. The
+modifier registers a dependency without adding an argument to the closure.
+Reading `pointer` gives its destination. For a position on each frame,
+use `parameters:` below. To derive a separate value from that position,
+use [an engine that samples](../concepts/motion-and-channels.md#an-engine-that-samples).
 
 ## Move it with a state
 
@@ -261,8 +262,8 @@ There are two ways to change an arrangement, and they look different:
 | --- | --- | --- |
 | each view goes | straight to its new place, on a spring of its own | along the path your arithmetic draws, frame by frame |
 | how it moves is said by | [`.layoutBodies(_:)`](#views-that-join-leave-and-change-places) | the state's law, `.motionLaw(_:for:)` |
-| the layout | is built again | is not |
-| the user's hand can move it | no | yes, [`.interaction(_:)`](#let-the-hand-move-it) |
+| when only this value changes | the reader rebuilds | the placement function runs with a new sample |
+| dragging | reading a state gives its destination | [`.interaction(_:)`](#let-the-hand-move-it) can drive the placement directly |
 | write it for | a new order, a switch between two plain arrangements | a fan, a wheel, a run of cards |
 
 A hand of cards that opens along an arc, the parameter going from 0 to 1:
@@ -300,14 +301,13 @@ struct Fan: View {
 }
 ```
 
-`parameters:` takes a binding to a `Double`, or to
-[several numbers](#several-numbers-at-once). The closure is handed where the
-number is on this frame, after the context; `.measure` is handed it too.
-Writing the state says where it goes, and
-`try await $open.motionChannel?.move(to: 1).result()` waits until it is there.
+Press **Open or close**. The state changes to 1 immediately. The second
+argument of `placements:` is the current sample, so the cards move along
+the arc. Reading the state directly would give the end of the arc.
 
-A layout with nothing to move leaves `parameters:` out. A state made only to
-be passed there is a channel that carries nothing.
+`parameters:` takes a binding to a `Double` or to
+[several numbers](#several-numbers-at-once). The measurement closure also
+receives the sample. Omit `parameters:` for a static layout.
 
 ## Let the hand move it
 
@@ -578,9 +578,10 @@ struct Swaying: View {
 it was going, every view in its place - with the number it rests at. It is the
 place to save where the user left a run.
 
-Take the last card away while it is in front, and the number points past the
-end. Send it back in the same handler:
-`try $turn.motionChannel?.move(to: Double(names.count - 1))`.
+If you remove the current card at the end of a collection, update the index
+in the same handler. When items remain, `turn = Double(names.count - 1)`
+selects the new last card. For an empty collection, show an empty view and
+reset `turn` to zero before displaying cards again.
 
 ## Let the user move one view
 
@@ -901,6 +902,7 @@ struct Stairs: View {
     let steps = ["One", "Two", "Three"]
 
     static func places(_ count: Int, in room: Rect) -> [Placement] {
+        guard count > 0 else { return [] }
         let width = room.width / Double(count)
         let height = room.height / Double(count)
         return (0..<count).map { index in
@@ -918,6 +920,7 @@ struct Stairs: View {
 }
 
 let places = Stairs.places(3, in: Rect(x: 0, y: 0, width: 300, height: 90))
+assert(Stairs.places(0, in: .zero).isEmpty)
 assert(places.count == 3)
 assert(places[2].bounds == Rect(x: 200, y: 60, width: 100, height: 30))
 
@@ -936,11 +939,11 @@ assert(complaints.isEmpty)
 try await window.close()
 ```
 
-Ask the function for no items, for one, and for a room of nothing: those are
-where a division goes wrong. In a test window a view measures 0 unless the
-`TestLayout` gives it a size, so a layout that measures gets one there:
-`room.measure("step.One") { _ in TestMeasure(size: Size(width: 80, height: 20)) }`.
-How it feels under the hand is seen in the application alone.
+Also check a single item and a zero-sized rectangle. This layout assigns
+every size. If yours asks for a child's natural size, declare `var room`
+and register the child's measurement **before** creating the test window,
+as in [Test a measured page](testing.md#test-a-measured-page). Try dragging
+and releasing in the application to check how it feels.
 
 The Gallery's *Custom Layout* has these under your hand: a home screen, an
 application switcher, a deck that changes, a light table, two fingers.

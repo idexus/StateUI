@@ -2,7 +2,7 @@
 
 # AutomationElement
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 ```swift
 @State var saved = false

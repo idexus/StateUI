@@ -9,12 +9,12 @@ APK. An ordinary application writes no Java.
 | --- | --- |
 | see what this Mac lacks | `stateui doctor --host android` |
 | list the devices and emulators | `stateui devices --host android` |
-| run the application | `stateui run --project apps/Notes --host android --device emulator-5554` |
+| run the application | `stateui run --host android --device emulator-5554` |
 | debug it | choose **Android** and a device in VS Code's status bar and press **F5** |
-| build an APK for release | `stateui package --project apps/Notes --host android` |
+| build an APK for release | `stateui package --host android` |
 
-In the application's own folder leave `--project` out. The other commands are [the
-same on every host](README.md#the-commands-on-every-host).
+Run the commands in your application folder, beside `stateui.json`.
+From elsewhere, [specify the application with `--project`](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -97,16 +97,19 @@ soon as there is one.
 
 ## Running
 
+From the root of the StateUI checkout, run HelloWorld on a device or emulator.
+Use a name or serial from the device list. Here are two examples.
+
 ```bash
 stateui run --project apps/HelloWorld --host android --device emulator-5554
 stateui run --project apps/HelloWorld --host android --device Pixel_3a_API_34
 ```
 
-`--device` takes the serial or the name `stateui devices --host android`
-lists; an emulator that is not running is started first. With none named, it is
-the only one running. The run builds for that device's processor alone,
-installs the APK, starts it and shows its log until it ends. What the
-application prints is in logcat too, under the tag `StateUI`.
+The tool starts the selected emulator if needed. If you omit `--device`,
+it uses the device saved in `stateui settings` or the only running device.
+It builds for that device's processor, installs the APK, starts it and
+shows the log until the application exits. You can also find the output
+in logcat under the tag `StateUI`.
 
 ## Debugging
 
@@ -114,11 +117,12 @@ In VS Code, choose **Android** and a device, and press **F5**. The debugger
 attaches once the application has started, so a breakpoint holds from then on;
 what runs before it is not stopped. Only a debug build can be debugged.
 
-From a terminal, `--debugger` readies the application and says where to reach
-it and which process to attach to. Use the swift.org toolchain's `lldb`:
+Run the first command in your application's folder. In a second terminal,
+use the swift.org toolchain's `lldb` with the connection details printed
+by the first command. This example assumes the identifier `com.example.notes`.
 
 ```bash
-stateui run --project apps/Notes --host android --device emulator-5554 --debugger
+stateui run --host android --device emulator-5554 --debugger
 lldb -o "settings set plugin.jit-loader.gdb.enable off" \
      -o "platform select remote-android" \
      -o "platform connect unix-abstract-connect://emulator-5554/com.example.notes/stateui-debugger.sock" \
@@ -137,12 +141,13 @@ lldb -o "settings set plugin.jit-loader.gdb.enable off" \
 ## Packaging
 
 ```bash
-stateui package --project apps/Notes --host android --device emulator-5554
+stateui package --host android --device emulator-5554
 ```
 
-lays `Notes.apk`, built for release for that device's processor, in
-`artifacts/Notes/Android`; with no device named or running it is for
-`arm64-v8a`. It is **not ready** for:
+For an application named Notes, this creates `artifacts/Notes/Android/Notes.apk`
+for the selected device's processor. With no device selected or running,
+the default is `arm64-v8a`. Before sharing the APK, check the following
+requirements.
 
 | For | What is left to do |
 | --- | --- |

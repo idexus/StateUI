@@ -77,9 +77,11 @@ which of two panels is in use ([LayoutElement](LayoutElement.md)).
 
 ## Where platforms differ
 
-- On an iPhone, an iPad and Android the fields take the keyboard. Buttons, toggles, sliders and pickers refuse it
-  there: `focus()` answers `false`.
-- A scroller takes it on GNOME alone, and a list everywhere but on an iPhone and an iPad.
+- On iPhone, iPad and Android, text fields accept focus. Calling `focus()` on a `Button`, `Toggle`,
+  `Slider` or `Picker` returns `false`.
+- Only GNOME supports `focus()` on a `ScrollView`. On iPhone and iPad an `ItemsView` itself refuses focus.
+  On iPad the user can still move between [rows in a single-selection list](../ItemsView.md#where-platforms-differ)
+  with the arrow keys and open one with Return.
 - Windows brings the window forward with the focus. A Mac, an iPad and GNOME leave it where it is, its field ready
   for when the user turns to it.
 

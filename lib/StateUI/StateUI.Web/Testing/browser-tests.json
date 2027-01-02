@@ -28,6 +28,7 @@
     "WebTouchFootBarTests",
     "WebLookTests",
     "WebFootBarTests",
+    "WebPoppedPageTests",
     "WebBarLabelTests",
     "WebRelayWritesTests",
     "WebRelayFittingTests",

@@ -239,8 +239,8 @@ extension ControlDictionary {
         (KeyboardElementContract.self, #"""
             ## Keys while the user types
 
-            A field hears the keys it names while it holds the keyboard. It is for what the arrows do to a list of suggestions,
-            and what Escape does to the words:
+            Use `.onKeyPressed` to handle specific keys while a field has focus. In this example the arrows move
+            through suggestions, Return accepts the highlighted city and Escape clears the text.
 
             ```swift
             struct Lookup: View {
@@ -288,6 +288,9 @@ extension ControlDictionary {
             field takes them first. A `SearchField` written with `.onKeyPressed` is in the page alone and on no bar. [A
             field's keys](../../interface/keyboard.md#a-fields-keys) has the rest: what a Japanese or a Chinese input method
             takes, and what an on-screen keyboard sends.
+
+            [Split dividers](../SplitDivider.md) also respond to keys. The split handles them automatically.
+            Use `divider.isFocused` to draw a focus indicator in your custom divider.
             """#),
 
         (FocusElementContract.self, #"""
@@ -357,9 +360,11 @@ extension ControlDictionary {
 
             ## Where platforms differ
 
-            - On an iPhone, an iPad and Android the fields take the keyboard. Buttons, toggles, sliders and pickers refuse it
-              there: `focus()` answers `false`.
-            - A scroller takes it on GNOME alone, and a list everywhere but on an iPhone and an iPad.
+            - On iPhone, iPad and Android, text fields accept focus. Calling `focus()` on a `Button`, `Toggle`,
+              `Slider` or `Picker` returns `false`.
+            - Only GNOME supports `focus()` on a `ScrollView`. On iPhone and iPad an `ItemsView` itself refuses focus.
+              On iPad the user can still move between [rows in a single-selection list](../ItemsView.md#where-platforms-differ)
+              with the arrow keys and open one with Return.
             - Windows brings the window forward with the focus. A Mac, an iPad and GNOME leave it where it is, its field ready
               for when the user turns to it.
             """#),
@@ -385,9 +390,10 @@ extension ControlDictionary {
             A slider ends at 1 unless told otherwise and a stepper at 100, so a slider of a percentage that never leaves its end
             is missing `.maximum(100)`. An end may come from a state, `.maximum($seats)`.
 
-            `.onValueChanged` hears each step of the user's hand, after the state is written. Heavy work waits for the hand to
-            rest: `.onChanged(volume, policy: .cancelPrevious)` with a `Task.sleep` first works everywhere, while a slider's
-            `.onReleased` is not told on Windows and GNOME ([PressElement](PressElement.md)).
+            `.onValueChanged` runs after each user change updates the binding. For expensive work,
+            [wait for a pause](../../interface/composition-and-identity.md#waiting-for-a-pause) with
+            `.onChanged(volume, debounce: .milliseconds(300), policy: .cancelPrevious)`. This also handles changes
+            from your code and works where sliders do not report [`.onReleased`](PressElement.md).
             """#),
 
         (ToggleElementContract.self, #"""

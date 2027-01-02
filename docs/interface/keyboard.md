@@ -1,7 +1,7 @@
 # The keyboard
 
-A shortcut for a command, the window's main action on Return, and the keys a
-field hears while the user types.
+Give a command a shortcut, mark the window's primary action, or handle a
+key in the field where the user is typing.
 
 | You want | Write |
 | --- | --- |
@@ -11,77 +11,83 @@ field hears while the user types.
 | Return going on to the next field | [`.submitLabel(.next)`](../controls/tiers/SubmitElement.md) |
 | the keyboard put on a field | [the field's handle](handles.md), `focus()` |
 
-A field has the keyboard while the user types in it, and a list, a button or a
-toggle where the platform gives it one ([who can have it](../controls/tiers/FocusElement.md)).
-A `Text`, a shape, a `Canvas` and a layout never do, so they hear no keys. Give what
-is drawn a control of its own to work it by, a `Slider` or two `Button`s with
-shortcuts, or [a native control](extending.md) that takes the keyboard.
+The [controls that can take focus](../controls/tiers/FocusElement.md) vary by
+platform. A `Text`, shape, `Canvas` or stack cannot take focus. For example,
+let the user adjust a drawing with a `Slider` or two buttons with shortcuts.
 
 ## A shortcut
 
-A button presses from the keyboard while its window is in front:
+A shortcut activates a button in the front window.
 
 ```swift
 struct Editor: View {
-    @State private var saved = 0
+    @State private var status = "Ready"
 
     var body: some View {
-        HStack {
-            Button("Save") { saved += 1 }
+        VStack {
+            Button("Save") { status = "Saved" }
                 .keyboardShortcut("s")
-            Button("Send") { saved += 1 }
+            Button("Send") { status = "Sent" }
                 .keyboardShortcut(.return, modifiers: [])
+            Text(status)
         }
+        .spacing(8)
     }
 }
 ```
 
-A shortcut is a `Key` - a character, `"s"`, or one of `.return`, `.escape`,
-`.delete`, the arrows and `.f1` to `.f12` - with the keys held with it, or with
-none: `keyboardShortcut("1", modifiers: [])` presses a button on the key `1`
-alone, except while a field is being typed into, where the `1` is written -
-a bare `.space` writes a space, Delete edits the text and Return ends what was
-typed. Shift alone keeps these keys in the field. Give a shortcut for deleting
-a record a modifier such as `.primary` if it should also act while typing.
-`.primary` alone is held unless the shortcut says otherwise: Command on Apple's
-platforms, Control on Windows, Linux and Android, so one `keyboardShortcut("s")`
-is ⌘S on the Mac and Ctrl+S elsewhere; `.shift` and `.alt` add Shift and
-Option or Alt. A disabled button's shortcut presses nothing, and a button on
-a page out of sight - beneath a stack's top, behind another tab - takes none, nor
-does an item no bar shows now, such as one hidden with the sidebar.
+Press Command-S on an Apple device or Ctrl-S elsewhere to see **Saved**.
+With no control using Return, press Return by itself to see **Sent**.
 
-Two controls in one window may state the same shortcut: the one nearest the
-keyboard takes it. Two panels each saving their own words with ⌘S save the
-panel being typed in, neither knowing of the other:
+- A shortcut takes a `Key`, such as `"s"`, `.return`, `.escape`, `.delete`,
+  an arrow key or `.f1` through `.f12`.
+- The default modifier is `.primary` (Command or Control). Add `.shift` or
+  `.alt` (Option or Alt) as needed. Use `modifiers: []` for a key by itself.
+- While editing text, plain characters and spaces insert text, and Delete
+  edits it. Shift alone keeps those keys in the field. Add `.primary` to
+  a shortcut for deleting a record if it must work while typing.
+- A disabled button, a hidden sidebar item and a button on a different
+  tab or underneath the top page of a stack cannot take a shortcut.
+
+Two panels can use the same shortcut. The focused editor determines which
+panel saves.
 
 ```swift
 struct Panels: View {
     @State private var left = ""
     @State private var right = ""
-    @State private var saved: [String] = []
+    @State private var saved = "Nothing saved"
 
     var body: some View {
-        HStack {
-            VStack {
-                TextEditor($left)
-                Button("Save") { saved.append(left) }
-                    .keyboardShortcut("s")
+        VStack {
+            Grid {
+                VStack {
+                    TextEditor($left).height(100)
+                    Button("Save") { saved = "Left: \(left)" }
+                        .keyboardShortcut("s")
+                }
+                VStack {
+                    TextEditor($right).height(100)
+                    Button("Save") { saved = "Right: \(right)" }
+                        .keyboardShortcut("s")
+                }
+                .gridColumn(1)
             }
-            VStack {
-                TextEditor($right)
-                Button("Save") { saved.append(right) }
-                    .keyboardShortcut("s")
-            }
+            .columns(.fill(count: 2))
+            .rows(.automatic)
+            .columnSpacing(8)
+            Text(saved)
         }
     }
 }
 ```
 
-Nearest is the fewest steps from the view holding the keyboard to a view
-holding both. The nearest one disabled presses nothing - not the other
-panel's; with the keyboard in no view, the first enabled one in reading order takes it.
-Two as near the keyboard are said in debug as the key is pressed: which of
-them acts is then not yours to choose.
+Type in the right editor and use the shortcut. The result starts with
+**Right**. StateUI walks up from the focused view to the nearest container
+that also contains a matching command. If the nearest command is disabled,
+the other panel's command won't run. Without focus, the first enabled
+match in reading order wins. A debug build reports equally close matches.
+Avoid relying on which one wins a tie.
 
 A toggle takes a shortcut the same way and turns as a click turns it, against
 what it shows. A bar's item and an entry of a menu bar or of a button's menu
@@ -113,48 +119,49 @@ struct Document: View {
 }
 ```
 
-A context menu's entry only shows its shortcut, telling the user the keys of
-the command it repeats; pressing them chooses the menu bar's entry, never the
-context menu's.
+A context menu can display a shortcut on platforms that show one. It
+doesn't register the shortcut. In this example the menu bar handles it.
 
 ## A button's role
 
-A role says what a button stands for in its window, and gives it a key:
+Use `.primary` for the main action and `.cancel` for the way out. A field
+can submit the same action when it receives Return.
 
 ```swift
 struct Rename: View {
-    @State private var name = ""
-    @State private var renamed = false
+    @State private var name = "Draft"
+    @State private var saved = "Draft"
 
     var body: some View {
         VStack {
             TextField($name)
-                .onSubmitted { renamed = true }
+                .onSubmitted { saved = name }
             HStack {
-                Button("Cancel") { name = "" }
+                Button("Cancel") { name = saved }
                     .role(.cancel)
-                Button("Rename") { renamed = true }
+                Button("Rename") { saved = name }
                     .role(.primary)
             }
+            Text("Saved as \(saved)")
         }
     }
 }
 ```
 
-`.normal`, what a button saying no role is, is an ordinary action: the
-platform's plain button, with no key of its own - so `.role(main ? .primary :
-.normal)` changes what the button stands for in one spelling. `.primary` is
-the window's main action: filled in the platform's accent and pressed by
-Return. `.cancel` is the way out, pressed by Escape, and is as
-the platform's plain button. `.destructive` marks an action that destroys
-something: its words are in the platform's color for one - the red its
-alerts and menus give such an action. A fill or a color of words the button
-is given, by a style or itself, takes the place of its role's, and
-`Style<Button>(role:)` styles a role in an application's own look. A
-shortcut the button states takes the place of its role's key. Return belongs
-to a field being typed into - it ends the words there, and `.onSubmitted`
-hears it - so the main action takes Return while no field holds the keyboard
-and nothing holding it takes the key first. A focused button presses itself on
+| Role | Appearance | Default key |
+| --- | --- | --- |
+| `.normal` (default) | Standard button | None |
+| `.primary` | Accent fill | Return |
+| `.cancel` | Standard button | Escape |
+| `.destructive` | Platform's destructive action color | None |
+
+An explicit shortcut replaces the role's key. A button's own fill or text
+color, or a style such as `Style<Button>(role:)`, overrides the role's colors.
+
+Try typing a new name and pressing Return. A `TextField` or `SearchField`
+receives Return through [`.onSubmitted`](../controls/tiers/SubmitElement.md).
+A `TextEditor` inserts a new line. The primary button gets Return only if
+the focused control leaves it available. A focused button presses itself on
 Return on Android, Linux, Windows and the Web. A list holding the keyboard
 takes Return before the main action on Linux, Windows and the Web - in every
 selection, opening the selected item of a list selecting one - and only a

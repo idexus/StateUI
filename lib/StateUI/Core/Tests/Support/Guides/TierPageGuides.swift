@@ -10,9 +10,9 @@ extension ControlDictionary {
         (PageElementContract.self, #"""
             ## A page and its name
 
-            A page says a title, a picture and a ground of its own, by modifiers on the view it shows. A
-            [NavigationStack](../NavigationStack.md) or a [TabView](../TabView.md) that is in a tab says a title and a
-            picture too, for that tab:
+            Set a page's title, icon and background on its outermost view. When a tab contains a
+            [NavigationStack](../NavigationStack.md), set the tab's title and icon on the stack.
+            The page inside the stack can have its own title.
 
             ```swift
             enum Section: CaseIterable { case notes, settings }
@@ -45,31 +45,31 @@ extension ControlDictionary {
             }
             ```
 
-            | Written | On a page it is | On an arrangement it is |
+            | Modifier | On a page | On a stack or tab view |
             | --- | --- | --- |
-            | `.pageTitle` | the bar's title, a tab's words, the window's name | the words of the tab it is in |
-            | `.pageIcon` | a tab's picture | the picture of the tab it is in |
-            | `.pageBackground` | what the whole page is made of, bars included | the ground of each of its pages that says none |
+            | `.pageTitle` | Title of the bar, tab or window | Title of the enclosing tab |
+            | `.pageIcon` | Tab icon | Icon of the enclosing tab |
+            | `.pageBackground` | Background of the entire page, including its bars | Default background for pages without their own |
 
             ## What goes wrong
 
             | You see | Because |
             | --- | --- |
             | a tab with no words or picture | the stack in it says none: the titles of its pages are for its bar |
-            | no title on a phone | the page is in no stack, so it has no bar to show one on |
+            | no title on a phone | a title alone does not create a [top bar](../Page.md#where-platforms-differ). Use a `NavigationStack` to show one |
             | nothing at all, and `says something of a page, written on a view no page shows` in the log | it is written on a view inside the page: write it on the outermost |
             | a strip of another color round the content | `.background` on the content, where `.pageBackground` was meant |
 
-            The words follow a state, by the body that reads it or as `.pageTitle($title)`. [Page](../Page.md) lists everything
-            else a page says, and [what a view says of its
-            page](../../interface/navigation-and-presentation.md#what-a-view-says-of-its-page) who is heard and what names what.
+            Use `.pageTitle($title)` to update a title directly or `.pageTitle("Editing \(title)")` to build a string
+            when `title` changes. See [Page](../Page.md) for the other modifiers and
+            [page titles](../../interface/navigation-and-presentation.md#what-a-view-says-of-its-page) for where each title appears.
             """#),
 
         (BarElementContract.self, #"""
             ## The look of a bar
 
-            What goes on a bar, each page says ([Toolbar](../Toolbar.md)). How the bar looks is said once, on what holds the
-            pages - a stack, tabs, a sidebar view - so it is the same on all of them:
+            Add [toolbar actions](../Toolbar.md) to each page. Set the bar's appearance once on the navigation stack,
+            tab view or sidebar view that contains those pages.
 
             ```swift
             struct Shop: View {
@@ -93,74 +93,69 @@ extension ControlDictionary {
             }
             ```
 
-            | Modifier | Says | Unless said |
+            | Modifier | Controls | Default |
             | --- | --- | --- |
             | `.barBackground` | a color, a gradient, a blur or glass | the platform's own material |
             | `.barForegroundColor` | the title, the way back and the actions | the platform's color; on a dark ground of yours, light |
             | `.barItemLook` | `.plain`, `.rounded` or `.glass`, of all its items at once: buttons, toggles, menus, a search field | the platform's look. On the Web `.plain`, but on a touch screen glass at a page's foot and in a `Toolbar` |
             | `.barGroupSpacing` | the room between groups of items | the platform's |
 
-            Leave them all unsaid unless the bar carries a brand: the platform's own material follows its theme and its next
-            look. A color of yours stays the same in the light theme and the dark one, so choose a `.barForegroundColor` with it, or
-            give both a dark half.
+            The default material follows the system theme. If you choose a background, check that the foreground
+            stays legible in both light and dark themes.
 
-            A page has a bar at its foot too, `.toolbar(.bottom)`. `.barItemLook` and `.barGroupSpacing` are said of both, and
-            `at:` says one ([BottomBarElement](BottomBarElement.md)); the background and the color are the top bar's.
+            `.barBackground` and `.barForegroundColor` apply to the top bar. `.barItemLook` and `.barGroupSpacing`
+            apply to both bars unless you specify [an edge with `at:`](BottomBarElement.md).
 
-            Written on a page's content it does not compile: a page has no bar's look of its own. The nearest arrangement around
-            the page that says a value gives it ([the bar's look](../../interface/toolbars-and-menus.md#the-bars-look)). A
-            [Toolbar](../Toolbar.md) among views takes the same four, or a `Style<Toolbar>`.
+            These modifiers do not compile on an ordinary page view. The nearest enclosing
+            [stack, tabs or sidebar](../../interface/toolbars-and-menus.md#the-bars-look) that sets a value supplies it.
+            An inline [Toolbar](../Toolbar.md) also accepts all four modifiers or a `Style<Toolbar>`.
 
             ## Where platforms differ
 
-            | Modifier | Is followed |
+            | Modifier | Platform support |
             | --- | --- |
-            | `.barBackground` | everywhere as a color. A blur is Windows', the iPhone's, the iPad's and the Web's, glass the iPhone's and the iPad's; others show a color for it |
-            | `.barForegroundColor` | whole on an iPhone, an iPad, Windows, GNOME and the Web. On a Mac by the title alone, and on Android the words of the actions are dark or light by it |
-            | `.barItemLook` | all looks on the Web and on a Mac's `Toolbar` in content. On iPhone and iPad a `Toolbar` offers `.plain` and `.glass` |
-            | `.barGroupSpacing` | on the Web |
+            | `.barBackground` | All platforms support color. iPhone and iPad support blur and glass. Windows and the Web use blur for glass. Mac, Android and GNOME use the material's fallback color. |
+            | `.barForegroundColor` | iPhone, iPad, Windows, GNOME and the Web apply the color throughout. A Mac uses it for the title. Android uses it to choose light or dark action text. |
+            | `.barItemLook` | The Web supports all looks. An inline `Toolbar` supports all looks on Mac and offers `.plain` and `.glass` on iPhone and iPad. |
+            | `.barGroupSpacing` | Web only. |
             """#),
 
         (BottomBarElementContract.self, #"""
-            ## One bar of the two
+            ## Styling the bottom bar
 
-            A page has a bar at its top and, with `.toolbar(.bottom)`, one at its foot. A [bar's look](BarElement.md) is said of
-            both, and `at:` says it of one:
+            Add actions with `.toolbar(.bottom)`. On the Web, use `at: .bottom` to give them a different
+            [appearance](BarElement.md) from the actions at the top.
 
             ```swift
-            struct Files: View {
-                @State private var path: [Int] = []
+            @State var path: [Int] = []
 
-                var body: some View {
-                    NavigationStack($path) {
-                        Button("Open file 1") { path.append(1) }
-                            .pageTitle("Files")
-                            .toolbar { Button("Share") {} }
-                            .toolbar(.bottom) { Button("Print") {} }
-                    } destination: { file in
-                        Text("File \(file)").pageTitle("File \(file)")
-                    }
-                    .barItemLook(.plain)
-                    .barItemLook(.glass, at: .bottom)
-                }
+            NavigationStack($path) {
+                Text("Choose a file")
+                    .toolbar { Button("Open first") { path.append(1) } }
+                    .toolbar(.bottom) { Button("Open last") { path.append(10) } }
+            } destination: { file in
+                Text("File \(file)")
             }
+            .barItemLook(.plain)
+            .barItemLook(.glass, at: .bottom)
             ```
 
             | You want | Write |
             | --- | --- |
             | both bars alike | `.barItemLook(.plain)` |
-            | the foot apart | `.barItemLook(.glass, at: .bottom)` after it |
+            | glass on the bottom bar | `.barItemLook(.glass, at: .bottom)` after it |
             | the top alone | `.barItemLook(.glass, at: .top)` |
-            | the groups at the foot further apart | `.barGroupSpacing(16, at: .bottom)` |
+            | more space between groups at the bottom | `.barGroupSpacing(16, at: .bottom)` |
 
-            Of two words said of one bar the later stands, so write the one with no edge first: after it, it is both bars' again.
-            Another arrangement inside this one says each bar's anew, and a bar it says nothing of keeps this one's.
+            The last modifier for each bar wins. Set the shared look first, then override one edge.
+            Nested stacks, tabs and sidebars inherit the settings they leave unspecified.
 
-            A `Toolbar` among views is one bar: `at:` does not compile there.
+            An inline `Toolbar` is a single bar. Omit `at:` there or the code will not compile.
 
             ## Where platforms differ
 
-            The Web follows it. The other platforms' bars keep their own look and room, at the top and at the foot.
+            On the Web, **Open first** looks plain and **Open last** uses glass. The other platforms use
+            their own appearance and spacing for both bars.
             """#),
 
         (OpenedLinkElementContract.self, #"""
@@ -250,7 +245,7 @@ extension ControlDictionary {
 
                 var body: some View {
                     VStack {
-                        ForEach(books) { Text($0) }
+                        ForEach(0..<books.count) { Text(books[$0]) }
                         Button("Add a book") { adding = true }
                             .sheet(isPresented: $adding) {
                                 Button("Add Persuasion", action: add).padding(24)

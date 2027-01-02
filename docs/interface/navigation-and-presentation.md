@@ -1,8 +1,8 @@
 # Navigation and presentation
 
-Where the user is, is a state of yours: a path, a chosen tab, a sheet shown or
-not. Going somewhere is writing it, and the user's own way back writes it too,
-so there is no navigation command and no router to keep in step.
+Store the current path, selected tab or visibility of a sheet in `@State`.
+Pass the binding to the container. Appending a value to the path opens a
+page. When the user goes back, the stack removes that value for you.
 
 | The user | Write |
 | --- | --- |
@@ -16,22 +16,22 @@ so there is no navigation command and no router to keep in step.
 | works in two places side by side on a desktop | [a window](application-and-sessions.md#opening-and-closing) |
 | follows a link into the application | [`.onLinkOpened`](application-and-sessions.md#links-into-the-application) |
 
-Each element's page says how it is written. This chapter says how they work
-together. What is on their bars is in
-[Toolbars and menus](toolbars-and-menus.md).
+See [Toolbars and menus](toolbars-and-menus.md) for a page's commands.
 
 ## What stands in what
 
-A `NavigationStack`, a `TabView` and a `SidebarView` arrange pages, and go
-where a page goes:
+Use `NavigationStack`, `TabView` and `SidebarView` to arrange whole pages.
+Here is one possible hierarchy. Start at the level you need.
 
 ```text
 window or sheet
-└── SidebarView                 only here, at the root
-    ├── sidebar: a page
-    └── detail:  a page, a TabView or a NavigationStack
-                          └── a tab: a page or a NavigationStack
-                                         └── the root and every destination: a page
+└── SidebarView
+    ├── sidebar: a page listing folders
+    └── detail: a TabView
+        ├── Notes tab: a NavigationStack
+        │   ├── root: list of notes
+        │   └── destination: selected note
+        └── Settings tab: a page
 ```
 
 | Place | Takes |
@@ -41,9 +41,10 @@ window or sheet
 | a tab, a stack's root, a stack's destination | a page, a stack, tabs |
 | a `VStack` or any other layout, a page's content | none of the three |
 
-- An arrangement may be the whole `body` of your own view, as in the example
-  below. Written further in, it is left out, and the log says so:
+- Put a `VStack` **inside** a `NavigationStack` to lay out its root page.
+  Reversing them leaves the stack out and logs
   `NavigationStack stands where a page stands … and was left out of Stack`.
+  A custom view can return an arrangement as its entire `body`.
 - A place shows one page. An `if`/`else` or a `switch` there chooses between
   pages, and each choice is a page made anew: what it held in its own `@State`
   is gone when the user comes back to it. Keep that in the view around it.
@@ -153,18 +154,16 @@ struct NotesPage: View {
 }
 ```
 
-- **Each state is kept where everybody who writes it can reach it.** The folder,
-  the path and the notes belong to `NotesPage`. A page that moves the user is
-  lent the path as a `@Binding`; `adding` is the list's own.
-- **A choice in the sidebar empties the path.** Otherwise the detail would go on
-  showing a note of the folder left.
-- **The sidebar closes itself only where it lies over the page,** on a phone and
-  in a narrow window.
-- **Each page says its own title and its own actions.** The sheet's page says
-  none, as a sheet has a bar at its top only with a stack in it.
+1. Open **Groceries**. `NoteList` appends the note to the path it borrows
+   from `NotesPage`. Go back to return to the list.
+2. Open **Groceries** again and choose **Work** in the sidebar. `choose`
+   clears the path so you see **Agenda** instead of the previous folder's
+   detail. It hides the sidebar only when it overlays the detail.
+3. Choose **New note**. The list owns `adding`. The sheet borrows both
+   `$notes` and `$adding` so **Add** can update the list and close the sheet.
 
-To see that it works, open the note, go back and read the page in a test
-window, as [the note reader](../authoring/note-reader.md) does.
+The [note reader](../authoring/note-reader.md) shows how to verify the
+forward and back steps in a test window.
 
 ## Navigation stack
 
@@ -178,9 +177,10 @@ the bar. What a path does to the pages it holds:
 | `path = []` | the root | every page above it goes |
 | `path = [.folder(2), .note(7)]` | the note, with the folder beneath | both made, as after two pushes |
 
-`removeLast()` on an empty path stops the application, as on any array: at the
-root there is nothing to go back from. A page is known by its value and its
-place together, so the same value may be on the path twice, as two pages.
+Guard `removeLast()` with `if !path.isEmpty` or use `_ = path.popLast()`.
+At the root the path is empty, and `removeLast()` would trap. A page's
+identity includes both its value and its position, so the same value can
+appear twice as two pages.
 
 An object of your own can hold the path and name the moves, offered with
 `.environment(_:)`; the stack takes the object's own binding,
@@ -304,7 +304,7 @@ left out, and said.
 | Says it | It names |
 | --- | --- |
 | `.pageTitle` on a page in a stack | the page on its bar, and the window |
-| `.pageTitle` on a page in no stack | the window; on a phone a bar shows it only while the page has an action or a search there |
+| `.pageTitle` on a standalone page | the window and, when present, the [page's top bar](toolbars-and-menus.md#toolbars) |
 | `.pageTitle` on a page in a tab | the tab, and the window while the tab is chosen |
 | `.pageTitle` on a stack or tabs | the tab they are in |
 | `.pageTitle` on tabs pushed on a stack | the bar and the window; their pages name the tabs alone |

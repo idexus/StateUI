@@ -1,28 +1,27 @@
 # Frame readings
 
-A view can say where it is and how large it is. Read as little as the
-question needs: one number is told only when that number changes.
+Read a view's size or position when you need the actual measurement.
+For a choice between layouts at a known width, start with
+[grid rules or `Adaptive`](layout.md#as-the-room-changes).
 
 | You want | Write |
 | --- | --- |
-| an arrangement that follows the width | `.samples(\.layoutFrame.width) { width in … }` |
+| run code when a view's width changes | `.samples(\.layoutFrame.width) { width in … }` |
 | another view as wide as this one | `.samples(\.layoutFrame.width, into: $width)`, and `.width($width)` there |
 | content worked out from the room it is in | [`GeometryReader`](#content-built-from-its-own-size) |
 | where a view is in the window | `.samples(\.layoutFrame[in: .global], into: $place)` |
 | where a view is drawn on its way | `.samples(\.presentationFrame, into: $drawn)` |
 | where a card in the hand is in the window now | `.samples(\.presentationFrame[in: .global], into: $card)` |
 | where several views are, in one system of coordinates | [`.frameKey(_:)` and `.onFramesChanged`](#several-views-together) |
-| the same once, in an action | [`presentationSample()`](#once-in-an-action) on its handle |
+| one view's position once, in an action | [`presentationSample()`](#once-in-an-action) on its handle |
 | to load something for a new size | read it, then `.onChanged(width, policy: .cancelPrevious) { … }` |
 | rows of data in as many columns as fit | nothing to read: `.layout(.grid(minimumItemWidth: 160))` on an [`ItemsView`](../controls/ItemsView.md#down-across-in-columns) |
 
-A view nobody asks costs nothing.
-
 ## Following the width
 
-The closure is told the width as the layout settles, and again when it
-changes. Write a state only when the answer is another one, and the page is
-built again only then:
+The closure receives the first measured width and runs again when the width
+changes. This grid adds a column for each 160 points of width. Only a change
+in the number of columns needs to rebuild the grid.
 
 ```swift
 struct Tiles: View {
@@ -52,8 +51,9 @@ struct Tiles: View {
 aside, as wide as before, tells no width. More of what changes an arrangement
 is in [As the room changes](layout.md#as-the-room-changes).
 
-Read into a state, a number goes to another view with nothing built at all. A
-line under a title, as wide as its words:
+To match another view's width, write the measurement into a state and pass
+its binding to the second view. In this example the stack reads `title` when
+it builds. Passing `$width` to the underline adds no read of `width`.
 
 ```swift
 struct Underlined: View {
@@ -78,9 +78,11 @@ struct Underlined: View {
 }
 ```
 
-A reading may take a cadence, `.every(.milliseconds(100))`, and ends with its
-view: [what every reading
-does](../concepts/state-and-reactivity.md#the-channel-and-sampled-readings).
+Edit the title. The line follows the measured text width because the title
+uses `.alignment(horizontal: .start)`. Remove that line and the title fills
+the column, so the underline spans the column too. To limit how often a
+reading arrives, set a [cadence](../concepts/state-and-reactivity.md#the-channel-and-sampled-readings)
+such as `.every(.milliseconds(100))`.
 
 ## Content built from its own size
 
@@ -98,6 +100,7 @@ struct Share: View {
                     .fill(.teal)
                     .width(geometry.size.width * done)
                     .alignment(horizontal: .start)
+                    .motionLaw(.none)
             }
             .height(12)
             Slider($done)
@@ -130,8 +133,8 @@ view around it, or a view beside it, read the frame.
 | `\.layoutFrame` | where the layout puts the view, which is where it is going |
 | `\.presentationFrame` | the rectangle around what is drawn of it now |
 
-At rest the two are one. They part under a transform, under the hand that
-presses or holds the view, and on the way to a new place:
+The two agree for an untransformed view at rest. A scale, rotation or
+translation can keep them different even after the animation finishes.
 
 ```swift
 struct Lifted: View {
@@ -157,7 +160,8 @@ struct Lifted: View {
 }
 ```
 
-*Placed* stays at 120, and *Drawn* counts up to 144 as the rectangle grows. A
+Press **Lift**. *Placed* stays at 120, and *Drawn* reaches 144 and stays
+there until you press again. A
 row its stack moves tells its new `\.layoutFrame` once and every step of the
 way by `\.presentationFrame`. The drawn rectangle has the view's own transform
 in it, not one written on a layout above it, and no tilt, `.rotationX` or
@@ -323,9 +327,8 @@ Read `into:` a state and handed on as `$width`, it lands by itself.
 
 ## In a test
 
-A test window measures nothing by itself. Give it a size, and the sizes of the
-views that matter, and `frame()` answers in the window's coordinates:
-[Test a measured page](testing.md#test-a-measured-page). A reading is told
-there as on a platform, so resize the window to either side of the width where
-your page changes, and ask what changed: a word, a view's `frame()`, or a grid's
-child for its cell, `ViewContract.gridColumn`.
+Give a [test window](testing.md#test-a-measured-page) a `TestLayout` and
+provide measurements for views whose natural size matters. Resize the window
+across a threshold and compare `frame()` in window coordinates. In a grid,
+`ViewContract.gridColumn` describes the rule. The child's frame tells you
+where that rule placed it at the new width.

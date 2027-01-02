@@ -1,37 +1,34 @@
 # Platform contract
 
-What each platform does with everything StateUI offers, as its tests found it: AppKit
-on macOS, UIKit on iOS and iPadOS, Android Views, WinUI 3 on Windows, GTK 4 on
-Linux, and the Web. Look here before you rely on something on a platform you
-have not tried.
+Use these test results to check which controls, properties and events you
+can rely on. The columns cover AppKit on macOS, UIKit on iOS and iPadOS,
+Android Views, WinUI 3 on Windows, GTK 4 on Linux, and the Web.
 
 | You want to know | Look at |
 | --- | --- |
 | whether a platform has a control | [Control creation](#control-creation) |
 | what one control does on each platform, property by property | its page in the [control dictionary](controls/README.md) |
-| how much of a control a platform has | [Contract members](#contract-members) |
-| which native control stands for it | [Native control mapping](#native-control-mapping) |
-| whether the platform tells a fact: the battery, the text size | [Not every platform tells every fact](concepts/environment.md#what-the-library-offers) |
+| how many of a control's members a platform supports | [Control dictionary](#control-dictionary) |
+| which members belong to a control or a shared capability | [Contract members](#contract-members) |
+| which native control a platform uses | [Native control mapping](#native-control-mapping) |
+| which device information is available, such as battery level or text size | [Environment](concepts/environment.md#what-the-library-offers) |
 | what differs in windows, links, permissions and packaging | [the platform's own page](hosts/README.md) |
 | whether the platform honors a member, while the application runs | [`device.honors`](concepts/environment.md#what-the-platform-honors) |
 
 ## Reading the matrix
 
-A mark is a test's verdict. Nobody writes one by hand.
+Start with the control, then check the specific member you need. For example,
+every platform can show a [Slider](controls/Slider.md), but Windows and GNOME
+do not report when the user releases the thumb.
 
 | Mark | For your application |
 | :---: | --- |
-| ✅ ✓ | It works there. |
-| ☑️ | It works, but not all of it: the element's page says what is missing. |
-| – | That platform never has it: a phone has no menu bar. Writing it changes nothing there, so give the user another way. |
-| 🧩 | The platform has none of its own, and you register yours: a map on Android, Windows, Linux and the Web ([how](hosts/README.md#a-control-an-act-and-an-event-of-your-own)). |
-| anything else, or empty | Not proved: do not count on it. The element's page says why. |
-
-- An element's ✅ under [Control creation](#control-creation) says that the
-  platform shows it, not that every property of it works there.
-- Under [Contract members](#contract-members) an element's row counts its
-  properties and events by mark. What it shares with other elements is on its
-  own page, since one element may honor what another does not.
+| ✅ | The tests passed on this platform. |
+| ✓ | The tests passed using the host's own input or records. The control's page explains what the tests could verify. |
+| ☑️ | Support is partial. Check the control's page for limitations. |
+| – | The feature is unavailable. For example, on Android you can offer [a list of named colors](controls/ColorPicker.md#where-platforms-differ) in place of `ColorPicker`. |
+| 🧩 | [Register a control](hosts/README.md#a-control-an-act-and-an-event-of-your-own) for your application, as for maps on Android, Windows, Linux and the Web. |
+| anything else, or empty | Support is unverified. Check the control's page before relying on it. |
 
 [The dictionary](controls/README.md#reading-the-tables) lists every mark, and
 [Conformance and marks](internals/development.md#conformance-and-marks) says
@@ -39,8 +36,8 @@ how a mark is made.
 
 ## Control creation
 
-Each element, who realizes it, and a ✅ for each platform whose own test proved
-that it shows it.
+A ✅ means the platform can create the element. Follow its name to check support
+for individual properties and events.
 
 <!-- creation:begin -->
 | Element | Layer | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
@@ -117,8 +114,7 @@ that it shows it.
 <!-- creation:end -->
 
 `Label`, `Link`, `ForEach`, `GeometryReader`, `CarouselView` and
-`PositionDots` are made of other views, so they stand wherever those do and
-have no row.
+`PositionDots` use other views. Check the rows for those views.
 
 ## Native control mapping
 
@@ -191,7 +187,7 @@ What stands there instead:
 - `TabView`: Android Views has no framework tab bar; Web has no tab element.
 - `SidebarView`: Android Views has no framework drawer or split pane, so its host lays out its own; Web has no native pane.
 - `Sheet`: Android Views has no modal page presentation, so its host slides a sheet over the activity; WinUI 3 shows one `ContentDialog` at a time, so its host stacks sheets of a dialog's look over the window.
-- Menus: Android Views has no menu bar, so a menu bar's menus join the bar's overflow; Web has no native menu element.
+- [Menus](controls/MenuBar.md#where-platforms-differ) appear under More on iPhone and the Web. Android puts them in the top bar's overflow.
 - `Grid`: AppKit, UIKit, and GTK 4 have no container with star and auto tracks.
 - `Toggle`: UIKit has no check box, so its host draws one with the system's symbol; Web has no switch element, so its host draws one over a checkbox; AppKit's, UIKit's and GTK 4's switch says no words, so their hosts set its words beside it.
 - `Stepper`: Android Views has no stepper - `NumberPicker` is an integer wheel - so its host sets two buttons side by side.
@@ -204,12 +200,12 @@ What stands there instead:
 
 ## Host acts
 
-What the application asks a platform to do rather than describes: ask the user
-a question, open a file, launch an address, share. [Asking the
-platform](interface/asking-the-platform.md) and [A handle on a
-control](interface/handles.md) show how to call them, and the [clock's
-acts](concepts/dates-and-time.md#host-clock-and-time-zones) are called on
-`application.clock`. An act's marks are on the page of its element.
+An act asks the platform to do something, such as opening a file or showing
+a dialog. The table uses contract names. For the Swift calls, see
+[Asking the platform](interface/asking-the-platform.md), [control handles](interface/handles.md)
+and [`application.clock`](concepts/dates-and-time.md#host-clock-and-time-zones).
+StateUI calls some acts itself. The element's page lists what you can call
+and where each act works.
 
 <!-- acts:begin -->
 | Act | Contract |
@@ -251,17 +247,16 @@ acts](concepts/dates-and-time.md#host-clock-and-time-zones) are called on
 
 ## Shared view members
 
-What every view has: its size and place, gestures, names for assistive
-technology. How to write each is on [View](controls/tiers/View.md),
-[VisualElement](controls/tiers/VisualElement.md) and
-[AutomationElement](controls/tiers/AutomationElement.md); the marks are on each
-view's own page, since one view may have what another lacks.
+See [View](controls/tiers/View.md) for placement and gestures,
+[VisualElement](controls/tiers/VisualElement.md) for size, appearance and accessibility,
+and [AutomationElement](controls/tiers/AutomationElement.md) for test identifiers.
+Check the page for the specific control to see which platforms support each member.
 
-These every view has too, on every platform alike, with no mark: `id`,
-`control`, `onCreated`, `onDestroying`, `onChanged`, `samples`, `engine` and
-`motionLaw`. The keyboard's focus is not one of them: the controls that can have it
-are on [FocusElement](controls/tiers/FocusElement.md), and those that hear keys on
-[KeyboardElement](controls/tiers/KeyboardElement.md).
+StateUI provides `id`, `control`, `onCreated`, `onDestroying`, `onChanged`,
+`samples`, `engine` and `motionLaw` across platforms, so these have no individual
+marks. See [FocusElement](controls/tiers/FocusElement.md) for controls that
+can take keyboard focus and [KeyboardElement](controls/tiers/KeyboardElement.md)
+for handling key presses.
 
 <!-- shared:begin -->
 | Member | Tier | Kind |
@@ -444,10 +439,12 @@ leads to the element's page.
 
 ## Contract members
 
-What each tier and element declares: a property by its modifier's name, an
-event by the `on…` modifier that hears it, its own name beside it. "Count" is
-how many the row names. A tier is what many elements share; its marks are on
-each element's page. Acts are under [Host acts](#host-acts).
+Each row counts only the properties and events declared there. A tier groups
+members shared by several elements. Look up their marks on each element's page.
+The tables use contract names, with the `on…` handler where available.
+For example, `horizontalTextAlignment` is the property you set with
+[`.textAlignment(horizontal:)`](controls/tiers/TextAlignmentElement.md).
+See [Host acts](#host-acts) for operations such as opening a file.
 
 <!-- members:begin -->
 ### Tiers

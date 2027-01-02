@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What every field a user types into has: the text's limits and selection, the
-/// keyboard it asks for, and the placeholder shown while it is empty.
+/// Controls the text length, selection, keyboard and placeholder of an editable text field.
 public enum TextInputContract: Tier {
     /// The tier's name.
     public static let name = "TextInput"

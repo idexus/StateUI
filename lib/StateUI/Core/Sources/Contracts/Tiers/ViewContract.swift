@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What every view a layout positions has: where it sits in its layout, the
-/// space kept around it, and the gestures, drags and frame reports it answers.
+/// Controls a view's position and margins in its layout. Also handles gestures, dragging and frame reports.
 public enum ViewContract: Tier {
     /// The tier's name.
     public static let name = "View"

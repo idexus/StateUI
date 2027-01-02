@@ -6,13 +6,13 @@ The head that starts it is `Platforms/WinUI`, which `stateui new` makes.
 | You want to | Write |
 | --- | --- |
 | see what this machine lacks | `stateui doctor --host winui` |
-| run the application | `stateui run --project apps\Notes --host winui` |
+| run the application | `stateui run --host winui` |
 | debug it | choose **WinUI** in VS Code's status bar and press **F5** |
-| build a folder to give to others | `stateui package --project apps\Notes --host winui` |
+| build a folder to give to others | `stateui package --host winui` |
 | do it from a Mac | add `--device "Windows 11"`, a guest's name ([Every host from one Mac](every-host-from-a-mac.md)) |
 
-In the application's own folder leave `--project` out. The other commands are [the
-same on every host](README.md#the-commands-on-every-host).
+Run the commands in your application folder, beside `stateui.json`.
+From elsewhere, [specify the application with `--project`](README.md#the-commands-on-every-host).
 
 ## Requirements
 
@@ -103,6 +103,9 @@ Without it the web view's name is in red.
 
 ## Running
 
+From the root of the StateUI checkout, run HelloWorld in PowerShell. Choose the
+first command for the native architecture or the second for x64.
+
 ```powershell
 stateui run --project apps\HelloWorld --host winui
 stateui run --project apps\HelloWorld --host winui --architecture x86_64
@@ -120,7 +123,7 @@ From a terminal, `--debugger` holds the head for the toolchain's `lldb-dap`
 and says where it listens:
 
 ```powershell
-stateui run --project apps\Notes --host winui --debugger
+stateui run --host winui --debugger
 ```
 
 A debugger follows the machine's own architecture alone, so an x64 head on an
@@ -129,16 +132,21 @@ ARM64 machine runs without one.
 ## Packaging
 
 ```powershell
-stateui package --project apps\Notes --host winui
-stateui package --project apps\Notes --host winui --architecture x86_64 --output artifacts\Notes\WinUI\x64
+stateui package --host winui
 ```
 
-lays a folder that runs on a Windows machine with nothing installed: the
-program, StateUI, the Windows App SDK, the Swift and C++ runtimes of its
-architecture, and the pictures. It stands in `artifacts\Notes\WinUI`, whatever
-the architecture, so name an `--output` for each when you make two; **StateUI:
-Package** in VS Code gives each its own folder. The folder is **not ready**
-for:
+For an application named Notes, this creates `artifacts\Notes\WinUI` with
+the program, StateUI, the Windows App SDK, the Swift and C++ runtimes and
+the pictures. Each run replaces that folder. To keep builds for two
+architectures, choose separate output folders. **StateUI: Package** in
+VS Code does this for you.
+
+```powershell
+stateui package --host winui --architecture arm64 --output artifacts\Notes\WinUI\arm64
+stateui package --host winui --architecture x86_64 --output artifacts\Notes\WinUI\x64
+```
+
+Before sharing a build, check the following requirements.
 
 | For | What is left to do |
 | --- | --- |

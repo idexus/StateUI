@@ -1,8 +1,8 @@
 # Asking the platform
 
-A question to the user, a file, the clipboard, the share sheet, a request to a
-server, an address opened. Each is awaited, and each belongs to the window or to
-the application:
+Ask the current window to present a dialog, file picker or share sheet.
+Use the application for services shared across windows, such as the
+clipboard and network requests.
 
 | You want to | Write |
 | --- | --- |
@@ -14,31 +14,43 @@ the application:
 | share | [`window.share`](#sharing) |
 | fetch from a server | [`application.send`](#requests-to-a-server) |
 
-Each needs a handler that awaits, and so a policy for a second press:
-`Button("Open", policy: .ignoreWhileRunning) { … }`
-([when the event comes again](concurrency.md#when-the-event-comes-again)). A
-question the user works in for a while - a form, a choice with a preview - is a
-page: a [Sheet](../controls/Sheet.md) or a [Popover](../controls/Popover.md).
+Await the result inside the action that needs it. On a button, choose
+[what a second press does](concurrency.md#when-the-event-comes-again).
+For a form with its own controls and state, present a [Sheet](../controls/Sheet.md)
+or [Popover](../controls/Popover.md).
 
 ## Dialogs
 
-Dialogs are sequential host actions rather than tree nodes, asked of the window
-a view is in - the session it reads with `@Environment(\.window)`:
+Use `window.confirm` for a yes-or-no decision. The handler waits for
+the answer, so you don't need a second state to track the open dialog.
 
 ```swift
-@Environment(\.window) private var window
-@State private var drafts = ["Plans"]
+struct DraftPage: View {
+    @Environment(\.window) private var window
+    @State private var drafts = ["Plans"]
 
-Button("Delete", policy: .ignoreWhileRunning) {
-    let confirmed = try await window.confirm(
-        "Delete draft?",
-        message: "This cannot be undone",
-        accept: "Delete",
-        cancel: "Keep")
+    var body: some View {
+        VStack {
+            Text(drafts.first ?? "No drafts")
+            Button("Delete", policy: .ignoreWhileRunning, action: removeDraft)
+                .isEnabled(!drafts.isEmpty)
+        }
+    }
 
-    if confirmed { drafts.removeAll() }
+    private func removeDraft() async throws {
+        let confirmed = try await window.confirm(
+            "Delete draft?",
+            message: "This cannot be undone",
+            accept: "Delete",
+            cancel: "Keep")
+        if confirmed { drafts.removeAll() }
+    }
 }
 ```
+
+Press **Delete** and choose **Keep**. The page still shows **Plans**.
+Confirm the deletion instead and the page shows **No drafts** with the
+button disabled.
 
 StateUI also provides a one-button `alert`, a `chooseAction` that returns the
 action chosen - one of the values it offers, or `nil` for its cancel - and a

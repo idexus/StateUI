@@ -95,7 +95,7 @@ MenuItem declares no members of its own.
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

@@ -85,19 +85,40 @@ struct MainPage: View {
                 NowPanel(model: desk, report: report, small: band.small)
                 ForecastCards(model: desk, report: report, band: band)
             }
-            HStack {
-                if case .ready(let report) = desk.phase {
-                    Text("Updated · " + report.timestamp)
-                        .textColor(Ink.subtle).font(.size(band.small ? 11 : 13))
-                }
-                Spacer()
-                Link("Open-Meteo", address: "https://open-meteo.com/")
-                    .textColor(Ink.lilac).font(.size(band.small ? 11 : 13))
-            }.padding(horizontal: 4, vertical: 4)
+            forecastFooter(band)
         }
         .spacing(band.gap)
         .padding(start: band.side, top: 0, end: band.side, bottom: band.vertical)
         .maximumWidth(1190)
+    }
+
+    private func forecastFooter(_ band: ForecastWidth) -> some View {
+        let font = Font.size(band.small ? 12 : 13)
+        return VStack {
+            HStack {
+                if case .ready(let report) = desk.phase {
+                    Text("Updated · " + report.timestamp)
+                        .textColor(Ink.subtle).font(font)
+                }
+                Spacer()
+                Link("CC BY 4.0", address: "https://creativecommons.org/licenses/by/4.0/")
+                    .accessibilityIdentifier("source.license")
+                    .textColor(Ink.lilac).font(font)
+            }
+            HStack {
+                Link("Weather by Open-Meteo", address: "https://open-meteo.com/")
+                    .accessibilityIdentifier("source.weather")
+                    .textColor(Ink.lilac).font(font)
+                Spacer()
+                Link("Cities by GeoNames", address: "https://www.geonames.org/")
+                    .accessibilityIdentifier("source.cities")
+                    .textColor(Ink.lilac).font(font)
+            }
+            Text("Aura rounds temperatures and can convert °C to °F.")
+                .textColor(Ink.subtle).font(font)
+                .alignment(horizontal: .start)
+        }
+        .spacing(8).padding(horizontal: 4, vertical: 4)
     }
 }
 

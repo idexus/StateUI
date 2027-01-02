@@ -14,7 +14,8 @@ Slider($volume)
 
 ## The value and its ends
 
-A slider moves a `Double` between two ends, 0 and 1 unless said:
+Pass `$volume` to let the slider update a `Double` as you drag. The default range is 0 to 1.
+Set `.maximum(100)` for a percentage.
 
 ```swift
 @State var volume = 40.0
@@ -24,12 +25,14 @@ VStack {
         .minimum(0)
         .maximum(100)
         .accessibilityLabel("Volume")
-    Text("\(Int(volume)) %")
+    Text("\(Int(volume))%")
 }
 ```
 
-Given a plain value, `Slider(0.4)`, it shows that value and keeps nothing of the user's. Whole steps are the
-application's: keep the slider's own value and round what you show, or use a [Stepper](Stepper.md) for a small number.
+The caption reads `volume`, so the stack runs its content closure again as you drag. Passing `Slider(volume)`
+would also read the value, but the slider would have no binding to write back to.
+
+For a whole number, round the displayed value or use a [Stepper](Stepper.md) for exact steps.
 
 ```swift
 @State var raw = 3.0
@@ -42,7 +45,8 @@ VStack {
 
 ## Driving something with it
 
-Hand the same state to what should follow. The host moves both, and no body is built again:
+Give the slider and the rotation the same binding. Drag the thumb to rotate the square, then press
+**Reset** to animate both back to zero.
 
 ```swift
 @State var turn = 0.0
@@ -54,26 +58,35 @@ VStack {
         .height(80)
         .rotation($turn)
     Slider($turn).maximum(360)
+    Button("Reset") { turn = 0 }
 }
 .spacing(24)
+.motionLaw(.eased(.milliseconds(400)), for: $turn)
 ```
+
+Here the stack only passes `$turn`. Both properties update directly, so dragging and resetting leave the
+content closure alone. The [motion law for the binding](../concepts/motion-and-channels.md#one-binding-one-movement)
+controls the reset. While you drag, the square follows your hand.
 
 ## Hearing the user
 
-`.onValueChanged` hears each step of the drag, and nothing the application writes. `.onPressed` and `.onReleased` say
-when the user takes the thumb and lets it go, the moment to save:
+`.onValueChanged` runs for user changes. Resetting `turn` in the example above sends no such event.
+To save a value when the user lets go of the thumb, use `.onReleased` where available.
 
 ```swift
 @State var level = 0.5
 @State var saved = 0.5
 
-Slider($level)
-    .onReleased { saved = level }
+VStack {
+    Slider($level)
+        .onReleased { saved = level }
+    Text("Saved level: \(saved)")
+}
 ```
 
 ## Moving it from the application
 
-Writing the state sends the thumb there. `motionChannel` moves it with a motion of its own:
+Assign a new value for the usual motion. To choose a duration for one move, use `motionChannel`.
 
 ```swift
 @State var level = 0.2
@@ -88,8 +101,8 @@ VStack {
 
 ## Where platforms differ
 
-- GNOME's slider and Windows' say nothing of being held, so `.onPressed` and `.onReleased` are not heard there: save in
-  `.onValueChanged`, or from the state.
+- On GNOME and Windows, sliders do not report `.onPressed` or `.onReleased`. Save in `.onValueChanged`
+  or [wait for a pause](../interface/composition-and-identity.md#waiting-for-a-pause).
 
 ## On each host
 
@@ -131,7 +144,7 @@ Slider declares no members of its own.
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -141,7 +154,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
+Controls a view's size, appearance, transforms, input and accessibility.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -199,7 +212,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 
 ## From [View](tiers/View.md)
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -333,7 +346,7 @@ What an element the pointer comes over and leaves reports: a view, an item on a 
 
 ## From [PressElement](tiers/PressElement.md)
 
-What a control held down and let go of reports: a button, a slider, a bar's button.
+Reports when a press begins and ends.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

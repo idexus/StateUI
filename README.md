@@ -10,58 +10,162 @@
 
 # StateUI
 
-**Native applications for six platforms, written once in Swift.** You describe
-what the screen shows for each state, then change the state and the screen
-follows. Each platform supplies its own controls, keyboard handling and
-accessibility support.
+**Native applications for six platforms, written once in Swift.** Share
+your views, state and animations across macOS, iPhone and iPad, Android,
+Windows, Linux and the web. Each platform supplies its own controls,
+keyboard handling and accessibility support.
 
 > **Made for [a person and an AI to build together](docs/concepts/why.md#a-person-and-an-ai-build-together).**
 > You share the Swift code and the tests, so either of you can pick up where
 > the other left off.
 
+## Start with a button
+
 ```swift
 import StateUI
 
-struct TeaPage: View {
-    @State private var guest = ""
-    @State private var minutes = 3.0
+struct CounterPage: View {
+    @State private var count = 0
 
     var body: some View {
-        let tea = guest.isEmpty ? "Tea" : "\(guest)'s tea"
-
-        VStack {
-            TextField($guest)
-                .placeholder("Who is it for?")
-            Slider($minutes)
-                .minimum(1)
-                .maximum(10)
-            Text("\(tea), \(Int(minutes)) minutes")
-                .font(.size(20))
-            Button("Start over", action: startOver)
-                .isEnabled(!guest.isEmpty || minutes != 3)
-        }
-        .spacing(16)
-        .padding(24)
-        .pageTitle("Tea")
-    }
-
-    private func startOver() {
-        guest = ""
-        minutes = 3
+        Button("Clicks: \(count)") { count += 1 }
     }
 }
 ```
 
-With *Ada* in the field and the slider at 5, the page shows
-*Ada's tea, 5 minutes*. Pressing **Start over** clears the name, returns
-the slider to 3 and disables the button. `$guest` and `$minutes` let the
-controls change the same two values that `startOver` resets. The text and
-the button update whenever either value changes.
+Click twice and the button shows **Clicks: 2**. Each click changes
+`count`. Because `body` reads `count` to build the title, StateUI runs
+`body` again and updates the button.
+
+The same Swift code gives you an `NSButton` on a Mac, a `UIButton` on
+an iPhone and a `<button>` in a browser. StateUI provides its own
+`View`, `@State` and `Binding`. Each platform has a small Swift adapter,
+called a *host*, that connects them to its native controls.
+
+## Two layers of reactivity
+
+When a state changes, only the view bodies and content closures that
+read its value during a build need to run again. What if you just
+want a control to follow a value?
+
+```swift
+import StateUI
+
+struct LevelPage: View {
+    @State private var level = 0.5
+
+    var body: some View {
+        VStack {
+            Slider($level)
+            ProgressBar($level)
+            Text($level.convert { "\(Int($0 * 100))%" })
+        }
+        .spacing(12)
+        .padding(16)
+    }
+}
+```
+
+Drag the slider. All three controls update without rebuilding any part
+of the view tree. `$level` gives you a binding to the same state. The
+slider edits the value, the bar displays it, and `convert` turns it into
+a percentage for the label.
+
+Now **remove one character**. Change `ProgressBar($level)` to
+`ProgressBar(level)`. The bar still follows the slider. What changes
+is how much Swift code runs as you drag.
+
+| Layer | What you write | What happens when `level` changes |
+| --- | --- | --- |
+| 1. View updates | `ProgressBar(level)` | The closure inside `VStack` reads the value. StateUI runs that closure again and compares the views it describes. |
+| 2. Property updates | `ProgressBar($level)` | The bar receives a binding. The platform updates the existing control directly. |
+
+In both cases the platform draws the bar. The binding saves the work of
+building and comparing the surrounding views on each change.
+
+Most properties accept either a value or a binding. You can use both
+layers in the same view. For example, `if level == 1 { Text("Full") }`
+reads `level` to decide whether to add a label. That read makes the
+stack's content run again even if the bar uses `$level`.
+
+[Try both paths side by side](https://stateui.dev/gallery/#sample/two-layers)
+in your browser. The example shows how often each row is built.
+
+## Motion
+
+Move a dot 240 points to the right. You set the destination once.
+How do you keep a label in sync with the dot along the way?
+
+```swift
+import StateUI
+
+struct MovingDot: View {
+    @State private var offset = 0.0
+    @State private var caption = ""
+
+    var body: some View {
+        VStack {
+            Ellipse()
+                .fill(.cornflowerBlue)
+                .width(24)
+                .height(24)
+                .alignment(horizontal: .start)
+                .translationX($offset)
+            Text($caption)
+            HStack {
+                Button("Move") { offset = 240 }
+                Button("Back") { offset = 0 }
+            }
+            .spacing(8)
+        }
+        .width(264)
+        .spacing(16)
+        .layoutDirection(.leftToRight)
+        .motionLaw(.eased(.milliseconds(800), curve: .linear), for: $offset)
+        .engine(sampling: $offset) { _, sample in
+            caption = "Now \(Int(sample.value.rounded())), target \(Int(sample.destination))"
+            return .wait
+        }
+    }
+}
+```
+
+Press **Move**. The button sets `offset` to 240 immediately. With motion
+enabled, the dot takes 800 ms to get there. Halfway through, its position
+is 120 and its target is still 240. Press **Back** while it's moving to
+send it back from its current position.
+
+**Motion is independent of both layers of reactivity.** A property can
+animate whether you computed it during a build or passed a binding.
+Here the binding connects the dot and the engine to one **motion
+channel**. It tracks position and velocity. The engine receives the
+current sample, updates the caption and returns `.wait` until the sample
+changes again. The stack stays out of the animation loop.
+
+Replace `.eased(.milliseconds(800), curve: .linear)` with `.none` and the
+dot jumps to its destination. The same code still decides what rebuilds.
+
+Each platform tells StateUI when to draw a frame. The same Swift code
+uses that timing to calculate the motion on every platform. You can
+start or stop a movement through `$offset.motionChannel`, follow it or
+write the animation yourself without calling a platform's animation API.
+
+- [Layout](https://stateui.dev/gallery/#sample/customLayout) uses the speed of a
+  drag to spread cards apart without rebuilding their contents.
+- [A layout that moves](https://stateui.dev/gallery/#sample/livingLayout) gives
+  each row its own spring. Turn on **Springy rows** and press **Shuffle**.
+- [Engine animation](https://stateui.dev/gallery/#sample/engine-animation) computes
+  a spring's position and velocity in Swift with `.engine(animating:)`.
+- [Cube3D](https://stateui.dev/gallery/#sample/webWebGL) passes the same binding to
+  a slider and a custom GPU view. Drag to resize the spinning cube.
 
 ## In action
 
-[Explore the Gallery in your browser](https://stateui.dev). Try the controls
-and see the Swift code for each one.
+[Explore the Gallery in your browser](https://stateui.dev/gallery/) and see the
+Swift code beside each example. In [PackLight](https://stateui.dev/packlight/),
+uncheck the tent. The number drops from 99% to 55% while the gauge catches
+up. In [Aura](https://stateui.dev/aura/), pick another day while the
+temperature graph is moving. The curve continues from its current shape.
 
 <p align="center">
   <img src="docs/assets/appkit.png" alt="PackLight on macOS with a trip checklist, packing progress and a weight gauge" width="48.73%">
@@ -85,17 +189,23 @@ and see the Swift code for each one.
 
 ## Where it runs
 
-| Your application on | Is made of | You build it on |
-| --- | --- | --- |
-| [macOS](docs/hosts/appkit.md) 26.4 or newer | AppKit | a Mac |
-| [iPhone and iPad](docs/hosts/uikit.md), iOS 26.4 or newer | UIKit | a Mac |
-| [Android](docs/hosts/android.md) 9 or newer | Android's own views | a Mac |
-| [Windows](docs/hosts/winui.md) 10 1809 or newer | WinUI 3 | Windows, or [a Mac](docs/hosts/every-host-from-a-mac.md) |
-| [Linux](docs/hosts/gtk.md) with GTK 4.20 or newer | GTK 4 and libadwaita | Linux, or [a Mac](docs/hosts/every-host-from-a-mac.md) |
-| [a browser](docs/hosts/web.md) | the browser's own elements | a Mac or Linux |
+| Your application on | Native toolkit | The button above | You build it on |
+| --- | --- | --- | --- |
+| [macOS](docs/hosts/appkit.md) 26.4 or newer | AppKit | `NSButton` | a Mac |
+| [iPhone and iPad](docs/hosts/uikit.md), iOS 26.4 or newer | UIKit | `UIButton` | a Mac |
+| [Android](docs/hosts/android.md) 9 or newer | Android Views | `android.widget.Button` | a Mac |
+| [Windows](docs/hosts/winui.md) 10 1809 or newer | WinUI 3 | `Button` | Windows, or [a Mac](docs/hosts/every-host-from-a-mac.md) |
+| [Linux](docs/hosts/gtk.md) with GTK 4.20 or newer | GTK 4 and libadwaita | `GtkButton` | Linux, or [a Mac](docs/hosts/every-host-from-a-mac.md) |
+| [a browser](docs/hosts/web.md) | DOM and CSS | `<button>` | a Mac or Linux |
 
-[Compare the platforms](docs/platform-contract.md) to see what the tests
-found for each control, property and event.
+On the web, the Swift application and its host compile to WebAssembly.
+Each host runs the same conformance tests. The results show
+[which controls, properties and events work where](docs/platform-contract.md).
+
+You can also test your application in Swift without launching a simulator.
+For example, [Aura's chart test](apps/Aura/Tests/TemperaturePlotTests.swift)
+advances a `TestClock` by 260 ms, switches days mid-animation and checks
+that the curve doesn't jump.
 
 ## Your first application
 
@@ -104,7 +214,7 @@ the `stateui` tool from this repository.
 
 ```bash
 brew install resvg
-git clone https://github.com/idexus/StateUI.git ~/StateUI
+git clone --depth 1 https://github.com/idexus/StateUI.git ~/StateUI
 cd ~/StateUI
 swift build -c release --package-path tools/StateUI.CLI
 mkdir -p ~/.local/bin
@@ -122,9 +232,14 @@ stateui run --host appkit
 stateui test run --suite Notes
 ```
 
-The new project starts with a text field and a counter. Change
-`Sources/MainPage.swift` and run it again. [Getting started](docs/getting-started.md)
-walks you through the first change on macOS, Windows or Linux.
+The new project starts with a text field and a counter. Its test presses
+the counter button twice. [Getting started](docs/getting-started.md#4-change-it)
+walks you through both layers of reactivity and motion while keeping
+that test working.
+
+To run any example above on its own, replace `Sources/MainPage.swift`
+with the example and rename its view to `MainPage`. Run the app again.
+The starter test needs its original counter button.
 
 ## Where to go next
 

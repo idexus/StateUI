@@ -5,13 +5,17 @@ Linux laptop you can run it on a Windows PC of your network, or on an iPhone
 attached to a Mac in the next room. The project stays with you: it is copied to
 the other machine, built there, and what the application prints comes back.
 
+Install the service on the other machine. Run the remaining commands in
+your application's folder on the computer where you write the code.
+The examples use a Windows PC named `office` and a Mac named `studio`.
+
 | You want to | Write |
 | --- | --- |
 | let a machine be used | on it: `stateui service install --listen 0.0.0.0:7979` |
 | pair your project with it | `stateui remote add office 192.168.1.20:7979 --code 482913` |
 | see the machines paired | `stateui remote list` |
-| run there | `stateui run --project apps/Notes --host winui --device office` |
-| run on a phone attached there | `stateui run --project apps/Notes --host uikit --machine studio --device "My iPhone"` |
+| run on the Windows desktop | `stateui run --host winui --device office` |
+| run on a phone connected to the Mac | `stateui run --host uikit --machine studio --device "My iPhone"` |
 
 A Mac's own Parallels guests need none of this to run an application:
 [Every host from one Mac](every-host-from-a-mac.md).
@@ -36,8 +40,8 @@ own network alone, and Windows asks you to allow it.
 
 ## Pairing the project
 
-In the project, with a name of your choice and the code the other machine
-shows:
+Choose a name for the machine and substitute its address and current
+pairing code. Repeat for each machine you want to use.
 
 ```bash
 stateui remote add office 192.168.1.20:7979 --code 482913
@@ -56,24 +60,25 @@ Declare a machine the whole team uses in the project's manifest:
 stateui remote declare office
 ```
 
-It writes the name, the address and the machine's identity, and no secret. Each
-clone then sees the machine in `stateui remote list`, and everyone pairs once,
-by the name alone:
+The manifest stores the name, address and machine identity. Share that
+file with your team. Each teammate can now find `office` in
+`stateui remote list` and pair by name with a **fresh** code from
+`stateui service status` on that machine.
 
 ```bash
-stateui remote add office --code 482913
+stateui remote add office --code 731604
 ```
 
 Another machine answering at that address is refused.
 
 ## Running there
 
-A machine paired is named as a device is:
+For a desktop application, use the machine's name as `--device`.
 
 ```bash
 stateui doctor --host winui --device office
-stateui run --project apps/Notes --host winui --device office
-stateui package --project apps/Notes --host winui --device office
+stateui run --host winui --device office
+stateui package --host winui --device office
 ```
 
 `doctor` says whether the machine answers and what it lacks. Ctrl+C stops the
@@ -81,11 +86,11 @@ application there. A package is brought back to your project's `artifacts`. In
 VS Code, **StateUI: Select Machine** chooses it
 ([The machine](../editors/VSCode/README.md#the-machine)).
 
-**To debug a desktop application there**, press F5 in VS Code, or have the
-terminal say the LLDB commands:
+**To debug a desktop application there**, press F5 in VS Code or ask the
+tool for the LLDB connection details.
 
 ```bash
-stateui run --project apps/Notes --host gtk --device ubuntu-box --debugger
+stateui run --host winui --device office --debugger
 ```
 
 A breakpoint in your own copy of the sources stops it. The debugger goes
@@ -93,15 +98,15 @@ through the same service: no other port is opened.
 
 ## A device of another machine
 
-A machine paired offers what it can build for: a Mac its iPhones, iPads,
-simulators, Android devices, emulators and browsers, and a Linux machine its
-browsers. A Windows machine offers its own desktop alone. `--machine` names the
-machine, `--device` what is on it:
+To run on an iPhone, iPad, simulator, Android device, emulator or browser
+on a paired Mac, pass the Mac's name to `--machine` and the destination
+to `--device`. You can also use a browser on a paired Linux machine.
+Windows offers its own desktop only.
 
 ```bash
 stateui devices --host uikit
-stateui run --project apps/Notes --host uikit --machine studio --device "iPhone 18 Pro"
+stateui run --host uikit --machine studio --device "iPhone 18 Pro"
 ```
 
-- A run there takes no `--debugger`: that is for desktop applications.
-- VS Code offers the devices of your own machine alone, so use the terminal.
+Use the terminal for these remote devices and omit `--debugger`. Remote
+debugging in VS Code is available for desktop applications.

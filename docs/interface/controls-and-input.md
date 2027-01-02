@@ -1,9 +1,8 @@
 # Controls and input
 
-Find the control by what the user does with it. Its page has its forms,
-events, look and platforms. This chapter has what all of them share: how a
-control is written, how it is given its value, and who hears the user change
-it.
+Choose a control by what the user needs to do. Then decide [how it
+gets its value](#a-value-or-a-state) and [which changes should trigger
+your code](#who-hears-a-change).
 
 | You want | Write |
 | --- | --- |
@@ -82,7 +81,9 @@ not a row of modifiers copied from control to control.
 
 ## A value or a state
 
-Almost every property takes either. The difference is who follows it:
+Many properties accept either a value or a binding. Here the user can
+drag the volume slider or disable it. Each action illustrates one
+of the two layers of reactivity.
 
 ```swift
 struct Volume: View {
@@ -104,24 +105,29 @@ struct Volume: View {
 }
 ```
 
-| Written | Follows by | Use it for |
-| --- | --- | --- |
-| `.isEnabled(!muted)`, `Button(muted ? …)` | the body, which reads `muted` and is built again | a value worked out from others, or one that changes now and then |
-| `.scaleX($volume)`, `Slider($volume)` | the platform's control itself, and nothing is built | a value that changes many times a second, and one that should move |
+| Action | What changes |
+| --- | --- |
+| Press **Mute** | The stack reads `muted` for the slider's availability and the button's title. Its content runs again to disable the slider and show **Unmute**. |
+| Drag the slider while sound is on | The slider writes through `$volume` and the rectangle follows the binding. The stack's content doesn't run again. |
 
-Here the slider and the bar follow the hand without the body running once. [A
-state is read, or handed over](../concepts/why.md#a-state-is-read-or-handed-over)
-says more of the choice.
+Both controls receive the same binding. Only the slider edits the value.
+See [how to choose a reactive path](../concepts/state-and-reactivity.md#selecting-a-reactive-path).
 
-A control the user changes needs the state. `TextField`, `TextEditor`,
-`SearchField`, `Toggle`, `Slider`, `Stepper`, `DatePicker`, `TimePicker` and
-`ColorPicker` take a plain value too. The control then shows it, and what the
-user does reaches nothing but the control's own event: `TextField(name)` that
-seems to forget is a missing `$`. A `Picker`, a `TabView` and an `ItemsView` take
-their selection as a state alone.
+**If a text field seems to forget what you typed, check the `$`.**
 
-A state only the platform writes is handed with `into:`, which says which way
-the value goes. Writing it yourself moves nothing:
+| Expression | What happens when you type |
+| --- | --- |
+| `TextField($name)` | The field writes each edit to `name`. |
+| `TextField(name)` | The field reports edits to its event handler. The variable keeps its old value unless your code updates it. |
+| `Text($name)` next to the field | The label displays changes to `name` directly. It never writes to `name`. |
+
+`TextEditor`, `SearchField`, `Toggle`, `Slider`, `Stepper`, `DatePicker`,
+`TimePicker` and `ColorPicker` also accept a value or a binding. Selection
+in a `Picker`, `TabView` or `ItemsView` requires a binding.
+
+The label `into:` means the platform reports a value to your state.
+For example, setting `focused = true` yourself won't give a field focus.
+Use [`focus()` on its handle](handles.md) for that.
 
 | Written | The state then says |
 | --- | --- |
@@ -132,35 +138,37 @@ the value goes. Writing it yourself moves nothing:
 
 ## Who hears a change
 
-The state is written first, then the handler runs, so the handler finds the new
-value in the state. An event of what the user does - `.onToggled`, `.onTextChanged` -
-hears the user alone: a write of your own changes the control and calls none.
+When the user changes a bound control, the binding updates before the
+event handler runs. You can already read the new value inside the handler.
 
 ```swift
 struct Sync: View {
     @State private var enabled = false
-    @State private var log = "Never turned"
+    @State private var log = "No user changes yet"
 
     var body: some View {
         VStack {
             Toggle("Sync", isOn: $enabled)
+                .accessibilityIdentifier("sync")
                 .onToggled { on in log = on ? "The user turned it on" : "The user turned it off" }
             Button("Turn off from here") { enabled = false }
-            Text(log)
+            Text($log)
         }
         .spacing(8)
     }
 }
 ```
 
-Press the button and the toggle turns, while the words stay as they were.
-Write a handler for what else the change means, never to copy the value into
-the state: that is done. To follow changes of your own too, write
-[`.onChanged(enabled)`](composition-and-identity.md#reacting-to-a-changed-value). It
-compares the value with the one of the build before, so two writes in one turn are
-one change, and a value that came back is none: count what the user does at its
-event. A few events tell a result and hear both, such as a carousel's
-`.onPositionChanged`; their pages say so.
+1. Turn **Sync** on. The label reads **The user turned it on**.
+2. Press **Turn off from here**. The switch turns off. The label still
+   reports the last user action because assigning `false` skips `.onToggled`.
+
+To respond to changes from code too, use
+[`.onChanged(enabled)`](composition-and-identity.md#reacting-to-a-changed-value).
+It reads `enabled` while building and compares the result with the previous
+build. A change that reverses before the next build won't trigger it.
+Some events report a result regardless of its source, such as a carousel's
+`.onPositionChanged`. Each control's page identifies these events.
 
 | Control | Hears the user by | The handler is given |
 | --- | --- | --- |
@@ -190,7 +198,8 @@ and read what the page shows then ([acting](testing.md#acting)).
 | a control in its place that cannot be used now | `.isEnabled(false)` | stops there and does nothing |
 | a decoration that never answers | `.ignoresInput(true)` | goes to what is behind it |
 | a layer whose buttons answer and whose empty area does not | `.letsInputThrough(true)` on the layout | goes behind where the layer is empty |
-| the thing gone | `.isVisible(false)`, or an `if` | meets what took its place |
+| hide a view and keep its state | `.isVisible(false)` | goes to the view now in that spot |
+| remove a view and [end its lifetime](composition-and-identity.md#element-lifetime) | leave it out with an `if` | goes to the view now in that spot |
 
 `.isEnabled(false)` on a layout turns off all that is in it, the bar's actions
 and the menu entries declared there included

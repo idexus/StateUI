@@ -2,7 +2,7 @@
 
 # BarElement
 
-What an arrangement declares of the bar while it stands on the visible path: its look.
+Sets the appearance of the bars on the visible pages of a navigation stack, tab view or sidebar.
 
 ```swift
 struct MainPage: View {
@@ -22,8 +22,8 @@ struct MainPage: View {
 
 ## The look of a bar
 
-What goes on a bar, each page says ([Toolbar](../Toolbar.md)). How the bar looks is said once, on what holds the
-pages - a stack, tabs, a sidebar view - so it is the same on all of them:
+Add [toolbar actions](../Toolbar.md) to each page. Set the bar's appearance once on the navigation stack,
+tab view or sidebar view that contains those pages.
 
 ```swift
 struct Shop: View {
@@ -47,32 +47,31 @@ struct Shop: View {
 }
 ```
 
-| Modifier | Says | Unless said |
+| Modifier | Controls | Default |
 | --- | --- | --- |
 | `.barBackground` | a color, a gradient, a blur or glass | the platform's own material |
 | `.barForegroundColor` | the title, the way back and the actions | the platform's color; on a dark ground of yours, light |
 | `.barItemLook` | `.plain`, `.rounded` or `.glass`, of all its items at once: buttons, toggles, menus, a search field | the platform's look. On the Web `.plain`, but on a touch screen glass at a page's foot and in a `Toolbar` |
 | `.barGroupSpacing` | the room between groups of items | the platform's |
 
-Leave them all unsaid unless the bar carries a brand: the platform's own material follows its theme and its next
-look. A color of yours stays the same in the light theme and the dark one, so choose a `.barForegroundColor` with it, or
-give both a dark half.
+The default material follows the system theme. If you choose a background, check that the foreground
+stays legible in both light and dark themes.
 
-A page has a bar at its foot too, `.toolbar(.bottom)`. `.barItemLook` and `.barGroupSpacing` are said of both, and
-`at:` says one ([BottomBarElement](BottomBarElement.md)); the background and the color are the top bar's.
+`.barBackground` and `.barForegroundColor` apply to the top bar. `.barItemLook` and `.barGroupSpacing`
+apply to both bars unless you specify [an edge with `at:`](BottomBarElement.md).
 
-Written on a page's content it does not compile: a page has no bar's look of its own. The nearest arrangement around
-the page that says a value gives it ([the bar's look](../../interface/toolbars-and-menus.md#the-bars-look)). A
-[Toolbar](../Toolbar.md) among views takes the same four, or a `Style<Toolbar>`.
+These modifiers do not compile on an ordinary page view. The nearest enclosing
+[stack, tabs or sidebar](../../interface/toolbars-and-menus.md#the-bars-look) that sets a value supplies it.
+An inline [Toolbar](../Toolbar.md) also accepts all four modifiers or a `Style<Toolbar>`.
 
 ## Where platforms differ
 
-| Modifier | Is followed |
+| Modifier | Platform support |
 | --- | --- |
-| `.barBackground` | everywhere as a color. A blur is Windows', the iPhone's, the iPad's and the Web's, glass the iPhone's and the iPad's; others show a color for it |
-| `.barForegroundColor` | whole on an iPhone, an iPad, Windows, GNOME and the Web. On a Mac by the title alone, and on Android the words of the actions are dark or light by it |
-| `.barItemLook` | all looks on the Web and on a Mac's `Toolbar` in content. On iPhone and iPad a `Toolbar` offers `.plain` and `.glass` |
-| `.barGroupSpacing` | on the Web |
+| `.barBackground` | All platforms support color. iPhone and iPad support blur and glass. Windows and the Web use blur for glass. Mac, Android and GNOME use the material's fallback color. |
+| `.barForegroundColor` | iPhone, iPad, Windows, GNOME and the Web apply the color throughout. A Mac uses it for the title. Android uses it to choose light or dark action text. |
+| `.barItemLook` | The Web supports all looks. An inline `Toolbar` supports all looks on Mac and offers `.plain` and `.glass` on iPhone and iPad. |
+| `.barGroupSpacing` | Web only. |
 
 ## Its members
 

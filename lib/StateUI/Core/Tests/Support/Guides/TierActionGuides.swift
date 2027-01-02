@@ -10,14 +10,8 @@ extension ControlDictionary {
         (ClickElementContract.self, #"""
             ## Choosing it
 
-            A [Button](../Button.md) takes what choosing it does in its initializer, on a page, in a menu and on a bar alike. It
-            is chosen by a click, a tap, its [keys](ShortcutElement.md) or a screen reader, and the one action hears them all:
-
-            ```swift
-            @State var saved = false
-
-            Button(saved ? "Saved" : "Save") { saved = true }
-            ```
+            Give a [Button](../Button.md) its action in the initializer. Tapping the button, using its
+            [keyboard shortcut](ShortcutElement.md) and activating it with a screen reader all run the same action.
 
             `.onClicked` is a [Link](../Link.md)'s, whose choosing opens its address. It hears what else the click means, once
             the address has been handed to the system:
@@ -40,38 +34,36 @@ extension ControlDictionary {
         (PressElementContract.self, #"""
             ## While it is held
 
-            `.onPressed` runs as the press begins and `.onReleased` as it ends, wherever the pointer ends up. They are for what
-            lasts as long as the press: a recording, a preview, a value to save once the hand lets go.
+            Use `.onPressed` to start a preview and `.onReleased` to end it, even if the pointer has moved off the
+            button. Keep the command itself in the button's action.
 
             ```swift
-            @State var level = 0.5
-            @State var saved = 0.5
-            @State var recording = false
-            @State var takes = 0
+            @State var previewing = false
+            @State var applied = false
 
             VStack {
-                Button(recording ? "Recording" : "Hold to record, \(takes) so far") { takes += 1 }
-                    .onPressed { recording = true }
-                    .onReleased { recording = false }
-                Slider($level)
-                    .onReleased { saved = level }
-                Text("Saved \(saved)")
+                Text("Sample").textColor(previewing || applied ? .firebrick : .gray)
+                Button("Apply red") { applied = true }
+                    .onPressed { previewing = true }
+                    .onReleased { previewing = false }
+                Button("Reset") { applied = false }
             }
             .spacing(8)
             ```
 
-            A command belongs in the button's action, which runs only when the press ends on the button: the user who slides
-            away has changed their mind. How it looks while held is `.controlState(.pressed)`, with no handler:
-            `.controlState(.pressed) { $0.opacity(0.7) }`. A press held for its own meaning, on any view, is `.onLongPressed`
-            ([long press](../../interface/gestures.md#long-press)).
+            Hold **Apply red**, drag away and release. The text returns to gray. Press and release on the button
+            and the text stays red until you press **Reset**.
+
+            For a visual change to the button itself, use `.controlState(.pressed) { $0.opacity(0.7) }`.
+            For an action after a delay, use [`.onLongPressed`](../../interface/gestures.md#long-press).
 
             ## Where platforms differ
 
-            - GNOME and Windows do not tell that a slider is held: save in `.onValueChanged`, or a moment after the last
-              change, `.onChanged(level, policy: .cancelPrevious)` with a `Task.sleep` first.
-            - On a bar or in a menu a button has its action alone: with either of these two written on it, it is left out, and the
-              log says so. Its pressed look is the platform's there; in a browser a bar's button takes
-              `.controlState(.pressed)` too.
+            - On Windows and GNOME, sliders do not report presses or releases. Save each user change in
+              `.onValueChanged` or use [`.onChanged` with `debounce:`](../../interface/composition-and-identity.md#waiting-for-a-pause)
+              to save after changes stop.
+            - A menu or toolbar omits a button with `.onPressed` or `.onReleased` and logs the reason.
+              Use the button's action there. On the Web a toolbar button also accepts `.controlState(.pressed)`.
             """#),
 
         (HoverElementContract.self, #"""

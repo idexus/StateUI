@@ -1,6 +1,7 @@
 # Why StateUI is shaped this way
 
-Why write `TextField($name)` to edit a name and `Text(name)` to show it?
+Why can a read-only label take the same binding as a text field?
+Why can a value be 100% while the bar showing it is still halfway there?
 Why do you have to say what a second press of **Save** does while the
 first save is still running?
 These choices make the behavior of a page visible in the Swift code you
@@ -10,8 +11,8 @@ share across platforms. Each has a trade-off.
 | --- | --- |
 | [The screen follows the state](#the-screen-follows-the-state) | nothing on screen to keep in step by hand |
 | [Every control is the platform's own](#every-control-is-the-platforms-own) | an application at home on each platform |
-| [A state is read, or handed over](#a-state-is-read-or-handed-over) | speed you choose where it matters |
-| [A value is where it is going](#a-value-is-where-it-is-going) | movement without code that moves things |
+| [A state is read, or handed over](#a-state-is-read-or-handed-over) | choose which view code runs again as a value changes |
+| [A value is where it is going](#a-value-is-where-it-is-going) | use the destination immediately and follow the motion separately |
 | [One thing is said one way](#one-thing-is-said-one-way) | what you learn once holds in every place |
 | [A mistake shows where it is made](#a-mistake-shows-where-it-is-made) | the compiler, or one clear sentence, instead of silence |
 | [Work that awaits says what happens next](#work-that-awaits-says-what-happens-next) | control over repeated actions and late replies |
@@ -47,17 +48,16 @@ struct Notes: View {
 }
 ```
 
-The user moves the same values: their way back shortens `path`, and a swipe that
-closes the sheet writes `false`. So the state is always what the user sees, and it
-can be kept until the next launch, set by a test, or read by any other view. A
-command to go somewhere is gone the moment it runs, which is why there is no
-router.
+The user changes the same values. Going back shortens `path`, and a swipe
+that closes the sheet sets `adding` to `false`. You can save the navigation
+path for the next launch, set it in a test or read it from another view.
 
 **There is one kind of state.** `@State` owns a value, in a view or in a class of
 yours; `@Binding` borrows it, whole or one field of it. How a state is used says
 what it does, so there is nothing to declare twice and no second kind to learn:
 
 ```swift
+@MainActor
 final class Trip {
     @State var title = "Kraków"
     @State var days = 3.0
@@ -76,8 +76,8 @@ struct TripEditor: View {
 }
 ```
 
-Only what read `days` is built again when it changes. A model from another
-package that is `@Observable` works as it is.
+Only what read `days` is built again when it changes. You can also use an
+existing `@Observable` model by [reading its properties through a binding](state-and-reactivity.md#swift-observation).
 
 One thing is not state: a question. `try await window.confirm("Delete it?")`
 waits for its answer in the handler that needs it, since nothing of it is left to
@@ -127,8 +127,8 @@ platform allows, and an identical figure is a shape or a
 
 ## A state is read, or handed over
 
-Most properties take a value or a state, in one modifier, and the difference is
-the most useful thing to know about speed:
+A volume slider can change many times during a single drag. The label
+below has two possible captions. How often should the stack be built?
 
 ```swift
 struct Player: View {
@@ -141,31 +141,37 @@ struct Player: View {
                 .fill(.steelBlue)
                 .height(8)
                 .scaleX($volume)
-            Text(volume == 0 ? "Muted" : "Playing")
+            Text(volume == 0 ? "Muted" : "Sound on")
         }
     }
 }
 ```
 
-| You write | What happens when it changes |
-| --- | --- |
-| `Text(name)` - you read it | the body that read it is built again, compared, and the difference reaches the screen |
-| `Text($name)` - you hand it over | the platform's control is given the new value; no body is built |
+The slider writes through `$volume` and the rectangle follows the same
+binding. The caption reads `volume` while the stack is built. That one
+read makes StateUI run the closure again as you drag, even when the words
+stay *Sound on*.
 
-Reading is right for anything that changes what is on the page: an `if`, a
-list, words worked out from several states. Handing over is right for what
-follows a finger or a clock. Both may be used for one state, as above.
+Try `Text($volume.convert { $0 == 0 ? "Muted" : "Sound on" })` instead.
+The conversion runs when the volume changes. The stack's content
+stays in place. The caption gets a read-only binding because the
+conversion only goes one way.
 
-*It costs* noticing the `$`. A few values cannot be handed over because the
-library has to work something out first, such as a gradient or an icon, and
-they take the value alone; a selection takes the state alone. The compiler tells
-you which.
+Both layers of reactivity are useful. If muting should remove the
+rectangle from the layout, an `if` that reads `volume` is exactly what
+you want. If only a property changes, a binding can save you the work of
+describing the surrounding views again.
+
+*It costs* knowing where you read a value. Even a small read in a large
+closure can make the whole closure run again. [See how to keep a read
+local](state-and-reactivity.md#selecting-a-reactive-path).
 
 ## A value is where it is going
 
-A state holds the destination, never a value on its way. Writing `open = true` is
-true at once, for every line of yours, while the screen travels there under a law
-you declare beside it:
+A control can show the result of a decision while other parts of the
+screen are still moving. In PackLight, for example, the number tells
+you immediately that your pack is over the limit while the gauge fills.
+The same principle applies to a panel changing width.
 
 ```swift
 struct Panel: View {
@@ -181,13 +187,15 @@ struct Panel: View {
 }
 ```
 
-So your logic never meets a number halfway, a test does not wait for an animation,
-and a user who asks for less motion gets the same application without it. Where the
-value is now, how fast it moves and when it arrives belong to the state's
-channel, `$width.motionChannel`, for the few places that need to know.
+Press **Wider** and `width` is already 240. The motion channel tracks the
+width on screen and its velocity. Another view bound to `$width` can join
+the movement halfway through and follow the same spring. With motion
+disabled, the application makes the same decision and the panel reaches
+240 immediately.
 
-*It costs* one idea to learn. More:
-[Motion and channels](motion-and-channels.md).
+*It costs* choosing which value you need. Use `width` for the destination.
+To position a marker at the moving edge, [sample the channel on each
+frame](motion-and-channels.md#an-engine-that-samples).
 
 ## One thing is said one way
 

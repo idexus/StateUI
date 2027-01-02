@@ -14,17 +14,21 @@ Text("A description long enough to wrap onto a second line, and stop there.")
 
 ## Words
 
-A text shows a `String`, or a state holding one. Handed the state, the words change and no view is built again:
+Use `Text($status)` when you already have the exact string to display. Read `status` when you need to build a
+different string, as in `Text("Sync status: \(status)")`.
 
 ```swift
-@State var status = "Synced"
-let unread = 3
+@State var status = "Offline"
 
 VStack {
-    Text("\(unread) unread")
     Text($status)
+    Button("Connect") { status = "Connected" }
 }
 ```
+
+Press **Connect**. The binding updates the text directly. Change the line to `Text("Sync status: \(status)")`
+and the stack runs its content closure again to build the new string.
+[Choosing how a view updates](../concepts/state-and-reactivity.md#selecting-a-reactive-path) explains the difference.
 
 ## Their look
 
@@ -159,7 +163,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -169,7 +173,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
+Controls a view's size, appearance, transforms, input and accessibility.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -227,7 +231,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 
 ## From [View](tiers/View.md)
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

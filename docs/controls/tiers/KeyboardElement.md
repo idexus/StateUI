@@ -2,22 +2,25 @@
 
 # KeyboardElement
 
-A field the user types into, which hears the keys it takes while it holds the keyboard.
+Reports specific keys pressed while the element has keyboard focus. A text field can use the arrow keys to select a suggestion.
 
 ```swift
 @State var query = ""
-@State var row = 0
+@State var lastKey = "Press an arrow key"
 
-TextField($query)
-    .onKeyPressed([.upArrow, .downArrow]) { press in
-        row += press.key == .upArrow ? -1 : 1
-    }
+VStack {
+    TextField($query)
+        .onKeyPressed([.upArrow, .downArrow]) { press in
+            lastKey = press.key == .upArrow ? "Up" : "Down"
+        }
+    Text($lastKey)
+}
 ```
 
 ## Keys while the user types
 
-A field hears the keys it names while it holds the keyboard. It is for what the arrows do to a list of suggestions,
-and what Escape does to the words:
+Use `.onKeyPressed` to handle specific keys while a field has focus. In this example the arrows move
+through suggestions, Return accepts the highlighted city and Escape clears the text.
 
 ```swift
 struct Lookup: View {
@@ -66,6 +69,9 @@ field takes them first. A `SearchField` written with `.onKeyPressed` is in the p
 field's keys](../../interface/keyboard.md#a-fields-keys) has the rest: what a Japanese or a Chinese input method
 takes, and what an on-screen keyboard sends.
 
+[Split dividers](../SplitDivider.md) also respond to keys. The split handles them automatically.
+Use `divider.isFocused` to draw a focus indicator in your custom divider.
+
 ## Its members
 
 Worn by: [SearchField](../SearchField.md) · [SplitDivider](../SplitDivider.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md)
@@ -76,7 +82,7 @@ How each of them realizes these members is on its own page.
 
 | Member | Written | Contract value | What it is |
 | --- | --- | --- | --- |
-| `keyPressed` | `.onKeyPressed` | `(Key, KeyModifiers)` | A key the field takes (`keysTaken`) was pressed while it held the keyboard - with the keys held with it. |
+| `keyPressed` | `.onKeyPressed` | `(Key, KeyModifiers)` | A key listed in `keysTaken` and the modifiers held when the user pressed it. |
 | `keysTaken` | `.onKeyPressed(_:_:)` | `[Key]` | The keys the element takes as they are pressed, in StateUI's order. |
 
 *Written* is what you write. *Contract value* is what StateUI and the platform hand each other for it, which may be another type than your modifier takes or your handler is given ([reading the table](../README.md#reading-a-members-table)). With nothing under *Written*, there is nothing for you to write: StateUI or the platform says the member itself.

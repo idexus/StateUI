@@ -198,12 +198,12 @@ The scene, the window and the page an application is made of, the arrangements a
 Members many elements share, declared once.
 
 <!-- tiers:begin -->
-- [AutomationElement](tiers/AutomationElement.md) - What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
-- [VisualElement](tiers/VisualElement.md) - What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
-- [View](tiers/View.md) - What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+- [AutomationElement](tiers/AutomationElement.md) - Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
+- [VisualElement](tiers/VisualElement.md) - Controls a view's size, appearance, transforms, input and accessibility.
+- [View](tiers/View.md) - Controls a view's position and margins in its layout.
 - [LayoutElement](tiers/LayoutElement.md) - The layout tier for safe areas, clipping, input, focus and child motion.
 - [StackElement](tiers/StackElement.md) - Placement along a stack's axis and across its wrapped lines.
-- [TextInput](tiers/TextInput.md) - What every field a user types into has: the text's limits and selection, the keyboard it asks for, and the placeholder shown while it is empty.
+- [TextInput](tiers/TextInput.md) - Controls the text length, selection, keyboard and placeholder of an editable text field.
 - [Shape](tiers/Shape.md) - What every drawn shape has: the line along it, how it fits its room, and a transform of its own drawing.
 - [FilledShape](tiers/FilledShape.md) - A shape enclosing an area its fill paints - every shape but a line.
 - [CorneredShape](tiers/CorneredShape.md) - A shape whose outline turns corners - a rectangle, a polygon, a polyline, a path; neither a line nor an ellipse.
@@ -219,13 +219,13 @@ Members many elements share, declared once.
 - [EnabledElement](tiers/EnabledElement.md) - Whether the user's hand reaches an element: a view, a menu, an entry in one, a toolbar's group.
 - [ClickElement](tiers/ClickElement.md) - What a control the user chooses reports: a button, a link, a menu's entry, a toolbar's button.
 - [RangeElement](tiers/RangeElement.md) - What a control choosing a number in a range holds and reports: a slider, a stepper.
-- [SubmitElement](tiers/SubmitElement.md) - What a field the user submits holds and reports: the word its key shows, and the submission.
+- [SubmitElement](tiers/SubmitElement.md) - Handles submission from a text field or search field and sets the label on the keyboard's Return key.
 - [TextFieldElement](tiers/TextFieldElement.md) - What a field of one line holds beside its words, a text field and a search field alike: the button that empties it.
 - [SessionElement](tiers/SessionElement.md) - What a scene and a window report of the user's attention: coming to the front, leaving it, going out of sight.
 - [HoverElement](tiers/HoverElement.md) - What an element the pointer comes over and leaves reports: a view, an item on a bar.
-- [PressElement](tiers/PressElement.md) - What a control held down and let go of reports: a button, a slider, a bar's button.
+- [PressElement](tiers/PressElement.md) - Reports when a press begins and ends.
 - [ControlContentElement](tiers/ControlContentElement.md) - What a control standing an author's views in place of its words and picture has - a button's, a toggle's, a link's.
-- [PresentedElement](tiers/PresentedElement.md) - What a page shown over the one beneath it holds and reports: a sheet, a popover.
+- [PresentedElement](tiers/PresentedElement.md) - Controls whether a sheet or popover is visible.
 - [PopupElement](tiers/PopupElement.md) - What a control whose choices open over the page holds and reports - a picker, a date's and a time's: whether they show, and their opening and closing.
 - [ToggleElement](tiers/ToggleElement.md) - What a control turned on and off holds and reports: a check box, a switch, a menu's and a toolbar's toggle.
 - [ChoiceElement](tiers/ChoiceElement.md) - What one value chosen out of a list holds and reports: a picker's, and a picker's options in a menu.
@@ -242,11 +242,11 @@ Members many elements share, declared once.
 - [ContentModeElement](tiers/ContentModeElement.md) - How what an element draws fills the room it was given: a picture, a shape.
 - [TintElement](tiers/TintElement.md) - A control's one accent color.
 - [LanguageElement](tiers/LanguageElement.md) - The language a branch of the interface is written in: the one a screen reader speaks its words in, and whose rules set them - where they break, how they hyphenate.
-- [KeyboardElement](tiers/KeyboardElement.md) - A field the user types into, which hears the keys it takes while it holds the keyboard.
+- [KeyboardElement](tiers/KeyboardElement.md) - Reports specific keys pressed while the element has keyboard focus.
 - [FocusElement](tiers/FocusElement.md) - An element that takes the keyboard focus itself - a field, a button, a list - and so holds the keyboard.
 - [RefreshElement](tiers/RefreshElement.md) - An element the user pulls to refresh what it shows - a scroller, a list.
-- [BarElement](tiers/BarElement.md) - What an arrangement declares of the bar while it stands on the visible path: its look.
-- [BottomBarElement](tiers/BottomBarElement.md) - What an arrangement declares of the bar at its pages' foot apart from the one at their top: `BarElementContract` is the top's, and a word said of both bars stands in each.
+- [BarElement](tiers/BarElement.md) - Sets the appearance of the bars on the visible pages of a navigation stack, tab view or sidebar.
+- [BottomBarElement](tiers/BottomBarElement.md) - Sets the item appearance and group spacing of the bottom toolbar.
 - [ActionElement](tiers/ActionElement.md) - What an item that acts has - a menu's entry, a toolbar's button: what choosing it does, and how the platform marks it.
 - [ButtonMenuElement](tiers/ButtonMenuElement.md) - What a button that holds a menu has - a button's, a toolbar button's: how its menu opens, and whether the arrow saying so shows.
 - [TextAndIconElement](tiers/TextAndIconElement.md) - What an element showing words and a picture has - a button, a bar's item: which of them show.

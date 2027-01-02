@@ -32,13 +32,13 @@ extension Differ {
     @inline(never)
     func element(_ work: ElementWork) -> (node: RenderedNode, patch: HostPatch) {
         (describesPageRoot, describesPagePlacer) = (false, nil)
-        standing.append(work.id)
+        path.enter(work.id)
 
         // What the element entered - the environments provided, the views, its scene, an inspector's frame - is
         // left once it and its subtree are done.
         defer {
             if work.scoped != nil { identityScopes.removeLast() }
-            standing.removeLast()
+            path.leave()
             scene = work.outerScene
             bodies.removeLast(work.entered)
             scope.removeLast(work.pushed)
@@ -256,7 +256,7 @@ extension Differ {
                     changed: self.changed,
                     written: self.written,
                     everything: describeAll,
-                    place: PathNumber(place: standing))
+                    place: path.number)
 
                 work.frame = built
                 bodies.append(stateful.viewType.name)
@@ -456,7 +456,7 @@ extension Differ {
             changed: changed,
             written: written,
             everything: describeAll,
-            place: PathNumber(place: standing))
+            place: path.number)
     }
 
     /// Whether two elements are alike by their composed views: each one's type and the branch its content root

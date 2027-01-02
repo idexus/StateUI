@@ -337,7 +337,9 @@ property of one label - and never compare it with a stored copy.
 
 The examples are tests too. Every plain `swift` block of `README.md` and
 `docs/`, the design notes aside, is compiled by the Gallery's
-`DocumentationExamplesTests`. A block marked `swift quote` is quoted from a
+`DocumentationExamplesTests` in Swift 6 mode with the application's
+`NonisolatedNonsendingByDefault` and `MemberImportVisibility` settings.
+A block marked `swift quote` is quoted from a
 source or a manifest, and `swift listing <name>` is cut from the Gallery's
 marked code, which `SampleListingsTests` holds.
 

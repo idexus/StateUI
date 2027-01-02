@@ -114,7 +114,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -151,7 +151,7 @@ Whether the user's hand reaches an element: a view, a menu, an entry in one, a t
 
 ## From [SubmitElement](tiers/SubmitElement.md)
 
-What a field the user submits holds and reports: the word its key shows, and the submission.
+Handles submission from a text field or search field and sets the label on the keyboard's Return key.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

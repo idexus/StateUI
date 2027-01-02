@@ -122,7 +122,8 @@ final class DocumentationExamplesTests: XCTestCase {
             lanes.wait()
             DispatchQueue.global().async {
                 defer { lanes.signal(); group.leave() }
-                let output = Self.compile(file, module: module, sdk: sdk, capture: recording != nil)
+                let output = Self.compile(file, module: module, sdk: sdk,
+                                          applicationSettings: true, capture: recording != nil)
                 if let output {
                     failures.add(example.document, example.line, output)
                 }
@@ -285,11 +286,17 @@ final class DocumentationExamplesTests: XCTestCase {
     /// type-check alone never reaches; the compiler's output where it failed - its first `errorLines` errors - nil
     /// where it passed.
     nonisolated static func compile(
-        _ file: URL, module: URL, sdk: String?, warningsAsErrors: Bool = false, errorLines: Int = 6, capture: Bool = false
+        _ file: URL, module: URL, sdk: String?, warningsAsErrors: Bool = false, errorLines: Int = 6,
+        applicationSettings: Bool = false, capture: Bool = false
     ) -> String? {
         let sil = file.deletingPathExtension().appendingPathExtension("sil")
         var arguments = ["-emit-sil", "-o", sil.path, "-parse-as-library", "-I", module.path, file.path]
         if capture { arguments = ["-dump-ast", "-parse-as-library", "-I", module.path, file.path] }
+        // Match the application package. Swift 5 mode accepts models that fail Swift 6 actor isolation.
+        if applicationSettings {
+            arguments += ["-swift-version", "6", "-enable-upcoming-feature", "NonisolatedNonsendingByDefault",
+                          "-enable-upcoming-feature", "MemberImportVisibility"]
+        }
         if warningsAsErrors { arguments.append("-warnings-as-errors") }
         // The host layer's C module stands in its sources, never in a build: named to the compiler as SwiftPM
         // names it to a dependent, or `import StateUITesting` misses it off Apple.
@@ -297,6 +304,12 @@ final class DocumentationExamplesTests: XCTestCase {
         arguments += ["-Xcc", "-fmodule-map-file=\(hostModuleMap.path)"]
         if let sdk { arguments += ["-sdk", sdk] }
         #if os(macOS)
+        if applicationSettings, let sdk {
+            // XCTest's framework and Swift module sit beside the SDKs in the platform's Developer folder.
+            let developer = URL(fileURLWithPath: sdk).deletingLastPathComponent().deletingLastPathComponent()
+            arguments += ["-F", developer.appendingPathComponent("Library/Frameworks").path,
+                          "-I", developer.appendingPathComponent("usr/lib").path]
+        }
         // This Mac at its own version: the compiler's default stands below the library's floor.
         let system = ProcessInfo.processInfo.operatingSystemVersion
         #if arch(arm64)
@@ -305,6 +318,8 @@ final class DocumentationExamplesTests: XCTestCase {
         let architecture = "x86_64"
         #endif
         arguments += ["-target", "\(architecture)-apple-macosx\(system.majorVersion).\(system.minorVersion)"]
+        #elseif os(Windows)
+        if applicationSettings, let modules = xctestModules() { arguments += ["-I", modules.path] }
         #endif
         // XCRUN ON A MAC, THE TOOL ITSELF EVERYWHERE ELSE. There is no
         // `/usr/bin/env` on Windows and Foundation's `Process` resolves
@@ -345,6 +360,19 @@ final class DocumentationExamplesTests: XCTestCase {
             .prefix(errorLines)
             .joined(separator: "\n")
     }
+
+    #if os(Windows)
+    /// The folder of XCTest's Swift module, which stands outside the SDK: in `Library/XCTest-<version>`, beside the
+    /// `SDKs` folder `SDKROOT` points into. SwiftPM names it to a test target, and nobody names it to `swiftc`.
+    nonisolated static func xctestModules() -> URL? {
+        guard let sdk = ProcessInfo.processInfo.environment["SDKROOT"] else { return nil }
+        let library = URL(fileURLWithPath: sdk).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Library")
+        let versions = (try? FileManager.default.contentsOfDirectory(atPath: library.path)) ?? []
+        return versions.filter { $0.hasPrefix("XCTest-") }.max()
+            .map { library.appendingPathComponent("\($0)/usr/lib/swift/windows") }
+    }
+    #endif
 
     /// Where a tool of the toolchain is, by the same PATH a shell would search.
     ///

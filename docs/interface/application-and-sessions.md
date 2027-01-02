@@ -1,12 +1,13 @@
 # Applications and sessions
 
-An application declares its scenes, a scene its windows, and a window shows a
-view. While it runs, each of them has a session: an object a view reads and
-writes, to open a window, to name it, to hear that it left the screen.
+Start with `WindowGroup { MainPage() }` in the application's `body`.
+To share state between several kinds of windows, group them in a `Scene`.
+Use sessions at runtime to open a window, set its title or find out when
+it leaves the screen.
 
 | You want | Write |
 | --- | --- |
-| one kind of window, sharing nothing | [`WindowGroup { … }`](../controls/Application.md) in the application's body |
+| one kind of window, each with its own view state | [`WindowGroup { … }`](../controls/Application.md) in the application's body |
 | windows that share a library, a document | [a `Scene`](#scenes) around them |
 | one more window beside: an inspector, a list of fonts | `Window(.kind)` in [the scene it serves](#window-policy) |
 | a window for each document | [`WindowGroup(.kind) { $id in … }`](#a-window-for-a-value) |
@@ -27,9 +28,10 @@ Application                     ApplicationSession        @Environment(\.applica
         └── a view                      a page has no session: its view says what it is
 ```
 
-A session's properties are state: a body that reads one is built again when it
-changes, and a handler writes to one as to any state. A view always reads the
-session of the window it is in.
+Read a session through `@Environment`. For example, `@Environment(\.window)`
+gives a view its own window's session. Reading `window.phase` during a
+build registers a dependency. Set writable properties such as `window.title`
+in a handler.
 
 What the application's session holds:
 
@@ -48,18 +50,19 @@ What the application's session holds:
 | `clock` | [the time and the time zones](../concepts/dates-and-time.md#host-clock-and-time-zones) |
 | `call`, `tell` | [an act of your own on the platform](extending.md#host-extension-actions) |
 
-A scene's session holds its `phase`, its `windows` and `close()`. A window's
-holds its name, place, size and ground ([Window](../controls/Window.md)), and
-what is asked over it: [questions, files and sharing](asking-the-platform.md).
+A scene's session exposes `phase`, `windows` and `close()`. Use the
+[window session](../controls/Window.md) for the title, position, size and
+background, and for [dialogs, files and sharing](asking-the-platform.md).
 
 Each platform's own program registers the application and starts it
 ([Getting started](../getting-started.md)).
 
 ## Scenes
 
-A scene is a set of windows and the state they share.
-[Scene](../controls/Scene.md) shows the ways to declare a window and whose state
-is whose. Which scene a window belongs in follows from what it shares:
+Put a document selection in a scene when an inspector needs to follow the
+selection in another window. Keep account information in the application
+when even an independent About window needs it. See [Scene](../controls/Scene.md)
+for the different window declarations.
 
 ```swift
 extension WindowKind where Value == Void {
@@ -67,10 +70,12 @@ extension WindowKind where Value == Void {
     static let about = WindowKind("notes.about")
 }
 
+@MainActor
 final class Library {
     @State var selected = "Groceries"
 }
 
+@MainActor
 final class Account {
     @State var name = "Anna"
 }
@@ -132,15 +137,15 @@ struct AboutPage: View {
 }
 ```
 
-- The inspector reads what the notes window chose, so both are in one scene
-  and share its `Library`.
-- About shares nothing with them. Written in the application's body, it is a
-  scene of its own.
-- What every scene shares, `Account`, belongs to the application, and reaches a
-  scene by `.environment(_:)` where the body names it.
-- No window is the main one. A scene opens with its first window and ends with
-  its last, and its state ends with it. There is at most one of it.
-- What a window shows may change; which windows a scene declares may not.
+On a desktop, open **Inspector**, then press **Choose Trip** in the notes
+window. The inspector changes to **About Trip** because both windows share
+the scene's `Library`. The About window has a scene of its own. It receives
+the same `Account` through `.environment(account)` and has no `Library`.
+
+Each scene exists once, from its first open window until its last closes.
+Closing the notes window leaves the scene state alive if the inspector is
+still open. Keep the scene's window declarations fixed and change the
+views they show.
 
 Launch opens a window of the `WindowGroup` with no kind, one in the application.
 Without one, it opens the first window of the first scene that needs no value.
@@ -178,13 +183,22 @@ window hidden so is not closed: it keeps everything in it, and its phase is
 
 ## Opening and closing
 
-The application opens a window by its kind, in the scene declaring it. A session
-closes the window or the scene it is of. On a phone there is one window, so say
-what stands in for the second:
+Declare a `WindowKind` and include a matching window in the application's
+or scene's `body`. The name alone doesn't register a window. This example
+uses a sheet when the platform supports only one window.
 
 ```swift
 extension WindowKind where Value == Int {
     static let note = WindowKind("notes.note")
+}
+
+struct NoteWindows: Application {
+    var body: some Scene {
+        WindowGroup { NoteButton(number: 7) }
+        WindowGroup(.note) { $number in
+            Text("Note \(number)").pageTitle("Note \(number)")
+        }
+    }
 }
 
 struct NoteButton: View {
@@ -195,15 +209,20 @@ struct NoteButton: View {
 
     var body: some View {
         VStack {
-            Button("Open note \(number)", policy: .ignoreWhileRunning) { await openNote() }
+            Button("Open note \(number)", policy: .ignoreWhileRunning, action: openNote)
             Text(status)
         }
         .sheet(isPresented: $inSheet) {
-            Text("Note \(number)").padding(24)
+            VStack {
+                Text("Note \(number)")
+                Button("Done") { inSheet = false }
+            }
+            .padding(24)
         }
     }
 
     private func openNote() async {
+        status = ""
         do {
             try await application.openWindow(.note, value: number)
         } catch WindowError.unsupported {
@@ -217,8 +236,11 @@ struct NoteButton: View {
 }
 ```
 
-An error nobody catches is only written to the log, and the button seems to do
-nothing.
+Press **Open note 7** twice on a desktop, returning to the first window
+between presses. The second press reports that the note is already open.
+On a phone, **Done** closes the sheet. Catch errors when the user needs
+feedback. Otherwise the error goes to the log and the button can appear
+unresponsive.
 
 | Call | Does |
 | --- | --- |
@@ -240,10 +262,9 @@ nothing.
 
 ### Asking before a window closes
 
-A page answers whether its window may close, with `.onWindowCloseRequested`: true
-closes it, false keeps it open with everything in it. [Window](../controls/Window.md)
-shows the ordinary question, "Discard the changes?". It is said of the page, on
-[the view a page shows or on an arrangement](navigation-and-presentation.md#what-a-view-says-of-its-page).
+Use `.onWindowCloseRequested` on [a page's root view or on an arrangement](navigation-and-presentation.md#what-a-view-says-of-its-page).
+Returning `true` lets the close request proceed. Returning `false` keeps the
+window open. [Window](../controls/Window.md) shows a discard confirmation.
 
 Every way of closing asks the same pages:
 
@@ -332,9 +353,17 @@ an address usually becomes a path:
 enum Route: Hashable {
     case note(Int)
 
-    /// The route a link names: `notes://note/7`.
+    /// Accept notes://note/7 and the Web page's #note/7 fragment.
     static func route(for address: String) -> Route? {
-        guard let number = address.split(separator: "/").last.flatMap({ Int($0) }) else { return nil }
+        let route: Substring
+        if address.hasPrefix("notes://") {
+            route = address.dropFirst("notes://".count)
+        } else if let hash = address.firstIndex(of: "#") {
+            route = address[address.index(after: hash)...]
+        } else {
+            return nil
+        }
+        guard route.hasPrefix("note/"), let number = Int(route.dropFirst(5)) else { return nil }
         return .note(number)
     }
 }
@@ -354,6 +383,10 @@ struct NotesPage: View {
     }
 }
 ```
+
+Open `notes://note/7` or add `#note/7` to the page's URL in a browser.
+The path contains a single note. A link ending in `folder/7` leaves the
+current page alone.
 
 The link reaches one window: the one the platform names, else the one the user
 was in last, else the first, of those where a page hears links. Every page and

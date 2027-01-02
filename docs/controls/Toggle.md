@@ -15,19 +15,22 @@ Toggle("I agree to the terms", isOn: $agreed)
 
 ## The setting
 
-A toggle turns a `Bool` over. The words come first and are the control's: a press on them turns it, and a screen reader
-says them:
+Pass a binding to a `Bool`. Press the toggle to change the setting.
 
 ```swift
 @State var wifi = true
 
 VStack {
     Toggle("Wi-Fi", isOn: $wifi)
-    Text(wifi ? "Connected" : "Off")
+    Text(wifi ? "Wi-Fi is on" : "Wi-Fi is off")
 }
 ```
 
-With no words of its own beside a text of yours, name it for a screen reader:
+The toggle writes to `wifi` through `$wifi`. The caption reads `wifi` to choose a message, so the stack
+builds its content again. Remove the caption and the toggle updates directly through the
+[binding](../concepts/state-and-reactivity.md#selecting-a-reactive-path).
+
+If you draw the label separately, give the toggle an accessible name.
 
 ```swift
 @State var wifi = true
@@ -39,7 +42,7 @@ HStack {
 }
 ```
 
-A toggle given a plain value, `Toggle("Wi-Fi", isOn: true)`, shows it and keeps nothing: hear the user with `.onToggled`.
+`Toggle("Wi-Fi", isOn: wifi)` displays the current value. To capture user changes with this form, handle `.onToggled`.
 
 ## The form
 
@@ -95,21 +98,23 @@ Button {
 
 ## Hearing the user
 
-The state is written before `.onToggled` runs, and it hears the user alone: a write of the application's says nothing.
+`.onToggled` runs after a user change updates the binding. Turn on sync, then press **Reset**.
+The toggle turns off and the count stays at one.
 
 ```swift
 @State var sync = false
-@State var turns = 0
+@State var changes = 0
 
-Toggle("Sync", isOn: $sync)
-    .onToggled { on in
-        turns += 1
-        if turns > 3 { sync = !on }
-    }
+VStack {
+    Toggle("Sync", isOn: $sync)
+        .onToggled { _ in changes += 1 }
+    Text("User changes: \(changes)")
+    Button("Reset") { sync = false }
+}
 ```
 
-A handler that puts the value back is followed at once. A setting worked out from another value goes back by the
-conversion's `back:`; without one the toggle shows the value and cannot be turned:
+A handler can restore the previous value immediately. For a setting derived from another value, supply
+`back:` to translate a user change. Without it the toggle is read-only.
 
 ```swift
 @State var limit = 0.0
@@ -161,6 +166,7 @@ struct Drawing: View {
 
 - A Mac's switch keeps the accent color the user chose; its check box takes a tint. Android's switch and toggle button
   take none, its check box does.
+- On Windows, press the switch itself. Its label above the switch does not change the setting.
 - A box, a border and a picture are for `.button` alone: a switch and a check box draw themselves, and the log says what
   was left out.
 
@@ -215,7 +221,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -225,7 +231,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
+Controls a view's size, appearance, transforms, input and accessibility.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -284,7 +290,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 
 ## From [View](tiers/View.md)
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

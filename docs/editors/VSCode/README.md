@@ -1,8 +1,9 @@
 # StateUI for VS Code
 
 The StateUI extension builds, runs, debugs, tests and packages an application
-from the editor. You choose the platform once, in the status bar, and
-completion, F5 and the tests all work as that platform.
+from the editor. Choose an application and host in the status bar. The host
+determines which Swift code the editor checks and where F5 runs the app.
+[Application tests](#tests) run locally in a test window.
 
 | You want to | Do |
 | --- | --- |
@@ -15,15 +16,13 @@ completion, F5 and the tests all work as that platform.
 | find out what the machine lacks | **StateUI: Check Toolchain** |
 | build what you give to others | **StateUI: Package** |
 
-Everything here has a command in the terminal too
-([The commands](../../hosts/README.md#the-commands-on-every-host)).
+You can also [build, run and package from the terminal](../../hosts/README.md#the-commands-on-every-host).
 
 ## Installing
 
-1. Have the `stateui` tool on the search path
-   ([Getting started](../../getting-started.md)). The extension works through
-   it. A tool that stands elsewhere is named in the setting
-   `stateui.cliPath`.
+1. Install the [`stateui` tool](../../getting-started.md) and add it to
+   your `PATH`. If VS Code can't find it, set `stateui.cliPath` to the
+   executable's full path.
 2. Install Node.js 20 or newer, which builds the extension.
 3. In the StateUI checkout, run:
 
@@ -32,8 +31,9 @@ Everything here has a command in the terminal too
    ```
 
    It builds the extension and has VS Code install it, with the **Swift**
-   extension it needs. Where VS Code's `code` command is not on the path, name
-   it with `--editor-path`.
+   extension it needs. If VS Code's `code` command is missing from `PATH`,
+   pass its full path with `--editor-path`. Reload any open VS Code windows
+   to activate the installed version.
 4. Install the **LLDB DAP** extension, which debugs Swift.
 5. Run **StateUI: Check Toolchain**. It says what else the platforms you build
    for need; each platform's page lists it too: [AppKit](../../hosts/appkit.md#requirements),
@@ -80,7 +80,7 @@ this machine can run:
 | a Mac | AppKit, UIKit, Android, Web; GTK and WinUI in a [guest](../../hosts/every-host-from-a-mac.md) |
 | Windows | WinUI |
 | Linux | GTK, Web |
-| any of them | what a [machine paired](../../hosts/another-machine.md) with the project runs |
+| any of them | desktop applications on a [paired machine](../../hosts/another-machine.md) |
 
 **The editor works as the host chosen.** With AppKit chosen, code under
 `#if APPKIT` is completed and checked, and code under `#if GTK` is not, so
@@ -115,10 +115,13 @@ is gone. What an iPhone needs before it runs your build is on
 
 ## The machine
 
-**StateUI: Select Machine** offers the machines that run the host chosen where
-this one does not: a Mac's Parallels guests, and the machines
-[paired with the project](../../hosts/another-machine.md). F5, Package and
-Check Toolchain then work there, and a package is brought back here.
+When the selected desktop host runs on another machine, choose it with
+**StateUI: Select Machine**. For example, on a Mac you can select WinUI,
+then a Windows guest or a paired Windows PC. F5, Package and Check Toolchain
+use that machine. Package copies the result back to your computer.
+
+To run on a phone, simulator, emulator or browser connected to another
+machine, use [`--machine` and `--device` in the terminal](../../hosts/another-machine.md#a-device-of-another-machine).
 
 On a machine paired, StateUI: Debug holds the application for the debugger, and
 a breakpoint in the sources you have here stops it. In a guest that is not
@@ -145,10 +148,11 @@ It is chosen at once, so F5 runs it.
 
 ## A project group
 
-An application of your own lives outside the StateUI checkout, in a project
-group: a folder of applications and the StateUI they build with. **StateUI:
-New Project Group** asks where to make it, its name, its first application's
-name, and which StateUI to use:
+You can open a standalone application directly. To keep several
+applications together outside the StateUI checkout, use a project group.
+The command line calls this a [workspace](../../getting-started.md#several-applications).
+**StateUI: New Project Group** asks for a location, a group name, the
+first application's name and the StateUI version to use.
 
 - **A release from GitHub**, cloned into the group's `StateUI/`;
 - **The local checkout**, the one open here, the one `stateui.checkout` names,
@@ -160,11 +164,12 @@ MyApps/
   .gitignore
   .vscode/                StateUI: Debug and StateUI: Release
   StateUI/                the release, left out of git; absent with a local checkout
-  Notes/                  the first application; its Package.swift names ../StateUI
+  Notes/                  the first application, with its own stateui.json
 ```
 
-Somebody who clones the group gets its StateUI back with one command, and the
-same command moves every application to another release:
+After cloning a group that uses a release, run this command from the
+group root with the release the team chose. Naming a different release
+changes it for every application in the group.
 
 ```bash
 stateui project library --release <release>
@@ -219,13 +224,20 @@ has comes after this one's. `stateui doctor` prints the same in a terminal.
 | `stateui.checkout` | the local checkout a new project group builds with |
 | `stateui.minimumRelease` | the oldest release a new project group offers, `0.9.0` at the least |
 
-The launches stand in `.vscode/launch.json`, or are picked from Run and Debug
-with no such file. `"application"` runs one application whatever is chosen:
+You can choose a launch from Run and Debug without a file. To save your
+choices, use `.vscode/launch.json`. The first two configurations below use
+the application selected in the status bar. The third always runs Notes
+in a group that includes it.
 
 ```json
-{ "name": "StateUI: Debug", "type": "stateui", "request": "launch", "configuration": "debug" },
-{ "name": "StateUI: Release", "type": "stateui", "request": "launch", "configuration": "release" },
-{ "name": "Notes", "type": "stateui", "request": "launch", "configuration": "debug", "application": "Notes" }
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "StateUI: Debug", "type": "stateui", "request": "launch", "configuration": "debug" },
+    { "name": "StateUI: Release", "type": "stateui", "request": "launch", "configuration": "release" },
+    { "name": "Notes", "type": "stateui", "request": "launch", "configuration": "debug", "application": "Notes" }
+  ]
+}
 ```
 
 ## When something goes wrong

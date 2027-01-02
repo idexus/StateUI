@@ -2,7 +2,7 @@
 
 # TextInput
 
-What every field a user types into has: the text's limits and selection, the keyboard it asks for, and the placeholder shown while it is empty.
+Controls the text length, selection, keyboard and placeholder of an editable text field.
 
 ```swift
 @State var email = ""

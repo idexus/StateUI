@@ -55,7 +55,7 @@ FoundationProbeSample.swift f5c3f55d8f14de6d
 GateSample.swift 5582305f237e13ad
 GeometryReaderSample.swift 73218d7ceba99c84
 GridSample.swift da3155c376a02530
-HTTPRequestSample.swift 880650ee1940e89d
+HTTPRequestSample.swift 82b1a4a131cdc94e
 HandMovesStateSample.swift bfc257b8a90cd996
 HandOnViewSample.swift b318f9469283d986
 HomeScreenSample.swift e22cff32e1f2e533

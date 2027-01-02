@@ -1,8 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A page the platform presents over the window in its native sheet while a state says so, declared by the view
-/// presenting it: its child is the page, there while it shows.
+/// Presents a page in a sheet while its binding is `true`. Attach the sheet to the view that presents it.
 public enum SheetContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Sheet"

@@ -12,6 +12,10 @@
 
 ## The first screen
 
+Start with `Root`. It owns the language choice and provides it to the
+inbox. The picker writes through `localization.$language`. The two text
+views read the translated resources and the current count.
+
 ```swift
 enum AppLanguage: LanguageTag, CaseIterable {
     case english = "en", polish = "pl"
@@ -71,9 +75,13 @@ struct Root: View {
 }
 ```
 
-Pick *Polski* and both lines turn, the count kept. Forget a word in one language, or
-a language in one part, and it does not compile. Forget `.environment(localization)`
-and the page stops at once, naming what nobody gave.
+Select **English**, then **Polski**. **Inbox** and **3 letters** become
+**Odebrane** and **3 listy**. Press **+** twice for **5 listów** and switch
+back to English. The count stays at five.
+
+The compiler checks that every language supplies every required resource.
+If you forget `.environment(localization)`, the lookup fails at runtime
+and the diagnostic names the missing type.
 
 ## What it chooses
 

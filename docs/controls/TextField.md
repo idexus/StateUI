@@ -16,7 +16,7 @@ TextField($name)
 
 ## The text
 
-A field edits a `String` in one line. The state always holds what the field shows:
+Pass a binding to edit a single line of text. `TextField($name)` displays `name` and writes each edit back to it.
 
 ```swift
 @State var name = ""
@@ -29,8 +29,12 @@ VStack {
 }
 ```
 
-The placeholder shows while the field is empty and is no label: name the field in words beside it, or for a screen
-reader alone as here. `.maximumLength(40)` stops the typing there.
+Type your name. The greeting reads `name`, so the stack runs its content closure again for each edit.
+For a plain preview, replace the greeting with `Text($name)`. Both controls then update through the
+[binding](../concepts/state-and-reactivity.md#selecting-a-reactive-path) without rebuilding the stack.
+
+The placeholder disappears as soon as you type. Give the field a visible label or an `.accessibilityLabel`
+for screen readers. Use `.maximumLength(40)` to limit input to 40 characters.
 
 ## What it is for
 
@@ -78,28 +82,29 @@ VStack {
         .placeholder("City")
         .submitLabel(.send)
         .onSubmitted { sent = true }
+    Text(sent ? "Sent" : "Ready to send")
 }
 .spacing(8)
 ```
 
 ## Hearing the user
 
-`.onTextChanged` hears each change the user makes, after the state is written. To work when they pause, follow the state
-and let a new change end the earlier run:
+`.onTextChanged` runs after each user edit updates the binding. Assigning a value in your code updates the
+field without calling this handler.
 
 ```swift
-@State var query = ""
-@State var found = ""
+@State var title = "Draft"
+@State var edits = 0
 
 VStack {
-    TextField($query).placeholder("Search")
-    Text(found)
-}
-.onChanged(query, policy: .cancelPrevious) {
-    try await Task.sleep(for: .milliseconds(300))
-    found = query.isEmpty ? "" : "Results for \(query)"
+    TextField($title).onTextChanged { _ in edits += 1 }
+    Text("Edits: \(edits)")
+    Button("Reset") { title = "Draft" }
 }
 ```
+
+Type a letter, then press **Reset**. Only typing increments the count. To include changes from your code,
+[watch the value with `.onChanged`](../interface/composition-and-identity.md#reacting-to-a-changed-value).
 
 ## The keyboard and the caret
 
@@ -207,7 +212,7 @@ How far each platform takes them:
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
-What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
+Gives a view, menu entry, toolbar item or page arrangement an identifier for tests and UI automation.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -217,7 +222,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
+Controls a view's size, appearance, transforms, input and accessibility.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -275,7 +280,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 
 ## From [View](tiers/View.md)
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -357,7 +362,7 @@ What every view a layout positions has: where it sits in its layout, the space k
 
 ## From [TextInput](tiers/TextInput.md)
 
-What every field a user types into has: the text's limits and selection, the keyboard it asks for, and the placeholder shown while it is empty.
+Controls the text length, selection, keyboard and placeholder of an editable text field.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -434,7 +439,7 @@ Whether the user's hand reaches an element: a view, a menu, an entry in one, a t
 
 ## From [SubmitElement](tiers/SubmitElement.md)
 
-What a field the user submits holds and reports: the word its key shows, and the submission.
+Handles submission from a text field or search field and sets the label on the keyboard's Return key.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
@@ -525,7 +530,7 @@ The language a branch of the interface is written in: the one a screen reader sp
 
 ## From [KeyboardElement](tiers/KeyboardElement.md)
 
-A field the user types into, which hears the keys it takes while it holds the keyboard.
+Reports specific keys pressed while the element has keyboard focus.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

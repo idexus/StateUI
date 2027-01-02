@@ -6,12 +6,15 @@ machines of its own, guests of Parallels Desktop. The application stays on the
 Mac. The `stateui` tool copies it to the guest, builds it there, and opens it on
 the guest's desktop.
 
+Run these commands on the Mac in your application's folder, beside
+`stateui.json`. Replace `Ubuntu` and `Windows 11` with the names of your guests.
+
 | You want to | Write |
 | --- | --- |
 | see the guests | `stateui devices --host gtk`, `--host winui` |
 | see what a guest lacks | `stateui doctor --host gtk --device Ubuntu` |
-| run in one | `stateui run --project apps/Notes --host gtk --device Ubuntu` |
-| have the package back on the Mac | `stateui package --project apps/Notes --host winui --device "Windows 11"` |
+| run in one | `stateui run --host gtk --device Ubuntu` |
+| bring the package back to the Mac | `stateui package --host winui --device "Windows 11"` |
 | debug in one | [pair it first](#debugging-in-a-guest) |
 
 A machine of your network, not a guest, is reached another way:
@@ -36,14 +39,13 @@ A machine of your network, not a guest, is reached another way:
 - **In the guest, what its host needs**: [GTK](gtk.md#requirements) or
   [WinUI](winui.md#requirements).
 
-`stateui doctor --host gtk --device Ubuntu` checks each of these in turn, on
-the Mac and in the guest, and says what to do for what is missing. It changes
-nothing.
+`stateui doctor --host gtk --device Ubuntu` checks the Mac and tells you
+what to install. Start the guest and sign in to check its tools too.
 
 ## Running and packaging
 
 ```bash
-stateui run --project apps/Notes --host gtk --device Ubuntu
+stateui run --host gtk --device Ubuntu
 ```
 
 A guest that is suspended or stopped is started first. What the application
@@ -51,8 +53,8 @@ prints shows in the Mac's terminal, and Ctrl+C stops it in the guest. Choose
 the host and the guest once, and a run takes them when it names none:
 
 ```bash
-stateui settings --project apps/Notes --host winui --device "Windows 11"
-stateui run --project apps/Notes
+stateui settings --host winui --device "Windows 11"
+stateui run
 ```
 
 A package is built in the guest and brought to the Mac, into
@@ -66,15 +68,15 @@ A package is built in the guest and brought to the Mac, into
 
 ## Debugging in a guest
 
-A guest paired with the project holds the application for the debugger, a
-breakpoint in the Mac's sources stopping it. In a guest that is not paired the
-debug build runs without one, and says so. Pair it once:
+Pair the guest with your project to stop at breakpoints in the source files
+on your Mac. Until you pair it, F5 runs a debug build without attaching
+a debugger. Run this command once in your application folder.
 
 ```bash
 stateui guest pair --device "Windows 11"
 ```
 
-From then on it is reached as any [machine paired](another-machine.md) is.
+You can now [debug on the paired machine](another-machine.md#running-there).
 
 ## In VS Code
 

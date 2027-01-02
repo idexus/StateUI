@@ -1,9 +1,8 @@
 # Panels
 
-A desktop window often holds several panels: files beside an editor, its output
-below. [SplitView](../controls/SplitView.md) is the row or the column of them,
-and its page has how long each panel is, how the user's sizes are kept and how
-a panel is hidden. This page is about a whole window made of them.
+Use [`SplitView`](../controls/SplitView.md) when the user should be able
+to drag a divider between panels. Nest one split inside another for an
+editor with a file list to its left and output below.
 
 | You want | Write |
 | --- | --- |
@@ -16,8 +15,9 @@ a panel is hidden. This page is about a whole window made of them.
 
 ## A window of panels
 
-A split may go in a panel of another. Each has a state of its own for its
-sizes, and each panel an `.id` to be known by:
+Give each split its own `SplitViewLayout` and each panel a stable `.id`.
+Here `columns` tracks the file list and workspace. Inside the workspace,
+`rows` tracks the editor and output.
 
 ```swift
 import StateUI
@@ -31,7 +31,10 @@ struct Workbench: View {
     @State(sceneKey: .workbenchColumns) private var columns = SplitViewLayout()
     @State(sceneKey: .workbenchRows) private var rows = SplitViewLayout()
     @State private var open = "Notes"
-    @State private var text = "# Notes"
+    @State private var notes = "# Notes"
+    @State private var plan = "# Trip plan"
+
+    private var draft: Binding<String> { open == "Notes" ? $notes : $plan }
 
     var body: some View {
         SplitView(.horizontal, layout: $columns) {
@@ -46,11 +49,11 @@ struct Workbench: View {
             .id("files")
 
             SplitView(.vertical, layout: $rows) {
-                TextEditor($text)
+                TextEditor(draft)
                     .minimumHeight(80)
                     .splitLength(.proportional(3))
                     .id("editor")
-                ScrollView { Text("\(open): \(text.count) characters") }
+                ScrollView { Text("\(open): \(draft.wrappedValue.count) characters") }
                     .minimumHeight(40)
                     .id("output")
             }
@@ -63,15 +66,20 @@ struct Workbench: View {
 }
 ```
 
-Give every panel a least size it can be used at. A divider gives room to one
-neighbor and takes it from the other, never past those sizes, and the other
-panels stay as they are. When the window is smaller than all of them together,
-the whole split scrolls.
+Edit **Notes**, switch to **Plan**, then return to **Notes**. Each draft
+keeps its text for the lifetime of the view. Drag either divider to change
+the sizes of its two neighbors. When the window is too small to fit their
+minimum sizes the split scrolls.
+
+The two `sceneKey:` declarations let windows in the same scene share
+panel sizes and restore them at the next launch. For independent sizes
+in each window, use plain `@State` in its view as below.
 
 ## A panel with its own bar
 
-`.toolbar` says the page's actions. A [`Toolbar`](../controls/Toolbar.md) in a
-panel says that panel's:
+Use `.toolbar` for actions on the page's bar. Place a
+[`Toolbar`](../controls/Toolbar.md) inside a panel for actions that belong
+to that panel.
 
 ```swift
 import StateUI
@@ -109,9 +117,9 @@ and *Reset sizes*, on the page's own bar, gives the editor its two shares back.
 
 ## The panel the user works in
 
-`.onFocusWithinChanged` tells a panel that the keyboard came into it, or left:
-once, however many fields it holds. Remember the last one entered, and a
-command on the page's bar knows what it is about:
+`.onFocusWithinChanged` reports focus entering or leaving a panel.
+Moving between two fields inside the panel doesn't change that state.
+Remember the last panel that gained focus so a toolbar action can use it.
 
 ```swift
 struct TwoNotes: View {
@@ -148,9 +156,9 @@ Dragging a divider leaves the keyboard where it was.
 
 ## In a narrow window
 
-Turn the split on its side, and drop a panel while a phone's keyboard takes
-half of the screen. Each axis keeps its own sizes, so the user finds theirs
-again when the window widens:
+Below 600 points, stack the panels vertically. Hide the preview while
+the on-screen keyboard is visible in that narrow layout. Both axes keep
+their sizes in the same `SplitViewLayout`.
 
 ```swift
 struct EditorAndPreview: View {
@@ -216,7 +224,7 @@ with the one to show, and is `nil` where the panel cannot take it:
 
 | `declared:` | `value:` may be |
 | --- | --- |
-| `.fill`, `.proportional(2)` | another `.proportional`; 0 folds the panel to its `.minimumWidth`, and to nothing where it has none |
+| `.fill`, `.proportional(2)` | another `.proportional`. A share of 0 shrinks the panel to its minimum width in a row or minimum height in a column, otherwise to zero. |
 | `.automatic` | `.fixed` points, or a `.proportional` share |
 | `.fixed(200)` | nothing: a fixed panel stays as it is |
 

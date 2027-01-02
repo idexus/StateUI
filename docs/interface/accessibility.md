@@ -1,8 +1,8 @@
 # Accessibility
 
-Every control is the platform's own, so a screen reader names it, says its value
-and presses it with nothing written: a button is called by its words, a toggle
-by its label. Write a word where the screen says something only the eye can see:
+Start with the control's own label. A screen reader can use the title
+of a button even when the button displays only its icon. Add an accessible
+name or action when an image, gesture or custom layout conveys more.
 
 | The screen has | Write |
 | --- | --- |
@@ -15,17 +15,28 @@ by its label. Write a word where the screen says something only the eye can see:
 | a change nothing on screen has the focus of | [`application.announce(…)`](#saying-what-changed) |
 | motion | `device.accessibility.reducesMotion`, which the platform's own movements follow by themselves |
 
-`accessibilityIdentifier` is no word for a user: it is the name a test finds the
-view by ([Testing an application](testing.md)).
+Use [`accessibilityIdentifier`](testing.md#finding-a-view) to find a view
+in a test. A screen reader uses its accessible label.
 
 ## A label, a hint, a heading
 
 ```swift
-Text("Order total")
-    .accessibilityLabel("Order total: 42 euros")
-    .accessibilityHint("Updates after the cart changes")
-    .accessibilityHeading(.h1)
-    .accessibilityIdentifier("checkout.total")
+@State var reviewing = false
+
+VStack {
+    Text("Order total: €42")
+        .accessibilityLabel("Order total: 42 euros")
+        .accessibilityHeading(.h1)
+        .accessibilityIdentifier("checkout.total")
+    Button("Review") { reviewing = true }
+        .accessibilityHint("Opens the order details")
+        .sheet(isPresented: $reviewing) {
+            VStack {
+                Text("Two tickets at €21 each")
+                Button("Done") { reviewing = false }
+            }
+        }
+}
 ```
 
 `accessibilityLabel` states what the element is, `accessibilityHint` explains the
@@ -70,8 +81,11 @@ on a layout. VoiceOver and TalkBack offer the actions and the steps; the
 platform matrix says where the other readers do. The kinds are those every platform's screen reader names alike:
 `.button`, `.toggle`, `.adjustable`, `.link`, `.image` and `.text`.
 
-`accessibilityIdentifier` is an external stable identifier for UI automation. It is not
-the tree's `.id`, and assigning one does not change StateUI identity. A view, a
+With a screen reader, adjust the rating and listen for the new value.
+Choose **Clear** and check that the value returns to zero.
+
+Assigning an `accessibilityIdentifier` leaves the view's [identity](composition-and-identity.md#identity-which-view-goes-on)
+unchanged. A view, a
 menu's entry, a bar's item and a page arrangement take one; a run of text and a
 style do not, as automation never meets a run and a style dresses many controls.
 

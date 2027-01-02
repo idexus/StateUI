@@ -2,7 +2,7 @@
 
 # View
 
-What every view a layout positions has: where it sits in its layout, the space kept around it, and the gestures, drags and frame reports it answers.
+Controls a view's position and margins in its layout. Also handles gestures, dragging and frame reports.
 
 ```swift
 @State var taps = 0

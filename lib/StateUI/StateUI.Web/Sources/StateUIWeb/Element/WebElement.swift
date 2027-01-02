@@ -213,15 +213,11 @@ final class WebElement: NativeElement {
     var keepsClosingSheets: Bool { element.type == .window }
 
     /// A navigation stack draws its own pages: on a page as narrow as a phone's one popped slides out at the trailing
-    /// edge as a phone's own stack moves it, and on a wider one it fades as the page under it returns.
+    /// edge as a phone's own stack moves it, and on a wider one it goes at once as the page under it returns.
     /// Design: docs/design/platforms/web/pages.md#a-stack
     var poppedPageExit: (effect: HostTransitionEffect, law: MotionLaw)? {
-        guard view is WebNavigationStackView else { return nil }
+        guard view is WebNavigationStackView, WebRelay.narrowPage else { return nil }
         var effect = HostTransitionEffect()
-        guard WebRelay.narrowPage else {
-            effect.opacity = 0
-            return (effect, .eased(.milliseconds(220)))
-        }
         effect.outside = element.layoutDirection == .rightToLeft ? .left : .right
         return (effect, .eased(.milliseconds(350)))
     }

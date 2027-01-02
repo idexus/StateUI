@@ -2,7 +2,7 @@
 
 # BottomBarElement
 
-What an arrangement declares of the bar at its pages' foot apart from the one at their top: `BarElementContract` is the top's, and a word said of both bars stands in each.
+Sets the item appearance and group spacing of the bottom toolbar. Use `at: .bottom` to override a setting that applies to both bars.
 
 ```swift
 struct Files: View {
@@ -11,7 +11,7 @@ struct Files: View {
     var body: some View {
         NavigationStack($path) {
             Text("Files")
-                .toolbar(.bottom) { Button("Print") {} }
+                .toolbar(.bottom) { Button("Open file 1") { path.append(1) } }
         } destination: { file in
             Text("File \(file)")
         }
@@ -21,45 +21,41 @@ struct Files: View {
 }
 ```
 
-## One bar of the two
+## Styling the bottom bar
 
-A page has a bar at its top and, with `.toolbar(.bottom)`, one at its foot. A [bar's look](BarElement.md) is said of
-both, and `at:` says it of one:
+Add actions with `.toolbar(.bottom)`. On the Web, use `at: .bottom` to give them a different
+[appearance](BarElement.md) from the actions at the top.
 
 ```swift
-struct Files: View {
-    @State private var path: [Int] = []
+@State var path: [Int] = []
 
-    var body: some View {
-        NavigationStack($path) {
-            Button("Open file 1") { path.append(1) }
-                .pageTitle("Files")
-                .toolbar { Button("Share") {} }
-                .toolbar(.bottom) { Button("Print") {} }
-        } destination: { file in
-            Text("File \(file)").pageTitle("File \(file)")
-        }
-        .barItemLook(.plain)
-        .barItemLook(.glass, at: .bottom)
-    }
+NavigationStack($path) {
+    Text("Choose a file")
+        .toolbar { Button("Open first") { path.append(1) } }
+        .toolbar(.bottom) { Button("Open last") { path.append(10) } }
+} destination: { file in
+    Text("File \(file)")
 }
+.barItemLook(.plain)
+.barItemLook(.glass, at: .bottom)
 ```
 
 | You want | Write |
 | --- | --- |
 | both bars alike | `.barItemLook(.plain)` |
-| the foot apart | `.barItemLook(.glass, at: .bottom)` after it |
+| glass on the bottom bar | `.barItemLook(.glass, at: .bottom)` after it |
 | the top alone | `.barItemLook(.glass, at: .top)` |
-| the groups at the foot further apart | `.barGroupSpacing(16, at: .bottom)` |
+| more space between groups at the bottom | `.barGroupSpacing(16, at: .bottom)` |
 
-Of two words said of one bar the later stands, so write the one with no edge first: after it, it is both bars' again.
-Another arrangement inside this one says each bar's anew, and a bar it says nothing of keeps this one's.
+The last modifier for each bar wins. Set the shared look first, then override one edge.
+Nested stacks, tabs and sidebars inherit the settings they leave unspecified.
 
-A `Toolbar` among views is one bar: `at:` does not compile there.
+An inline `Toolbar` is a single bar. Omit `at:` there or the code will not compile.
 
 ## Where platforms differ
 
-The Web follows it. The other platforms' bars keep their own look and room, at the top and at the foot.
+On the Web, **Open first** looks plain and **Open last** uses glass. The other platforms use
+their own appearance and spacing for both bars.
 
 ## Its members
 

@@ -1,10 +1,10 @@
 # Hosts
 
-A host shows your application with one platform's own controls. The interface
-is written once, in the application's `Sources`. What differs from one
-platform to the next is what the machine needs, how the application is run and
-packaged, and the few places where the platform behaves in its own way. Each
-page here says that for one platform.
+Write your views in `Sources/`. A **host** turns them into controls on one
+platform. For example, the same `Button` becomes an `NSButton` on macOS, a
+`UIButton` on iOS and a `<button>` in a browser. Each platform has a small
+Swift package in `Platforms/` that starts your application with that host.
+We call this package the **head**. `stateui new` creates it for you.
 
 | Platform | Page | Built on | A second window |
 | --- | --- | --- | --- |
@@ -20,39 +20,47 @@ page here says that for one platform.
 | run the application on one platform | that platform's page, from the top |
 | build for Windows or Linux with a Mac alone | [Every host from one Mac](every-host-from-a-mac.md) |
 | build on another computer of your network, or use a phone attached to it | [Working on another machine](another-machine.md) |
-| do all of it from the editor | [StateUI for VS Code](../editors/VSCode/README.md) |
+| build and debug from the editor | [StateUI for VS Code](../editors/VSCode/README.md) |
 | show a native control StateUI does not have | [Extending StateUI](../interface/extending.md) for its Swift half, then [a control of your own](#a-control-an-act-and-an-event-of-your-own) and the platform's page |
 | know whether a platform has a control, a property or an event | the [control dictionary](../controls/README.md), or [the platforms side by side](../platform-contract.md) |
 
 ## The commands, on every host
 
-One tool does the work, with the same words everywhere. `<host>` is `appkit`,
-`uikit`, `android`, `winui`, `gtk` or `web`.
-
-**`--project` names the application's folder, and is left out inside it.** These
-pages write `--project apps/Notes`, for an application of a [workspace](../editors/VSCode/README.md)
-that holds several under `apps/`. In the folder [Getting
-started](../getting-started.md) made, `stateui run --host <host>` is the whole
-command. `apps/HelloWorld` and `apps/Gallery` are in the StateUI checkout.
+Run these commands **in the application's folder**, beside `stateui.json`.
+Replace `<host>` with `appkit`, `uikit`, `android`, `winui`, `gtk` or `web`.
 
 | You want to | Write |
 | --- | --- |
 | see what the machine lacks | `stateui doctor --host <host>` |
 | list the devices, simulators, browsers or guests | `stateui devices --host <host>` |
-| run the application, its output in the terminal | `stateui run --project apps/Notes --host <host>` |
+| run the application | `stateui run --host <host>` |
 | run it on one device | add `--device "<name>"` |
 | run the optimized build | add `--configuration release` |
-| hold it for a debugger | add `--debugger`; [AppKit](appkit.md#debugging) needs none |
-| build it and start nothing | `stateui build --project apps/Notes --host <host>` |
-| build what you give to others | `stateui package --project apps/Notes --host <host>` |
-| choose the host and the device once | `stateui settings --project apps/Notes --host <host> --device "<name>"` |
+| prepare a debug run | add `--debugger` where supported. On [AppKit](appkit.md#debugging), start the program in LLDB. |
+| build without starting the application | `stateui build --host <host>` |
+| build a release for distribution | `stateui package --host <host>` |
+| remember a host and device | `stateui settings --host <host> --device "<name>"` |
 
-- **Ctrl+C ends a run**, and the application with it.
+From another folder, give `run`, `build`, `package` or `settings` the path
+to your application with `--project`. Here are three ways to run an app
+with the [Web host](web.md#requirements).
+
+| Working directory | Command |
+| --- | --- |
+| The application you [created](../getting-started.md#2-make-an-application) | `stateui run --host web` |
+| The root of a [workspace](../getting-started.md#several-applications) with a `Notes/` application | `stateui run --project Notes --host web` |
+| The root of the StateUI checkout | `stateui run --project apps/HelloWorld --host web` |
+
+Choose a host the application includes in `Platforms/`. In the StateUI
+checkout, HelloWorld has all six heads. The [Notes sample](../../apps/Notes/README.md)
+has only AppKit.
+
+- **Ctrl+C stops the running application** or, on the Web, the local server.
 - **A build that fails publishes nothing**, so an older build never runs in
   its place.
-- **A package** is laid in `artifacts/<application>/<platform>` of the
-  application's workspace, made anew each time; `--output` names another
-  folder. In VS Code, **StateUI: Package** does the same.
+- **A package** goes into `artifacts/<application>/<platform>` under the
+  workspace root or the standalone application's folder. Each run replaces
+  the previous package there. Use `--output` to choose another folder.
 - **Two builds may run at once.** Each holds the folder it writes, and a
   second build of the same application for the same host waits for the first.
 - **Every `STATEUI_` variable of the shell reaches the application**, on a
@@ -67,17 +75,17 @@ command. `apps/HelloWorld` and `apps/Gallery` are in the StateUI checkout.
 | the interface, its state, its styles | `Sources/`, for every platform |
 | a few lines only one platform needs | the same sources, under `#if APPKIT`, `#if UIKIT`, `#if ANDROID`, `#if WINUI`, `#if GTK` or `#if WEB` |
 | the code that starts the application there | the head, `Platforms/<Host>` |
-| a native control, an act or an event of your own | `Platforms/<Host>/Host`, beside the head's `main.swift` |
+| a native control, an act or an event of your own | `Platforms/<Host>/Host/`, beside `main.swift`. On [Android](android.md#controls-acts-and-events-registered-in-swift), put Swift files in `Platforms/Android/Swift/Host/` and Java views in `Platforms/Android/Java/`. |
 | what the platform asks to be told: a permission, a link's scheme | the platform's own file in `Platforms/<Host>` |
 | the application's name, identifier, version and build | `stateui.json`, once for all |
 | pictures | `Resources/Images` ([Image](../controls/Image.md#which-picture)) |
 | the icon | `Resources/AppIcon` |
 
-A head is a Swift package of its own. It builds the application with the
-trait of its host, which is what turns `#if APPKIT` on, so no other build ever
-compiles those lines. A file in the head's folder that is not its Swift - an
-`Info.plist`, a `link-schemes`, a `Page` folder - is named in its target's
-`exclude`:
+Each head enables a Swift package trait for its host. For example, the
+AppKit head enables the `AppKit` trait, so code under `#if APPKIT` compiles
+only for macOS. If the Swift target includes other files such as an
+`Info.plist`, a `link-schemes` file or a `Page` folder, list them in
+`exclude` as the Gallery's GTK head does here.
 
 ```swift quote
 path: ".", exclude: ["Package.swift", "OpenGL", "link-schemes"],

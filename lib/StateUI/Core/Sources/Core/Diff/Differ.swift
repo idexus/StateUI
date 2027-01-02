@@ -89,8 +89,9 @@ final class Differ {
     /// The composed views whose bodies the walk is inside, outermost first.
     var bodies: [String] = []
 
-    /// The elements the walk is inside, outermost first (Differ+Element.swift).
-    var standing: [ElementID] = []
+    /// Where the walk stands, the element it is in included (Differ+Element.swift), and the keys down to it.
+    var path = WalkPath()
+    var standing: [ElementID] { path.keys }
     var identityScopes: [ScopedIdentities] = []
 
     /// Where each `@Environment` slot met this walk last stood, built or kept, and what it resolved to there.
@@ -298,8 +299,8 @@ final class Differ {
         if let built = rebuilt(rendered, standingAlready: standingAlready) { return built }
 
         // Its key on the walk's stack while it stands here, unless the caller pushed it (the carried road).
-        if !standingAlready { standing.append(rendered.id) }
-        defer { if !standingAlready { standing.removeLast() } }
+        if !standingAlready { path.enter(rendered.id) }
+        defer { if !standingAlready { path.leave() } }
 
         // A composed view walked past is written down only as the path to something
         // built below it, and not for a view just carried.
